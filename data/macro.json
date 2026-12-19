@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T23:10+08:00",
+ "updated": "2026-12-19T23:16+08:00",
  "cpi_yoy": {
   "value": 14.0,
   "period": "2026-11",
@@ -22,7 +22,12 @@
   "period": "2026-10",
   "src": "1212.mn · DT_NSO_0100_001V10"
  },
- "fed": null,
+ "fed": {
+  "value": 4.25,
+  "period": "December 10",
+  "prev": 4.0,
+  "src": "federalreserve.gov/monetarypolicy/openmarket.htm"
+ },
  "fx": {
   "usd": 3623.47,
   "cny": 540.55,
@@ -48,7 +53,7 @@
   "ca": -1,
   "imp": -1,
   "rate": 0,
-  "fed": 0,
+  "fed": -1,
   "bond": 0,
   "budget": -1
  },
@@ -59,8 +64,6 @@
   "imp",
   "res"
  ],
- "total": -13,
- "errors": [
-  "Fed (FRED ба federalreserve.gov): time data 'December 10' does not match format '%B %d, %Y'"
- ]
+ "total": -14,
+ "errors": []
 }
