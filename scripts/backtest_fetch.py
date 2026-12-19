@@ -60,12 +60,14 @@ NSO = [
     ("coal_cum", "Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_month.px",
      [{"indicator": ["volume", "value"], "commodit": ["coal"]}]),
     ("copper_cum", "Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_month.px",
-     [{"indicator": ["volume", "value"], "commodit": ["copper concentrate"]}, {"indicator": ["volume", "value"], "commodit": ["copper"]}]),
+     [{"indicator": ["volume", "value"], "commodit": ["copper ores"]}]),
     ("trade_cum", "Economy, environment/Foreign Trade/FOREIGN TRADE TOTAL TURNOVER, EXPORT, IMPORT/DT_NSO_1400_001V1_month.px",
      [{"indicator": ["export", "import"]}]),
     ("bop_month", "Economy, environment/Balance of Payments/BALANCE OF PAYMENTS/DT_NSO_0100_001V10.px",
      [{"indicator": ["current account", "financial account", "overall balance"]},
       {"indicator": ["current account", "financial account"]}, {"indicator": ["current account"]}]),
+    ("bop_reserve", "Economy, environment/Balance of Payments/BALANCE OF PAYMENTS/DT_NSO_0100_001V10.px",
+     [{"indicator": ["reserve assets"]}, {"indicator": ["reserve"]}]),
     ("cpi_yoy", "Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px",
      [{"reference": ["2023=100", "2020=100", "2015=100"], "group": ["overall index"]}]),
     ("policy_rate", "Economy, environment/Money and Finance/DT_NSO_0700_018V1.px",
@@ -116,6 +118,28 @@ def pink():
         META["errors"].append(f"Pink Sheet: {e}")
 
 
+def fed_history():
+    """ХНС-ийн албан хуудас: FOMC-ийн бүх хүүний өөрчлөлт (FRED GitHub-аас хаалттай тул)."""
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            b = p.chromium.launch(); pg = b.new_page()
+            pg.goto("https://www.federalreserve.gov/monetarypolicy/openmarket.htm", timeout=90000)
+            tables = pg.eval_on_selector_all("table", """ts => ts.map(t => ({
+                cap: (t.querySelector('caption')||t.previousElementSibling||{}).innerText||'',
+                rows: [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td,th')].map(c => c.innerText.trim()))}))""")
+            b.close()
+        out = []
+        for tb in tables:
+            year = re.search(r"(19|20)\d{2}", tb["cap"] or "")
+            for r in tb["rows"]:
+                if len(r) >= 2 and re.search(r"\d+\.\d+", r[-1]):
+                    out.append({"year": year.group(0) if year else "", "date": r[0], "level": r[-1]})
+        save("fed_changes", out, ["year", "date", "level"])
+    except Exception as e:
+        META["errors"].append(f"Fed түүх: {e}")
+
+
 def reserves_history():
     """Монголбанкны валютын нөөцийн хүснэгт (хуудсанд харагдах бүх мөр)."""
     try:
@@ -147,6 +171,7 @@ if __name__ == "__main__":
     for s in ("FEDFUNDS", "DFEDTARU", "DTWEXBGS"):                    # Fed хүү, долларын индекс
         print("▶ FRED", s)
         fred(s)
+    print("▶ Fed"); fed_history()
     print("▶ Pink Sheet"); pink()
     print("▶ Монголбанк нөөц"); reserves_history()
     json.dump(META, open(os.path.join(OUT, "_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
