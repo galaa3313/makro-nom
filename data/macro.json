@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T23:31+08:00",
+ "updated": "2026-12-20T00:45+08:00",
  "cpi_yoy": {
   "value": 14.0,
   "period": "2026-11",
@@ -24,9 +24,30 @@
  },
  "fed": {
   "value": 4.25,
-  "period": "2026-12-19",
+  "period": "December 10",
   "prev": 4.0,
-  "src": "fred.stlouisfed.org · DFEDTARU"
+  "src": "federalreserve.gov/monetarypolicy/openmarket.htm"
+ },
+ "policy_rate": {
+  "value": 12.5,
+  "period": "2026-10",
+  "prev": 12.5,
+  "src": "1212.mn · DT_NSO_0700_018V1 (Монголбанкны бодлогын хүү)"
+ },
+ "china_pmi": {
+  "value": 49.4,
+  "period": "November 2026",
+  "delta": 0.1,
+  "src": "https://www.stats.gov.cn/english/PressRelease/202612/t20261201_1965979.html"
+ },
+ "metals": {
+  "copper": 13109,
+  "gold": 3821,
+  "cu_pct": -9.642955610697545,
+  "au_pct": -6.918392204628498,
+  "avg_pct": -8.280673907663022,
+  "period": "2026M11",
+  "src": "Дэлхийн банк · Pink Sheet (CMO-Historical-Data-Monthly)"
  },
  "fx": {
   "usd": 3623.47,
@@ -35,7 +56,7 @@
   "rub": 43.53,
   "krw": 2.7,
   "jpy": 22.49,
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "src": "mongolbank.mn/mn/currency-rates"
  },
  "reserves": {
@@ -59,9 +80,12 @@
  },
  "auto_keys": [
   "ca",
+  "china",
   "coal",
   "fed",
   "imp",
+  "metal",
+  "rate",
   "res"
  ],
  "total": -14,
