@@ -151,7 +151,7 @@ def nso():
     # 2.3 Нүүрсний экспорт (тонн): хуримтлагдсан → сарынх = энэ сар − өмнөх сар
     try:
         rows = px_latest("Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_month.px",
-                         {"indicator": ["quantity"], "commodit": ["coal"]}, n_time=26)
+                         {"indicator": ["volume"], "commodit": ["coal"]}, n_time=26)
         def month_val(t):                                             # тухайн сарын дангаараа дүн
             cur = next((r["value"] for r in rows if r["time"] == t), None)
             y, m = int(t[:4]), int(t[5:7])
@@ -199,7 +199,8 @@ def mongolbank():
             pg.wait_for_function("() => /USD[\\s\\S]{0,80}?[1-9][\\d,]*\\.\\d{2}/.test(document.body.innerText)", timeout=60000)
             txt = pg.inner_text("main")                               # хуудсын үндсэн текст
             for cur in ("USD", "CNY", "EUR", "RUB", "KRW", "JPY"):    # хэрэгтэй валютууд
-                m = re.search(cur + r"\s+([\d,]+\.\d+)", txt)          # «USD 3,623.47» хэлбэр
+                # «USD … АНУ-ын доллар … 3,623.47» хэлбэр: кодын дараах 0-ээс ялгаатай эхний тоо
+                m = re.search(r"\b" + cur + r"\b\D{0,80}?([1-9][\d,]*\.\d+)", txt)
                 if m:
                     res[cur.lower()] = float(m.group(1).replace(",", ""))
             d = re.search(r"(\d{4}) оны (.+?) сарын (\d+) өдрийн", txt)  # огноо
@@ -236,12 +237,38 @@ def fed():
         url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU"   # түлхүүргүй CSV
         rows = list(csv.DictReader(io.StringIO(requests.get(url, headers=HEADERS, timeout=60).text)))
         rows = [r for r in rows if r.get("DFEDTARU") not in (None, "", ".")]
+        if len(rows) < 2:
+            raise ValueError("FRED хоосон хариу өглөө")
         last = rows[-1]                                                # сүүлийн өдөр
         month_ago = rows[-32] if len(rows) > 32 else rows[0]           # ~1 сарын өмнө
         return {"value": float(last["DFEDTARU"]), "period": last["observation_date"] if "observation_date" in last else last.get("DATE"),
                 "prev": float(month_ago["DFEDTARU"]), "src": "fred.stlouisfed.org · DFEDTARU"}
     except Exception as e:
-        err("FRED Fed", e)
+        print("FRED уншигдсангүй, federalreserve.gov руу шилжлээ:", e, file=sys.stderr)
+    return fed_official()
+
+
+def fed_official():
+    """ХНС-ийн албан хуудас: FOMC-ийн хүүний өөрчлөлтийн хүснэгт."""
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page()
+            pg.goto("https://www.federalreserve.gov/monetarypolicy/openmarket.htm", timeout=90000)
+            rows = pg.eval_on_selector_all("table tbody tr",
+                   "trs => trs.map(tr => [...tr.querySelectorAll('td,th')].map(c => c.innerText.trim()))")
+            b.close()
+        # «4.00-4.25» хэлбэрийн мөрүүдийг л авна (хамгийн сүүлийн шийдвэр эхэнд)
+        lv = [(r[0], r[-1]) for r in rows if r and re.search(r"\d+\.\d+\s*-\s*\d+\.\d+", r[-1])]
+        upper = lambda s: float(re.findall(r"\d+\.\d+", s)[-1])   # дээд хязгаар
+        date0 = datetime.strptime(re.sub(r"\s+", " ", lv[0][0]), "%B %d, %Y")
+        recent = (NOW.replace(tzinfo=None) - date0).days <= 35          # сүүлийн 35 хоногт шийдвэр гарсан уу
+        return {"value": upper(lv[0][1]), "period": lv[0][0],
+                "prev": upper(lv[1][1]) if recent and len(lv) > 1 else upper(lv[0][1]),
+                "src": "federalreserve.gov/monetarypolicy/openmarket.htm"}
+    except Exception as e:
+        err("Fed (FRED ба federalreserve.gov)", e)
         return None
 
 
