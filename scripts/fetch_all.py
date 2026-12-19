@@ -392,6 +392,16 @@ def main():
         if ERRORS:
             lines.append("⚠ Уншигдаагүй албан эх сурвалж: " + "; ".join(ERRORS)[:600])
         telegram("\n".join(lines))
+    else:
+        # Бусад өдөр: богино өдрийн мэдээ (ажил бүрт заавал ирнэ)
+        short = [f"🗓 {TODAY} · Макро өдрийн мэдээ"]
+        if usd:
+            chg = f" ({(usd / prev_rate - 1) * 100:+.2f}%)" if prev_rate else ""
+            short.append(f"USD {usd:,.2f}₮{chg} · CNY {d['fx'].get('cny', 0):,.2f}₮")
+        short.append(f"Жинлэсэн оноо: {total:+d}")
+        if ERRORS:
+            short.append("⚠ " + "; ".join(ERRORS)[:300])
+        telegram("\n".join(short))
     print(json.dumps(d, ensure_ascii=False, indent=1)[:3000])         # логт харуулна
 
 
