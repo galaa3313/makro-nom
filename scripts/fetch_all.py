@@ -279,12 +279,98 @@ def fed_official():
 
 
 # --------------------------------------------------------------------
+# 4б. Нэмэлт албан эх сурвалжууд
+# --------------------------------------------------------------------
+def get_html(url):
+    """Хуудсын HTML-ийг энгийн хүсэлтээр, болохгүй бол хөтчөөр авна."""
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=60)
+        r.raise_for_status()
+        r.encoding = r.apparent_encoding or "utf-8"                   # хятад сайтын кодчилол
+        return r.text
+    except Exception:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            b = p.chromium.launch(); pg = b.new_page()
+            pg.goto(url, timeout=90000); html = pg.content(); b.close()
+            return html
+
+
+def policy_rate():
+    """Монголбанкны бодлогын хүү: ҮСХ-ны «LOAN RATE» хүснэгтийн «Policy rate» мөр (сараар)."""
+    try:
+        rows = px_latest("Economy, environment/Money and Finance/DT_NSO_0700_018V1.px",
+                         {"indicator": ["policy rate"]}, n_time=3)
+        rows = [r for r in rows if r["value"] is not None]
+        return {"value": rows[0]["value"], "period": rows[0]["time"], "prev": rows[1]["value"],
+                "src": "1212.mn · DT_NSO_0700_018V1 (Монголбанкны бодлогын хүү)"}
+    except Exception as e:
+        err("ҮСХ бодлогын хүү", e)
+        return None
+
+
+def china_pmi():
+    """Хятадын үйлдвэрлэлийн PMI: NBS-ийн англи «Latest Releases» → «Purchasing Managers' Index»."""
+    try:
+        base = "https://www.stats.gov.cn/english/PressRelease/"
+        html = get_html(base)
+        m = re.search(r'href="(\./\d{6}/t\d+_\d+\.html)"[^>]*>[^<]*Purchasing Managers.{0,10}Index for ([A-Za-z]+ \d{4})', html)
+        if not m:
+            raise ValueError("PMI мэдээний холбоос олдсонгүй")
+        url = urllib.parse.urljoin(base, m.group(1))                  # мэдээний бүтэн хаяг
+        txt = re.sub(r"<[^>]+>", " ", get_html(url))                  # HTML тэмдэглэгээг хасна
+        txt = re.sub(r"\s+", " ", txt)
+        # Жишээ: «the purchasing managers’ index (PMI) of China’s manufacturing industry was 49.4%, an increase of 0.1 percentage points»
+        v = re.search(r"index \(PMI\) of China.{0,3}s manufacturing industry was (\d{2}\.\d)\s*(?:%|percent)", txt, re.I) or \
+            re.search(r"manufacturing (?:purchasing managers.{0,3} index|PMI)[^.]{0,80}?(\d{2}\.\d)\s*(?:%|percent)", txt, re.I)
+        if not v:
+            raise ValueError("PMI-ийн тоо олдсонгүй")
+        after = txt[v.end():v.end() + 120]                             # тооны дараах өгүүлбэр
+        ch = re.search(r"(increase|decrease|up|down|higher|lower)\w* (?:of |by )?(\d+\.\d) percentage point", after, re.I)
+        if ch:
+            delta = float(ch.group(2)) * (1 if ch.group(1).lower() in ("increase", "up", "higher") else -1)
+        elif re.search(r"unchanged", after, re.I):
+            delta = 0.0
+        else:
+            delta = None
+        return {"value": float(v.group(1)), "period": m.group(2), "delta": delta, "src": url}
+    except Exception as e:
+        err("Хятадын PMI (stats.gov.cn)", e)
+        return None
+
+
+def metals():
+    """Зэс, алтны сарын дундаж үнэ: Дэлхийн банкны «Pink Sheet» (албан Excel файл)."""
+    try:
+        import openpyxl                                               # Excel унших сан
+        page = get_html("https://www.worldbank.org/en/research/commodity-markets")
+        m = re.search(r'https?://[^"\']+CMO-Historical-Data-Monthly\.xlsx', page)
+        if not m:
+            raise ValueError("Pink Sheet Excel-ийн холбоос олдсонгүй")
+        xb = requests.get(m.group(0), headers=HEADERS, timeout=120).content
+        ws = openpyxl.load_workbook(io.BytesIO(xb), read_only=True, data_only=True)["Monthly Prices"]
+        rows = list(ws.iter_rows(values_only=True))
+        hdr_i = next(i for i, r in enumerate(rows[:15]) if any(str(c).strip().lower() == "copper" for c in r if c))
+        hdr = [str(c).strip().lower() if c else "" for c in rows[hdr_i]]
+        ci, gi = hdr.index("copper"), hdr.index("gold")               # баганын дугаар
+        data = [r for r in rows[hdr_i + 1:] if r and isinstance(r[0], str) and re.match(r"^\d{4}M\d{2}$", r[0])
+                and isinstance(r[ci], (int, float)) and isinstance(r[gi], (int, float))]
+        a, b = data[-1], data[-2]                                     # сүүлийн 2 сар
+        cu, au = (a[ci] / b[ci] - 1) * 100, (a[gi] / b[gi] - 1) * 100
+        return {"copper": a[ci], "gold": a[gi], "cu_pct": cu, "au_pct": au, "avg_pct": (cu + au) / 2,
+                "period": a[0], "src": "Дэлхийн банк · Pink Sheet (CMO-Historical-Data-Monthly)"}
+    except Exception as e:
+        err("Зэс, алт (Дэлхийн банк)", e)
+        return None
+
+
+# --------------------------------------------------------------------
 # 5. Номын дүрмээр автомат оноо (+1 төгрөгт сайн, −1 муу, 0 тодорхойгүй)
 # --------------------------------------------------------------------
 def score(x, good, bad):
     """x нь good нөхцөл хангавал +1, bad бол −1, бусад үед 0."""
     if x is None:
-        return 0
+        return None                                                   # өгөгдөлгүй → гар утга
     return 1 if good(x) else -1 if bad(x) else 0
 
 
@@ -301,9 +387,14 @@ def auto_scores(d):
     f = d.get("fed") or {}
     if f.get("value") is not None and f.get("prev") is not None:
         s["fed"] = 1 if f["value"] < f["prev"] else -1 if f["value"] > f["prev"] else 0  # Fed: бууруулбал +1
-    else:
-        s["fed"] = 0
-    return s
+    pr = d.get("policy_rate") or {}
+    if pr.get("value") is not None and pr.get("prev") is not None:
+        s["rate"] = 1 if pr["value"] > pr["prev"] else -1 if pr["value"] < pr["prev"] else 0  # Монголбанк өсгөвөл +1
+    pm = d.get("china_pmi") or {}
+    s["china"] = score(pm.get("value"), lambda v: v >= 50, lambda v: v < 50)          # PMI ≥ 50 тэлэлт = +1
+    mt = d.get("metals") or {}
+    s["metal"] = score(mt.get("avg_pct"), lambda v: v > 1, lambda v: v < -1)         # зэс+алт дундаж ±1%
+    return {k: v for k, v in s.items() if v is not None}              # зөвхөн өгөгдөлтэйг
 
 
 # Жин (номын онооны самбартай ижил)
@@ -336,6 +427,9 @@ def main():
     d = {"updated": NOW.isoformat(timespec="minutes")}
     d.update(nso())                                                   # ҮСХ
     d["fed"] = fed()                                                  # Fed
+    d["policy_rate"] = policy_rate()                                  # Монголбанкны бодлогын хүү
+    d["china_pmi"] = china_pmi()                                      # Хятадын PMI
+    d["metals"] = metals()                                            # Зэс, алт
     if "usd" in mb:
         d["fx"] = {k: mb[k] for k in ("usd", "cny", "eur", "rub", "krw", "jpy") if k in mb}
         d["fx"].update(date=mb["rate_date"], src=mb["rate_src"])
@@ -382,7 +476,8 @@ def main():
     # Дохио бүрийн бодит тоо ба утга (тайланд тайлбартай гаргана)
     def fmt_line(k):
         v = d.get({"coal": "coal_month", "res": "reserves", "ca": "current_account",
-                   "imp": "imports_cum", "fed": "fed"}.get(k, ""), None) or {}
+                   "imp": "imports_cum", "fed": "fed", "rate": "policy_rate",
+                   "china": "china_pmi", "metal": "metals"}.get(k, ""), None) or {}
         try:
             if k == "coal" and v.get("value") is not None:
                 return (f"{v['value']/1000:.2f} сая тн ({v['period']}), жилээр {v['yoy_pct']:+.1f}%",
@@ -396,6 +491,16 @@ def main():
             if k == "imp" and v.get("value") is not None:
                 return (f"оны эхнээс {v['value']:,.0f} сая $ ({v['period']}), жилээр {v['yoy_pct']:+.1f}%",
                         "Импорт ↑ = долларын эрэлт ↑ = төгрөг сулрах дарамт")
+            if k == "rate" and v.get("value") is not None:
+                return (f"{v['prev']:.1f}% → {v['value']:.1f}% ({v['period']})",
+                        "Монголбанк хүү ↑ = төгрөгийн хадгаламж сонирхолтой = төгрөг дэмжинэ")
+            if k == "china" and v.get("value") is not None:
+                dl = f", {v['delta']:+.1f}" if v.get("delta") is not None else ""
+                return (f"PMI {v['value']:.1f}{dl} ({v['period']})",
+                        "PMI < 50 = Хятадын үйлдвэр агшиж байна = нүүрс, зэсийн эрэлт ↓")
+            if k == "metal" and v.get("copper") is not None:
+                return (f"зэс {v['copper']:,.0f}$/тн ({v['cu_pct']:+.1f}%), алт {v['gold']:,.0f}$/унц ({v['au_pct']:+.1f}%) · {v['period']}",
+                        "Металл ↓ = экспортын орлого ↓ = төгрөг сулрах дарамт")
             if k == "fed" and v.get("value") is not None:
                 return (f"{v['prev']:.2f}% → {v['value']:.2f}% ({v['period']})",
                         "Fed хүү ↑ = доллар чангарна = төгрөгт сөрөг")
