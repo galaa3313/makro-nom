@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T23:19+08:00",
+ "updated": "2026-12-19T23:31+08:00",
  "cpi_yoy": {
   "value": 14.0,
   "period": "2026-11",
@@ -24,9 +24,9 @@
  },
  "fed": {
   "value": 4.25,
-  "period": "December 10",
+  "period": "2026-12-19",
   "prev": 4.0,
-  "src": "federalreserve.gov/monetarypolicy/openmarket.htm"
+  "src": "fred.stlouisfed.org · DFEDTARU"
  },
  "fx": {
   "usd": 3623.47,
