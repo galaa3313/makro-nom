@@ -224,12 +224,12 @@ def export(P, F, Z, M, S):
     ]})
     names = {k: v[0] for k, v in NAMES.items()}
     with pd.ExcelWriter(os.path.join(ROOT, "data", "makro_history.xlsx"), engine="openpyxl") as xw:
-        readme.to_excel(xw, "Тайлбар", index=False)
-        P.rename_axis("Сар").to_excel(xw, "Түүхий өгөгдөл")
-        F.rename(columns=names).rename_axis("Сар").to_excel(xw, "Хүчин зүйлс")
-        Z.rename(columns=names).rename_axis("Сар").to_excel(xw, "Z-оноо")
-        M.rename_axis("Сар").to_excel(xw, "Загвар ба таамаг")
-        S.to_excel(xw, "Түүхэн тест", index=False)
+        readme.to_excel(xw, sheet_name="Тайлбар", index=False)
+        P.rename_axis("Сар").to_excel(xw, sheet_name="Түүхий өгөгдөл")
+        F.rename(columns=names).rename_axis("Сар").to_excel(xw, sheet_name="Хүчин зүйлс")
+        Z.rename(columns=names).rename_axis("Сар").to_excel(xw, sheet_name="Z-оноо")
+        M.rename_axis("Сар").to_excel(xw, sheet_name="Загвар ба таамаг")
+        S.to_excel(xw, sheet_name="Түүхэн тест", index=False)
     return model
 
 
