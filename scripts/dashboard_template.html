@@ -108,14 +108,17 @@ const col = name => ROWS.map(r => r[COLS.indexOf(name)]);                 // н�
 const fmt = (v, d = 0) => v == null ? "—" : v.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); // тоо форматлах
 const months = col("month");                                              // сарууд
 
-// Файл татуулах (blob үүсгээд линк дарна)
-function download(name, blob) {
+// Файл татуулах: Claude дээр → downloads чадамж; GitHub/компьютер дээр → энгийн blob линк
+let DL = null;                                                            // Claude-ийн татах чадамж
+try { window.claude && window.claude.use && window.claude.use("downloads").then(d => DL = d).catch(() => {}); } catch (e) {}
+async function download(name, blob) {
   try {
-    const a = document.createElement("a");
+    if (DL) { await DL.save({filename: name, data: blob}); return; }      // Claude-ийн артефакт дотор
+    const a = document.createElement("a");                               // энгийн хөтөч дээр
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  } catch (e) { alert("Татаж чадсангүй: " + e.message); }
+  } catch (e) { if (!/cancel|declin|abort/i.test(String(e && (e.code || e.message)))) alert("Татаж чадсангүй: " + (e.message || e)); }
 }
 function b64ToBlob(b64, type) {                                           // base64 → файл
   const bin = atob(b64), arr = new Uint8Array(bin.length);
