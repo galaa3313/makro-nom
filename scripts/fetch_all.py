@@ -262,7 +262,13 @@ def fed_official():
         # «4.00-4.25» хэлбэрийн мөрүүдийг л авна (хамгийн сүүлийн шийдвэр эхэнд)
         lv = [(r[0], r[-1]) for r in rows if r and re.search(r"\d+\.\d+\s*-\s*\d+\.\d+", r[-1])]
         upper = lambda s: float(re.findall(r"\d+\.\d+", s)[-1])   # дээд хязгаар
-        date0 = datetime.strptime(re.sub(r"\s+", " ", lv[0][0]), "%B %d, %Y")
+        ds = re.sub(r"\s+", " ", lv[0][0]).strip()                    # «December 10» эсвэл «December 10, 2026»
+        try:
+            date0 = datetime.strptime(ds, "%B %d, %Y")
+        except ValueError:
+            date0 = datetime.strptime(f"{ds} {NOW.year}", "%B %d %Y")  # он байхгүй бол энэ он гэж үзнэ
+            if date0 > NOW.replace(tzinfo=None):                         # ирээдүй болвол өмнөх он
+                date0 = date0.replace(year=NOW.year - 1)
         recent = (NOW.replace(tzinfo=None) - date0).days <= 35          # сүүлийн 35 хоногт шийдвэр гарсан уу
         return {"value": upper(lv[0][1]), "period": lv[0][0],
                 "prev": upper(lv[1][1]) if recent and len(lv) > 1 else upper(lv[0][1]),
