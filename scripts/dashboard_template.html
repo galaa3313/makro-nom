@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ханшийн загвар — түүхэн өгөгдөл ба таамаг</title>
+<style>
+  /* Өнгө, үсгийн үндсэн тохиргоо (цайвар ба бараан горим) */
+  :root{--bg:#f7f6f2;--card:#fff;--ink:#1d1d1b;--mut:#6b6a65;--line:#e4e2db;--acc:#1f5fa8;--good:#1e8a5a;--bad:#c0392b;--band:rgba(31,95,168,.12)}
+  @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecebe6;--mut:#9c9b95;--line:#33322f;--acc:#6ea8ec;--good:#4cc38a;--bad:#ef6b5b;--band:rgba(110,168,236,.16)}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+  h1{font-size:22px;margin:4px 0 2px} h2{font-size:16px;margin:0 0 8px}
+  .sub{color:var(--mut);font-size:13px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .kpi .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+  .kpi .l{color:var(--mut);font-size:12.5px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .btn{border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+  .btn.pri{background:var(--acc);color:#fff}
+  svg{width:100%;height:auto;display:block}
+  .axis{stroke:var(--line)} .tick{fill:var(--mut);font-size:20px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left} th{color:var(--mut);font-weight:600}
+  td.n{text-align:right}
+  .bar{height:8px;border-radius:4px;background:var(--line);position:relative;min-width:80px}
+  .bar i{position:absolute;top:0;height:8px;border-radius:4px}
+  .formula{background:var(--bg);border-radius:8px;padding:10px;font-size:13.5px;margin:6px 0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:6px}
+  .legend span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
+  .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:6px;font-size:12px;display:none;z-index:9}
+  .warn{font-size:12.5px;color:var(--mut);margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Төгрөгийн ханшийн загвар</h1>
+  <div class="sub" id="upd"></div>
+
+  <!-- Гол тоонууд -->
+  <div class="grid" id="kpis"></div>
+
+  <!-- Татах товчнууд -->
+  <div class="card">
+    <h2>Өгөгдөл татах</h2>
+    <div class="sub">Бүх түүхэн цуваа (2010 оноос сар бүр), хүчин зүйлс, загвар, түүхэн тест — Excel-д шууд нээгдэнэ.</div>
+    <div class="btns">
+      <button class="btn pri" id="dl-xlsx">⬇ Excel (.xlsx)</button>
+      <button class="btn" id="dl-csv">⬇ CSV</button>
+      <button class="btn" id="dl-json">⬇ Таамаг (JSON)</button>
+      <a class="btn" id="gh-xlsx" target="_blank" rel="noopener">GitHub дээрх хамгийн сүүлийн Excel</a>
+    </div>
+  </div>
+
+  <!-- Ханшийн түүх + таамаг -->
+  <div class="card" style="margin-top:12px">
+    <h2>Ханш (USD/MNT, сарын дундаж) ба 12 сарын таамаг</h2>
+    <div id="ch-fx"></div>
+    <div class="legend"><span style="--c:var(--acc)">Бодит ханш</span><span style="--c:var(--bad)">Таамаг ± түүхэн алдаа</span></div>
+  </div>
+
+  <!-- Хөрөнгийн бирж -->
+  <div class="card" style="margin-top:12px" id="stock-card">
+    <h2>Хөрөнгийн бирж: TOP-20 индекс (сарын хаалт)</h2>
+    <div class="sub" id="stock-sub"></div>
+    <div id="ch-stock"></div>
+    <div class="formula">Доллараар өгөөж = (1 + индексийн өсөлт) ÷ (1 + ханшийн өсөлт) − 1 &nbsp; → төгрөг сулрахад гадаад хөрөнгө оруулагчийн бодит өгөөж буурна</div>
+  </div>
+
+  <!-- Түүхэн тест -->
+  <div class="card" style="margin-top:12px">
+    <h2>Түүхэн тест: таамаг ба бодит 12 сарын өөрчлөлт (%)</h2>
+    <div class="sub">Сар бүр тухайн үед мэдэгдэж байсан өгөгдлөөр л таамагласан (ирээдүйг харалгүй).</div>
+    <div id="ch-bt"></div>
+    <div class="legend"><span style="--c:var(--ink)">Бодит</span><span style="--c:var(--acc)">Загвар</span><span style="--c:var(--mut)">5 жилийн чиг</span></div>
+    <table id="bt" style="margin-top:10px"></table>
+  </div>
+
+  <!-- Хүчин зүйлс -->
+  <div class="card" style="margin-top:12px">
+    <h2>Одоогийн хүчин зүйлс</h2>
+    <div class="formula">
+      <b>Индекс</b> = дундаж( z нүүрс + z урсгал данс + z металл + z бодит хүү ) ÷ 4<br>
+      <b>12 сарын таамаг</b> = 5 жилийн чиг + β × Индекс &nbsp; (β &lt; 0 → индекс ↑ = төгрөг чангарна)<br>
+      <b>z</b> = (одоогийн утга − өнгөрсөн дундаж) ÷ хазайлт &nbsp; → +1 = ердийнхөөс 1 «алхам» сайн
+    </div>
+    <table id="fac"></table>
+  </div>
+
+  <div class="warn">Эх сурвалж: ҮСХ (data.1212.mn), Монголбанк, Дэлхийн банк Pink Sheet, federalreserve.gov. Боловсролын зорилготой — хөрөнгө оруулалтын зөвлөгөө биш.</div>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+// ===== 1. Суулгасан өгөгдөл (scripts/build_dashboard.py бөглөнө) =====
+const MODEL = /*MODEL*/null;          // сүүлийн таамаг
+const COLS = /*COLS*/[];              // баганын нэр
+const ROWS = /*ROWS*/[];              // сар бүрийн мөр
+const XLSX_B64 = /*XLSX*/"";          // Excel файл (base64)
+const CSV_TXT = /*CSV*/"";            // CSV текст
+const RAW = /*RAW*/"";                // GitHub raw хаяг
+
+// ===== 2. Туслах функцууд =====
+const $ = id => document.getElementById(id);                              // элемент авах
+const col = name => ROWS.map(r => r[COLS.indexOf(name)]);                 // нэг багана авах
+const fmt = (v, d = 0) => v == null ? "—" : v.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); // тоо форматлах
+const months = col("month");                                              // сарууд
+
+// Файл татуулах (blob үүсгээд линк дарна)
+function download(name, blob) {
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { alert("Татаж чадсангүй: " + e.message); }
+}
+function b64ToBlob(b64, type) {                                           // base64 → файл
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type});
+}
+
+// ===== 3. Толгой ба KPI =====
+$("upd").textContent = `Шинэчилсэн: ${MODEL.updated.replace("T", " ")} · өгөгдөл ${MODEL.as_of} хүртэл`;
+const mrow = MODEL.backtest.find(b => b["арга"].startsWith("4")) || {};
+const drow = MODEL.backtest.find(b => b["арга"].startsWith("5")) || {};
+const kpis = [
+  [`≈${fmt(MODEL.forecast_usd)}₮`, `${MODEL.horizon}-ны таамаг (${MODEL.forecast_pct > 0 ? "+" : ""}${fmt(MODEL.forecast_pct, 1)}%)`],
+  [`${fmt(MODEL.low_usd)}–${fmt(MODEL.high_usd)}₮`, `Хүрээ (± түүхэн алдаа ${fmt(MODEL.rmse_pct, 1)}%)`],
+  [`${MODEL.index > 0 ? "+" : ""}${fmt(MODEL.index, 2)}`, "Загварын индекс (+ = төгрөгт сайн)"],
+  [`${fmt(mrow["чиглэл_зөв_%"], 0)}%`, `Чиглэл зөв таасан · алдаа ${fmt(mrow["RMSE_%"], 1)}% vs чиг ${fmt(drow["RMSE_%"], 1)}%`],
+];
+$("kpis").innerHTML = kpis.map(([v, l]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+// ===== 4. Татах товчнууд =====
+$("dl-xlsx").onclick = () => download("makro_history.xlsx", b64ToBlob(XLSX_B64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+$("dl-csv").onclick = () => download("makro_panel.csv", new Blob(["\ufeff" + CSV_TXT], {type: "text/csv"}));   // \ufeff = Excel-д кирилл зөв
+$("dl-json").onclick = () => download("model.json", new Blob([JSON.stringify(MODEL, null, 1)], {type: "application/json"}));
+$("gh-xlsx").href = RAW.replace("raw.githubusercontent.com", "github.com").replace("/main/", "/blob/main/") + "data/makro_history.xlsx";
+
+// ===== 5. Шугаман график (SVG) =====
+// series = [{y:[...], color, width, dash}], band = {i, lo, hi}
+function lineChart(el, xs, series, opt = {}) {
+  const W = 900, H = 380, L = 70, R = 12, T = 12, B = 34;
+  const all = series.flatMap(s => s.y).concat(opt.extra || []).filter(v => v != null);
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * .06; lo -= pad; hi += pad;
+  const n = xs.length + (opt.extraX || 0);
+  const X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let k = 0; k <= 4; k++) {                                          // хэвтээ шугам + тэмдэг
+    const v = lo + (hi - lo) * k / 4;
+    s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, opt.dec || 0)}</text>`;
+  }
+  if (opt.zero && lo < 0 && hi > 0) s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-width="1"/>`;
+  xs.forEach((m, i) => { if (m && m.endsWith("-01") && +m.slice(0, 4) % 2 === 0) s += `<text class="tick" x="${X(i)}" y="${H - 6}" text-anchor="middle">${m.slice(0, 4)}</text>`; });
+  if (opt.band) {                                                         // таамгийн хүрээ
+    const b = opt.band;
+    s += `<line x1="${X(b.i0)}" y1="${Y(b.v0)}" x2="${X(b.i)}" y2="${Y(b.mid)}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    s += `<polygon points="${X(b.i0)},${Y(b.v0)} ${X(b.i)},${Y(b.hi)} ${X(b.i)},${Y(b.lo)}" fill="var(--band)"/>`;
+    s += `<circle cx="${X(b.i)}" cy="${Y(b.mid)}" r="5" fill="var(--bad)"/><text class="tick" x="${X(b.i) - 8}" y="${Y(b.mid) - 10}" text-anchor="end">${fmt(b.mid)}₮</text>`;
+  }
+  series.forEach(se => {                                                  // шугам бүр
+    let d = "", pen = false;
+    se.y.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.width || 2}" ${se.dash ? `stroke-dasharray="${se.dash}"` : ""}/>`;
+  });
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit"/></svg>`;
+  el.innerHTML = s;
+  // Хуруугаар/хулганаар дарахад утга харуулна
+  const svg = el.querySelector("svg"), tip = $("tip");
+  const show = e => {
+    const p = e.touches ? e.touches[0] : e, r = svg.getBoundingClientRect();
+    const i = Math.round(((p.clientX - r.left) / r.width * W - L) / (W - L - R) * (n - 1));
+    if (i < 0 || i >= xs.length) { tip.style.display = "none"; return; }
+    tip.innerHTML = `<b>${xs[i]}</b><br>` + series.map(se => `${se.name}: ${fmt(se.y[i], opt.dec || 0)}`).join("<br>");
+    tip.style.display = "block"; tip.style.left = Math.min(p.clientX + 12, innerWidth - 150) + "px"; tip.style.top = (p.clientY - 50) + "px";
+  };
+  svg.addEventListener("mousemove", show); svg.addEventListener("touchstart", show, {passive: true});
+  svg.addEventListener("touchmove", show, {passive: true}); svg.addEventListener("mouseleave", () => tip.style.display = "none");
+}
+
+// Ханшийн график: 2014 оноос, сүүлийн цэгээс 12 сарын дараах таамаг
+const i0 = months.indexOf("2014-01"), usd = col("usd");
+const xsFx = months.slice(i0), last = xsFx.length - 1;
+lineChart($("ch-fx"), xsFx, [{name: "Ханш", y: usd.slice(i0), color: "var(--acc)"}], {
+  extraX: 12, extra: [MODEL.low_usd, MODEL.high_usd],
+  band: {i0: last, v0: MODEL.usd_base, i: last + 12, mid: MODEL.forecast_usd, lo: MODEL.low_usd, hi: MODEL.high_usd},
+});
+
+// Хөрөнгийн биржийн график (ҮСХ-ны сарын өгөгдөл)
+const st = MODEL.stock, t20 = col("top20"), k0 = t20.findIndex(v => v != null);
+if (!st || k0 < 0) { $("stock-card").style.display = "none"; }       // өгөгдөл алга бол нууна
+else {
+  const sg = v => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, 1) + "%";
+  $("stock-sub").textContent = `${st.period}: ${fmt(st.top20, 0)} · сараар ${sg(st.mom_pct)} · жилээр ${sg(st.yoy_pct)} (доллараар ${sg(st.yoy_usd_pct)})` +
+    (st.mcap_bn ? ` · зах зээлийн үнэлгээ ${fmt(st.mcap_bn, 0)} тэрбум₮` : "") + ` · ${st.src}`;
+  lineChart($("ch-stock"), months.slice(k0), [{name: "TOP-20", y: t20.slice(k0), color: "var(--good)"}]);
+}
+
+// Түүхэн тестийн график: таамаг гарсан саруудаар
+const fc = col("forecast"), y12 = col("y12"), dr = col("drift");
+const j0 = fc.findIndex(v => v != null);
+lineChart($("ch-bt"), months.slice(j0), [
+  {name: "Бодит", y: y12.slice(j0), color: "var(--ink)"},
+  {name: "Загвар", y: fc.slice(j0), color: "var(--acc)", width: 2.5},
+  {name: "Чиг", y: dr.slice(j0), color: "var(--mut)", dash: "4 4", width: 1.5},
+], {dec: 0, zero: true});
+
+// Түүхэн тестийн хүснэгт
+$("bt").innerHTML = "<tr><th>Арга</th><th class='n'>Сар</th><th class='n'>Алдаа (RMSE)</th><th class='n'>Корреляц</th><th class='n'>Чиглэл зөв</th></tr>" +
+  MODEL.backtest.map(b => `<tr><td>${b["арга"]}</td><td class="n">${b["сар"]}</td><td class="n">${fmt(b["RMSE_%"], 2)}%</td><td class="n">${b["корреляц"] == null ? "—" : fmt(b["корреляц"], 2)}</td><td class="n">${b["чиглэл_зөв_%"] == null ? "—" : fmt(b["чиглэл_зөв_%"], 0) + "%"}</td></tr>`).join("");
+
+// ===== 6. Хүчин зүйлсийн хүснэгт (z-оноог баараар) =====
+const facs = Object.entries(MODEL.factors).sort((a, b) => b[1].in_model - a[1].in_model);
+$("fac").innerHTML = "<tr><th>Хүчин зүйл</th><th class='n'>Утга</th><th class='n'>z</th><th>−3 … +3</th></tr>" + facs.map(([k, f]) => {
+  const z = f.z ?? 0, w = Math.min(Math.abs(z), 3) / 3 * 50, left = z >= 0 ? 50 : 50 - w;
+  const sign = (k === "f_imp" || k === "f_fed6") ? -1 : 1;                // импорт, Fed ↑ = төгрөгт муу
+  const c = z * sign >= 0 ? "var(--good)" : "var(--bad)";
+  return `<tr><td>${f.in_model ? "<b>" + f.name + "</b>" : f.name}<div class="sub">${f.unit} · ${f.src}${f.in_model ? " · загварт" : ""}</div></td>
+    <td class="n">${fmt(f.value, 1)}</td><td class="n">${f.z == null ? "—" : (z > 0 ? "+" : "") + fmt(z, 2)}</td>
+    <td><div class="bar"><i style="left:${left}%;width:${w}%;background:${c}"></i></div></td></tr>`;
+}).join("");
+</script>
+</body>
+</html>

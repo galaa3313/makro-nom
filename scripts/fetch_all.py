@@ -510,11 +510,27 @@ def main():
         return (m.get("note", "мэдээлэлгүй") + (f" ({m['date']})" if m.get("date") else ""),
                 "гараар оруулсан · " + m.get("src", ""))
 
-    # Онооноос хувилбар ба 2027 оны эцсийн таамаг (номын онооны самбарын томьёо)
-    chg = 4.5 - 0.62 * total if total >= 0 else 4.5 + 0.214 * (-total)
-    chg = max(-2, min(12, chg))
-    fc = 3613 * (1 + chg / 100)
+    # Шинэ загвар (scripts/model.py, түүхэн тестээр шалгасан): 12 сарын ханшийн таамаг
+    #   Таамаг = 5 жилийн чиг + β × Индекс,  Индекс = дундаж(z нүүрс, z урсгал данс, z металл, z бодит хүү)
+    model = {}
+    mp = os.path.join(DATA, "model.json")
+    if os.path.exists(mp):
+        try:
+            model = json.load(open(mp, encoding="utf-8"))
+        except Exception as e:
+            err("model.json", e)
     scen = ("Сайн" if total >= 5 else "Суурь" if total >= -4 else "Суурь дээд" if total >= -9 else "Таамгаас муу")
+    if model:
+        fc_line = (f"12 сарын таамаг ({model['horizon']}): ≈{model['forecast_usd']:,}₮ "
+                   f"({model['forecast_pct']:+.1f}%), хүрээ {model['low_usd']:,}–{model['high_usd']:,}₮")
+        idx_line = (f"Загварын индекс {model['index']:+.2f} (+ = төгрөгт сайн) · "
+                    f"түүхэн алдаа ±{model['rmse_pct']:.1f}% · {model['as_of']} хүртэлх өгөгдөл")
+    else:
+        fc_line, idx_line = "12 сарын таамаг: model.json алга", ""
+    st = model.get("stock") or {}                                     # Хөрөнгийн бирж (сарын)
+    sg = lambda v: "—" if v is None else f"{v:+.1f}%"
+    stock_line = (f"🏦 МХБ TOP-20: {st['top20']:,.0f} ({st['period']}) · сараар {sg(st.get('mom_pct'))}, "
+                  f"жилээр {sg(st.get('yoy_pct'))}, доллараар {sg(st.get('yoy_usd_pct'))}") if st else ""
     dot = {1: "🟢", 0: "⚪", -1: "🔴"}                               # оноо → өнгө
 
     # 17-нд, эсвэл 17 нь амралтын өдөр таарвал дараагийн Даваа гарагт (18 эсвэл 19)
@@ -526,8 +542,12 @@ def main():
         if d.get("cpi_yoy"):
             lines.append(f"🛒 Инфляц {d['cpi_yoy']['value']}% ({d['cpi_yoy']['period']}, ҮСХ)")
         lines.append("")
-        lines.append(f"Жинлэсэн оноо: {total:+d} → «{scen}» хувилбар")
-        lines.append(f"2027 оны эцэс: ≈{fc:,.0f}₮ ({chg:+.1f}%) · Голомт суурь 3,720–3,830₮")
+        lines.append("📈 " + fc_line)
+        if idx_line:
+            lines.append("   " + idx_line)
+        lines.append(f"Дохионы самбар (чанарын): {total:+d} → «{scen}»")
+        if stock_line:
+            lines.append(stock_line)
         lines.append("")
         for i, k in enumerate(WEIGHTS, 1):
             val, why = fmt_line(k)
@@ -546,7 +566,7 @@ def main():
         if usd:
             c = f" ({(usd / prev_rate - 1) * 100:+.2f}%)" if prev_rate else ""
             short.append(f"USD {usd:,.2f}₮{c} · CNY {d['fx'].get('cny', 0):,.2f}₮")
-        short.append(f"Оноо {total:+d} → «{scen}», 2027 эцэс ≈{fc:,.0f}₮")
+        short.append(f"Самбар {total:+d} «{scen}» · {fc_line}")
         if ERRORS:
             short.append("⚠ " + "; ".join(ERRORS)[:300])
         telegram("\n".join(short))

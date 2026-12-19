@@ -74,6 +74,13 @@ NSO = [
      [{"indicator": ["policy rate", "weighted interest rate of total issued loan"]}]),
     ("m2", "Economy, environment/Money and Finance/DT_NSO_0700_001V2.px",
      [{"indicator": ["money supply (m2)"]}, {"indicator": ["m2"]}, {"indicator": ["money"]}]),
+    # Хөрөнгийн бирж (ҮСХ-ны албан хүснэгт; mse.mn өөрөө API өгдөггүй, роботыг хаадаг)
+    ("stock_main", "Economy, environment/Money and Finance/DT_NSO_0300_2024V02.px",
+     [{"indicator": ["close", "average", "market capitalization", "trading days", "registered companies"]},
+      {"indicator": ["close", "market capitalization"]}]),
+    ("stock_sales", "Economy, environment/Money and Finance/DT_NSO_0300_2024V01.px",
+     [{"indicator": ["total turnover of stocks", "secondary market trading /million"]},
+      {"indicator": ["total turnover of stocks"]}]),
     ("neer_reer", "Economy, environment/Money and Finance/DT_NSO_0700_030V1.px",
      [{"indicator": ["reer", "neer"]}, {"indicator": ["real"]}]),
 ]
@@ -168,9 +175,7 @@ if __name__ == "__main__":
     for name, path, wants in NSO:
         print("▶", name)
         px_try(name, path, wants)
-    for s in ("FEDFUNDS", "DFEDTARU", "DTWEXBGS"):                    # Fed хүү, долларын индекс
-        print("▶ FRED", s)
-        fred(s)
+    # FRED нь GitHub серверээс хаалттай тул federalreserve.gov-оос л татна
     print("▶ Fed"); fed_history()
     print("▶ Pink Sheet"); pink()
     print("▶ Монголбанк нөөц"); reserves_history()
