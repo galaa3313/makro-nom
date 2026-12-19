@@ -379,26 +379,67 @@ def main():
     report_day = int(os.getenv("REPORT_DAY", "17"))
     usd = d.get("fx", {}).get("usd")
     jump = usd and prev_rate and abs(usd / prev_rate - 1) >= 0.005
+    # Дохио бүрийн бодит тоо ба утга (тайланд тайлбартай гаргана)
+    def fmt_line(k):
+        v = d.get({"coal": "coal_month", "res": "reserves", "ca": "current_account",
+                   "imp": "imports_cum", "fed": "fed"}.get(k, ""), None) or {}
+        try:
+            if k == "coal" and v.get("value") is not None:
+                return (f"{v['value']/1000:.2f} сая тн ({v['period']}), жилээр {v['yoy_pct']:+.1f}%",
+                        "Нүүрс ↓ = орж ирэх доллар ↓ = төгрөг сулрах дарамт")
+            if k == "res" and v.get("value") is not None:
+                return (f"{v['value']:,.0f} сая $ ({v['period']}), сараар {v['mom_pct']:+.2f}%",
+                        "Нөөц ↓ = Монголбанкны ханш хамгаалах «бамбай» сулрана")
+            if k == "ca" and v.get("value") is not None:
+                return (f"{v['value']:+,.1f} сая $ ({v['period']})",
+                        "Хасах = гарсан доллар орсноос их")
+            if k == "imp" and v.get("value") is not None:
+                return (f"оны эхнээс {v['value']:,.0f} сая $ ({v['period']}), жилээр {v['yoy_pct']:+.1f}%",
+                        "Импорт ↑ = долларын эрэлт ↑ = төгрөг сулрах дарамт")
+            if k == "fed" and v.get("value") is not None:
+                return (f"{v['prev']:.2f}% → {v['value']:.2f}% ({v['period']})",
+                        "Fed хүү ↑ = доллар чангарна = төгрөгт сөрөг")
+        except Exception:
+            pass
+        m = manual.get(k, {})                                         # гараар оруулсан дохио
+        return (m.get("note", "мэдээлэлгүй") + (f" ({m['date']})" if m.get("date") else ""),
+                "гараар оруулсан · " + m.get("src", ""))
+
+    # Онооноос хувилбар ба 2027 оны эцсийн таамаг (номын онооны самбарын томьёо)
+    chg = 4.5 - 0.62 * total if total >= 0 else 4.5 + 0.214 * (-total)
+    chg = max(-2, min(12, chg))
+    fc = 3613 * (1 + chg / 100)
+    scen = ("Сайн" if total >= 5 else "Суурь" if total >= -4 else "Суурь дээд" if total >= -9 else "Таамгаас муу")
+    dot = {1: "🟢", 0: "⚪", -1: "🔴"}                               # оноо → өнгө
+
     if NOW.day == report_day or jump or os.getenv("FORCE_REPORT") == "1":
         lines = [f"📊 Макро тайлан {TODAY}"]
         if usd:
-            lines.append(f"Ханш (Монголбанк): USD {usd:,.2f}₮ · CNY {d['fx'].get('cny', 0):,.2f}₮")
+            lines.append(f"💱 Ханш (Монголбанк): USD {usd:,.2f}₮ · CNY {d['fx'].get('cny', 0):,.2f}₮")
         if d.get("cpi_yoy"):
-            lines.append(f"Инфляц {d['cpi_yoy']['value']}% ({d['cpi_yoy']['period']}, ҮСХ)")
-        lines.append(f"Жинлэсэн оноо: {total:+d}")
-        for k in WEIGHTS:
+            lines.append(f"🛒 Инфляц {d['cpi_yoy']['value']}% ({d['cpi_yoy']['period']}, ҮСХ)")
+        lines.append("")
+        lines.append(f"Жинлэсэн оноо: {total:+d} → «{scen}» хувилбар")
+        lines.append(f"2027 оны эцэс: ≈{fc:,.0f}₮ ({chg:+.1f}%) · Голомт суурь 3,720–3,830₮")
+        lines.append("")
+        for i, k in enumerate(WEIGHTS, 1):
+            val, why = fmt_line(k)
             tag = "авто" if k in auto else "гар"
-            lines.append(f"  {NAMES[k]}: {scores[k]:+d} ×{WEIGHTS[k]} ({tag})")
+            lines.append(f"{dot[scores[k]]} {i}. {NAMES[k]}: {scores[k]:+d} ×{WEIGHTS[k]} ({tag})")
+            lines.append(f"   {val}")
+            lines.append(f"   ↳ {why}")
+        lines.append("")
+        lines.append("🟢 төгрөгт сайн · ⚪ нөлөөгүй · 🔴 төгрөгт муу")
         if ERRORS:
             lines.append("⚠ Уншигдаагүй албан эх сурвалж: " + "; ".join(ERRORS)[:600])
         telegram("\n".join(lines))
     else:
-        # Бусад өдөр: богино өдрийн мэдээ (ажил бүрт заавал ирнэ)
+        # Бусад өдөр: богино өдрийн мэдээ
         short = [f"🗓 {TODAY} · Макро өдрийн мэдээ"]
         if usd:
-            chg = f" ({(usd / prev_rate - 1) * 100:+.2f}%)" if prev_rate else ""
-            short.append(f"USD {usd:,.2f}₮{chg} · CNY {d['fx'].get('cny', 0):,.2f}₮")
-        short.append(f"Жинлэсэн оноо: {total:+d}")
+            c = f" ({(usd / prev_rate - 1) * 100:+.2f}%)" if prev_rate else ""
+            short.append(f"USD {usd:,.2f}₮{c} · CNY {d['fx'].get('cny', 0):,.2f}₮")
+        short.append(f"Оноо {total:+d} → «{scen}», 2027 эцэс ≈{fc:,.0f}₮")
         if ERRORS:
             short.append("⚠ " + "; ".join(ERRORS)[:300])
         telegram("\n".join(short))
