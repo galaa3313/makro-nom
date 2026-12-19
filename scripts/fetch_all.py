@@ -517,7 +517,9 @@ def main():
     scen = ("Сайн" if total >= 5 else "Суурь" if total >= -4 else "Суурь дээд" if total >= -9 else "Таамгаас муу")
     dot = {1: "🟢", 0: "⚪", -1: "🔴"}                               # оноо → өнгө
 
-    if NOW.day == report_day or jump or os.getenv("FORCE_REPORT") == "1":
+    # 17-нд, эсвэл 17 нь амралтын өдөр таарвал дараагийн Даваа гарагт (18 эсвэл 19)
+    report_today = NOW.day == report_day or (NOW.weekday() == 0 and NOW.day in (report_day + 1, report_day + 2))
+    if report_today or jump or os.getenv("FORCE_REPORT") == "1":
         lines = [f"📊 Макро тайлан {TODAY}"]
         if usd:
             lines.append(f"💱 Ханш (Монголбанк): USD {usd:,.2f}₮ · CNY {d['fx'].get('cny', 0):,.2f}₮")
