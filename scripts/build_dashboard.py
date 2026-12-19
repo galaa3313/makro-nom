@@ -22,12 +22,35 @@ rows = P[cols].round(3).astype(object).where(P[cols].notna(), None).values.tolis
 xlsx = base64.b64encode(open(os.path.join(ROOT, "data", "makro_history.xlsx"), "rb").read()).decode()
 csv_txt = P[cols].to_csv(index=False)
 
+# Кодын файлууд (табд харуулна) ба тайлбар
+FILES = [("scripts/fetch_all.py", "Өдөр бүр: ханш, ҮСХ, Fed, PMI, металл татаж Telegram руу илгээнэ"),
+         ("scripts/backtest_fetch.py", "Сар бүр: бүх түүхэн цуваа татна (ҮСХ PxWeb API, Pink Sheet, federalreserve.gov, Монголбанк)"),
+         ("scripts/model.py", "Загвар: 4 хүчин зүйлийн индекс, түүхэн тест, Excel, model.json"),
+         ("scripts/build_dashboard.py", "Энэ дашбоардыг бүтээнэ"),
+         ("scripts/api_examples.py", "Үнэгүй API-уудын жишээ код"),
+         ("scripts/research/backtest_analyze.py", "Судалгаа: олон аргын харьцуулалт"),
+         (".github/workflows/macro-data.yml", "Өдөр бүрийн автомат ажил (ажлын өдөр 10:07)"),
+         (".github/workflows/backtest-data.yml", "Сар бүрийн 16-ны автомат ажил"),
+         ("data/manual.json", "Гараар оруулах дохио (бонд, төсөв)")]
+files = [{"path": f, "about": a, "text": open(os.path.join(ROOT, f), encoding="utf-8").read()}
+         for f, a in FILES if os.path.exists(os.path.join(ROOT, f))]
+try:
+    import markdown                                                   # .md → HTML
+    docs = "".join(markdown.markdown(open(os.path.join(ROOT, "docs", d), encoding="utf-8").read(), extensions=["tables", "fenced_code"])
+                   + "<hr>" for d in ("BACKTEST.md", "API-GUIDE.md") if os.path.exists(os.path.join(ROOT, "docs", d)))
+except ImportError:
+    docs = "<p>markdown сан суугаагүй</p>"
+BOOK = os.getenv("BOOK_URL", "index.html")                           # артефактад book.html
+
 html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="utf-8").read()
 html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*COLS*/[]", json.dumps(cols))
             .replace("/*ROWS*/[]", json.dumps(rows, ensure_ascii=False))
             .replace("/*XLSX*/\"\"", json.dumps(xlsx))
             .replace("/*CSV*/\"\"", json.dumps(csv_txt, ensure_ascii=False))
-            .replace("/*RAW*/\"\"", json.dumps(RAW)))
+            .replace("/*RAW*/\"\"", json.dumps(RAW))
+            .replace("/*FILES*/[]", json.dumps(files, ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*BOOK*/\"index.html\"", json.dumps(BOOK)))
 open(os.path.join(ROOT, "dashboard.html"), "w", encoding="utf-8").write(html)
 print("dashboard.html:", round(len(html) / 1024), "KB")
