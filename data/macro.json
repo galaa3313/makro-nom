@@ -1,0 +1,52 @@
+{
+ "updated": "2026-12-19T23:06+08:00",
+ "cpi_yoy": {
+  "value": 14.0,
+  "period": "2026-11",
+  "src": "1212.mn · DT_NSO_0600_010V1"
+ },
+ "imports_cum": {
+  "value": 12287.82,
+  "period": "2026-11",
+  "yoy_pct": 19.45126272371922,
+  "src": "1212.mn · DT_NSO_1400_001V1_month"
+ },
+ "current_account": {
+  "value": -233.559,
+  "period": "2026-10",
+  "src": "1212.mn · DT_NSO_0100_001V10"
+ },
+ "fed": null,
+ "reserves": {
+  "value": 8636.12,
+  "period": "2026-11",
+  "mom_pct": -1.42,
+  "prev": 8760.82,
+  "src": "mongolbank.mn/mn/international-reserves"
+ },
+ "scores": {
+  "coal": 0,
+  "metal": -1,
+  "china": -1,
+  "res": -1,
+  "ca": -1,
+  "imp": -1,
+  "rate": 0,
+  "fed": 0,
+  "bond": 0,
+  "budget": -1
+ },
+ "auto_keys": [
+  "ca",
+  "coal",
+  "fed",
+  "imp",
+  "res"
+ ],
+ "total": -10,
+ "errors": [
+  "Монголбанк ханш: USD олдсонгүй",
+  "ҮСХ нүүрс: 'Statistical indicator' дотор 'quantity' алга. Сонголтууд: ['Volume', ' Value(USD.thous)']",
+  "FRED Fed: list index out of range"
+ ]
+}
