@@ -1,0 +1,366 @@
+# -*- coding: utf-8 -*-
+"""
+Макро өгөгдлийг ЗӨВХӨН албан эх сурвалжаас татах скрипт.
+
+Эх сурвалж (номын 2-р хэсгийн дагуу):
+  - ҮСХ (1212.mn)       → албан PxWeb API: data.1212.mn/api/v1
+  - Монголбанк          → mongolbank.mn хуудсыг Playwright хөтчөөр уншина (API байхгүй)
+  - АНУ-ын ХНС (Fed)    → fred.stlouisfed.org (Сент-Луисийн ХНБ-ны албан өгөгдөл)
+
+Дүрэм: албан эх сурвалж уншигдахгүй бол мэдээний сайтаар ОРЛУУЛАХГҮЙ.
+       Тухайн утгыг null, оноог 0 болгож "алдаа" жагсаалтад бичнэ.
+
+Гаралт:
+  data/rate.json     → вэб номын «Ханш татах» товч уншина {date, usd, cny}
+  data/macro.json    → бүх тоо, автомат оноо, алдааны жагсаалт
+  data/history.csv   → өдөр бүрийн ханшийн түүх
+"""
+
+import csv          # түүхийн CSV файл бичих
+import io           # FRED-ийн CSV-г санах ойд унших
+import json         # JSON унших, бичих
+import os           # орчны хувьсагч (Telegram түлхүүр) унших
+import re           # текстээс тоо олох
+import sys          # алдааны код буцаах
+import urllib.parse # URL-ийн хоосон зай, таслалыг кодлох
+from datetime import datetime, timezone, timedelta  # огноо
+
+import requests     # HTTP хүсэлт
+
+# --------------------------------------------------------------------
+# 0. Ерөнхий тохиргоо
+# --------------------------------------------------------------------
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo-гийн үндсэн хавтас
+DATA = os.path.join(ROOT, "data")                                    # өгөгдлийн хавтас
+os.makedirs(DATA, exist_ok=True)                                     # байхгүй бол үүсгэнэ
+
+UB = timezone(timedelta(hours=8))                                    # Улаанбаатарын цаг
+NOW = datetime.now(UB)                                               # одоогийн цаг
+TODAY = NOW.strftime("%Y-%m-%d")                                     # өнөөдрийн огноо
+
+PX_BASE = "https://data.1212.mn/api/v1/en/NSO/"                      # ҮСХ-ны API-ийн үндсэн хаяг
+HEADERS = {"User-Agent": "makro-nom/1.0 (+github actions)"}           # хүсэлтийн толгой
+
+ERRORS = []                                                          # уншигдаагүй эх сурвалжууд
+
+
+def err(where, e):
+    """Алдааг жагсаалтад бичээд, лог руу хэвлэнэ."""
+    msg = f"{where}: {e}"                                            # алдааны мөр
+    ERRORS.append(msg)                                               # жагсаалтад нэмнэ
+    print("АЛДАА ->", msg, file=sys.stderr)                          # логт харагдана
+
+
+# --------------------------------------------------------------------
+# 1. ҮСХ-ны PxWeb API-ийн туслах функц
+# --------------------------------------------------------------------
+def px_url(path):
+    """Хүснэгтийн замыг URL болгоно (хоосон зай, таслалыг кодлоно)."""
+    return PX_BASE + urllib.parse.quote(path)
+
+
+def px_latest(path, want, n_time=26):
+    """
+    ҮСХ-ны хүснэгтээс хамгийн сүүлийн n_time хугацааны утгыг татна.
+
+    path  : хүснэгтийн зам, жишээ 'Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px'
+    want  : {хувьсагчийн нэрний хэсэг: [сонголтын нэрний хэсэг, ...]}
+            жишээ {'group': ['overall index']} → 'Group' хувьсагчаас 'Overall index'-ийг сонгоно
+    Буцаах: [{'time': '2026-11', 'value': 14.0, <бусад хувьсагч>: <нэр>}, ...] шинээс хуучин руу
+    """
+    meta = requests.get(px_url(path), headers=HEADERS, timeout=60).json()  # хүснэгтийн бүтэц
+    query, labels = [], {}                                            # хүсэлт ба кодын нэрс
+    time_code = None                                                  # хугацааны хувьсагчийн код
+    for v in meta["variables"]:                                       # хувьсагч бүрээр
+        code, text = v["code"], v["text"]                             # код ба англи нэр
+        vals, texts = v["values"], v["valueTexts"]                    # сонголтын код ба нэр
+        labels[code] = dict(zip(vals, texts))                         # код → нэр
+        # 1) Хугацааны хувьсагч: нэр нь 2026-11 гэх мэт тоогоор эхэлдэг
+        is_time = re.search(r"month|year|quarter|сар|он|улирал", text.lower()) and \
+                  all(re.match(r"^\d{4}([-./ ]?(\d{1,2}|Q\d|[IV]+))?$", t.strip()) for t in texts[:3])  # «2015=100» хугацаа биш
+        if is_time and not any(k.lower() in text.lower() for k in want):
+            order = sorted(zip(texts, vals), reverse=True)            # шинээс хуучин руу
+            pick = [c for _, c in order[:n_time]]                     # сүүлийн n_time хугацаа
+            time_code = code
+        else:
+            # 2) Бидний сонгох хувьсагч: нэрний хэсгээр тааруулна
+            key = next((k for k in want if k.lower() in text.lower()), None)
+            if key:
+                pick = []
+                for w in want[key]:                                   # хүссэн сонголт бүрээр
+                    m = [(t, c) for t, c in zip(texts, vals) if w.lower() in t.lower()]
+                    if not m:                                         # олдохгүй бол сонголтуудыг логт гаргана
+                        raise ValueError(f"'{text}' дотор '{w}' алга. Сонголтууд: {texts[:40]}")
+                    pick.append(min(m, key=lambda x: len(x[0].strip()))[1])  # хамгийн богино нэртэйг авна
+            elif len(vals) == 1:
+                pick = vals                                           # 3) ганц сонголттой бол түүнийг
+            else:
+                # 4) Олон сонголттой ч заагаагүй бол эхнийхийг авч, логт сануулна
+                print(f"  анхаар: '{text}' сонгоогүй, '{texts[0]}' авлаа", file=sys.stderr)
+                pick = vals[:1]
+        query.append({"code": code, "selection": {"filter": "item", "values": pick}})
+    body = {"query": query, "response": {"format": "json"}}           # PxWeb-ийн стандарт хүсэлт
+    r = requests.post(px_url(path), json=body, headers=HEADERS, timeout=90)
+    r.raise_for_status()                                              # HTTP алдаа бол зогсооно
+    res = r.json()
+    codes = [c["code"] for c in res["columns"] if c.get("type") != "c"]  # түлхүүр баганууд
+    out = []
+    for row in res["data"]:                                           # мөр бүрээр
+        rec = {}
+        for code, key in zip(codes, row["key"]):
+            name = labels[code].get(key, key).strip()                 # кодыг нэр болгоно
+            rec["time" if code == time_code else code] = name
+        raw = row["values"][0]
+        rec["value"] = None if raw in ("", "..", ".", "-") else float(str(raw).replace(",", ""))
+        out.append(rec)
+    out.sort(key=lambda x: x.get("time", ""), reverse=True)           # шинээс хуучин руу
+    return out
+
+
+def pick(rows, **f):
+    """Мөрүүдээс нөхцөлд таарахыг шүүнэ: pick(rows, time='2026-11')."""
+    return [r for r in rows if all(r.get(k) == v for k, v in f.items())]
+
+
+# --------------------------------------------------------------------
+# 2. ҮСХ: инфляц, импорт/экспорт, нүүрс, урсгал данс
+# --------------------------------------------------------------------
+def nso():
+    res = {}
+    # 2.1 Инфляц: улсын хэмжээний ХҮИ, өмнөх оны мөн үеэс (%)
+    try:
+        rows = px_latest("Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px",
+                         {"reference": ["2023=100"], "group": ["overall index"]}, n_time=2)
+        res["cpi_yoy"] = {"value": rows[0]["value"], "period": rows[0]["time"],
+                          "src": "1212.mn · DT_NSO_0600_010V1"}
+    except Exception as e:
+        err("ҮСХ инфляц", e)
+
+    # 2.2 Импорт: сар бүрийн дүн (сая $) → оны эхнээс хуримтлагдсан, жилийн өөрчлөлт
+    try:
+        rows = px_latest("Economy, environment/Foreign Trade/FOREIGN TRADE TOTAL TURNOVER, EXPORT, IMPORT/DT_NSO_1400_001V1_month.px",
+                         {"indicator": ["import"]}, n_time=14)
+        now, prev = rows[0], next((r for r in rows if r["time"][:4] == str(int(rows[0]["time"][:4]) - 1)
+                                    and r["time"][4:] == rows[0]["time"][4:]), None)
+        yoy = (now["value"] / prev["value"] - 1) * 100 if prev and prev["value"] else None
+        res["imports_cum"] = {"value": now["value"], "period": now["time"], "yoy_pct": yoy,
+                              "src": "1212.mn · DT_NSO_1400_001V1_month"}
+    except Exception as e:
+        err("ҮСХ импорт", e)
+
+    # 2.3 Нүүрсний экспорт (тонн): хуримтлагдсан → сарынх = энэ сар − өмнөх сар
+    try:
+        rows = px_latest("Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_month.px",
+                         {"indicator": ["quantity"], "commodit": ["coal"]}, n_time=26)
+        def month_val(t):                                             # тухайн сарын дангаараа дүн
+            cur = next((r["value"] for r in rows if r["time"] == t), None)
+            y, m = int(t[:4]), int(t[5:7])
+            if m == 1:
+                return cur                                            # 1-р сар бол хуримтлагдсан = сарынх
+            p = next((r["value"] for r in rows if r["time"] == f"{y}-{m-1:02d}"), None)
+            return None if cur is None or p is None else cur - p
+        t = rows[0]["time"]                                           # хамгийн сүүлийн сар
+        ly = f"{int(t[:4]) - 1}{t[4:]}"                                # өнгөрсөн оны мөн сар
+        a, b = month_val(t), month_val(ly)
+        res["coal_month"] = {"value": a, "period": t,
+                             "yoy_pct": (a / b - 1) * 100 if a and b else None,
+                             "src": "1212.mn · DT_NSO_1400_006V2_month"}
+    except Exception as e:
+        err("ҮСХ нүүрс", e)
+
+    # 2.4 Урсгал данс (сая $), сар бүрийн
+    try:
+        rows = px_latest("Economy, environment/Balance of Payments/BALANCE OF PAYMENTS/DT_NSO_0100_001V10.px",
+                         {"indicator": ["current account"]}, n_time=3)
+        res["current_account"] = {"value": rows[0]["value"], "period": rows[0]["time"],
+                                  "src": "1212.mn · DT_NSO_0100_001V10"}
+    except Exception as e:
+        err("ҮСХ урсгал данс", e)
+    return res
+
+
+# --------------------------------------------------------------------
+# 3. Монголбанк: ханш, валютын нөөц (Playwright хөтчөөр)
+# --------------------------------------------------------------------
+def mongolbank():
+    res = {}
+    try:
+        from playwright.sync_api import sync_playwright              # хөтөч удирдах сан
+    except Exception as e:
+        err("Playwright суугаагүй", e)
+        return res
+    with sync_playwright() as p:
+        b = p.chromium.launch()                                       # толгойгүй Chrome
+        pg = b.new_page()
+        # 3.1 Өдрийн албан ханш
+        try:
+            pg.goto("https://www.mongolbank.mn/mn/currency-rates", timeout=90000)
+            # тоо 0.00-оос өөр болтол хүлээнэ (скрипт ачаалагдах хүртэл)
+            pg.wait_for_function("() => /USD[\\s\\S]{0,80}?[1-9][\\d,]*\\.\\d{2}/.test(document.body.innerText)", timeout=60000)
+            txt = pg.inner_text("main")                               # хуудсын үндсэн текст
+            for cur in ("USD", "CNY", "EUR", "RUB", "KRW", "JPY"):    # хэрэгтэй валютууд
+                m = re.search(cur + r"\s+([\d,]+\.\d+)", txt)          # «USD 3,623.47» хэлбэр
+                if m:
+                    res[cur.lower()] = float(m.group(1).replace(",", ""))
+            d = re.search(r"(\d{4}) оны (.+?) сарын (\d+) өдрийн", txt)  # огноо
+            res["rate_date_text"] = d.group(0) if d else TODAY
+            res["rate_date"] = TODAY
+            res["rate_src"] = "mongolbank.mn/mn/currency-rates"
+            if "usd" not in res:
+                raise ValueError("USD олдсонгүй")
+        except Exception as e:
+            err("Монголбанк ханш", e)
+        # 3.2 Гадаад валютын улсын нөөц (сая $)
+        try:
+            pg.goto("https://www.mongolbank.mn/mn/international-reserves", timeout=90000)
+            pg.wait_for_selector("table tbody tr td", timeout=60000)  # хүснэгт ачаалагдахыг хүлээнэ
+            rows = pg.eval_on_selector_all("table tbody tr",
+                   "trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))")
+            num = lambda s: float(re.sub(r"[^\d.\-]", "", s)) if re.search(r"\d", s) else None
+            data = [(r[0], num(r[1]), num(r[2]) if len(r) > 2 else None) for r in rows if len(r) >= 2]
+            data.sort(key=lambda x: x[0], reverse=True)               # шинээс хуучин руу
+            res["reserves"] = {"value": data[0][1], "period": data[0][0], "mom_pct": data[0][2],
+                               "prev": data[1][1] if len(data) > 1 else None,
+                               "src": "mongolbank.mn/mn/international-reserves"}
+        except Exception as e:
+            err("Монголбанк нөөц", e)
+        b.close()
+    return res
+
+
+# --------------------------------------------------------------------
+# 4. АНУ-ын ХНС (Fed): бодлогын хүүний дээд хязгаар, FRED-ээс
+# --------------------------------------------------------------------
+def fed():
+    try:
+        url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU"   # түлхүүргүй CSV
+        rows = list(csv.DictReader(io.StringIO(requests.get(url, headers=HEADERS, timeout=60).text)))
+        rows = [r for r in rows if r.get("DFEDTARU") not in (None, "", ".")]
+        last = rows[-1]                                                # сүүлийн өдөр
+        month_ago = rows[-32] if len(rows) > 32 else rows[0]           # ~1 сарын өмнө
+        return {"value": float(last["DFEDTARU"]), "period": last["observation_date"] if "observation_date" in last else last.get("DATE"),
+                "prev": float(month_ago["DFEDTARU"]), "src": "fred.stlouisfed.org · DFEDTARU"}
+    except Exception as e:
+        err("FRED Fed", e)
+        return None
+
+
+# --------------------------------------------------------------------
+# 5. Номын дүрмээр автомат оноо (+1 төгрөгт сайн, −1 муу, 0 тодорхойгүй)
+# --------------------------------------------------------------------
+def score(x, good, bad):
+    """x нь good нөхцөл хангавал +1, bad бол −1, бусад үед 0."""
+    if x is None:
+        return 0
+    return 1 if good(x) else -1 if bad(x) else 0
+
+
+def auto_scores(d):
+    s = {}
+    c = d.get("coal_month") or {}
+    s["coal"] = score(c.get("yoy_pct"), lambda v: v > 5, lambda v: v < -5)          # нүүрс: жилийн ±5%
+    r = d.get("reserves") or {}
+    s["res"] = score(r.get("mom_pct"), lambda v: v > 0.5, lambda v: v < -0.5)       # нөөц: сарын ±0.5%
+    ca = d.get("current_account") or {}
+    s["ca"] = score(ca.get("value"), lambda v: v > 0, lambda v: v < 0)              # урсгал данс: ашиг/алдагдал
+    im = d.get("imports_cum") or {}
+    s["imp"] = score(im.get("yoy_pct"), lambda v: v < 0, lambda v: v > 10)          # импорт: буурвал +1, >10% −1
+    f = d.get("fed") or {}
+    if f.get("value") is not None and f.get("prev") is not None:
+        s["fed"] = 1 if f["value"] < f["prev"] else -1 if f["value"] > f["prev"] else 0  # Fed: бууруулбал +1
+    else:
+        s["fed"] = 0
+    return s
+
+
+# Жин (номын онооны самбартай ижил)
+WEIGHTS = {"coal": 3, "metal": 2, "china": 2, "res": 2, "ca": 1, "imp": 1, "rate": 1, "fed": 1, "bond": 1, "budget": 2}
+NAMES = {"coal": "Нүүрсний экспорт", "metal": "Зэс, алт", "china": "Хятадын ган", "res": "Валютын нөөц",
+         "ca": "Урсгал данс", "imp": "Импорт", "rate": "Бодлогын хүү", "fed": "Fed", "bond": "Гадаад бонд",
+         "budget": "Төсөв, сонгууль"}
+
+
+# --------------------------------------------------------------------
+# 6. Telegram мэдэгдэл
+# --------------------------------------------------------------------
+def telegram(text):
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")      # GitHub Secrets
+    if not tok or not chat:
+        print("Telegram тохируулаагүй, алгаслаа")
+        return
+    try:
+        requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
+                      json={"chat_id": chat, "text": text, "disable_web_page_preview": True}, timeout=30)
+    except Exception as e:
+        print("Telegram алдаа:", e, file=sys.stderr)
+
+
+# --------------------------------------------------------------------
+# 7. Үндсэн ажил
+# --------------------------------------------------------------------
+def main():
+    mb = mongolbank()                                                 # Монголбанк
+    d = {"updated": NOW.isoformat(timespec="minutes")}
+    d.update(nso())                                                   # ҮСХ
+    d["fed"] = fed()                                                  # Fed
+    if "usd" in mb:
+        d["fx"] = {k: mb[k] for k in ("usd", "cny", "eur", "rub", "krw", "jpy") if k in mb}
+        d["fx"].update(date=mb["rate_date"], src=mb["rate_src"])
+    if "reserves" in mb:
+        d["reserves"] = mb["reserves"]
+
+    # Гараар оруулах 5 дохио (зэс-алт, Хятад, бодлогын хүү, бонд, төсөв) → data/manual.json
+    man_path = os.path.join(DATA, "manual.json")
+    manual = json.load(open(man_path, encoding="utf-8")) if os.path.exists(man_path) else {}
+    auto = auto_scores(d)
+    scores = {k: (auto[k] if k in auto else int(manual.get(k, {}).get("score", 0))) for k in WEIGHTS}
+    total = sum(scores[k] * WEIGHTS[k] for k in WEIGHTS)              # жинлэсэн нийт оноо
+    d["scores"] = scores
+    d["auto_keys"] = sorted(auto)                                     # аль нь автомат вэ
+    d["total"] = total
+    d["errors"] = ERRORS
+
+    # Өмнөх ханш (өөрчлөлт тооцоход)
+    prev_rate = None
+    rp = os.path.join(DATA, "rate.json")
+    if os.path.exists(rp):
+        try:
+            prev_rate = json.load(open(rp, encoding="utf-8")).get("usd")
+        except Exception:
+            pass
+
+    # Файлууд бичих
+    json.dump(d, open(os.path.join(DATA, "macro.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if "fx" in d:
+        json.dump({"date": d["fx"]["date"], "usd": d["fx"]["usd"], "cny": d["fx"].get("cny")},
+                  open(rp, "w", encoding="utf-8"), ensure_ascii=False)
+        hp = os.path.join(DATA, "history.csv")
+        new = not os.path.exists(hp)
+        with open(hp, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["date", "usd", "cny", "total_score"])
+            w.writerow([d["fx"]["date"], d["fx"]["usd"], d["fx"].get("cny"), total])
+
+    # Мэдэгдэл: сарын тайлангийн өдөр, эсвэл ханш 0.5%-иас их хөдөлсөн үед
+    report_day = int(os.getenv("REPORT_DAY", "17"))
+    usd = d.get("fx", {}).get("usd")
+    jump = usd and prev_rate and abs(usd / prev_rate - 1) >= 0.005
+    if NOW.day == report_day or jump or os.getenv("FORCE_REPORT") == "1":
+        lines = [f"📊 Макро тайлан {TODAY}"]
+        if usd:
+            lines.append(f"Ханш (Монголбанк): USD {usd:,.2f}₮ · CNY {d['fx'].get('cny', 0):,.2f}₮")
+        if d.get("cpi_yoy"):
+            lines.append(f"Инфляц {d['cpi_yoy']['value']}% ({d['cpi_yoy']['period']}, ҮСХ)")
+        lines.append(f"Жинлэсэн оноо: {total:+d}")
+        for k in WEIGHTS:
+            tag = "авто" if k in auto else "гар"
+            lines.append(f"  {NAMES[k]}: {scores[k]:+d} ×{WEIGHTS[k]} ({tag})")
+        if ERRORS:
+            lines.append("⚠ Уншигдаагүй албан эх сурвалж: " + "; ".join(ERRORS)[:600])
+        telegram("\n".join(lines))
+    print(json.dumps(d, ensure_ascii=False, indent=1)[:3000])         # логт харуулна
+
+
+if __name__ == "__main__":
+    main()

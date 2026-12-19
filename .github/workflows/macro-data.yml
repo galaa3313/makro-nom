@@ -1,0 +1,50 @@
+# Албан эх сурвалжаас макро өгөгдөл татах ажил
+name: Макро өгөгдөл татах
+
+on:
+  schedule:
+    - cron: "7 2 * * 1-5"      # Даваа–Баасан өдөр бүр 10:07 (УБ цаг = UTC 02:07)
+  workflow_dispatch:            # GitHub дээр «Run workflow» товчоор гараар ажиллуулах
+    inputs:
+      force_report:
+        description: "Telegram тайлан заавал илгээх (1 = тийм)"
+        default: "0"
+
+permissions:
+  contents: write               # data/ хавтсанд үр дүнгээ commit хийх эрх
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Repo-гоо татна
+      - uses: actions/checkout@v4
+
+      # 2. Python суулгана
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Сан болон Chromium хөтөч суулгана (Монголбанкны хуудсыг уншихад)
+      - name: Суулгах
+        run: |
+          pip install -r scripts/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      # 4. Өгөгдөл татна
+      - name: Татах
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPORT_DAY: "17"
+          FORCE_REPORT: ${{ github.event.inputs.force_report || '0' }}
+        run: python scripts/fetch_all.py
+
+      # 5. Шинэ өгөгдлийг repo-д хадгална (вэб ном data/rate.json-оос уншина)
+      - name: Хадгалах
+        run: |
+          git config user.name "macro-bot"
+          git config user.email "macro-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "data: $(date -u +%F)"
+          git push
