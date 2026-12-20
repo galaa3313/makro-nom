@@ -40,12 +40,16 @@ jobs:
           FORCE_REPORT: ${{ github.event.inputs.force_report || '0' }}
         run: python scripts/fetch_all.py
 
+      # 4б. Дашбоардыг шинэ өгөгдлөөр дахин бүтээнэ (GitHub Pages дээр шууд харагдана)
+      - name: Дашбоард
+        run: python scripts/build_dashboard.py || echo "дашбоард бүтээж чадсангүй"
+
       # 5. Шинэ өгөгдлийг repo-д хадгална (вэб ном data/rate.json-оос уншина)
       - name: Хадгалах
         run: |
           git config user.name "macro-bot"
           git config user.email "macro-bot@users.noreply.github.com"
-          git add data/
+          git add data/ dashboard.html
           git diff --cached --quiet || git commit -m "data: $(date -u +%F)"
           git pull --rebase origin main
           git push

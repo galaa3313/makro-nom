@@ -40,7 +40,9 @@ try:
                    + "<hr>" for d in ("BACKTEST.md", "API-GUIDE.md") if os.path.exists(os.path.join(ROOT, "docs", d)))
 except ImportError:
     docs = "<p>markdown сан суугаагүй</p>"
-BOOK = os.getenv("BOOK_URL", "index.html")                           # артефактад book.html
+BOOK = os.getenv("BOOK_URL", "index.html")
+MACRO = json.load(open(os.path.join(ROOT, "data", "macro.json"), encoding="utf-8"))   # өдөр бүрийн өгөгдөл
+PAGES = "https://galaa3313.github.io/makro-nom/"                     # GitHub Pages хаяг
 
 html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="utf-8").read()
 html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
@@ -49,8 +51,11 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*XLSX*/\"\"", json.dumps(xlsx))
             .replace("/*CSV*/\"\"", json.dumps(csv_txt, ensure_ascii=False))
             .replace("/*RAW*/\"\"", json.dumps(RAW))
+            .replace("/*BOOK*/\"index.html\"", json.dumps(BOOK))
+            .replace("/*MACRO*/null", json.dumps(MACRO, ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*PAGES*/\"\"", json.dumps(PAGES))
+            # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
             .replace("/*FILES*/[]", json.dumps(files, ensure_ascii=False).replace("</", "<\\/"))
-            .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/"))
-            .replace("/*BOOK*/\"index.html\"", json.dumps(BOOK)))
+            .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")))
 open(os.path.join(ROOT, "dashboard.html"), "w", encoding="utf-8").write(html)
 print("dashboard.html:", round(len(html) / 1024), "KB")

@@ -42,6 +42,14 @@
   pre{background:#0f1720;color:#e6edf3;padding:12px;border-radius:10px;overflow:auto;font-size:12.5px;line-height:1.45;max-height:70vh}
   pre code{background:none;padding:0;color:inherit}
   select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+  /* Өнөөдрийн (live) самбар */
+  .live{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .live .it{background:var(--bg);border-radius:10px;padding:10px}
+  .live .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  .live .l{font-size:12.5px;color:var(--mut)} .live .s{font-size:11.5px;color:var(--mut);margin-top:2px}
+  .up{color:var(--bad)} .dn{color:var(--good)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:middle}
+  .dot.old{background:var(--mut)}
   .warn{font-size:12.5px;color:var(--mut);margin-top:16px}
 </style>
 </head>
@@ -59,6 +67,14 @@
 <main>
   <h1>Төгрөгийн ханшийн загвар</h1>
   <div class="sub" id="upd"></div>
+
+  <!-- Өнөөдрийн өгөгдөл (өдөр бүр 10:07-д GitHub Actions шинэчилнэ) -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="dot" id="live-dot"></span>Өнөөдрийн өгөгдөл</h2>
+    <div class="sub" id="live-sub"></div>
+    <div class="btns"><button class="btn" id="live-btn">↻ Шинэчлэх</button><a class="btn" id="live-link" target="_blank" rel="noopener">Шууд хувилбар (GitHub Pages)</a></div>
+    <div class="live" id="live"></div>
+  </div>
 
   <!-- Гол тоонууд -->
   <div class="grid" id="kpis"></div>
@@ -145,7 +161,9 @@ const CSV_TXT = /*CSV*/"";            // CSV текст
 const RAW = /*RAW*/"";                // GitHub raw хаяг
 const FILES = /*FILES*/[];            // кодын файлууд [{path, about, text}]
 const DOCS = /*DOCS*/"";              // docs/*.md → HTML
-const BOOK = /*BOOK*/"index.html";    // номын хуудас (артефакт дотор book.html)
+const BOOK = /*BOOK*/"index.html";
+let MACRO = /*MACRO*/null;            // өдөр бүрийн өгөгдөл (data/macro.json)
+const PAGES = /*PAGES*/"";             // GitHub Pages хаяг    // номын хуудас (артефакт дотор book.html)
 
 // ===== 2. Туслах функцууд =====
 const $ = id => document.getElementById(id);                              // элемент авах
@@ -271,6 +289,43 @@ $("fac").innerHTML = "<tr><th>Хүчин зүйл</th><th class='n'>Утга</th
     <td class="n">${fmt(f.value, 1)}</td><td class="n">${f.z == null ? "—" : (z > 0 ? "+" : "") + fmt(z, 2)}</td>
     <td><div class="bar"><i style="left:${left}%;width:${w}%;background:${c}"></i></div></td></tr>`;
 }).join("");
+
+// ===== 6б. Өнөөдрийн самбар =====
+// Томьёо: GitHub Actions (өдөр бүр) → data/macro.json → энэ самбар. Pages дээр нээвэл файлыг шууд дахин уншина.
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));  // аюулгүй текст
+// өөрчлөлт: upGood = өсөх нь төгрөгт сайн уу (ногоон), эсрэг тохиолдолд улаан
+const pc = (v, upGood = true, d = 1) => v == null ? "" : `<span class="${(v > 0) === upGood ? "dn" : "up"}">${v > 0 ? "+" : ""}${fmt(v, d)}%</span>`;
+function renderLive() {
+  const m = MACRO; if (!m) { $("live-sub").textContent = "Өгөгдөл алга"; return; }
+  const fx = m.fx || {}, it = [];                                         // [нэр, утга, өөрчлөлт/тайлбар, хугацаа·эх]
+  const add = (l, v, extra, s) => it.push(`<div class="it"><div class="l">${esc(l)}</div><div class="v">${v}</div><div class="s">${extra || ""}</div><div class="s">${esc(s)}</div></div>`);
+  add("USD/MNT", fmt(fx.usd, 2) + "₮", "", fx.date + " · Монголбанк");
+  add("CNY/MNT", fmt(fx.cny, 2) + "₮", "", fx.date + " · Монголбанк");
+  add("EUR · RUB", fmt(fx.eur, 0) + " · " + fmt(fx.rub, 1), "", fx.date + " · Монголбанк");
+  if (m.reserves) add("Гадаад валютын нөөц", fmt(m.reserves.value, 0) + " сая $", "сараар " + pc(m.reserves.mom_pct), m.reserves.period + " · Монголбанк");
+  if (m.cpi_yoy) add("Инфляц (жилээр)", fmt(m.cpi_yoy.value, 1) + "%", "", m.cpi_yoy.period + " · ҮСХ");
+  if (m.policy_rate) add("Бодлогын хүү", fmt(m.policy_rate.value, 2) + "%", "бодит ≈ " + fmt(m.policy_rate.value - (m.cpi_yoy?.value ?? 0), 1) + "%", m.policy_rate.period + " · ҮСХ");
+  if (m.coal_month) add("Нүүрсний экспорт", fmt(m.coal_month.value / 1000, 2) + " сая т", "жилээр " + pc(m.coal_month.yoy_pct), m.coal_month.period + " · ҮСХ");
+  if (m.imports_cum) add("Импорт (оны эхнээс)", fmt(m.imports_cum.value, 0) + " сая $", "жилээр " + pc(m.imports_cum.yoy_pct, false), m.imports_cum.period + " · ҮСХ");
+  if (m.current_account) add("Урсгал данс (сар)", fmt(m.current_account.value, 0) + " сая $", "", m.current_account.period + " · ҮСХ");
+  if (m.metals) add("Зэс · Алт", fmt(m.metals.copper, 0) + " · " + fmt(m.metals.gold, 0) + " $", "сараар " + pc(m.metals.cu_pct) + " · " + pc(m.metals.au_pct), m.metals.period + " · Дэлхийн банк");
+  if (m.china_pmi) add("Хятадын PMI", fmt(m.china_pmi.value, 1), m.china_pmi.value >= 50 ? "тэлж байна" : "агшиж байна", m.china_pmi.period + " · NBS");
+  if (m.fed) add("Fed-ийн хүү (дээд)", fmt(m.fed.value, 2) + "%", "өмнө " + fmt(m.fed.prev, 2) + "%", m.fed.period + " · Federal Reserve");
+  $("live").innerHTML = it.join("");
+  const age = (Date.now() - new Date(m.updated)) / 864e5;                // хэдэн өдрийн өмнө
+  $("live-dot").classList.toggle("old", age > 3);
+  $("live-sub").textContent = `Сүүлд татсан: ${m.updated.replace("T", " ")} · самбарын оноо ${m.total > 0 ? "+" : ""}${m.total}` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
+}
+async function refreshLive() {                                            // Pages/компьютер дээр файлыг дахин унших
+  if (!/^https?:/.test(location.protocol) || /claude|claudeusercontent/.test(location.hostname)) return false;
+  try {
+    const r = await fetch("data/macro.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) return false; MACRO = await r.json(); renderLive(); return true;
+  } catch (e) { return false; }
+}
+$("live-link").href = PAGES + "dashboard.html";
+$("live-btn").onclick = async () => { $("live-btn").textContent = "…"; const ok = await refreshLive(); $("live-btn").textContent = ok ? "Шинэчлэгдсэн ✓" : "↻ Шинэчлэх"; if (!ok) location.href = PAGES + "dashboard.html"; };
+renderLive(); refreshLive();
 
 // ===== 7. Табууд =====
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
