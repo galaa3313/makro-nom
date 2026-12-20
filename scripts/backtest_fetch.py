@@ -81,6 +81,15 @@ NSO = [
     ("stock_sales", "Economy, environment/Money and Finance/DT_NSO_0300_2024V01.px",
      [{"indicator": ["total turnover of stocks", "secondary market trading /million"]},
       {"indicator": ["total turnover of stocks"]}]),
+    # Орон сууц (ҮСХ): м²-ийн дундаж үнэ (шинэ/хуучин, дүүргээр), үнийн индекс, түрээс
+    ("house_m2", "Economy, environment/Housing price index/DT_NSO_0300_00V4.px",
+     [{"indicator": ["new apartment", "old apartment"], "district": ["bayanzurkh", "average", "bayangol", "sukhbaatar", "khan-uul"]}]),
+    ("house_index", "Economy, environment/Housing price index/DT_NSO_0300_071V0.px",
+     [{"reference": ["2022.I", "updated regression"]}, {"reference": ["2022.I"]}]),
+    ("house_rent", "Economy, environment/Housing price index/DT_NSO_0300_00V5.px",
+     [{"indicator": ["one-room", "two-room"], "district": ["bayanzurkh", "average", "bayangol", "sukhbaatar"]}]),
+    ("house_yoy", "Economy, environment/Housing price index/DT_NSO_0300_00V1.px",
+     [{}]),
     ("neer_reer", "Economy, environment/Money and Finance/DT_NSO_0700_030V1.px",
      [{"indicator": ["reer", "neer"]}, {"indicator": ["real"]}]),
 ]
