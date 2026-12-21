@@ -52,6 +52,14 @@ def _j(n):                                                          # data/ до
 ALERTS = {"alerts": (_j("alerts.json") or {}).get("alerts", [])[:60], "checked": (_j("alerts.json") or {}).get("checked"),
           "news": (_j("bond_news.json") or {}).get("items", [])[:20], "rules": (_j("alert_rules.json") or {}).get("rules", [])}                     # GitHub Pages хаяг
 
+def _j(name, default):
+    """data/ доторх JSON файлыг уншина, байхгүй бол анхны утга."""
+    try:
+        return json.load(open(os.path.join(ROOT, "data", name), encoding="utf-8"))
+    except Exception:
+        return default
+
+
 html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="utf-8").read()
 html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*COLS*/[]", json.dumps(cols))
@@ -63,6 +71,8 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*MACRO*/null", json.dumps(MACRO, ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*PAGES*/\"\"", json.dumps(PAGES))
             .replace("/*ANALYSIS*/null", json.dumps(ANALYSIS, ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*GLOSS*/[]", json.dumps(_j("glossary.json", []), ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*TG*/{}", json.dumps({"invite": _j("telegram.json", {}).get("invite", "")}, ensure_ascii=False))
             .replace("/*ALERTS*/null", json.dumps(ALERTS, ensure_ascii=False).replace("</", "<\\/"))
             # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
             .replace("/*FILES*/[]", json.dumps(files, ensure_ascii=False).replace("</", "<\\/"))

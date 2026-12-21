@@ -1,0 +1,41 @@
+# Telegram: (1) группийн ID олох, (2) долоо хоногийн тойм илгээх
+name: telegram
+on:
+  schedule:
+    - cron: "37 1 * * 1"        # Даваа гараг 09:37 (УБ) — долоо хоногийн тойм
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "find = группийн ID олох, digest = тойм илгээх"
+        default: "find"
+jobs:
+  tg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      # Ботын сүүлийн мессежүүдээс групп/чатын нэр, ID-г хэвлэнэ (токен хэвлэхгүй)
+      - name: Группийн ID олох
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'find'
+        env: { TELEGRAM_BOT_TOKEN: "${{ secrets.TELEGRAM_BOT_TOKEN }}" }
+        run: |
+          python - <<'PY'
+          import os, requests
+          r = requests.get(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getUpdates", timeout=30).json()
+          seen = {}
+          for u in r.get("result", []):
+              m = u.get("message") or u.get("my_chat_member") or u.get("channel_post") or {}
+              c = m.get("chat") or {}
+              if c: seen[c["id"]] = (c.get("type"), c.get("title") or c.get("first_name"))
+          for i, (t, n) in seen.items(): print(f"ЧАТ: {n} | төрөл={t} | ID={i}")
+          if not seen: print("Чат олдсонгүй — группт ботыг нэмээд нэг мессеж бичээд дахин ажиллуулна уу")
+          PY
+      - name: Долоо хоногийн тойм
+        if: github.event_name == 'schedule' || github.event.inputs.mode == 'digest'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
+        run: python scripts/alerts.py --digest

@@ -227,21 +227,63 @@ def check_bond_news():
     json.dump(bn, open(os.path.join(D, "bond_news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
-def telegram(lines):
-    """Шинэ дохионуудыг нэг мессеж болгон Telegram руу илгээнэ."""
-    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
-    if not tok or not chat:
+def tg_chats():
+    """Илгээх чатууд: хувийн чат (TELEGRAM_CHAT_ID, таслалаар олныг) + групп (TELEGRAM_GROUP_ID)."""
+    ids = (os.getenv("TELEGRAM_CHAT_ID", "") + "," + os.getenv("TELEGRAM_GROUP_ID", "")).split(",")
+    return [i.strip() for i in ids if i.strip()]
+
+
+def tg_send(text):
+    """Нэг мессежийг бүх чат, групп руу илгээнэ (токен зөвхөн GitHub Secrets-д)."""
+    tok = os.getenv("TELEGRAM_BOT_TOKEN")
+    if not tok or not tg_chats():
         print("Telegram тохируулаагүй — алгаслаа")
         return
-    text = "🔔 Макро дохио\n\n" + "\n\n".join(lines) + "\n\nДэлгэрэнгүй: https://galaa3313.github.io/makro-nom/"
-    try:
-        requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
-                      json={"chat_id": chat, "text": text[:4000], "disable_web_page_preview": True}, timeout=30)
-    except Exception as e:
-        print("Telegram алдаа:", e, file=sys.stderr)
+    for chat in tg_chats():
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
+                              json={"chat_id": chat, "text": text[:4000], "disable_web_page_preview": True}, timeout=30)
+            print("Telegram", "OK" if r.ok else f"алдаа {r.status_code}")
+        except Exception as e:
+            print("Telegram алдаа:", e, file=sys.stderr)
+
+
+def telegram(lines):
+    """Шинэ дохионуудыг нэг мессеж болгон илгээнэ."""
+    tg_send("🔔 Макро дохио\n\n" + "\n\n".join(lines) + "\n\nДэлгэрэнгүй: https://galaa3313.github.io/makro-nom/")
+
+
+def digest():
+    """Долоо хоногийн тойм: гол тоонууд + энэ долоо хоногийн нэг ойлголт (группт сургалт болгож)."""
+    v = collect()
+    A = load("analysis.json") or {}
+    G = load("glossary.json") or []
+    def g(k, d=0, u=""):
+        x = v.get(k)
+        if isinstance(x, (tuple, list)):                          # (утга, огноо) хэлбэртэй
+            x = x[0]
+        return "—" if x is None else f"{x:,.{d}f}{u}"
+    P = A.get("policy", {})
+    lines = ["📊 Долоо хоногийн тойм — " + NOW.strftime("%Y-%m-%d"), "",
+             f"💵 Ханш: {g('usd', 1)}₮ (1 жилийн таамаг {A.get('fx_fc_pct', 0):+.1f}%)",
+             f"📈 Инфляц: {P.get('cpi', '—')}% · Бодлогын хүү: {P.get('current', '—')}%",
+             f"⛽ АИ-92: {g('ai92')}₮ · Дизель: {g('diesel')}₮",
+             f"🛢 Brent: {A.get('fuel', {}).get('brent', '—')}$"]
+    tops = A.get("advice_top") or []
+    if tops:
+        lines += ["", "💡 Гол дүгнэлт:"] + [f"• {str(x.get('text', x) if isinstance(x, dict) else x)[:220]}" for x in tops[:3]]
+    if G:                                                         # долоо хоног бүр өөр ойлголт
+        w = int(NOW.strftime("%W")) % len(G)
+        e = G[w]
+        lines += ["", f"🎓 Энэ долоо хоногийн ойлголт: {e['t']}", e["s"], f"Томьёо: {e['f']}"]
+    lines += ["", "Дэлгэрэнгүй: https://galaa3313.github.io/makro-nom/"]
+    tg_send("\n".join(lines))
 
 
 if __name__ == "__main__":
+    if "--digest" in sys.argv:                                   # зөвхөн долоо хоногийн тойм илгээх
+        digest()
+        sys.exit(0)
     check_values(collect())
     check_bonds()
     if "--no-news" not in sys.argv:

@@ -41,6 +41,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
           REPORT_DAY: "17"
           FORCE_REPORT: ${{ github.event.inputs.force_report || '0' }}
         run: python scripts/fetch_all.py
@@ -54,6 +55,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
         run: python scripts/alerts.py || echo "дохио алдаатай"
 
       # 4б. Дашбоардыг шинэ өгөгдлөөр дахин бүтээнэ (GitHub Pages дээр шууд харагдана)

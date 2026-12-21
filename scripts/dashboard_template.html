@@ -59,6 +59,17 @@
   pre code,.doc pre code{background:none;padding:0;color:inherit;font-size:inherit}  /* код блок доторх текст: цайвар дэвсгэргүй */
   select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
   /* Өнөөдрийн (live) самбар */
+  /* Сурах таб: хичээл, толь, танилцуулга */
+  .intro{background:var(--card);border:1px solid var(--line);border-left:4px solid #2a78d6;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+  .intro summary{cursor:pointer;list-style:none} .intro summary::-webkit-details-marker{display:none}
+  .intro summary b{color:#2a78d6;font-size:12.5px;margin-left:6px;white-space:nowrap}
+  .intro[open] summary b{display:none} .intro p{margin:6px 0 2px}
+  .lv{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-right:6px;font-weight:600}
+  .lv1{background:#e3f3e6;color:#1d6b33} .lv2{background:#fff1d6;color:#8a5a00} .lv3{background:#fde3e3;color:#9b2222}
+  .les,.gl{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 12px}
+  .les summary,.gl summary{cursor:pointer} .les summary .s,.gl summary .s{display:block;color:var(--mut);font-size:13.5px;margin-top:3px;font-weight:400}
+  .fx{background:var(--bg);border-radius:8px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:8px 0;overflow-x:auto}
+  .tg{display:inline-flex;align-items:center;gap:6px;background:#229ed9;color:#fff!important;text-decoration:none;border-radius:8px;padding:8px 14px;font-weight:600}
   .live{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
   .live .it{background:var(--bg);border-radius:10px;padding:10px}
   .live .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -112,7 +123,9 @@
 <!-- Табын мөр: дашбоард / ном / код ба заавар -->
 <nav class="tabs" role="tablist">
   <button class="tab on" data-p="dash">📊 Дашбоард</button>
+  <button class="tab" data-p="learn">🎓 Сурах</button>
   <button class="tab" data-p="adv">💡 Зөвлөмж</button>
+  <button class="tab" data-p="state">🇲🇳 Улсын санхүү</button>
   <button class="tab" data-p="prices">🛒 Үнэ</button>
   <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
   <button class="tab" data-p="fin">🏦 Зээл, өр, төсөв</button>
@@ -245,6 +258,18 @@
 
 <!-- 4-р цонх: арга зүй ба API заавар (docs/*.md) -->
 <!-- ============ 5. Үнэ ба таамаг ============ -->
+<section class="pane" id="pane-learn"><main>
+  <h2>🎓 Сурах: эдийн засгийг энгийнээс гүнзгий рүү</h2>
+  <p class="sub">Эхлээд 1 мөр богино тайлбар, дарвал дэлгэрэнгүй. Түвшнээ сонгоод эхэл. Хичээлийн тоонууд сайтын шинэ өгөгдлөөр автоматаар шинэчлэгдэнэ.</p>
+  <div class="card" id="tg-card" hidden></div>
+  <div class="btns" id="le-lv" style="margin:10px 0"></div>
+  <h3 style="font-size:16px;margin:14px 0 4px">📚 Хичээлүүд</h3>
+  <div id="le-list"></div>
+  <h3 style="font-size:16px;margin:18px 0 4px">📖 Нэр томьёоны толь</h3>
+  <input id="gl-q" placeholder="Нэр томьёо хайх… (жишээ: инфляц, бонд, хоцрогдол)" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
+  <div class="btns" id="gl-cat" style="margin:6px 0"></div>
+  <div id="gl-list"></div>
+</main></section>
 <section class="pane" id="pane-adv"><main>
   <h2>Гол дүгнэлт ба салбар бүрийн зөвлөмж</h2>
   <p class="sub" id="adv-sub"></p>
@@ -259,6 +284,28 @@
     <p>Зөвлөмж бүрийн тоо ҮСХ, Монголбанк, Дэлхийн банкны өгөгдлөөс <b>автоматаар</b> тооцогддог. Өгөгдөл шинэчлэгдэх бүрт (сар бүрийн 16-нд) зөвлөмж ч өөрчлөгдөнө.</p>
     <p><b>Хийх</b> = магадлал өндөр, ашиг тодорхой. <b>Анхаар</b> = эрсдэлээ хуваах, хамгаалах. <b>Бүү</b> = одоогийн нөхцөлд алдагдалтай.</p>
     <p>Энэ нь санхүүгийн зөвлөх үйлчилгээ биш. Загварын таамаг, түүхэн хэв маяг дээр суурилсан тул шийдвэр гаргахдаа өөрийн нөхцөлөө харгалзана уу.</p></details>
+</main></section>
+<section class="pane" id="pane-state"><main>
+  <h2>🇲🇳 Монгол Улсын санхүү: «улсыг компани гэж үзвэл»</h2>
+  <p class="sub">Улсын орлого, зарлага, өр, хөрөнгийг компанийн санхүүгийн тайлан шиг жил жилээр харна. ҮСХ, Монголбанк, Сангийн яам, УИХ-ын албан тоо · автоматаар шинэчлэгдэнэ.</p>
+  <details class="box"><summary><b>💡 Энгийнээр: энэ хэсгийг хэрхэн унших вэ?</b> (дарж нээнэ)</summary>
+    <p>Монгол Улсыг нэг том компани гэж төсөөл. <b>Орлого</b> нь татвар, роялти, шимтгэл. <b>Зарлага</b> нь төрийн албан хаагчийн цалин, тэтгэвэр, тэтгэмж, зам барилга, өрийн хүү.</p>
+    <p><b>Орлого − Зарлага = Тэнцэл</b>. Хасах (алдагдал) бол улс зээл авч, бонд гаргаж нөхнө → <b>өр</b> өснө. Өрийг ДНБ-тэй (улсын жилийн «борлуулалт») харьцуулж хэр хүнд байгааг хэмждэг.</p>
+    <p><b>Хөрөнгө</b> талд валютын нөөц бий: гадаадаас импорт хийх, өр төлөхөд хэрэглэх «хадгаламж».</p></details>
+  <div id="st-checks" class="live" style="margin:10px 0"></div>
+  <div class="card"><h3 style="font-size:16px">📅 Жил сонгох</h3><div class="btns" id="st-years"></div><div id="st-year"></div></div>
+  <div class="card"><h3 style="font-size:16px">📈 Орлого, зарлага ба өр (2012 оноос)</h3><div id="st-chart"></div><div id="st-ev"></div></div>
+  <div class="card"><h3 style="font-size:16px">🧩 Мөнгө хаанаас орж, хаашаа явж байна вэ? (<span id="st-fy"></span> он)</h3><div id="st-struct" class="ud"></div></div>
+  <div class="card"><h3 style="font-size:16px">🧭 Дүгнэлт ба зөвлөмж</h3><ol id="st-recs" class="top5"></ol></div>
+  <div class="card"><h3 style="font-size:16px">🗺 Аймаг, нийслэлийн төсөв (шилэн задаргаа)</h3>
+    <p class="sub" id="st-loc-sub"></p><input id="st-q" placeholder="Аймаг хайх…" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
+    <div style="overflow-x:auto"><table id="st-loc"></table></div>
+    <details class="box" style="font-size:13px"><summary><b>Багана бүр юу гэсэн үг вэ?</b></summary>
+      <p><b>Зарлага</b>: аймгийн төсвөөс тухайн жил зарцуулсан мөнгө. <b>Төвөөс</b>: улсын төсвөөс олгосон санхүүгийн дэмжлэг. <b>Хамаарал %</b> = төвөөс ÷ зарлага. Өндөр бол аймаг өөрийн орлогоор бага санхүүжинэ. <b>Нэг хүнд</b> = зарлага ÷ хүн ам.</p>
+      <p>Байгууллага бүрийн гүйлгээ, худалдан авалтыг <a href="https://shilendans.gov.mn" target="_blank" rel="noopener">shilendans.gov.mn</a>-ээс харна.</p></details></div>
+  <details class="box" style="font-size:13px"><summary><b>Эх сурвалж, аргачлал</b></summary>
+    <p>Гүйцэтгэл: ҮСХ (нэгдсэн төсөв жилээр DT_NSO_0800_001V1, ангиллаар 003V1/006V1, орон нутаг 029V1/031V1/011V1, ДНБ 0500_001V1). Өр: ҮСХ/Сангийн яам (улирлаар), валютын нөөц: Монголбанк. ${""}</p>
+    <p><b>Тухайн жил</b> (тооцоо) = оны эхнээс сүүлийн сарын гүйцэтгэл × өмнөх оны (12-р сар ÷ тухайн сар) харьцаа. <b>Дараа жил</b> = УИХ-аар батлагдсан төсөв (<code>data/budget_law.json</code>, жилд нэг удаа). ДНБ-ийн таамаг = сүүлийн жилийн нэрлэсэн өсөлтөөр. Өрийн таамаг = өмнөх өр + батлагдсан алдагдал (ойролцоо).</p></details>
 </main></section>
 <section class="pane" id="pane-prices"><main>
   <h1>Өргөн хэрэглээний бараа, шатахуун, махны үнэ</h1>
@@ -1188,6 +1235,68 @@ function fuelGap(k) {                                                      // с
     G.slice().reverse().map(r => `<tr><td>${r.t}</td><td class="n">${fmt(r.border)}</td><td class="n">${fmt(r.cost)}</td><td class="n">${fmt(r.retail)}</td><td class="n ${r.gap < 0 ? "neg" : "pos"}"><b>${sgn(r.gap, 0)}</b></td></tr>`).join("");
 }
 
+
+// ----- 10.12 Улсын санхүү -----
+const LC = {green: ["#e3f4ea", "#11743c", "🟢 Хэвийн"], yellow: ["#fff3df", "#9a5b00", "🟡 Анхаар"], red: ["#fde7e7", "#b3261e", "🔴 Эрсдэлтэй"], gray: ["#eee", "#666", "—"]};
+const KIND = {actual: "гүйцэтгэл", estimate: "тооцоо (оны дундуур)", approved: "УИХ-аар батлагдсан"};
+const tnn = v => v == null ? "—" : fmt(v / 1e6, 1) + " их наяд ₮";
+function renderState(sel) {
+  const S = AN?.state; if (!S) return;
+  // Гэрлэн дохионы картууд
+  $("st-checks").innerHTML = S.checks.map(c => `<div class="it" style="border-top:4px solid ${LC[c.light][1]}"><div class="l">${esc(c.name)}</div>
+    <div class="v">${c.v == null ? "—" : fmt(c.v, 1) + (c.unit === "%" ? "%" : " " + c.unit)}</div><div class="s"><span class="tag" style="background:${LC[c.light][0]};color:${LC[c.light][1]}">${LC[c.light][2]}</span> ${esc(c.limit)}</div>
+    <details style="font-size:12.5px;margin-top:4px"><summary>Юу гэсэн үг вэ?</summary>${esc(c.why)}</details></div>`).join("");
+  const R = S.rows, y = sel || S.cy;
+  $("st-years").innerHTML = R.filter(r => r.year >= "2016").map(r => `<button class="btn ${r.year === y ? "pri" : ""}" onclick="renderState('${r.year}')">${r.year}${r.kind !== "actual" ? (r.kind === "approved" ? " ✓" : " ~") : ""}</button>`).join("");
+  const r = R.find(x => x.year === y) || R[R.length - 1], p = R.find(x => +x.year === +r.year - 1) || {};
+  const ch = (a, b) => a != null && b ? `<span class="${a >= b ? "pos" : "neg"}" style="font-size:12px">${sgn((a / b - 1) * 100)}%</span>` : "";
+  const line = (lab, v, pv, strong, neg) => `<tr${strong ? ' style="font-weight:700;background:var(--bg)"' : ""}><td>${lab}</td><td class="n ${neg && v < 0 ? "neg" : ""}">${tnn(v)}</td><td class="n">${ch(v, pv)}</td></tr>`;
+  $("st-year").innerHTML = `<p class="sub">${r.year} он · <b>${KIND[r.kind]}</b>${r.ytd_month ? ` (${r.ytd_month} хүртэлх гүйцэтгэлээс)` : ""}${r.approved ? ` · ${r.approved}-нд батлагдсан · <a href="${esc(r.src)}" target="_blank" rel="noopener">эх сурвалж</a>` : ""}</p>
+    <div class="ud">
+     <div><h4 style="margin:6px 0">📄 Орлого-зарлагын тайлан</h4><table><tr><th></th><th class="n">Дүн</th><th class="n">Өмнөх жилээс</th></tr>
+      ${line("Орлого (тэнцвэржүүлсэн)", r.revenue, p.revenue, true)}${r.tax ? line("· үүнээс татвар", r.tax, p.tax) : ""}
+      ${line("Зарлага", r.expenditure, p.expenditure, true)}${r.wages ? line("· цалин", r.wages, p.wages) : ""}${r.subsidies ? line("· тэтгэвэр, тэтгэмж, татаас", r.subsidies, p.subsidies) : ""}
+      ${r.capex ? line("· хөрөнгө оруулалт", r.capex, p.capex) : ""}${r.interest ? line("· өрийн хүү", r.interest, p.interest) : ""}
+      ${line("<b>Тэнцэл (ашиг / алдагдал)</b>", r.balance, null, true, true)}
+      <tr><td>Тэнцэл / ДНБ</td><td class="n ${r.bal_gdp < -2 ? "neg" : ""}">${r.bal_gdp == null ? "—" : sgn(r.bal_gdp, 1) + "%"}</td><td></td></tr></table></div>
+     <div><h4 style="margin:6px 0">⚖ Баланс: өр ба хөрөнгө (оны эцэс)</h4><table><tr><th></th><th class="n">Дүн</th><th class="n">Өмнөх жилээс</th></tr>
+      ${line("Засгийн газрын өр" + (r.kind === "approved" ? " (тооцоо)" : ""), r.gov_debt, p.gov_debt, true)}
+      <tr><td>Өр / ДНБ</td><td class="n">${r.debt_gdp == null ? "—" : fmt(r.debt_gdp, 1) + "%"}</td><td></td></tr>
+      <tr><td>Улсын нийт гадаад өр (бүх сектор)</td><td class="n">${r.ext_debt_usd ? fmt(r.ext_debt_usd / 1000, 1) + " тэрбум $" : "—"}</td><td class="n">${ch(r.ext_debt_usd, p.ext_debt_usd)}</td></tr>
+      <tr style="font-weight:700;background:var(--bg)"><td>Валютын нөөц (хөрөнгө)</td><td class="n">${r.reserves_usd ? fmt(r.reserves_usd / 1000, 2) + " тэрбум $" : "—"}</td><td class="n">${ch(r.reserves_usd, p.reserves_usd)}</td></tr>
+      <tr><td>Нөөц хэдэн сарын импортыг даах</td><td class="n">${r.res_months == null ? "—" : fmt(r.res_months, 1) + " сар"}</td><td></td></tr>
+      <tr><td>ДНБ (улсын «борлуулалт»)</td><td class="n">${tnn(r.gdp)}${r.kind !== "actual" ? " ~" : ""}</td><td class="n">${ch(r.gdp, p.gdp)}</td></tr>
+      ${r.bond_limit_gov ? `<tr><td>Бонд гаргах эрх (ЗГ / орон нутаг)</td><td class="n">${r.bond_limit_gov} / ${r.bond_limit_local} их наяд ₮</td><td></td></tr>` : ""}</table></div></div>`;
+  // Олон жилийн график (орлого, зарлага — их наяд; өр/ДНБ — баруун тэнхлэг)
+  const yrs = R.map(x => x.year);
+  if (!sel) eventChart("st-chart", "st-ev", yrs, [
+    {name: "Орлого, их наяд ₮", y: R.map(x => x.revenue ? x.revenue / 1e6 : null), color: "var(--good)"},
+    {name: "Зарлага, их наяд ₮", y: R.map(x => x.expenditure ? x.expenditure / 1e6 : null), color: "var(--bad)"},
+    {name: "Өр / ДНБ %", y: R.map(x => x.debt_gdp), color: "var(--acc)", axis: "r", dash: "5 4"}], [], "2012", "их наяд ₮", "%");
+  // Бүтэц
+  $("st-fy").textContent = S.fy;
+  const bars = (arr, col) => { const tot = arr.reduce((s, x) => s + Math.max(0, x.v), 0);
+    return arr.filter(x => x.v > 0).sort((a, b) => b.v - a.v).map(x => `<div class="pbar" style="grid-template-columns:1fr 90px 46px;font-size:13px"><span>${esc(x.name)}</span><div class="tr"><i style="width:${100 * x.v / tot * 2}%;max-width:100%;background:${col}"></i></div><b>${fmt(100 * x.v / tot, 0)}%</b></div>`).join(""); };
+  $("st-struct").innerHTML = `<div><h4 style="margin:4px 0">⬇ Орлого (${tnn(S.rev_struct.reduce((s, x) => s + Math.max(0, x.v), 0))})</h4>${bars(S.rev_struct, "var(--good)")}</div>
+    <div><h4 style="margin:4px 0">⬆ Зарлага (${tnn(S.exp_struct.reduce((s, x) => s + Math.max(0, x.v), 0))})</h4>${bars(S.exp_struct, "var(--bad)")}</div>`;
+  $("st-recs").innerHTML = S.recs.map(x => `<li>${esc(x)}</li>`).join("");
+  renderLocal();
+}
+let locSort = ["exp", -1];
+function renderLocal() {
+  const L = AN?.state?.local; if (!L?.length) return;
+  const q = ($("st-q").value || "").toLowerCase();
+  const rows = L.filter(l => l.region !== "Total").filter(l => !q || (l.region + " " + (AIM[l.region] || "")).toLowerCase().includes(q)).sort((a, b) => ((a[locSort[0]] ?? -1e18) - (b[locSort[0]] ?? -1e18)) * locSort[1]);
+  const tot = L.find(l => l.region === "Total");
+  $("st-loc-sub").textContent = `${L[0].year} он · ҮСХ · нийт орон нутгийн зарлага ${tot ? tnn(tot.exp) : "—"}`;
+  const th = (k, l) => `<th class="n sort" onclick="locSort=['${k}',locSort[0]==='${k}'?-locSort[1]:-1];renderLocal()">${l}${locSort[0] === k ? (locSort[1] < 0 ? " ▼" : " ▲") : ""}</th>`;
+  $("st-loc").innerHTML = `<tr><th>Аймаг / нийслэл</th>${th("exp", "Зарлага")}${th("rev", "Орлого")}${th("grant", "Төвөөс")}${th("dep", "Хамаарал")}${th("exp_pc", "Нэг хүнд")}${th("exp_yoy", "Жилд")}<th>10 жил</th></tr>` +
+    rows.map(l => `<tr><td><b>${esc(AIM[l.region] || l.region)}</b></td><td class="n">${l.exp == null ? "—" : fmt(l.exp / 1e3, 0) + " тэрбум"}</td><td class="n">${l.rev == null ? "—" : fmt(l.rev / 1e3, 0)}</td>
+      <td class="n">${l.grant == null ? "—" : fmt(l.grant / 1e3, 0) + (l.grant_year !== l.year ? `<div class="sub" style="font-size:11px">${l.grant_year} он</div>` : "")}</td><td class="n ${l.dep > 30 ? "neg" : ""}">${l.dep == null ? "—" : fmt(l.dep, 0) + "%"}</td>
+      <td class="n">${l.exp_pc == null ? "—" : fmt(l.exp_pc / 1e3, 0) + " мян₮"}</td><td class="n">${sgn(l.exp_yoy)}%</td><td>${spark((l.hist || []).filter(x => x != null), 70)}</td></tr>`).join("");
+}
+$("st-q").oninput = renderLocal;
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
@@ -1410,7 +1519,98 @@ async function openExplorer(name) {                                       // б�
 let exInit = false;
 document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
 
-renderAdvice(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
+
+// ======================================================================
+// ===== 15. СУРАХ ТАБ: хичээл (амьд тоотой), нэр томьёо, танилцуулга =====
+// ======================================================================
+const GLOSS = /*GLOSS*/[];                                                 // data/glossary.json
+const TG = /*TG*/{};                                                       // data/telegram.json (группийн линк)
+const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
+const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
+const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
+const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span>`;               // түвшний шошго
+// Хичээлүүд: тоонууд AN (шинэ өгөгдөл)-өөс шууд авна → сайт шинэчлэгдэхэд хичээл ч шинэчлэгдэнэ
+function lessons() {
+  const F = AN?.fuel || {}, Dz = AN?.diesel || {}, S = AN?.state || {}, P = AN?.policy || {};
+  const r25 = (S.rows || []).find(r => r.year === S.fy) || {};             // сүүлийн бүтэн жил (харьцаанууд мөрөнд нь)
+  const rat = r25;
+  return [
+    {l: 1, t: "Эдийн засгийн 3 гол тоо: ДНБ, инфляц, ханш", s: "Эдгээр гурав хоорондоо хэрхэн холбогддогийг ойлговол мэдээг уншиж чадна.",
+     f: "Ханш ↑ = Импортын үнэ ↑ = Инфляц ↑ = Бодлогын хүү ↑",
+     b: `<p>Монгол шатахуун, машин, хүнсний ихэнхийг <b>импортолдог</b>. Тиймээс доллар үнэтэй болоход (ханш өсөхөд) эдгээр нь хэдэн сарын дараа үнэтэй болно → <b>инфляц</b> өснө → Монголбанк инфляцыг дарахын тулд <b>бодлогын хүүгээ</b> өсгөнө → зээл үнэтэй болно.</p>
+         <p>Одоо: инфляц <b>${fmt(AN?.inflation?.now, 1)}%</b>, бодлогын хүү <b>${fmt(P.current, 1)}%</b>, ханшийн 1 жилийн таамаг <b>${sgn(AN?.fx_fc_pct, 1)}%</b>.</p>`, go: "dash"},
+    {l: 1, t: "Инфляц таны халаасанд", s: "Цалин 10% өсөөд үнэ 14% өсвөл та бодитоор ядуурсан.",
+     f: "Бодит цалингийн өсөлт ≈ Цалингийн өсөлт − Инфляц",
+     b: `<p>Хадгаламжийн хүү инфляцаас бага бол мөнгө тань бодитоор хорогдоно. Тиймээс хүмүүс инфляц өндөр үед байр, алт, валют зэрэг «үнэ цэнээ хадгалах» хөрөнгө рүү шилждэг.</p><p>Аль бараа хамгийн хурдан үнэтэй болж байгааг «🛒 Үнэ» табаас харна.</p>`, go: "prices"},
+    {l: 1, t: "Улсын төсөв = том гэр бүлийн төсөв", s: "Орлогоосоо их зарцуулбал зээл авна, зээл нь өр болно.",
+     f: "Орлого − Зарлага = Тэнцэл → Алдагдал = Шинэ өр",
+     b: `<p>${S.fy || ""} онд улс <b>${fmt(r25.revenue / 1e6, 1)} их наяд</b>₮ олж, <b>${fmt(r25.expenditure / 1e6, 1)} их наяд</b>₮ зарцуулсан. Засгийн газрын өр ДНБ-ий <b>${fmt(rat.debt_gdp, 1)}%</b> (хуулийн хязгаар 50%).</p><p>Өрийн хүүнд орлогынхоо <b>${fmt(rat.int_rev, 1)}%</b>-ийг зарцуулж байна — энэ мөнгө сургууль, эмнэлэгт очих боломжгүй.</p>`, go: "state"},
+    {l: 2, t: "Бензиний үнэ хэрхэн тогтдог вэ?", s: "Хилийн үнэ + тээвэр + татвар + ашиг = колонкийн үнэ.",
+     f: "Жижиглэн ₮/л = (Хилийн үнэ $/т × Ханш ÷ л/т + Тээвэр, ашиг + Онцгой албан татвар) × 1.1 (НӨАТ)",
+     b: `<p>1 тонн бензин ≈ 1,342 л, дизель ≈ 1,190 л. Хилийн үнийг гаалийн импортын мэдээгээр тооцдог (импортын $ ÷ тонн).</p>
+         <p>Одоо АИ-92: <b>${fmt(F.now)}₮</b> (${esc(F.now_since || "")}), дизель: <b>${fmt(Dz.now)}₮</b>. Дизелийн хилийн үнэ ${esc(Dz.border_last_t || "")}: <b>${fmt(Dz.border_last)} $/т</b> (хэвийн үеийн нэмэгдэл ${fmt(Dz.prem_norm)} $/т, одоо ${fmt(Dz.prem_crisis)} $/т).</p>
+         <p>Засгийн газар татвараа бууруулж, эсвэл импортлогчидтой тохиролцож үнийг барьж болно — гэхдээ хилийн үнэ өндөр хэвээр бол импортлогч алдагдалд орж нийлүүлэлт тасрах эрсдэлтэй.</p>`, go: "prices"},
+    {l: 2, t: "Дэлхийн үнэ Монголд хэдэн сарын дараа мэдрэгддэг вэ?", s: `Brent өөрчлөгдөхөд АИ-92 ~${F.lag ?? "—"} сар, дизель ~${Dz.reg?.lag ?? "—"} сарын дараа хөдөлдөг.`,
+     f: `АИ-92 % ≈ ${fmt(F.beta, 2)} × Brent % (${F.lag ?? "—"} сарын дараа) · Дизель % ≈ ${fmt(Dz.reg?.beta, 2)} × Brent % (${Dz.reg?.lag ?? "—"} сар)`,
+     b: `<p>Яагаад шууд биш вэ? Гэрээний үнэ сар бүр тохирогддог, агуулахад хуучин үнээр авсан нөөц байдаг, тээвэрт 2–4 долоо хоног ордог, засгийн газар үнийг барьдаг.</p>
+         <p>Brent 10% өсөхөд инфляц ойролцоогоор <b>+${fmt(F.cpi_per_10, 1)}</b> нэгж өснө (шатахуун тээвэр, хүнсний үнээр дамжина). Графикийн «хоцрогдлоор шилжүүлэх» товчийг дарж өөрөө шалгаарай.</p>`, go: "prices"},
+    {l: 2, t: "Бодлогын хүү яагаад өсдөг/буурдаг вэ?", s: "Инфляц зорилтоос дээш бол Монголбанк хүүгээ өсгөнө.",
+     f: "Тейлорын дүрэм: Хүү = 2 + Инфляц + 0.5 × (Инфляц − 6)",
+     b: `<p>Монголбанкны инфляцын зорилт 6% (±2). Одоогийн бодлогын хүү <b>${fmt(P.current, 1)}%</b>, Тейлорын дүрмээр «байх ёстой» хүү <b>${fmt(P.taylor, 1)}%</b>.</p><p>Хүү өсөх нь зээлдэгчдэд муу, хадгаламж эзэмшигчдэд сайн. Хэрэв та зээл авах гэж байгаа бол хүүгийн чиглэлийг «🎲 Магадлал, хүү» табаас хараарай.</p>`, go: "prob"},
+    {l: 3, t: "Таамаг ба магадлалыг унших", s: "Таамаг = нэг тоо биш, боломжит хүрээ.",
+     f: "Хүрээ ≈ Таамаг × (1 ± 2 × RMSE) → 95% магадлал",
+     b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (backtest): дундаж алдаа (RMSE) ~6%. Тиймээс «ханш 3,838₮ болно» гэхээс илүү «3,400–4,300₮-ийн хооронд байх магадлал 95%» гэж унших нь зөв.</p><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
+    {l: 3, t: "Регресс, β, R², хоцрогдлыг унших", s: "β = хэр хүчтэй нөлөөлөх, R² = хэр найдвартай, lag = хэзээ.",
+     f: "Y(t) = α + β × X(t − lag) + алдаа",
+     b: `<p>Жишээ: АИ-92 β ${fmt(F.beta, 2)}, R² ${fmt(F.r2, 2)}. Brent-ийн нөлөө бодитой ч үнийн хэлбэлзлийн ${fmt((F.r2 || 0) * 100)}%-ийг л тайлбарлана — үлдсэн нь ханш, засгийн газрын шийдвэр, нийлүүлэлт.</p><p>R² бага загварт хэт итгэж болохгүй: чиглэлийг харуулна, яг тоог биш.</p>`, go: "docs"},
+    {l: 3, t: "Өр тогтвортой юу? (r − g)", s: "Өрийн хүү өсөлтөөс бага бол өр/ДНБ аяндаа буурна.",
+     f: "Δ(Өр/ДНБ) ≈ (r − g) × Өр/ДНБ − Анхдагч тэнцэл/ДНБ",
+     b: `<p>Монголын нэрлэсэн ДНБ өндөр инфляцаас болж хурдан өсдөг тул өр/ДНБ буурсан мэт харагддаг. Гэвч долларын өр нь ханш суларвал ₮-өөр өсдөг — энэ бол нуугдмал эрсдэл.</p><p>«🇲🇳 Улсын санхүү» табын жил сонгогчоор ирэх жилийн батлагдсан төсвийг харж, алдагдал хуулийн 2%-ийн хязгаараас давж байгаа эсэхийг шалгаарай.</p>`, go: "state"},
+  ];
+}
+let LE_LV = 0, GL_CAT = "";                                                // сонгосон түвшин, ангилал
+function renderLearn() {
+  // Telegram групп: линк data/telegram.json-д байвал л товч гарна
+  if (TG?.invite) { $("tg-card").hidden = false; $("tg-card").innerHTML = `<b>📣 Telegram групп</b><p class="sub" style="margin:4px 0 8px">Шинэ үнэ, ханш, бодлогын хүү, бондын мэдээг автоматаар хүлээн ав.</p><a class="tg" href="${esc(TG.invite)}" target="_blank" rel="noopener">✈️ Группт нэгдэх</a>`; }
+  $("le-lv").innerHTML = [0, 1, 2, 3].map(l => `<button class="btn${l === LE_LV ? " on" : ""}" data-l="${l}">${l ? LVN[l] : "Бүгд"}</button>`).join("");
+  $("le-lv").querySelectorAll("button").forEach(b => b.onclick = () => { LE_LV = +b.dataset.l; renderLearn(); });
+  $("le-list").innerHTML = lessons().filter(x => !LE_LV || x.l === LE_LV).map((x, i) =>
+    `<details class="les"><summary><b>${lvb(x.l)}${esc(x.t)}</b><span class="s">${esc(x.s)}</span></summary>
+      <div class="fx">${esc(x.f)}</div>${x.b}<button class="btn" data-go="${x.go}">→ ${TABN[x.go] || ""} табаас харах</button></details>`).join("");
+  $("le-list").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goTab(b.dataset.go));
+  const cats = [...new Set(GLOSS.map(g => g.c))];
+  $("gl-cat").innerHTML = ["", ...cats].map(c => `<button class="btn${c === GL_CAT ? " on" : ""}" data-c="${esc(c)}">${c || "Бүгд"}</button>`).join("");
+  $("gl-cat").querySelectorAll("button").forEach(b => b.onclick = () => { GL_CAT = b.dataset.c; renderLearn(); });
+  renderGloss();
+}
+function renderGloss() {
+  const q = ($("gl-q").value || "").trim().toLowerCase();                  // хайлтын үг
+  const L = GLOSS.filter(g => (!GL_CAT || g.c === GL_CAT) && (!LE_LV || g.l === LE_LV) && (!q || (g.t + g.s + g.m).toLowerCase().includes(q)));
+  $("gl-list").innerHTML = L.map(g => `<details class="gl"><summary><b>${lvb(g.l)}${esc(g.t)}</b><span class="s">${esc(g.s)}</span></summary>
+    <p>${esc(g.m)}</p>${g.f ? `<div class="fx">${esc(g.f)}</div>` : ""}${g.p ? `<button class="btn" data-go="${g.p}">→ ${TABN[g.p] || ""}</button>` : ""}</details>`).join("") || `<p class="sub">Олдсонгүй.</p>`;
+  $("gl-list").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goTab(b.dataset.go));
+}
+$("gl-q").oninput = renderGloss;
+// Таб бүрийн дээд талд: 1 мөр богино тайлбар, дарвал дэлгэрэнгүй
+const INTRO = {
+  dash: ["Монголын эдийн засгийн гол тоонууд нэг дор: ханш, инфляц, хүү, түүхий эд.", "Карт бүрийн доорх жижиг текст нь эх сурвалж, огноо. Ногоон/улаан нь өмнөх үеэс сайжирсан/муудсаныг заана. Ойлгомжгүй үг байвал «🎓 Сурах» табын толиос хайгаарай."],
+  adv: ["Өгөгдлөөс гарсан дүгнэлт: таны салбарт одоо юу хийвэл ухаалаг вэ.", "Зөвлөмж бүр тоон үндэслэлтэй (инфляц, хүү, улирлын хэв маяг). Салбараа шүүлтүүрээр сонгоорой. Энэ бол санхүүгийн зөвлөгөө биш — шийдвэрээ өөрийн нөхцөлөөр гаргана."],
+  prices: ["Хүнс, мах, шатахууны үнэ хэрхэн өөрчлөгдөж байгаа, яагаад, цаашид хэд болох.", "Графикийн цэгүүд дээр үйл явдал (дайн, татварын шийдвэр) тэмдэглэгдсэн. «Хоцрогдлоор шилжүүлэх» товч дэлхийн үнэ Монголд хэдэн сарын дараа мэдрэгддэгийг харуулна."],
+  prob: ["Ханш, хүү ирээдүйд тодорхой түвшинд хүрэх магадлал хэдэн хувь вэ.", "Магадлал = түүхэн алдаанд суурилсан боломж, баталгаа биш. Тейлорын дүрэм нь бодлогын хүү хэт сул/чанга эсэхийг харуулна."],
+  fin: ["Банкны зээл, хадгаламжийн хүү, улсын өр, бондууд — хэн хэдэн төгрөг зээлсэн.", "Компани тус бүрийн банкны зээл хуулиар нууц тул салбараар нь харуулна. Бондууд албан ёсны эх сурвалжтай, хугацаа дуусахад автоматаар сануулна."],
+  house: ["Орон сууцны үнэ дүүргээр, бодит (инфляцыг хассан) өсөлт.", "Нэрлэсэн өсөлт инфляцаас бага бол байр бодитоор хямдарч байна гэсэн үг. Ипотекийн хүүтэй харьцуулж авах/зарах шийдвэрээ үнэл."],
+  pop: ["Хүн ам, цалин, аймаг бүрийн үзүүлэлт.", "Бодит цалин = цалингийн өсөлт − инфляц. Аймгийн хүн амын шилжилт нь байр, ажлын байрны эрэлтийг тодорхойлно."],
+  ex: ["ҮСХ, Монголбанкны 50 гаруй хүснэгтийг өөрөө шүүж, график зурж, таамаг гаргах.", "Хүснэгтээ сонгоод хэмжээс (бараа, аймаг)-ээ шүүнэ. CSV/PNG татаж болно. Өгөгдөл ажлын өдөр бүр автоматаар шинэчлэгдэнэ."],
+};
+Object.entries(INTRO).forEach(([p, [s, m]]) => {
+  const main = document.querySelector(`#pane-${p} main`) || $(`pane-${p}`); if (!main) return;
+  const d = document.createElement("details"); d.className = "intro";
+  d.innerHTML = `<summary>ℹ️ ${esc(s)}<b>Дэлгэрэнгүй ▾</b></summary><p>${esc(m)}</p>`;
+  main.insertBefore(d, main.firstChild);
+});
+
+renderLearn();
+renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
 

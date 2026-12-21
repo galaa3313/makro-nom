@@ -1,0 +1,10 @@
+{
+ "_about": "УИХ-аар батлагдсан нэгдсэн төсвийн гол тоо (жил бүрийн 11-р сард батлагддаг; нэг удаа нэмнэ). Нэгж: их наяд ₮.",
+ "years": {
+  "2027": {"revenue": 39.2, "expenditure": 41.5, "balance": -2.3, "investment": 3.9, "bond_limit_gov": 6.4, "bond_limit_local": 2.8,
+           "approved": "2026-11-13", "proposed_revenue": 41.3, "proposed_expenditure": 43.6,
+           "src": "https://www.arslan.mn/politics/parliament/671493.shtml"}
+ },
+ "rules": {"deficit_gdp_max": 2.0, "debt_gdp_max": 50.0, "debt_gdp_max_2029": 45.0,
+           "src_deficit": "https://mining.mn/content/2997", "src_debt": "https://ikon.mn/n/3pzn"}
+}

@@ -11,7 +11,12 @@
 6. Хүн ам, цалин         аймаг бүрийн сүүлийн утга ба өөрчлөлт
 Гаралт: data/analysis.json
 """
-import json                                                           # JSON
+import json
+# Аймгийн англи нэр → монгол нэр (ҮСХ англиар өгдөг тул хөрвүүлнэ)
+AIM_MN = {"Ulaanbaatar": "Улаанбаатар", "Arkhangai": "Архангай", "Bayan-Ulgii": "Баян-Өлгий", "Bayankhongor": "Баянхонгор", "Bulgan": "Булган",
+          "Govi-Altai": "Говь-Алтай", "Dornogovi": "Дорноговь", "Dornod": "Дорнод", "Dundgovi": "Дундговь", "Zavkhan": "Завхан", "Uvurkhangai": "Өвөрхангай",
+          "Umnugovi": "Өмнөговь", "Sukhbaatar": "Сүхбаатар", "Selenge": "Сэлэнгэ", "Tuv": "Төв", "Uvs": "Увс", "Khovd": "Ховд", "Khuvsgul": "Хөвсгөл",
+          "Khentii": "Хэнтий", "Darkhan-Uul": "Дархан-Уул", "Orkhon": "Орхон", "Govisumber": "Говьсүмбэр"}                                                           # JSON
 import math                                                           # магадлал (erf)
 import os                                                             # зам
 from datetime import datetime, timezone, timedelta                    # огноо
@@ -686,6 +691,174 @@ if hm:                                                                # байр
             if h["district"] in k and (("new" in str(k).lower()) == (h["type"] == "Шинэ")):
                 h["spark"] = [x for x in s["v"] if x is not None][-36:]
                 break
+
+# ---------------------------------------------------------------- 14. Улсын санхүү: «Монгол Улс ХК»-ийн тайлан (жилээр)
+# Орлого-зарлагын тайлан = нэгдсэн төсөв; Баланс = ЗГ-ын өр, нийт гадаад өр (өр төлбөр) ба валютын нөөц (хөрөнгө); Харьцаа = ДНБ-д эзлэх хувь
+def yser(ds, k):
+    """Жилийн цуваа {он: утга} («2025*» → «2025»)."""
+    d_ = load_ex(ds)
+    if not d_:
+        return {}
+    for s_ in d_["series"]:
+        if s_["k"] == k:
+            return {str(tt).rstrip("*")[:4]: vv for tt, vv in zip(d_["times"], s_["v"]) if vv is not None}
+    return {}
+REV, EXP, BAL = yser("budget_year", ["Revenue", "Total"]), yser("budget_year", ["Expenditure", "Total"]), yser("budget_year", ["Balance", "Total"])
+GDP = yser("gdp_year", ["GDP, at current prices", "Total"])
+TAX, INT_ = yser("budget_rev_year", ["Tax revenue"]), yser("budget_exp_year", ["Interest payments"])
+WAGE, CAPX, SUBS = yser("budget_exp_year", ["Wages and salaries"]), yser("budget_exp_year", ["Capital expenditure"]), yser("budget_exp_year", ["Subsidies and transfers"])
+EXPO, IMPO = yser("trade_year", ["Exports"]), yser("trade_year", ["Imports"])
+def q4(ds, k):
+    """Улирлын цувааны жилийн эцсийн (4-р улирлын) утга."""
+    d_ = load_ex(ds); out = {}
+    if d_:
+        for s_ in d_["series"]:
+            if s_["k"] == k:
+                for tt, vv in zip(d_["times"], s_["v"]):
+                    if vv is not None and str(tt).endswith("-4"):
+                        out[str(tt)[:4]] = vv
+                    if vv is not None:
+                        out.setdefault("_last", (tt, vv)); out["_last"] = (tt, vv)
+    return out
+GD, ED = q4("gov_debt", ["Total"]), q4("ext_debt", ["Total"])
+rvr = pd.read_csv(os.path.join(D, "history", "reserves.csv"))
+rvr["v"] = rvr["reserves"].astype(str).str.replace(",", "").astype(float)
+RES = {str(r.time)[:4]: r.v for r in rvr.sort_values("time").itertuples() if str(r.time).endswith("-12")}
+yrs = [str(y) for y in range(2012, 2026)]
+rows = []
+for y in yrs:
+    g = GDP.get(y); r = {"year": y, "kind": "actual"}
+    r.update(revenue=REV.get(y), expenditure=EXP.get(y), balance=BAL.get(y), gdp=g, tax=TAX.get(y), interest=INT_.get(y),
+             wages=WAGE.get(y), capex=CAPX.get(y), subsidies=SUBS.get(y), gov_debt=(GD.get(y) * 1000 if GD.get(y) else None),
+             ext_debt_usd=ED.get(y), reserves_usd=RES.get(y), exports_usd=EXPO.get(y), imports_usd=IMPO.get(y))
+    rows.append(r)
+# 2026 (одоогийн жил): 11 сарын өссөн дүнгээс жилийн хэмжээг тооцно — өмнөх оны 12/11 харьцаагаар
+def ytd(ds, name):
+    d_ = load_ex(ds)
+    for s_ in (d_ or {}).get("series", []):
+        if " · ".join(s_["k"]) == name:
+            return {tt: vv for tt, vv in zip(d_["times"], s_["v"]) if vv is not None}
+    return {}
+rv_m, ex_m = ytd("budget_rev", "Reporting period · Total equilibrated revenue and grants"), ytd("budget_exp", "Reporting period · Total expenditure and net lending")
+cy = str(datetime.now(UB).year)
+lastm = max((tt for tt in rv_m if tt.startswith(cy)), default=None)
+if lastm:
+    mm = lastm[5:7]; py = str(int(cy) - 1)
+    k_r = (rv_m.get(f"{py}-12") or 0) / (rv_m.get(f"{py}-{mm}") or 1)
+    k_e = (ex_m.get(f"{py}-12") or 0) / (ex_m.get(f"{py}-{mm}") or 1)
+    r26, e26 = rv_m[lastm] * k_r, ex_m.get(lastm, 0) * k_e
+    g_prev = GDP.get(py); g_prev2 = GDP.get(str(int(py) - 1))
+    nom_g = (g_prev / g_prev2) if g_prev and g_prev2 else 1.1
+    gd_last = GD.get("_last"); ed_last = ED.get("_last")
+    rows.append({"year": cy, "kind": "estimate", "ytd_month": lastm, "revenue": r26, "expenditure": e26, "balance": r26 - e26,
+                 "gdp": g_prev * nom_g if g_prev else None, "gov_debt": gd_last[1] * 1000 if gd_last else None, "gov_debt_t": gd_last[0] if gd_last else None,
+                 "ext_debt_usd": ed_last[1] if ed_last else None, "reserves_usd": float(rvr.sort_values("time")["v"].iloc[-1]),
+                 "interest": (INT_.get(py) or 0) * k_e if False else None})
+# 2027: УИХ-аар батлагдсан төсөв
+bl_p = os.path.join(D, "budget_law.json")
+BL = json.load(open(bl_p, encoding="utf-8")) if os.path.exists(bl_p) else {"years": {}, "rules": {}}
+for y, v in sorted(BL["years"].items()):
+    if y > cy:
+        last = rows[-1]
+        rows.append({"year": y, "kind": "approved", "revenue": v["revenue"] * 1e6, "expenditure": v["expenditure"] * 1e6, "balance": v["balance"] * 1e6,
+                     "gdp": last["gdp"] * nom_g if last.get("gdp") else None, "capex": v.get("investment", 0) * 1e6,
+                     "gov_debt": (last["gov_debt"] or 0) - v["balance"] * 1e6 if last.get("gov_debt") else None,     # өр ≈ өмнөх өр + алдагдал
+                     "approved": v.get("approved"), "src": v.get("src"), "bond_limit_gov": v.get("bond_limit_gov"), "bond_limit_local": v.get("bond_limit_local")})
+for r in rows:                                                       # харьцаанууд
+    g = r.get("gdp")
+    r["bal_gdp"] = round(100 * r["balance"] / g, 1) if g and r.get("balance") is not None else None
+    r["debt_gdp"] = round(100 * r["gov_debt"] / g, 1) if g and r.get("gov_debt") else None
+    r["exp_gdp"] = round(100 * r["expenditure"] / g, 1) if g and r.get("expenditure") else None
+    r["int_rev"] = round(100 * r["interest"] / r["revenue"], 1) if r.get("interest") and r.get("revenue") else None
+    r["res_months"] = round(r["reserves_usd"] / (r["imports_usd"] / 12), 1) if r.get("reserves_usd") and r.get("imports_usd") else None
+OUT_STATE = {"rows": rows, "rules": BL.get("rules", {}), "cy": cy}
+# Сүүлийн бүтэн жилийн орлого, зарлагын бүтэц
+fy = max((r["year"] for r in rows if r["kind"] == "actual" and r.get("revenue")), default=None)
+dr = load_ex("budget_rev_year"); de = load_ex("budget_exp_year")
+def struct(d_, names):
+    out = []
+    for nm, lab in names:
+        for s_ in d_["series"]:
+            if s_["k"] == [nm]:
+                vals = dict(zip([str(x)[:4] for x in d_["times"]], s_["v"]))
+                if vals.get(fy):
+                    out.append({"name": lab, "v": vals[fy]})
+    return out
+OUT_STATE["fy"] = fy
+OUT_STATE["rev_struct"] = struct(dr, [("Corporate income tax", "ААН-ийн орлогын албан татвар"), ("Personal income tax", "Хувь хүний орлогын албан татвар"), ("Value added tax", "НӨАТ"),
+    ("Social security contributions", "Нийгмийн даатгалын шимтгэл"), ("Other taxes", "Бусад татвар (роялти г.м.)"), ("Taxes on foreign trade", "Гадаад худалдааны татвар"),
+    ("Excise taxes", "Онцгой албан татвар"), ("Property taxes", "Өмчийн татвар"), ("Non-tax revenue", "Татварын бус орлого"), ("Future heritage fund", "Ирээдүйн өв сан руу")]) if dr and fy else []
+OUT_STATE["exp_struct"] = struct(de, [("Wages and salaries", "Цалин"), ("Goods and services", "Бараа, үйлчилгээ (цалингаас бусад)"), ("Subsidies and transfers", "Татаас, шилжүүлэг (тэтгэвэр, тэтгэмж)"),
+    ("Capital expenditure", "Хөрөнгө оруулалт"), ("Interest payments", "Өрийн хүү"), ("Other income", "Бусад")]) if de and fy else []
+# Аймаг, нийслэлийн төсөв: орлого, зарлага, төвөөс авсан дэмжлэг, нэг хүнд ногдох
+LR, LE, LG = (load_ex(n) for n in ("local_rev", "local_exp", "local_grants"))
+loc = []
+if LR and LE:
+    ly = max(str(x)[:4] for x in LR["times"])
+    popm = {r_["region"]: r_.get("pop") for r_ in OUT.get("regions", [])}
+    def lv(d_, reg):
+        if not d_:
+            return None
+        for s_ in d_["series"]:
+            if s_["k"] == [reg]:
+                return dict(zip([str(x)[:4] for x in d_["times"]], s_["v"]))
+        return None
+    for reg in LR["dimValues"][0]:
+        if "region" in reg.lower() and reg != "Ulaanbaatar":
+            continue
+        rv_, ev_, gv_ = lv(LR, reg) or {}, lv(LE, reg) or {}, lv(LG, reg) or {}
+        r_, e_, gr_ = rv_.get(ly), ev_.get(ly), gv_.get(ly)
+        gy = ly
+        if gr_ is None and gv_.get(str(int(ly) - 1)) is not None:        # тухайн жилийн дэмжлэг нийтлэгдээгүй бол өмнөх оных
+            gy = str(int(ly) - 1); gr_ = gv_[gy]
+        p_ = popm.get(reg)
+        loc.append({"region": reg, "year": ly, "rev": r_, "exp": e_, "grant": gr_, "bal": (r_ - e_) if r_ is not None and e_ is not None else None,
+                    "dep": (round(100 * gr_ / ev_.get(gy), 1) if ev_.get(gy) else None) if gr_ is not None else None, "grant_year": gy, "exp_pc": round(e_ * 1e6 / p_) if e_ and p_ else None,
+                    "exp_yoy": round((e_ / ev_.get(str(int(ly) - 1)) - 1) * 100, 1) if e_ and ev_.get(str(int(ly) - 1)) else None,
+                    "hist": [ev_.get(str(y_)) for y_ in range(int(ly) - 9, int(ly) + 1)]})
+OUT_STATE["local"] = loc
+# Үнэлгээ (гэрлэн дохио) ба зөвлөмж
+last_a = [r for r in rows if r["kind"] == "actual" and r.get("gdp")][-1]
+est = next((r for r in rows if r["kind"] == "estimate"), last_a)
+apr = next((r for r in rows if r["kind"] == "approved"), None)
+RU = BL.get("rules", {})
+def light(v, good, warn, higher_bad=True):
+    if v is None: return "gray"
+    return ("green" if v <= good else "yellow" if v <= warn else "red") if higher_bad else ("green" if v >= good else "yellow" if v >= warn else "red")
+checks = [
+    {"name": "Засгийн газрын өр / ДНБ", "v": est.get("debt_gdp"), "unit": "%", "limit": f"хуулийн дээд хязгаар {RU.get('debt_gdp_max', 50)}%", "light": light(est.get("debt_gdp"), 40, RU.get("debt_gdp_max", 50)),
+     "why": "Улсын нийт өрийг жилийн нийт бүтээгдэхүүнтэй харьцуулна. Өндөр бол өрийн хүүд их мөнгө явж, хямралд эмзэг болно."},
+    {"name": "Төсвийн тэнцэл / ДНБ", "v": (apr or est).get("bal_gdp"), "unit": "%", "limit": f"алдагдал ДНБ-ий {RU.get('deficit_gdp_max', 2)}%-иас ихгүй", "light": light(-((apr or est).get("bal_gdp") or 0), 1, RU.get("deficit_gdp_max", 2)),
+     "why": "Хасах бол улс орлогоосоо их зарцуулж, зөрүүг өрөөр нөхнө."},
+    {"name": "Өрийн хүү / орлого", "v": last_a.get("int_rev"), "unit": "%", "limit": "10%-иас дээш бол анхаарах", "light": light(last_a.get("int_rev"), 5, 10),
+     "why": "Татвараас орсон 100₮ тутмаас хэдийг нь өрийн хүүнд төлж байна вэ."},
+    {"name": "Валютын нөөц (импортын сараар)", "v": last_a.get("res_months"), "unit": "сар", "limit": "3 сараас доош бол эрсдэлтэй", "light": light(last_a.get("res_months"), 5, 3, higher_bad=False),
+     "why": "Экспорт зогсвол нөөцөөрөө хэдэн сарын импортыг төлж чадах вэ."},
+    {"name": "Төсвийн зарлага / ДНБ", "v": (apr or est).get("exp_gdp"), "unit": "%", "limit": "35%-иас дээш бол төрийн оролцоо өндөр", "light": light((apr or est).get("exp_gdp"), 30, 35),
+     "why": "Эдийн засаг дахь төрийн хэмжээ. Хэт өндөр бол хувийн хэвшлийн орон зайг шахна."},
+]
+recs = []
+if apr and est.get("revenue") and apr.get("expenditure") and est.get("expenditure"):
+    g_e = (apr["expenditure"] / est["expenditure"] - 1) * 100
+    recs.append(f"{apr['year']} оны батлагдсан зарлага {cy} оны тооцоолсон гүйцэтгэлээс {g_e:+.0f}% өснө. Нэрлэсэн ДНБ ~{(nom_g - 1) * 100:.0f}% өсөх тул зарлагын өсөлт эдийн засгийн өсөлтөөс хурдан байна → инфляц, ханшид дарамт.")
+if apr and apr.get("bond_limit_gov"):
+    recs.append(f"Засгийн газар {apr['bond_limit_gov']} их наяд, аймаг/нийслэл {apr.get('bond_limit_local')} их наяд ₮ хүртэл бонд гаргах эрхтэй болсон → өр өсөх, 2027 оны {OUT.get('bonds', {}).get('next', {}).get('total', 0) / 1000:.1f} тэрбум $-ын гадаад бондын төлөлттэй давхцана.")
+if last_a.get("int_rev") and last_a["int_rev"] > 4:
+    recs.append(f"Өрийн хүүнд орлогын {last_a['int_rev']:.1f}% зарцуулж байна. Хүүгийн зардлыг бууруулахын тулд өндөр хүүтэй өрийг эрт төлөх, дахин санхүүжүүлэх нь зөв.")
+rs_ = OUT_STATE["rev_struct"]
+if rs_:
+    oth = next((x["v"] for x in rs_ if x["name"].startswith("Бусад татвар")), 0); tot_ = sum(x["v"] for x in rs_ if x["v"] > 0)
+    recs.append(f"Орлогын ~{100 * oth / tot_:.0f}% нь уул уурхайн роялти зэрэг «бусад татвар»-аас бүрдэж байна → зэс, нүүрсний үнэ унахад төсөв шууд эмзэг. Тогтворжуулалтын санд илүү хуримтлуулах шаардлагатай.")
+dep_hi = sorted([l for l in loc if l["region"] not in ("Total", "Ulaanbaatar") and l["dep"]], key=lambda x: -x["dep"])[:3]
+if dep_hi:
+    recs.append("Хамгийн их төвөөс хамааралтай аймгууд: " + ", ".join(f"{AIM_MN.get(l['region'], l['region'])} ({l['dep']:.0f}%)" for l in dep_hi) + " — зарлагынхаа энэ хувийг төвийн төсвийн дэмжлэгээр санхүүжүүлдэг. Орон нутгийн өөрийн орлогын бааз (татвар, бизнес) сул.")
+OUT_STATE["checks"], OUT_STATE["recs"] = checks, recs
+# «Бараа, үйлчилгээ» дотор цалин багтдаг тул давхар тооцохгүйн тулд хасна
+_w = next((x["v"] for x in OUT_STATE["exp_struct"] if x["name"] == "Цалин"), 0)
+for x in OUT_STATE["exp_struct"]:
+    if x["name"].startswith("Бараа, үйлчилгээ"):
+        x["v"] -= _w
+OUT["state"] = OUT_STATE
 
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})
