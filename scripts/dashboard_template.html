@@ -69,6 +69,15 @@
   .intro[open] summary b{display:none} .intro p{margin:6px 0 2px}
   .lv{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-right:6px;font-weight:600}
   .lv1{background:#e3f3e6;color:#1d6b33} .lv2{background:#fff1d6;color:#8a5a00} .lv3{background:#fde3e3;color:#9b2222}
+  th.srt{cursor:pointer;user-select:none;white-space:nowrap} th.srt::after{content:" ⇅";opacity:.35;font-size:11px} th.srt.asc::after{content:" ▲";opacity:1} th.srt.desc::after{content:" ▼";opacity:1}  /* дарж эрэмбэлэх толгой */
+  .sortbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13.5px} .sortbar .lbl{color:var(--mut)}  /* эрэмбийн самбар */
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer} .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+  .mp{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc,#999);border-radius:12px;margin:8px 0;padding:10px 12px}  /* гишүүний карт */
+  .mp .rk{font:600 18px/1.2 ui-monospace,monospace;color:var(--mut);text-align:right}
+  .mp .nm{font-weight:650;font-size:15.5px} .mp .meta{color:var(--mut);font-size:12.5px}
+  .mp .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px} .mp .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em} .mp .v{font:600 15px ui-monospace,monospace}
+  .mp .bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden} .mp .bar i{display:block;height:100%;background:var(--pc,#2a78d6)}
+  .mp details{grid-column:1/-1} .mp summary{cursor:pointer;color:var(--acc);font-size:13px}
   .les,.gl{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 12px}
   .les summary,.gl summary{cursor:pointer} .les summary .s,.gl summary .s{display:block;color:var(--mut);font-size:13.5px;margin-top:3px;font-weight:400}
   .fx{background:var(--bg);border-radius:8px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:8px 0;overflow-x:auto}
@@ -306,7 +315,7 @@
   <p class="sub" id="mp-sub"></p>
   <div class="card" style="border-left:4px solid #c79a1c;font-size:14px">⚖️ <b>Мэдүүлэг бол буруутгал биш.</b> Тоо бүр гишүүний өөрөө Авлигатай тэмцэх газрын ХАСХОМ системд гаргасан албан мэдүүлгээс. Өөрчлөлтийн шалтгааныг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу. Сум ▲▼ нь тоог л заана, үнэлгээ биш.</div>
   <input id="mp-q" placeholder="Нэр, тойргоор хайх… (жишээ: Баянгол, Ганбаатар)" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
-  <div class="btns" id="mp-party"></div>
+  <div class="sortbar" id="mp-party"></div>
   <div class="btns" id="mp-sort"></div>
   <div id="mp-list"></div>
   <p class="sub">Хөрөнгө = үл хөдлөх, тээврийн хэрэгсэл, газар, хадгаламж, авлага, бусад (мал, үнэт зүйл, хувьцаа). Орлого = өөрийн + гэр бүлийн. Өөрчлөлт: өмнөх оны суурь 50 сая₮-өөс бага бол хувь тооцохгүй; 500%-иас их бол «500%+». Нэг жилийн нийт дүн бусад жилээсээ 20 дахин зөрвөл нэгжийн алдаа байж болзошгүй гэж тэмдэглэн харьцуулалтад оруулахгүй.</p>
@@ -1774,7 +1783,7 @@ function renderDemo() {
 
 // ===== 18. Тендер таб: салбар бүрийн сүүлийн тендер (Шилэн данс 1831) + хасагдсан шалтгаан + гарын авлага =====
 const TCAT = {works: "🏗 Ажил", goods: "📦 Бараа", consult: "🧠 Зөвлөх үйлчилгээ", service: "🛠 Бусад үйлчилгээ"};   // салбарын нэр
-let TK = "works";                                                                 // сонгосон салбар
+let TK = "works", TS = "new";                                                     // сонгосон салбар, эрэмбэ
 function renderTender() {
   if (TGUIDE.title) $("td-title").textContent = TGUIDE.title;                    // гарчиг
   const C = TLATEST.cats || {}, S = TLATEST.stats || {};
@@ -1783,7 +1792,8 @@ function renderTender() {
     $("td-cats").innerHTML = `<div class="card">${Object.values(TCAT).join(" · ")} — <a href="https://www.tender.gov.mn" target="_blank" rel="noopener">tender.gov.mn</a></div>`; return renderTGuide();
   }
   $("td-upd").textContent = `Шинэчилсэн: ${TLATEST.updated} · ${(TLATEST.months || []).join(", ")} сарын тайлан · эх сурвалж: ${TLATEST.source}`;
-  const st = S[TK] || {}, L = C[TK] || [];                                       // сонгосон салбарын тоо, жагсаалт
+  const TSORT = {new: ["Шинэ эхэндээ", () => 0], bud: ["Төсөв ↓ ихээс бага", (a, b) => (b.budget || 0) - (a.budget || 0)], budu: ["Төсөв ↑ багаас их", (a, b) => (a.budget || 0) - (b.budget || 0)], az: ["Нэр А–Я", (a, b) => a.name.localeCompare(b.name, "mn")], open: ["Явагдаж буй эхэндээ", (a, b) => (a.winner ? 1 : 0) - (b.winner ? 1 : 0)]};
+  const st = S[TK] || {}, L = [...(C[TK] || [])].sort(TSORT[TS][1]);                                       // сонгосон салбарын тоо, жагсаалт
   const bar = (n, max) => `<span style="display:inline-block;height:8px;border-radius:4px;background:#c23b3b;width:${Math.max(4, n / max * 100)}%"></span>`;
   const rmax = Math.max(1, ...(st.reasons || []).map(r => r[1]));
   $("td-cats").innerHTML = `<div class="btns" style="margin:6px 0">${Object.entries(TCAT).map(([k, n]) => `<button class="btn${k === TK ? " pri" : ""}" data-tk="${k}">${n} (${S[k]?.lots || 0})</button>`).join("")}</div>
@@ -1791,13 +1801,14 @@ function renderTender() {
       <h4 style="margin:10px 0 4px">❌ Яагаад хасагдсан бэ? (${st.rejections || 0} тохиолдол, албан тайлбараар)</h4>
       ${(st.reasons || []).map(([c, n, ex]) => `<details style="margin:4px 0"><summary><b>${esc(c)}</b> — ${n} ${bar(n, rmax)}</summary>${ex.map(e => `<p class="sub" style="margin:4px 0 4px 12px">«${esc(e)}»</p>`).join("")}</details>`).join("") || `<p class="sub">Энэ салбарт татгалзсан тайлбар ирээгүй.</p>`}
       <p class="sub">Хасагдсан компани, хүний нэрийг нууцалсан. Зорилго: ижил алдаа давтахгүй байх.</p></div>
-    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? "🟡" : "🟢"} ${esc(t.name)}<br><span class="sub">${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span><br><button class="btn" style="padding:3px 9px;font-size:12.5px;margin-top:3px" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>
+    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><div class="sortbar"><span class="lbl">Эрэмбэ:</span>${Object.entries(TSORT).map(([k, [l]]) => `<button class="chip${k === TS ? " on" : ""}" data-ts="${k}">${l}</button>`).join("")}</div><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? "🟡" : "🟢"} ${esc(t.name)}<br><span class="sub">${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span><br><button class="btn" style="padding:3px 9px;font-size:12.5px;margin-top:3px" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>
       <p class="sub">🟡 шалгарсан нь хараахан тайлагнагдаагүй · 🟢 шалгарсан. Товч дарахад код хуулагдаж tender.gov.mn нээгдэнэ — хайлтын талбарт буулгана. Шалгарсан компанийн нэр нь захиалагчийн Шилэн дансанд тайлагнасан албан мэдээлэл.</p></div>`;
   $("td-cats").querySelectorAll("[data-tcode]").forEach(b => b.onclick = () => {   // кодыг хуулж, хайлтын хуудсыг нээнэ
     try { navigator.clipboard?.writeText(b.dataset.tcode); } catch (e) {}
     b.textContent = "✔ " + b.dataset.tcode + " хуулагдлаа — хайлтад буулгана уу";
     window.open("https://www.tender.gov.mn/mn/invitation", "_blank", "noopener");
   });
+  $("td-cats").querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { TS = b.dataset.ts; renderTender(); });
   $("td-cats").querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { TK = b.dataset.tk; renderTender(); });
   renderTGuide();
 }
@@ -1808,35 +1819,49 @@ function renderTGuide() {                                                       
 }
 
 // ===== 19. УИХ гишүүд: ХАСХОМ мэдүүлэг (буруутгалгүй, зөвхөн тоо) =====
-let MP_P = "", MP_S = "assets";                                                   // сонгосон нам, эрэмбэ
+let MP_P = "", MP_S = "assets", MP_D = -1;                                        // нам, эрэмбийн талбар, чиглэл (-1 = ихээс бага)
+const PCOL = {"Монгол Ардын нам": "#d64545", "Ардчилсан нам": "#2a78d6", "Хүн нам": "#8a5cc2", "Иргэний зориг ногоон нам": "#2e9e5b", "Үндэсний эвсэл": "#c79a1c"};   // намын өнгө
 const mpAmt = v => v == null ? "—" : v >= 1e9 ? fmt(v / 1e9, 2) + " тэрбум₮" : fmt(v / 1e6, 1) + " сая₮";   // ₮ → уншигдах
-const chg = v => v == null ? "" : `<span style="color:${v >= 0 ? "#2e9e5b" : "#c23b3b"}">${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}</span>`;
+const chg = v => v == null ? "" : ` <span style="color:${v >= 0 ? "#2e9e5b" : "#c23b3b"};font-size:12px">${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}</span>`;
+const mpLoans = m => (m.years || []).at(-1)?.loans ?? null;                        // сүүлийн оны зээл
+const MP_KEYS = [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Хөрөнгийн өөрчлөлт"], ["loans", "Зээл"], ["name", "Нэр"]];
 function renderMps() {
   const M = MPS.members || []; if (!M.length) { $("mp-sub").textContent = "Өгөгдөл хараахан ороогүй."; return; }
   $("mp-sub").textContent = `${M.length} гишүүн · ${MPS.source} · шинэчилсэн ${MPS.updated} · мэдүүлэг жилд 1 удаа`;
   const P = {}; M.forEach(m => P[m.party || "?"] = (P[m.party || "?"] || 0) + 1);   // нам бүрийн тоо
-  $("mp-party").innerHTML = [["", `Бүгд (${M.length})`], ...Object.entries(P).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, `${k} (${v})`])]
-    .map(([k, l]) => `<button class="btn${k === MP_P ? " pri" : ""}" data-mp="${esc(k)}">${esc(l)}</button>`).join("");
-  $("mp-sort").innerHTML = "Эрэмбэ: " + [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Өөрчлөлт"], ["name", "Нэр"]]
-    .map(([k, l]) => `<button class="btn${k === MP_S ? " pri" : ""}" data-ms="${k}">${l}</button>`).join("");
+  $("mp-party").innerHTML = [["", `Бүгд ${M.length}`], ...Object.entries(P).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, `${k} ${v}`])]
+    .map(([k, l]) => `<button class="chip${k === MP_P ? " on" : ""}" data-mp="${esc(k)}">${k ? `<span style="color:${PCOL[k] || "#999"}">●</span> ` : ""}${esc(l)}</button>`).join("");
+  const isName = MP_S === "name";
+  $("mp-sort").className = "sortbar";
+  $("mp-sort").innerHTML = `<span class="lbl">Эрэмбэ:</span>` + MP_KEYS.map(([k, l]) => `<button class="chip${k === MP_S ? " on" : ""}" data-ms="${k}">${l}</button>`).join("") +
+    `<button class="chip" id="mp-dir" title="Чиглэл солих" style="border-color:var(--acc);color:var(--acc);font-weight:600">${isName ? (MP_D < 0 ? "А → Я" : "Я → А") : (MP_D < 0 ? "↓ Ихээс бага" : "↑ Багаас их")}</button>`;
   const q = ($("mp-q").value || "").toLowerCase();
-  const odd = m => m.flags?.length > 0;                                            // олон жилийн мэдүүлэг 20×-ээс их зөрсөн (нэгжийн алдаа байж болзошгүй)
-  const val = m => MP_S !== "name" && odd(m) ? -1e18 : (m[MP_S] ?? -1e17);       // шалгах шаардлагатайг эрэмбийн төгсгөлд
-  const L = M.filter(m => (!MP_P || m.party === MP_P) && (!q || (m.name + (m.constituency || "")).toLowerCase().includes(q)))
-    .sort((a, b) => MP_S === "name" ? a.name.localeCompare(b.name, "mn") : val(b) - val(a));
-  const top = Math.max(...M.filter(m => !odd(m)).map(m => m.assets || 0)) || 1;   // шалгах шаардлагатайг масштабаас хасна
-  $("mp-list").innerHTML = L.map(m => {
-    const o = odd(m);
+  const odd = m => m.flags?.length > 0;                                            // олон жилийн мэдүүлэг 20×-ээс их зөрсөн
+  const get = m => MP_S === "loans" ? mpLoans(m) : m[MP_S];
+  const L = M.filter(m => (!MP_P || m.party === MP_P) && (!q || (m.name + " " + (m.constituency || "")).toLowerCase().includes(q)))
+    .sort((a, b) => {
+      if (isName) return (MP_D < 0 ? 1 : -1) * a.name.localeCompare(b.name, "mn");    // А–Я
+      const oa = odd(a), ob = odd(b); if (oa !== ob) return oa ? 1 : -1;             // нэгж шалгахыг үргэлж төгсгөлд
+      const va = get(a), vb = get(b); if (va == null || vb == null) return va == null ? 1 : -1;   // хоосныг төгсгөлд
+      return MP_D < 0 ? vb - va : va - vb;
+    });
+  const mxA = Math.max(...M.filter(m => !odd(m)).map(m => m.assets || 0)) || 1, mxI = Math.max(...M.filter(m => !odd(m)).map(m => m.income || 0)) || 1;
+  $("mp-list").innerHTML = `<p class="sub">${L.length} гишүүн харагдаж байна</p>` + L.map((m, i) => {
+    const o = odd(m), pc = PCOL[m.party] || "#999";
     const yrs = (m.years || []).map(y => `<tr${y.unit_suspect ? ' style="opacity:.6"' : ""}><td>${y.year}${y.unit_suspect ? " ⚠" : ""}</td><td>${mpAmt(y.assets)}</td><td>${mpAmt((y.income_own || 0) + (y.income_family || 0))}</td><td>${mpAmt(y.loans)}</td></tr>`).join("");
-    return `<details class="les"><summary><b>${esc(m.name)}</b> <span class="sub">· ${esc(m.party || "")}${m.constituency ? " · " + esc(m.constituency) : " · намын жагсаалт"}</span>
-      <span class="s">Хөрөнгө ${m.last_year || ""}: <b>${mpAmt(m.assets)}</b> ${chg(m.assets_chg)} · Орлого: <b>${mpAmt(m.income)}</b> ${chg(m.income_chg)}${!m.years?.length ? " · мэдүүлэг олдсонгүй" : ""}${o ? " · ⚠ нэгж шалгах (эрэмбэд ороогүй)" : ""}</span>
-      <span style="display:block;height:6px;border-radius:3px;background:#2a78d6;margin-top:4px;width:${o ? 0 : Math.min(100, Math.max(1, (m.assets || 0) / top * 100))}%"></span></summary>
-      ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого (гэр бүлийн хамт)</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
-      ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}
-      <p>${m.xacxom ? `<a class="btn" href="${esc(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${esc(m.profile)}" target="_blank" rel="noopener">parliament.mn ↗</a></p></details>`;
+    return `<div class="mp" style="--pc:${pc}"><div class="rk">${i + 1}</div><div>
+      <div class="nm">${esc(m.name)}</div>
+      <div class="meta">${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) : "намын жагсаалт"}${m.last_year ? " · " + m.last_year + " оны мэдүүлэг" : " · мэдүүлэг олдсонгүй"}${o ? " · ⚠ нэгж шалгах" : ""}</div>
+      <div class="nums"><div><div class="k">Хөрөнгө</div><div class="v">${mpAmt(m.assets)}${chg(m.assets_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.assets || 0) / mxA * 100)}%"></i></div></div>
+        <div><div class="k">Орлого (гэр бүлийн хамт)</div><div class="v">${mpAmt(m.income)}${chg(m.income_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.income || 0) / mxI * 100)}%"></i></div></div></div></div>
+      <details><summary>Он бүрээр, эх сурвалж</summary>
+        ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
+        ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}
+        <p>${m.xacxom ? `<a class="btn" href="${esc(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${esc(m.profile)}" target="_blank" rel="noopener">parliament.mn ↗</a></p></details></div>`;
   }).join("") || `<p class="sub">Олдсонгүй.</p>`;
   $("mp-party").querySelectorAll("[data-mp]").forEach(b => b.onclick = () => { MP_P = b.dataset.mp; renderMps(); });
-  $("mp-sort").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { MP_S = b.dataset.ms; renderMps(); });
+  $("mp-sort").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { MP_S = b.dataset.ms; MP_D = -1; renderMps(); });   // шинэ талбар → ихээс бага (нэр бол А–Я)
+  $("mp-dir").onclick = () => { MP_D = -MP_D; renderMps(); };
 }
 $("mp-q").oninput = renderMps;
 // ===== 20. Шилэн данс: хамгийн их төлбөр авсан 10 байгууллага (Улсын санхүү таб) =====
@@ -1849,6 +1874,38 @@ function renderShTop() {
     ${SHTOP.cats?.length ? `<p class="sub" style="margin-top:8px"><b>Зардлын ангилал:</b> ${SHTOP.cats.slice(0, 8).map(c => `${esc(c.name)} ${mpAmt(c.amount)}`).join(" · ")}</p>` : ""}
     <p class="sub">Эх сурвалж: Шилэн данс (shilendans.gov.mn). Төлбөр авсан нь буруу зүйл гэсэн үг биш: ихэнх нь цалин, тэтгэвэр, барилгын гэрээ.</p>`;
 }
+
+// ===== 21. Сайт даяар: хүснэгтийн толгойг дарж эрэмбэлэх (А–Я / их→бага) =====
+// «1.2 тэрбум₮», «35%», «12,500», «2025» гэх мэт утгыг тоо болгон харьцуулна; текст бол монгол цагаан толгойгоор.
+const UNIT = [[/их наяд/, 1e12], [/тэрбум/, 1e9], [/сая/, 1e6], [/мянга/, 1e3]];
+function cellVal(td) {
+  const t = (td?.innerText || "").trim();
+  const m = t.replace(/\s/g, "").match(/^[^\d−-]*([−-]?\d[\d,]*\.?\d*)/);           // эхний тоо (−, таслалтай)
+  if (!m || /^[A-Za-zА-Яа-яӨөҮүЁё]{3,}/.test(t)) return {t, n: null};           // үгээр эхэлсэн бол текст
+  let n = parseFloat(m[1].replace(/,/g, "").replace("−", "-"));
+  for (const [re, k] of UNIT) if (re.test(t)) { n *= k; break; }
+  return {t, n};
+}
+document.addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th || th.closest(".doc")) return;      // бөглөх маягтыг алгасна
+  const tr = th.parentElement, table = th.closest("table"); if (!table || tr !== table.rows[0]) return;
+  if (table.querySelector("th[onclick], th.sort")) return;                         // өөрийн эрэмбэтэй хүснэгт (аймаг, хүн ам) — хөндөхгүй
+  const col = [...tr.children].indexOf(th);
+  const rows = [...table.rows].slice(1).filter(r => r.children.length > col && !r.querySelector("th"));
+  if (rows.length < 2) return;
+  const dir = th.classList.contains("desc") ? 1 : -1;                             // 1-р дарахад их→бага (тоо) / А→Я (текст)
+  [...tr.children].forEach(x => x.classList.remove("asc", "desc"));
+  const vals = rows.map(r => [r, cellVal(r.children[col])]);
+  const numeric = vals.filter(([, v]) => v.n != null).length >= vals.length * 0.6;
+  vals.sort(([, a], [, b]) => numeric ? ((a.n ?? -Infinity) - (b.n ?? -Infinity)) * dir : a.t.localeCompare(b.t, "mn") * -dir);
+  th.classList.add(numeric ? (dir < 0 ? "desc" : "asc") : (dir < 0 ? "asc" : "desc"));
+  const body = rows[0].parentElement; vals.forEach(([r]) => body.appendChild(r));
+});
+// Толгой бүрт «⇅» тэмдэг (эрэмбэлэх боломжтойг харуулна) — хүснэгт шинээр зурагдах бүрт
+new MutationObserver(() => document.querySelectorAll("table:not(.doc table) tr:first-child > th:not(.srt)").forEach(th => {
+  const tb = th.closest("table"); if (tb.rows.length > 2 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt");
+})).observe(document.body, {childList: true, subtree: true});
+document.querySelectorAll("table tr:first-child > th").forEach(th => { const tb = th.closest("table"); if (tb.rows.length > 2 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt"); });
 
 renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
