@@ -1,0 +1,953 @@
+﻿time,Region,value
+2025,"Total",1011078.0
+2024,"Total",997023.0
+2023,"Total",983485.0
+2022,"Total",941547.0
+2021,"Total",920165.0
+2020,"Total",908712.0
+2019,"Total",897427.0
+2018,"Total",894496.0
+2017,"Total",885639.0
+2016,"Total",869849.0
+2015,"Total",859106.0
+2014,"Total",823412.0
+2013,"Total",794090.0
+2012,"Total",768263.0
+2011,"Total",759915.0
+2010,"Total",742274.0
+2009,"Total",716521.0
+2008,"Total",677768.0
+2007,"Total",645662.0
+2006,"Total",632508.0
+2005,"Total",611026.0
+2004,"Total",596400.0
+2003,"Total",585648.0
+2002,"Total",568625.0
+2001,"Total",559610.0
+2000,"Total",553990.0
+1999,"Total",541149.0
+1989,"Total",427834.0
+1979,"Total",311015.0
+1969,"Total",252259.0
+1963,"Total",235232.0
+1953,"Total",241189.0
+1944,"Total",213399.0
+1935,"Total",198792.0
+2025,"Western region",111426.0
+2024,"Western region",112145.0
+2023,"Western region",111637.0
+2022,"Western region",110046.0
+2021,"Western region",109411.0
+2020,"Western region",106848.0
+2019,"Western region",105274.0
+2018,"Western region",107712.0
+2017,"Western region",106024.0
+2016,"Western region",104241.0
+2015,"Western region",102767.0
+2014,"Western region",100483.0
+2013,"Western region",97771.0
+2012,"Western region",95743.0
+2011,"Western region",96791.0
+2010,"Western region",96489.0
+2009,"Western region",97659.0
+2008,"Western region",96951.0
+2007,"Western region",96427.0
+2006,"Western region",97313.0
+2005,"Western region",96008.0
+2004,"Western region",95873.0
+2003,"Western region",96193.0
+2002,"Western region",96941.0
+2001,"Western region",97109.0
+2000,"Western region",97366.0
+1999,"Western region",94124.0
+1989,"Western region",80973.0
+1979,"Western region",65049.0
+1969,"Western region",58870.0
+1963,"Western region",54823.0
+1953,"Western region",57342.0
+1944,"Western region",56318.0
+1935,"Western region",44722.0
+2025,"Bayan-Ulgii",26382.0
+2024,"Bayan-Ulgii",26526.0
+2023,"Bayan-Ulgii",26329.0
+2022,"Bayan-Ulgii",25952.0
+2021,"Bayan-Ulgii",25630.0
+2020,"Bayan-Ulgii",24639.0
+2019,"Bayan-Ulgii",24327.0
+2018,"Bayan-Ulgii",24306.0
+2017,"Bayan-Ulgii",23626.0
+2016,"Bayan-Ulgii",23497.0
+2015,"Bayan-Ulgii",23082.0
+2014,"Bayan-Ulgii",22411.0
+2013,"Bayan-Ulgii",21171.0
+2012,"Bayan-Ulgii",20689.0
+2011,"Bayan-Ulgii",20995.0
+2010,"Bayan-Ulgii",20696.0
+2009,"Bayan-Ulgii",21253.0
+2008,"Bayan-Ulgii",21399.0
+2007,"Bayan-Ulgii",21186.0
+2006,"Bayan-Ulgii",21463.0
+2005,"Bayan-Ulgii",21328.0
+2004,"Bayan-Ulgii",22025.0
+2003,"Bayan-Ulgii",21753.0
+2002,"Bayan-Ulgii",21794.0
+2001,"Bayan-Ulgii",21563.0
+2000,"Bayan-Ulgii",20805.0
+1999,"Bayan-Ulgii",19270.0
+1989,"Bayan-Ulgii",17339.0
+1979,"Bayan-Ulgii",12479.0
+1969,"Bayan-Ulgii",10551.0
+1963,"Bayan-Ulgii",9744.0
+1953,"Bayan-Ulgii",8379.0
+1944,"Bayan-Ulgii",7615.0
+1935,"Bayan-Ulgii",8133.0
+2025,"Govi-Altai",16359.0
+2024,"Govi-Altai",16413.0
+2023,"Govi-Altai",16430.0
+2022,"Govi-Altai",16520.0
+2021,"Govi-Altai",16521.0
+2020,"Govi-Altai",16345.0
+2019,"Govi-Altai",16075.0
+2018,"Govi-Altai",16711.0
+2017,"Govi-Altai",16494.0
+2016,"Govi-Altai",16254.0
+2015,"Govi-Altai",16072.0
+2014,"Govi-Altai",15786.0
+2013,"Govi-Altai",15578.0
+2012,"Govi-Altai",15244.0
+2011,"Govi-Altai",15547.0
+2010,"Govi-Altai",15683.0
+2009,"Govi-Altai",15540.0
+2008,"Govi-Altai",15180.0
+2007,"Govi-Altai",15185.0
+2006,"Govi-Altai",15609.0
+2005,"Govi-Altai",15473.0
+2004,"Govi-Altai",15074.0
+2003,"Govi-Altai",15168.0
+2002,"Govi-Altai",15218.0
+2001,"Govi-Altai",15483.0
+2000,"Govi-Altai",15351.0
+1999,"Govi-Altai",14796.0
+1989,"Govi-Altai",12467.0
+1979,"Govi-Altai",10695.0
+1969,"Govi-Altai",10027.0
+1963,"Govi-Altai",9902.0
+1953,"Govi-Altai",11282.0
+1944,"Govi-Altai",10256.0
+1935,"Govi-Altai",16421.0
+2025,"Zavkhan",21586.0
+2024,"Zavkhan",21689.0
+2023,"Zavkhan",21710.0
+2022,"Zavkhan",21668.0
+2021,"Zavkhan",21616.0
+2020,"Zavkhan",21174.0
+2019,"Zavkhan",20713.0
+2018,"Zavkhan",21785.0
+2017,"Zavkhan",21474.0
+2016,"Zavkhan",21078.0
+2015,"Zavkhan",20695.0
+2014,"Zavkhan",20495.0
+2013,"Zavkhan",20156.0
+2012,"Zavkhan",19919.0
+2011,"Zavkhan",19961.0
+2010,"Zavkhan",20079.0
+2009,"Zavkhan",20643.0
+2008,"Zavkhan",20359.0
+2007,"Zavkhan",20490.0
+2006,"Zavkhan",20268.0
+2005,"Zavkhan",19929.0
+2004,"Zavkhan",19893.0
+2003,"Zavkhan",20238.0
+2002,"Zavkhan",20511.0
+2001,"Zavkhan",21136.0
+2000,"Zavkhan",21992.0
+1999,"Zavkhan",21605.0
+1989,"Zavkhan",18382.0
+1979,"Zavkhan",16129.0
+1969,"Zavkhan",15657.0
+1963,"Zavkhan",15677.0
+1953,"Zavkhan",15361.0
+1944,"Zavkhan",17933.0
+1935,"Zavkhan",0.0
+2025,"Uvs",22805.0
+2024,"Uvs",22947.0
+2023,"Uvs",22950.0
+2022,"Uvs",22369.0
+2021,"Uvs",22315.0
+2020,"Uvs",21874.0
+2019,"Uvs",21646.0
+2018,"Uvs",22047.0
+2017,"Uvs",21796.0
+2016,"Uvs",21494.0
+2015,"Uvs",21212.0
+2014,"Uvs",20719.0
+2013,"Uvs",20248.0
+2012,"Uvs",19845.0
+2011,"Uvs",19799.0
+2010,"Uvs",19732.0
+2009,"Uvs",20014.0
+2008,"Uvs",19916.0
+2007,"Uvs",19905.0
+2006,"Uvs",20100.0
+2005,"Uvs",19800.0
+2004,"Uvs",19603.0
+2003,"Uvs",19791.0
+2002,"Uvs",19758.0
+2001,"Uvs",20324.0
+2000,"Uvs",20713.0
+1999,"Uvs",20307.0
+1989,"Uvs",17676.0
+1979,"Uvs",14158.0
+1969,"Uvs",12517.0
+1963,"Uvs",11392.0
+1953,"Uvs",12653.0
+1944,"Uvs",11408.0
+1935,"Uvs",10564.0
+2025,"Khovd",24294.0
+2024,"Khovd",24570.0
+2023,"Khovd",24218.0
+2022,"Khovd",23537.0
+2021,"Khovd",23329.0
+2020,"Khovd",22816.0
+2019,"Khovd",22513.0
+2018,"Khovd",22863.0
+2017,"Khovd",22634.0
+2016,"Khovd",21918.0
+2015,"Khovd",21706.0
+2014,"Khovd",21072.0
+2013,"Khovd",20618.0
+2012,"Khovd",20046.0
+2011,"Khovd",20489.0
+2010,"Khovd",20299.0
+2009,"Khovd",20209.0
+2008,"Khovd",20097.0
+2007,"Khovd",19661.0
+2006,"Khovd",19873.0
+2005,"Khovd",19478.0
+2004,"Khovd",19278.0
+2003,"Khovd",19243.0
+2002,"Khovd",19660.0
+2001,"Khovd",18603.0
+2000,"Khovd",18505.0
+1999,"Khovd",18146.0
+1989,"Khovd",15109.0
+1979,"Khovd",11588.0
+1969,"Khovd",10118.0
+1963,"Khovd",8108.0
+1953,"Khovd",9667.0
+1944,"Khovd",9106.0
+1935,"Khovd",9604.0
+2025,"Khangai region",178698.0
+2024,"Khangai region",180058.0
+2023,"Khangai region",179321.0
+2022,"Khangai region",177586.0
+2021,"Khangai region",177129.0
+2020,"Khangai region",172943.0
+2019,"Khangai region",170468.0
+2018,"Khangai region",176687.0
+2017,"Khangai region",174558.0
+2016,"Khangai region",171038.0
+2015,"Khangai region",169327.0
+2014,"Khangai region",165535.0
+2013,"Khangai region",162417.0
+2012,"Khangai region",159854.0
+2011,"Khangai region",160165.0
+2010,"Khangai region",158480.0
+2009,"Khangai region",156924.0
+2008,"Khangai region",151021.0
+2007,"Khangai region",146002.0
+2006,"Khangai region",143942.0
+2005,"Khangai region",139545.0
+2004,"Khangai region",140457.0
+2003,"Khangai region",141472.0
+2002,"Khangai region",140222.0
+2001,"Khangai region",139724.0
+2000,"Khangai region",138851.0
+1999,"Khangai region",133373.0
+1989,"Khangai region",104366.0
+1979,"Khangai region",79654.0
+1969,"Khangai region",70071.0
+1963,"Khangai region",64640.0
+1953,"Khangai region",72515.0
+1944,"Khangai region",75499.0
+1935,"Khangai region",90443.0
+2025,"Arkhangai",27386.0
+2024,"Arkhangai",28296.0
+2023,"Arkhangai",28257.0
+2022,"Arkhangai",28219.0
+2021,"Arkhangai",28285.0
+2020,"Arkhangai",27373.0
+2019,"Arkhangai",27055.0
+2018,"Arkhangai",27912.0
+2017,"Arkhangai",27550.0
+2016,"Arkhangai",27125.0
+2015,"Arkhangai",26727.0
+2014,"Arkhangai",26809.0
+2013,"Arkhangai",26635.0
+2012,"Arkhangai",26508.0
+2011,"Arkhangai",26431.0
+2010,"Arkhangai",26452.0
+2009,"Arkhangai",25631.0
+2008,"Arkhangai",24981.0
+2007,"Arkhangai",24364.0
+2006,"Arkhangai",24504.0
+2005,"Arkhangai",24276.0
+2004,"Arkhangai",24339.0
+2003,"Arkhangai",24672.0
+2002,"Arkhangai",25048.0
+2001,"Arkhangai",25578.0
+2000,"Arkhangai",25612.0
+1999,"Arkhangai",24396.0
+1989,"Arkhangai",19063.0
+1979,"Arkhangai",16646.0
+1969,"Arkhangai",15615.0
+1963,"Arkhangai",15061.0
+1953,"Arkhangai",17236.0
+1944,"Arkhangai",18606.0
+1935,"Arkhangai",30344.0
+2025,"Bayankhongor",26956.0
+2024,"Bayankhongor",27305.0
+2023,"Bayankhongor",27101.0
+2022,"Bayankhongor",26737.0
+2021,"Bayankhongor",26625.0
+2020,"Bayankhongor",25999.0
+2019,"Bayankhongor",25570.0
+2018,"Bayankhongor",26643.0
+2017,"Bayankhongor",26270.0
+2016,"Bayankhongor",25423.0
+2015,"Bayankhongor",24821.0
+2014,"Bayankhongor",24428.0
+2013,"Bayankhongor",23796.0
+2012,"Bayankhongor",23747.0
+2011,"Bayankhongor",23370.0
+2010,"Bayankhongor",23157.0
+2009,"Bayankhongor",23008.0
+2008,"Bayankhongor",22412.0
+2007,"Bayankhongor",21661.0
+2006,"Bayankhongor",21030.0
+2005,"Bayankhongor",20935.0
+2004,"Bayankhongor",21357.0
+2003,"Bayankhongor",21527.0
+2002,"Bayankhongor",21315.0
+2001,"Bayankhongor",21317.0
+2000,"Bayankhongor",20909.0
+1999,"Bayankhongor",20630.0
+1989,"Bayankhongor",16104.0
+1979,"Bayankhongor",13583.0
+1969,"Bayankhongor",12406.0
+1963,"Bayankhongor",9889.0
+1953,"Bayankhongor",12359.0
+1944,"Bayankhongor",12059.0
+1935,"Bayankhongor",16357.0
+2025,"Bulgan",19106.0
+2024,"Bulgan",19157.0
+2023,"Bulgan",19328.0
+2022,"Bulgan",19098.0
+2021,"Bulgan",19069.0
+2020,"Bulgan",18698.0
+2019,"Bulgan",18481.0
+2018,"Bulgan",19072.0
+2017,"Bulgan",19115.0
+2016,"Bulgan",18791.0
+2015,"Bulgan",18479.0
+2014,"Bulgan",18227.0
+2013,"Bulgan",17549.0
+2012,"Bulgan",17160.0
+2011,"Bulgan",17054.0
+2010,"Bulgan",16786.0
+2009,"Bulgan",16742.0
+2008,"Bulgan",16112.0
+2007,"Bulgan",15491.0
+2006,"Bulgan",15332.0
+2005,"Bulgan",15016.0
+2004,"Bulgan",14801.0
+2003,"Bulgan",15425.0
+2002,"Bulgan",15853.0
+2001,"Bulgan",15723.0
+2000,"Bulgan",15931.0
+1999,"Bulgan",15427.0
+1989,"Bulgan",11652.0
+1979,"Bulgan",8916.0
+1969,"Bulgan",8379.0
+1963,"Bulgan",8373.0
+1953,"Bulgan",9411.0
+1944,"Bulgan",11042.0
+1935,"Bulgan",23789.0
+2025,"Orkhon",30500.0
+2024,"Orkhon",30349.0
+2023,"Orkhon",30005.0
+2022,"Orkhon",29292.0
+2021,"Orkhon",29074.0
+2020,"Orkhon",28574.0
+2019,"Orkhon",28386.0
+2018,"Orkhon",28959.0
+2017,"Orkhon",28704.0
+2016,"Orkhon",28190.0
+2015,"Orkhon",28089.0
+2014,"Orkhon",25973.0
+2013,"Orkhon",25281.0
+2012,"Orkhon",24900.0
+2011,"Orkhon",24715.0
+2010,"Orkhon",24334.0
+2009,"Orkhon",24401.0
+2008,"Orkhon",23753.0
+2007,"Orkhon",22618.0
+2006,"Orkhon",21979.0
+2005,"Orkhon",20870.0
+2004,"Orkhon",20493.0
+2003,"Orkhon",19962.0
+2002,"Orkhon",19143.0
+2001,"Orkhon",18056.0
+2000,"Orkhon",17315.0
+1999,"Orkhon",17332.0
+1989,"Orkhon",12957.0
+1979,"Orkhon",3244.0
+1969,"Orkhon",0.0
+1963,"Orkhon",0.0
+1953,"Orkhon",0.0
+1944,"Orkhon",0.0
+1935,"Orkhon",0.0
+2025,"Uvurkhangai",34449.0
+2024,"Uvurkhangai",34599.0
+2023,"Uvurkhangai",34448.0
+2022,"Uvurkhangai",34436.0
+2021,"Uvurkhangai",34424.0
+2020,"Uvurkhangai",33700.0
+2019,"Uvurkhangai",33062.0
+2018,"Uvurkhangai",34652.0
+2017,"Uvurkhangai",34173.0
+2016,"Uvurkhangai",33540.0
+2015,"Uvurkhangai",33438.0
+2014,"Uvurkhangai",33015.0
+2013,"Uvurkhangai",32421.0
+2012,"Uvurkhangai",32072.0
+2011,"Uvurkhangai",32888.0
+2010,"Uvurkhangai",32646.0
+2009,"Uvurkhangai",32349.0
+2008,"Uvurkhangai",30782.0
+2007,"Uvurkhangai",29770.0
+2006,"Uvurkhangai",29207.0
+2005,"Uvurkhangai",28793.0
+2004,"Uvurkhangai",28429.0
+2003,"Uvurkhangai",28865.0
+2002,"Uvurkhangai",28278.0
+2001,"Uvurkhangai",29313.0
+2000,"Uvurkhangai",29489.0
+1999,"Uvurkhangai",26896.0
+1989,"Uvurkhangai",21431.0
+1979,"Uvurkhangai",17900.0
+1969,"Uvurkhangai",15853.0
+1963,"Uvurkhangai",14465.0
+1953,"Uvurkhangai",15081.0
+1944,"Uvurkhangai",15037.0
+1935,"Uvurkhangai",0.0
+2025,"Khuvsgul",40301.0
+2024,"Khuvsgul",40352.0
+2023,"Khuvsgul",40182.0
+2022,"Khuvsgul",39804.0
+2021,"Khuvsgul",39652.0
+2020,"Khuvsgul",38599.0
+2019,"Khuvsgul",37914.0
+2018,"Khuvsgul",39449.0
+2017,"Khuvsgul",38746.0
+2016,"Khuvsgul",37969.0
+2015,"Khuvsgul",37773.0
+2014,"Khuvsgul",37083.0
+2013,"Khuvsgul",36735.0
+2012,"Khuvsgul",35467.0
+2011,"Khuvsgul",35707.0
+2010,"Khuvsgul",35105.0
+2009,"Khuvsgul",34793.0
+2008,"Khuvsgul",32981.0
+2007,"Khuvsgul",32098.0
+2006,"Khuvsgul",31890.0
+2005,"Khuvsgul",29655.0
+2004,"Khuvsgul",31038.0
+2003,"Khuvsgul",31021.0
+2002,"Khuvsgul",30585.0
+2001,"Khuvsgul",29737.0
+2000,"Khuvsgul",29595.0
+1999,"Khuvsgul",28692.0
+1989,"Khuvsgul",23159.0
+1979,"Khuvsgul",19365.0
+1969,"Khuvsgul",17818.0
+1963,"Khuvsgul",16852.0
+1953,"Khuvsgul",18428.0
+1944,"Khuvsgul",18755.0
+1935,"Khuvsgul",19953.0
+2025,"Central region",158704.0
+2024,"Central region",158327.0
+2023,"Central region",156784.0
+2022,"Central region",153339.0
+2021,"Central region",152420.0
+2020,"Central region",148019.0
+2019,"Central region",145256.0
+2018,"Central region",154652.0
+2017,"Central region",152071.0
+2016,"Central region",149073.0
+2015,"Central region",146942.0
+2014,"Central region",142864.0
+2013,"Central region",140152.0
+2012,"Central region",135904.0
+2011,"Central region",137116.0
+2010,"Central region",134680.0
+2009,"Central region",131287.0
+2008,"Central region",123508.0
+2007,"Central region",116762.0
+2006,"Central region",113700.0
+2005,"Central region",110379.0
+2004,"Central region",105884.0
+2003,"Central region",107086.0
+2002,"Central region",106708.0
+2001,"Central region",104691.0
+2000,"Central region",102909.0
+1999,"Central region",104915.0
+1989,"Central region",82344.0
+1979,"Central region",58222.0
+1969,"Central region",48348.0
+1963,"Central region",43887.0
+1953,"Central region",47445.0
+1944,"Central region",41212.0
+1935,"Central region",42260.0
+2025,"Govisumber",5446.0
+2024,"Govisumber",5485.0
+2023,"Govisumber",5390.0
+2022,"Govisumber",5265.0
+2021,"Govisumber",5261.0
+2020,"Govisumber",5061.0
+2019,"Govisumber",4979.0
+2018,"Govisumber",5388.0
+2017,"Govisumber",5364.0
+2016,"Govisumber",5189.0
+2015,"Govisumber",5017.0
+2014,"Govisumber",4749.0
+2013,"Govisumber",4680.0
+2012,"Govisumber",4573.0
+2011,"Govisumber",4519.0
+2010,"Govisumber",4289.0
+2009,"Govisumber",4144.0
+2008,"Govisumber",3831.0
+2007,"Govisumber",3718.0
+2006,"Govisumber",3440.0
+2005,"Govisumber",3245.0
+2004,"Govisumber",3111.0
+2003,"Govisumber",3170.0
+2002,"Govisumber",3218.0
+2001,"Govisumber",3012.0
+2000,"Govisumber",2896.0
+1999,"Govisumber",2954.0
+1989,"Govisumber",0.0
+1979,"Govisumber",0.0
+1969,"Govisumber",0.0
+1963,"Govisumber",0.0
+1953,"Govisumber",0.0
+1944,"Govisumber",0.0
+1935,"Govisumber",0.0
+2025,"Darkhan-Uul",30705.0
+2024,"Darkhan-Uul",30782.0
+2023,"Darkhan-Uul",30434.0
+2022,"Darkhan-Uul",29503.0
+2021,"Darkhan-Uul",29512.0
+2020,"Darkhan-Uul",28961.0
+2019,"Darkhan-Uul",28797.0
+2018,"Darkhan-Uul",30503.0
+2017,"Darkhan-Uul",30133.0
+2016,"Darkhan-Uul",30097.0
+2015,"Darkhan-Uul",29971.0
+2014,"Darkhan-Uul",28048.0
+2013,"Darkhan-Uul",27906.0
+2012,"Darkhan-Uul",26220.0
+2011,"Darkhan-Uul",27993.0
+2010,"Darkhan-Uul",28340.0
+2009,"Darkhan-Uul",27203.0
+2008,"Darkhan-Uul",24989.0
+2007,"Darkhan-Uul",23078.0
+2006,"Darkhan-Uul",22605.0
+2005,"Darkhan-Uul",22238.0
+2004,"Darkhan-Uul",19643.0
+2003,"Darkhan-Uul",20110.0
+2002,"Darkhan-Uul",20082.0
+2001,"Darkhan-Uul",19633.0
+2000,"Darkhan-Uul",18500.0
+1999,"Darkhan-Uul",19489.0
+1989,"Darkhan-Uul",18183.0
+1979,"Darkhan-Uul",8094.0
+1969,"Darkhan-Uul",3712.0
+1963,"Darkhan-Uul",0.0
+1953,"Darkhan-Uul",0.0
+1944,"Darkhan-Uul",0.0
+1935,"Darkhan-Uul",0.0
+2025,"Dornogovi",21861.0
+2024,"Dornogovi",21801.0
+2023,"Dornogovi",21543.0
+2022,"Dornogovi",21265.0
+2021,"Dornogovi",21115.0
+2020,"Dornogovi",20499.0
+2019,"Dornogovi",20115.0
+2018,"Dornogovi",21286.0
+2017,"Dornogovi",20844.0
+2016,"Dornogovi",20299.0
+2015,"Dornogovi",20018.0
+2014,"Dornogovi",19185.0
+2013,"Dornogovi",18554.0
+2012,"Dornogovi",17901.0
+2011,"Dornogovi",18397.0
+2010,"Dornogovi",17796.0
+2009,"Dornogovi",17170.0
+2008,"Dornogovi",16108.0
+2007,"Dornogovi",15229.0
+2006,"Dornogovi",14786.0
+2005,"Dornogovi",13968.0
+2004,"Dornogovi",13308.0
+2003,"Dornogovi",13242.0
+2002,"Dornogovi",12683.0
+2001,"Dornogovi",12194.0
+2000,"Dornogovi",11956.0
+1999,"Dornogovi",12111.0
+1989,"Dornogovi",12359.0
+1979,"Dornogovi",8747.0
+1969,"Dornogovi",7309.0
+1963,"Dornogovi",9443.0
+1953,"Dornogovi",8155.0
+1944,"Dornogovi",5402.0
+1935,"Dornogovi",0.0
+2025,"Dundgovi",14904.0
+2024,"Dundgovi",14956.0
+2023,"Dundgovi",14875.0
+2022,"Dundgovi",14892.0
+2021,"Dundgovi",14847.0
+2020,"Dundgovi",14457.0
+2019,"Dundgovi",14212.0
+2018,"Dundgovi",14863.0
+2017,"Dundgovi",14556.0
+2016,"Dundgovi",14128.0
+2015,"Dundgovi",13900.0
+2014,"Dundgovi",13448.0
+2013,"Dundgovi",13282.0
+2012,"Dundgovi",13186.0
+2011,"Dundgovi",13183.0
+2010,"Dundgovi",13092.0
+2009,"Dundgovi",13234.0
+2008,"Dundgovi",13017.0
+2007,"Dundgovi",12721.0
+2006,"Dundgovi",12730.0
+2005,"Dundgovi",12628.0
+2004,"Dundgovi",12458.0
+2003,"Dundgovi",12540.0
+2002,"Dundgovi",12439.0
+2001,"Dundgovi",12593.0
+2000,"Dundgovi",12506.0
+1999,"Dundgovi",12276.0
+1989,"Dundgovi",10330.0
+1979,"Dundgovi",8201.0
+1969,"Dundgovi",7022.0
+1963,"Dundgovi",7250.0
+1953,"Dundgovi",8052.0
+1944,"Dundgovi",7893.0
+1935,"Dundgovi",0.0
+2025,"Umnugovi",27105.0
+2024,"Umnugovi",26075.0
+2023,"Umnugovi",25336.0
+2022,"Umnugovi",23712.0
+2021,"Umnugovi",23164.0
+2020,"Umnugovi",22013.0
+2019,"Umnugovi",21106.0
+2018,"Umnugovi",21980.0
+2017,"Umnugovi",21278.0
+2016,"Umnugovi",20669.0
+2015,"Umnugovi",20098.0
+2014,"Umnugovi",19331.0
+2013,"Umnugovi",18788.0
+2012,"Umnugovi",17829.0
+2011,"Umnugovi",17082.0
+2010,"Umnugovi",16112.0
+2009,"Umnugovi",15258.0
+2008,"Umnugovi",14260.0
+2007,"Umnugovi",13220.0
+2006,"Umnugovi",12699.0
+2005,"Umnugovi",12798.0
+2004,"Umnugovi",12461.0
+2003,"Umnugovi",12128.0
+2002,"Umnugovi",11873.0
+2001,"Umnugovi",11671.0
+2000,"Umnugovi",11616.0
+1999,"Umnugovi",11633.0
+1989,"Umnugovi",9539.0
+1979,"Umnugovi",7277.0
+1969,"Umnugovi",6542.0
+1963,"Umnugovi",5775.0
+1953,"Umnugovi",6554.0
+1944,"Umnugovi",5776.0
+1935,"Umnugovi",9552.0
+2025,"Selenge",29932.0
+2024,"Selenge",30332.0
+2023,"Selenge",30361.0
+2022,"Selenge",29966.0
+2021,"Selenge",29947.0
+2020,"Selenge",29359.0
+2019,"Selenge",29004.0
+2018,"Selenge",30123.0
+2017,"Selenge",29912.0
+2016,"Selenge",29521.0
+2015,"Selenge",29316.0
+2014,"Selenge",30040.0
+2013,"Selenge",29665.0
+2012,"Selenge",29416.0
+2011,"Selenge",29041.0
+2010,"Selenge",28416.0
+2009,"Selenge",28159.0
+2008,"Selenge",26209.0
+2007,"Selenge",24050.0
+2006,"Selenge",23467.0
+2005,"Selenge",22193.0
+2004,"Selenge",22405.0
+2003,"Selenge",22639.0
+2002,"Selenge",22703.0
+2001,"Selenge",22122.0
+2000,"Selenge",21757.0
+1999,"Selenge",22814.0
+1989,"Selenge",10221.0
+1979,"Selenge",8848.0
+1969,"Selenge",9223.0
+1963,"Selenge",7897.0
+1953,"Selenge",7505.0
+1944,"Selenge",4336.0
+1935,"Selenge",10068.0
+2025,"Tuv",28751.0
+2024,"Tuv",28896.0
+2023,"Tuv",28845.0
+2022,"Tuv",28736.0
+2021,"Tuv",28574.0
+2020,"Tuv",27669.0
+2019,"Tuv",27043.0
+2018,"Tuv",30509.0
+2017,"Tuv",29984.0
+2016,"Tuv",29170.0
+2015,"Tuv",28622.0
+2014,"Tuv",28063.0
+2013,"Tuv",27277.0
+2012,"Tuv",26779.0
+2011,"Tuv",26901.0
+2010,"Tuv",26635.0
+2009,"Tuv",26119.0
+2008,"Tuv",25094.0
+2007,"Tuv",24746.0
+2006,"Tuv",23973.0
+2005,"Tuv",23309.0
+2004,"Tuv",22498.0
+2003,"Tuv",23257.0
+2002,"Tuv",23710.0
+2001,"Tuv",23466.0
+2000,"Tuv",23678.0
+1999,"Tuv",23638.0
+1989,"Tuv",21712.0
+1979,"Tuv",17055.0
+1969,"Tuv",14540.0
+1963,"Tuv",13522.0
+1953,"Tuv",17179.0
+1944,"Tuv",17805.0
+1935,"Tuv",22640.0
+2025,"Eastern region",71749.0
+2024,"Eastern region",71376.0
+2023,"Eastern region",70684.0
+2022,"Eastern region",69576.0
+2021,"Eastern region",68678.0
+2020,"Eastern region",66610.0
+2019,"Eastern region",65009.0
+2018,"Eastern region",67992.0
+2017,"Eastern region",66768.0
+2016,"Eastern region",64669.0
+2015,"Eastern region",63651.0
+2014,"Eastern region",61718.0
+2013,"Eastern region",60371.0
+2012,"Eastern region",59631.0
+2011,"Eastern region",59048.0
+2010,"Eastern region",58209.0
+2009,"Eastern region",57469.0
+2008,"Eastern region",54530.0
+2007,"Eastern region",51728.0
+2006,"Eastern region",50639.0
+2005,"Eastern region",49367.0
+2004,"Eastern region",48688.0
+2003,"Eastern region",47963.0
+2002,"Eastern region",47593.0
+2001,"Eastern region",47469.0
+2000,"Eastern region",47683.0
+1999,"Eastern region",47464.0
+1989,"Eastern region",52020.0
+1979,"Eastern region",37621.0
+1969,"Eastern region",27525.0
+1963,"Eastern region",23620.0
+1953,"Eastern region",32241.0
+1944,"Eastern region",30830.0
+1935,"Eastern region",17893.0
+2025,"Dornod",25820.0
+2024,"Dornod",25633.0
+2023,"Dornod",25347.0
+2022,"Dornod",24919.0
+2021,"Dornod",24720.0
+2020,"Dornod",24007.0
+2019,"Dornod",23378.0
+2018,"Dornod",24552.0
+2017,"Dornod",24058.0
+2016,"Dornod",23324.0
+2015,"Dornod",22916.0
+2014,"Dornod",22405.0
+2013,"Dornod",22105.0
+2012,"Dornod",21890.0
+2011,"Dornod",21921.0
+2010,"Dornod",21565.0
+2009,"Dornod",21323.0
+2008,"Dornod",20399.0
+2007,"Dornod",19205.0
+2006,"Dornod",18610.0
+2005,"Dornod",18087.0
+2004,"Dornod",17734.0
+2003,"Dornod",17079.0
+2002,"Dornod",17065.0
+2001,"Dornod",17110.0
+2000,"Dornod",17265.0
+1999,"Dornod",17215.0
+1989,"Dornod",17463.0
+1979,"Dornod",12142.0
+1969,"Dornod",9513.0
+1963,"Dornod",7291.0
+1953,"Dornod",11445.0
+1944,"Dornod",9683.0
+1935,"Dornod",0.0
+2025,"Sukhbaatar",19882.0
+2024,"Sukhbaatar",19700.0
+2023,"Sukhbaatar",19481.0
+2022,"Sukhbaatar",19131.0
+2021,"Sukhbaatar",18817.0
+2020,"Sukhbaatar",18231.0
+2019,"Sukhbaatar",17725.0
+2018,"Sukhbaatar",18268.0
+2017,"Sukhbaatar",18005.0
+2016,"Sukhbaatar",17561.0
+2015,"Sukhbaatar",17251.0
+2014,"Sukhbaatar",16679.0
+2013,"Sukhbaatar",16413.0
+2012,"Sukhbaatar",15984.0
+2011,"Sukhbaatar",15767.0
+2010,"Sukhbaatar",15486.0
+2009,"Sukhbaatar",15191.0
+2008,"Sukhbaatar",14620.0
+2007,"Sukhbaatar",13753.0
+2006,"Sukhbaatar",13484.0
+2005,"Sukhbaatar",13339.0
+2004,"Sukhbaatar",13224.0
+2003,"Sukhbaatar",13316.0
+2002,"Sukhbaatar",13065.0
+2001,"Sukhbaatar",13038.0
+2000,"Sukhbaatar",12920.0
+1999,"Sukhbaatar",12780.0
+1989,"Sukhbaatar",17921.0
+1979,"Sukhbaatar",13512.0
+1969,"Sukhbaatar",7706.0
+1963,"Sukhbaatar",10252.0
+1953,"Sukhbaatar",9278.0
+1944,"Sukhbaatar",9224.0
+1935,"Sukhbaatar",0.0
+2025,"Khentii",26047.0
+2024,"Khentii",26043.0
+2023,"Khentii",25856.0
+2022,"Khentii",25526.0
+2021,"Khentii",25141.0
+2020,"Khentii",24372.0
+2019,"Khentii",23906.0
+2018,"Khentii",25172.0
+2017,"Khentii",24705.0
+2016,"Khentii",23784.0
+2015,"Khentii",23484.0
+2014,"Khentii",22634.0
+2013,"Khentii",21853.0
+2012,"Khentii",21757.0
+2011,"Khentii",21360.0
+2010,"Khentii",21158.0
+2009,"Khentii",20955.0
+2008,"Khentii",19511.0
+2007,"Khentii",18770.0
+2006,"Khentii",18545.0
+2005,"Khentii",17941.0
+2004,"Khentii",17730.0
+2003,"Khentii",17568.0
+2002,"Khentii",17463.0
+2001,"Khentii",17321.0
+2000,"Khentii",17498.0
+1999,"Khentii",17469.0
+1989,"Khentii",16636.0
+1979,"Khentii",11967.0
+1969,"Khentii",10306.0
+1963,"Khentii",6077.0
+1953,"Khentii",11518.0
+1944,"Khentii",11923.0
+1935,"Khentii",17893.0
+2025,"Ulaanbaatar",490501.0
+2024,"Ulaanbaatar",475117.0
+2023,"Ulaanbaatar",465059.0
+2022,"Ulaanbaatar",431000.0
+2021,"Ulaanbaatar",412527.0
+2020,"Ulaanbaatar",414292.0
+2019,"Ulaanbaatar",411420.0
+2018,"Ulaanbaatar",387453.0
+2017,"Ulaanbaatar",386218.0
+2016,"Ulaanbaatar",380828.0
+2015,"Ulaanbaatar",376419.0
+2014,"Ulaanbaatar",352812.0
+2013,"Ulaanbaatar",333379.0
+2012,"Ulaanbaatar",317131.0
+2011,"Ulaanbaatar",306795.0
+2010,"Ulaanbaatar",294416.0
+2009,"Ulaanbaatar",273182.0
+2008,"Ulaanbaatar",251758.0
+2007,"Ulaanbaatar",234743.0
+2006,"Ulaanbaatar",226914.0
+2005,"Ulaanbaatar",215727.0
+2004,"Ulaanbaatar",205498.0
+2003,"Ulaanbaatar",192934.0
+2002,"Ulaanbaatar",177161.0
+2001,"Ulaanbaatar",170617.0
+2000,"Ulaanbaatar",167181.0
+1999,"Ulaanbaatar",161273.0
+1989,"Ulaanbaatar",108131.0
+1979,"Ulaanbaatar",70469.0
+1969,"Ulaanbaatar",47445.0
+1963,"Ulaanbaatar",48262.0
+1953,"Ulaanbaatar",31646.0
+1944,"Ulaanbaatar",9540.0
+1935,"Ulaanbaatar",3474.0
+2025,"Ulaanbaatar",490501.0
+2024,"Ulaanbaatar",475117.0
+2023,"Ulaanbaatar",465059.0
+2022,"Ulaanbaatar",431000.0
+2021,"Ulaanbaatar",412527.0
+2020,"Ulaanbaatar",414292.0
+2019,"Ulaanbaatar",411420.0
+2018,"Ulaanbaatar",387453.0
+2017,"Ulaanbaatar",386218.0
+2016,"Ulaanbaatar",380828.0
+2015,"Ulaanbaatar",376419.0
+2014,"Ulaanbaatar",352812.0
+2013,"Ulaanbaatar",333379.0
+2012,"Ulaanbaatar",317131.0
+2011,"Ulaanbaatar",306795.0
+2010,"Ulaanbaatar",294416.0
+2009,"Ulaanbaatar",273182.0
+2008,"Ulaanbaatar",251758.0
+2007,"Ulaanbaatar",234743.0
+2006,"Ulaanbaatar",226914.0
+2005,"Ulaanbaatar",215727.0
+2004,"Ulaanbaatar",205498.0
+2003,"Ulaanbaatar",192934.0
+2002,"Ulaanbaatar",177161.0
+2001,"Ulaanbaatar",170617.0
+2000,"Ulaanbaatar",167181.0
+1999,"Ulaanbaatar",161273.0
+1989,"Ulaanbaatar",108131.0
+1979,"Ulaanbaatar",70469.0
+1969,"Ulaanbaatar",47445.0
+1963,"Ulaanbaatar",48262.0
+1953,"Ulaanbaatar",31646.0
+1944,"Ulaanbaatar",9540.0
+1935,"Ulaanbaatar",3474.0
