@@ -1,41 +1,46 @@
 {
- "html_head": "<!doctype html><html lang=\"mn\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no\"><meta name=\"theme-color\" content=\"#000000\"/><meta name=\"author\" content=\"mongolbank\"/><meta name=\"generator\" content=\"mongolbank\"/><meta name=\"keywords\" content=\"Ð¼Ð¾Ð½Ð³Ð¾Ð»Ð±Ð°Ð½Ðº, ÑÑÐ°ÑÐ¸ÑÑÐ¸Ðº, Ð¼Ð¾Ð½Ð³Ð¾Ð»Ð±Ð°Ð½Ðº ÑÑÐ°ÑÐ¸ÑÑÐ¸Ðº, mongolbank statistics, central bank statistics, statistic, bom statistic\"/><meta property=\"og:type\" content=\"article\"/><meta property=\"og:url\" content=\"https://stat.mongolbank.mn\"/><meta property=\"og:image\" content=\"https://www.mongolbank.mn/mn/images/mongolbank-1.jpg\"/><link rel=\"icon\" href=\"/favicon.ico\"/><link rel=\"canonical\" href=\"https://stat.mongolbank.mn\"/><link rel=\"apple-touch-icon\" href=\"/logo192.png\"/><link rel=\"manifest\" href=\"/manifest.json\"/><script defer=\"defer\" src=\"/static/js/main.4d0e6fc6.js\"></script><link href=\"/static/css/main.fb212b2e.css\" rel=\"stylesheet\"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id=\"root\"></div></body></html>",
- "scripts": [
-  "/static/js/main.4d0e6fc6.js"
- ],
- "urls": [
-  "CTX: .toDate(),a=gI()(t).format(\"YYYY-MM-DD\"),r=gI()(e).format(\"YYYY-MM-DD\"),n=await fetch(vI()+`schedule/data?lang=${h}&startdate=${a}&enddate=${r}`,{method:\"POST\"}),i=await n.json(),s=[];i.success?(l(i.result),i.result.forEach(t=>{s.push(t.DATA)}),u",
-  "CTX: 1)}catch(t){c(2),console.log(\"error 1\",t)}})().then(async()=>{try{const e=await fetch(vI()+\"survey/sublist?surveyid=1&lang=\"+M,{method:\"POST\"}),a=await e.json();if(a.success?(b(a.result[0]),d(0)):d(1),\"bulletin\"===t){if(0===g){const t=document.ge",
-  "CTX: C]=(0,p().useState)(0),z=async(t,a)=>{if(1!==u)if(0===u){h(1);try{const r=await fetch(vI()+`survey/data?lang=${M}&id=${t}&type=${a}`,{method:\"POST\"});if(200===r.status){if(r.headers.get(\"Content-Type\").includes(\"application/json\")){const t=await ",
-  "CTX: e)(!1);return(0,p().useEffect)(()=>{let a=[];(async()=>{n(-1);try{const e=await fetch(vI()+`survey/list?lang=${y}&surveyid=${t}`,{method:\"POST\"}),r=await e.json();r.success?(a=(e=>{const a=new Map;e.forEach(t=>{a.set(t.ID,t)});const r=a.keys();r.",
-  "CTX: f(i instanceof Promise)return void i.then(n).catch(a)}\"function\"===typeof fetch?fetch(t,e).then(n).catch(a):n2(t,e).then(n).catch(a)},o2=!1;const c2=function(t,e,a,r){return\"function\"===typeof a&&(r=a,a=void 0),r=r||function(){},n2&&0!==e.indexOf",
-  "CTX: h&&(n.children=a),r.push(n)}return r};0===h&&(async()=>{m(-1);try{const e=await fetch(vI()+`report/list?lang=${Q}&parentId=${O}`,{method:\"POST\"}),a=await e.json();if(a.success){const e=t(a.result);L(e),m(0)}else m(1),qI.error(a.result)}catch(e){m",
-  "CTX: length)>0?(0,f().jsx)(ej,{list:l,getData:async t=>{v(t),s(-1);try{const e=await fetch(vI()+`survey/sublist?lang=${y}&surveyid=${t}`,{method:\"POST\"}),a=await e.json();a.success?(c(a.result),h(a.metadata),s(0)):(s(1),qI.error(a.result))}catch(a){s(",
-  "CTX: orCatch\")),console.log(\"error 1\",r)}})().then(async()=>{s(-1);try{const t=await fetch(vI()+`survey/sublist?lang=${y}&surveyid=${a[0]}`,{method:\"POST\"}),e=await t.json();e.success?(c(e.result),h(e.metadata),s(0)):(s(1),qI.error(e.result))}catch(t)",
-  "CTX: ormat(\"Q\"):a.format(\"M\"),day_end:a.format(\"D\")},indicators:D};try{const t=await fetch(vI()+`indicator/data?lang=${Q}`,{method:\"POST\",headers:{Accept:\"application/json\",\"Content-Type\":\"application/json\"},body:JSON.stringify(o)}),e=await t.json();i",
-  "CTX: rowsPerPage:10,getFile:async(t,a,r)=>{if(1!==m)if(0===m){x(1);try{const n=await fetch(vI()+`survey/data?lang=${y}&id=${t}&type=${r}`,{method:\"POST\"});if(200===n.status){if(n.headers.get(\"Content-Type\").includes(\"application/json\")){const t=await ",
-  "CTX: ull),y(-1)};(0,p().useEffect)(()=>{const r=t;(async()=>{g(-1);try{const t=await fetch(vI()+`report/main?lang=${Q}&parentId=${r}`,{method:\"POST\"}),n=await t.json();if(n.success){const t=n.result[0];J(t.id,t.name),H(n.result),g(0)}else g(1),qI.erro",
-  "CTX: ze:\"16px\",fontFamily:\"PT Sans, sans-serif\"}};(async()=>{c(-1);try{const t=await fetch(vI()+\"chart/data?lang=\"+M,{method:\"POST\"}),r=await t.json();if(r.success){const t={},s=new Set;let o=\"\";r.result.forEach(e=>{const{CHART_ID:a,CHART_NAME:r,ICON:",
-  "CTX: },[O,Q,h,n]),(0,p().useEffect)(()=>{N&&(async()=>{y(-1),w(-1);try{const t=await fetch(vI()+`indicator/list?lang=${Q}&reportId=${N}`,{method:\"POST\"}),e=await t.json();e.success?(A(e.result),y(0)):(y(1),qI.error(e.result))}catch(t){y(2),qI.error(n(",
-  "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac",
-  "http://schemas.openxmlformats.org/markup-compatibility/2006",
-  "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
-  "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument",
-  "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles",
-  "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet",
-  "http://schemas.openxmlformats.org/package/2006/content-types",
-  "http://schemas.openxmlformats.org/package/2006/relationships",
-  "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-  "http://svgjs.dev",
-  "http://www.w3.org/1998/Math/MathML",
-  "http://www.w3.org/1999/xhtml",
-  "http://www.w3.org/1999/xlink",
-  "http://www.w3.org/2000/svg",
-  "http://www.w3.org/2000/xmlns/",
-  "http://www.w3.org/XML/1998/namespace",
-  "https://ews.mongolbank.mn/embed/chart/trade-balance?token=dHJhZGUtYmFsYW5jZS4xODE5MjczOTc3MDA0Lm51X3VWVkpMX3hNVjh5cklDRkNHUWtsU1VvTGJVTTRMYUR2d0xyYU9xU28&theme=light",
-  "https://reactjs.org/docs/error-decoder.html?invariant=",
-  "https://stat.mongolbank.mn/api/",
-  "https://www.googletagmanager.com/gtag/js"
- ]
+ "ctx_data": "me:\"my-auto\"})}),(0,f().jsx)(\"p\",{children:t.data.name})]})})}}):(0,f().jsx)(\"div\",{className:\"flex flex-row justify-center w-full\",children:(0,f().jsx)(wj,{size:\"4em\",color:\"#163578\",className:\"m-auto animate-spin\"})})})]})}),(0,f().jsx)(\"div\",{className:\"col-span-2 bg-white rounded-[9px] shadow p-4\",children:(0,f().jsxs)(\"div\",{className:\"flex flex-col\",children:[(0,f().jsx)(\"div\",{className:\"border-b-2 pt-2 pb-4 px-3\",children:(0,f().jsx)(\"p\",{className:\"text-xl text-[#163578] font-bold\",children:n(\"finance.reportList.indicator\")})}),(0,f().jsx)(\"div\",{className:\"flex flex-row overflow-y-scroll h-80 ps-3\",children:0===x?(0,f().jsx)(ZX,{data:_,setSelectedIds:B}):N?(0,f().jsx)(\"div\",{className:\"flex flex-row justify-center w-full\",children:(0,f().jsx)(wj,{size:\"4em\",color:\"#163578\",className:\"m-auto animate-spin\"})}):(0,f().jsx)(\"div\",{className:\"flex flex-row justify-center w-full\",children:(0,f().jsx)(\"p\",{className:\"text-lg m-auto text-stone-400\",children:n(\"finance.chooseReport\")})})})]})}),(0,f().jsx)(\"div\",{className:\"col-span-2 lg:col-span-1 bg-white rounded-[9px] shadow p-4\",children:(0,f().jsxs)(\"div\",{className:\"flex flex-col\",children:[(0,f().jsx)(\"div\",{className:\"border-b-2 pt-2 pb-4 px-3\",children:(0,f().jsx)(\"p\",{className:\"text-xl text-[#163578] font-bold\",children:n(\"finance.reportList.series\")})}),(0,f().jsx)(eG,{selectedFreq:d,startDate:s,setStartDate:o,endDate:c,setEndDate:l,activeMainReportId:O,activeReportId:N,selectedIndicator:D,currentLang:Q,minDateReport:X,maxDateReport:q,downloadReport:async()=>{if(-1===C)return;if(0!==C)return void z(0);const e=gI()(s),a=gI()(c);if((1103===N||1104===N)&&(r=d,i=e.format(\"yyyy\"),!(\"3\"===r?parseInt(i)>=2009:\"4\"===r?parseInt(i)>=1998:parseInt(i)>=1989)))return void qI((0,f().jsxs)(\"div\",{className:\"flex flex-col text-sm text-center\",children:[(0,f().jsx)(\"div\",{className:\"font-bold\",children:n(\"finance.reportList.warningLine1\")}),(0,f().jsx)(\"div\",{children:n(\"finance.reportList.warningLine2\")}),(0,f().jsx)(\"div\",{children:n(\"finance.reportList.warningLine3\")}),(0,f().jsx)(\"div\",{children:n(\"finance.reportList.warningLine4\")}),(0,f().jsx)(\"div\",{children:n(\"finance.reportList.warningLine5\")})]}));var r,i;z(-1);const o={id:N,parentId:t,rCheck:k?1:0,cycle_data:{interval:d,year_start:e.format(\"yyyy\"),mq_start:\"4\"===d?e.format(\"Q\"):e.format(\"M\"),day_start:e.format(\"D\"),year_end:a.format(\"yyyy\"),mq_end:\"4\"===d?a.format(\"Q\"):a.format(\"M\"),day_end:a.format(\"D\")},indicators:D};try{const t=await fetch(vI()+`indicator/data?lang=${Q}`,{method:\"POST\",headers:{Accept:\"application/json\",\"Content-Type\":\"application/json\"},body:JSON.stringify(o)}),e=await t.json();if(e.success){const t=e.result;let a=[],r=null;const i=$X()(\"#add_table\");i.empty(),i.append('<table class=\"mx-0 w-full table-auto shadow-xl rounded-2xl reportDatatable hidden\"><thead><tr class=\"report-th\"></tr></thead><tbody></tbody></table>');let o=0;for(const e in t.report[0])if(\"ID_T\"!==e&&\"PARENT_ID_T\"!==e&&\"INDICATOR_ID_D\"!==e&&\"NAME_T\"!==e&&\"LEVEL_T\"!==e){if(\"NAME_T3\"===e)r=n(\"indicatorResult.tableName\");else{const a=e.replace(/'/g,\"\").",
+ "ctx_report/main": "p().useState)(null),[c,l]=(0,p().useState)(null),[d,u]=(0,p().useState)(),[h,g]=(0,p().useState)(-1),[v,m]=(0,p().useState)(-1),[x,y]=(0,p().useState)(-1),[b,w]=(0,p().useState)(-1),[C,z]=(0,p().useState)(0),[M,H]=(0,p().useState)(),[k,S]=(0,p().useState)(1),[V,L]=(0,p().useState)(),[_,A]=(0,p().useState)(),[F,T]=(0,p().useState)(),[D,B]=(0,p().useState)([]),[O,E]=(0,p().useState)(),[P,I]=(0,p().useState)(),[N,j]=(0,p().useState)(null),[R,Y]=(0,p().useState)(null),[W,U]=(0,p().useState)(1),[X,G]=(0,p().useState)(),[q,$]=(0,p().useState)(),[Z,K]=(0,p().useState)(!1),Q=i.language,J=(t,e)=>{E(t),I(e),j(null),y(-1)};(0,p().useEffect)(()=>{const r=t;(async()=>{g(-1);try{const t=await fetch(vI()+`report/main?lang=${Q}&parentId=${r}`,{method:\"POST\"}),n=await t.json();if(n.success){const t=n.result[0];J(t.id,t.name),H(n.result),g(0)}else g(1),qI.error(n.result);if(1===e){const t=document.getElementById(\"survey\");t&&t.scrollIntoView({behavior:\"smooth\"})}if(1===a){const t=document.getElementById",
+ "ctx_report/list": "y{const t=await fetch(vI()+`report/main?lang=${Q}&parentId=${r}`,{method:\"POST\"}),n=await t.json();if(n.success){const t=n.result[0];J(t.id,t.name),H(n.result),g(0)}else g(1),qI.error(n.result);if(1===e){const t=document.getElementById(\"survey\");t&&t.scrollIntoView({behavior:\"smooth\"})}if(1===a){const t=document.getElementById(\"report\");t&&t.scrollIntoView({behavior:\"smooth\"})}}catch(t){g(2),qI.error(n(\"report.errorCatch\")),console.log(\"error 1\",t)}})().then()},[r,Q,e,a,t,n]),(0,p().useEffect)(()=>{const t=(e,a=null)=>{const r=[];for(const n of e)if(n.parent_id===a){const a=t(e,parseInt(n.id));a.length&&(n.children=a),r.push(n)}return r};0===h&&(async()=>{m(-1);try{const e=await fetch(vI()+`report/list?lang=${Q}&parentId=${O}`,{method:\"POST\"}),a=await e.json();if(a.success){const e=t(a.result);L(e),m(0)}else m(1),qI.error(a.result)}catch(e){m(2),qI.error(n(\"report.errorCatch\")),console.log(\"error 1\",e)}})().then()},[O,Q,h,n]),(0,p().useEffect)(()=>{N&&(async()=>{y(-1),w(-1);try{const t",
+ "ctx_indicator/list": "ementById(\"report\");t&&t.scrollIntoView({behavior:\"smooth\"})}}catch(t){g(2),qI.error(n(\"report.errorCatch\")),console.log(\"error 1\",t)}})().then()},[r,Q,e,a,t,n]),(0,p().useEffect)(()=>{const t=(e,a=null)=>{const r=[];for(const n of e)if(n.parent_id===a){const a=t(e,parseInt(n.id));a.length&&(n.children=a),r.push(n)}return r};0===h&&(async()=>{m(-1);try{const e=await fetch(vI()+`report/list?lang=${Q}&parentId=${O}`,{method:\"POST\"}),a=await e.json();if(a.success){const e=t(a.result);L(e),m(0)}else m(1),qI.error(a.result)}catch(e){m(2),qI.error(n(\"report.errorCatch\")),console.log(\"error 1\",e)}})().then()},[O,Q,h,n]),(0,p().useEffect)(()=>{N&&(async()=>{y(-1),w(-1);try{const t=await fetch(vI()+`indicator/list?lang=${Q}&reportId=${N}`,{method:\"POST\"}),e=await t.json();e.success?(A(e.result),y(0)):(y(1),qI.error(e.result))}catch(t){y(2),qI.error(n(\"report.errorCatch\")),console.log(\"error 1\",t)}try{const t=await fetch(vI()+`metadata/data?lang=${Q}&reportId=${N}`,{method:\"POST\"}),e=await t.jso",
+ "main": {
+  "0": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "1": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "2": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "3": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "4": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "5": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "6": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "7": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "8": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "9": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "10": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "11": {
+   "err": "Expecting value: line 1 column 1 (char 0)"
+  }
+ },
+ "lists": {},
+ "indicators": {}
 }
