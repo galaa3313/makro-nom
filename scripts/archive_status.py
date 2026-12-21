@@ -37,9 +37,9 @@ r = mb.get("reports", {})
 rows.append(["🏦 Монголбанк (stat.mongolbank.mn)", sum(1 for v in r.values() if v.get("ok")), len(r) or 1, "тайлан", *rel_size("mb-archive"),
              "Сар бүрийн 2-нд бүтнээр. Үлдсэн нь өгөгдөлгүй эсвэл өөр бүтэцтэй тайлан"])
 ss = sh.get("summary", {})
-tot_sh = sum(len(f.get("years") or [1]) for f in sh.get("forms", [])) or None
-rows.append(["🔍 Шилэн данс (shilendans.gov.mn)", ss.get("parts_done", 0), tot_sh or 1, "маягт×он", *rel_size("shilendans-archive"),
-             f"{ss.get('rows', 0):,} мөр" if ss else "Бэлтгэж байна"])
+tot_sh = ss.get("parts_total")
+rows.append(["🔍 Шилэн данс (shilendans.gov.mn)", ss.get("parts_done", 0), tot_sh or 1, "байгууллага×он", *rel_size("shilendans-archive"),
+             (f"{ss.get('rows', 0):,} мөр · цаг тутам ~50 мин, секундэд 1 хүсэлт · 5 сая₮+ гүйлгээ, төсөв, худалдан авалт, хандив" if ss else "Бэлтгэж байна")])
 
 ub = datetime.now(timezone.utc) + timedelta(hours=8)              # Улаанбаатарын цаг
 html = ['<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',

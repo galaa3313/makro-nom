@@ -1,133 +1,165 @@
 # -*- coding: utf-8 -*-
 """
-Шилэн дансны (shilendans.gov.mn) «Нээлттэй өгөгдлийн сан»-гийн БҮХ маягтыг архивлана.
+Шилэн дансны (shilendans.gov.mn) байгууллага бүрийн тайланг бага багаар архивлана.
 
-Эх: сайтын нээлттэй өгөгдлийн хуудас өөрөө ашигладаг back.shilendans.gov.mn/proxy/gap-report-service
-    (баримтжуулаагүй; сайт нээлттэй өгөгдлийг «бүртгэлгүй авч, чөлөөтэй ашиглаж, дахин түгээж болно» гэж зарласан)
-Зарчим:
-  1. reportForms (isOpenData) → нээлттэй маягтуудын жагсаалт (27 орчим)
-  2. Маягт бүрийн баганууд (reportFormHeaders) ба онууд (distinctByYear)
-  3. Он × сар бүрээр openData1 руу хүсэлт → бүх байгууллагын мөрүүд
-  4. Маягт/он бүр → CSV (байгууллагын мэдээлэл + баганын монгол нэр) → zip → GitHub Release
-  5. Удаан: хүсэлт хооронд PAUSE секунд. Тухайн ба өмнөх оныг сар бүр дахин татна (шинэ мэдээ нэмэгддэг)
+Зам (сайтын «Байгууллага» хуудас өөрөө ашигладаг, хэрэглэгчийн зөвшөөрлөөр):
+  1. orgs                       → бүх байгууллага (~7,000)
+  2. findGroupFormTypes          → байгууллагын тайлангийн бүлэг, төрөл (он бүрээр)
+  3. reportFormOrganizationRecurrings/portal → маягтууд + аль сард мэдээлсэн
+  4. publishHistory              → тухайн сарын тайлангийн id
+  5. bodyInfo/portal → bodies/portal → нүднүүд (мөр × багана) → хүснэгтийн мөр
+Зөвхөн чухал маягтууд (TARGET): 5 сая₮+ гүйлгээ, батлагдсан төсөв, хандив, худалдан авалт, хөрөнгө оруулалт.
+Удаан: хүсэлт бүрийн хооронд PAUSE секунд. Шинэ он эхэлж, дараа нь өмнөх онууд руу.
 """
 import argparse, csv, io, json, os, sys, time, zipfile           # стандарт сангууд
 from datetime import datetime, timezone                           # огноо
 import requests                                                   # HTTP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # репоны үндэс
-B = "https://back.shilendans.gov.mn/proxy/gap-report-service"     # backend
+P = "https://back.shilendans.gov.mn/proxy"                        # backend
+R = P + "/gap-report-service"
 H = {"User-Agent": "Mozilla/5.0 (open-data archive; slow)", "Origin": "https://shilendans.gov.mn",
-     "Referer": "https://shilendans.gov.mn/openData", "Accept": "application/json"}
-PAUSE = 1.2                                                       # хүсэлт хооронд (секунд) — серверт ачаалал өгөхгүй
+     "Referer": "https://shilendans.gov.mn/", "Accept": "application/json", "address": "127.0.0.1"}  # address толгой заавал
+PAUSE = 1.0                                                       # хүсэлт хооронд (секунд)
 STATE_P = os.path.join(ROOT, "data", "archive", "shilen_state.json")
 OUT = os.path.join(ROOT, "archive_out")
-ORG_FIELDS = ["name", "year", "month", "registerNo", "taxNo", "refOrgTypeName", "refTypeName",   # байгууллагын талбарууд
-              "refCentralBudgetGovernorName", "refCityName", "refDistrictName", "refKhorooName", "refIsicClassCode", "refIsicGroupName"]
+# Архивлах маягтууд (нэрэнд агуулагдах үгээр): гүйлгээ, төсөв, хандив, худалдан авалт, хөрөнгө оруулалт
+TARGET = ["таван сая", "батлагдсан төсөв", "хандив", "худалдан авах", "10 сая", "хөрөнгө оруулалтын төсөл", "тусгай сан"]
+YEARS = [2026, 2025, 2024, 2023, 2022]                            # шинэ оноос эхэлнэ
+N_REQ = 0                                                         # хүсэлтийн тоолуур
 
 
-def req(method, path, **kw):
-    """Хүсэлт (4 удаа хүртэл оролдоно), JSON буцаана."""
+def get(path, params=None, hdr=None):
+    """GET хүсэлт → JSON (4 удаа хүртэл оролдоно; 429/5xx үед удаан хүлээнэ)."""
+    global N_REQ
     for a in range(4):
         try:
-            r = requests.request(method, B + path, headers=H, timeout=300, **kw)
+            r = requests.get(path, params=params, headers={**H, **(hdr or {})}, timeout=180)
+            N_REQ += 1
             time.sleep(PAUSE)
             if r.status_code == 200:
                 return r.json() if r.text.strip() else None
-            print("   HTTP", r.status_code, r.text[:120], file=sys.stderr)
-        except Exception as e:
-            print("   алдаа:", e, file=sys.stderr)
-        time.sleep(10 * (a + 1))
-    raise RuntimeError(f"{method} {path} амжилтгүй")
+            if r.status_code in (429, 503):                        # «хэт олон хүсэлт» → 2 минут амрана
+                print("   ⏸ сервер завгүй, хүлээж байна", file=sys.stderr); time.sleep(120)
+            elif r.status_code == 403:                             # хаасан → бүгдийг зогсооно (хүчээр тойрохгүй)
+                raise SystemExit("⛔ Сервер хандалтыг хаасан (403) — архивыг зогсоолоо")
+            else:
+                return None
+        except requests.RequestException as e:
+            print("   алдаа:", e, file=sys.stderr); time.sleep(10 * (a + 1))
+    return None
 
 
-def forms():
-    """Нээлттэй маягтуудын жагсаалт."""
-    d = req("GET", "/reportForms", params={"search": "status:true AND isActive:true AND isOpenData:true", "size": 500, "sort": "name,asc"})
-    out = []
-    for x in (d or {}).get("content", []):
-        t = x.get("reportFormType")
-        out.append({"id": x["id"], "name": x["name"], "type": t.get("name") if isinstance(t, dict) else None,
-                    "law": x.get("law"), "description": x.get("description")})
-    return out
+def orgs():
+    """Бүх байгууллага (1000-аар хуудаслаж)."""
+    out, page = [], 0
+    S = "status:true AND isActive:true AND isWish:false AND step:2"
+    while True:
+        d = get(P + "/gap-organization-service/orgs", {"search": S, "requestedFields": "id,name,refOrgTypeId,registerNo", "size": 1000, "page": page}) or {}
+        out += d.get("content", [])
+        page += 1
+        if page >= (d.get("totalPages") or 0):
+            return out
 
 
-def headers(fid):
-    """Маягтын нээлттэй баганууд: [{id, col, title, format}]."""
-    d = req("GET", "/reportFormHeaders", params={"search": f"status:true AND reportFormId:{fid} AND isMergeCol:false AND isOpenData:true",
-                                                  "sort": "col,asc", "size": 1000})
-    return [{"id": h["id"], "col": h["col"], "title": (h.get("data") or h.get("description") or h["col"]).strip(),
-             "format": h.get("format")} for h in (d or {}).get("content", [])]
+def headers(fid, cache):
+    """Маягтын баганын нэрс {col: нэр} (кэштэй)."""
+    if fid not in cache:
+        d = get(R + "/reportFormHeaders", {"search": f"status:true AND reportFormId:{fid} AND isMergeCol:false", "sort": "col,asc", "size": 1000}) or {}
+        cache[fid] = {h["col"]: (h.get("data") or h["col"]).strip() for h in d.get("content", [])}
+    return cache[fid]
 
 
-def fetch(fid, hdr, year, months):
-    """Нэг маягт, нэг он, өгсөн саруудын бүх мөр."""
-    body = {"reportFormId": fid, "columns": [h["id"] for h in hdr], "years": [year], "months": months,
-            "reportGroupIds": [], "tez": [], "ttz": [], "orgs": []}
-    d = req("POST", "/reportFormDatas/openData1", json=body)
-    return d if isinstance(d, list) else (d or {}).get("content", []) if isinstance(d, dict) else []
+def report_rows(rec_id, year, month):
+    """Нэг тайлангийн бүх мөр: [{col: утга}]."""
+    ph = get(R + "/reportFormDatas/publishHistory", {"reportFormOrgRecurringId": rec_id, "year": year, "month": month})
+    if not ph:
+        return []
+    d = max(ph, key=lambda x: x.get("id", 0))                     # хамгийн сүүлийн хувилбар
+    info = get(R + "/reportFormDatas/bodyInfo/portal", {"id": d["id"], "size": 1000}) or {}
+    lines = {}
+    for p in info.get("pages") or []:
+        cells = get(R + "/reportFormDatas/bodies/portal", {"reportFormOrgRecurringId": d.get("orgRecurringId", rec_id),
+                    "id": d["id"], "beginLine": p["beginLine"], "endLine": p["endLine"]}) or []
+        for c in cells:
+            if not c.get("isDelete"):
+                lines.setdefault(c["line"], {})[c["col"]] = c.get("data")
+    return [lines[k] for k in sorted(lines)]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-minutes", type=float, default=50)      # нэг удаад ажиллах хугацаа
-    ap.add_argument("--test", action="store_true")                # туршилт: нэг маягтын нэг сар
     a = ap.parse_args()
-    st = json.load(open(STATE_P, encoding="utf-8")) if os.path.exists(STATE_P) else {"done": {}, "forms": [], "batches": []}
-    F = forms()
-    st["forms"] = F
-    print("нээлттэй маягт:", len(F))
-    if a.test:
-        f = next(x for x in F if x["id"] == 1894)
-        h = headers(f["id"]); print("баганууд:", [(x["col"], x["title"]) for x in h])
-        rows = fetch(f["id"], h, 2025, [1]); print("2025-01 мөр:", len(rows)); print(json.dumps(rows[:2], ensure_ascii=False)[:1500])
-        rows = fetch(f["id"], h, 2025, []); print("2025 (сар заагаагүй) мөр:", len(rows))
-        return
-    now = datetime.now(timezone.utc)
     t0 = time.time()
-    os.makedirs(OUT, exist_ok=True)
-    zp = os.path.join(OUT, f"shilendans_{now:%Y%m%d-%H%M}.zip")
-    n_done = 0
-    with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for f in F:
-            fid = f["id"]
-            try:
-                hdr = headers(fid)
-                years = req("GET", "/reportFormDatas/distinctByYear", params={"reportFormId": fid}) or []
-            except Exception as e:
-                print("✗ маягт", fid, e, file=sys.stderr); continue
-            for y in sorted(years):
-                key = f"{fid}:{y}"
-                stale = y >= now.year - 1 and st["done"].get(key, {}).get("at", "")[:7] != f"{now:%Y-%m}"  # тухайн ба өмнөх оныг сар бүр шинэчилнэ
-                if key in st["done"] and not stale:
-                    continue
-                if (time.time() - t0) / 60 > a.max_minutes:
-                    break
-                rows, by_month = [], True
-                for m in range(1, 13):                            # сар бүрээр (том хариунаас сэргийлнэ)
-                    rows += fetch(fid, hdr, y, [m])
-                if not rows:                                      # жилийн маягт байж магадгүй
-                    rows, by_month = fetch(fid, hdr, y, []), False
-                buf = io.StringIO(); w = csv.writer(buf)
-                w.writerow(ORG_FIELDS + [f'{h["col"]}: {h["title"]}' for h in hdr])
-                for r in rows:
-                    w.writerow([r.get(k) for k in ORG_FIELDS] + [r.get(h["col"]) for h in hdr])
-                safe = f["name"][:80].replace("/", "-").replace("\\", "-").replace(":", "-")
-                z.writestr(f"shilendans/{fid}_{safe}/{y}.csv", "\ufeff" + buf.getvalue())
-                z.writestr(f"shilendans/{fid}_{safe}/_meta.json", json.dumps({**f, "headers": hdr, "years": years,
-                           "source": "Шилэн данс · shilendans.gov.mn/openData"}, ensure_ascii=False, indent=1))
-                st["done"][key] = {"rows": len(rows), "by_month": by_month, "at": f"{now:%Y-%m-%d}"}
-                n_done += 1
-                print(f"✓ {fid} {y}: {len(rows):7d} мөр  {f['name'][:70]}")
+    st = json.load(open(STATE_P, encoding="utf-8")) if os.path.exists(STATE_P) else {}
+    st.setdefault("done", {}); st.setdefault("batches", []); st.setdefault("hdr", {})
+    if not st.get("orgs") or st.get("orgs_at", "")[:7] != datetime.now(timezone.utc).strftime("%Y-%m"):
+        st["orgs"] = [{"id": o["id"], "name": o["name"], "type": o.get("refOrgTypeId"), "reg": o.get("registerNo")} for o in orgs()]
+        st["orgs_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    O = st["orgs"]
+    print("байгууллага:", len(O))
+    hdr_cache = {int(k): v for k, v in st["hdr"].items()}
+    out = {}                                                      # (маягт, он) → [мөр]
+    meta = {}                                                     # маягтын нэр
+    n_org = 0
+    stop = False
+    for y in YEARS:
+        for o in O:
+            key = f"{y}:{o['id']}"
+            if key in st["done"] and y < datetime.now(timezone.utc).year - 1:   # хуучин он бол дахин татахгүй
+                continue
+            if key in st["done"] and st["done"][key].get("at", "")[:7] == datetime.now(timezone.utc).strftime("%Y-%m"):
+                continue                                          # энэ сард аль хэдийн татсан
             if (time.time() - t0) / 60 > a.max_minutes:
-                print("⏱ хугацаа дууслаа — үлдсэнийг дараагийн удаа"); break
-    st["batches"].append({"file": os.path.basename(zp), "parts": n_done, "at": f"{now:%Y%m%d-%H%M}"})
-    st["summary"] = {"forms": len(F), "parts_done": len(st["done"]), "rows": sum(v["rows"] for v in st["done"].values())}
+                stop = True; break
+            groups = get(R + "/reportFormOrganizationGroups/findGroupFormTypes", {"orgId": o["id"], "year": y}) or []
+            seen, nrows = set(), 0
+            for g in groups:
+                gid = (g.get("reportGroup") or {}).get("id")
+                for t in g.get("reportFormTypes") or []:
+                    rec = get(R + "/reportFormOrganizationRecurrings/portal", {"year": y, "reportGroupId": gid, "reportFormTypeId": t["id"]},
+                              {"orgId": str(o["id"])}) or {}
+                    for grp in rec.get("data") or []:
+                        for rf in grp.get("reportFormOrganizationRecurrings") or []:
+                            nm = (rf.get("name") or "").lower()
+                            if rf["id"] in seen or not any(k in nm for k in TARGET):
+                                continue
+                            seen.add(rf["id"])
+                            fid = rf["reportFormId"]; meta[fid] = rf.get("name")
+                            hd = headers(fid, hdr_cache)
+                            for rd in rf.get("reportFormDatas") or []:
+                                if not rd.get("date"):            # мэдээлээгүй сар → алгасна
+                                    continue
+                                for line in report_rows(rf["id"], y, rd.get("month")):
+                                    out.setdefault((fid, y), []).append({"org_id": o["id"], "org": o["name"], "register": o.get("reg"),
+                                                                         "year": y, "month": rd.get("month"), **{hd.get(c, c): v for c, v in line.items()}})
+                                    nrows += 1
+            st["done"][key] = {"rows": nrows, "at": datetime.now(timezone.utc).strftime("%Y-%m-%d")}
+            n_org += 1
+            if n_org % 20 == 0:
+                print(f"… {y} он: {n_org} байгууллага, {N_REQ} хүсэлт, {(time.time() - t0) / 60:.0f} мин")
+        if stop:
+            break
+    st["hdr"] = {str(k): v for k, v in hdr_cache.items()}
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+    if out:
+        os.makedirs(OUT, exist_ok=True)
+        zp = os.path.join(OUT, f"shilendans_{stamp}.zip")
+        with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for (fid, y), rows in out.items():
+                cols = list(dict.fromkeys(k for r in rows for k in r))   # бүх баганын нэр (дарааллаар)
+                buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=cols); w.writeheader(); w.writerows(rows)
+                nm = (meta.get(fid) or str(fid))[:70].replace("/", "-").replace("\\", "-").replace(":", "-")
+                z.writestr(f"shilendans/{fid}_{nm}/{y}/{stamp}.csv", "\ufeff" + buf.getvalue())
+        st["batches"].append({"file": os.path.basename(zp), "orgs": n_org, "rows": sum(len(v) for v in out.values()), "at": stamp})
+        print(f"zip: {zp} {os.path.getsize(zp) / 1e6:.1f} MB")
+    total = len(O) * len(YEARS)
+    st["summary"] = {"orgs": len(O), "years": YEARS, "parts_total": total, "parts_done": len(st["done"]),
+                     "rows": sum(v.get("rows", 0) for v in st["done"].values())}
     os.makedirs(os.path.dirname(STATE_P), exist_ok=True)
-    json.dump(st, open(STATE_P, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print("Нийт:", st["summary"], "· энэ удаа:", n_done, f"{os.path.getsize(zp) / 1e6:.1f} MB")
-    if not n_done:
-        os.remove(zp)
+    json.dump(st, open(STATE_P, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("Нийт:", st["summary"], "· энэ удаа:", n_org, "байгууллага-он,", N_REQ, "хүсэлт")
 
 
 if __name__ == "__main__":

@@ -5,16 +5,17 @@ on:
   schedule:
     - cron: "23 */3 * * *"        # 3 цаг тутам (ҮСХ)
     - cron: "41 4 2 * *"          # сар бүрийн 2-нд (Монголбанк, бүх тайлан)
+    - cron: "7 * * * *"           # цаг тутам (Шилэн данс, бага багаар)
   workflow_dispatch:
     inputs:
       max_tables: { description: "Нэг удаад хэдэн хүснэгт", default: "120" }
-      source: { description: "nso эсвэл mb", default: "nso" }
+      source: { description: "nso, mb эсвэл shilen", default: "nso" }
 permissions:
   contents: write                 # release үүсгэх, явцыг commit хийх
 concurrency: { group: archive, cancel-in-progress: false }
 jobs:
   nso:
-    if: github.event.schedule != '41 4 2 * *' && (github.event_name != 'workflow_dispatch' || github.event.inputs.source == 'nso')
+    if: (github.event_name == 'schedule' && github.event.schedule == '23 */3 * * *') || (github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'nso')
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -72,3 +73,32 @@ jobs:
           git add data/archive/mb_state.json data/archive/status.html
           git diff --cached --quiet || git commit -m "Монголбанк архив: $(date -u +%F)"
           git pull --rebase -X theirs origin main && git push
+
+  # Шилэн данс: байгууллага бүрийн гүйлгээ, төсөв (цаг тутам ~50 мин, секундэд 1 хүсэлт)
+  shilen:
+    if: (github.event_name == 'schedule' && github.event.schedule == '7 * * * *') || (github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'shilen')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency: { group: shilen, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - name: Шилэн данс архивлах
+        run: python scripts/archive_shilen.py --max-minutes 48
+      - name: Release-д байршуулах
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ls archive_out/*.zip >/dev/null 2>&1 || { echo "zip алга"; exit 0; }
+          gh release view shilendans-archive >/dev/null 2>&1 || gh release create shilendans-archive --title "Шилэн данс архив" --notes "shilendans.gov.mn — байгууллага бүрийн 5 сая₮+ гүйлгээ, батлагдсан төсөв, худалдан авалт, хандив. Файл бүр: маягт/он/татсан_огноо.csv"
+          gh release upload shilendans-archive archive_out/*.zip --clobber
+      - name: Явцын хуудас
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python scripts/archive_status.py
+      - name: Явцыг хадгалах
+        run: |
+          git config user.name "macro-bot"; git config user.email "macro-bot@users.noreply.github.com"
+          git add data/archive/shilen_state.json data/archive/status.html
+          git diff --cached --quiet || git commit -m "Шилэн данс архив: $(date -u +%F-%H%M)"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
