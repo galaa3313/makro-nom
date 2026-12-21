@@ -1,0 +1,631 @@
+﻿time,Indicator,value
+2025,"Total expenditure and net lending",31331032.5
+2024,"Total expenditure and net lending",30591083.9
+2023,"Total expenditure and net lending",22509000.1
+2022,"Total expenditure and net lending",18159668.9
+2021,"Total expenditure and net lending",15630443.9
+2020,"Total expenditure and net lending",13904273.0
+2019,"Total expenditure and net lending",11661701.2
+2018,"Total expenditure and net lending",9317220.8
+2017,"Total expenditure and net lending",9017318.6
+2016,"Total expenditure and net lending",9495332.9
+2015,"Total expenditure and net lending",7137973.9
+2014,"Total expenditure and net lending",7144568.0
+2013,"Total expenditure and net lending",6164685.2
+2012,"Total expenditure and net lending",6017800.6
+2011,"Total expenditure and net lending",4997039.7
+2010,"Total expenditure and net lending",3080685.1
+2009,"Total expenditure and net lending",2336629.6
+2008,"Total expenditure and net lending",2466774.4
+2007,"Total expenditure and net lending",1747310.5
+2006,"Total expenditure and net lending",1237008.0
+2005,"Total expenditure and net lending",764597.1
+2004,"Total expenditure and net lending",752486.4
+2003,"Total expenditure and net lending",615771.2
+2002,"Total expenditure and net lending",548639.2
+2001,"Total expenditure and net lending",489730.5
+2000,"Total expenditure and net lending",434246.1
+1999,"Total expenditure and net lending",361683.8
+1998,"Total expenditure and net lending",342201.3
+1997,"Total expenditure and net lending",287648.5
+1996,"Total expenditure and net lending",162377.5
+1995,"Total expenditure and net lending",132153.1
+1994,"Total expenditure and net lending",96103.2
+1993,"Total expenditure and net lending",57228.6
+1992,"Total expenditure and net lending",12360.8
+1991,"Total expenditure and net lending",8929.3
+2025,"Current expenditure",24237782.8
+2024,"Current expenditure",22176628.1
+2023,"Current expenditure",17091361.0
+2022,"Current expenditure",14229310.8
+2021,"Current expenditure",12803974.9
+2020,"Current expenditure",10828926.2
+2019,"Current expenditure",8228579.2
+2018,"Current expenditure",7348007.0
+2017,"Current expenditure",7043161.7
+2016,"Current expenditure",6613809.1
+2015,"Current expenditure",5718373.9
+2014,"Current expenditure",5293361.6
+2013,"Current expenditure",4552606.6
+2012,"Current expenditure",4428111.6
+2011,"Current expenditure",3236402.9
+2010,"Current expenditure",2256282.6
+2009,"Current expenditure",1788157.6
+2008,"Current expenditure",1761190.6
+2007,"Current expenditure",1367668.0
+2006,"Current expenditure",982349.6
+2005,"Current expenditure",600288.8
+2004,"Current expenditure",538699.2
+2003,"Current expenditure",434831.7
+2002,"Current expenditure",413467.1
+2001,"Current expenditure",366700.8
+2000,"Current expenditure",318278.7
+1999,"Current expenditure",247850.4
+1998,"Current expenditure",222477.2
+1997,"Current expenditure",192612.3
+1996,"Current expenditure",129781.5
+1995,"Current expenditure",101507.5
+1994,"Current expenditure",74624.8
+1993,"Current expenditure",41554.6
+1992,"Current expenditure",10886.4
+1991,"Current expenditure",7635.7
+2025,"Goods and services",10124817.6
+2024,"Goods and services",9556861.3
+2023,"Goods and services",5085364.6
+2022,"Goods and services",3805972.5
+2021,"Goods and services",4702044.1
+2020,"Goods and services",4851187.0
+2019,"Goods and services",4000463.5
+2018,"Goods and services",3410646.7
+2017,"Goods and services",3141432.3
+2016,"Goods and services",3133289.3
+2015,"Goods and services",2801673.2
+2014,"Goods and services",2652480.8
+2013,"Goods and services",2391174.1
+2012,"Goods and services",2052438.6
+2011,"Goods and services",1504504.7
+2010,"Goods and services",1166323.4
+2009,"Goods and services",970143.8
+2008,"Goods and services",1054940.1
+2007,"Goods and services",672733.0
+2006,"Goods and services",692488.2
+2005,"Goods and services",386719.6
+2004,"Goods and services",356201.0
+2003,"Goods and services",291816.6
+2002,"Goods and services",283957.2
+2001,"Goods and services",254706.3
+2000,"Goods and services",212698.6
+1999,"Goods and services",167540.8
+1998,"Goods and services",155560.3
+1997,"Goods and services",130757.0
+1996,"Goods and services",97403.9
+1995,"Goods and services",75360.3
+1994,"Goods and services",54337.4
+1993,"Goods and services",29463.1
+1992,"Goods and services",9000.4
+1991,"Goods and services",4956.7
+2025,"Wages and salaries",6229111.0
+2024,"Wages and salaries",5368461.4
+2023,"Wages and salaries",2327465.9
+2022,"Wages and salaries",1666291.0
+2021,"Wages and salaries",2531733.2
+2020,"Wages and salaries",2648895.0
+2019,"Wages and salaries",2256967.2
+2018,"Wages and salaries",1878675.2
+2017,"Wages and salaries",1800434.6
+2016,"Wages and salaries",1742082.3
+2015,"Wages and salaries",1709772.9
+2014,"Wages and salaries",1586419.5
+2013,"Wages and salaries",1401530.8
+2012,"Wages and salaries",1197164.8
+2011,"Wages and salaries",802464.7
+2010,"Wages and salaries",648105.8
+2009,"Wages and salaries",575912.4
+2008,"Wages and salaries",544450.3
+2007,"Wages and salaries",296289.9
+2006,"Wages and salaries",196608.5
+2005,"Wages and salaries",142749.0
+2004,"Wages and salaries",128844.9
+2003,"Wages and salaries",116945.9
+2002,"Wages and salaries",105034.1
+2001,"Wages and salaries",92060.4
+2000,"Wages and salaries",86113.7
+1999,"Wages and salaries",63510.1
+1998,"Wages and salaries",55950.0
+1997,"Wages and salaries",44758.3
+1996,"Wages and salaries",36714.9
+1995,"Wages and salaries",26758.2
+1994,"Wages and salaries",16109.3
+1993,"Wages and salaries",8618.3
+1992,"Wages and salaries",2923.5
+1991,"Wages and salaries",1852.3
+2025,"Social security contributions",
+2024,"Social security contributions",
+2023,"Social security contributions",
+2022,"Social security contributions",
+2021,"Social security contributions",
+2020,"Social security contributions",
+2019,"Social security contributions",
+2018,"Social security contributions",
+2017,"Social security contributions",
+2016,"Social security contributions",160438.7
+2015,"Social security contributions",157685.3
+2014,"Social security contributions",148955.9
+2013,"Social security contributions",132430.8
+2012,"Social security contributions",112826.0
+2011,"Social security contributions",75938.2
+2010,"Social security contributions",62125.4
+2009,"Social security contributions",54761.7
+2008,"Social security contributions",
+2007,"Social security contributions",
+2006,"Social security contributions",40098.0
+2005,"Social security contributions",31532.0
+2004,"Social security contributions",28186.7
+2003,"Social security contributions",25494.2
+2002,"Social security contributions",
+2001,"Social security contributions",
+2000,"Social security contributions",20784.0
+1999,"Social security contributions",12389.3
+1998,"Social security contributions",11140.9
+1997,"Social security contributions",9475.6
+1996,"Social security contributions",6006.3
+1995,"Social security contributions",
+1994,"Social security contributions",2394.8
+1993,"Social security contributions",35.6
+1992,"Social security contributions",338.2
+1991,"Social security contributions",236.6
+2025,"Other income",3895706.6
+2024,"Other income",4188399.8
+2023,"Other income",2757898.7
+2022,"Other income",2139681.5
+2021,"Other income",2170310.9
+2020,"Other income",2202292.1
+2019,"Other income",1743496.3
+2018,"Other income",1531971.8
+2017,"Other income",1340997.7
+2016,"Other income",1235481.0
+2015,"Other income",934215.0
+2014,"Other income",1066061.3
+2013,"Other income",989643.3
+2012,"Other income",855273.8
+2011,"Other income",702039.9
+2010,"Other income",518601.6
+2009,"Other income",394231.4
+2008,"Other income",510489.8
+2007,"Other income",376443.1
+2006,"Other income",495879.7
+2005,"Other income",243970.6
+2004,"Other income",227356.2
+2003,"Other income",174870.7
+2002,"Other income",178923.1
+2001,"Other income",162645.9
+2000,"Other income",126584.9
+1999,"Other income",104030.7
+1998,"Other income",99610.3
+1997,"Other income",85998.7
+1996,"Other income",60689.0
+1995,"Other income",48602.1
+1994,"Other income",35833.3
+1993,"Other income",20809.2
+1992,"Other income",5738.7
+1991,"Other income",2867.8
+2025,"Interest payments",1548178.8
+2024,"Interest payments",1235958.2
+2023,"Interest payments",1149991.4
+2022,"Interest payments",797778.1
+2021,"Interest payments",835652.2
+2020,"Interest payments",939200.6
+2019,"Interest payments",860980.8
+2018,"Interest payments",1046873.6
+2017,"Interest payments",1156465.1
+2016,"Interest payments",986099.8
+2015,"Interest payments",731055.1
+2014,"Interest payments",500351.2
+2013,"Interest payments",270442.1
+2012,"Interest payments",125913.4
+2011,"Interest payments",37321.0
+2010,"Interest payments",42327.8
+2009,"Interest payments",29621.6
+2008,"Interest payments",19949.0
+2007,"Interest payments",18575.5
+2006,"Interest payments",18081.7
+2005,"Interest payments",20682.8
+2004,"Interest payments",22069.6
+2003,"Interest payments",17649.4
+2002,"Interest payments",19581.9
+2001,"Interest payments",16513.6
+2000,"Interest payments",18190.8
+1999,"Interest payments",15062.3
+1998,"Interest payments",11094.4
+1997,"Interest payments",18311.5
+1996,"Interest payments",3932.9
+1995,"Interest payments",1798.3
+1994,"Interest payments",1705.3
+1993,"Interest payments",2027.5
+1992,"Interest payments",62.0
+1991,"Interest payments",11.5
+2025,"Subsidies and transfers",12564786.4
+2024,"Subsidies and transfers",11383808.6
+2023,"Subsidies and transfers",10856005.1
+2022,"Subsidies and transfers",9625560.2
+2021,"Subsidies and transfers",7266278.7
+2020,"Subsidies and transfers",5038538.5
+2019,"Subsidies and transfers",3367134.9
+2018,"Subsidies and transfers",2984778.3
+2017,"Subsidies and transfers",2745264.2
+2016,"Subsidies and transfers",2494420.0
+2015,"Subsidies and transfers",2185645.6
+2014,"Subsidies and transfers",2140529.6
+2013,"Subsidies and transfers",1890990.3
+2012,"Subsidies and transfers",2249759.6
+2011,"Subsidies and transfers",1694577.3
+2010,"Subsidies and transfers",1047631.4
+2009,"Subsidies and transfers",788392.2
+2008,"Subsidies and transfers",686301.5
+2007,"Subsidies and transfers",676359.5
+2006,"Subsidies and transfers",271779.7
+2005,"Subsidies and transfers",192886.3
+2004,"Subsidies and transfers",160428.6
+2003,"Subsidies and transfers",125365.7
+2002,"Subsidies and transfers",109928.0
+2001,"Subsidies and transfers",95480.9
+2000,"Subsidies and transfers",87389.2
+1999,"Subsidies and transfers",65247.2
+1998,"Subsidies and transfers",55822.6
+1997,"Subsidies and transfers",43543.8
+1996,"Subsidies and transfers",28444.7
+1995,"Subsidies and transfers",24348.9
+1994,"Subsidies and transfers",18582.1
+1993,"Subsidies and transfers",10064.0
+1992,"Subsidies and transfers",1824.0
+1991,"Subsidies and transfers",2667.5
+2025,"Capital expenditure",7074026.2
+2024,"Capital expenditure",7970750.3
+2023,"Capital expenditure",5188218.4
+2022,"Capital expenditure",3803404.5
+2021,"Capital expenditure",2982240.7
+2020,"Capital expenditure",3034235.9
+2019,"Capital expenditure",3016672.2
+2018,"Capital expenditure",1607784.8
+2017,"Capital expenditure",1658140.7
+2016,"Capital expenditure",2360210.2
+2015,"Capital expenditure",1396704.6
+2014,"Capital expenditure",1771069.2
+2013,"Capital expenditure",1490741.7
+2012,"Capital expenditure",1525357.6
+2011,"Capital expenditure",1280919.5
+2010,"Capital expenditure",591039.5
+2009,"Capital expenditure",460564.5
+2008,"Capital expenditure",624389.8
+2007,"Capital expenditure",299498.3
+2006,"Capital expenditure",175671.5
+2005,"Capital expenditure",89818.1
+2004,"Capital expenditure",104886.8
+2003,"Capital expenditure",90465.1
+2002,"Capital expenditure",68100.3
+2001,"Capital expenditure",59135.2
+2000,"Capital expenditure",52563.9
+1999,"Capital expenditure",28313.3
+1998,"Capital expenditure",33967.8
+1997,"Capital expenditure",29411.5
+1996,"Capital expenditure",26312.0
+1995,"Capital expenditure",26659.4
+1994,"Capital expenditure",10427.8
+1993,"Capital expenditure",8269.9
+1992,"Capital expenditure",1377.2
+1991,"Capital expenditure",1293.6
+2025,"From domestic sources",7074026.2
+2024,"From domestic sources",7970750.3
+2023,"From domestic sources",5188218.4
+2022,"From domestic sources",3803404.5
+2021,"From domestic sources",2982240.7
+2020,"From domestic sources",3034235.9
+2019,"From domestic sources",3016672.2
+2018,"From domestic sources",1607784.8
+2017,"From domestic sources",1658140.7
+2016,"From domestic sources",2360210.2
+2015,"From domestic sources",1150579.8
+2014,"From domestic sources",1771069.2
+2013,"From domestic sources",1236618.3
+2012,"From domestic sources",1427861.4
+2011,"From domestic sources",1110503.4
+2010,"From domestic sources",561626.4
+2009,"From domestic sources",433907.2
+2008,"From domestic sources",604207.3
+2007,"From domestic sources",276182.3
+2006,"From domestic sources",166987.3
+2005,"From domestic sources",79399.8
+2004,"From domestic sources",82710.4
+2003,"From domestic sources",67192.2
+2002,"From domestic sources",52264.2
+2001,"From domestic sources",48976.2
+2000,"From domestic sources",43647.3
+1999,"From domestic sources",28313.3
+1998,"From domestic sources",33967.8
+1997,"From domestic sources",29411.5
+1996,"From domestic sources",26312.0
+1995,"From domestic sources",26659.4
+1994,"From domestic sources",10427.8
+1993,"From domestic sources",8269.9
+1992,"From domestic sources",1377.2
+1991,"From domestic sources",1293.6
+2025,"Domestic investment",6688644.6
+2024,"Domestic investment",7645657.9
+2023,"Domestic investment",5007002.9
+2022,"Domestic investment",3652438.4
+2021,"Domestic investment",2838315.0
+2020,"Domestic investment",2869492.0
+2019,"Domestic investment",2835474.6
+2018,"Domestic investment",1510730.5
+2017,"Domestic investment",1559829.5
+2016,"Domestic investment",1576950.9
+2015,"Domestic investment",442261.0
+2014,"Domestic investment",1399662.8
+2013,"Domestic investment",1102838.7
+2012,"Domestic investment",1307864.0
+2011,"Domestic investment",1020969.6
+2010,"Domestic investment",506315.0
+2009,"Domestic investment",379506.1
+2008,"Domestic investment",476876.3
+2007,"Domestic investment",218629.7
+2006,"Domestic investment",134145.3
+2005,"Domestic investment",56232.2
+2004,"Domestic investment",57966.6
+2003,"Domestic investment",51396.5
+2002,"Domestic investment",34935.6
+2001,"Domestic investment",34684.8
+2000,"Domestic investment",28371.1
+1999,"Domestic investment",19706.5
+1998,"Domestic investment",23133.4
+1997,"Domestic investment",19683.3
+1996,"Domestic investment",15748.5
+1995,"Domestic investment",16893.2
+1994,"Domestic investment",5319.4
+1993,"Domestic investment",2581.4
+1992,"Domestic investment",997.6
+1991,"Domestic investment",1036.5
+2025,"Capital repairs",381228.0
+2024,"Capital repairs",314713.2
+2023,"Capital repairs",172336.1
+2022,"Capital repairs",142886.3
+2021,"Capital repairs",128506.7
+2020,"Capital repairs",144987.8
+2019,"Capital repairs",161645.2
+2018,"Capital repairs",84912.6
+2017,"Capital repairs",66992.7
+2016,"Capital repairs",129004.7
+2015,"Capital repairs",110773.2
+2014,"Capital repairs",87299.4
+2013,"Capital repairs",88079.0
+2012,"Capital repairs",53480.4
+2011,"Capital repairs",50138.8
+2010,"Capital repairs",30181.0
+2009,"Capital repairs",11783.8
+2008,"Capital repairs",27530.5
+2007,"Capital repairs",28405.6
+2006,"Capital repairs",12421.4
+2005,"Capital repairs",5282.8
+2004,"Capital repairs",7268.8
+2003,"Capital repairs",5633.9
+2002,"Capital repairs",6868.9
+2001,"Capital repairs",5433.6
+2000,"Capital repairs",6242.6
+1999,"Capital repairs",3180.2
+1998,"Capital repairs",4238.9
+1997,"Capital repairs",2985.4
+1996,"Capital repairs",4688.8
+1995,"Capital repairs",1382.7
+1994,"Capital repairs",487.6
+1993,"Capital repairs",434.8
+1992,"Capital repairs",108.4
+1991,"Capital repairs",78.6
+2025,"Road Fund",
+2024,"Road Fund",
+2023,"Road Fund",
+2022,"Road Fund",
+2021,"Road Fund",
+2020,"Road Fund",
+2019,"Road Fund",
+2018,"Road Fund",
+2017,"Road Fund",
+2016,"Road Fund",
+2015,"Road Fund",
+2014,"Road Fund",
+2013,"Road Fund",
+2012,"Road Fund",
+2011,"Road Fund",
+2010,"Road Fund",8958.8
+2009,"Road Fund",17074.4
+2008,"Road Fund",5784.1
+2007,"Road Fund",20685.8
+2006,"Road Fund",11630.7
+2005,"Road Fund",10713.9
+2004,"Road Fund",11055.1
+2003,"Road Fund",5493.5
+2002,"Road Fund",4940.3
+2001,"Road Fund",4873.5
+2000,"Road Fund",5322.2
+1999,"Road Fund",3481.0
+1998,"Road Fund",4487.6
+1997,"Road Fund",4779.3
+1996,"Road Fund",4110.8
+1995,"Road Fund",2889.6
+1994,"Road Fund",2350.4
+1993,"Road Fund",
+1992,"Road Fund",
+1991,"Road Fund",
+2025,"Geological survey",
+2024,"Geological survey",
+2023,"Geological survey",
+2022,"Geological survey",
+2021,"Geological survey",
+2020,"Geological survey",
+2019,"Geological survey",
+2018,"Geological survey",
+2017,"Geological survey",
+2016,"Geological survey",401482.3
+2015,"Geological survey",163895.0
+2014,"Geological survey",265916.0
+2013,"Geological survey",12626.7
+2012,"Geological survey",7280.6
+2011,"Geological survey",8812.8
+2010,"Geological survey",8953.3
+2009,"Geological survey",1964.8
+2008,"Geological survey",2310.8
+2007,"Geological survey",2147.7
+2006,"Geological survey",1304.3
+2005,"Geological survey",1831.5
+2004,"Geological survey",1590.0
+2003,"Geological survey",1438.8
+2002,"Geological survey",1299.6
+2001,"Geological survey",981.0
+2000,"Geological survey",976.9
+1999,"Geological survey",885.8
+1998,"Geological survey",780.0
+1997,"Geological survey",818.0
+1996,"Geological survey",1013.7
+1995,"Geological survey",2515.0
+1994,"Geological survey",1442.0
+1993,"Geological survey",902.1
+1992,"Geological survey",252.9
+1991,"Geological survey",178.5
+2025,"Forest and other environment expenditure",
+2024,"Forest and other environment expenditure",
+2023,"Forest and other environment expenditure",
+2022,"Forest and other environment expenditure",
+2021,"Forest and other environment expenditure",
+2020,"Forest and other environment expenditure",
+2019,"Forest and other environment expenditure",
+2018,"Forest and other environment expenditure",
+2017,"Forest and other environment expenditure",
+2016,"Forest and other environment expenditure",
+2015,"Forest and other environment expenditure",
+2014,"Forest and other environment expenditure",
+2013,"Forest and other environment expenditure",
+2012,"Forest and other environment expenditure",
+2011,"Forest and other environment expenditure",
+2010,"Forest and other environment expenditure",
+2009,"Forest and other environment expenditure",3143.7
+2008,"Forest and other environment expenditure",4097.1
+2007,"Forest and other environment expenditure",751.3
+2006,"Forest and other environment expenditure",1266.8
+2005,"Forest and other environment expenditure",899.1
+2004,"Forest and other environment expenditure",1310.6
+2003,"Forest and other environment expenditure",855.4
+2002,"Forest and other environment expenditure",1253.9
+2001,"Forest and other environment expenditure",634.4
+2000,"Forest and other environment expenditure",519.1
+1999,"Forest and other environment expenditure",243.9
+1998,"Forest and other environment expenditure",169.9
+1997,"Forest and other environment expenditure",167.1
+1996,"Forest and other environment expenditure",104.8
+1995,"Forest and other environment expenditure",109.0
+1994,"Forest and other environment expenditure",80.0
+1993,"Forest and other environment expenditure",63.4
+1992,"Forest and other environment expenditure",18.3
+1991,"Forest and other environment expenditure",
+2025,"Commodity stocks",4153.6
+2024,"Commodity stocks",10379.2
+2023,"Commodity stocks",8879.4
+2022,"Commodity stocks",8079.7
+2021,"Commodity stocks",15419.0
+2020,"Commodity stocks",19756.2
+2019,"Commodity stocks",19552.4
+2018,"Commodity stocks",12141.7
+2017,"Commodity stocks",31318.6
+2016,"Commodity stocks",252772.3
+2015,"Commodity stocks",433650.6
+2014,"Commodity stocks",18191.1
+2013,"Commodity stocks",33073.9
+2012,"Commodity stocks",59236.3
+2011,"Commodity stocks",30582.1
+2010,"Commodity stocks",6834.5
+2009,"Commodity stocks",20434.2
+2008,"Commodity stocks",87608.6
+2007,"Commodity stocks",5562.2
+2006,"Commodity stocks",6218.8
+2005,"Commodity stocks",4440.2
+2004,"Commodity stocks",3519.3
+2003,"Commodity stocks",2374.0
+2002,"Commodity stocks",2966.0
+2001,"Commodity stocks",2368.8
+2000,"Commodity stocks",2215.4
+1999,"Commodity stocks",815.9
+1998,"Commodity stocks",1158.0
+1997,"Commodity stocks",978.4
+1996,"Commodity stocks",645.4
+1995,"Commodity stocks",2869.9
+1994,"Commodity stocks",748.4
+1993,"Commodity stocks",4288.2
+1992,"Commodity stocks",
+1991,"Commodity stocks",
+2025,"Foreign financed",
+2024,"Foreign financed",
+2023,"Foreign financed",
+2022,"Foreign financed",
+2021,"Foreign financed",
+2020,"Foreign financed",
+2019,"Foreign financed",
+2018,"Foreign financed",
+2017,"Foreign financed",
+2016,"Foreign financed",
+2015,"Foreign financed",246124.8
+2014,"Foreign financed",
+2013,"Foreign financed",254123.4
+2012,"Foreign financed",97496.2
+2011,"Foreign financed",170416.2
+2010,"Foreign financed",29413.1
+2009,"Foreign financed",26657.3
+2008,"Foreign financed",20182.5
+2007,"Foreign financed",23316.0
+2006,"Foreign financed",8684.1
+2005,"Foreign financed",10418.3
+2004,"Foreign financed",22176.4
+2003,"Foreign financed",23272.9
+2002,"Foreign financed",15836.1
+2001,"Foreign financed",10159.1
+2000,"Foreign financed",8916.6
+1999,"Foreign financed",
+1998,"Foreign financed",
+1997,"Foreign financed",
+1996,"Foreign financed",
+1995,"Foreign financed",
+1994,"Foreign financed",
+1993,"Foreign financed",
+1992,"Foreign financed",
+1991,"Foreign financed",
+2025,"Other lending minus repayments",19223.6
+2024,"Other lending minus repayments",443705.5
+2023,"Other lending minus repayments",229420.6
+2022,"Other lending minus repayments",126953.7
+2021,"Other lending minus repayments",-155771.7
+2020,"Other lending minus repayments",41110.9
+2019,"Other lending minus repayments",416449.8
+2018,"Other lending minus repayments",267136.8
+2017,"Other lending minus repayments",316016.2
+2016,"Other lending minus repayments",521313.6
+2015,"Other lending minus repayments",22895.4
+2014,"Other lending minus repayments",80137.1
+2013,"Other lending minus repayments",121337.0
+2012,"Other lending minus repayments",64331.4
+2011,"Other lending minus repayments",479717.4
+2010,"Other lending minus repayments",233363.0
+2009,"Other lending minus repayments",87907.6
+2008,"Other lending minus repayments",81194.0
+2007,"Other lending minus repayments",80144.2
+2006,"Other lending minus repayments",78986.9
+2005,"Other lending minus repayments",74490.3
+2004,"Other lending minus repayments",108900.4
+2003,"Other lending minus repayments",90474.5
+2002,"Other lending minus repayments",67071.9
+2001,"Other lending minus repayments",63894.4
+2000,"Other lending minus repayments",63403.5
+1999,"Other lending minus repayments",85520.2
+1998,"Other lending minus repayments",85756.3
+1997,"Other lending minus repayments",65624.7
+1996,"Other lending minus repayments",6284.0
+1995,"Other lending minus repayments",3986.2
+1994,"Other lending minus repayments",11050.6
+1993,"Other lending minus repayments",7404.1
+1992,"Other lending minus repayments",97.2
+1991,"Other lending minus repayments",
