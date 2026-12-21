@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй өгөгдлийн хүсэлтийн хэлбэр
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй өгөгдлийн хүсэлтийн параметр
 name: probe
 on: workflow_dispatch
 jobs:
@@ -13,7 +13,11 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('/tmp/j').read()
-          for pat in ['back.shilendans.gov.mn/proxy','exportOpenData','openData','opendata/','/openData/']:
-              for m in list(re.finditer(re.escape(pat), s))[:6]:
-                  print('---',pat,m.start()); print(s[max(0,m.start()-300):m.start()+400].replace('\n',' '))
+          # ut=openData1, bt=distinctByYear, ht=reportFormHeaders хувьсагчийг ашигласан газрууд
+          for v in ['ut','bt','ht']:
+              for m in list(re.finditer(r'\.(get|post)\(\s*'+v+r'\b', s))[:4]:
+                  print('---',v,m.start()); print(s[max(0,m.start()-700):m.start()+500])
+          for kw in ['openDataMenu','openDataList','isOpenData','findAllOpen','OpenData']:
+              for m in list(re.finditer(kw, s))[:3]:
+                  print('---',kw,m.start()); print(s[max(0,m.start()-300):m.start()+300])
           PY
