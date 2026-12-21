@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): байгууллагын хайлтын хаяг
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): /orgs ба нэг байгууллагын нээлттэй өгөгдөл
 name: probe
 on: workflow_dispatch
 jobs:
@@ -7,13 +7,20 @@ jobs:
     steps:
       - run: |
           set +e
-          curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
-          M=$(grep -oE '/static/js/main[^"]+\.js' /tmp/h | head -1)
-          curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
-          python3 -c "
-          import re;s=open('/tmp/j').read();m=re.search(r'[,;\s]Yr=function',s);print('--- Yr');print(s[m.start():m.start()+1100])
-          m=re.search(r'[,;\s]Zr=',s);print('--- Zr');print(s[m.start():m.start()+300] if m else '')
-          print('--- org paths');print(sorted(set(re.findall(r'gap-organization-service[^\"]{0,0}\",\w+=\"\".concat\(\w+,\"([^\"]+)\"',s)))[:40])
-          print(sorted(set(re.findall(r'\.concat\((?:ln|Gn|Kn|on|dn)?,?\"(/organizations[^\"]*)\"',s)))[:40])
-          print(sorted(set(re.findall(r'\"(/organizations[^\"]{0,60})\"',s)))[:40])
-          "
+          P=https://back.shilendans.gov.mn/proxy
+          S="status:true AND isActive:true AND isWish:false AND step:2"
+          echo "=== orgs"
+          curl -s -m 60 -G "$P/gap-organization-service/orgs" --data-urlencode "search=$S" --data-urlencode requestedFields=id,name --data-urlencode size=3 > /tmp/o; head -c 500 /tmp/o; echo
+          python3 -c "import json;d=json.load(open('/tmp/o'));print('total',d.get('totalElements'),d.get('totalPages'))"
+          OID=$(curl -s -m 60 -G "$P/gap-organization-service/orgs" --data-urlencode "search=$S AND name:'*Сангийн яам*'" --data-urlencode requestedFields=id,name --data-urlencode size=3 | python3 -c "import json,sys;c=json.load(sys.stdin).get('content',[]);print(c[0]['id'] if c else '')")
+          echo "OID=$OID"
+          for F in 1894 1116; do
+            H=$(curl -s -m 60 -G "$P/gap-report-service/reportFormHeaders" --data-urlencode "search=status:true AND reportFormId:$F AND isMergeCol:false AND isOpenData:true" --data-urlencode size=200 | python3 -c "import json,sys;print(json.dumps([h['id'] for h in json.load(sys.stdin)['content']]))")
+            for MO in "[]" "[1]"; do
+              echo "=== form $F org=$OID months=$MO"
+              curl -s -m 180 -X POST "$P/gap-report-service/reportFormDatas/openData1" -H "Content-Type: application/json" \
+                -d "{\"reportFormId\":$F,\"columns\":$H,\"years\":[2025],\"months\":$MO,\"reportGroupIds\":[],\"tez\":[],\"ttz\":[],\"orgs\":[$OID]}" > /tmp/r
+              python3 -c "import json;d=json.load(open('/tmp/r'));print(type(d).__name__,len(d));print(json.dumps(d[:2],ensure_ascii=False)[:700])"
+              sleep 2
+            done
+          done
