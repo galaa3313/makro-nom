@@ -45,6 +45,7 @@ DATASETS = [
     ("budget_exp", "Нэгдсэн төсвийн зарлага, ангиллаар (сараар, өссөн дүн)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_005V1.px"),
     ("budget_bal", "Нэгдсэн төсвийн тэнцвэржүүлсэн тэнцэл (сараар, өссөн дүн)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_008V1.px"),
     ("budget_func", "Нэгдсэн төсвийн зарлага, чиг үүргээр (жилээр)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_001V3.px"),
+    ("imports_main", "Импорт гол бараагаар (тоо хэмжээ, үнийн дүн; сараар өссөн дүн)", "тн / мянган $", "Economy, environment/Foreign Trade/IMPORT BY MAIN COMMODITIES/DT_NSO_1400_010V2_month.px"),
     ("cpi_groups", "Инфляц барааны бүлгээр (жилээр %)", "%", "Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px"),
 ]
 MAX_CELLS = 90000                                                     # нэг хүсэлтийн дээд хэмжээ (аюулгүй)
