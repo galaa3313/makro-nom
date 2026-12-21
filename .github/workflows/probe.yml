@@ -1,11 +1,22 @@
-# Түр туршилт (хэрэглэгчийн зөвшөөрөлтэй): Шилэн дансны архивын скриптийг жижиг хэмжээгээр турших
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй өгөгдлийн шүүлтүүрийн байгууллагын жагсаалт
 name: probe
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install requests && python scripts/archive_shilen.py --test
+      - run: |
+          set +e
+          curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
+          M=$(grep -oE '/static/js/main[^"]+\.js' /tmp/h | head -1)
+          curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/j').read()
+          seg=s[405000:445000]
+          names=set(re.findall(r'\b([A-Za-z_$][\w$]{0,3})\)\(', seg))|set(re.findall(r'[=,(]\s*([A-Za-z_$][\w$]{0,3})\((?:\{|[a-z],)', seg))
+          print('--- calls', sorted(names)[:200])
+          for kw in ['organizations','tezs','setOrganizations','refOrgTypeId','orgList']:
+              for m in list(re.finditer(kw, seg))[:4]:
+                  print('---',kw,405000+m.start()); print(seg[max(0,m.start()-500):m.start()+300])
+          PY
