@@ -86,7 +86,7 @@
   {
    "name": "pop_aimag",
    "title": "Жилийн дундаж хүн ам (аймаг, нийслэл)",
-   "unit": "мянган хүн",
+   "unit": "хүн",
    "dims": [
     "Region"
    ],
@@ -381,7 +381,7 @@
   {
    "name": "pop_location",
    "title": "Хүн ам хот, хөдөөгөөр (аймаг, нийслэл)",
-   "unit": "мянган хүн",
+   "unit": "хүн",
    "dims": [
     "Total",
     "Aimag"
@@ -395,7 +395,7 @@
   {
    "name": "pop_urban_sex",
    "title": "Хүн ам хүйс, хот/хөдөөгөөр",
-   "unit": "мянган хүн",
+   "unit": "хүн",
    "dims": [
     "Location"
    ],
@@ -408,7 +408,7 @@
   {
    "name": "households",
    "title": "Өрхийн тоо (аймаг, нийслэл)",
-   "unit": "мянган өрх",
+   "unit": "өрх",
    "dims": [
     "Region"
    ],
@@ -516,7 +516,7 @@
   {
    "name": "pop_projection",
    "title": "Хүн амын төсөөлөл 2020–2050",
-   "unit": "мянган хүн",
+   "unit": "хүн",
    "dims": [
     "Gender",
     "Age Group"
