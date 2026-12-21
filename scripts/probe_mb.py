@@ -8,6 +8,19 @@ i = js.find("indicator/data")                                     # өгөгдө
 out["ctx_data"] = js[max(0, i - 2500): i + 600]
 for k in ("report/main", "report/list", "indicator/list"):
     j = js.find(k); out["ctx_" + k] = js[max(0, j - 700): j + 300]
+m = re.search(r".{300}https://stat\.mongolbank\.mn/api/.{300}", js)
+out["ctx_api"] = m.group(0) if m else None                        # API хаягийн тодорхойлолт
+H2 = H | {"Origin": "https://stat.mongolbank.mn", "Referer": "https://stat.mongolbank.mn/finance", "Accept": "application/json"}
+raw = {}
+for path in ("report/main?lang=mn&parentId=1", "chart/data?lang=mn", "schedule/data?lang=mn&startdate=2026-12-01&enddate=2026-12-31"):
+    for hd in (H, H2):
+        try:
+            r = requests.post(API + path, headers=hd, timeout=60)
+            raw[path + (" +origin" if hd is H2 else "")] = [r.status_code, r.headers.get("Content-Type"), r.text[:400]]
+        except Exception as e:
+            raw[path] = str(e)
+out["raw"] = raw
+H = H2
 def post(path, body=None):                                        # API дуудлага (POST)
     try:
         r = requests.post(API + path, headers=H | ({"Content-Type": "application/json"} if body else {}),
