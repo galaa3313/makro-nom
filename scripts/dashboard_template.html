@@ -291,9 +291,9 @@
 </main></section>
 <section class="pane" id="pane-tender"><main>
   <h2 id="td-title">📋 Тендер</h2>
-  <p class="sub">Төрийн худалдан авалтад оролцох алхам, шалгах хуудас, маягтын загвар. Салбар бүрийн сүүлийн тендерүүд автоматаар шинэчлэгдэнэ.</p>
+  <p class="sub">Төрийн худалдан авалтад оролцох алхам, шалгах хуудас, маягтын загвар. Салбар бүрийн сүүлийн тендер, хасагдсан шалтгааныг Шилэн дансны албан тайлангаас долоо хоногт 2 удаа автоматаар шинэчилнэ.</p>
   <div class="card" style="border-left:4px solid #2a78d6"><b>🧾 Тендер бөглөгч (онлайн, үнэгүй)</b><br><span class="sub">Компанийн мэдээллээ нэг удаа оруулна → тендерийн ТӨХ-ийн шаардлагыг оруулна → шалгуурт хүрэх эсэхийг автоматаар шалгаж, Маягт 1–7-г Word/PDF болгон татна. Ажил, бараа, зөвлөх, үйлчилгээ — бүх төрөлд.</span><br><a class="btn" href="tender.html" target="_blank" rel="noopener" style="margin-top:8px;display:inline-block">Нээх →</a></div>
-  <h3 style="font-size:16px;margin:14px 0 4px">🆕 Сүүлийн тендерүүд (салбараар)</h3>
+  <h3 style="font-size:16px;margin:14px 0 4px">📊 Салбар бүрийн сүүлийн тендер ба хасагдсан шалтгаан</h3>
   <p class="sub" id="td-upd"></p>
   <div class="tcat" id="td-cats"></div>
   <h3 style="font-size:16px;margin:18px 0 4px">📘 Бүрдүүлэлтийн гарын авлага (ажил)</h3>
@@ -1757,21 +1757,28 @@ function renderDemo() {
   const M = D.min_subsist; $("dm-ms").textContent = `${M.year} он: ` + Object.entries(M.v).filter(([, v]) => v).map(([k, v]) => `${AIM[k] || {"Central region": "Төвийн бүс", "Eastern region": "Зүүн бүс", "Western region": "Баруун бүс", "Khangai region": "Хангайн бүс"}[k] || k} ${fmt(v)}₮`).join(" · ") + " (нэг хүнд сард)";
 }
 
-// ===== 18. Тендер таб: салбар бүрийн сүүлийн тендер + гарын авлага =====
-const TCAT = {works: "🏗 Ажил (барилга, засвар)", goods: "📦 Бараа", consult: "🧠 Зөвлөх үйлчилгээ", service: "🛠 Бусад үйлчилгээ"};   // салбарын нэр
+// ===== 18. Тендер таб: салбар бүрийн сүүлийн тендер (Шилэн данс 1831) + хасагдсан шалтгаан + гарын авлага =====
+const TCAT = {works: "🏗 Ажил", goods: "📦 Бараа", consult: "🧠 Зөвлөх үйлчилгээ", service: "🛠 Бусад үйлчилгээ"};   // салбарын нэр
+let TK = "works";                                                                 // сонгосон салбар
 function renderTender() {
   if (TGUIDE.title) $("td-title").textContent = TGUIDE.title;                    // гарчиг
-  const C = TLATEST.cats || {};                                                  // салбар бүрийн жагсаалт
-  $("td-upd").textContent = TLATEST.updated ? `Сүүлд шинэчилсэн: ${TLATEST.updated} · эх сурвалж: tender.gov.mn` : "tender.gov.mn автомат татахыг хориглодог тул шинэ зарлалыг сайт дээрээс нь шууд харна уу.";
-  if (!Object.values(C).some(a => a?.length)) {                                  // өгөгдөл огт байхгүй бол 4 хоосон картын оронд нэг мөр
+  const C = TLATEST.cats || {}, S = TLATEST.stats || {};
+  if (!Object.values(C).some(a => a?.length)) {                                  // өгөгдөл байхгүй бол нэг мөр
+    $("td-upd").textContent = "Өгөгдөл хараахан ороогүй.";
     $("td-cats").innerHTML = `<div class="card">${Object.values(TCAT).join(" · ")} — <a href="https://www.tender.gov.mn" target="_blank" rel="noopener">tender.gov.mn</a></div>`; return renderTGuide();
   }
-  $("td-cats").innerHTML = Object.entries(TCAT).map(([k, n]) => {                // салбар тус бүрт нэг карт
-    const L = (C[k] || []).slice(0, 8);                                          // хамгийн сүүлийн 8 зарлал
-    const body = L.length ? `<ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li><a href="${esc(t.url || "https://www.tender.gov.mn")}" target="_blank" rel="noopener">${esc(t.name)}</a><br><span class="sub">${esc(t.org || "")}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.deadline ? " · ⏰ " + esc(t.deadline) : ""}</span></li>`).join("")}</ul>`
-      : `<p class="sub">Мэдээлэл хараахан ороогүй.</p>`;
-    return `<div class="card"><b>${n}</b>${body}</div>`;
-  }).join("");
+  $("td-upd").textContent = `Шинэчилсэн: ${TLATEST.updated} · ${(TLATEST.months || []).join(", ")} сарын тайлан · эх сурвалж: ${TLATEST.source}`;
+  const st = S[TK] || {}, L = C[TK] || [];                                       // сонгосон салбарын тоо, жагсаалт
+  const bar = (n, max) => `<span style="display:inline-block;height:8px;border-radius:4px;background:#c23b3b;width:${Math.max(4, n / max * 100)}%"></span>`;
+  const rmax = Math.max(1, ...(st.reasons || []).map(r => r[1]));
+  $("td-cats").innerHTML = `<div class="btns" style="margin:6px 0">${Object.entries(TCAT).map(([k, n]) => `<button class="btn${k === TK ? " pri" : ""}" data-tk="${k}">${n} (${S[k]?.lots || 0})</button>`).join("")}</div>
+    <div class="card"><b>${TCAT[TK]}:</b> ${st.lots || 0} тендер · төсөвт өртөг нийт ~${fmt((st.budget || 0) / 1e9, 0)} тэрбум₮ (байгууллагуудын тайлагнасан дүнгээр) · шалгарсан нь тайлагнагдсан ${st.awarded || 0}
+      <h4 style="margin:10px 0 4px">❌ Яагаад хасагдсан бэ? (${st.rejections || 0} тохиолдол, албан тайлбараар)</h4>
+      ${(st.reasons || []).map(([c, n, ex]) => `<details style="margin:4px 0"><summary><b>${esc(c)}</b> — ${n} ${bar(n, rmax)}</summary>${ex.map(e => `<p class="sub" style="margin:4px 0 4px 12px">«${esc(e)}»</p>`).join("")}</details>`).join("") || `<p class="sub">Энэ салбарт татгалзсан тайлбар ирээгүй.</p>`}
+      <p class="sub">Хасагдсан компани, хүний нэрийг нууцалсан. Зорилго: ижил алдаа давтахгүй байх.</p></div>
+    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? "🟡" : "🟢"} ${esc(t.name)}<br><span class="sub">${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span></li>`).join("")}</ul>
+      <p class="sub">🟡 шалгарсан нь хараахан тайлагнагдаагүй · 🟢 шалгарсан. Дэлгэрэнгүйг tender.gov.mn дээр кодоор нь хайна.</p></div>`;
+  $("td-cats").querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { TK = b.dataset.tk; renderTender(); });
   renderTGuide();
 }
 function renderTGuide() {                                                        // гарын авлага + эх сурвалж

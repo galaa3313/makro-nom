@@ -154,8 +154,9 @@ def main():
         ex = {}
         for t in rk:                                              # ангилал бүрт 2 нэргүй жишээ
             c = reason_of(t)
-            if len(ex.setdefault(c, [])) < 2:
-                ex[c].append(anonymize(t))
+            a = anonymize(t)
+            if len(ex.setdefault(c, [])) < 2 and a not in ex[c]:   # давхардсан жишээ оруулахгүй
+                ex[c].append(a)
         stats[k] = {"lots": len(items), "budget": sum(x.get("budget") or 0 for x in items), "awarded": len(done),
                     "rejections": sum(rc.values()), "reasons": [[c, n, ex.get(c, [])] for c, n in rc.most_common(12)],
                     "methods": collections.Counter((x.get("method") or "?")[:25] for x in items).most_common(5)}
