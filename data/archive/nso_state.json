@@ -2999,6 +2999,966 @@
 "batch": "nso_20261221-1411.zip",
 "at": "2026-12-21T14:28:21+00:00",
 "title": "NUMBER OF AGRICULTURAL PRODUCTION UNITS, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T010.px": {
+"updated": "2025-10-08T18:31:51",
+"ok": true,
+"cells": 175,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:33:38+00:00",
+"title": "OUTPUT OF MEAT AND WOOL PRODUCTS by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T011.px": {
+"updated": "2025-12-30T15:58:43",
+"ok": true,
+"cells": 116,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:33:45+00:00",
+"title": "AGRICULTURAL AREAS, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T012.px": {
+"updated": "2025-12-30T16:03:10",
+"ok": true,
+"cells": 205,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:33:53+00:00",
+"title": "SOWN AREAS, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T013.px": {
+"updated": "2025-12-30T16:05:49",
+"ok": true,
+"cells": 280,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:01+00:00",
+"title": "CROSS HARVEST OF CROP PRODUCTION, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T014.px": {
+"updated": "2025-12-30T16:08:36",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:08+00:00",
+"title": "PER HECTARE YIELDS OF PRINCIPAL AGRICULTURAL CROPS, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T015.px": {
+"updated": "2025-12-30T16:10:57",
+"ok": true,
+"cells": 320,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:16+00:00",
+"title": "CROSS HAY HARVEST AND LAYING IN OF FODDER, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T016.px": {
+"updated": "2025-12-30T16:15:44",
+"ok": true,
+"cells": 72,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:24+00:00",
+"title": "NUMBER OF LIVESTOCK HOUSE, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T017.px": {
+"updated": "2025-12-30T16:22:23",
+"ok": true,
+"cells": 87,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:32+00:00",
+"title": "NUMBER OF BOREHOLES AND MINE SHAFTS, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T018.px": {
+"updated": "2025-12-30T16:26:01",
+"ok": true,
+"cells": 141,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:39+00:00",
+"title": "PRODUCTIVITY PER HEAD OF LIVESTOCK, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T019.px": {
+"updated": "2025-12-30T16:30:07",
+"ok": true,
+"cells": 42,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:47+00:00",
+"title": "NUMBER OF VETERINARY STAFF, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T02.px": {
+"updated": "2025-12-30T16:34:16",
+"ok": true,
+"cells": 105,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:34:55+00:00",
+"title": "CROSS AGRICULTURAL OUTPUT, at current prices, by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T03.px": {
+"updated": "2025-12-30T16:53:42",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:03+00:00",
+"title": "NUMBER OF LIVESTOCK, by sectors, livestock type, and by year by Livestock type, Sector and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T04.px": {
+"updated": "2025-12-30T16:57:58",
+"ok": true,
+"cells": 10080,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:12+00:00",
+"title": "NUMBER OF LIVESTOCK, by livestock type, aimags and the Capital, and by year by Livestock type, Aimags and the Capital an"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T05.px": {
+"updated": "2025-12-30T17:04:40",
+"ok": true,
+"cells": 648,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:20+00:00",
+"title": "REARING YOUNG LIVESTOCK, by livestock type, and by year by Young livestock, Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T06.px": {
+"updated": "2025-12-30T17:33:36",
+"ok": true,
+"cells": 330,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:27+00:00",
+"title": "NUMBER OF BREEDING STOCK, by breeding livestock type and by year by Breeding livestock and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T07.px": {
+"updated": "2025-12-30T17:41:28",
+"ok": true,
+"cells": 84,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:35+00:00",
+"title": "NUMBER OF PIGS AND POULTRY, by type and by year by Type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T08.px": {
+"updated": "2025-12-30T17:46:06",
+"ok": true,
+"cells": 798,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:43+00:00",
+"title": "OUTPUT OF MAIN AGRICULTURAL PRODUCTS, by product type and by year by Product type and Year"
+},
+"Historical data/Agriculture/DT_NSO_0100_01T09.px": {
+"updated": "2025-12-30T17:49:09",
+"ok": true,
+"cells": 150,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:51+00:00",
+"title": "PRODUCTIVITY PER HEAD OF LIVESTOCK, by type and by year by Type and Year"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT01.px": {
+"updated": "2025-10-06T09:36:14",
+"ok": true,
+"cells": 294,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:35:58+00:00",
+"title": "NUMBER OF EDUCATIONAL ESTABLISHMENTS by Type of School and Year"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT02.px": {
+"updated": "2025-10-06T09:42:22",
+"ok": true,
+"cells": 533,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:36:06+00:00",
+"title": "NUMBER OF PUPILS AND STUDENTS, by year by Indicator and Year"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT03.px": {
+"updated": "2025-10-06T09:46:04",
+"ok": true,
+"cells": 480,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:36:14+00:00",
+"title": "NUMBER OF STUDENTS AT HIGHER EDUCATIONAL ESTABLISHMENTS OF THE MPR, by year by Category (2) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT04.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 144,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:36:22+00:00",
+"title": "NUMBER OF GENERAL EDUCATIONAL DAY-TIME SCHOOLS by Category (2) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT05.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 2552,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:36:30+00:00",
+"title": "NUMBER OF PUPILS AT GENERAL EDUCATIONAL DAY-TIME SCHOOLS, by aimags and towns (cities) by Category, Category (2) and Tim"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT06.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 182,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:36:38+00:00",
+"title": "ENROLMENT OF PUPILS IN DAY-TIME GENERAL EDUCATIONAL SCHOOLS AND LEAVERS FROM DAY-TIME GENERAL EDUCATIONAL SCHOOLS by Cat"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT07.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 444,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:36:45+00:00",
+"title": "TEACHING STAFF BY TUPE OF EDUCATIONAL ESTABLISHMENTS by Category (2) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT08.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 240,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:36:53+00:00",
+"title": "NUMBER OF KINDERGARTENS AND CRECHES by Category (2) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TT09.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 156,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:01+00:00",
+"title": "NUMBER OF SCIENTIFIC ORGANIZATIONS AND WORKERS, at the end of the year by Category (2) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TTT01.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 372,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:09+00:00",
+"title": "MAGAZINE PUBLISHING by Indicators (4) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TTT02.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 465,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:16+00:00",
+"title": "NEWSPAPER PUBLISHING by Category (2) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TTT03.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 156,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:24+00:00",
+"title": "NUMBER OF VISITS TO ENTERTAINMENTS by Category (2) and Time (Annual)"
+},
+"Historical data/Education, culture and science/DT_NSO_0100_01TTT04.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 546,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:32+00:00",
+"title": "CULTURAL AND EDUCATIONAL INSTITUTIONS by Category (2) and Time (Annual)"
+},
+"Historical data/Enterprise/DT_NSO_0100_01TB08.px": {
+"updated": "2025-09-16T15:01:38",
+"ok": true,
+"cells": 490,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:40+00:00",
+"title": "GROSS INDUSTRIAL OUTPUT, by economic activity, at current prices and by month by Category and Year"
+},
+"Historical data/Enterprise/DT_NSO_0100_01TB09.px": {
+"updated": "2025-09-16T15:07:49",
+"ok": true,
+"cells": 78,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:48+00:00",
+"title": "GROSS INDUSTRIAL OUTPUT, by economic activity, at constant prices of 1967 and by year by Category and Year"
+},
+"Historical data/Enterprise/DT_NSO_0100_01TB10.px": {
+"updated": "2025-09-16T15:56:14",
+"ok": true,
+"cells": 1824,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:37:56+00:00",
+"title": "PRODUCTION OF MAJOR COMMODITIES, by production type and by year by Commodities and Year"
+},
+"Historical data/Enterprise/DT_NSO_0100_01TB11.px": {
+"updated": "2025-09-16T16:08:36",
+"ok": true,
+"cells": 390,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:03+00:00",
+"title": "AVERAGE NUMBER OF WORKERS AND EMPLOYEES, by economic activity and by year by Economic activity and Year"
+},
+"Historical data/Enterprise/DT_NSO_0100_01TB12.px": {
+"updated": "2025-09-16T18:20:41",
+"ok": true,
+"cells": 325,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:11+00:00",
+"title": "BALANCE OF ELECTRICITY ENERGY, by year by Indicators and Year"
+},
+"Historical data/Enterprise/DT_NSO_0100_01TB13.px": {
+"updated": "2025-09-16T16:13:33",
+"ok": true,
+"cells": 384,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:19+00:00",
+"title": "BALANCE OF COAL, by year by Indicator and Year"
+},
+"Historical data/Enterprise/DT_NSO_0100_01TB14.px": {
+"updated": "2025-09-16T16:22:03",
+"ok": true,
+"cells": 512,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:27+00:00",
+"title": "AVERAGE NUMBER OF EMPLOYEES IN INDUSTRY, by year by Category and Year"
+},
+"Historical data/Health protection/DT_NSO_0100_01TTT05.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 200,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:35+00:00",
+"title": "NUMBER OF HOLIDAY-MAKERS AT HOLIDAY AND REST HOMES, HEALTH RESORTS AND SANATORIA (thousands) by Category (1) and Time (A"
+},
+"Historical data/Health protection/DT_NSO_0100_01TTT06.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 297,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:43+00:00",
+"title": "BEDS IN HOSPITAL-TYPE INSTITUTIONS by Category (2) and Time (Annual)"
+},
+"Historical data/Health protection/DT_NSO_0100_01TTT07.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 117,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:50+00:00",
+"title": "MEDICAL PERSONNEL OF MEDIUM RANK by Category (1) and Time (Annual)"
+},
+"Historical data/Health protection/DT_NSO_0100_01TTT08.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 168,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:38:58+00:00",
+"title": "NUMBER OF DOCTORS by Category (2) and Time (Annual)"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_01TB01.px": {
+"updated": "2025-11-19T16:53:10",
+"ok": true,
+"cells": 91,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:39:06+00:00",
+"title": "GROSS DOMESTIC PRODUCT, at 1995 constant prices, by economic activity and by year by Economic activity and Year"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_T006.px": {
+"updated": "2025-11-19T16:57:36",
+"ok": true,
+"cells": 288,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:39:13+00:00",
+"title": "FIXED ASSETS OF NATIONAL ECONOMY, by economic activity and by year by Economic acitivty and Year"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_T008.px": {
+"updated": "2025-11-19T17:02:04",
+"ok": true,
+"cells": 210,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:39:21+00:00",
+"title": "PRODUCTIVITY OF LABOUR (NATIONAL INCOME PER WORKERS), at constant prices of 1986, by economic activity and by year by Ec"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_T01.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 280,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:39:29+00:00",
+"title": "Gross social product, by industries, at current prices, million togrog by Industries (2) and Time (Annual)"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_T02.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 264,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:39:37+00:00",
+"title": "Gross social product, by industries, at constant prices of 1986, million togrog by Industries (2) and Time (Annual)"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_T03.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 280,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:39:44+00:00",
+"title": "National income produced, by industries, at constant prices of 1986, million togrog by Industries (2) and Time (Annual)"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_T04.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 91,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:39:52+00:00",
+"title": "GDP, by industries, at current prices, million togrog by Industries (2) and Time (Annual)"
+},
+"Historical data/Integrated_Indicator/DT_NSO_0100_T05.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 280,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:00+00:00",
+"title": "National income produced, by industries, at current prices, million togrog by Industries (1) and Time (Annual)"
+},
+"Historical data/Investment and construction/DT_NSO_0100_01TB04.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 46,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:07+00:00",
+"title": "Total volume of construction work, billion togrog by Category (1) and Time (Annual)"
+},
+"Historical data/Investment and construction/DT_NSO_0100_01TB05.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 58,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:15+00:00",
+"title": "Housing put into operation, thousand sq.m by Category (1) and Time (Annual)"
+},
+"Historical data/Investment and construction/DT_NSO_0100_01TB06.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 62,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:23+00:00",
+"title": "Annual number of employed of construction, thousand by Category (2) and Time (Annual)"
+},
+"Historical data/Investment and construction/DT_NSO_0100_01TB07.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 272,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:31+00:00",
+"title": "Fixed assets of constuction, by type , million togrog by Category (2) and Time (Annual)"
+},
+"Historical data/Investment and construction/DT_NSO_0100_T0010.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 530,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:39+00:00",
+"title": "Investment by financial sources, technological composition, million togrog by Category (3) and Time (Annual)"
+},
+"Historical data/Investment and construction/DT_NSO_0100_T007.px": {
+"updated": "2025-09-16T18:29:44",
+"ok": true,
+"cells": 184,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:48+00:00",
+"title": "FIXED ASSETS PUT INTO INTO OPERATION, by economic activity, at current price and by year by Economic activity and Year"
+},
+"Historical data/Investment and construction/DT_NSO_0100_T009.px": {
+"updated": "2025-02-04T09:10:20",
+"ok": true,
+"cells": 781,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:40:56+00:00",
+"title": "Investment by industries, million togrog by Industries (1) and Time (Annual)"
+},
+"Historical data/Number of employees/DT_NSO_0100_01T39.px": {
+"updated": "2025-10-06T10:42:46",
+"ok": true,
+"cells": 28,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:03+00:00",
+"title": "NUMBER OF WORKING AGED POPULATION, by year by Indicator and Year"
+},
+"Historical data/Number of employees/DT_NSO_0100_01T40.px": {
+"updated": "2025-09-16T12:28:39",
+"ok": true,
+"cells": 245,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:11+00:00",
+"title": "NUMBER OF EMPLOYEES IN INDUSTRIES, by year by Indicator and Year"
+},
+"Historical data/Number of employees/DT_NSO_0100_01T41.px": {
+"updated": "2025-11-19T16:48:42",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:20+00:00",
+"title": "THE AVERAGE NUMBER OF WORKERS AND EMPLOYEES OF THE NATIONAL ECONOMY, by economic activity and by year by Economic activi"
+},
+"Historical data/Number of employees/DT_NSO_0100_01T42.px": {
+"updated": "2025-10-06T10:45:37",
+"ok": true,
+"cells": 60,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:28+00:00",
+"title": "NUMBER OF SPECIALITS WITH HIGHER AND SECONDARY SPECIALIZED EDUCATION ENGAGED IN THE NATIONAL ECONOMY, by year by Type an"
+},
+"Historical data/Population/DT_NSO_0100_01T20.px": {
+"updated": "2025-10-06T10:56:50",
+"ok": true,
+"cells": 234,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:35+00:00",
+"title": "POPULATION OF MONGOLIA, by location and by year by Location and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T21.px": {
+"updated": "2025-10-06T10:48:56",
+"ok": true,
+"cells": 147,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:43+00:00",
+"title": "BIRTHS, by sex and by year by Sex and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T22.px": {
+"updated": "2025-10-06T10:51:15",
+"ok": true,
+"cells": 147,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:51+00:00",
+"title": "DEATHS, by sex and by year by Sex and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T23.px": {
+"updated": "2025-09-16T19:21:06",
+"ok": true,
+"cells": 34,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:41:59+00:00",
+"title": "NATURAL INCREASE PER 1000 POPULATION, by year by Indicator and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T24.px": {
+"updated": "2025-09-16T19:16:56",
+"ok": true,
+"cells": 95,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:42:06+00:00",
+"title": "PERCENTAGE DISTRIBUTION OF THE ETHNIC GROUP, share to total and by year by Ethnic group and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T25.px": {
+"updated": "2025-11-19T16:43:02",
+"ok": true,
+"cells": 150,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:42:14+00:00",
+"title": "SOCIAL STATUS OF POPULATION, by year by Indicator and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T26.px": {
+"updated": "2025-09-16T19:11:54",
+"ok": true,
+"cells": 23,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:42:22+00:00",
+"title": "MARRIAGES PER 1000 POPULATION, by year by Indicator and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T27.px": {
+"updated": "2025-09-16T19:07:30",
+"ok": true,
+"cells": 23,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:42:30+00:00",
+"title": "DIVORCES PER 1000 POPULATION, by year by Indicator and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T28.px": {
+"updated": "2025-09-16T19:05:05",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:42:37+00:00",
+"title": "LIFE EXPECTANCY AT BIRTH, by sex and by year by Sex and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T29.px": {
+"updated": "2025-09-16T19:01:33",
+"ok": true,
+"cells": 27,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:42:45+00:00",
+"title": "THE LITERACY RATE, by year by Sex and Year"
+},
+"Historical data/Population/DT_NSO_0100_01T30.px": {
+"updated": "2025-09-16T18:40:32",
+"ok": true,
+"cells": 432,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:42:53+00:00",
+"title": "POPULATION, by age group and by year by Age group and Year"
+},
+"Historical data/Progress of people's activities/DT_NSO_0100_T0022.px": {
+"updated": "2025-10-09T18:53:24",
+"ok": true,
+"cells": 84,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:01+00:00",
+"title": "REAL INCOMES OF POPULATION, by year by Indicator and Year"
+},
+"Historical data/Progress of people's activities/DT_NSO_0100_T0023.px": {
+"updated": "2025-10-09T19:17:51",
+"ok": true,
+"cells": 169,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:08+00:00",
+"title": "AVERAGE MONTHLY WAGES OF EMPLOYEES, at current prices by Indicator and Year"
+},
+"Historical data/Progress of people's activities/DT_NSO_0100_T0024.px": {
+"updated": "2025-11-19T16:38:09",
+"ok": true,
+"cells": 54,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:16+00:00",
+"title": "NUMBER OF MOTHERS OF LARGE FAMILIES RECEIVING STATE ALLOWANCES, at current prices and by year by Indicator and Year"
+},
+"Historical data/Progress of people's activities/DT_NSO_0100_T0025.px": {
+"updated": "2025-11-19T16:31:51",
+"ok": true,
+"cells": 51,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:24+00:00",
+"title": "PENSIONS, at current prices and by year by Indicator and Year"
+},
+"Historical data/Progress of people's activities/DT_NSO_0100_T0026.px": {
+"updated": "2025-11-19T16:30:16",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:31+00:00",
+"title": "BANK SAVING OF POPULATION, at current prices and by year by Type and Year"
+},
+"Historical data/Progress of people's activities/DT_NSO_0100_T0027.px": {
+"updated": "2025-11-19T16:25:05",
+"ok": true,
+"cells": 231,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:39+00:00",
+"title": "CONSUMPTION OF MAIN FOODSTUFFS PER CAPITA, by product type and by year by Product type and Year"
+},
+"Historical data/State budget/DT_NSO_0100_01TB02.px": {
+"updated": "2025-10-09T18:43:19",
+"ok": true,
+"cells": 510,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:47+00:00",
+"title": "GENERAL GOVERNMENT BUDGET, at current prices, by year by Indicator and Year"
+},
+"Historical data/State budget/DT_NSO_0100_01TB03.px": {
+"updated": "2025-10-09T18:48:19",
+"ok": true,
+"cells": 510,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:43:55+00:00",
+"title": "STRUCTURE OF GENERAL GOVERNMENT BUDGET, share of total, and by year by Indicator and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T001.px": {
+"updated": "2025-10-09T14:45:49",
+"ok": true,
+"cells": 319,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:03+00:00",
+"title": "MAIN IMPORT COMMODITIES, by commodities, and by year by Commodity and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T002.px": {
+"updated": "2025-10-09T14:55:22",
+"ok": true,
+"cells": 341,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:10+00:00",
+"title": "MAIN EXPORT COMMODITIES, by commodities and by year by Commodity and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T003.px": {
+"updated": "2025-10-09T15:00:20",
+"ok": true,
+"cells": 57,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:18+00:00",
+"title": "FOREIGN TRADE TURNOVER, by year by Classification and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T0031.px": {
+"updated": "2025-10-09T15:26:31",
+"ok": true,
+"cells": 180,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:26+00:00",
+"title": "SHARE OF SOCIALIST AND CAPITALIST COUNTRIES IN TOTAL VOLUME OF EXPORTS AND IMPORTS OF THE MPR, share of total, and by ye"
+},
+"Historical data/Trade/DT_NSO_0100_T004.px": {
+"updated": "2025-10-09T15:33:30",
+"ok": true,
+"cells": 900,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:34+00:00",
+"title": "RETAIL SALES OF PRINCIPAL COMMODITIES PER CAPITA, by commodities and by year by Commodity and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T010.px": {
+"updated": "2025-10-09T15:57:58",
+"ok": true,
+"cells": 832,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:42+00:00",
+"title": "RETAIL SALES OF PRINCIPAL COMMODITIES, by commodities and by year by Commodity and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T06.px": {
+"updated": "2025-10-09T16:04:05",
+"ok": true,
+"cells": 360,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:50+00:00",
+"title": "VOLUME OF RETAIL TRADE TURNOVER, by year by Indicator and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T07.px": {
+"updated": "2025-10-09T18:31:13",
+"ok": true,
+"cells": 53,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:44:57+00:00",
+"title": "VOLUME OF PUBLIC CATERING TURNOVER, by year by Indicator and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T08.px": {
+"updated": "2025-10-09T18:37:51",
+"ok": true,
+"cells": 108,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:45:05+00:00",
+"title": "STATE RETAIL TRADE AND PUBLIC CATERING ENTERPRISES, by year by Indicator and Year"
+},
+"Historical data/Trade/DT_NSO_0100_T09.px": {
+"updated": "2025-10-09T14:34:18",
+"ok": true,
+"cells": 990,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:45:13+00:00",
+"title": "RETAIL TRADE AND PUBLIC CATERING, by aimags and city, and by year by Aimags and the Capital and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T31.px": {
+"updated": "2025-10-08T18:38:44",
+"ok": true,
+"cells": 340,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:45:21+00:00",
+"title": "FREIGHT TURNOVER OF ALL TYPES OF TRANSPORT, by transportation type and by year by Transportation type and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T32.px": {
+"updated": "2025-10-08T18:57:28",
+"ok": true,
+"cells": 340,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:45:28+00:00",
+"title": "FREIGHT CARRIED BY ALL TYPES OF TRANSPORT, by transport type and by year by Transport type and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T33.px": {
+"updated": "2025-10-08T19:01:53",
+"ok": true,
+"cells": 204,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:45:37+00:00",
+"title": "PASSENGER TURNOVER OF ALL TYPES OF TRANSPORT, by transport type and by year by Transport type and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T34.px": {
+"updated": "2025-10-08T19:07:26",
+"ok": true,
+"cells": 200,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:45:45+00:00",
+"title": "PASSENGER CARRIED BY ALL TYPES OF TRANSPORT, by transport type and by year by Transport type and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T35.px": {
+"updated": "2025-10-08T19:09:18",
+"ok": true,
+"cells": 30,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:45:53+00:00",
+"title": "NUMBER OF VEHICLES, by year by Indicator and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T36.px": {
+"updated": "2025-10-08T19:12:28",
+"ok": true,
+"cells": 26,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:46:01+00:00",
+"title": "IMPROVED AUTO ROAD, by year by Indicator and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T37.px": {
+"updated": "2025-10-08T19:16:52",
+"ok": true,
+"cells": 480,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:46:08+00:00",
+"title": "MAIN INDICATORS OF TELECOMMUNICATIONS, by year by Indicator and Year"
+},
+"Historical data/Transport and communication/DT_NSO_0100_01T38.px": {
+"updated": "2025-10-08T19:21:53",
+"ok": true,
+"cells": 110,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:46:16+00:00",
+"title": "MAIN INDICATORS OF COMMUNICATIONS SERVICES, by year by Indicator and Year"
+},
+"Historical data/Utilities and services/DT_NSO_0100_01T43.px": {
+"updated": "2025-10-09T12:28:59",
+"ok": true,
+"cells": 198,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:46:24+00:00",
+"title": "NUMBER OF PUBLIC UTILITIES AND SERVICES, by year by Indicator and Year"
+},
+"Historical data/Utilities and services/DT_NSO_0100_01T44.px": {
+"updated": "2025-10-09T12:38:12",
+"ok": true,
+"cells": 143,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:46:32+00:00",
+"title": "VOLUME OF RECEIPTS FROM PUBLIC UTILITIES AND SERVICES, by type of services, at current price, and by year by Classificat"
+},
+"Historical data/Utilities and services/DT_NSO_0100_01T45.px": {
+"updated": "2025-10-06T10:00:35",
+"ok": true,
+"cells": 52,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:46:40+00:00",
+"title": "GOVERNMENT AND CO-OPERATIVE HOUSING STOCK, by year by Type of Square and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1001_033V1.px": {
+"updated": "2026-03-27T14:24:05",
+"ok": true,
+"cells": 665100,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:47:26+00:00",
+"title": "SOWN AREAS, by type of crop, bag, khoroo, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1001_035V3.px": {
+"updated": "2026-01-15T11:34:54",
+"ok": true,
+"cells": 46200,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:47:38+00:00",
+"title": "HARVESTED CROP, by type of crop, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1001_036V2.px": {
+"updated": "2026-01-15T11:35:02",
+"ok": true,
+"cells": 665100,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:48:25+00:00",
+"title": "HARVESTED CROP, by type of crop, bag, khoroo, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1001_038V2.px": {
+"updated": "2026-03-27T12:32:14",
+"ok": true,
+"cells": 25200,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:48:37+00:00",
+"title": "SOWN AREAS, by type of crop, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1001_038V3.px": {
+"updated": "2026-01-15T11:35:25",
+"ok": true,
+"cells": 648,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:48:45+00:00",
+"title": "CROP YIELD HARVESTED PER HECTARE, by type of crop, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_001V1.px": {
+"updated": "2026-07-31T16:58:47",
+"ok": true,
+"cells": 78,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:48:53+00:00",
+"title": "GROSS OUTPUT OF CROPS, by year by Indicator and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_001V3.px": {
+"updated": "2026-01-15T11:35:59",
+"ok": true,
+"cells": 336,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:49:01+00:00",
+"title": "NUMBER OF FARM HOUSEHOLDS, by aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_001V4.px": {
+"updated": "2026-12-15T10:35:45",
+"ok": true,
+"cells": 20736,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:49:10+00:00",
+"title": "AVERAGE MARKET PRICE OF CROP PRODUCTS, by month, aimags and the Capital by Indicator, Region and Month"
+},
+"Industry, service/Agriculture/DT_NSO_1002_002V1.px": {
+"updated": "2026-04-21T15:48:24",
+"ok": true,
+"cells": 66,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:49:18+00:00",
+"title": "AGRICULTURAL AREAS, by year by Indicator and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_003V1.px": {
+"updated": "2026-02-04T14:30:55",
+"ok": true,
+"cells": 1848,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:49:26+00:00",
+"title": "TOTAL SOWN AREAS, by aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_004V1.px": {
+"updated": "2026-01-15T11:36:13",
+"ok": true,
+"cells": 9240,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:49:35+00:00",
+"title": "SOWN AREA OF CEREALS, POTATOES, VEGETABLES, FODDER CROPS, by type of crop, aimags and the Capital, and by year by Indica"
+},
+"Industry, service/Agriculture/DT_NSO_1002_005V1.px": {
+"updated": "2026-01-15T11:36:27",
+"ok": true,
+"cells": 7392,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:49:44+00:00",
+"title": "HARVESTED CROP OF CEREALS, POTATOES, VEGETABLES, FODDER CROPS, by aimags and the Capital, and by year by Indicator, Regi"
+},
+"Industry, service/Agriculture/DT_NSO_1002_006V1.px": {
+"updated": "2026-01-15T11:36:36",
+"ok": true,
+"cells": 5544,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:49:53+00:00",
+"title": "YIELDS OF STAPLE AGRICULTURAL CROPS PER HECTAR, by type of crop, aimags and the Capital, and by year by Indicator, Regio"
+},
+"Industry, service/Agriculture/DT_NSO_1002_007V1.px": {
+"updated": "2026-01-15T11:36:45",
+"ok": true,
+"cells": 1848,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:50:01+00:00",
+"title": "GROSS HAY HARVEST AND LAYING-IN OF FODDER, by aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_008V1.px": {
+"updated": "2026-01-15T11:36:54",
+"ok": true,
+"cells": 616,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:50:09+00:00",
+"title": "HANDMADE FODDER, IN TERMS OF FODDER UNIT, by aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_009V1.px": {
+"updated": "2026-02-04T16:20:41",
+"ok": true,
+"cells": 3332,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:50:17+00:00",
+"title": "SOWN AREAS OF FRIUTS AND BERRIES, by type of crop, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_009V2.px": {
+"updated": "2026-02-04T16:20:17",
+"ok": true,
+"cells": 2688,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:50:26+00:00",
+"title": "HARVESTED FRIUTS AND BERRIES, by type of crop, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_011V1.px": {
+"updated": "2026-02-04T16:20:30",
+"ok": true,
+"cells": 75300,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:50:36+00:00",
+"title": "SOWN AREAS OF FRUITS AND BERRIES, by type of crop, bag, khoroo, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_013V1.px": {
+"updated": "2026-02-04T16:20:03",
+"ok": true,
+"cells": 133440,
+"batch": "nso_20261221-1433.zip",
+"at": "2026-12-21T14:50:52+00:00",
+"title": "NUMBER OF TOTAL BUSH AND TREES OF FRUITS, by type of crop, bag, khoroo, and by year by Indicator, Region and Year"
 }
 },
 "batches": [
@@ -3021,12 +3981,17 @@
 "file": "nso_20261221-1411.zip",
 "tables": 120,
 "at": "20261221-1411"
+},
+{
+"file": "nso_20261221-1433.zip",
+"tables": 120,
+"at": "20261221-1433"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 375,
+"ok": 495,
 "failed": 0,
-"cells": 2469188
+"cells": 4173603
 }
 }
