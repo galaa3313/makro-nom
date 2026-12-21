@@ -1,3 +1,4 @@
+import re
 # -*- coding: utf-8 -*-
 """
 ШИНЖИЛГЭЭ: ханшийн таамгаас бусад салбар руу дамжих нөлөө + магадлал.
@@ -858,7 +859,147 @@ _w = next((x["v"] for x in OUT_STATE["exp_struct"] if x["name"] == "Цалин")
 for x in OUT_STATE["exp_struct"]:
     if x["name"].startswith("Бараа, үйлчилгээ"):
         x["v"] -= _w
+
+# ---------- 14б. «Монгол Улс = нэг өрх»: орлого хаанаас, зарлага юунд (он бүрээр) ----------
+def _yr(name):
+    """1 хэмжээст жилийн хүснэгтийг {ангилал: {он: утга}} болгоно."""
+    d_ = load_ex(name)
+    if not d_:
+        return {}
+    T_ = [str(x)[:4] for x in d_["times"]]
+    return {s_["k"][0]: dict(zip(T_, s_["v"])) for s_ in d_["series"]}
+_R, _E, _F = _yr("budget_rev_year"), _yr("budget_exp_year"), _yr("budget_func")
+REV_CATS = [("Value added tax", "НӨАТ"), ("Corporate income tax", "Аж ахуйн нэгжийн орлогын татвар"), ("Social security contributions", "Нийгмийн даатгалын шимтгэл"),
+            ("Other taxes", "Роялти ба бусад татвар"), ("Personal income tax", "Хувь хүний орлогын татвар (ХХОАТ)"), ("Non-tax revenue", "Татварын бус орлого (ногдол ашиг, төлбөр)"),
+            ("Taxes on foreign trade", "Гаалийн татвар"), ("Excise taxes", "Онцгой албан татвар (архи, тамхи, шатахуун)"), ("Property taxes", "Өмчийн татвар (газар, үл хөдлөх, машин)"),
+            ("Grants and transfers", "Гадаадын тусламж"), ("CAPITAL REVENUE", "Хөрөнгийн орлого")]
+ECON_CATS = [("Wages and salaries", "Төрийн албан хаагчдын цалин"), ("Other income", "Бараа, үйлчилгээ (түлш, эм, хоол, засвар)"),
+             ("Subsidies and transfers", "Тэтгэвэр, тэтгэмж, татаас"), ("Interest payments", "Өрийн хүү"), ("Capital expenditure", "Хөрөнгө оруулалт (зам, барилга)"),
+             ("Other lending minus repayments", "Зээл олголт (цэвэр)")]
+FUNC_CATS = [("Social security contributions", "Нийгмийн даатгал (тэтгэвэр, тэтгэмж)"), ("Capital expenditure", "Хөрөнгө оруулалт (зам, сургууль, эмнэлэг барих)"),
+             ("Education activities", "Боловсрол"), ("Social welfare contributions", "Нийгмийн халамж (хүүхдийн мөнгө г.м.)"), ("Current expenditure", "Төрийн байгууллагуудын урсгал зардал"),
+             ("Domestic and foreign transfers of government", "Засгийн газрын шилжүүлэг"), ("Debt service", "Өрийн үйлчилгээ (хүү)"), ("Subsidy", "Татаас"),
+             ("Urban and public service and utility", "Хот, нийтийн аж ахуй"), ("Other transfers", "Бусад шилжүүлэг"), ("Health activities", "Эрүүл мэнд (төсвөөс)"),
+             ("Local development fund", "Орон нутгийн хөгжлийн сан"), ("Food, agriculture, industry and trade", "ХАА, үйлдвэр, худалдаа"),
+             ("Environmental protection activities", "Байгаль орчин"), ("Defence and compulsory social security", "Батлан хамгаалах"),
+             ("Culture activities", "Соёл"), ("Sports activities", "Спорт")]
+_P = ex_series(load_ex("pop_aimag"), Region="Total") if load_ex("pop_aimag") else None
+_popy = {str(k)[:4]: float(v) for k, v in _P.items()} if _P is not None and len(_P) else {}
+_HH = load_ex("households")
+_hhy = {}
+if _HH:
+    for s_ in _HH["series"]:
+        if any(str(x).strip() in ("Total", "Бүгд") for x in s_["k"]) and all(str(x).strip() in ("Total", "Бүгд") for x in s_["k"]):
+            _hhy = {str(t_)[:4]: v_ for t_, v_ in zip(_HH["times"], s_["v"]) if v_}
+def _cats(src, cats, y, total, other_lab):
+    """Ангилал бүрийн дүн + «бусад» үлдэгдэл (нийлбэр = нийт)."""
+    out_ = [{"k": lab, "v": src.get(nm, {}).get(y)} for nm, lab in cats if src.get(nm, {}).get(y)]
+    if total:
+        rest = total - sum(x["v"] for x in out_)
+        if abs(rest) > total * 0.003:
+            out_.append({"k": other_lab, "v": rest})
+    return out_
+HHY = []
+for y in sorted(set(_R.get("Total revenue and grants", {})) | set(_E.get("Total expenditure and net lending", {}))):
+    if int(y) < 2008:
+        continue
+    rt, et = _R.get("Total revenue and grants", {}).get(y), _E.get("Total expenditure and net lending", {}).get(y)
+    if not rt or not et:
+        continue
+    ft = _F.get("TOTAL EXPENDITURE AND NET LENDING", {}).get(y)
+    eq = _R.get("Total equilibrated revenue and grants", {}).get(y)
+    rec = {"year": y, "rev": rt, "rev_eq": eq, "exp": et,
+           "funds": (rt - eq) if eq else None,                    # тогтворжуулалтын, ирээдүйн өв сан руу хадгалсан
+           "rev_c": _cats(_R, REV_CATS, y, rt, "Бусад (тусгай сан, зориулалттай орлого)"),
+           "econ_c": _cats(_E, ECON_CATS, y, et, "Бусад"),
+           "func_c": _cats(_F, FUNC_CATS, y, ft, "Бусад (гадаад харилцаа, хууль, хөдөлмөр г.м.)") if ft else [],
+           "pop": _popy.get(y), "hh": _hhy.get(y)}
+    HHY.append(rec)
+OUT_STATE["hh"] = HHY
+print("14б. Өрхийн төсөв:", len(HHY), "жил", HHY[-1]["year"] if HHY else "")
 OUT["state"] = OUT_STATE
+# ---------- 15. Хүн ам зүй: хэдэн иргэн, хаана, хэрхэн өөрчлөгдөж байна ----------
+def _tab(name):
+    """Хүснэгтийг {(хэмжээсүүд): {хугацаа: утга}} болгоно."""
+    d_ = load_ex(name)
+    if not d_:
+        return {}, []
+    return {tuple(s_["k"]): dict(zip([str(x) for x in d_["times"]], s_["v"])) for s_ in d_["series"]}, [str(x) for x in d_["times"]]
+def _last(m, key):
+    """Тухайн цувааны сүүлийн утга ба хугацаа."""
+    v_ = m.get(key) or {}
+    ks = [k_ for k_ in v_ if v_[k_] is not None]
+    return (v_[ks[-1]], ks[-1]) if ks else (None, None)
+PL, _ = _tab("pop_location"); HHd, _ = _tab("households"); BR, _ = _tab("births_aimag"); DT, _ = _tab("deaths_aimag")
+MG, _ = _tab("migration"); LEx, _ = _tab("life_exp"); DP, _ = _tab("dependency"); LB, _ = _tab("labour_main"); UA, _ = _tab("unemp_aimag")
+AS, _ = _tab("pop_age_sex"); PJ, _ = _tab("pop_projection"); HI, _ = _tab("hh_income"); HX, _ = _tab("hh_expend"); MS, _ = _tab("min_subsist")
+DN, _ = _tab("density"); PU, _ = _tab("pop_urban_sex")
+DEMO = {}
+if PL:
+    pop, py = _last(PL, ("Total", "Total"))
+    urb, _y = _last(PL, ("Urban", "Total"))
+    fem, _y = _last(PU, ("Female",)); mal, _y = _last(PU, ("Male",))
+    b_, by = _last(BR, ("Total",)); d_, _y = _last(DT, ("Total",))
+    DEMO = {"year": py, "pop": pop, "urban_pct": round(100 * urb / pop, 1) if urb and pop else None,
+            "ub": _last(PL, ("Total", "Ulaanbaatar"))[0], "female": fem, "male": mal,
+            "households": _last(HHd, ("Total",))[0], "births": b_, "deaths": d_, "births_year": by,
+            "life": _last(LEx, ("Total", "Total"))[0], "life_f": _last(LEx, ("Female", "Total"))[0], "life_m": _last(LEx, ("Male", "Total"))[0],
+            "dep": _last(DP, ("Total", "Total"))[0], "dep_child": _last(DP, ("Child", "Total"))[0], "dep_old": _last(DP, ("Elders", "Total"))[0],
+            "employed": _last(LB, ("Employed", "Total"))[0], "unemployed": _last(LB, ("Unemployed", "Total"))[0],
+            "unemp": _last(LB, ("Unemployment rate,%", "Total")), "lfpr": _last(LB, ("Labour force participation rate,%", "Total"))[0],
+            "density": _last(DN, ("Total",))[0]}
+    # Хүн амын түүх (1990 оноос) ба төсөөлөл (2050 хүртэл)
+    DEMO["hist"] = [[y, v] for y, v in (PL.get(("Total", "Total")) or {}).items() if v and int(y) >= 1990]
+    DEMO["urban_hist"] = [[y, v] for y, v in (PL.get(("Urban", "Total")) or {}).items() if v and int(y) >= 1990]
+    DEMO["proj"] = [[y, v] for y, v in (PJ.get(("Total", "Total")) or {}).items() if v]
+    DEMO["births_hist"] = [[y, v] for y, v in (BR.get(("Total",)) or {}).items() if v and int(y) >= 1990]
+    # Насны пирамид: сүүлийн жил, 5 насны бүлэг × хүйс
+    ay = max((y for v in AS.values() for y in v if v[y]), default=None)
+    def _ak(a):
+        m_ = re.match(r"(\d+)", a)
+        return int(m_.group(1)) if m_ else 999
+    ages = sorted({k[1] for k in AS if k[1] != "Total"}, key=_ak)
+    DEMO["pyr"] = {"year": ay, "rows": [[a, (AS.get(("Male", a)) or {}).get(ay), (AS.get(("Female", a)) or {}).get(ay)] for a in ages]}
+    # Өрхийн дундаж орлого, зарлага (ҮСХ, өрхийн нийгэм эдийн засгийн судалгаа)
+    hy = max((y for v in HI.values() for y in v if v[y]), default=None)
+    DEMO["hh_budget"] = {"year": hy,
+        "inc": {k[1]: (HI.get(k) or {}).get(hy) for k in HI if k[0] == "National average"},
+        "exp": {k[1]: (HX.get(k) or {}).get(hy) for k in HX if k[0] == "National average"},
+        "inc_reg": {k[0]: (HI.get(k) or {}).get(hy) for k in HI if k[1] == "Total income"},
+        "exp_reg": {k[0]: (HX.get(k) or {}).get(hy) for k in HX if k[1] == "Total expenditure"}}
+    msy = max((y for v in MS.values() for y in v if v[y]), default=None)
+    DEMO["min_subsist"] = {"year": msy, "v": {k[0]: (MS.get(k) or {}).get(msy) for k in MS}}
+    # Аймаг бүрийн нэмэлт үзүүлэлт → «Хүн ам, цалин» табын хүснэгтэд
+    for r_ in OUT.get("regions", []):
+        g_ = r_["region"]
+        p_ = _last(PL, ("Total", g_))[0]; u_ = _last(PL, ("Urban", g_))[0]
+        im, om = _last(MG, ("In-migration", g_))[0], _last(MG, ("Out-migration", g_))[0]
+        r_.update({"hh": _last(HHd, (g_,))[0], "urban_pct": round(100 * u_ / p_, 1) if u_ and p_ else None,
+                   "births": _last(BR, (g_,))[0], "deaths": _last(DT, (g_,))[0], "net_mig": (im - om) if im is not None and om is not None else None,
+                   "life": _last(LEx, ("Total", g_))[0], "unemp": _last(UA, (g_, "Total", "Total"))[0], "dens": _last(DN, (g_,))[0],
+                   "dep": _last(DP, ("Total", g_))[0]})
+    # Энгийн дүгнэлт
+    ins = []
+    if DEMO.get("ub") and pop:
+        ins.append(f"Улаанбаатарт нийт хүн амын {100 * DEMO['ub'] / pop:.0f}% амьдарч байна — нутаг дэвсгэрийн 0.3% дээр.")
+    mig = [(r_["region"], r_["net_mig"]) for r_ in OUT.get("regions", []) if r_.get("net_mig") is not None and r_["region"] in AIM_MN]
+    if mig:
+        win = sorted(mig, key=lambda x: -x[1])[:2]; lose = sorted(mig, key=lambda x: x[1])[:3]
+        ins.append("Хамгийн их хүн татаж байгаа: " + ", ".join(f"{AIM_MN.get(a, a)} (+{v:,.0f})" for a, v in win if v > 0) +
+                   ". Хамгийн их хүн алдаж байгаа: " + ", ".join(f"{AIM_MN.get(a, a)} ({v:,.0f})" for a, v in lose if v < 0) + " (шилжилт, сүүлийн жил).")
+    bh = DEMO["births_hist"]
+    if len(bh) > 8:
+        mx = max(bh, key=lambda x: x[1])
+        ins.append(f"Төрөлт {mx[0]} онд {mx[1]:,.0f} байсан бол {bh[-1][0]} онд {bh[-1][1]:,.0f} ({100 * (bh[-1][1] / mx[1] - 1):+.0f}%) — ирээдүйд сургууль, цэцэрлэгийн ачаалал, ажиллах хүчинд нөлөөлнө.")
+    if DEMO.get("dep"):
+        ins.append(f"Хараат байдлын харьцаа {DEMO['dep']:.0f}: хөдөлмөрийн насны 100 хүнд {DEMO['dep']:.0f} хүүхэд, ахмад ногдож байна (хүүхэд {DEMO['dep_child'] or 0:.0f}, ахмад {DEMO['dep_old'] or 0:.0f}). Ахмадын хэсэг өсөхөд тэтгэврийн зардал өснө.")
+    hb = DEMO["hh_budget"]
+    if hb["inc"].get("Total income") and hb["exp"].get("Total expenditure"):
+        ins.append(f"Дундаж өрх {hb['year']} онд сард {hb['inc']['Total income']:,.0f}₮ олж, {hb['exp']['Total expenditure']:,.0f}₮ зарцуулсан — орлого {'зарлагаас бага' if hb['inc']['Total income'] < hb['exp']['Total expenditure'] else 'зарлагаас их'}.")
+    DEMO["insights"] = ins
+OUT["demo"] = DEMO
+print("15. Хүн ам зүй:", DEMO.get("pop"), DEMO.get("year"))
+
 
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})

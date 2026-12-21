@@ -130,7 +130,7 @@
   <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
   <button class="tab" data-p="fin">🏦 Зээл, өр, төсөв</button>
   <button class="tab" data-p="house">🏠 Байр</button>
-  <button class="tab" data-p="pop">👥 Хүн ам, цалин</button>
+  <button class="tab" data-p="pop">👥 Хүн ам, амьжиргаа</button>
   <button class="tab" data-p="ex">📈 Өгөгдөл судлаач</button>
   <button class="tab" data-p="book">📘 Макро ном</button>
   <button class="tab" data-p="code">🧩 Код ба API</button>
@@ -293,6 +293,20 @@
     <p><b>Орлого − Зарлага = Тэнцэл</b>. Хасах (алдагдал) бол улс зээл авч, бонд гаргаж нөхнө → <b>өр</b> өснө. Өрийг ДНБ-тэй (улсын жилийн «борлуулалт») харьцуулж хэр хүнд байгааг хэмждэг.</p>
     <p><b>Хөрөнгө</b> талд валютын нөөц бий: гадаадаас импорт хийх, өр төлөхөд хэрэглэх «хадгаламж».</p></details>
   <div id="st-checks" class="live" style="margin:10px 0"></div>
+  <div class="card" id="hh-card"><h3 style="font-size:16px">🏠 Монгол Улс = нэг том өрх</h3>
+    <p class="sub">Улсын төсвийг нэг айлын төсөв шиг: мөнгө хаанаас орж, юунд зарцуулагдсаныг он бүрээр, нэг иргэнд ногдохоор харна.</p>
+    <div class="btns" id="hh-years" style="margin:6px 0"></div>
+    <div id="hh-sum" class="live" style="margin:8px 0"></div>
+    <div class="btns" id="hh-view" style="margin:8px 0"></div>
+    <div id="hh-bars"></div>
+    <h4 style="margin:14px 0 4px;font-size:14.5px">📊 Он бүрийн бүтэц (%) — юу өөрчлөгдсөн бэ?</h4>
+    <p class="sub" style="margin:0 0 6px">Багана бүр = 100%. Өнгө = ангилал. Хулганаар/хуруугаар дарж утгыг харна.</p>
+    <div id="hh-hist" style="overflow-x:auto"></div><div id="hh-leg" style="font-size:12.5px;margin-top:6px"></div>
+    <details class="box" style="font-size:13px"><summary><b>Яаж уншиж, юу анзаарах вэ?</b></summary>
+      <p><b>Нэг иргэнд сард</b> = Жилийн дүн ÷ Хүн ам ÷ 12. Энэ нь «улс танд сар бүр хэдэн төгрөг зарцуулж байна, танаас (бизнесээр дамжуулан) хэдийг авч байна» гэсэн ойлголт.</p>
+      <p><b>Роялти ба бусад татвар</b>, <b>ААН-ийн татвар</b> нь уул уурхайн орлогоос ихээхэн хамаардаг → нүүрс, зэсийн үнэ унахад улсын «өрхийн орлого» огцом буурна. <b>Тэтгэвэр, тэтгэмж, цалин</b> нь буурдаггүй (тогтмол зардал) → орлого унахад алдагдал, өр үүснэ.</p>
+      <p>Зориулалтын ангилал (ҮСХ): яамдын үйл ажиллагааны ихэнх зардал «Төрийн байгууллагуудын урсгал зардал»-д ордог тул батлан хамгаалах, эрүүл мэнд зэрэг нь бодит дүнгээсээ бага харагдана. Эрүүл мэндийн ихэнхийг Эрүүл мэндийн даатгалын сан санхүүжүүлдэг.</p></details>
+  </div>
   <div class="card"><h3 style="font-size:16px">📅 Жил сонгох</h3><div class="btns" id="st-years"></div><div id="st-year"></div></div>
   <div class="card"><h3 style="font-size:16px">📈 Орлого, зарлага ба өр (2012 оноос)</h3><div id="st-chart"></div><div id="st-ev"></div></div>
   <div class="card"><h3 style="font-size:16px">🧩 Мөнгө хаанаас орж, хаашаа явж байна вэ? (<span id="st-fy"></span> он)</h3><div id="st-struct" class="ud"></div></div>
@@ -389,8 +403,18 @@
 
 <!-- ============ 8. Хүн ам, цалин ============ -->
 <section class="pane" id="pane-pop"><main>
-  <h1>Хүн ам ба цалин: аймаг, нийслэлээр</h1>
-  <div class="sub">ҮСХ · жилийн дундаж хүн ам (жилээр), сарын дундаж нэрлэсэн цалин (улирлаар). Баганын нэр дээр дарж эрэмбэлнэ.</div>
+  <h1>👥 Монголын хүн ам: хэдэн иргэн, хаана, хэрхэн амьдарч байна</h1>
+  <div class="sub" id="dm-sub"></div>
+  <div id="dm-cards" class="live" style="margin:10px 0"></div>
+  <div class="card"><h3 style="font-size:16px">🧭 Гол дүгнэлт</h3><ol id="dm-ins" class="top5"></ol></div>
+  <div class="card"><h3 style="font-size:16px">📈 Хүн ам: өнгөрсөн ба ирээдүй (2050 хүртэл)</h3><div id="dm-line" style="overflow-x:auto"></div>
+    <p class="sub">Хатуу шугам = бодит (ҮСХ), тасархай = ҮСХ-ны албан ёсны төсөөлөл. Ногоон = хотын хүн ам.</p></div>
+  <div class="card"><h3 style="font-size:16px">🔺 Насны пирамид (<span id="dm-pyr-y"></span>)</h3><div id="dm-pyr"></div>
+    <details class="box" style="font-size:13px"><summary><b>Пирамидыг хэрхэн унших вэ?</b></summary><p>Зүүн = эрэгтэй, баруун = эмэгтэй, доороос дээш = залуугаас ахмад руу. Доод хэсэг нарийсах = төрөлт буурч байна → 15–20 жилийн дараа ажиллах хүч цөөрнө. Дээд хэсэг өргөсөх = ахмад нэмэгдэнэ → тэтгэврийн зардал өснө.</p></details></div>
+  <div class="card"><h3 style="font-size:16px">👛 Дундаж өрхийн төсөв (<span id="dm-hh-y"></span>, сард)</h3><div id="dm-hh"></div>
+    <p class="sub">ҮСХ, Өрхийн нийгэм эдийн засгийн судалгаа. Амьжиргааны доод түвшин: <span id="dm-ms"></span></p></div>
+  <h2 style="margin-top:16px">🗺 Аймаг, нийслэлээр</h2>
+  <div class="sub">ҮСХ · хүн ам, өрх, хот %, шилжилт, наслалт, ажилгүйдэл, цалин. Баганын нэр дээр дарж эрэмбэлнэ.</div>
   <div class="card"><input id="pop-q" placeholder="Аймаг хайх…" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px">
     <div class="scroll"><table id="pop-tab"></table></div></div>
   <div class="card" style="margin-top:12px"><h2>Сум, дүүргээр</h2><div class="sub">Сум бүрийн хүн амын түүхийг «📈 Өгөгдөл судлаач» табын «Хүн ам (сум, дүүрэг)» өгөгдлөөс график, таамагтай харна.</div>
@@ -1405,8 +1429,11 @@ function renderPop() {
   const q = ($("pop-q").value || "").toLowerCase();
   const rows = R.filter(r => r.region !== "(5) Ulaanbaatar").filter(r => !q || (r.region + " " + (AIM[r.region] || "")).toLowerCase().includes(q)).sort((a, b) => ((a[popSort[0]] ?? -1e18) - (b[popSort[0]] ?? -1e18)) * popSort[1]);
   const th = (k, l) => `<th class="n sort" onclick="popSort=['${k}',popSort[0]==='${k}'?-popSort[1]:-1];renderPop()">${l}${popSort[0] === k ? (popSort[1] < 0 ? " ▼" : " ▲") : ""}</th>`;
-  $("pop-tab").innerHTML = `<tr><th>Аймаг / бүс</th>${th("pop", "Хүн ам")}${th("pop_chg", "5 жилд")}${th("wage", "Дундаж цалин")}${th("wage_yoy", "Цалин жилд")}</tr>` +
+  $("pop-tab").innerHTML = `<tr><th>Аймаг / бүс</th>${th("pop", "Хүн ам")}${th("pop_chg", "5 жилд")}${th("hh", "Өрх")}${th("urban_pct", "Хот %")}${th("net_mig", "Шилжилт (цэвэр)")}${th("births", "Төрөлт")}${th("life", "Наслалт")}${th("unemp", "Ажилгүйдэл %")}${th("wage", "Дундаж цалин")}${th("wage_yoy", "Цалин жилд")}</tr>` +
     rows.map(r => `<tr><td>${esc(AIM[r.region] || r.region)}</td><td class="n">${r.pop != null ? fmt(r.pop) : "—"}</td><td class="n ${r.pop_chg < 0 ? "neg" : "pos"}">${sgn(r.pop_chg)}%</td>
+      <td class="n">${fmt(r.hh)}</td><td class="n">${r.urban_pct != null ? fmt(r.urban_pct, 0) + "%" : "—"}</td>
+      <td class="n ${r.net_mig < 0 ? "neg" : "pos"}">${r.net_mig != null ? (r.net_mig > 0 ? "+" : "") + fmt(r.net_mig) : "—"}</td><td class="n">${fmt(r.births)}</td>
+      <td class="n">${fmt(r.life, 1)}</td><td class="n">${fmt(r.unemp, 1)}</td>
       <td class="n">${r.wage != null ? fmt(r.wage * 1000) + "₮" : "—"}<div class="sub">${esc(r.wq || "")}</div></td><td class="n">${sgn(r.wage_yoy)}%</td></tr>`).join("");
 }
 $("pop-q").oninput = renderPop;
@@ -1422,6 +1449,11 @@ const EXDS = [["prices", "Гол барааны үнэ (аймаг, сараар
   ["mb_mortgage_out", "🏠 Ипотекийн үлдэгдэл"], ["mb_mortgage_new", "🏠 Шинэ ипотек"], ["mb_mortgage_rate", "🏠 Ипотекийн хүү, хугацаа"], ["mb_mortgage_region", "🏠 Ипотек (байршлаар)"], ["mb_mortgage_borrow", "🏠 Ипотек (зээлдэгчдээр)"],
   ["mb_money", "💵 Мөнгөний нийлүүлэлт"], ["gov_debt", "🌐 Засгийн газрын өр"], ["gov_debt_repay", "🌐 Өрийн эргэн төлөлт"], ["ext_debt", "🌐 Нийт гадаад өр"],
   ["weekly_ub", "📅 Долоо хоногийн үнэ (УБ: шатахуун, мах, гурил...)"], ["weekly_aimag", "📅 Долоо хоногийн үнэ (аймгууд)"],
+  ["pop_age_sex", "👥 Хүн ам нас, хүйсээр"], ["pop_location", "👥 Хүн ам хот/хөдөө (аймаг)"], ["households", "👥 Өрхийн тоо"], ["births_aimag", "👥 Төрөлт (аймаг)"], ["deaths_aimag", "👥 Нас баралт (аймаг)"],
+  ["natural_rate", "👥 Төрөлт, нас баралт 1000 хүнд"], ["migration", "👥 Шилжих хөдөлгөөн"], ["life_exp", "👥 Дундаж наслалт"], ["dependency", "👥 Хараат байдлын харьцаа"], ["density", "👥 Нягтрал"],
+  ["pop_projection", "👥 Хүн амын төсөөлөл 2050"], ["labour_main", "💼 Ажиллах хүч, ажилгүйдэл"], ["unemp_aimag", "💼 Ажилгүйдэл (аймаг, нас)"],
+  ["hh_income", "👛 Өрхийн орлого"], ["hh_expend", "👛 Өрхийн зарлага"], ["min_subsist", "👛 Амьжиргааны доод түвшин"],
+  ["budget_rev_year", "🏛 Төсвийн орлого (жилээр, ангиллаар)"], ["budget_exp_year", "🏛 Төсвийн зарлага (жилээр, ангиллаар)"], ["local_rev", "🏛 Аймгийн төсвийн орлого"], ["local_exp", "🏛 Аймгийн төсвийн зарлага"],
   ["budget_rev", "🏛 Төсвийн орлого"], ["budget_exp", "🏛 Төсвийн зарлага"], ["budget_bal", "🏛 Төсвийн тэнцэл"], ["budget_func", "🏛 Зарлага чиг үүргээр"]];
 async function exLoad(name) {                                             // JSON-ыг ачаалж кэшлэнэ
   if (EX.cache[name]) return EX.cache[name];
@@ -1599,7 +1631,7 @@ const INTRO = {
   prob: ["Ханш, хүү ирээдүйд тодорхой түвшинд хүрэх магадлал хэдэн хувь вэ.", "Магадлал = түүхэн алдаанд суурилсан боломж, баталгаа биш. Тейлорын дүрэм нь бодлогын хүү хэт сул/чанга эсэхийг харуулна."],
   fin: ["Банкны зээл, хадгаламжийн хүү, улсын өр, бондууд — хэн хэдэн төгрөг зээлсэн.", "Компани тус бүрийн банкны зээл хуулиар нууц тул салбараар нь харуулна. Бондууд албан ёсны эх сурвалжтай, хугацаа дуусахад автоматаар сануулна."],
   house: ["Орон сууцны үнэ дүүргээр, бодит (инфляцыг хассан) өсөлт.", "Нэрлэсэн өсөлт инфляцаас бага бол байр бодитоор хямдарч байна гэсэн үг. Ипотекийн хүүтэй харьцуулж авах/зарах шийдвэрээ үнэл."],
-  pop: ["Хүн ам, цалин, аймаг бүрийн үзүүлэлт.", "Бодит цалин = цалингийн өсөлт − инфляц. Аймгийн хүн амын шилжилт нь байр, ажлын байрны эрэлтийг тодорхойлно."],
+  pop: ["Монголд хэдэн хүн, хаана амьдарч, хэрхэн өөрчлөгдөж байна — цалин, өрхийн орлоготой нь.", "Бодит цалин = цалингийн өсөлт − инфляц. Аймгийн хүн амын шилжилт нь байр, ажлын байрны эрэлтийг тодорхойлно."],
   ex: ["ҮСХ, Монголбанкны 50 гаруй хүснэгтийг өөрөө шүүж, график зурж, таамаг гаргах.", "Хүснэгтээ сонгоод хэмжээс (бараа, аймаг)-ээ шүүнэ. CSV/PNG татаж болно. Өгөгдөл ажлын өдөр бүр автоматаар шинэчлэгдэнэ."],
 };
 Object.entries(INTRO).forEach(([p, [s, m]]) => {
@@ -1609,7 +1641,105 @@ Object.entries(INTRO).forEach(([p, [s, m]]) => {
   main.insertBefore(d, main.firstChild);
 });
 
-renderLearn();
+// ===== 16. «Монгол Улс = нэг өрх»: орлого, зарлагын бүтэц он бүрээр =====
+let HH_Y = null, HH_V = "rev";                                             // сонгосон он, харах өнцөг
+const HH_VIEWS = {rev: "💰 Мөнгө хаанаас орсон", func: "🎯 Юунд зарцуулсан", econ: "🧾 Ямар хэлбэрээр зарцуулсан"};
+const HH_KEY = {rev: "rev_c", func: "func_c", econ: "econ_c"};
+const PAL = ["#2a78d6", "#e0752d", "#2e9e5b", "#c23b3b", "#8a5cc2", "#c79a1c", "#1aa3a3", "#d6589a", "#6b7f2a", "#7a6a5a", "#4d6fa8", "#a0522d", "#3c8d6e", "#b5651d", "#5a5aa8", "#999", "#bbb", "#777"];
+function renderHH() {
+  const H = AN?.state?.hh; if (!H?.length) { $("hh-card").hidden = true; return; }
+  if (!HH_Y) HH_Y = H[H.length - 1].year;
+  const r = H.find(x => x.year === HH_Y) || H[H.length - 1];
+  const per = v => r.pop ? v * 1e6 / r.pop / 12 : null;                  // сая ₮ → нэг иргэнд сард ₮
+  $("hh-years").innerHTML = H.filter(x => +x.year >= 2012).map(x => `<button class="btn${x.year === HH_Y ? " on" : ""}" data-y="${x.year}">${x.year}</button>`).join("");
+  $("hh-years").querySelectorAll("button").forEach(b => b.onclick = () => { HH_Y = b.dataset.y; renderHH(); });
+  const bal = (r.rev_eq ?? r.rev) - r.exp;                                  // тэнцэл = (орлого − сан руу хадгалсан) − зарлага
+  $("hh-sum").innerHTML = [
+    ["Орлого (жил)", fmt(r.rev / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.rev))}₮`],
+    ["Зарлага (жил)", fmt(r.exp / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.exp))}₮`],
+    [bal >= 0 ? "Илүүдэл" : "Дутагдал (алдагдал)", (bal >= 0 ? "+" : "") + fmt(bal / 1e6, 2) + " их наяд ₮", r.funds ? `Орлогоос ${fmt(r.funds / 1e6, 2)} их наяд₮-ийг тогтворжуулалтын, Ирээдүйн өв сан руу хадгалсны дараа` : "Орлого − Зарлага"],
+    ["Хүн ам", r.pop ? fmt(r.pop / 1e6, 2) + " сая" : "—", r.hh ? fmt(r.hh) + " өрх" : `${r.year} оны дундаж`],
+  ].map(([l, v, s]) => `<div class="it"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("hh-view").innerHTML = Object.entries(HH_VIEWS).map(([k, l]) => `<button class="btn${k === HH_V ? " on" : ""}" data-v="${k}">${l}</button>`).join("");
+  $("hh-view").querySelectorAll("button").forEach(b => b.onclick = () => { HH_V = b.dataset.v; renderHH(); });
+  const C = (r[HH_KEY[HH_V]] || []).slice().sort((a, b) => b.v - a.v);
+  const tot = C.reduce((s, x) => s + Math.max(0, x.v), 0) || 1;
+  const prev = H.find(x => +x.year === +r.year - 1);                       // өмнөх онтой харьцуулах
+  const pv = k => (prev?.[HH_KEY[HH_V]] || []).find(x => x.k === k)?.v;
+  // Мөр бүр: нэр + хувь дээд мөрөнд, зураас, доор нь дүн (утсан дээр тасрахгүй)
+  $("hh-bars").innerHTML = C.length ? C.map(x => {
+      const pc = 100 * x.v / tot, g = pv(x.k) ? 100 * (x.v / pv(x.k) - 1) : null;
+      return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(x.k)}</span><b>${fmt(pc, 1)}%</b></div>
+        <div style="background:var(--bg);border-radius:4px;margin:3px 0"><div style="width:${Math.max(1, pc)}%;background:#2a78d6;height:9px;border-radius:4px"></div></div>
+        <div class="sub" style="font-size:12px">${fmt(x.v / 1e6, 2)} их наяд₮ · нэг иргэнд сард ${fmt(per(x.v))}₮${g != null ? ` · өмнөх оноос <span class="${g < 0 ? "neg" : "pos"}">${sgn(g, 0)}%</span>` : ""}</div></div>`; }).join("")
+    : `<p class="sub">${r.year} онд энэ ангиллын өгөгдөл ҮСХ-д алга (зориулалтын ангилал 2016 оноос).</p>`;
+  // Он бүрийн 100% багана (SVG)
+  const HY = H.filter(x => (x[HH_KEY[HH_V]] || []).length && +x.year >= 2012);
+  const cats = [...new Set(HY.flatMap(x => x[HH_KEY[HH_V]].map(c => c.k)))];
+  const W = Math.max(340, HY.length * 34 + 40), Hh = 210, bw = 24;
+  let svg = `<svg width="${W}" height="${Hh + 20}" style="font:11px sans-serif">`;
+  HY.forEach((x, i) => {
+    const t2 = x[HH_KEY[HH_V]].reduce((s, c) => s + Math.max(0, c.v), 0) || 1; let y0 = Hh;
+    cats.forEach((k, ci) => { const c = x[HH_KEY[HH_V]].find(z => z.k === k); if (!c || c.v <= 0) return;
+      const h = Hh * c.v / t2; y0 -= h;
+      svg += `<rect x="${20 + i * 34}" y="${y0}" width="${bw}" height="${h}" fill="${PAL[ci % PAL.length]}" opacity="${x.year === HH_Y ? 1 : .75}"><title>${x.year} · ${k}: ${(100 * c.v / t2).toFixed(1)}% (${(c.v / 1e6).toFixed(2)} их наяд ₮)</title></rect>`; });
+    svg += `<text x="${32 + i * 34}" y="${Hh + 14}" text-anchor="middle" fill="currentColor" font-weight="${x.year === HH_Y ? 700 : 400}">${String(x.year).slice(2)}</text>`;
+  });
+  $("hh-hist").innerHTML = svg + "</svg>";
+  $("hh-leg").innerHTML = cats.map((k, ci) => `<span style="display:inline-block;margin:2px 8px 2px 0"><i style="display:inline-block;width:10px;height:10px;background:${PAL[ci % PAL.length]};border-radius:2px"></i> ${esc(k)}</span>`).join("");
+}
+
+// ===== 17. Хүн ам зүй: картууд, түүх+төсөөлөл, пирамид, өрхийн төсөв =====
+function renderDemo() {
+  const D = AN?.demo; if (!D?.pop) return;
+  $("dm-sub").textContent = `ҮСХ · ${D.year} он · жил бүр автоматаар шинэчлэгдэнэ. Аймаг бүрийн дэлгэрэнгүйг доорх хүснэгтээс.`;
+  const c = (l, v, s) => `<div class="it"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s || ""}</div></div>`;
+  $("dm-cards").innerHTML = [
+    c("Нийт хүн ам", fmt(D.pop / 1e6, 3) + " сая", `Эм ${fmt(D.female)} · Эр ${fmt(D.male)}`),
+    c("Улаанбаатарт", fmt(D.ub / 1e6, 2) + " сая", `${fmt(100 * D.ub / D.pop, 0)}% нь нийслэлд`),
+    c("Хотод амьдардаг", fmt(D.urban_pct, 1) + "%", `Нягтрал ${fmt(D.density, 1)} хүн/км²`),
+    c("Өрх", fmt(D.households), `Дунджаар ${fmt(D.pop / D.households, 1)} хүн/өрх`),
+    c("Төрөлт / нас баралт", `${fmt(D.births)} / ${fmt(D.deaths)}`, `Цэвэр өсөлт +${fmt(D.births - D.deaths)} (${D.births_year})`),
+    c("Дундаж наслалт", fmt(D.life, 1) + " нас", `Эм ${fmt(D.life_f, 1)} · Эр ${fmt(D.life_m, 1)}`),
+    c("Ажиллагчид", fmt(D.employed / 1e6, 2) + " сая", `Ажилгүй ${fmt(D.unemployed)} (${fmt(D.unemp?.[0], 1)}%)`),
+    c("Хараат байдал", fmt(D.dep, 0), `100 ажиллах насны хүнд (хүүхэд ${fmt(D.dep_child, 0)}, ахмад ${fmt(D.dep_old, 0)})`),
+  ].join("");
+  $("dm-ins").innerHTML = (D.insights || []).map(x => `<li>${esc(x)}</li>`).join("");
+  // Түүх + төсөөлөл (SVG шугам)
+  const all = [...D.hist, ...D.proj].map(x => [+x[0], x[1]]), y0 = Math.min(...all.map(x => x[0])), y1 = Math.max(...all.map(x => x[0]));
+  const vmax = Math.max(...all.map(x => x[1])) * 1.05, W = 440, H = 230, L = 46;
+  const X = y => L + (W - L - 10) * (y - y0) / (y1 - y0), Y = v => H - 20 - (H - 40) * v / vmax;
+  const path = a => a.map((p, i) => `${i ? "L" : "M"}${X(+p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;font:12px sans-serif">`;
+  [0, 1, 2, 3, 4, 5].forEach(m => { const v = m * 1e6; if (v > vmax) return; s += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end" fill="currentColor" opacity=".6">${m} сая</text>`; });
+  for (let y = Math.ceil(y0 / 10) * 10; y <= y1; y += 10) s += `<text x="${X(y)}" y="${H - 4}" text-anchor="middle" fill="currentColor" opacity=".6">${y}</text>`;
+  s += `<path d="${path(D.urban_hist)}" fill="none" stroke="#2e9e5b" stroke-width="2"/><path d="${path(D.hist)}" fill="none" stroke="#2a78d6" stroke-width="2.5"/>`;
+  s += `<path d="${path(D.proj)}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const pe = D.proj[D.proj.length - 1]; if (pe) s += `<text x="${X(+pe[0]) - 4}" y="${Y(pe[1]) - 6}" text-anchor="end" fill="#2a78d6" font-weight="700">${pe[0]}: ${fmt(pe[1] / 1e6, 2)} сая</text>`;
+  $("dm-line").innerHTML = s + "</svg>";
+  // Насны пирамид
+  const P = D.pyr; $("dm-pyr-y").textContent = P.year;
+  const pm = Math.max(...P.rows.flatMap(r => [r[1] || 0, r[2] || 0])) || 1;
+  $("dm-pyr").innerHTML = P.rows.slice().reverse().map(r => `<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:4px;font-size:12px;margin:1px 0">
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px"><span class="sub">${fmt((r[1] || 0) / 1e3, 0)}k</span><div style="height:12px;width:${100 * (r[1] || 0) / pm}%;background:#2a78d6;border-radius:3px 0 0 3px"></div></div>
+    <div style="text-align:center">${esc(r[0])}</div>
+    <div style="display:flex;align-items:center;gap:4px"><div style="height:12px;width:${100 * (r[2] || 0) / pm}%;background:#d6589a;border-radius:0 3px 3px 0"></div><span class="sub">${fmt((r[2] || 0) / 1e3, 0)}k</span></div></div>`).join("") +
+    `<p class="sub" style="text-align:center">🔵 Эрэгтэй · 🔴 Эмэгтэй (мянган хүн)</p>`;
+  // Өрхийн төсөв
+  const B = D.hh_budget; $("dm-hh-y").textContent = B.year;
+  const IN = [["Wages and salaries", "Цалин"], ["Pensions and allowances", "Тэтгэвэр, тэтгэмж"], ["Income from household businesses", "Өрхийн бизнес, мал аж ахуй"], ["Other", "Бусад мөнгөн орлого"], ["Food consumption from own farming", "Өөрийн аж ахуйн хүнс"], ["Received from others free of charge", "Бусдаас үнэгүй авсан"]];
+  const EXc = [["Food expenses", "Хүнс"], ["Non-food expenses and services", "Хүнсний бус бараа, үйлчилгээ"], ["Gifts and benefits provided to others", "Бусдад өгсөн бэлэг, тусламж"], ["Food consumption from own farming", "Өөрийн аж ахуйн хүнс"], ["Received from others free of charge", "Бусдаас үнэгүй авсан"]];
+  const key = (o, k) => o[k] ?? o["2. " + k] ?? o["3. " + k];
+  const ti = B.inc["Total income"], te = B.exp["Total expenditure"];
+  const rows = (L_, o, tot) => L_.map(([k, l]) => { const v = key(o, k); return v ? `<tr><td>${l}</td><td class="n">${fmt(v)}₮</td><td class="n">${fmt(100 * v / tot, 0)}%</td></tr>` : ""; }).join("");
+  $("dm-hh").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+    <div><b>Орлого: ${fmt(ti)}₮</b><table style="width:100%">${rows(IN, B.inc, ti)}</table></div>
+    <div><b>Зарлага: ${fmt(te)}₮</b><table style="width:100%">${rows(EXc, B.exp, te)}</table></div></div>
+    <p class="sub" style="margin-top:6px">Бүсээр нийт орлого: ${Object.entries(B.inc_reg).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${{"Ulaanbaatar": "УБ", "National average": "Улсын дундаж", "Central region": "Төвийн", "Eastern region": "Зүүн", "Western region": "Баруун", "Khangai region": "Хангай", "Govi region": "Говь", "Northern region": "Хойд"}[k] || k} ${fmt(v / 1e6, 2)} сая`).join(" · ")}</p>`;
+  const M = D.min_subsist; $("dm-ms").textContent = `${M.year} он: ` + Object.entries(M.v).filter(([, v]) => v).map(([k, v]) => `${AIM[k] || {"Central region": "Төвийн бүс", "Eastern region": "Зүүн бүс", "Western region": "Баруун бүс", "Khangai region": "Хангайн бүс"}[k] || k} ${fmt(v)}₮`).join(" · ") + " (нэг хүнд сард)";
+}
+
+renderLearn(); renderHH(); renderDemo();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
