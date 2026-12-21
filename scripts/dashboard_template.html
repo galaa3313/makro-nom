@@ -283,6 +283,8 @@
     <div class="formula"><b>Шатахууны үнэ</b> ≈ (Оросын бөөний үнэ ← <b>Brent</b>) × <b>ханш</b> + онцгой албан татвар + НӨАТ 10% + тээвэр + импортлогчийн ашиг</div>
     <p class="sub">Монгол шатахууныхаа ~90%-ийг ОХУ-аас импортолдог. Оросын экспортын үнэ дэлхийн газрын тосны (Brent) үнийг дагадаг. Засгийн газар онцгой албан татварыг өөрчилж үнийг зөөлрүүлдэг тул Brent-ийн өөрчлөлт 100% биш, хэсэгчлэн, хэдэн сарын хоцрогдолтойгоор дамжина.</p>
     <div id="fuel-body"></div>
+  <!-- 🚛 Дизелийн тусдаа загвар -->
+  <div class="card" id="diesel-card" style="margin-top:12px"><h2>🚛 Дизель: тусдаа загвар ба 12 сарын хувилбарууд</h2><div id="diesel-body"></div></div>
   </div>
 </main></section>
 
@@ -1042,6 +1044,27 @@ function renderFuelCost() {
   fcCalc();
 }
 
+
+// ----- 10.10 Дизелийн тусдаа загвар -----
+function renderDiesel() {
+  const Z = AN?.diesel; if (!Z) { $("diesel-card").style.display = "none"; return; }
+  const c = Z.central;
+  $("diesel-body").innerHTML = `
+    <div class="live" style="margin:8px 0">
+      <div class="it"><div class="l">Одоо (УБ)</div><div class="v">${fmt(Z.now)}₮</div><div class="s">${Z.now_since ? esc(Z.now_since) + "-наас · " : ""}ҮСХ ${mnName(Z.period)}: ${fmt(Z.ussx)}₮ (жилд ${sgn(Z.yoy)}%)</div></div>
+      <div class="it"><div class="l">12 сарын төв таамаг</div><div class="v">≈${fmt(c.price)}₮</div><div class="s">${sgn(c.pct)}% · хилийн үнэ ≈${fmt(c.border)} $/т</div></div>
+      <div class="it"><div class="l">Одоогийн үнэ даах хилийн үнэ</div><div class="v">${fmt(Z.breakeven_border)} $/т</div><div class="s">өвлийн хилийн үнэ ${fmt(Z.border_winter)} $/т байсан</div></div>
+      ${Z.cpi_per_10 != null ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(Z.cpi_per_10, 1)} пп</div><div class="s">дизель 10% өсөхөд ~3 сарын дараа</div></div>` : ""}</div>
+    <div class="formula"><b>1. Хилийн үнэ</b> ($/т) = Brent ${fmt(Z.brent, 1)} $ × 7.45 баррель + <b>нэмэгдэл</b> (дизелийн хомсдол, өвлийн дизель, тээвэр).<br>
+      Нэмэгдэл: хямралаас өмнө ≈<b>${fmt(Z.prem_norm)} $/т</b> (2025.11-ний 3,140₮ үнээс урвуу тооцоо) → 2026 өвөл ≈<b>${fmt(Z.prem_crisis)} $/т</b> (1,551 − 125 × 7.45).<br>
+      <b>2. Жижиглэнгийн үнэ</b> = (хилийн үнэ × ханш ${fmt(Z.fx_fc)} ÷ 1,190 л + 400₮ зардал + татвар) × 1.1 НӨАТ.</div>
+    <table><tr><th>Хувилбар (12 сарын дараа)</th><th class="n">Хилийн үнэ</th><th class="n">Үнэ</th><th class="n">Одооноос</th></tr>
+      ${Z.scenarios.map((s, i) => `<tr${i === 1 ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${esc(s.name)}</td><td class="n">${fmt(s.border)} $/т</td><td class="n"><b>≈${fmt(s.price)}₮</b></td><td class="n ${s.pct > 0 ? "neg" : "pos"}">${sgn(s.pct)}%</td></tr>`).join("")}</table>
+    <div class="box" style="font-size:13.5px"><b>Яагаад тусдаа загвар хэрэгтэй вэ?</b> Энгийн регресс (дизель ↔ Brent×ханш, β ${fmt(Z.reg.beta, 2)}, ${Z.reg.lag} сар хоцорно, R² ${fmt(Z.reg.r2, 2)}) 2026 оны өсөлтийг <b>${sgn(Z.reg.pred_2026)}%</b> гэж тооцох байсан, бодит нь <b>${sgn(Z.yoy)}%</b>.
+      Зөрүү нь Brent-д тусдаггүй <b>нэмэгдэл</b>: дэлхийн дизелийн хомсдол, ОХУ-ын үйлдвэрүүдэд хийсэн довтолгоо, өвлийн дизель. Тиймээс энэ загвар нэмэгдлийг тусад нь тооцдог.<br>
+      <b>Анхаар:</b> хилийн үнэ ба нэмэгдэл нь хэвлэлд гарсан хэдхэн тоонд тулгуурласан ойролцоо тооцоо. Шинэ хилийн үнэ мэдээлэгдвэл <code>data/fuel_now.json</code>-оор шинэчилнэ.</div>`;
+}
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
@@ -1259,7 +1282,7 @@ document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () =
 
 renderAdvice(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
- renderFuel(); renderFuelCost(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
+ renderFuel(); renderFuelCost(); renderDiesel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").innerHTML = DOCS;

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T13:24+08:00",
+ "updated": "2026-12-21T13:30+08:00",
  "fx_fc_pct": 6.49,
  "fx_prob": [
   {
@@ -165,12 +165,13 @@
    "lag": null,
    "r2": null,
    "fx_used": false,
-   "fc_pct": 15.4,
-   "fc_price": 6116,
+   "fc_pct": -13.6,
+   "fc_price": 4580.0,
    "now": 5300,
    "now_since": "2026-12-15",
    "now_src": "https://itoim.mn/a/2026/12/07/society/czh",
    "now_note": "5,700₮ − 400₮ (12.15-наас). Сайд 500₮ гэж хэлж байсан тул 5,200–5,300₮",
+   "fuel_model": true,
    "season": {
     "low": 9,
     "high": 4,
@@ -834,6 +835,71 @@
   "now": 2850,
   "now_since": "2026-12-07",
   "now_src": "https://montsame.mn/mn/article/ai-92-shatakhuuny-une-litr-tutamdaa-600-tugruguur-buurlaa"
+ },
+ "diesel": {
+  "now": 5300,
+  "now_since": "2026-12-15",
+  "ussx": 5700.0,
+  "period": "2026-11",
+  "yoy": 81.5,
+  "reg": {
+   "beta": 0.32,
+   "lag": 2,
+   "r2": 0.45,
+   "pred_2026": 24.8
+  },
+  "cpi_per_10": 1.55,
+  "brent": 95.3,
+  "fx_fc": 3838,
+  "border_summer": 1253,
+  "border_winter": 1551,
+  "prem_crisis": 620,
+  "prem_norm": 294,
+  "breakeven_border": 1459,
+  "scenarios": [
+   {
+    "name": "Хямрал үргэлжилнэ (нэмэгдэл өндөр, Brent хэвээр)",
+    "border": 1330,
+    "price": 5160.0,
+    "pct": -2.7
+   },
+   {
+    "name": "Төв: нэмэгдэл хагас хэвийн болно, Brent хэвээр",
+    "border": 1167,
+    "price": 4580.0,
+    "pct": -13.6
+   },
+   {
+    "name": "Хэвийн байдал (нэмэгдэл хямралаас өмнөх түвшин)",
+    "border": 1004,
+    "price": 4000.0,
+    "pct": -24.5
+   },
+   {
+    "name": "Төв + татвар буцаж тогтоогдоно (+150₮/л)",
+    "border": 1167,
+    "price": 4740.0,
+    "pct": -10.5
+   },
+   {
+    "name": "Төв + Brent +20%",
+    "border": 1309,
+    "price": 5080.0,
+    "pct": -4.1
+   },
+   {
+    "name": "Төв + Brent −20%",
+    "border": 1025,
+    "price": 4080.0,
+    "pct": -23.1
+   }
+  ],
+  "central": {
+   "name": "Төв: нэмэгдэл хагас хэвийн болно, Brent хэвээр",
+   "border": 1167,
+   "price": 4580.0,
+   "pct": -13.6
+  }
  },
  "house": [
   {

@@ -184,6 +184,55 @@ if os.path.exists(fn_p):
         for s in OUT["fuel"]["scenarios"]:
             s["price"] = round(FN["ai92"]["price"] * (1 + s["pct"] / 100))
 
+
+# ---------------------------------------------------------------- 12. Дизелийн тусдаа загвар
+# Томьёо: жижиглэнгийн үнэ = (хилийн үнэ $/т × ханш ÷ 1190 л/т + зардал 400₮ + татвар) × 1.1 (НӨАТ)
+#         хилийн үнэ $/т ≈ Brent $/баррель × 7.45 (баррель/т) + «нэмэгдэл» (дизелийн хомсдол, өвлийн дизель, тээвэр)
+dz = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": "Diesel"})
+if dz is not None and "fuel" in OUT:
+    dz = dz[~dz.index.duplicated()]
+    bm = (brent * usd).dropna()
+    reg = max((passthrough(dz, bm, lag) | {"lag": lag} for lag in range(0, 7) if passthrough(dz, bm, lag)), key=lambda r: r["r2"])
+    # 2026 онд регресс хэр таарсан бэ (бодит vs загвар)
+    tl = dz.index[-1]
+    x12 = math.log(float(bm[tl - reg["lag"]]) / float(bm[tl - reg["lag"] - 12])) if (tl - reg["lag"] - 12) in bm.index else None
+    reg_pred = (math.exp(reg["a"] + reg["b"] * x12) - 1) * 100 if x12 is not None else None
+    act = (float(dz.iloc[-1]) / float(dz[tl - 12]) - 1) * 100
+    # Инфляцад үзүүлэх нөлөө: дизелийн жилийн өөрчлөлт (3 сар хоцорч) → ХҮИ
+    jj = pd.concat([P["cpi_yoy"].rename("c"), (np.log(dz).diff(12) * 100).shift(3).rename("f")], axis=1).dropna()
+    k_cpi_d = float(np.polyfit(jj["f"], jj["c"], 1)[0]) if len(jj) > 24 else None
+    L_T, C_L, BBL = 1190, 400, 7.45                                  # литр/тонн, зардал ₮/л, баррель/тонн
+    FN = json.load(open(fn_p, encoding="utf-8")) if os.path.exists(fn_p) else {}
+    now = FN.get("diesel", {}).get("price") or float(dz.iloc[-1])
+    br_now = float(brent.iloc[-1]); fx_fc = BASE * (1 + FC / 100)
+    border_known = {"summer": 1253, "winter": 1551, "brent_oct": float(brent[pd.Period("2026-10", "M")]) if pd.Period("2026-10", "M") in brent.index else 125.0}
+    prem_crisis = border_known["winter"] - border_known["brent_oct"] * BBL        # 2026 өвлийн нэмэгдэл ($/т)
+    # Хямралаас өмнөх «хэвийн» нэмэгдэл: 2025.11-ний 3,140₮ үнээс урвуу тооцоо (татвар ~150₮/л гэж үзэв)
+    fx25 = float(usd[pd.Period("2025-11", "M")]); br25 = float(brent[pd.Period("2025-11", "M")])
+    prem_norm = ((3140 / 1.1 - C_L - 150) * L_T / fx25) - br25 * BBL
+    def retail(brent_usd, prem, fx, tax=0):
+        b = brent_usd * BBL + prem                                     # хилийн үнэ $/т
+        return b, (b * fx / L_T + C_L + tax) * 1.1
+    scen = []
+    for nm, bm_, pr_, tx in (("Хямрал үргэлжилнэ (нэмэгдэл өндөр, Brent хэвээр)", 1.0, prem_crisis, 0),
+                             ("Төв: нэмэгдэл хагас хэвийн болно, Brent хэвээр", 1.0, (prem_crisis + prem_norm) / 2, 0),
+                             ("Хэвийн байдал (нэмэгдэл хямралаас өмнөх түвшин)", 1.0, prem_norm, 0),
+                             ("Төв + татвар буцаж тогтоогдоно (+150₮/л)", 1.0, (prem_crisis + prem_norm) / 2, 150),
+                             ("Төв + Brent +20%", 1.2, (prem_crisis + prem_norm) / 2, 0),
+                             ("Төв + Brent −20%", 0.8, (prem_crisis + prem_norm) / 2, 0)):
+        b, r = retail(br_now * bm_, pr_, fx_fc, tx)
+        scen.append({"name": nm, "border": round(b), "price": round(r, -1), "pct": round((r / now - 1) * 100, 1)})
+    be_border = (now / 1.1 - C_L) * L_T / BASE                       # одоогийн үнэ даах хилийн үнэ
+    OUT["diesel"] = {"now": now, "now_since": FN.get("diesel", {}).get("since"), "ussx": float(dz.iloc[-1]), "period": str(tl),
+                     "yoy": round(act, 1), "reg": {"beta": round(reg["b"], 2), "lag": reg["lag"], "r2": round(reg["r2"], 2), "pred_2026": round(reg_pred, 1) if reg_pred else None},
+                     "cpi_per_10": round(k_cpi_d * 10, 2) if k_cpi_d else None,
+                     "brent": br_now, "fx_fc": round(fx_fc), "border_summer": border_known["summer"], "border_winter": border_known["winter"],
+                     "prem_crisis": round(prem_crisis), "prem_norm": round(prem_norm), "breakeven_border": round(be_border),
+                     "scenarios": scen, "central": scen[1]}
+    for g in goods:                                                   # дизелийн таамгийг энэ загвараар солино
+        if g["key"] == "Diesel":
+            g["fc_pct"], g["fc_price"], g["fuel_model"] = scen[1]["pct"], scen[1]["price"], True
+
 # ---------------------------------------------------------------- 5. Байр дүүргээр
 hm = load_ex("house_m2_all")
 house = []
