@@ -12,6 +12,7 @@ on:
       source: { description: "nso, mb эсвэл shilen", default: "nso" }
 permissions:
   contents: write                 # release үүсгэх, явцыг commit хийх
+  actions: write                  # ээлж дуусмагц дараагийнхыг эхлүүлэх (хэрэглэгчийн зөвшөөрлөөр)
 jobs:
   nso:
     concurrency: { group: nso, cancel-in-progress: false }   # ҮСХ-ийн ажил давхцахгүй (бусад эх сурвалжтай зэрэг явна)
@@ -108,3 +109,39 @@ jobs:
           git add data/archive/shilen_state_${{ matrix.shard }}.json data/archive/status.html
           git diff --cached --quiet || git commit -m "Шилэн данс архив: $(date -u +%F-%H%M)"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
+
+  # ---- Тасралтгүй гинж (хэрэглэгчийн зөвшөөрлөөр): GitHub-ийн хуваарь найдваргүй тул ээлж дуусмагц дараагийнхыг эхлүүлнэ ----
+  # Зогсох нөхцөл: бүгд татагдсан, эсвэл алдаа/хаалт гарсан. Гараар зогсоох: Actions → archive → Disable workflow
+  next-nso:
+    needs: nso
+    if: needs.nso.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Үлдсэн байвал дараагийн ээлж
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          LEFT=$(python3 -c "import json;s=json.load(open('data/archive/nso_state.json'))['summary'];print(s['catalog']-s['ok'])")
+          echo "ҮСХ үлдсэн хүснэгт: $LEFT"
+          if [ "$LEFT" -gt 0 ]; then sleep 60; gh workflow run archive.yml -f source=nso; else echo "✅ ҮСХ бүрэн дууссан — гинж зогслоо"; fi
+  next-shilen:
+    needs: shilen
+    if: needs.shilen.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Үлдсэн байвал дараагийн ээлж
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          LEFT=$(python3 - <<'PY'
+          import json, glob
+          done, total = {}, 0
+          for f in glob.glob("data/archive/shilen_state_*.json"):
+              s = json.load(open(f)); done.update(s.get("done", {})); total = max(total, len(s.get("orgs", [])) * 5)
+          print(max(0, total - len(done)) if total else 1)
+          PY
+          )
+          echo "Шилэн данс үлдсэн байгууллага-он: $LEFT"
+          if [ "$LEFT" -gt 0 ]; then sleep 60; gh workflow run archive.yml -f source=shilen; else echo "✅ Шилэн данс бүрэн дууссан — гинж зогслоо"; fi
