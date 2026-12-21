@@ -33,7 +33,7 @@ jobs:
       - name: Судалгааны өгөгдөл (үнэ, хүү, хүн ам, цалин)
         run: python scripts/data_fetch.py || echo "зарим хүснэгт алдаатай"
       - name: Монголбанкны хүү, зээл, ипотек
-        run: python scripts/mb_fetch.py || echo "Монголбанк: зарим тайлан алдаатай"
+        run: python scripts/mb_fetch.py || echo "Монголбанк - зарим тайлан алдаатай"
       - name: Загвар ба Excel
         run: |
           python scripts/model.py
