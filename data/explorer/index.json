@@ -264,8 +264,8 @@
    "unit": "%",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 142",
    "series": 378,
-   "first": "2012-01#3",
-   "last": "2026-11#3"
+   "first": "2012-01",
+   "last": "2026-11"
   },
   {
    "name": "mb_current_rates",
@@ -273,8 +273,8 @@
    "unit": "%",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 143",
    "series": 17,
-   "first": "2012-01#3",
-   "last": "2026-11#3"
+   "first": "2012-01",
+   "last": "2026-11"
   },
   {
    "name": "mb_loan_rates",
@@ -282,8 +282,8 @@
    "unit": "%",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 172",
    "series": 1448,
-   "first": "2016-03#3",
-   "last": "2026-11#3"
+   "first": "2016-03",
+   "last": "2026-11"
   },
   {
    "name": "mb_loans_out",
@@ -291,8 +291,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 98",
    "series": 296,
-   "first": "2012-03#3",
-   "last": "2026-11#3"
+   "first": "2012-03",
+   "last": "2026-11"
   },
   {
    "name": "mb_loans_new",
@@ -300,8 +300,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 99",
    "series": 74,
-   "first": "2012-03#3",
-   "last": "2026-11#3"
+   "first": "2012-03",
+   "last": "2026-11"
   },
   {
    "name": "mb_loans_indiv",
@@ -309,8 +309,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 103",
    "series": 296,
-   "first": "2012-03#3",
-   "last": "2026-11#3"
+   "first": "2012-03",
+   "last": "2026-11"
   },
   {
    "name": "mb_loans_private",
@@ -318,8 +318,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 108",
    "series": 216,
-   "first": "2012-03#3",
-   "last": "2026-11#3"
+   "first": "2012-03",
+   "last": "2026-11"
   },
   {
    "name": "mb_loans_region",
@@ -327,8 +327,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 133",
    "series": 6520,
-   "first": "2017-09#3",
-   "last": "2026-11#3"
+   "first": "2017-09",
+   "last": "2026-11"
   },
   {
    "name": "mb_mortgage_out",
@@ -336,8 +336,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 149",
    "series": 95,
-   "first": "2013-06#3",
-   "last": "2026-11#3"
+   "first": "2013-06",
+   "last": "2026-11"
   },
   {
    "name": "mb_mortgage_new",
@@ -345,8 +345,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 150",
    "series": 19,
-   "first": "2013-06#3",
-   "last": "2026-11#3"
+   "first": "2013-06",
+   "last": "2026-11"
   },
   {
    "name": "mb_mortgage_rate",
@@ -354,8 +354,8 @@
    "unit": "%",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 152",
    "series": 95,
-   "first": "2013-06#3",
-   "last": "2026-11#3"
+   "first": "2013-06",
+   "last": "2026-11"
   },
   {
    "name": "mb_mortgage_region",
@@ -363,8 +363,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 155",
    "series": 500,
-   "first": "2017-07#3",
-   "last": "2026-11#3"
+   "first": "2017-07",
+   "last": "2026-11"
   },
   {
    "name": "mb_mortgage_borrow",
@@ -372,8 +372,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 160",
    "series": 372,
-   "first": "2017-07#3",
-   "last": "2026-11#3"
+   "first": "2017-07",
+   "last": "2026-11"
   },
   {
    "name": "mb_money",
@@ -381,8 +381,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 84",
    "series": 40,
-   "first": "2012-01#3",
-   "last": "2026-11#3"
+   "first": "2012-01",
+   "last": "2026-11"
   },
   {
    "name": "mb_sme_loans",
@@ -390,8 +390,8 @@
    "unit": "сая ₮",
    "source": "Монголбанк · stat.mongolbank.mn · тайлан 1309",
    "series": 49,
-   "first": "2012-03#3",
-   "last": "2026-11#3"
+   "first": "2012-03",
+   "last": "2026-11"
   }
  ],
  "errors": [],

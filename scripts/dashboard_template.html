@@ -99,6 +99,7 @@
   <button class="tab" data-p="adv">💡 Зөвлөмж</button>
   <button class="tab" data-p="prices">🛒 Үнэ</button>
   <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
+  <button class="tab" data-p="fin">🏦 Зээл, өр, төсөв</button>
   <button class="tab" data-p="house">🏠 Байр</button>
   <button class="tab" data-p="pop">👥 Хүн ам, цалин</button>
   <button class="tab" data-p="ex">📈 Өгөгдөл судлаач</button>
@@ -282,6 +283,25 @@
 </main></section>
 
 <!-- ============ 7. Байр ============ -->
+<section class="pane" id="pane-fin"><main>
+  <h2>Зээл, хадгаламж, улсын өр ба төсөв</h2>
+  <p class="sub" id="fin-sub">Монголбанк (stat.mongolbank.mn) ба ҮСХ-ны албан өгөгдөл · сар бүр автоматаар шинэчлэгдэнэ</p>
+  <div class="card"><h3 style="font-size:16px">🎯 Товч дүгнэлт</h3><ul class="top5" id="fin-sum"></ul></div>
+  <div class="card"><h3 style="font-size:16px">💰 Хадгаламжийн хүү (шинээр татсан, иргэд)</h3><div id="fin-dep"></div></div>
+  <div class="card"><h3 style="font-size:16px">🏦 Банкны зээл: нийт ба салбараар</h3><div id="fin-loans"></div></div>
+  <div class="card"><h3 style="font-size:16px">🏠 Ипотекийн зээл</h3><div id="fin-mort"></div></div>
+  <div class="card"><h3 style="font-size:16px">🌐 Засгийн газрын өр ба нийт гадаад өр</h3><div id="fin-debt"></div></div>
+  <div class="card"><h3 style="font-size:16px">🏛 Нэгдсэн төсөв (оны эхнээс)</h3><div id="fin-bud"></div></div>
+  <div class="card"><h3 style="font-size:16px">📈 Дэлгэрэнгүйг график дээр</h3><div class="btns" id="fin-links"></div></div>
+  <details class="box"><summary><b>Компани тус бүрийн зээл, өрийг харж болох уу?</b></summary>
+    <p>Банкны хууль, зээлийн мэдээллийн тухай хуулиар <b>хувь компани, хүн бүрийн банкны зээл нууц</b> тул албан статистик зөвхөн салбар, сектор, бүсийн нийлбэрээр гардаг.</p>
+    <p>Нээлттэй харж болох эх сурвалжууд:</p>
+    <ul><li><b>Засгийн газрын гадаад зээл, баталгаа</b> (зээлдүүлэгч, төсөл тус бүрээр): Сангийн яамны өрийн удирдлагын тайлан, mof.gov.mn</li>
+      <li><b>Бонд гаргасан компаниуд</b> (хэн, хэдэн төгрөг, ямар хүүтэй): МХБ (mse.mn), Санхүүгийн зохицуулах хороо (frc.mn)</li>
+      <li><b>Хөгжлийн банкны зээлдэгчид</b>: dbm.mn-ийн жилийн тайлан</li>
+      <li><b>Компанийн санхүүгийн тайлан</b> (өр төлбөр): МХБ-д бүртгэлтэй компаниуд, e-balance.mn нээлттэй хэсэг</li>
+      <li><b>Гадаад өр (сектороор, компани хоорондын зээл)</b>: доорх график, Монголбанкны гадаад өрийн статистик</li></ul></details>
+</main></section>
 <section class="pane" id="pane-house"><main>
   <h1>Орон сууцны үнэ: дүүрэг бүрээр таамаг</h1>
   <div class="box" id="hs-sum"></div>
@@ -837,6 +857,77 @@ function renderAdvice(f = "all") {
   }).join("");
 }
 
+
+// ----- 10.6 Зээл, өр, төсөв -----
+const bn = v => v == null ? "—" : fmt(v, 0) + " тэрбум ₮";                // тэрбум төгрөг
+const tn = v => v == null ? "—" : fmt(v / 1000, 1) + " их наяд ₮";        // их наяд төгрөг
+function renderFin() {
+  const F = AN?.finance; if (!F) return;
+  const D = F.deposit, L = F.loans, M = F.mortgage, B = F.budget, X = F.debt, R = F.loan_rate;
+  // Товч дүгнэлт: томьёо хэлбэрээр
+  $("fin-sum").innerHTML = [
+    D && `Хадгаламж: төгрөг 12 сар <b>${fmt(D.mnt12, 1)}%</b> vs доллар ${fmt(D.fx12, 1)}% + ханш. Ханш <b>${fmt(D.breakeven_fx, 1)}%</b>-иас бага сулрах бол төгрөг ашигтай (доллар ашигтай болох магадлал ${fmt(D.p_fx_wins, 0)}%).`,
+    D && `Бодит хүү = хадгаламж ${fmt(D.mnt, 1)}% − инфляц ${fmt(AN.policy.cpi, 1)}% = <b class="neg">${sgn(D.real, 1)}%</b> → мөнгө хадгаламжинд байхад ч худалдан авах чадвар буурч байна.`,
+    L && `Банкны нийт зээл <b>${tn(L.total_bn)}</b> (жилд ${sgn(L.yoy)}%), үүний ${fmt(100 * L.indiv_bn / L.total_bn, 0)}% нь иргэдийнх. Чанаргүй зээл ${fmt(L.npl, 1)}%.`,
+    M && `Ипотек <b>${tn(M.total_bn)}</b> (жилд ${sgn(M.yoy)}%), нийт зээлийн ${fmt(M.share_of_loans, 0)}%. Шинэ ипотекийн дундаж хүү ${fmt(R.mortgage_new, 1)}%, 6%-ийн хөтөлбөрийн хэсэг ${tn(M.prog_bn)}.`,
+    X && `Засгийн газрын өр <b>${tn(X.gov.Total)}</b> (${esc(X.period)}), нийт гадаад өр <b>$${fmt(X.ext.Total / 1000, 1)} тэрбум</b>.`,
+    B && `Төсөв (${mnName(B.period)} хүртэл): орлого ${tn(B.rev_bn)} (${sgn(B.rev_yoy)}%), зарлага ${tn(B.exp_bn)} (${sgn(B.exp_yoy)}%), тэнцвэржүүлсэн тэнцэл <b class="${B.bal_bn < 0 ? "neg" : "pos"}">${bn(B.bal_bn)}</b>.`
+  ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
+  // Хадгаламжийн хүү хугацаагаар
+  if (D) $("fin-dep").innerHTML = `<p class="sub">${mnName(D.period)} · шинээр татсан хадгаламж, иргэд · Монголбанк</p>
+    <table><tr><th>Хугацаа</th><th class="n">Төгрөг</th><th class="n">Доллар/валют</th><th class="n">Төгрөг 1 жилийн өмнө</th><th class="n">Үлдэгдлийн дундаж (₮)</th></tr>
+    ${D.terms.map(r => `<tr><td>${esc(r.term)}</td><td class="n"><b>${r.new_mnt ? fmt(r.new_mnt, 2) + "%" : "—"}</b></td><td class="n">${r.new_fx ? fmt(r.new_fx, 2) + "%" : "—"}</td>
+      <td class="n sub">${r.new_mnt_y ? fmt(r.new_mnt_y, 2) + "%" : "—"}</td><td class="n">${r.out_mnt ? fmt(r.out_mnt, 2) + "%" : "—"}</td></tr>`).join("")}</table>
+    <div class="formula"><b>Төгрөг эсвэл доллар?</b> (1 жил) Төгрөг ${fmt(D.mnt12, 1)}% ⟷ доллар ${fmt(D.fx12, 1)}% + ханшийн өсөлт.<br>
+    Тэнцэх цэг = (1 + ${fmt(D.mnt12, 1)}%) ÷ (1 + ${fmt(D.fx12, 1)}%) − 1 = <b>${fmt(D.breakeven_fx, 1)}%</b>. Таамаг ханш +${fmt(MODEL.forecast_pct, 1)}% → <b>${D.breakeven_fx > MODEL.forecast_pct ? "төгрөг" : "доллар"}</b> ашигтай.
+    Ханш ${fmt(D.breakeven_fx, 1)}%-иас их сулрах магадлал ${fmt(D.p_fx_wins, 0)}%.</div>
+    <div class="formula"><b>Бодлогын хүү өөрчлөгдвөл:</b> хадгаламжийн хүү ≈ бодлогын хүүгийн өөрчлөлтийн ${fmt(D.beta_policy * 100, 0)}%-ийг дагадаг.
+    Хүлээгдэх бодлогын хүүгээр үлдэгдлийн дундаж хүү ${fmt(D.mnt, 2)}% → <b>${fmt(D.exp_mnt, 2)}%</b>.</div>`;
+  // Зээл салбараар
+  if (L) $("fin-loans").innerHTML = `<div class="live" style="margin:8px 0">
+      <div class="it"><div class="l">Нийт зээлийн үлдэгдэл</div><div class="v">${tn(L.total_bn)}</div><div class="s">${mnName(L.period)} · жилд ${sgn(L.yoy)}%</div></div>
+      <div class="it"><div class="l">Иргэд / Хувийн байгууллага</div><div class="v">${tn(L.indiv_bn)}</div><div class="s">байгууллага ${tn(L.private_bn)}</div></div>
+      <div class="it"><div class="l">Чанаргүй зээл</div><div class="v ${L.npl > 8 ? "neg" : ""}">${fmt(L.npl, 1)}%</div><div class="s">иргэд ${fmt(L.npl_indiv, 1)}% · байгууллага ${fmt(L.npl_private, 1)}%</div></div>
+      <div class="it"><div class="l">Шинэ зээлийн хүү (₮)</div><div class="v">${fmt(R.mnt_new, 1)}%</div><div class="s">иргэд ${fmt(R.indiv, 1)}% · байгууллага ${fmt(R.private, 1)}%</div></div></div>
+    <table><tr><th>Салбар</th><th class="n">Үлдэгдэл</th><th class="n">Эзлэх хувь</th><th class="n">Жилд</th></tr>
+    ${L.sectors.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${bn(s.bn)}</td><td class="n"><div class="pbar" style="grid-template-columns:1fr 44px;margin:0"><div class="tr"><i style="width:${Math.min(100, s.share * 3)}%;background:var(--acc)"></i></div><b>${fmt(s.share, 1)}%</b></div></td>
+      <td class="n ${s.yoy > 20 ? "neg" : ""}">${sgn(s.yoy)}%</td></tr>`).join("")}</table>
+    <p class="sub" style="font-size:12.5px">«Бусад» = салбар тодорхойгүй зээл (ихэвчлэн иргэдийн цалин, тэтгэврийн, хэрэглээний зээл).</p>`;
+  // Ипотек
+  if (M) $("fin-mort").innerHTML = `<div class="live" style="margin:8px 0">
+      <div class="it"><div class="l">Нийт үлдэгдэл</div><div class="v">${tn(M.total_bn)}</div><div class="s">${mnName(M.period)} · жилд ${sgn(M.yoy)}%</div></div>
+      <div class="it"><div class="l">6%-ийн хөтөлбөр / банкны эх үүсвэр</div><div class="v">${tn(M.prog_bn)}</div><div class="s">банкны ${tn(M.bank_bn)}</div></div>
+      <div class="it"><div class="l">Хүү (шинэ / үлдэгдэл)</div><div class="v">${fmt(R.mortgage_new, 1)}%</div><div class="s">үлдэгдлийн дундаж ${fmt(R.mortgage_stock, 1)}%</div></div>
+      <div class="it"><div class="l">Хугацаа хэтэрсэн / чанаргүй</div><div class="v">${fmt(M.overdue_pct, 2)}%</div><div class="s">чанаргүй ${fmt(M.npl_pct, 2)}%</div></div></div>
+    <div class="formula">Сарын төлбөр ≈ зээл × r ÷ (1 − (1 + r)<sup>−n</sup>), r = жилийн хүү ÷ 12, n = сар. Жишээ: 100 сая, ${fmt(R.mortgage_new, 1)}%, 20 жил → ≈<b>${fmt(1e8 * (R.mortgage_new / 1200) / (1 - Math.pow(1 + R.mortgage_new / 1200, -240)), 0)}₮</b>/сар.</div>`;
+  // Өр
+  if (X) { const G = X.gov, E = X.ext;
+    $("fin-debt").innerHTML = `<p class="sub">${esc(X.period)} (улирал) · ҮСХ / Сангийн яам / Монголбанк</p>
+    <table><tr><th>Засгийн газрын өр</th><th class="n">Дүн</th></tr>
+      <tr><td><b>Нийт</b> (жилд ${sgn(X.gov_yoy)}%)</td><td class="n"><b>${tn(G.Total)}</b></td></tr>
+      <tr><td>Гадаад өр</td><td class="n">${tn(G["General government foreign debt1"])}</td></tr>
+      <tr><td>Дотоод өр</td><td class="n">${tn(G["General government domestic debt"])}</td></tr>
+      <tr><td>· Үүнээс бонд (үнэт цаас)</td><td class="n">${tn(G["Debt securities"])}</td></tr>
+      <tr><td>· Үүнээс зээл</td><td class="n">${tn(G.Loans)}</td></tr>
+      <tr><td>Засгийн газрын баталгаа</td><td class="n">${tn(G["Government guarantee"])}</td></tr>
+      <tr><td>Өрийн төлбөр: үндсэн / хүү</td><td class="n">${bn(X.repay["Principal payment"])} / ${bn(X.repay["Interest payment"])}</td></tr></table>
+    <table style="margin-top:10px"><tr><th>Нийт гадаад өр (бүх сектор)</th><th class="n">сая $</th><th class="n">Хувь</th></tr>
+      ${[["Total", "<b>Нийт</b> (жилд " + sgn(X.ext_yoy) + "%)"], ["Direct investment: Intercompany lending", "Шууд хөрөнгө оруулалт: компани хоорондын зээл (ОТ г.м.)"], ["General government", "Засгийн газар"], ["Other sectors", "Бусад сектор (компаниуд)"], ["Deposit-taking corporations, except the Central Bank", "Арилжааны банкууд"], ["Central Bank", "Монголбанк"]]
+        .map(([k, l]) => `<tr><td>${l}</td><td class="n">${fmt(E[k], 0)}</td><td class="n">${fmt(100 * E[k] / E.Total, 0)}%</td></tr>`).join("")}</table>
+    <p class="sub" style="font-size:12.5px">Гадаад өрийн хамгийн том хэсэг нь гадаадын толгой компаниас охин компанидаа олгосон зээл (жишээ нь уул уурхайн төслүүд). Засгийн газрын өр төгрөгөөр, гадаад өр доллараар.</p>`; }
+  // Төсөв
+  if (B) $("fin-bud").innerHTML = `<div class="live" style="margin:8px 0">
+      <div class="it"><div class="l">Орлого (оны эхнээс)</div><div class="v">${tn(B.rev_bn)}</div><div class="s">${mnName(B.period)} · жилд ${sgn(B.rev_yoy)}%</div></div>
+      <div class="it"><div class="l">Зарлага (оны эхнээс)</div><div class="v">${tn(B.exp_bn)}</div><div class="s">жилд ${sgn(B.exp_yoy)}%</div></div>
+      <div class="it"><div class="l">Тэнцвэржүүлсэн тэнцэл</div><div class="v ${B.bal_bn < 0 ? "neg" : "pos"}">${bn(B.bal_bn)}</div><div class="s">${mnName(B.bal_period)}</div></div>
+      <div class="it"><div class="l">Цалин / Өрийн хүү / Роялти</div><div class="v">${tn(B.wages_bn)}</div><div class="s">хүү ${bn(B.interest_bn)} · роялти ${bn(B.royalty_bn)}</div></div></div>
+    <div class="formula">Тэнцвэржүүлсэн тэнцэл = орлого (тогтворжуулалтын болон ирээдүйн өв сангийн хуримтлалыг хассан) − зарлага. Хасах тэмдэгтэй бол алдагдлыг өрөөр санхүүжүүлнэ → улсын өр ↑ → ирээдүйд хүүгийн зардал ↑.</div>`;
+  // Судлаач руу холбоос
+  $("fin-links").innerHTML = [["mb_deposit_rates", "Хадгаламжийн хүү"], ["mb_loan_rates", "Зээлийн хүү"], ["mb_loans_out", "Зээл салбараар"], ["mb_loans_indiv", "Иргэдийн зээл"], ["mb_loans_region", "Зээл аймгаар"],
+    ["mb_mortgage_out", "Ипотек"], ["mb_mortgage_region", "Ипотек байршлаар"], ["gov_debt", "ЗГ-ын өр"], ["ext_debt", "Гадаад өр"], ["budget_rev", "Төсвийн орлого"], ["budget_exp", "Төсвийн зарлага"], ["mb_money", "Мөнгөний нийлүүлэлт"]]
+    .map(([k, l]) => `<button class="btn" onclick="openExplorer('${k}')">📈 ${l}</button>`).join("");
+}
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
@@ -910,7 +1001,7 @@ function renderPolicy() {
     <div class="box" style="font-size:13.5px"><b>Төгрөг ба доллар хадгаламжийн харьцуулалт (томьёо):</b><br>
       Долларын хадгаламжийн төгрөгөөрх өгөөж ≈ долларын хүү + ханшийн өсөлт. Жишээ нь ~4% + ${fmt(MODEL.forecast_pct, 1)}% ≈ <b>${fmt(4 + MODEL.forecast_pct, 1)}%</b>.<br>
       Төгрөгийн хадгаламж ~${fmt(p.current, 0)}–${fmt(p.current + 2, 0)}% бол ойролцоо байна. Инфляц ${fmt(p.cpi, 0)}% тул аль аль нь <b>бодитоор</b> бага өгөөжтэй.<br>
-      <span class="sub">Хадгаламжийн хүүг ҮСХ нийтэлдэггүй. Монголбанкны сарын бюллетенээс автоматаар татах нь дараагийн шат. Долларын хадгаламжийн 4% нь банкуудын ердийн түвшний ойролцоо тоо.</span></div>` : "Өгөгдөл алга";
+      ${AN.finance?.deposit ? `<b>Бодит (Монголбанк, ${mnName(AN.finance.deposit.period)}):</b> шинэ 12 сарын хадгаламж төгрөг ${fmt(AN.finance.deposit.mnt12, 1)}%, доллар ${fmt(AN.finance.deposit.fx12, 1)}% → дэлгэрэнгүйг 🏦 Зээл, өр, төсөв табаас.` : ""}</div>` : "Өгөгдөл алга";
 }
 
 // ----- 10.3 Байр -----
@@ -944,7 +1035,13 @@ $("pop-q").oninput = renderPop;
 const EX = {index: null, cache: {}, sel: [], ds: null};
 const EXDS = [["prices", "Гол барааны үнэ (аймаг, сараар)"], ["livestock_prices", "Мал аж ахуйн бүтээгдэхүүний үнэ (мах, ноос...)"], ["crop_prices", "Газар тариалангийн үнэ"],
   ["loan_rates", "Зээлийн хүү (₮, валют, салбар)"], ["house_m2_all", "Байрны 1 м² үнэ (дүүрэг)"], ["house_rent_all", "Байрны түрээс (дүүрэг)"],
-  ["pop_aimag", "Хүн ам (аймаг)"], ["pop_soum", "Хүн ам (сум, дүүрэг)"], ["wages_aimag", "Цалин (аймаг, улирлаар)"], ["wages_sector", "Цалин (салбараар)"], ["cpi_groups", "Инфляц (барааны бүлгээр)"]];
+  ["pop_aimag", "Хүн ам (аймаг)"], ["pop_soum", "Хүн ам (сум, дүүрэг)"], ["wages_aimag", "Цалин (аймаг, улирлаар)"], ["wages_sector", "Цалин (салбараар)"], ["cpi_groups", "Инфляц (барааны бүлгээр)"],
+  ["mb_deposit_rates", "🏦 Хадгаламжийн хүү (Монголбанк)"], ["mb_current_rates", "🏦 Харилцахын хүү"], ["mb_loan_rates", "🏦 Зээлийн хүү (салбар, сектор)"],
+  ["mb_loans_out", "🏦 Зээлийн үлдэгдэл (салбараар)"], ["mb_loans_new", "🏦 Шинэ зээл (салбараар)"], ["mb_loans_indiv", "🏦 Иргэдийн зээл"], ["mb_loans_private", "🏦 Байгууллагын зээл"],
+  ["mb_loans_region", "🏦 Зээл (аймгаар)"], ["mb_sme_loans", "🏦 БЖДҮ зээл"], ["loans_class", "🏦 Зээлийн чанар (чанаргүй, хугацаа хэтэрсэн)"],
+  ["mb_mortgage_out", "🏠 Ипотекийн үлдэгдэл"], ["mb_mortgage_new", "🏠 Шинэ ипотек"], ["mb_mortgage_rate", "🏠 Ипотекийн хүү, хугацаа"], ["mb_mortgage_region", "🏠 Ипотек (байршлаар)"], ["mb_mortgage_borrow", "🏠 Ипотек (зээлдэгчдээр)"],
+  ["mb_money", "💵 Мөнгөний нийлүүлэлт"], ["gov_debt", "🌐 Засгийн газрын өр"], ["gov_debt_repay", "🌐 Өрийн эргэн төлөлт"], ["ext_debt", "🌐 Нийт гадаад өр"],
+  ["budget_rev", "🏛 Төсвийн орлого"], ["budget_exp", "🏛 Төсвийн зарлага"], ["budget_bal", "🏛 Төсвийн тэнцэл"], ["budget_func", "🏛 Зарлага чиг үүргээр"]];
 async function exLoad(name) {                                             // JSON-ыг ачаалж кэшлэнэ
   if (EX.cache[name]) return EX.cache[name];
   $("ex-status").textContent = "Ачаалж байна…";
@@ -1036,12 +1133,12 @@ $("ex-dl").onclick = () => {                                              // с�
   download("ogogdol.csv", new Blob(["\ufeff" + lines.join("\n")], {type: "text/csv"}));
 };
 async function openExplorer(name) {                                       // бусад табаас судлаач руу шилжих
-  document.querySelector('.tab[data-p="ex"]').click(); $("ex-ds").value = name; await exPick(name); $("ex-add").click();
+  document.querySelector('.tab[data-p="ex"]').click(); EX.sel = []; $("ex-ds").value = name;   // өмнөх цуваануудыг цэвэрлээд шинийг нэмнэ await exPick(name); $("ex-add").click();
 }
 let exInit = false;
 document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
 
-renderAdvice(); renderPrices();
+renderAdvice(); renderFin(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
 

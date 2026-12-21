@@ -360,5 +360,128 @@ OUT["advice_top"] = [  # 5 гол дүгнэлт
     f"Байрны бодит үнэ буурах төлөвтэй (хуучин {sgnf(h_old['real_fc'] if h_old else 0)}%) → зарах бол хүлээх нь ашиггүй.",
 ]
 
+# ---------------------------------------------------------------- 10. Хадгаламж, зээл, ипотек, өр, төсөв (Монголбанк + ҮСХ)
+def ser(name, exact):
+    """Судлаачийн JSON-оос нэрээр нь (бүтэн тааруулалт) цуваа авна → (огноо, утга) жагсаалт."""
+    ds = load_ex(name)
+    if not ds:
+        return []
+    for s in ds["series"]:
+        if " · ".join(s["k"]) == exact:
+            return [(t, v) for t, v in zip(ds["times"], s["v"]) if v is not None]
+    return []
+def last(x): return x[-1][1] if x else None
+def ago(x, n):
+    """n үеийн өмнөх утга."""
+    return x[-1 - n][1] if len(x) > n else None
+def pct(a, b): return None if a is None or not b else round((a / b - 1) * 100, 1)
+
+FIN = {}
+# 10.1 Хадгаламжийн хүү: шинээр татсан, иргэдийн, төгрөг ба валют, хугацаагаар
+TERMS = ["Хугацаагүй", "3 сар хүртэл", "4-6 сар", "7-9 сар", "10-12 сар", "13-18 сар", "19-24 сар", "25-36 сар", "36-с дээш"]
+NEW_M = "Шинээр татсан хадгаламжийн хүү (секторын ангиллаар, төгрөг) › Иргэд (төгрөг)"
+NEW_F = "Шинээр татсан хадгаламжийн хүү (секторын ангиллаар, валют) › Иргэд (валют)"
+OUT_M = "Хадгаламжийн үлдэгдэлд жигнэж тооцсон хүү › Нийт хадгаламжийн үлдэгдэлд жигнэж тооцсон хүү (төгрөг)"
+OUT_F = "Хадгаламжийн үлдэгдэлд жигнэж тооцсон хүү › Нийт хадгаламжийн үлдэгдэлд жигнэж тооцсон хүү (валют)"
+dep_tab = []
+for tm in TERMS:
+    m = ser("mb_deposit_rates", f"{NEW_M} › {tm} (төгрөг)")
+    f = ser("mb_deposit_rates", f"{NEW_F} › {tm} (валют)")
+    om = ser("mb_deposit_rates", f"{OUT_M} › {tm} (төгрөг)")
+    dep_tab.append({"term": tm, "new_mnt": last(m), "new_fx": last(f), "out_mnt": last(om), "new_mnt_y": ago(m, 12)})
+dm, df_ = ser("mb_deposit_rates", OUT_M), ser("mb_deposit_rates", OUT_F)
+if dm:
+    # Хадгаламжийн хүү бодлогын хүүг хэр дагадаг вэ (12 сарын өөрчлөлтөөр, β)
+    s_dm = pd.Series([v for _, v in dm], index=pd.PeriodIndex([t for t, _ in dm], freq="M"))
+    j = pd.concat([s_dm.diff(12).rename("d"), P["policy_rate"].diff(12).rename("p")], axis=1).dropna()
+    beta_dep = float(np.polyfit(j["p"], j["d"], 1)[0]) if len(j) > 24 else 0.5
+    m12 = next((r for r in dep_tab if r["term"] == "10-12 сар"), {})
+    f12 = m12.get("new_fx") or (last(df_) or 4)
+    mnt12 = m12.get("new_mnt") or last(dm)
+    fx_total = f12 + FC + f12 * FC / 100                              # долларын хадгаламжийн төгрөгөөрх өгөөж
+    FIN["deposit"] = {"period": dm[-1][0], "mnt": last(dm), "fx": last(df_), "mnt_y": ago(dm, 12), "terms": dep_tab,
+                      "real": round(last(dm) - pi, 2), "beta_policy": round(beta_dep, 2),
+                      "exp_mnt": round(last(dm) + beta_dep * (exp_pol - po["current"]), 2),
+                      "mnt12": mnt12, "fx12": f12, "fx_total": round(fx_total, 1),
+                      "breakeven_fx": round(((1 + mnt12 / 100) / (1 + f12 / 100) - 1) * 100, 1),   # ханш үүнээс их өсвөл доллар ашигтай
+                      "p_fx_wins": round(100 * (1 - Phi((math.log(BASE * (1 + ((1 + mnt12 / 100) / (1 + f12 / 100) - 1))) - math.log(BASE * (1 + FC / 100))) / (RMSE / 100))), 0)}
+# 10.2 Зээлийн хүү (шинээр олгосон)
+LR = "Тайлант сард олгосон төгрөгийн зээлийн ЖДХүү, салбарын ангилал болон секторын ангиллаар"
+lr_all = ser("mb_loan_rates", LR)
+ds_lr = load_ex("mb_loan_rates")
+def lr_find(word):
+    for s in ds_lr["series"] if ds_lr else []:
+        k = s["k"][0]
+        if k.startswith(LR + " › ") and k.count("›") == 1 and word in k:
+            v = [x for x in s["v"] if x is not None]
+            return v[-1] if v else None
+FIN["loan_rate"] = {"mnt_new": last(lr_all), "indiv": lr_find("иргэд"), "private": lr_find("хувийн"),
+                    "mortgage_new": last(ser("mb_mortgage_rate", "Шинээр олгосон зээлийн жигнэсэн дундаж хүү /сараар/")),
+                    "mortgage_stock": last(ser("mb_mortgage_rate", "Нийт зээлийн үлдэгдлийн жигнэсэн дундаж хүү"))}
+# 10.3 Зээлийн үлдэгдэл салбараар
+lo = load_ex("mb_loans_out")
+sectors = []
+tot = ser("mb_loans_out", "Зээлийн үлдэгдэл")
+if lo:
+    for s in lo["series"]:
+        k = s["k"][0]
+        if k.startswith("Зээлийн үлдэгдэл › ") and k.count("›") == 1:
+            v = [(t, x) for t, x in zip(lo["times"], s["v"]) if x is not None]
+            if v:
+                sectors.append({"name": k.split(" › ")[1].split(";")[0].replace("*", "")[:60], "bn": round(last(v) / 1000, 1),
+                                "share": round(100 * last(v) / last(tot), 1), "yoy": pct(last(v), ago(v, 12))})
+sectors.sort(key=lambda x: -x["bn"])
+lc = {k: ser("loans_class", f"{k} · Total") for k in ("Loans outstanding", "Non-performing loans", "Principal in arrears")}
+npl = lambda sec: round(100 * last(ser("loans_class", f"Non-performing loans · {sec}")) / last(ser("loans_class", f"Loans outstanding · {sec}")), 1) if ser("loans_class", f"Loans outstanding · {sec}") else None
+FIN["loans"] = {"period": tot[-1][0] if tot else None, "total_bn": round(last(tot) / 1000) if tot else None, "yoy": pct(last(tot), ago(tot, 12)),
+                "indiv_bn": round(last(ser("loans_class", "Loans outstanding · Individuals")) / 1000) if ser("loans_class", "Loans outstanding · Individuals") else None,
+                "private_bn": round(last(ser("loans_class", "Loans outstanding · Private sector")) / 1000) if ser("loans_class", "Loans outstanding · Private sector") else None,
+                "npl": npl("Total"), "npl_indiv": npl("Individuals"), "npl_private": npl("Private sector"), "sectors": sectors[:12]}
+# 10.4 Ипотек
+mo = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл")
+mb_ = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › Банкны эх үүсвэр")
+mp = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › ОСИСТТБ Хөтөлбөрийн эх үүсвэр")
+md = ser("mb_mortgage_out", "Нийт хугацаа хэтэрсэн зээл")
+mn_ = ser("mb_mortgage_out", "Нийт хэвийн бус зээл")
+FIN["mortgage"] = {"period": mo[-1][0] if mo else None, "total_bn": round(last(mo) / 1000) if mo else None, "yoy": pct(last(mo), ago(mo, 12)),
+                   "bank_bn": round(last(mb_) / 1000) if mb_ else None, "prog_bn": round(last(mp) / 1000) if mp else None,
+                   "overdue_pct": round(100 * last(md) / last(mo), 2) if md and mo else None,
+                   "npl_pct": round(100 * last(mn_) / last(mo), 2) if mn_ and mo else None,
+                   "share_of_loans": round(100 * last(mo) / last(tot), 1) if mo and tot else None}
+# 10.5 Засгийн газрын өр, гадаад өр (улирлаар)
+gd = {k: ser("gov_debt", k) for k in ("Total", "General government domestic debt", "General government foreign debt1", "Debt securities", "Loans", "Government guarantee")}
+ed = {k: ser("ext_debt", k) for k in ("Total", "General government", "Central Bank", "Deposit-taking corporations, except the Central Bank", "Other sectors", "Direct investment: Intercompany lending")}
+rp = {k: ser("gov_debt_repay", k) for k in ("Principal payment", "Interest payment")}
+FIN["debt"] = {"period": gd["Total"][-1][0] if gd["Total"] else None,
+               "gov": {k: last(v) for k, v in gd.items()}, "gov_yoy": pct(last(gd["Total"]), ago(gd["Total"], 4)),
+               "ext": {k: last(v) for k, v in ed.items()}, "ext_yoy": pct(last(ed["Total"]), ago(ed["Total"], 4)),
+               "repay": {k: last(v) for k, v in rp.items()}}
+# 10.6 Нэгдсэн төсөв (оны эхнээс өссөн дүн)
+rv = ser("budget_rev", "Reporting period · Total revenue and grants")
+ex_ = ser("budget_exp", "Reporting period · Total expenditure and net lending")
+bl = ser("budget_bal", "Balance")
+FIN["budget"] = {"period": rv[-1][0] if rv else None, "rev_bn": round(last(rv) / 1000) if rv else None, "rev_yoy": pct(last(rv), ago(rv, 12)),
+                 "exp_bn": round(last(ex_) / 1000) if ex_ else None, "exp_yoy": pct(last(ex_), ago(ex_, 12)),
+                 "bal_bn": round(last(bl) / 1000) if bl else None, "bal_period": bl[-1][0] if bl else None,
+                 "interest_bn": round(last(ser("budget_exp", "Reporting period · Interest payments")) / 1000) if ser("budget_exp", "Reporting period · Interest payments") else None,
+                 "wages_bn": round(last(ser("budget_exp", "Reporting period · Wages and salaries")) / 1000) if ser("budget_exp", "Reporting period · Wages and salaries") else None,
+                 "royalty_bn": round(last(ser("budget_rev", "Reporting period · Royalty")) / 1000) if ser("budget_rev", "Reporting period · Royalty") else None}
+OUT["finance"] = FIN
+
+# Хадгаламжийн зөвлөмжийг бодит тоогоор шинэчилнэ (Өрх салбарын 4-р зөвлөмж)
+if "deposit" in FIN:
+    D_ = FIN["deposit"]
+    for s in ADV:
+        if s["name"] == "Өрх гэр бүл":
+            for x in s["items"]:
+                if x["do"].startswith("Хадгаламжаа"):
+                    better = "төгрөг" if D_["breakeven_fx"] > FC else "доллар"
+                    x["do"] = f"Хадгаламжаа гол хэсгийг {better}өөр, үлдсэнийг нөгөө валютаар (1 жилийн хугацаатай)"
+                    x["why"] = (f"Шинэ 12 сарын хадгаламж: төгрөг {D_['mnt12']:.1f}%, доллар {D_['fx12']:.1f}% (Монголбанк, {D_['period']}). "
+                                f"Доллар ашигтай байхын тулд ханш {D_['breakeven_fx']:.1f}%-иас их сулрах ёстой; таамаг +{FC:.1f}%, "
+                                f"тийм болох магадлал ≈{D_['p_fx_wins']:.0f}%.")
+                    x["level"] = "hiih"
+    OUT["advice_top"].append(f"12 сарын хадгаламж: төгрөг {D_['mnt12']:.1f}% vs доллар {D_['fx12']:.1f}% + ханш → ханш {D_['breakeven_fx']:.1f}%-иас бага сулрах бол төгрөг ашигтай.")
+
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})

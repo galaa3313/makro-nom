@@ -21,16 +21,16 @@ H = {"User-Agent": "Mozilla/5.0 makro-nom (github.com/galaa3313/makro-nom)",
      "Accept": "application/json"}
 START_YEAR = 2012                                                 # хэт урт хүсэлтээс сэргийлж 2012 оноос
 
-# (нэр, гарчиг, нэгж, тайлангийн id, үндсэн картын id)
+# (нэр, гарчиг, нэгж, тайлангийн id, үндсэн картын id[, хамгийн гүн түвшин — том тайланг багасгана])
 REPORTS = [
     ("mb_deposit_rates", "Хадгаламжийн жигнэсэн дундаж хүү (хугацаа, ₮/валют)", "%", 142, 140),
     ("mb_current_rates", "Харилцах дансны жигнэсэн дундаж хүү", "%", 143, 140),
-    ("mb_loan_rates", "Зээлийн жигнэсэн дундаж хүү (салбар, сектор)", "%", 172, 140),
+    ("mb_loan_rates", "Зээлийн жигнэсэн дундаж хүү (салбар, сектор)", "%", 172, 140, 2),
     ("mb_loans_out", "Нийт зээлийн үлдэгдэл (эдийн засгийн салбараар)", "сая ₮", 98, 93),
     ("mb_loans_new", "Шинээр олгосон зээл (салбараар)", "сая ₮", 99, 93),
     ("mb_loans_indiv", "Иргэдийн зээлийн үлдэгдэл (төрлөөр)", "сая ₮", 103, 93),
     ("mb_loans_private", "Хувийн байгууллагын зээлийн үлдэгдэл", "сая ₮", 108, 93),
-    ("mb_loans_region", "Зээлийн үлдэгдэл (аймаг, нийслэлээр)", "сая ₮", 133, 93),
+    ("mb_loans_region", "Зээлийн үлдэгдэл (аймаг, нийслэлээр)", "сая ₮", 133, 93, 1),
     ("mb_mortgage_out", "Ипотекийн зээлийн үлдэгдэл (эх үүсвэрээр)", "сая ₮", 149, 147),
     ("mb_mortgage_new", "Шинээр олгосон ипотекийн зээл", "сая ₮", 150, 147),
     ("mb_mortgage_rate", "Ипотекийн зээлийн хүү, хугацаа", "%", 152, 147),
@@ -57,7 +57,7 @@ def post(path, body=None):
 
 def norm_t(key):
     """Баганын нэрийг 'YYYY-MM' (сар) эсвэл 'YYYY-Q' (улирал) болгоно."""
-    k = key.replace("'", "").strip()
+    k = re.sub(r"#\d+$", "", key.replace("'", "").strip())         # "2026-11#3" → "2026-11"
     m = re.match(r"^(\d{4})\D+(\d{1,2})$", k)                     # 2026-11, 2026/11, 2026 11
     if m:
         return f"{m.group(1)}-{int(m.group(2)):02d}"
@@ -75,7 +75,7 @@ def num(v):
         return None
 
 
-def fetch(name, title, unit, rid, parent):
+def fetch(name, title, unit, rid, parent, maxdepth=9):
     """Нэг тайлангийн бүх индикаторыг татаж судлаачийн JSON болгоно."""
     lst = post(f"indicator/list?lang=mn&reportId={rid}")          # индикаторын мод
     nodes = lst.get("result") if isinstance(lst, dict) else None
@@ -102,6 +102,8 @@ def fetch(name, title, unit, rid, parent):
     series, names = [], []
     for r in rows:
         nm = full(r)
+        if nm.count("›") > maxdepth:                              # хэт нарийн задаргааг алгасна (файлын хэмжээ)
+            continue
         if nm in names:                                           # ижил нэртэй бол дугаар залгана
             nm += f" ({r.get('ID_T')})"
         vals = {tcols[k]: num(r[k]) for k in tcols}
