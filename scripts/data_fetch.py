@@ -46,6 +46,14 @@ DATASETS = [
     ("budget_bal", "Нэгдсэн төсвийн тэнцвэржүүлсэн тэнцэл (сараар, өссөн дүн)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_008V1.px"),
     ("budget_func", "Нэгдсэн төсвийн зарлага, чиг үүргээр (жилээр)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_001V3.px"),
     ("imports_main", "Импорт гол бараагаар (тоо хэмжээ, үнийн дүн; сараар өссөн дүн)", "тн / мянган $", "Economy, environment/Foreign Trade/IMPORT BY MAIN COMMODITIES/DT_NSO_1400_010V2_month.px"),
+    ("budget_year", "Нэгдсэн төсвийн орлого, зарлага, тэнцэл (жилээр)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_001V1.px"),
+    ("budget_rev_year", "Нэгдсэн төсвийн орлого ангиллаар (жилээр)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_003V1.px"),
+    ("budget_exp_year", "Нэгдсэн төсвийн зарлага ангиллаар (жилээр)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_006V1.px"),
+    ("local_rev", "Орон нутгийн төсвийн орлого (аймаг, нийслэл, жилээр)", "сая ₮", "Regional development/Government budget/DT_NSO_0800_031V1.px"),
+    ("local_exp", "Орон нутгийн төсвийн зарлага (аймаг, нийслэл, жилээр)", "сая ₮", "Regional development/Government budget/DT_NSO_0800_029V1.px"),
+    ("local_grants", "Төвөөс орон нутагт олгосон санхүүгийн дэмжлэг (аймгаар)", "сая ₮", "Regional development/Government budget/DT_NSO_0800_011V1.px"),
+    ("gdp_year", "ДНБ (үйлдвэрлэлийн аргаар, жилээр)", "сая ₮", "Economy, environment/National Accounts/GROSS DOMESTIC PRODUCT, by production approach, by year/DT_NSO_0500_001V1.px"),
+    ("trade_year", "Гадаад худалдаа (жилээр)", "сая $", "Economy, environment/Foreign Trade/FOREIGN TRADE TOTAL TURNOVER, EXPORT, IMPORT/DT_NSO_1400_001V1_year.px"),
     ("cpi_groups", "Инфляц барааны бүлгээр (жилээр %)", "%", "Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px"),
 ]
 MAX_CELLS = 90000                                                     # нэг хүсэлтийн дээд хэмжээ (аюулгүй)
