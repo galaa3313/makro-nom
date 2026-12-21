@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T13:17+08:00",
+ "updated": "2026-12-21T13:18+08:00",
  "fx_fc_pct": 6.49,
  "fx_prob": [
   {
@@ -127,8 +127,12 @@
    "r2": null,
    "fx_used": false,
    "fc_pct": 4.8,
-   "fc_price": 3701,
+   "fc_price": 2987,
    "fuel_model": true,
+   "now": 2850,
+   "now_since": "2026-12-07",
+   "now_src": "https://montsame.mn/mn/article/ai-92-shatakhuuny-une-litr-tutamdaa-600-tugruguur-buurlaa",
+   "now_note": "Засгийн газрын 2026.12.02-ны шийдвэр. Евро-3: 3,450₮, Евро-5: 3,950₮",
    "season": {
     "low": 5,
     "high": 7,
@@ -162,7 +166,11 @@
    "r2": null,
    "fx_used": false,
    "fc_pct": 15.4,
-   "fc_price": 6578,
+   "fc_price": 6116,
+   "now": 5300,
+   "now_since": "2026-12-15",
+   "now_src": "https://itoim.mn/a/2026/12/07/society/czh",
+   "now_note": "5,700₮ − 400₮ (12.15-наас). Сайд 500₮ гэж хэлж байсан тул 5,200–5,300₮",
    "season": {
     "low": 9,
     "high": 4,
@@ -810,19 +818,22 @@
    {
     "name": "Brent өөрчлөгдөхгүй",
     "pct": 4.8,
-    "price": 3701
+    "price": 2987
    },
    {
     "name": "Brent +20%",
     "pct": 10.3,
-    "price": 3896
+    "price": 3144
    },
    {
     "name": "Brent −20%",
     "pct": -1.6,
-    "price": 3476
+    "price": 2804
    }
-  ]
+  ],
+  "now": 2850,
+  "now_since": "2026-12-07",
+  "now_src": "https://montsame.mn/mn/article/ai-92-shatakhuuny-une-litr-tutamdaa-600-tugruguur-buurlaa"
  },
  "house": [
   {
@@ -1275,7 +1286,7 @@
     {
      "do": "Бензиний зардлаа +5–10%-иар төсөвлө",
      "when": "2027 он",
-     "why": "АИ-92 3,532₮ → ≈3,701₮ (Brent хэвээр), Brent +20% бол ≈3,896₮.",
+     "why": "АИ-92 3,532₮ → ≈2,987₮ (Brent хэвээр), Brent +20% бол ≈3,144₮.",
      "level": "anhaar"
     }
    ]

@@ -60,7 +60,8 @@ def collect():
     for key, gk in (("ai92", "Gasoline, AI-92"), ("diesel", "Diesel"), ("mutton", "Mutton, with bones"),
                     ("beef", "Beef, with bones"), ("flour", "Flour, first grade"), ("rice", "Rice")):
         if gk in G:
-            v[key] = (G[gk]["last"], G[gk]["period"])
+            g = G[gk]
+            v[key] = (g["now"], g["now_since"]) if g.get("now") else (g["last"], g["period"])   # шинэ шийдвэрийн үнэ байвал түүгээр
     F = a.get("finance", {})
     if F.get("deposit"):
         v["dep12"] = (F["deposit"]["mnt12"], F["deposit"]["period"])
@@ -154,6 +155,30 @@ def check_bonds():
     STATE["sent"] = sorted(sent)
 
 
+def check_fuel_news():
+    """Шатахууны үнийн шийдвэрийн мэдээ (Google News RSS) — шинэ гарчиг гарвал мэдэгдэнэ."""
+    seen = set(STATE.setdefault("fuel_news", []))
+    rx = re.compile(r"(АИ-?92|дизель|шатахуун|бензин).*(үнэ|төгрөг)|(үнэ|төгрөг).*(АИ-?92|дизель|шатахуун|бензин)", re.I)
+    out = []
+    for q in RULES.get("fuel_news_queries", []):
+        try:
+            r = requests.get(f"https://news.google.com/rss/search?q={quote(q)}+when:14d&hl=mn&gl=MN&ceid=MN:mn", timeout=30,
+                             headers={"User-Agent": "Mozilla/5.0 makro-nom"})
+            items = ET.fromstring(r.content).iter("item")
+        except Exception as e:
+            print("RSS алдаа:", q, e, file=sys.stderr); continue
+        for it in items:
+            t = html.unescape(it.findtext("title") or "")
+            key = re.sub(r"\W+", "", t.lower())[:80]
+            if rx.search(t) and key not in seen:
+                seen.add(key); out.append((t, it.findtext("link") or ""))
+    if out and STATE.get("fuel_init"):
+        for t, l in out[:5]:
+            add("info", "⛽ Шатахууны үнийн мэдээ", f"{t} — {l}. Шинэ үнэ батлагдсан бол data/fuel_now.json-д оруулна.", "fuel_news")
+    STATE["fuel_init"] = True
+    STATE["fuel_news"] = sorted(seen)[-500:]
+
+
 def check_bond_news():
     """Google News RSS-ээс Монголын бондын шинэ мэдээ хайна (гарчиг давхардуулахгүй)."""
     seen = set(STATE.setdefault("news", []))
@@ -208,6 +233,7 @@ if __name__ == "__main__":
     check_bonds()
     if "--no-news" not in sys.argv:
         check_bond_news()
+        check_fuel_news()
     STATE["checked"] = NOW.isoformat(timespec="minutes")
     json.dump(STATE, open(SP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     HIST["alerts"] = (NEW + HIST.get("alerts", []))[:150]       # сүүлийн 150 дохио

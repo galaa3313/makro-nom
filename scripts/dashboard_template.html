@@ -1016,7 +1016,7 @@ function renderPrices(g = "all") {
   const rows = AN.goods.filter(x => g === "all" || x.group === g);
   $("pr-sub").textContent = `Улаанбаатар · ${mnName(AN.goods[0].period)} · ҮСХ · таамаг ${MODEL.horizon} хүртэл (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)`;
   $("pr-tab").innerHTML = `<tr><th>Бараа</th><th class="n">Одоо</th><th class="n">Жилд өссөн</th><th class="n">12 сарын дараа</th><th class="n">Таамаг %</th><th>Ханшийн нөлөө (β)</th></tr>` +
-    rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n">${fmt(x.last)}₮</td>
+    rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n">${x.now ? `<b>${fmt(x.now)}₮</b><div class="sub" style="font-size:11.5px">${esc(x.now_since.slice(5))}-наас · <a href="${esc(x.now_src)}" target="_blank" rel="noopener">эх сурвалж</a><br>ҮСХ ${mnName(x.period)}: ${fmt(x.last)}₮</div>` : fmt(x.last) + "₮"}</td>
       <td class="n ${x.yoy > 10 ? "neg" : x.yoy < 0 ? "pos" : ""}">${sgn(x.yoy)}%</td><td class="n"><b>≈${fmt(x.fc_price)}₮</b></td>
       <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${sgn(x.fc_pct)}%</td>
       <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag} сарын дараа дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("");
@@ -1033,7 +1033,7 @@ function renderFuel() {
   const f = AN?.fuel; if (!f) { $("fuel-card").style.display = "none"; return; }
   $("fuel-body").innerHTML = `
     <div class="live" style="margin:8px 0">
-      <div class="it"><div class="l">АИ-92 (УБ)</div><div class="v">${fmt(f.ai92)}₮</div><div class="s">${mnName(f.period)} · ҮСХ</div></div>
+      <div class="it"><div class="l">АИ-92 (УБ)</div><div class="v">${fmt(f.now || f.ai92)}₮</div><div class="s">${f.now ? `${esc(f.now_since)}-наас (Засгийн газрын шийдвэр) · ҮСХ ${mnName(f.period)}: ${fmt(f.ai92)}₮` : mnName(f.period) + " · ҮСХ"}</div></div>
       <div class="it"><div class="l">Brent газрын тос</div><div class="v">$${fmt(f.brent, 1)}</div><div class="s">${esc(f.brent_period)} · жилээр ${sgn(f.brent_yoy)}% · Дэлхийн банк</div></div>
       <div class="it"><div class="l">Дамжих нөлөө</div><div class="v">${fmt(f.beta, 2)}</div><div class="s">Brent×ханш 10% өсөхөд АИ-92 ≈ ${fmt(f.beta * 10, 1)}%, ${f.lag} сарын дараа (R² ${fmt(f.r2, 2)})</div></div>
       ${f.cpi_per_10 != null ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(f.cpi_per_10, 1)} пп</div><div class="s">бензин 10% өсөхөд ~3 сарын дараа инфляц (тээвэр, хүргэлтээр дамжина)</div></div>` : ""}
@@ -1041,7 +1041,11 @@ function renderFuel() {
     <h3 style="font-size:15px">12 сарын дараах АИ-92-ын үнэ (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)</h3>
     <table><tr><th>Хувилбар</th><th class="n">Өөрчлөлт</th><th class="n">Үнэ</th></tr>${f.scenarios.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${sgn(s.pct)}%</td><td class="n"><b>≈${fmt(s.price)}₮</b></td></tr>`).join("")}</table>
     <div class="box" style="font-size:13.5px"><b>Гинжин нөлөө:</b> Brent ↑ эсвэл ханш ↑ → бензин, дизель ↑ → тээвэр, хүргэлтийн зардал ↑ → хүнс, барилгын материал ↑ → инфляц ↑ → Монголбанк хүү өсгөх дарамт ↑.
-      Дизель (${fmt(AN.goods.find(x => x.key === "Diesel")?.last)}₮, жилээр ${sgn(AN.goods.find(x => x.key === "Diesel")?.yoy)}%) нь ачаа тээвэр, уул уурхай, хөдөө аж ахуйн гол түлш тул инфляцад илүү хүчтэй нөлөөлдөг.</div>`;
+      Дизель (${fmt(AN.goods.find(x => x.key === "Diesel")?.last)}₮, жилээр ${sgn(AN.goods.find(x => x.key === "Diesel")?.yoy)}%) нь ачаа тээвэр, уул уурхай, хөдөө аж ахуйн гол түлш тул инфляцад илүү хүчтэй нөлөөлдөг.</div>
+    <details class="box" style="font-size:13.5px"><summary><b>Засгийн газар бензиний үнийг барьж, дизелийг яагаад бага барьдаг вэ?</b></summary>
+      <p><b>АИ-92</b> = Засгийн газар ОХУ-ын «Роснефть»-тэй хилийн үнийг гэрээгээр тохиролцож (жишээ нь 705 $/т), импортлогчдод үнээ барихыг шаарддаг → иргэдийн машин, таксины зардал, инфляцад шууд нөлөөлдөг тул улс төрийн хувьд хамгийн мэдрэмтгий.</p>
+      <p><b>Дизель</b> = голчлон уул уурхай, ачаа тээвэр, хөдөө аж ахуйн компаниуд хэрэглэдэг. Үнийг өртгөөс доош барьвал (1) импортлогч алдагдал хүлээж оруулахаа больж <b>хомсдол</b> үүснэ (2026 оны 8–9-р сарын дараалал), (2) том уул уурхайн компанийг улсын мөнгөөр татаас өгсөнтэй адил болно. Тиймээс дизель хилийн үнийг дагаж хөдөлж, Засгийн газар зөвхөн татвар (онцгой, гааль) түр хасах, ОХУ-тай хэлэлцэх, хил үнэ буурахад үнийг бууруулахыг шаардах замаар зохицуулдаг.</p>
+      <p><b>Томьёо:</b> Үнэ барих зардал = (өртгийн үнэ − барьсан үнэ) × борлуулсан литр → энэ алдагдлыг импортлогч эсвэл төсөв (татвар хасах) үүрнэ.</p></details>`;
 }
 
 // ----- 10.2 Магадлал ба хүү -----

@@ -169,6 +169,21 @@ if ai is not None:
         if g["key"].startswith("Gasoline"):
             g["fc_pct"], g["fc_price"], g["fuel_model"] = scen[0]["pct"], scen[0]["price"], True
 
+# Засгийн газрын шийдвэрээр өөрчлөгдсөн одоогийн шатахууны үнэ (ҮСХ-ээс шинэ бол)
+fn_p = os.path.join(D, "fuel_now.json")
+if os.path.exists(fn_p):
+    FN = json.load(open(fn_p, encoding="utf-8"))
+    for g in goods:
+        k = "ai92" if g["key"].startswith("Gasoline") else "diesel" if g["key"] == "Diesel" else None
+        if k and k in FN and FN[k]["since"][:7] > g["period"]:
+            n = FN[k]
+            g.update(now=n["price"], now_since=n["since"], now_src=n["src"], now_note=n.get("note", ""))
+            g["fc_price"] = round(n["price"] * (1 + g["fc_pct"] / 100))      # таамгийг шинэ суурь үнээс
+    if "fuel" in OUT and "ai92" in FN and FN["ai92"]["since"][:7] > OUT["fuel"]["period"]:
+        OUT["fuel"].update(now=FN["ai92"]["price"], now_since=FN["ai92"]["since"], now_src=FN["ai92"]["src"])
+        for s in OUT["fuel"]["scenarios"]:
+            s["price"] = round(FN["ai92"]["price"] * (1 + s["pct"] / 100))
+
 # ---------------------------------------------------------------- 5. Байр дүүргээр
 hm = load_ex("house_m2_all")
 house = []
