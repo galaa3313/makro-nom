@@ -1,0 +1,854 @@
+{
+ "updated": "2026-12-21T11:37+08:00",
+ "fx_fc_pct": 6.49,
+ "fx_prob": [
+  {
+   "months": 3,
+   "center": 3663,
+   "thr": [
+    {
+     "x": 3650,
+     "p_above": 54.4
+    },
+    {
+     "x": 3700,
+     "p_above": 37.3
+    },
+    {
+     "x": 3800,
+     "p_above": 11.9
+    },
+    {
+     "x": 3900,
+     "p_above": 2.2
+    },
+    {
+     "x": 4000,
+     "p_above": 0.2
+    },
+    {
+     "x": 4200,
+     "p_above": 0.0
+    }
+   ],
+   "p_stronger": 30.3
+  },
+  {
+   "months": 6,
+   "center": 3721,
+   "thr": [
+    {
+     "x": 3650,
+     "p_above": 66.9
+    },
+    {
+     "x": 3700,
+     "p_above": 55.2
+    },
+    {
+     "x": 3800,
+     "p_above": 31.7
+    },
+    {
+     "x": 3900,
+     "p_above": 14.3
+    },
+    {
+     "x": 4000,
+     "p_above": 5.0
+    },
+    {
+     "x": 4200,
+     "p_above": 0.3
+    }
+   ],
+   "p_stronger": 23.4
+  },
+  {
+   "months": 12,
+   "center": 3838,
+   "thr": [
+    {
+     "x": 3650,
+     "p_above": 79.0
+    },
+    {
+     "x": 3700,
+     "p_above": 72.2
+    },
+    {
+     "x": 3800,
+     "p_above": 56.4
+    },
+    {
+     "x": 3900,
+     "p_above": 39.9
+    },
+    {
+     "x": 4000,
+     "p_above": 25.4
+    },
+    {
+     "x": 4200,
+     "p_above": 7.4
+    }
+   ],
+   "p_stronger": 15.6
+  }
+ ],
+ "policy": {
+  "current": 12.5,
+  "cpi": 14.0,
+  "real": -1.5,
+  "taylor": 20.0,
+  "similar_months": 48,
+  "p_up": 65.0,
+  "p_hold": 21.0,
+  "p_down": 15.0,
+  "avg_up": 1.85
+ },
+ "loan_rates": {
+  "mnt": 17.55,
+  "mnt_period": "2026-10",
+  "fx": 9.86,
+  "spread": 5.54
+ },
+ "goods": [
+  {
+   "key": "Gasoline, AI-92",
+   "name": "Бензин АИ-92 (1 л)",
+   "group": "fuel",
+   "last": 3532,
+   "period": "2026-11",
+   "yoy": 36.4,
+   "trend": 10.4,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 4.8,
+   "fc_price": 3701,
+   "fuel_model": true
+  },
+  {
+   "key": "Diesel",
+   "name": "Дизель түлш (1 л)",
+   "group": "fuel",
+   "last": 5700,
+   "period": "2026-11",
+   "yoy": 81.5,
+   "trend": 15.4,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 15.4,
+   "fc_price": 6578
+  },
+  {
+   "key": "Mutton, with bones",
+   "name": "Хонины мах, ястай (кг)",
+   "group": "meat",
+   "last": 24535,
+   "period": "2026-11",
+   "yoy": 48.2,
+   "trend": 17.9,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 17.9,
+   "fc_price": 28925
+  },
+  {
+   "key": "Beef, with bones",
+   "name": "Үхрийн мах, ястай (кг)",
+   "group": "meat",
+   "last": 29967,
+   "period": "2026-11",
+   "yoy": 44.8,
+   "trend": 17.6,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 17.6,
+   "fc_price": 35231
+  },
+  {
+   "key": "Beef, without bones",
+   "name": "Үхрийн мах, цул (кг)",
+   "group": "meat",
+   "last": 34355,
+   "period": "2026-11",
+   "yoy": 43.4,
+   "trend": 18.0,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 18.0,
+   "fc_price": 40553
+  },
+  {
+   "key": "Horse meat",
+   "name": "Адууны мах (кг)",
+   "group": "meat",
+   "last": 18193,
+   "period": "2026-11",
+   "yoy": 28.0,
+   "trend": 12.8,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 12.8,
+   "fc_price": 20517
+  },
+  {
+   "key": "Goat meat",
+   "name": "Ямааны мах (кг)",
+   "group": "meat",
+   "last": 18419,
+   "period": "2026-11",
+   "yoy": 39.6,
+   "trend": 16.6,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 16.6,
+   "fc_price": 21473
+  },
+  {
+   "key": "Chicken",
+   "name": "Тахианы гуя, импорт (кг)",
+   "group": "meat",
+   "last": 11246,
+   "period": "2026-11",
+   "yoy": 4.2,
+   "trend": -2.4,
+   "beta": 0.46,
+   "lag": 9,
+   "r2": 0.03,
+   "fx_used": false,
+   "fc_pct": -2.4,
+   "fc_price": 10981
+  },
+  {
+   "key": "Flour, first grade",
+   "name": "Гурил, 1-р гурил (кг)",
+   "group": "food",
+   "last": 2533,
+   "period": "2026-11",
+   "yoy": 3.0,
+   "trend": 12.8,
+   "beta": 0.96,
+   "lag": 7,
+   "r2": 0.29,
+   "fx_used": true,
+   "fc_pct": 14.3,
+   "fc_price": 2895
+  },
+  {
+   "key": "Flour, second grade",
+   "name": "Гурил, 2-р гурил (кг)",
+   "group": "food",
+   "last": 1578,
+   "period": "2026-11",
+   "yoy": 13.6,
+   "trend": 9.3,
+   "beta": 0.98,
+   "lag": 8,
+   "r2": 0.36,
+   "fx_used": true,
+   "fc_pct": 10.8,
+   "fc_price": 1748
+  },
+  {
+   "key": "Rice",
+   "name": "Будаа, цагаан будаа (кг)",
+   "group": "food",
+   "last": 4925,
+   "period": "2026-11",
+   "yoy": -0.6,
+   "trend": 4.3,
+   "beta": 0.66,
+   "lag": 0,
+   "r2": 0.24,
+   "fx_used": true,
+   "fc_pct": 5.3,
+   "fc_price": 5188
+  },
+  {
+   "key": "Bread",
+   "name": "Талх (ширхэг)",
+   "group": "food",
+   "last": 3006,
+   "period": "2026-11",
+   "yoy": 11.0,
+   "trend": 14.9,
+   "beta": 0.5,
+   "lag": 1,
+   "r2": 0.11,
+   "fx_used": true,
+   "fc_pct": 15.6,
+   "fc_price": 3476
+  },
+  {
+   "key": "Sugar",
+   "name": "Элсэн чихэр (кг)",
+   "group": "food",
+   "last": 5015,
+   "period": "2026-11",
+   "yoy": 1.3,
+   "trend": 11.9,
+   "beta": 0.31,
+   "lag": 4,
+   "r2": 0.02,
+   "fx_used": false,
+   "fc_pct": 11.9,
+   "fc_price": 5610
+  },
+  {
+   "key": "Vegetable oil",
+   "name": "Ургамлын тос (1 л)",
+   "group": "food",
+   "last": 12105,
+   "period": "2026-11",
+   "yoy": 8.8,
+   "trend": 10.5,
+   "beta": 0.39,
+   "lag": 0,
+   "r2": 0.02,
+   "fx_used": false,
+   "fc_pct": 10.5,
+   "fc_price": 13380
+  },
+  {
+   "key": "Potato",
+   "name": "Төмс (кг)",
+   "group": "food",
+   "last": 2328,
+   "period": "2026-11",
+   "yoy": -5.0,
+   "trend": 17.9,
+   "beta": 0.58,
+   "lag": 11,
+   "r2": 0.02,
+   "fx_used": false,
+   "fc_pct": 17.9,
+   "fc_price": 2746
+  },
+  {
+   "key": "Egg",
+   "name": "Өндөг (ширхэг)",
+   "group": "food",
+   "last": 626,
+   "period": "2026-11",
+   "yoy": 1.3,
+   "trend": 8.0,
+   "beta": 0.51,
+   "lag": 1,
+   "r2": 0.07,
+   "fx_used": false,
+   "fc_pct": 8.0,
+   "fc_price": 676
+  },
+  {
+   "key": "Milk, cows",
+   "name": "Үнээний сүү (л)",
+   "group": "food",
+   "last": 4072,
+   "period": "2026-11",
+   "yoy": 15.2,
+   "trend": 13.0,
+   "beta": 0.49,
+   "lag": 4,
+   "r2": 0.05,
+   "fx_used": false,
+   "fc_pct": 13.0,
+   "fc_price": 4602
+  },
+  {
+   "key": "Cement",
+   "name": "Цемент (уут)",
+   "group": "build",
+   "last": 22841,
+   "period": "2026-11",
+   "yoy": 8.6,
+   "trend": 10.3,
+   "beta": 0.4,
+   "lag": 1,
+   "r2": 0.04,
+   "fx_used": false,
+   "fc_pct": 10.3,
+   "fc_price": 25184
+  },
+  {
+   "key": "Fuelwood",
+   "name": "Түлээ (шуудай)",
+   "group": "build",
+   "last": 8982,
+   "period": "2026-11",
+   "yoy": 2.8,
+   "trend": 8.9,
+   "beta": null,
+   "lag": null,
+   "r2": null,
+   "fx_used": false,
+   "fc_pct": 8.9,
+   "fc_price": 9778
+  },
+  {
+   "key": "Canteen food",
+   "name": "Гуанзны хоол",
+   "group": "service",
+   "last": 15429,
+   "period": "2026-11",
+   "yoy": 16.4,
+   "trend": 22.1,
+   "beta": 0.2,
+   "lag": 5,
+   "r2": 0.01,
+   "fx_used": false,
+   "fc_pct": 22.1,
+   "fc_price": 18831
+  }
+ ],
+ "fuel": {
+  "ai92": 3532,
+  "period": "2026-11",
+  "brent": 95.3,
+  "brent_period": "2026-11",
+  "brent_yoy": 49.8,
+  "beta": 0.28,
+  "lag": 3,
+  "r2": 0.44,
+  "cpi_per_10": 1.89,
+  "scenarios": [
+   {
+    "name": "Brent өөрчлөгдөхгүй",
+    "pct": 4.8,
+    "price": 3701
+   },
+   {
+    "name": "Brent +20%",
+    "pct": 10.3,
+    "price": 3896
+   },
+   {
+    "name": "Brent −20%",
+    "pct": -1.6,
+    "price": 3476
+   }
+  ]
+ },
+ "house": [
+  {
+   "type": "Шинэ",
+   "district": "Bayangol",
+   "last": 4.68,
+   "period": "2026-11",
+   "cagr": 12.9,
+   "yoy": 2.4,
+   "fc_pct": 7.7,
+   "fc": 5.04,
+   "real_fc": -6.3
+  },
+  {
+   "type": "Шинэ",
+   "district": "Bayanzurkh",
+   "last": 4.75,
+   "period": "2026-11",
+   "cagr": 14.8,
+   "yoy": 3.7,
+   "fc_pct": 9.2,
+   "fc": 5.19,
+   "real_fc": -4.8
+  },
+  {
+   "type": "Шинэ",
+   "district": "Songinokhairkhan",
+   "last": 3.73,
+   "period": "2026-11",
+   "cagr": 13.7,
+   "yoy": 7.5,
+   "fc_pct": 10.6,
+   "fc": 4.12,
+   "real_fc": -3.4
+  },
+  {
+   "type": "Шинэ",
+   "district": "Sukhbaatar",
+   "last": 5.33,
+   "period": "2026-11",
+   "cagr": 8.7,
+   "yoy": -9.7,
+   "fc_pct": -0.5,
+   "fc": 5.31,
+   "real_fc": -14.5
+  },
+  {
+   "type": "Шинэ",
+   "district": "Khan-Uul",
+   "last": 4.86,
+   "period": "2026-11",
+   "cagr": 8.3,
+   "yoy": -2.0,
+   "fc_pct": 3.1,
+   "fc": 5.01,
+   "real_fc": -10.9
+  },
+  {
+   "type": "Шинэ",
+   "district": "Chingeltei",
+   "last": 4.17,
+   "period": "2026-11",
+   "cagr": 13.6,
+   "yoy": -15.4,
+   "fc_pct": -0.9,
+   "fc": 4.13,
+   "real_fc": -14.9
+  },
+  {
+   "type": "Шинэ",
+   "district": "Average",
+   "last": 4.87,
+   "period": "2026-11",
+   "cagr": 10.1,
+   "yoy": -2.0,
+   "fc_pct": 4.1,
+   "fc": 5.07,
+   "real_fc": -9.9
+  },
+  {
+   "type": "Хуучин",
+   "district": "Bayangol",
+   "last": 4.34,
+   "period": "2026-11",
+   "cagr": 10.3,
+   "yoy": 6.4,
+   "fc_pct": 8.4,
+   "fc": 4.7,
+   "real_fc": -5.6
+  },
+  {
+   "type": "Хуучин",
+   "district": "Bayanzurkh",
+   "last": 4.64,
+   "period": "2026-11",
+   "cagr": 9.4,
+   "yoy": 4.0,
+   "fc_pct": 6.7,
+   "fc": 4.95,
+   "real_fc": -7.3
+  },
+  {
+   "type": "Хуучин",
+   "district": "Songinokhairkhan",
+   "last": 3.34,
+   "period": "2026-11",
+   "cagr": 8.1,
+   "yoy": 1.8,
+   "fc_pct": 5.0,
+   "fc": 3.51,
+   "real_fc": -9.0
+  },
+  {
+   "type": "Хуучин",
+   "district": "Sukhbaatar",
+   "last": 5.94,
+   "period": "2026-11",
+   "cagr": 14.2,
+   "yoy": -0.2,
+   "fc_pct": 7.0,
+   "fc": 6.36,
+   "real_fc": -7.0
+  },
+  {
+   "type": "Хуучин",
+   "district": "Khan-Uul",
+   "last": 5.62,
+   "period": "2026-11",
+   "cagr": 12.3,
+   "yoy": 1.1,
+   "fc_pct": 6.7,
+   "fc": 6.0,
+   "real_fc": -7.3
+  },
+  {
+   "type": "Хуучин",
+   "district": "Chingeltei",
+   "last": 5.4,
+   "period": "2026-11",
+   "cagr": 9.4,
+   "yoy": 3.6,
+   "fc_pct": 6.5,
+   "fc": 5.75,
+   "real_fc": -7.5
+  },
+  {
+   "type": "Хуучин",
+   "district": "Average",
+   "last": 5.02,
+   "period": "2026-11",
+   "cagr": 11.9,
+   "yoy": 1.0,
+   "fc_pct": 6.5,
+   "fc": 5.34,
+   "real_fc": -7.5
+  }
+ ],
+ "regions": [
+  {
+   "region": "Total",
+   "pop": 3572835.0,
+   "year": "2025",
+   "pop_chg": 7.2,
+   "wage": 3358.2,
+   "wq": "2026-3",
+   "wage_yoy": 9.6
+  },
+  {
+   "region": "Western region",
+   "pop": 425155.0,
+   "year": "2025",
+   "pop_chg": 2.6,
+   "wage": 2574.7,
+   "wq": "2026-3",
+   "wage_yoy": 17.2
+  },
+  {
+   "region": "Bayan-Ulgii",
+   "pop": 119138.0,
+   "year": "2025",
+   "pop_chg": 8.4,
+   "wage": 2470.7,
+   "wq": "2026-3",
+   "wage_yoy": 18.7
+  },
+  {
+   "region": "Govi-Altai",
+   "pop": 56752.0,
+   "year": "2025",
+   "pop_chg": -1.8,
+   "wage": 2655.5,
+   "wq": "2026-3",
+   "wage_yoy": 16.4
+  },
+  {
+   "region": "Zavkhan",
+   "pop": 70926.0,
+   "year": "2025",
+   "pop_chg": -2.6,
+   "wage": 2719.5,
+   "wq": "2026-3",
+   "wage_yoy": 17.6
+  },
+  {
+   "region": "Uvs",
+   "pop": 85245.0,
+   "year": "2025",
+   "pop_chg": 2.1,
+   "wage": 2575.1,
+   "wq": "2026-3",
+   "wage_yoy": 15.2
+  },
+  {
+   "region": "Khovd",
+   "pop": 93094.0,
+   "year": "2025",
+   "pop_chg": 3.1,
+   "wage": 2536.8,
+   "wq": "2026-3",
+   "wage_yoy": 17.8
+  },
+  {
+   "region": "Khangai region",
+   "pop": 605609.0,
+   "year": "2025",
+   "pop_chg": 0.1,
+   "wage": 3189.3,
+   "wq": "2026-3",
+   "wage_yoy": 21.6
+  },
+  {
+   "region": "Arkhangai",
+   "pop": 92138.0,
+   "year": "2025",
+   "pop_chg": -2.6,
+   "wage": 2596.8,
+   "wq": "2026-3",
+   "wage_yoy": 18.5
+  },
+  {
+   "region": "Bayankhongor",
+   "pop": 88723.0,
+   "year": "2025",
+   "pop_chg": -0.1,
+   "wage": 2825.9,
+   "wq": "2026-3",
+   "wage_yoy": 20.3
+  },
+  {
+   "region": "Bulgan",
+   "pop": 60531.0,
+   "year": "2025",
+   "pop_chg": -2.5,
+   "wage": 2635.4,
+   "wq": "2026-3",
+   "wage_yoy": 13.9
+  },
+  {
+   "region": "Orkhon",
+   "pop": 111802.0,
+   "year": "2025",
+   "pop_chg": 3.7,
+   "wage": 4424.1,
+   "wq": "2026-3",
+   "wage_yoy": 27.6
+  },
+  {
+   "region": "Uvurkhangai",
+   "pop": 115122.0,
+   "year": "2025",
+   "pop_chg": -1.1,
+   "wage": 2611.4,
+   "wq": "2026-3",
+   "wage_yoy": 15.8
+  },
+  {
+   "region": "Khuvsgul",
+   "pop": 137293.0,
+   "year": "2025",
+   "pop_chg": 1.3,
+   "wage": 2514.6,
+   "wq": "2026-3",
+   "wage_yoy": 17.4
+  },
+  {
+   "region": "Central region",
+   "pop": 526235.0,
+   "year": "2025",
+   "pop_chg": 1.8,
+   "wage": 3209.9,
+   "wq": "2026-3",
+   "wage_yoy": 13.7
+  },
+  {
+   "region": "Govisumber",
+   "pop": 18470.0,
+   "year": "2025",
+   "pop_chg": 2.9,
+   "wage": 3156.6,
+   "wq": "2026-3",
+   "wage_yoy": 12.9
+  },
+  {
+   "region": "Darkhan-Uul",
+   "pop": 111009.0,
+   "year": "2025",
+   "pop_chg": 3.7,
+   "wage": 2968.5,
+   "wq": "2026-3",
+   "wage_yoy": 12.3
+  },
+  {
+   "region": "Dornogovi",
+   "pop": 72347.0,
+   "year": "2025",
+   "pop_chg": 1.7,
+   "wage": 3070.6,
+   "wq": "2026-3",
+   "wage_yoy": 13.5
+  },
+  {
+   "region": "Dundgovi",
+   "pop": 46254.0,
+   "year": "2025",
+   "pop_chg": -1.7,
+   "wage": 2683.8,
+   "wq": "2026-3",
+   "wage_yoy": 15.3
+  },
+  {
+   "region": "Umnugovi",
+   "pop": 78247.0,
+   "year": "2025",
+   "pop_chg": 12.1,
+   "wage": 3851.0,
+   "wq": "2026-3",
+   "wage_yoy": 11.9
+  },
+  {
+   "region": "Selenge",
+   "pop": 107001.0,
+   "year": "2025",
+   "pop_chg": -2.6,
+   "wage": 2908.9,
+   "wq": "2026-3",
+   "wage_yoy": 13.8
+  },
+  {
+   "region": "Tuv",
+   "pop": 92907.0,
+   "year": "2025",
+   "pop_chg": -1.0,
+   "wage": 2855.9,
+   "wq": "2026-3",
+   "wage_yoy": 18.1
+  },
+  {
+   "region": "Eastern region",
+   "pop": 230761.0,
+   "year": "2025",
+   "pop_chg": 2.9,
+   "wage": 2729.5,
+   "wq": "2026-3",
+   "wage_yoy": 13.5
+  },
+  {
+   "region": "Dornod",
+   "pop": 84858.0,
+   "year": "2025",
+   "pop_chg": 2.7,
+   "wage": 2638.2,
+   "wq": "2026-3",
+   "wage_yoy": 12.5
+  },
+  {
+   "region": "Sukhbaatar",
+   "pop": 66256.0,
+   "year": "2025",
+   "pop_chg": 4.2,
+   "wage": 2650.7,
+   "wq": "2026-3",
+   "wage_yoy": 14.1
+  },
+  {
+   "region": "Khentii",
+   "pop": 79647.0,
+   "year": "2025",
+   "pop_chg": 1.9,
+   "wage": 2904.9,
+   "wq": "2026-3",
+   "wage_yoy": 14.2
+  },
+  {
+   "region": "Ulaanbaatar",
+   "pop": 1785075.0,
+   "year": "2025",
+   "pop_chg": 13.6,
+   "wage": 3066.8,
+   "wq": "2026-3",
+   "wage_yoy": 9.5
+  },
+  {
+   "region": "(5) Ulaanbaatar",
+   "pop": 1785075.0,
+   "year": "2025",
+   "pop_chg": 13.6
+  }
+ ]
+}

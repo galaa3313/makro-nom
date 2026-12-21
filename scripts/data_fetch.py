@@ -51,7 +51,13 @@ def is_time(v):
     """Хугацааны хувьсагч мөн эсэх (2026-11, 2026, 2026-Q3 гэх мэт)."""
     t = v["valueTexts"][:3]
     return bool(re.search(r"month|year|quarter|сар|он|улирал|time", v["text"], re.I)) and \
-        all(re.match(r"^\s*\d{4}", s) for s in t)
+        all(re.match(r"^\s*\d{4}", s) and "=" not in s for s in t)      # «2015=100» бол суурь он, хугацаа биш
+
+
+def fix_t(s):
+    """ҮСХ-ны үсгийн алдааг засна: «22026-08» → «2026-08»."""
+    s = s.strip()
+    return s[1:] if re.match(r"^2\d{4}-", s) else s
 
 
 def post(path, sel):
@@ -96,7 +102,9 @@ def fetch(name, title, unit, path):
         for d in res["data"]:
             raw = d["values"][0]
             val = None if raw in ("", "..", ".", "-", "x") else float(str(raw).replace(",", ""))
-            rows.append({c: labels[c].get(k, k) for c, k in zip(codes, d["key"])} | {"value": val})
+            rec = {c: labels[c].get(k, k) for c, k in zip(codes, d["key"])}
+            rec[tcode] = fix_t(rec.get(tcode, ""))                    # хугацааг засварлана
+            rows.append(rec | {"value": val})
         time.sleep(0.5)
     dims = [c for c in names if c != tcode]
     # CSV (Excel-д нээгдэх, кирилл зөв)

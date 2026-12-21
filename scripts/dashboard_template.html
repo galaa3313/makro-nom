@@ -7,10 +7,18 @@
 <meta name="claude:search" content="Төгрөгийн ханшийн загвар ба макро үзүүлэлтийн самбар: ханш, нөөц, инфляц, нүүрс зэрэг картууд дээр дарж ForexFactory маягийн тайлбар, өмнөх ба одоогийн утга, нөлөөг харна. 12 сарын ханшийн таамгийн алхамчилсан тайлбар, макро ном, код ба API-гийн табтай.">
 <style>
   /* Өнгө, үсгийн үндсэн тохиргоо (цайвар ба бараан горим) */
-  :root{--bg:#f7f6f2;--card:#fff;--ink:#1d1d1b;--mut:#6b6a65;--line:#e4e2db;--acc:#1f5fa8;--good:#1e8a5a;--bad:#c0392b;--band:rgba(31,95,168,.12)}
-  @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecebe6;--mut:#9c9b95;--line:#33322f;--acc:#6ea8ec;--good:#4cc38a;--bad:#ef6b5b;--band:rgba(110,168,236,.16)}}
+  /* Өнгөний систем: «нарийн багаж» — хөнгөн цагаан саарал, хар, улбар шар заагч */
+  :root{--bg:#eef0f2;--card:#fff;--ink:#14171a;--mut:#5f6670;--line:#dde1e6;--acc:#0b5cad;--hl:#ff5a00;--good:#12805c;--bad:#c4321f;--band:rgba(11,92,173,.12)}
+  @media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1b1e22;--ink:#e9ecef;--mut:#98a0aa;--line:#2c3137;--acc:#5aa3f0;--hl:#ff7a33;--good:#3ccf91;--bad:#ff6b5a;--band:rgba(90,163,240,.16)}}
+  :root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+  h1{letter-spacing:-.01em} .card{box-shadow:0 1px 2px rgba(0,0,0,.04)} .kpi .v{color:var(--ink)}
+  .exrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0} .exrow label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut);flex:1 1 200px;min-width:0}
+  .exrow select{width:100%} th.sort{cursor:pointer} th.sort:hover{color:var(--acc)}
+  .pbar{display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
+  .pbar .tr{height:14px;background:var(--bg);border-radius:7px;overflow:hidden} .pbar .tr i{display:block;height:100%;background:var(--acc);border-radius:7px}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--mut)}
   main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
   h1{font-size:22px;margin:4px 0 2px} h2{font-size:16px;margin:0 0 8px}
   .sub{color:var(--mut);font-size:13px}
@@ -81,6 +89,11 @@
 <!-- Табын мөр: дашбоард / ном / код ба заавар -->
 <nav class="tabs" role="tablist">
   <button class="tab on" data-p="dash">📊 Дашбоард</button>
+  <button class="tab" data-p="prices">🛒 Үнэ</button>
+  <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
+  <button class="tab" data-p="house">🏠 Байр</button>
+  <button class="tab" data-p="pop">👥 Хүн ам, цалин</button>
+  <button class="tab" data-p="ex">📈 Өгөгдөл судлаач</button>
   <button class="tab" data-p="book">📘 Макро ном</button>
   <button class="tab" data-p="code">🧩 Код ба API</button>
   <button class="tab" data-p="docs">📄 Арга зүй</button>
@@ -204,6 +217,90 @@
 </main></section>
 
 <!-- 4-р цонх: арга зүй ба API заавар (docs/*.md) -->
+<!-- ============ 5. Үнэ ба таамаг ============ -->
+<section class="pane" id="pane-prices"><main>
+  <h1>Өргөн хэрэглээний бараа, шатахуун, махны үнэ</h1>
+  <div class="sub" id="pr-sub"></div>
+  <div class="box" id="pr-sum"></div>
+  <div class="btns" id="pr-filter">
+    <button class="btn pri" data-g="all">Бүгд</button><button class="btn" data-g="fuel">⛽ Шатахуун</button>
+    <button class="btn" data-g="meat">🥩 Мах</button><button class="btn" data-g="food">🍞 Хүнс</button><button class="btn" data-g="build">🧱 Барилга, түлш</button>
+  </div>
+  <div class="card"><div class="scroll"><table id="pr-tab"></table></div>
+  <details style="margin-top:8px"><summary><b>Хэрхэн тооцсон бэ?</b></summary><div class="box" style="font-size:13.5px">
+    <b>12 сарын таамаг = барааны өөрийн чиг + β × (ханшийн таамаг − ханшийн ердийн чиг)</b><br>
+    • <b>Чиг</b> = тухайн барааны сүүлийн 5 жилийн жилийн дундаж өсөлт (Улаанбаатар, ҮСХ).<br>
+    • <b>β (ханшийн дамжих нөлөө)</b> = доллар 1% өсөхөд тухайн барааны үнэ хэдэн % өсдөг вэ. 0–12 сарын хоцрогдлоос хамгийн тохирохыг түүхээс олсон.<br>
+    • R² ≥ 0.1 бол л ханшийн нөлөөг тооцно (сул хамааралтай бол зөвхөн чиг).<br>
+    • Бензин АИ-92 = Brent газрын тосны үнэ × ханшаас хамааруулсан тусгай загвар (доор).<br>
+    • Мах ханшаас бараг хамаардаггүй: үнэ нь мал нядалгааны улирал, экспорт, өвөлжилтөөс хамаарна.
+  </div></details></div>
+
+  <div class="card" style="margin-top:12px" id="fuel-card">
+    <h2>⛽ Шатахууны үнэ Монголд хэрхэн бүрддэг вэ?</h2>
+    <div class="formula"><b>Шатахууны үнэ</b> ≈ (Оросын бөөний үнэ ← <b>Brent</b>) × <b>ханш</b> + онцгой албан татвар + НӨАТ 10% + тээвэр + импортлогчийн ашиг</div>
+    <p class="sub">Монгол шатахууныхаа ~90%-ийг ОХУ-аас импортолдог. Оросын экспортын үнэ дэлхийн газрын тосны (Brent) үнийг дагадаг. Засгийн газар онцгой албан татварыг өөрчилж үнийг зөөлрүүлдэг тул Brent-ийн өөрчлөлт 100% биш, хэсэгчлэн, хэдэн сарын хоцрогдолтойгоор дамжина.</p>
+    <div id="fuel-body"></div>
+  </div>
+</main></section>
+
+<!-- ============ 6. Магадлал ба хүү ============ -->
+<section class="pane" id="pane-prob"><main>
+  <h1>Магадлал: ханш ба бодлогын хүү</h1>
+  <div class="card"><h2>🎲 Ханш тодорхой түвшнээс давах магадлал</h2>
+    <div class="sub">Загварын төв таамаг ба түүхэн алдаанд (±σ) үндэслэсэн хэвийн тархалт. Хугацаа уртсах тусам тодорхойгүй байдал √(сар) дагаж өснө.</div>
+    <div class="btns" id="pb-h"></div><div id="pb-bars"></div>
+    <div class="formula">P(ханш &gt; X) = 1 − Φ( (ln X − ln төв) ÷ σ ), σ = <span id="pb-sig"></span></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>🏦 Монголбанкны бодлогын хүүг таамаглах</h2><div id="pol-body"></div></div>
+  <div class="card" style="margin-top:12px"><h2>💰 Хадгаламж, зээлийн хүү юу болох вэ?</h2><div id="rate-body"></div></div>
+</main></section>
+
+<!-- ============ 7. Байр ============ -->
+<section class="pane" id="pane-house"><main>
+  <h1>Орон сууцны үнэ: дүүрэг бүрээр таамаг</h1>
+  <div class="box" id="hs-sum"></div>
+  <div class="card"><div class="scroll"><table id="hs-tab"></table></div>
+  <details style="margin-top:8px"><summary><b>Хэрхэн тооцсон бэ?</b></summary><div class="box" style="font-size:13.5px">
+    <b>12 сарын таамаг = (2022 оноос хойшх жилийн дундаж өсөлт + сүүлийн 12 сарын өсөлт) ÷ 2</b><br>
+    • ҮСХ-ны дүүргийн цуврал 2022 оноос эхэлдэг тул урт хугацааны регресс хийх боломжгүй. Иймээс 2 чигийг дундажлав.<br>
+    • <b>Бодит өсөлт</b> = нэрлэсэн таамаг − инфляц. Сөрөг бол байрны үнэ инфляцаас удаан өсөж, бодитоор хямдарч байна гэсэн үг.<br>
+    • Нөлөөлөх хүчин зүйлс: ипотекийн хүү (6%-ийн хөтөлбөр), барилгын материал (цемент, төмөр ← ханш), хүн амын шилжилт.
+  </div></details></div>
+</main></section>
+
+<!-- ============ 8. Хүн ам, цалин ============ -->
+<section class="pane" id="pane-pop"><main>
+  <h1>Хүн ам ба цалин: аймаг, нийслэлээр</h1>
+  <div class="sub">ҮСХ · жилийн дундаж хүн ам (жилээр), сарын дундаж нэрлэсэн цалин (улирлаар). Баганын нэр дээр дарж эрэмбэлнэ.</div>
+  <div class="card"><input id="pop-q" placeholder="Аймаг хайх…" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px">
+    <div class="scroll"><table id="pop-tab"></table></div></div>
+  <div class="card" style="margin-top:12px"><h2>Сум, дүүргээр</h2><div class="sub">Сум бүрийн хүн амын түүхийг «📈 Өгөгдөл судлаач» табын «Хүн ам (сум, дүүрэг)» өгөгдлөөс график, таамагтай харна.</div>
+    <button class="btn pri" onclick="openExplorer('pop_soum')">📈 Сумын өгөгдлийг нээх</button></div>
+</main></section>
+
+<!-- ============ 9. Өгөгдөл судлаач ============ -->
+<section class="pane" id="pane-ex"><main>
+  <h1>📈 Өгөгдөл судлаач</h1>
+  <div class="sub">ҮСХ-ны албан хүснэгтүүд. Өгөгдөл, шүүлтүүр сонгоод график, 12 сарын таамаг, статистикийг харна. Цуваа нэмж харьцуулах боломжтой.</div>
+  <div class="card">
+    <div class="exrow"><label>Өгөгдөл<select id="ex-ds"></select></label></div>
+    <div class="exrow" id="ex-dims"></div>
+    <div class="btns"><button class="btn pri" id="ex-add">+ Графикт нэмэх</button><button class="btn" id="ex-clear">Цэвэрлэх</button>
+      <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ex-fc" checked> Таамаг харуулах</label>
+      <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ex-idx"> Индекс (эхлэл=100)</label>
+      <button class="btn" id="ex-dl">⬇ CSV</button></div>
+    <div id="ex-status" class="sub"></div>
+    <div id="ex-chart"></div>
+    <div class="legend" id="ex-leg"></div>
+    <div class="scroll"><table id="ex-stats"></table></div>
+    <details style="margin-top:8px"><summary><b>Таамаг хэрхэн бодогддог вэ?</b></summary><div class="box" style="font-size:13.5px">
+      <b>Ирээдүйн утга = сүүлийн утга × (1 + жилийн дундаж өсөлт)^(хугацаа)</b>. Жилийн өсөлтийг сүүлийн 3 жилийн логарифм өөрчлөлтийн дундажаар бодно.
+      Хүрээ = ± түүхэн 12 сарын өөрчлөлтийн стандарт хазайлт × √(хугацаа). Энэ нь «одоогийн чиг үргэлжилбэл» гэсэн энгийн таамаг. Шок, бодлогын өөрчлөлтийг тооцохгүй.
+    </div></details>
+  </div>
+</main></section>
+
 <section class="pane" id="pane-docs"><main class="doc" id="docs-view"></main></section>
 
 <!-- Дэлгэрэнгүй цонх -->
@@ -668,6 +765,224 @@ const showCode = () => { const f = FILES[$("code-pick").value]; $("code-view").t
 $("code-pick").onchange = showCode; if (FILES.length) showCode();
 $("code-copy").onclick = async () => { try { await navigator.clipboard.writeText(FILES[$("code-pick").value].text); $("code-copy").textContent = "Хуулсан ✓"; setTimeout(() => $("code-copy").textContent = "Хуулах", 1500); } catch (e) { alert("Хуулж чадсангүй — кодыг гараар сонгоно уу"); } };
 $("code-dl").onclick = () => { const f = FILES[$("code-pick").value]; download(f.path.split("/").pop(), new Blob([f.text], {type: "text/plain"})); };
+
+// ======================================================================
+// ===== 10. ШИНЭ ТАБУУД: үнэ, магадлал, байр, хүн ам, өгөгдөл судлаач =====
+// ======================================================================
+const AN = /*ANALYSIS*/null;                                              // data/analysis.json (Python тооцоолсон)
+const sgn = (v, d = 1) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d);  // тэмдэгтэй тоо
+// Аймаг, бүсийн монгол нэр
+const AIM = {"Total": "Улсын дүн", "Ulaanbaatar": "Улаанбаатар", "(5) Ulaanbaatar": "Улаанбаатар (бүс)", "Western region": "Баруун бүс", "Khangai region": "Хангайн бүс", "Central region": "Төвийн бүс", "Eastern region": "Зүүн бүс",
+  "Arkhangai": "Архангай", "Bayan-Ulgii": "Баян-Өлгий", "Bayankhongor": "Баянхонгор", "Bulgan": "Булган", "Govi-Altai": "Говь-Алтай", "Dornogovi": "Дорноговь", "Dornod": "Дорнод", "Dundgovi": "Дундговь",
+  "Zavkhan": "Завхан", "Uvurkhangai": "Өвөрхангай", "Umnugovi": "Өмнөговь", "Sukhbaatar": "Сүхбаатар", "Selenge": "Сэлэнгэ", "Tuv": "Төв", "Uvs": "Увс", "Khovd": "Ховд", "Khuvsgul": "Хөвсгөл",
+  "Khentii": "Хэнтий", "Darkhan-Uul": "Дархан-Уул", "Orkhon": "Орхон", "Govisumber": "Говьсүмбэр"};
+const DIST = {Bayangol: "Баянгол", Bayanzurkh: "Баянзүрх", Songinokhairkhan: "Сонгинохайрхан", Sukhbaatar: "Сүхбаатар", "Khan-Uul": "Хан-Уул", Chingeltei: "Чингэлтэй", Average: "Дундаж"};
+
+// ----- 10.1 Үнэ -----
+function renderPrices(g = "all") {
+  if (!AN?.goods) return;
+  const rows = AN.goods.filter(x => g === "all" || x.group === g);
+  $("pr-sub").textContent = `Улаанбаатар · ${mnName(AN.goods[0].period)} · ҮСХ · таамаг ${MODEL.horizon} хүртэл (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)`;
+  $("pr-tab").innerHTML = `<tr><th>Бараа</th><th class="n">Одоо</th><th class="n">Жилд өссөн</th><th class="n">12 сарын дараа</th><th class="n">Таамаг %</th><th>Ханшийн нөлөө (β)</th></tr>` +
+    rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n">${fmt(x.last)}₮</td>
+      <td class="n ${x.yoy > 10 ? "neg" : x.yoy < 0 ? "pos" : ""}">${sgn(x.yoy)}%</td><td class="n"><b>≈${fmt(x.fc_price)}₮</b></td>
+      <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${sgn(x.fc_pct)}%</td>
+      <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag} сарын дараа дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("");
+  const fx = AN.goods.filter(x => x.fx_used).map(x => x.name.split(" (")[0]);
+  const top = [...AN.goods].sort((a, b) => b.yoy - a.yoy).slice(0, 3).map(x => `${x.name.split(" (")[0]} ${sgn(x.yoy)}%`);
+  $("pr-sum").innerHTML = `<b>Дүгнэлт:</b> Сүүлийн 1 жилд хамгийн их өссөн нь: <b>${top.join(", ")}</b>.
+    Ханшийн сулрал хамгийн тод дамждаг бараа: <b>${fx.join(", ") || "—"}</b> (импортын улаан буудай, будаа). Ихэвчлэн 1–8 сарын хоцрогдолтой.
+    Мах ханшаас бус, мал нядалгааны улирал, экспорт, өвөлжилтөөс хамаарна. Шатахуун Brent ба ханшаас хамаарна.`;
+}
+document.querySelectorAll("#pr-filter .btn").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#pr-filter .btn").forEach(x => x.classList.toggle("pri", x === b)); renderPrices(b.dataset.g);
+});
+function renderFuel() {
+  const f = AN?.fuel; if (!f) { $("fuel-card").style.display = "none"; return; }
+  $("fuel-body").innerHTML = `
+    <div class="live" style="margin:8px 0">
+      <div class="it"><div class="l">АИ-92 (УБ)</div><div class="v">${fmt(f.ai92)}₮</div><div class="s">${mnName(f.period)} · ҮСХ</div></div>
+      <div class="it"><div class="l">Brent газрын тос</div><div class="v">$${fmt(f.brent, 1)}</div><div class="s">${esc(f.brent_period)} · жилээр ${sgn(f.brent_yoy)}% · Дэлхийн банк</div></div>
+      <div class="it"><div class="l">Дамжих нөлөө</div><div class="v">${fmt(f.beta, 2)}</div><div class="s">Brent×ханш 10% өсөхөд АИ-92 ≈ ${fmt(f.beta * 10, 1)}%, ${f.lag} сарын дараа (R² ${fmt(f.r2, 2)})</div></div>
+      ${f.cpi_per_10 != null ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(f.cpi_per_10, 1)} пп</div><div class="s">бензин 10% өсөхөд ~3 сарын дараа инфляц (тээвэр, хүргэлтээр дамжина)</div></div>` : ""}
+    </div>
+    <h3 style="font-size:15px">12 сарын дараах АИ-92-ын үнэ (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)</h3>
+    <table><tr><th>Хувилбар</th><th class="n">Өөрчлөлт</th><th class="n">Үнэ</th></tr>${f.scenarios.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${sgn(s.pct)}%</td><td class="n"><b>≈${fmt(s.price)}₮</b></td></tr>`).join("")}</table>
+    <div class="box" style="font-size:13.5px"><b>Гинжин нөлөө:</b> Brent ↑ эсвэл ханш ↑ → бензин, дизель ↑ → тээвэр, хүргэлтийн зардал ↑ → хүнс, барилгын материал ↑ → инфляц ↑ → Монголбанк хүү өсгөх дарамт ↑.
+      Дизель (${fmt(AN.goods.find(x => x.key === "Diesel")?.last)}₮, жилээр ${sgn(AN.goods.find(x => x.key === "Diesel")?.yoy)}%) нь ачаа тээвэр, уул уурхай, хөдөө аж ахуйн гол түлш тул инфляцад илүү хүчтэй нөлөөлдөг.</div>`;
+}
+
+// ----- 10.2 Магадлал ба хүү -----
+function renderProb(h = 12) {
+  const r = AN?.fx_prob?.find(x => x.months === h); if (!r) return;
+  $("pb-h").innerHTML = AN.fx_prob.map(x => `<button class="btn ${x.months === h ? "pri" : ""}" onclick="renderProb(${x.months})">${x.months} сарын дараа</button>`).join("");
+  $("pb-sig").textContent = `${fmt(MODEL.rmse_pct * Math.sqrt(h / 12), 1)}% (${h} сар)`;
+  $("pb-bars").innerHTML = `<p>Төв таамаг: <b>≈${fmt(r.center)}₮</b>. Төгрөг одоогийнхоос <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +
+    r.thr.map(t => `<div class="pbar"><span>&gt; ${fmt(t.x)}₮</span><div class="tr"><i style="width:${t.p_above}%;background:${t.p_above > 50 ? "var(--bad)" : "var(--acc)"}"></i></div><b>${fmt(t.p_above, 0)}%</b></div>`).join("") +
+    `<div class="box" style="font-size:13.5px"><b>Хэрхэн ашиглах:</b> «Ханш 4,000₮ давах магадлал ${fmt(r.thr.find(t => t.x === 4000)?.p_above, 0)}%» гэдэг нь ижил нөхцөл 100 удаа давтагдвал ойролцоогоор ${fmt(r.thr.find(t => t.x === 4000)?.p_above, 0)} удаа давна гэсэн үг. Доллараар төлөх өр, импортын захиалгаа энэ магадлалаар хамгаалах (хэдж) эсэхээ шийднэ.</div>`;
+}
+function renderPolicy() {
+  const p = AN?.policy; if (!p) return;
+  $("pol-body").innerHTML = `
+    <div class="live" style="margin:8px 0">
+      <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div></div>
+      <div class="it"><div class="l">Инфляц</div><div class="v">${fmt(p.cpi, 1)}%</div><div class="s">зорилт 6 ±2%</div></div>
+      <div class="it"><div class="l">Бодит хүү</div><div class="v neg">${sgn(p.real, 1)}%</div></div>
+      <div class="it"><div class="l">Тейлорын дүрмээр «байх ёстой»</div><div class="v">${fmt(p.taylor, 1)}%</div></div>
+    </div>
+    <div class="formula"><b>Тейлорын дүрэм:</b> зохистой хүү = 2% (бодит саармаг) + инфляц + 0.5 × (инфляц − зорилт) = 2 + ${fmt(p.cpi, 1)} + 0.5 × (${fmt(p.cpi, 1)} − 6) = <b>${fmt(p.taylor, 1)}%</b>
+    → одоогийн ${fmt(p.current, 1)}%-иас <b>${fmt(p.taylor - p.current, 1)} пп</b> өндөр. Хүүг өсгөх дарамт их байна.</div>
+    ${p.p_up != null ? `<h3 style="font-size:15px">Түүхэн магадлал (дараагийн 6 сард)</h3>
+    <p class="sub">2010 оноос хойш одоогийнхтой төстэй нөхцөл (инфляц &gt; 10%, бодит хүү &lt; 0) <b>${p.similar_months} сар</b> тохиолдсон. Тэдгээрийн дараах 6 сард:</p>
+    <div class="pbar"><span>▲ Өсгөсөн</span><div class="tr"><i style="width:${p.p_up}%;background:var(--bad)"></i></div><b>${fmt(p.p_up, 0)}%</b></div>
+    <div class="pbar"><span>■ Хэвээр</span><div class="tr"><i style="width:${p.p_hold}%;background:var(--mut)"></i></div><b>${fmt(p.p_hold, 0)}%</b></div>
+    <div class="pbar"><span>▼ Бууруулсан</span><div class="tr"><i style="width:${p.p_down}%;background:var(--good)"></i></div><b>${fmt(p.p_down, 0)}%</b></div>
+    <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> Хамгийн магадлалтай нь хүүг <b>өсгөх</b> (${fmt(p.p_up, 0)}%). Өссөн тохиолдолд дунджаар <b>+${fmt(p.avg_up, 1)} пп</b>
+      → ${fmt(p.current + (p.avg_up || 0), 1)}% орчим. Ханш огцом сулрах (&gt;4,000₮) үед өсгөх магадлал улам нэмэгдэнэ.</div>` : ""}`;
+  const L = AN.loan_rates;
+  $("rate-body").innerHTML = L ? `
+    <div class="live" style="margin:8px 0">
+      <div class="it"><div class="l">Төгрөгийн зээлийн дундаж хүү</div><div class="v">${fmt(L.mnt, 1)}%</div><div class="s">${mnName(L.mnt_period)} · ҮСХ/Монголбанк</div></div>
+      <div class="it"><div class="l">Валютын (долларын) зээлийн хүү</div><div class="v">${fmt(L.fx, 1)}%</div><div class="s">${mnName(L.mnt_period)}</div></div>
+      <div class="it"><div class="l">Бодлогын хүүнээс зөрүү</div><div class="v">+${fmt(L.spread, 1)} пп</div><div class="s">сүүлийн 2 жилийн дундаж</div></div>
+    </div>
+    <div class="formula"><b>Төгрөгийн зээлийн хүү ≈ бодлогын хүү + ${fmt(L.spread, 1)} пп.</b> Хүү +${fmt(p.avg_up || 1, 1)} пп өсвөл → зээлийн хүү ≈ <b>${fmt(p.current + (p.avg_up || 1) + L.spread, 1)}%</b>.
+    Хадгаламжийн хүү ихэвчлэн бодлогын хүүтэй ойролцоо хөдөлдөг. Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>
+    <div class="box" style="font-size:13.5px"><b>Төгрөг ба доллар хадгаламжийн харьцуулалт (томьёо):</b><br>
+      Долларын хадгаламжийн төгрөгөөрх өгөөж ≈ долларын хүү + ханшийн өсөлт. Жишээ нь ~4% + ${fmt(MODEL.forecast_pct, 1)}% ≈ <b>${fmt(4 + MODEL.forecast_pct, 1)}%</b>.<br>
+      Төгрөгийн хадгаламж ~${fmt(p.current, 0)}–${fmt(p.current + 2, 0)}% бол ойролцоо байна. Инфляц ${fmt(p.cpi, 0)}% тул аль аль нь <b>бодитоор</b> бага өгөөжтэй.<br>
+      <span class="sub">Хадгаламжийн хүүг ҮСХ нийтэлдэггүй. Монголбанкны сарын бюллетенээс автоматаар татах нь дараагийн шат. Долларын хадгаламжийн 4% нь банкуудын ердийн түвшний ойролцоо тоо.</span></div>` : "Өгөгдөл алга";
+}
+
+// ----- 10.3 Байр -----
+function renderHouse() {
+  const H = AN?.house; if (!H?.length) return;
+  const rows = [...H].sort((a, b) => a.type.localeCompare(b.type) || b.fc_pct - a.fc_pct);
+  $("hs-tab").innerHTML = `<tr><th>Дүүрэг</th><th>Төрөл</th><th class="n">1 м² одоо</th><th class="n">Жилд</th><th class="n">2022 оноос/жил</th><th class="n">12 сарын дараа</th><th class="n">Бодит (−инфляц)</th></tr>` +
+    rows.map(x => `<tr${x.district === "Average" ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${DIST[x.district] || esc(x.district)}</td><td>${x.type}</td><td class="n">${fmt(x.last, 2)} сая</td>
+      <td class="n">${sgn(x.yoy)}%</td><td class="n">${sgn(x.cagr)}%</td><td class="n"><b>≈${fmt(x.fc, 2)} сая</b> (${sgn(x.fc_pct)}%)</td><td class="n ${x.real_fc < 0 ? "neg" : "pos"}">${sgn(x.real_fc)}%</td></tr>`).join("");
+  const av = H.find(x => x.district === "Average" && x.type === "Хуучин"), nw = H.find(x => x.district === "Average" && x.type === "Шинэ");
+  const best = [...H].filter(x => x.district !== "Average").sort((a, b) => b.fc_pct - a.fc_pct)[0];
+  $("hs-sum").innerHTML = `<b>Дүгнэлт:</b> УБ-ын дундаж 1 м² үнэ шинэ байранд ${fmt(nw?.last, 2)} сая (таамаг ${sgn(nw?.fc_pct)}%), хуучин байранд ${fmt(av?.last, 2)} сая (${sgn(av?.fc_pct)}%).
+    Хамгийн хурдан өсөх төлөвтэй нь <b>${DIST[best.district]} (${best.type.toLowerCase()})</b> ${sgn(best.fc_pct)}%.
+    Инфляц ${fmt(AN.policy.cpi, 0)}% тул бүх дүүрэгт <b>бодит үнэ буурах</b> төлөвтэй. Нэрлэсэн үнэ өснө, гэхдээ инфляцаас удаан. Ханшийн сулрал барилгын материалаар дамжиж шинэ байрны үнийг дэмжинэ.`;
+}
+
+// ----- 10.4 Хүн ам, цалин -----
+let popSort = ["pop", -1];
+function renderPop() {
+  const R = AN?.regions; if (!R?.length) return;
+  const q = ($("pop-q").value || "").toLowerCase();
+  const rows = R.filter(r => r.region !== "(5) Ulaanbaatar").filter(r => !q || (r.region + " " + (AIM[r.region] || "")).toLowerCase().includes(q)).sort((a, b) => ((a[popSort[0]] ?? -1e18) - (b[popSort[0]] ?? -1e18)) * popSort[1]);
+  const th = (k, l) => `<th class="n sort" onclick="popSort=['${k}',popSort[0]==='${k}'?-popSort[1]:-1];renderPop()">${l}${popSort[0] === k ? (popSort[1] < 0 ? " ▼" : " ▲") : ""}</th>`;
+  $("pop-tab").innerHTML = `<tr><th>Аймаг / бүс</th>${th("pop", "Хүн ам")}${th("pop_chg", "5 жилд")}${th("wage", "Дундаж цалин")}${th("wage_yoy", "Цалин жилд")}</tr>` +
+    rows.map(r => `<tr><td>${esc(AIM[r.region] || r.region)}</td><td class="n">${r.pop != null ? fmt(r.pop) : "—"}</td><td class="n ${r.pop_chg < 0 ? "neg" : "pos"}">${sgn(r.pop_chg)}%</td>
+      <td class="n">${r.wage != null ? fmt(r.wage * 1000) + "₮" : "—"}<div class="sub">${esc(r.wq || "")}</div></td><td class="n">${sgn(r.wage_yoy)}%</td></tr>`).join("");
+}
+$("pop-q").oninput = renderPop;
+
+// ----- 10.5 Өгөгдөл судлаач -----
+const EX = {index: null, cache: {}, sel: [], ds: null};
+const EXDS = [["prices", "Гол барааны үнэ (аймаг, сараар)"], ["livestock_prices", "Мал аж ахуйн бүтээгдэхүүний үнэ (мах, ноос...)"], ["crop_prices", "Газар тариалангийн үнэ"],
+  ["loan_rates", "Зээлийн хүү (₮, валют, салбар)"], ["house_m2_all", "Байрны 1 м² үнэ (дүүрэг)"], ["house_rent_all", "Байрны түрээс (дүүрэг)"],
+  ["pop_aimag", "Хүн ам (аймаг)"], ["pop_soum", "Хүн ам (сум, дүүрэг)"], ["wages_aimag", "Цалин (аймаг, улирлаар)"], ["wages_sector", "Цалин (салбараар)"], ["cpi_groups", "Инфляц (барааны бүлгээр)"]];
+async function exLoad(name) {                                             // JSON-ыг ачаалж кэшлэнэ
+  if (EX.cache[name]) return EX.cache[name];
+  $("ex-status").textContent = "Ачаалж байна…";
+  try { const r = await fetch("data/explorer/" + name + ".json"); if (!r.ok) throw new Error(r.status); EX.cache[name] = await r.json(); $("ex-status").textContent = ""; return EX.cache[name]; }
+  catch (e) { $("ex-status").textContent = "⚠ Өгөгдөл ачаалж чадсангүй (" + e.message + "). GitHub Pages хувилбар дээр нээж үзнэ үү."; return null; }
+}
+$("ex-ds").innerHTML = EXDS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("");
+async function exPick(name) {
+  const d = await exLoad(name); if (!d) return; EX.ds = d;
+  $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(dm)}<select data-i="${i}">${d.dimValues[i].map(v => `<option>${esc(v)}</option>`).join("")}</select></label>`).join("");
+  // Анхны сонголт: Улаанбаатар + бензин гэх мэт ухаалаг утга
+  $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|Gasoline|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
+}
+$("ex-ds").onchange = () => exPick($("ex-ds").value);
+const freqOf = t => /^\d{4}-\d{2}$/.test(t) ? 12 : /^\d{4}-\d$/.test(t) ? 4 : 1;   // сар/улирал/жил
+$("ex-add").onclick = () => {
+  const d = EX.ds; if (!d) return;
+  const k = [...$("ex-dims").querySelectorAll("select")].map(s => s.value);
+  const s = d.series.find(x => x.k.every((v, i) => v === k[i]));
+  if (!s) { $("ex-status").textContent = "Энэ хослолд өгөгдөл алга. Өөр сонголт хийнэ үү."; return; }
+  if (EX.sel.length >= 5) EX.sel.shift();
+  EX.sel.push({name: d.title.split(" (")[0] + ": " + k.join(" · "), unit: d.unit, times: d.times, v: s.v, src: d.source});
+  exDraw();
+};
+$("ex-clear").onclick = () => { EX.sel = []; exDraw(); };
+$("ex-fc").onchange = exDraw; $("ex-idx").onchange = exDraw;
+function exForecast(times, v) {                                           // энгийн чигийн таамаг (лог)
+  const f = freqOf(times[0]), pts = times.map((t, i) => [t, v[i]]).filter(p => p[1] != null && p[1] > 0);
+  if (pts.length < f * 2 + 2) return null;
+  const lv = pts.map(p => Math.log(p[1])), n = lv.length, back = Math.min(n - 1, f * 3);
+  const g = (lv[n - 1] - lv[n - 1 - back]) / back;                        // нэг үеийн дундаж өсөлт
+  const ch = []; for (let i = f; i < n; i++) ch.push(lv[i] - lv[i - f]);
+  const sd = Math.sqrt(ch.reduce((s, x) => s + (x - g * f) ** 2, 0) / Math.max(1, ch.length - 1));
+  const steps = f === 12 ? 12 : f === 4 ? 4 : 3, last = pts[n - 1][1];
+  return {g, sd, steps, f, last, lastT: pts[n - 1][0], path: Array.from({length: steps}, (_, h) => {
+    const k = h + 1, m = Math.exp(g * k), e = sd * Math.sqrt(k / f);
+    return {mid: last * m, lo: last * m * Math.exp(-e), hi: last * m * Math.exp(e)};
+  })};
+}
+const COLORS = ["var(--acc)", "var(--hl)", "var(--good)", "#8e44ad", "var(--bad)"];
+function exDraw() {
+  if (!EX.sel.length) { $("ex-chart").innerHTML = ""; $("ex-leg").innerHTML = ""; $("ex-stats").innerHTML = ""; return; }
+  // Нийтлэг хугацааны тэнхлэг (бүх цувааны нэгдэл)
+  const T = [...new Set(EX.sel.flatMap(s => s.times))].sort();
+  const useFc = $("ex-fc").checked && EX.sel.length === 1, idx = $("ex-idx").checked;
+  const ser = EX.sel.map((s, i) => {
+    const m = Object.fromEntries(s.times.map((t, j) => [t, s.v[j]]));
+    let y = T.map(t => m[t] ?? null);
+    if (idx) { const b = y.find(v => v != null); y = y.map(v => v == null ? null : v / b * 100); }
+    return {name: s.name, y, color: COLORS[i]};
+  });
+  let xs = T, band = null;
+  const fc = useFc ? exForecast(EX.sel[0].times, EX.sel[0].v) : null;
+  if (fc) {                                                               // таамгийн цэгүүдийг нэмнэ
+    const ext = Array.from({length: fc.steps}, (_, h) => "→" + (h + 1));
+    xs = T.concat(ext); ser.forEach(s => s.y = s.y.concat(ext.map(() => null)));
+    ser.push({name: "Таамаг", y: T.map((t, i) => t === fc.lastT ? fc.last : null).concat(fc.path.map(p => p.mid)), color: "var(--bad)", dash: "6 4"});
+    band = {lo: T.map(() => null).concat(fc.path.map(p => p.lo)), hi: T.map(() => null).concat(fc.path.map(p => p.hi))};
+  }
+  exChart($("ex-chart"), xs, ser, band);
+  $("ex-leg").innerHTML = ser.map(s => `<span style="--c:${s.color}">${esc(s.name)}</span>`).join("");
+  $("ex-stats").innerHTML = "<tr><th>Цуваа</th><th class='n'>Сүүлийн</th><th class='n'>1 жилд</th><th class='n'>5 жилд/жил</th><th class='n'>Таамаг (1 жил)</th></tr>" + EX.sel.map(s => {
+    const pts = s.times.map((t, i) => [t, s.v[i]]).filter(p => p[1] != null), f = freqOf(s.times[0]), n = pts.length;
+    const last = pts[n - 1], y1 = n > f ? (last[1] / pts[n - 1 - f][1] - 1) * 100 : null;
+    const k5 = Math.min(n - 1, f * 5), c5 = k5 > 0 ? (Math.pow(last[1] / pts[n - 1 - k5][1], f / k5) - 1) * 100 : null, fx = exForecast(s.times, s.v);
+    return `<tr><td>${esc(s.name)}<div class="sub">${esc(s.src)}</div></td><td class="n"><b>${fmt(last[1], last[1] < 100 ? 2 : 0)}</b> <span class="sub">${esc(s.unit)} · ${esc(last[0])}</span></td>
+      <td class="n">${sgn(y1)}%</td><td class="n">${sgn(c5)}%</td><td class="n">${fx ? `≈${fmt(fx.path[fx.steps - 1].mid, last[1] < 100 ? 2 : 0)} (${sgn((Math.exp(fx.g * fx.steps) - 1) * 100)}%)` : "—"}</td></tr>`;
+  }).join("");
+}
+function exChart(el, xs, series, band) {                                  // олон цуваатай SVG график
+  const W = el.clientWidth || 800, H = 340, L = 64, R = 12, T = 12, B = 30;
+  const vals = series.flatMap(s => s.y).concat(band ? band.lo.concat(band.hi) : []).filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .06 || 1; lo -= pad; hi += pad;
+  const n = xs.length, X = i => L + (W - L - R) * i / Math.max(1, n - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" style="font-size:11px" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, Math.abs(hi) < 100 ? 1 : 0)}</text>`; }
+  const every = Math.max(1, Math.ceil(n / 8));
+  xs.forEach((t, i) => { if (i % every === 0) s += `<text class="tick" style="font-size:11px" x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(String(t).slice(0, 7))}</text>`; });
+  if (band) { const idx = band.lo.map((v, i) => v == null ? null : i).filter(i => i != null);
+    if (idx.length) s += `<polygon fill="var(--band)" points="${idx.map(i => X(i) + "," + Y(band.hi[i])).join(" ")} ${idx.reverse().map(i => X(i) + "," + Y(band.lo[i])).join(" ")}"/>`; }
+  series.forEach(se => { let d = "", pen = false; se.y.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" ${se.dash ? `stroke-dasharray="${se.dash}"` : ""}/>`; });
+  el.innerHTML = s + "</svg>";
+}
+$("ex-dl").onclick = () => {                                              // сонгосон цуваануудыг CSV болгоно
+  if (!EX.sel.length) return;
+  const T = [...new Set(EX.sel.flatMap(s => s.times))].sort();
+  const lines = ["time," + EX.sel.map(s => '"' + s.name.replace(/"/g, "'") + '"').join(",")].concat(T.map(t => [t].concat(EX.sel.map(s => { const j = s.times.indexOf(t); return j < 0 || s.v[j] == null ? "" : s.v[j]; })).join(",")));
+  download("ogogdol.csv", new Blob(["\ufeff" + lines.join("\n")], {type: "text/csv"}));
+};
+async function openExplorer(name) {                                       // бусад табаас судлаач руу шилжих
+  document.querySelector('.tab[data-p="ex"]').click(); $("ex-ds").value = name; await exPick(name); $("ex-add").click();
+}
+let exInit = false;
+document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
+
+renderPrices(); renderFuel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").innerHTML = DOCS;
