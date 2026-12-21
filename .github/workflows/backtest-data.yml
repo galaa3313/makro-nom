@@ -35,7 +35,7 @@ jobs:
         run: |
           git config user.name "macro-bot"
           git config user.email "macro-bot@users.noreply.github.com"
-          git add data/ dashboard.html
+          git add data/ dashboard.html index.html
           git diff --cached --quiet || git commit -m "түүх+загвар: $(date -u +%F)"
           git pull --rebase origin main
           git push
