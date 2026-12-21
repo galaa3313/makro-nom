@@ -92,8 +92,10 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           ls archive_out/*.zip >/dev/null 2>&1 || { echo "zip алга"; exit 0; }
-          gh release view shilendans-archive >/dev/null 2>&1 || gh release create shilendans-archive --title "Шилэн данс архив" --notes "shilendans.gov.mn — байгууллага бүрийн 5 сая₮+ гүйлгээ, батлагдсан төсөв, худалдан авалт, хандив. Файл бүр: маягт/он/татсан_огноо.csv"
-          gh release upload shilendans-archive archive_out/*.zip --clobber
+          # Нэг release-д 1000 хүртэл файл → сар бүр шинэ release (цаг тутам ≤744 zip)
+          TAG="shilendans-archive-$(date -u +%Y-%m)"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Шилэн данс архив $(date -u +%Y-%m)" --notes "shilendans.gov.mn — байгууллага бүрийн 5 сая₮+ гүйлгээ, батлагдсан төсөв, худалдан авалт, хандив. Файл бүр: маягт/он/татсан_огноо.csv"
+          gh release upload "$TAG" archive_out/*.zip --clobber
       - name: Явцын хуудас
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python scripts/archive_status.py

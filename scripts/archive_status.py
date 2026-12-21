@@ -17,10 +17,11 @@ def load(n):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 
 
-def rel_size(tag):
-    """GitHub Release-ийн нийт хэмжээ (MB) ба файлын тоо — gh байхгүй бол None."""
+def rel_size(prefix):
+    """Нэр нь prefix-ээр эхэлсэн бүх release-ийн нийт хэмжээ (MB) ба файлын тоо."""
     try:
-        out = subprocess.run(["gh", "api", f"repos/galaa3313/makro-nom/releases/tags/{tag}", "--jq", "[([.assets[].size]|add), (.assets|length)]"],
+        out = subprocess.run(["gh", "api", "repos/galaa3313/makro-nom/releases?per_page=100", "--jq",
+                              f'[.[]|select(.tag_name|startswith("{prefix}"))|.assets[]|.size]|[add, length]'],
                              capture_output=True, text=True, timeout=60).stdout
         s, n = json.loads(out)
         return round((s or 0) / 1e6, 1), n
