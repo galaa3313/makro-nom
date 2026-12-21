@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): параметрийн хэлбэр (pe), openData1-ийн дуудлага, маягтын жагсаалт
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй маягтын жагсаалт, openData1-ийн бие (sd)
 name: probe
 on: workflow_dispatch
 jobs:
@@ -13,13 +13,16 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('/tmp/j').read()
-          for pat in [r'[,;\s]pe=function', r'function pe\(']:
-              for m in list(re.finditer(pat, s[:30000]))[:2]:
-                  print('--- pe',m.start()); print(s[m.start():m.start()+900])
-          for m in list(re.finditer(r'Qt\)\(', s))[:3] + list(re.finditer(r'[^a-zA-Z_$]Qt\(', s))[:3]:
-              print('--- Qt call',m.start()); print(s[max(0,m.start()-1200):m.start()+400])
+          for pat in [r'[,;\s]sd=function', r'function sd\(', r'me=function']:
+              for m in list(re.finditer(pat, s))[:1]:
+                  print('--- ',pat,m.start()); print(s[m.start():m.start()+1500])
           PY
-          echo "=== reportForms (isOpenData)"
           B=https://back.shilendans.gov.mn/proxy/gap-report-service
-          curl -s -m 30 -G "$B/reportForms" --data-urlencode 'search={"status":true,"isActive":true,"isOpenData":true}' --data-urlencode size=3 | head -c 1500; echo
-          curl -s -m 30 "$B/reportForms?search=status:true,isActive:true,isOpenData:true&size=3" | head -c 1500; echo
+          echo "=== forms"
+          curl -s -m 60 -G "$B/reportForms" --data-urlencode "search=status:true AND isActive:true AND isOpenData:true" --data-urlencode size=500 > /tmp/f
+          python3 -c "
+          import json;d=json.load(open('/tmp/f'));c=d.get('content',[]);print('total',d.get('totalElements'),len(c))
+          for x in c: print(x['id'],'|',x['name'][:110],'|',(x.get('reportFormType') or {}).get('name') if isinstance(x.get('reportFormType'),dict) else x.get('reportFormType'))"
+          echo "=== headers 1894"
+          curl -s -m 30 -G "$B/reportFormHeaders" --data-urlencode "search=status:true AND reportFormId:1894 AND isMergeCol:false AND isOpenData:true" --data-urlencode sortField=col | head -c 1200; echo
+          echo "=== years 1894"; curl -s -m 30 "$B/reportFormDatas/distinctByYear?reportFormId=1894" | head -c 400; echo
