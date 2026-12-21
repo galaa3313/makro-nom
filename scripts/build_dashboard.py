@@ -14,10 +14,11 @@ RAW = "https://raw.githubusercontent.com/galaa3313/makro-nom/main/"   # GitHub �
 
 model = json.load(open(os.path.join(ROOT, "data", "model.json"), encoding="utf-8"))
 P = pd.read_csv(os.path.join(ROOT, "data", "history", "panel.csv"))
-cols = ["month", "usd", "past12", "y12", "drift", "index", "forecast", "coal_kt", "exp_musd", "imp_musd",
+cols = ["month", "usd", "cny", "eur", "rub", "past12", "y12", "drift", "index", "forecast", "coal_kt", "exp_musd", "imp_musd",
         "ca_musd", "res_flow_musd", "cpi_yoy", "policy_rate", "copper_usd_t", "gold_usd_oz", "fed_upper",
         "top20", "mcap_bn", "stock_turnover_mn",
         "f_coal", "f_ca12", "f_metal", "f_real", "f_imp", "f_res12", "f_fed6"]
+cols = [c for c in cols if c in P.columns]                              # байгаа баганууд л
 rows = P[cols].round(3).astype(object).where(P[cols].notna(), None).values.tolist()   # NaN → null
 xlsx = base64.b64encode(open(os.path.join(ROOT, "data", "makro_history.xlsx"), "rb").read()).decode()
 csv_txt = P[cols].to_csv(index=False)

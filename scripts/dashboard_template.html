@@ -30,7 +30,7 @@
   .formula{background:var(--bg);border-radius:8px;padding:10px;font-size:13.5px;margin:6px 0}
   .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:6px}
   .legend span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
-  .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:6px;font-size:12px;display:none;z-index:9}
+  .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:6px;font-size:12px;display:none;z-index:30}
   /* Табууд (цонхнууд) */
   .tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto}
   .tab{border:0;background:transparent;color:var(--mut);font:inherit;font-size:14.5px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
@@ -50,6 +50,28 @@
   .up{color:var(--bad)} .dn{color:var(--good)}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:middle}
   .dot.old{background:var(--mut)}
+  /* Үзүүлэлтийн карт (дарагддаг) ба дэлгэрэнгүй цонх */
+  button.it{font:inherit;color:inherit;text-align:left;border:1px solid transparent;cursor:pointer}
+  button.it:hover,.kpi.click:hover{border-color:var(--acc)} .kpi.click{cursor:pointer}
+  .imp{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ic);margin-right:6px;vertical-align:middle}
+  .pos{color:var(--good)} .neg{color:var(--bad)} .neu{color:var(--mut)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--bg)}
+  .pill.pos{background:rgba(30,138,90,.12)} .pill.neg{background:rgba(192,57,43,.12)}
+  #sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+  #sheet.on{display:flex}
+  .sheet-in{background:var(--card);width:100%;max-width:760px;max-height:92vh;border-radius:16px 16px 0 0;position:relative;display:flex;flex-direction:column}
+  @media(min-width:800px){#sheet{align-items:center}.sheet-in{border-radius:16px}}
+  #sheet-x{position:absolute;top:8px;right:10px;border:0;background:var(--bg);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2}
+  #sheet-body{overflow:auto;padding:18px 16px 28px}
+  #sheet-body h2{margin:0 40px 4px 0;font-size:19px} #sheet-body h3{font-size:15px;margin:18px 0 6px}
+  #sheet-body p{margin:6px 0}
+  .sh-h{display:flex;gap:6px;align-items:flex-start}
+  .ff td,.ff th{text-align:center} .ff .big{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .box{background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+  .box.pos{border-left:4px solid var(--good)} .box.neg{border-left:4px solid var(--bad)}
+  .ud{display:grid;grid-template-columns:1fr 1fr;gap:8px} @media(max-width:520px){.ud{grid-template-columns:1fr}}
+  .pos2{border-top:3px solid var(--good)} .neg2{border-top:3px solid var(--bad)}
+  .note{font-size:14px}
   .warn{font-size:12.5px;color:var(--mut);margin-top:16px}
 </style>
 </head>
@@ -76,8 +98,9 @@
     <div class="live" id="live"></div>
   </div>
 
-  <!-- Гол тоонууд -->
+  <!-- Гол тоонууд (дарахад таамгийн тайлбар) -->
   <div class="grid" id="kpis"></div>
+  <div class="sub" style="margin-top:-6px">Таамгийн карт дээр дарж хэрхэн бодогдсоныг алхам алхмаар харна.</div>
 
   <!-- Татах товчнууд -->
   <div class="card">
@@ -149,6 +172,8 @@
 <!-- 4-р цонх: арга зүй ба API заавар (docs/*.md) -->
 <section class="pane" id="pane-docs"><main class="doc" id="docs-view"></main></section>
 
+<!-- Дэлгэрэнгүй цонх -->
+<div id="sheet" role="dialog" aria-modal="true"><div class="sheet-in"><button id="sheet-x" aria-label="Хаах">✕</button><div id="sheet-body"></div></div></div>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -295,27 +320,241 @@ $("fac").innerHTML = "<tr><th>Хүчин зүйл</th><th class='n'>Утга</th
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));  // аюулгүй текст
 // өөрчлөлт: upGood = өсөх нь төгрөгт сайн уу (ногоон), эсрэг тохиолдолд улаан
 const pc = (v, upGood = true, d = 1) => v == null ? "" : `<span class="${(v > 0) === upGood ? "dn" : "up"}">${v > 0 ? "+" : ""}${fmt(v, d)}%</span>`;
+
+// ----- Туслах: сарын цувааны утга -----
+const valAt = (c, m) => { const i = months.indexOf(m); return i < 0 ? null : col(c)[i]; };     // тухайн сарын утга
+const prevM = m => { let [y, mo] = m.split("-").map(Number); mo--; if (!mo) { mo = 12; y--; } return `${y}-${String(mo).padStart(2, "0")}`; };  // өмнөх сар
+const mnName = m => m ? `${m.slice(0, 4)} оны ${+m.slice(5, 7)}-р сар` : "";                   // «2026 оны 11-р сар»
+const normP = p => { const s = String(p || ""); if (/^\d{4}M\d{2}$/.test(s)) return s.replace("M", "-"); return s.slice(0, 7); };  // 2026M11 → 2026-11
+const lastNum = c => { const a = col(c); for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return [months[i], a[i]]; return [null, null]; };
+
+// ----- Үзүүлэлт бүрийн тодорхойлолт (ForexFactory-ийн мэдээ шиг) -----
+// impact: 3 = өндөр (улаан), 2 = дунд (улбар шар), 1 = бага (шар)
+// upGood: өсөх нь төгрөгт сайн уу. book: номын хэсгийн id
+const IND = [
+ {k: "usd", name: "USD/MNT ханш", impact: 3, unit: "₮", dec: 2, upGood: false, series: "usd", seriesName: "Сарын дундаж ханш",
+  cur: m => m.fx?.usd, curL: m => m.fx?.date + " (өдрийн албан ханш)",
+  prev: () => lastNum("usd")[1], prevL: () => mnName(lastNum("usd")[0]) + "ын дундаж",
+  src: "Монголбанк · өдөр бүр", book: "4-ханш-usdmnt-cnymnt",
+  what: "1 ам.долларыг хэдэн төгрөгөөр солих вэ гэдэг Монголбанкны албан ханш. Банкууд энэ ханшийн ойролцоо худалдаж, худалдан авдаг.",
+  why: "Монгол импортынхоо ихэнхийг (шатахуун, машин, барилгын материал, хүнсний нэг хэсэг) доллараар төлдөг. Иймээс ханш бол дэлгүүрийн үнэ, инфляц, зээл, байрны үнэ бүгдэд хамгийн түрүүнд хүрдэг тоо.",
+  up: "Төгрөг сулрав → импортын бараа үнэтэй болно → 2–6 сарын дараа инфляц өснө → Монголбанк хүүгээ өсгөх эрсдэл → зээл үнэтэй. Долларын хадгаламж, экспортлогч ашигтай.",
+  down: "Төгрөг чангарав → импорт хямдарна → инфляц сулрана → хүү буурах боломж. Доллараар орлого олдог хүн, экспортлогч төгрөгөөр бага авна.",
+  factor: null},
+ {k: "cny", name: "CNY/MNT ханш", impact: 2, unit: "₮", dec: 2, upGood: false, series: "cny", seriesName: "Сарын дундаж",
+  cur: m => m.fx?.cny, curL: m => m.fx?.date,
+  prev: () => lastNum("cny")[1], prevL: () => mnName(lastNum("cny")[0]) + "ын дундаж",
+  src: "Монголбанк · өдөр бүр", book: "131-юанийн-ханш-хятад-бараа-яагаад-үнэтэй-болдог-вэ",
+  what: "1 юань хэдэн төгрөг вэ. Хятадаас орж ирэх барааны төгрөгийн үнийг шууд тодорхойлно.",
+  why: "Импортын ~35–40% нь Хятадаас. Юанийн ханш = Хятад бараа, барилгын материал, хүнс, хувцасны үнэ.",
+  up: "Хятад бараа үнэтэй болно (барилгын материал, хүнс, электрон бараа). Хятадаас бараа оруулдаг бизнесийн өртөг өснө.",
+  down: "Хятад бараа хямдарна. Финн.мн мэт импортлогчдод ашигтай.", factor: null},
+ {k: "eur", name: "EUR · RUB ханш", impact: 1, unit: "₮", dec: 1, upGood: false, series: "eur", seriesName: "EUR сарын дундаж",
+  cur: m => m.fx?.eur, curL: m => m.fx?.date + ` · RUB ${fmt(m.fx?.rub, 2)}₮`,
+  prev: () => lastNum("eur")[1], prevL: () => mnName(lastNum("eur")[0]) + "ын дундаж",
+  src: "Монголбанк · өдөр бүр", book: "4-ханш-usdmnt-cnymnt",
+  what: "Евро ба рублийн төгрөгтэй ханш. Рубль = ОХУ-аас орох шатахуун, евро = Европын машин, тоног төхөөрөмж.",
+  why: "Шатахууны ~90% ОХУ-аас ордог тул рублийн ханш шатахууны үнэд нөлөөлнө. Евро нь төгрөгт шууд бага нөлөөтэй.",
+  up: "Европ/Оросын бараа, шатахуун үнэтэй болох дарамт.", down: "Европ/Оросын бараа хямдрах боломж.", factor: null},
+ {k: "res", name: "Гадаад валютын нөөц", impact: 3, unit: " сая $", dec: 0, upGood: true, series: "res_flow_musd", seriesName: "Нөөцийн сарын өөрчлөлт (төлбөрийн тэнцэл), сая $",
+  cur: m => m.reserves?.value, curL: m => mnName(m.reserves?.period),
+  prev: m => m.reserves?.prev, prevL: m => mnName(prevM(m.reserves?.period || "2026-01")),
+  src: "Монголбанк · сар бүр", book: "132-монголбанк-ханшид-хэрхэн-оролцдог-вэ",
+  what: "Монголбанкны хадгалж буй доллар, алт, бусад валют. Ханш огцом унавал Монголбанк энэ нөөцөөс доллар зарж төгрөгийг дэмждэг.",
+  why: "Нөөц = төгрөгийн «бамбай». Нөөц их байвал ханшийг тогтворжуулах хүч их. Нөөц буурч байвал Монголбанк ханшийг удаан барьж чадахгүй гэсэн дохио.",
+  up: "Бамбай зузаарав → ханшийн огцом сулралтын эрсдэл буурна → төгрөгт эерэг.",
+  down: "Монголбанк ханш барихад доллар зарцуулж байж болзошгүй, эсвэл экспортын орлого багасав → төгрөг сулрах эрсдэл.", factor: null},
+ {k: "cpi", name: "Инфляц (ХҮИ, жилээр)", impact: 2, unit: "%", dec: 1, upGood: false, series: "cpi_yoy", seriesName: "Инфляц, жилээр %",
+  cur: m => m.cpi_yoy?.value, curL: m => mnName(m.cpi_yoy?.period),
+  prev: m => valAt("cpi_yoy", prevM(m.cpi_yoy?.period || "")), prevL: m => mnName(prevM(m.cpi_yoy?.period || "")),
+  src: "ҮСХ · сар бүрийн ~15-нд", book: "2-инфляц-хэрэглээний-үнийн-индекс-хүи",
+  what: "Хэрэглээний сагсны (хүнс, түлш, хувцас, түрээс...) үнэ өнгөрсөн оны мөн үеэс хэдэн хувиар өссөн бэ. Монголбанкны зорилт 6% (±2).",
+  why: "Инфляц өндөр бол Монголбанк хүүгээ өсгөх магадлалтай. Мөн таны цалин, хадгаламжийн бодит үнэ цэнэ буурна. Инфляц > хадгаламжийн хүү бол мөнгө хадгалахад алдагдалтай.",
+  up: "Үнэ хурдан өсөж байна → Монголбанк хүү өсгөх дарамт → зээл үнэтэй. Төгрөгийн худалдан авах чадвар суларна (урт хугацаанд төгрөгт сөрөг).",
+  down: "Үнийн өсөлт удааширч байна → хүү буурах орон зай → зээл хямдрах боломж.", factor: null},
+ {k: "rate", name: "Бодлогын хүү", impact: 3, unit: "%", dec: 2, upGood: true, series: "policy_rate", seriesName: "Бодлогын хүү, %",
+  cur: m => m.policy_rate?.value, curL: m => mnName(m.policy_rate?.period),
+  prev: m => m.policy_rate?.prev, prevL: m => "өмнөх сар",
+  src: "Монголбанк (ҮСХ-ээр) · МБХ жилд ~4–8 хурал", book: "3-бодлогын-хүү",
+  what: "Монголбанкны банкуудад мөнгө зээлдэг үндсэн хүү. Бүх зээл, хадгаламжийн хүү үүнээс эхэлдэг.",
+  why: "Бодит хүү = бодлогын хүү − инфляц. Бодит хүү эерэг (өндөр) бол төгрөгөөр хадгалах нь ашигтай → төгрөгийн эрэлт → ханш тогтвортой. Сөрөг бол хүмүүс доллар руу шилжинэ.",
+  up: "Төгрөгийн хадгаламж ашигтай болно → ханшид эерэг. Гэхдээ зээл (ипотек, бизнес) үнэтэй болно.",
+  down: "Зээл хямдарна, эдийн засаг идэвхжинэ. Гэхдээ төгрөгийн хадгаламжийн сонирхол буурч ханш сулрах эрсдэл.", factor: "f_real"},
+ {k: "coal", name: "Нүүрсний экспорт", impact: 3, unit: " сая т", dec: 2, cdec: 0, upGood: true, series: "coal_kt", seriesName: "Сарын экспорт, мянган тонн",
+  cur: m => m.coal_month ? m.coal_month.value / 1000 : null, curL: m => mnName(m.coal_month?.period) + ` · жилээр ${m.coal_month?.yoy_pct > 0 ? "+" : ""}${fmt(m.coal_month?.yoy_pct, 1)}%`,
+  prev: m => { const v = valAt("coal_kt", prevM(m.coal_month?.period || "")); return v == null ? null : v / 1000; }, prevL: m => mnName(prevM(m.coal_month?.period || "")),
+  src: "ҮСХ · сар бүрийн ~10-15", book: "эхлэл-3-монголын-долларын-түрийвч-төлбөрийн-тэнцэл",
+  what: "Нэг сард хэдэн тонн нүүрс гадагш (гол төлөв Хятад руу) гарсан бэ.",
+  why: "Нүүрс бол Монголын долларын хамгийн том орлого (экспортын ~1/3–1/2). Нүүрс их гарвал улс руу их доллар орно → ханш тогтвортой. Загварын 4 гол хүчин зүйлийн нэг.",
+  up: "Доллар их орж ирнэ → төгрөг чангарах/тогтворжих → төсвийн орлого ч нэмэгдэнэ.",
+  down: "Долларын орлого буурна → ханш сулрах дарамт, төсөвт ачаалал.", factor: "f_coal"},
+ {k: "imp", name: "Импорт (оны эхнээс)", impact: 2, unit: " сая $", dec: 0, upGood: false, series: "imp_musd", seriesName: "Сарын импорт, сая $",
+  cur: m => m.imports_cum?.value, curL: m => mnName(m.imports_cum?.period) + ` хүртэл · жилээр ${fmt(m.imports_cum?.yoy_pct, 1)}%`,
+  prev: m => { const p = m.imports_cum?.period; if (!p) return null; const y = p.slice(0, 4); let s = 0; for (let mo = 1; mo < +p.slice(5, 7); mo++) { const v = valAt("imp_musd", `${y}-${String(mo).padStart(2, "0")}`); if (v == null) return null; s += v; } return s; },
+  prevL: m => mnName(prevM(m.imports_cum?.period || "")) + " хүртэл",
+  src: "ҮСХ / Гааль · сар бүр", book: "эхлэл-3-монголын-долларын-түрийвч-төлбөрийн-тэнцэл",
+  what: "Оны эхнээс гаднаас худалдаж авсан барааны нийт үнэ (доллараар).",
+  why: "Импорт = гадагш гарах доллар. Экспортоос хурдан өсвөл долларын эрэлт нэмэгдэж ханш дарамтад орно.",
+  up: "Доллар их гадагшилна → ханш сулрах дарамт. (Хөрөнгө оруулалтын тоног төхөөрөмж бол урт хугацаанд эерэг байж болно.)",
+  down: "Долларын эрэлт буурна → ханшид эерэг. Гэхдээ дотоод эрэлт суларсан дохио байж болно.", factor: null},
+ {k: "ca", name: "Урсгал данс (сар)", impact: 3, unit: " сая $", dec: 0, upGood: true, series: "ca_musd", seriesName: "Урсгал данс, сая $",
+  cur: m => m.current_account?.value, curL: m => mnName(m.current_account?.period),
+  prev: m => valAt("ca_musd", prevM(m.current_account?.period || "")), prevL: m => mnName(prevM(m.current_account?.period || "")),
+  src: "Монголбанк (ҮСХ-ээр) · сар бүр", book: "5-төлбөрийн-тэнцэл",
+  what: "Улсад орж ирсэн доллар (экспорт, орлого) − гарсан доллар (импорт, үйлчилгээ, ашгийн шилжүүлэг). Сөрөг = алдагдал.",
+  why: "Төлбөрийн тэнцлийн гол хэсэг = улсын «долларын түрийвч». 12 сарын нийлбэр нь загварын 4 гол хүчин зүйлийн нэг.",
+  up: "Түрийвчинд доллар нэмэгдэв → ханшид эерэг.", down: "Доллар гадагшилж байна → алдагдлыг гадаад зээл/хөрөнгө оруулалтаар нөхөх ёстой → ханшид сөрөг.", factor: "f_ca12"},
+ {k: "metal", name: "Зэсийн үнэ (алт хамт)", impact: 2, unit: " $/т", dec: 0, upGood: true, series: "copper_usd_t", seriesName: "Зэс, $/тонн",
+  cur: m => m.metals?.copper, curL: m => mnName(normP(m.metals?.period)) + ` · алт ${fmt(m.metals?.gold, 0)} $/унц (${m.metals?.au_pct > 0 ? "+" : ""}${fmt(m.metals?.au_pct, 1)}%)`,
+  prev: m => valAt("copper_usd_t", prevM(normP(m.metals?.period))), prevL: m => mnName(prevM(normP(m.metals?.period))),
+  src: "Дэлхийн банк Pink Sheet · сар бүрийн эхэнд", book: "в-дэлхийн-зах-зээл-монголд-нөлөөлдөг",
+  what: "Дэлхийн зах зээл дээрх зэсийн (Оюу толгой, Эрдэнэт) болон алтны дундаж үнэ.",
+  why: "Зэс, алт бол нүүрсний дараах том экспорт. Үнэ өсвөл ижил хэмжээний экспортоос илүү доллар орно. Загварт зэс+алтны 3 сарын өөрчлөлт орно.",
+  up: "Экспортын орлого өснө → ханш, нөөцөд эерэг.", down: "Экспортын орлого буурна → ханшид сөрөг.", factor: "f_metal"},
+ {k: "pmi", name: "Хятадын үйлдвэрлэлийн PMI", impact: 2, unit: "", dec: 1, upGood: true, series: null,
+  cur: m => m.china_pmi?.value, curL: m => m.china_pmi?.period,
+  prev: m => m.china_pmi?.delta == null ? null : m.china_pmi.value - m.china_pmi.delta, prevL: () => "өмнөх сар",
+  src: "Хятадын ҮСТ (NBS) · сарын сүүлийн өдөр", book: "в-дэлхийн-зах-зээл-монголд-нөлөөлдөг",
+  what: "Хятадын үйлдвэрүүдийн менежерүүдийн санал асуулгын индекс. 50-аас дээш = үйлдвэрлэл тэлж байна, доош = агшиж байна.",
+  why: "Хятадын үйлдвэр (ялангуяа ган) идэвхтэй бол Монголын нүүрс, төмрийн хүдэр, зэсийн эрэлт өснө. Нүүрсний экспортын «урьдчилсан дохио».",
+  up: "Хятадын эрэлт сэргэж байна → 1–3 сарын дараа нүүрс, зэсийн экспортод эерэг.", down: "Хятадын эрэлт сулрах → экспорт, ханшид сөрөг.", factor: null},
+ {k: "fed", name: "АНУ-ын ХНС (Fed)-ийн хүү", impact: 2, unit: "%", dec: 2, upGood: false, series: "fed_upper", seriesName: "Fed-ийн хүүний дээд хязгаар, %",
+  cur: m => m.fed?.value, curL: m => m.fed?.period,
+  prev: m => m.fed?.prev, prevL: () => "өмнөх шийдвэр",
+  src: "federalreserve.gov · FOMC жилд 8 хурал", book: "в-төв-банкны-бодлого",
+  what: "Дэлхийн долларын «үнэ». АНУ-ын төв банкны тогтоодог хүү.",
+  why: "Fed хүүгээ өсгөвөл доллар хүчтэй болж, хөгжиж буй орнуудаас (Монгол орно) хөрөнгө гарах хандлагатай. Монголын гадаад бондын хүү ч өснө.",
+  up: "Доллар хүчирхэгжинэ → төгрөг зэрэг жижиг валютад дарамт, гадаад зээл үнэтэй.", down: "Доллар суларна → төгрөгт амар, гадаад санхүүжилт хямдарна.", factor: null},
+];
+
+// ----- Үнэлгээ: өмнөхөөс өөрчлөлт → төгрөгт эерэг/сөрөг -----
+function verdict(d, c, p) {
+  if (c == null || p == null) return {cls: "neu", txt: "Өмнөх утга алга", ch: null};
+  const ch = c - p, pct = p ? ch / Math.abs(p) * 100 : null;
+  if (Math.abs(ch) < 1e-9) return {cls: "neu", txt: "Өөрчлөгдөөгүй", ch, pct};
+  const good = (ch > 0) === d.upGood;
+  return {cls: good ? "pos" : "neg", txt: good ? "Төгрөгт эерэг" : "Төгрөгт сөрөг", ch, pct};
+}
+// Түвшний нэмэлт тайлбар (өөрчлөлтөөс гадна байгаа байдал)
+function levelNote(d, c, m) {
+  if (c == null) return "";
+  if (d.k === "cpi") return c > 8 ? `⚠ ${fmt(c, 1)}% нь Монголбанкны зорилт (6±2%)-оос өндөр.` : "✓ Зорилтын хүрээнд.";
+  if (d.k === "rate") { const r = c - (m.cpi_yoy?.value ?? c); return `Бодит хүү = ${fmt(c, 2)} − ${fmt(m.cpi_yoy?.value, 1)} = <b>${r > 0 ? "+" : ""}${fmt(r, 1)}%</b>. ${r < 0 ? "⚠ Сөрөг: төгрөгөөр хадгалах сонирхол бага → ханшид дарамт." : "✓ Эерэг: төгрөгийг дэмжинэ."}`; }
+  if (d.k === "ca") return c < 0 ? "⚠ Алдагдалтай: энэ сард улсаас доллар гадагшилсан." : "✓ Ашигтай: доллар орж ирсэн.";
+  if (d.k === "pmi") return c >= 50 ? "✓ 50-аас дээш: Хятадын үйлдвэрлэл тэлж байна." : "⚠ 50-аас доош: Хятадын үйлдвэрлэл агшиж байна.";
+  if (d.k === "coal" && m.coal_month?.yoy_pct != null) return `Өнгөрсөн оны мөн сартай харьцуулбал ${m.coal_month.yoy_pct > 0 ? "+" : ""}${fmt(m.coal_month.yoy_pct, 1)}% ${m.coal_month.yoy_pct < 0 ? "⚠ буурсан" : "✓ өссөн"}.`;
+  if (d.k === "imp" && m.imports_cum?.yoy_pct != null) return `Өнгөрсөн оны мөн үеэс ${fmt(m.imports_cum.yoy_pct, 1)}% ${m.imports_cum.yoy_pct > 10 ? "⚠ хурдан өсөж байна (>10%)." : ""}`;
+  if (d.k === "res" && m.reserves?.mom_pct != null) return `Сараар ${m.reserves.mom_pct > 0 ? "+" : ""}${fmt(m.reserves.mom_pct, 2)}%.`;
+  return "";
+}
+const IMP = {3: ["Өндөр нөлөөтэй", "#d93025"], 2: ["Дунд нөлөөтэй", "#f29900"], 1: ["Бага нөлөөтэй", "#f2c200"]};
+const impTag = n => `<span class="imp" title="${IMP[n][0]}" style="--ic:${IMP[n][1]}"></span>`;
+
 function renderLive() {
   const m = MACRO; if (!m) { $("live-sub").textContent = "Өгөгдөл алга"; return; }
-  const fx = m.fx || {}, it = [];                                         // [нэр, утга, өөрчлөлт/тайлбар, хугацаа·эх]
-  const add = (l, v, extra, s) => it.push(`<div class="it"><div class="l">${esc(l)}</div><div class="v">${v}</div><div class="s">${extra || ""}</div><div class="s">${esc(s)}</div></div>`);
-  add("USD/MNT", fmt(fx.usd, 2) + "₮", "", fx.date + " · Монголбанк");
-  add("CNY/MNT", fmt(fx.cny, 2) + "₮", "", fx.date + " · Монголбанк");
-  add("EUR · RUB", fmt(fx.eur, 0) + " · " + fmt(fx.rub, 1), "", fx.date + " · Монголбанк");
-  if (m.reserves) add("Гадаад валютын нөөц", fmt(m.reserves.value, 0) + " сая $", "сараар " + pc(m.reserves.mom_pct), m.reserves.period + " · Монголбанк");
-  if (m.cpi_yoy) add("Инфляц (жилээр)", fmt(m.cpi_yoy.value, 1) + "%", "", m.cpi_yoy.period + " · ҮСХ");
-  if (m.policy_rate) add("Бодлогын хүү", fmt(m.policy_rate.value, 2) + "%", "бодит ≈ " + fmt(m.policy_rate.value - (m.cpi_yoy?.value ?? 0), 1) + "%", m.policy_rate.period + " · ҮСХ");
-  if (m.coal_month) add("Нүүрсний экспорт", fmt(m.coal_month.value / 1000, 2) + " сая т", "жилээр " + pc(m.coal_month.yoy_pct), m.coal_month.period + " · ҮСХ");
-  if (m.imports_cum) add("Импорт (оны эхнээс)", fmt(m.imports_cum.value, 0) + " сая $", "жилээр " + pc(m.imports_cum.yoy_pct, false), m.imports_cum.period + " · ҮСХ");
-  if (m.current_account) add("Урсгал данс (сар)", fmt(m.current_account.value, 0) + " сая $", "", m.current_account.period + " · ҮСХ");
-  if (m.metals) add("Зэс · Алт", fmt(m.metals.copper, 0) + " · " + fmt(m.metals.gold, 0) + " $", "сараар " + pc(m.metals.cu_pct) + " · " + pc(m.metals.au_pct), m.metals.period + " · Дэлхийн банк");
-  if (m.china_pmi) add("Хятадын PMI", fmt(m.china_pmi.value, 1), m.china_pmi.value >= 50 ? "тэлж байна" : "агшиж байна", m.china_pmi.period + " · NBS");
-  if (m.fed) add("Fed-ийн хүү (дээд)", fmt(m.fed.value, 2) + "%", "өмнө " + fmt(m.fed.prev, 2) + "%", m.fed.period + " · Federal Reserve");
-  $("live").innerHTML = it.join("");
+  $("live").innerHTML = IND.map((d, i) => {
+    const c = d.cur(m), p = d.prev(m), v = verdict(d, c, p);
+    if (c == null) return "";
+    const chTxt = v.ch == null ? "" : `<span class="${v.cls}">${v.ch > 0 ? "▲" : v.ch < 0 ? "▼" : "■"} ${fmt(Math.abs(v.pct ?? 0), 1)}%</span>`;
+    return `<button class="it ind" data-i="${i}">
+      <div class="l">${impTag(d.impact)}${esc(d.name)}</div>
+      <div class="v">${fmt(c, d.dec)}${d.unit}</div>
+      <div class="s">өмнө ${p == null ? "—" : fmt(p, d.dec)} ${chTxt}</div>
+      <div class="s">${esc(normP(d.curL(m)) === d.curL(m) ? d.curL(m) : d.curL(m))}</div></button>`;
+  }).join("");
+  document.querySelectorAll(".ind").forEach(b => b.onclick = () => openInd(+b.dataset.i));
   const age = (Date.now() - new Date(m.updated)) / 864e5;                // хэдэн өдрийн өмнө
   $("live-dot").classList.toggle("old", age > 3);
-  $("live-sub").textContent = `Сүүлд татсан: ${m.updated.replace("T", " ")} · самбарын оноо ${m.total > 0 ? "+" : ""}${m.total}` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
+  $("live-sub").textContent = `Сүүлд татсан: ${m.updated.replace("T", " ")} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
 }
+
+// ----- Дэлгэрэнгүй цонх (sheet) -----
+function sheet(html) {                                                    // нээх
+  $("sheet-body").innerHTML = html; $("sheet").classList.add("on"); $("sheet-body").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function closeSheet() { $("sheet").classList.remove("on"); document.body.style.overflow = ""; $("tip").style.display = "none"; }
+$("sheet-x").onclick = closeSheet;
+$("sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
+addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+function openBook(id) {                                                   // номын тухайн хэсэг рүү
+  closeSheet();
+  document.querySelector('.tab[data-p="book"]').click();
+  const f = $("pane-book").querySelector("iframe");
+  if (!f) return;
+  // Номын доторх гарчиг руу гүйлгэнэ (зураг ачаалагдаж байрлал өөрчлөгдөх тул хэд дахин оролдоно)
+  const go = () => { try { const e = f.contentDocument.getElementById(id); if (e) f.contentWindow.scrollTo({top: e.getBoundingClientRect().top + f.contentWindow.scrollY - 70, behavior: "instant"}); } catch (err) {} };
+  const retry = () => [100, 600, 1500, 3000].forEach(ms => setTimeout(go, ms));
+  f.onload = retry;
+  if (f.contentDocument && f.contentDocument.readyState === "complete" && f.src.split("#")[0].endsWith(BOOK)) retry();
+  else f.src = BOOK + "#" + encodeURIComponent(id);
+}
+
+function openInd(i) {
+  const d = IND[i], m = MACRO, c = d.cur(m), p = d.prev(m), v = verdict(d, c, p);
+  const fz = d.factor && MODEL.factors[d.factor];
+  const effect = v.ch == null ? "" : (v.ch > 0 ? d.up : d.down);
+  sheet(`
+    <div class="sh-h">${impTag(d.impact)}<div><h2>${esc(d.name)}</h2><div class="sub">${IMP[d.impact][0]} · ${esc(d.src)}</div></div></div>
+    <table class="ff"><tr><th>Бодит (одоо)</th><th>Өмнөх</th><th>Өөрчлөлт</th></tr>
+      <tr><td class="big ${v.cls}">${c == null ? "—" : fmt(c, d.dec) + d.unit}</td><td class="big">${p == null ? "—" : fmt(p, d.dec) + d.unit}</td>
+      <td class="big ${v.cls}">${v.ch == null ? "—" : (v.ch > 0 ? "+" : "") + fmt(v.ch, d.dec) + (v.pct != null ? ` (${v.pct > 0 ? "+" : ""}${fmt(v.pct, 1)}%)` : "")}</td></tr>
+      <tr><td class="sub">${esc(d.curL(m))}</td><td class="sub">${esc(d.prevL(m))}</td><td><span class="pill ${v.cls}">${v.txt}</span></td></tr></table>
+    ${levelNote(d, c, m) ? `<p class="note">${levelNote(d, c, m)}</p>` : ""}
+    ${effect ? `<div class="box ${v.cls}"><b>Энэ удаагийн нөлөө:</b> ${effect}</div>` : ""}
+    ${d.series ? `<h3>Түүх (сүүлийн 5 жил)</h3><div id="sh-ch"></div>` : ""}
+    <h3>Энэ юу вэ?</h3><p>${d.what}</p>
+    <h3>Яагаад чухал вэ?</h3><p>${d.why}</p>
+    <div class="ud"><div class="box pos2"><b>▲ Өсвөл</b><br>${d.up}</div><div class="box neg2"><b>▼ Буурвал</b><br>${d.down}</div></div>
+    <p class="sub">Өнгө: <span class="pos">ногоон</span> = төгрөгт эерэг, <span class="neg">улаан</span> = төгрөгт сөрөг (ForexFactory-ийн «Actual vs Previous» шиг).</p>
+    ${fz ? `<h3>Ханшийн загварт</h3><p>Энэ үзүүлэлт загварын 4 гол хүчин зүйлийн нэг: <b>${esc(fz.name)}</b> = ${fmt(fz.value, 1)} (${esc(fz.unit)}), z-оноо <b>${fz.z > 0 ? "+" : ""}${fmt(fz.z, 2)}</b>. z +1 өсөх бүрт 12 сарын таамаг ≈ ${fmt(MODEL.beta / 4, 2)}%-иар өөрчлөгдөнө. <a href="#" onclick="openForecast();return false">Таамаг хэрхэн бодогдсоныг харах →</a></p>` : ""}
+    <button class="btn pri" onclick="openBook('${d.book}')">📘 Номонд энэ сэдвийг унших →</button>`);
+  if (d.series) {
+    const s = col(d.series), a = Math.max(0, months.length - 60);
+    lineChart($("sh-ch"), months.slice(a), [{name: d.seriesName, y: s.slice(a), color: "var(--acc)"}], {dec: d.cdec ?? (d.dec > 1 ? 1 : d.dec), zero: true});
+  }
+}
+
+// ----- Таамгийн тайлбар -----
+function openForecast() {
+  const F = MODEL.factors, core = ["f_coal", "f_ca12", "f_metal", "f_real"];
+  const zs = core.map(k => F[k]?.z).filter(v => v != null);
+  const idx = MODEL.index, b = MODEL.beta, dr = MODEL.drift_pct, fp = MODEL.forecast_pct;
+  const mr = MODEL.backtest.find(x => x["арга"].startsWith("4")) || {}, dw = MODEL.backtest.find(x => x["арга"].startsWith("5")) || {};
+  const sens = core.map(k => { const dpct = b / 4; return `<tr><td>${esc(F[k].name)}</td><td class="n">${fmt(F[k].value, 1)}</td><td class="n">${F[k].z > 0 ? "+" : ""}${fmt(F[k].z, 2)}</td><td class="n">${dpct > 0 ? "+" : ""}${fmt(dpct, 2)}% ≈ ${dpct > 0 ? "+" : ""}${fmt(MODEL.usd_base * dpct / 100, 0)}₮</td></tr>`; }).join("");
+  sheet(`
+    <h2>12 сарын ханшийн таамаг хэрхэн бодогдсон бэ?</h2>
+    <div class="box"><b>Зорилго:</b> ${MODEL.horizon} гэхэд USD/MNT хэд болох вэ?<br><b>Хариу:</b> ≈<b>${fmt(MODEL.forecast_usd)}₮</b> (${fp > 0 ? "+" : ""}${fmt(fp, 1)}%), магадлалтай хүрээ <b>${fmt(MODEL.low_usd)}–${fmt(MODEL.high_usd)}₮</b></div>
+    <h3>Нэг мөр томьёо</h3>
+    <p class="formula">12 сарын өөрчлөлт % = <b>5 жилийн чиг</b> + <b>β</b> × <b>Индекс</b><br>= ${fmt(dr, 2)} + (${fmt(b, 2)}) × (${idx > 0 ? "+" : ""}${fmt(idx, 2)}) = <b>${fmt(fp, 2)}%</b><br>
+    Ханш = ${fmt(MODEL.usd_base, 2)} × (1 ${fp >= 0 ? "+" : "−"} ${fmt(Math.abs(fp), 2)}%) = <b>${fmt(MODEL.forecast_usd)}₮</b></p>
+    <h3>Алхам 1. 5 жилийн чиг (${fmt(dr, 2)}%)</h3>
+    <p>Сүүлийн 5 жилд төгрөг жилд дунджаар хэдэн хувиар суларсан бэ. Ямар ч мэдээгүй үед хамгийн зөв таамаг = «урьдын адил үргэлжилнэ».</p>
+    <h3>Алхам 2. 4 хүчин зүйлийн z-оноо</h3>
+    <p>z = (одоогийн утга − түүхэн дундаж) ÷ хэлбэлзэл. z = +1 → ердийнхөөс 1 «алхам» сайн, −1 → муу. Ингэж өөр нэгжтэй тоонуудыг (тонн, доллар, хувь) нэг хэмжүүрт оруулна.</p>
+    <table><tr><th>Хүчин зүйл</th><th class="n">Утга</th><th class="n">z</th><th class="n">z +1 бол таамаг</th></tr>${sens}</table>
+    <h3>Алхам 3. Индекс = дундаж z = ${idx > 0 ? "+" : ""}${fmt(idx, 2)}</h3>
+    <p>(${zs.map(z => (z > 0 ? "+" : "") + fmt(z, 2)).join(" ")}) ÷ ${zs.length}. Эерэг = төгрөгийг дэмжих хүчнүүд давамгайлж байна, сөрөг = сулруулах хүчнүүд давамгайлж байна.</p>
+    <h3>Алхам 4. β = ${fmt(b, 2)} (түүхээс сурсан мэдрэмж)</h3>
+    <p>2010 оноос хойшх өгөгдлөөр «индекс 1-ээр өсөхөд дараагийн 12 сарын ханш чигээсээ хэдэн %-иар зөрдөг вэ» гэж тооцсон. β сөрөг = индекс сайжрахад төгрөг чангардаг (логиктой).</p>
+    <h3>Алхам 5. Хүрээ ± ${fmt(MODEL.rmse_pct, 1)}%</h3>
+    <p>Түүхэн тестийн дундаж алдаа (RMSE). Бодит ханш ойролцоогоор 3 удаагийн 2-т нь энэ хүрээнд багтдаг.</p>
+    <h3>Найдвартай юу? (түүхэн тест)</h3>
+    <p>2016 оноос хойш сар бүр <i>зөвхөн тухайн үед мэдэгдэж байсан</i> өгөгдлөөр таамаглаж, бодит үр дүнтэй тулгасан: алдаа <b>${fmt(mr["RMSE_%"], 1)}%</b> (энгийн чиг ${fmt(dw["RMSE_%"], 1)}%), чиглэл зөв таасан <b>${fmt(mr["чиглэл_зөв_%"], 0)}%</b>.</p>
+    <h3>Ирээдүйг өөрөө хэрхэн таамаглах вэ?</h3>
+    <p>1) Сар бүр 4 үзүүлэлтийн шинэ тоог хар (нүүрс, урсгал данс, металл, бодит хүү).<br>
+    2) Аль нь өмнөхөөсөө сайжрав/муудав → z өснө/буурна.<br>
+    3) Нэг хүчин зүйлийн z 1-ээр сайжрах бүрт таамаг ≈ <b>${fmt(MODEL.usd_base * Math.abs(b / 4) / 100, 0)}₮-өөр</b> бага (төгрөгт сайн) гарна.<br>
+    4) Загварт ороогүй үйл явдлыг (сонгууль, гадаад бондын төлбөр, төсвийн тэлэлт) гараар нэмж бод — номын 12-р хэсэг.</p>
+    <h3>Хязгаарлалт</h3>
+    <p>Загвар 12 сарын чиглэлийг л таамагладаг, өдрийн хэлбэлзлийг биш. Огцом шок (Хятадын хил хаагдах, нүүрсний үнэ унах) хүрээнээс гаргаж болно. Боловсролын зорилготой.</p>
+    <div class="btns"><button class="btn pri" onclick="openBook('в-ханшийг-таамаглах')">📘 Ханшийг таамаглах (5-р хэсэг)</button>
+    <button class="btn" onclick="openBook('б-өөрөө-таамаглах-4-алхам')">📘 Өөрөө таамаглах 4 алхам</button>
+    <button class="btn" onclick="openBook('хэсэг-11-ханшийн-онооны-самбар')">📘 Онооны самбар</button></div>`);
+}
+document.querySelectorAll("#kpis .kpi").forEach(k => { k.classList.add("click"); k.onclick = openForecast; });
+
 async function refreshLive() {                                            // Pages/компьютер дээр файлыг дахин унших
   if (!/^https?:/.test(location.protocol) || /claude|claudeusercontent/.test(location.hostname)) return false;
   try {

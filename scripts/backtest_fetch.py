@@ -56,7 +56,7 @@ def px_try(name, path, wants):
 
 NSO = [
     ("fx_month", "Economy, environment/Money and Finance/DT_NSO_0700_008V1.px",
-     [{"indicator": ["us dollar"]}, {"indicator": ["usd"]}, {"indicator": ["dollar"]}]),
+     [{"indicator": ["usd", "cny", "eur", "rub"]}, {"indicator": ["usd", "cny"]}, {"indicator": ["usd"]}]),
     ("coal_cum", "Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_month.px",
      [{"indicator": ["volume", "value"], "commodit": ["coal"]}]),
     ("copper_cum", "Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_month.px",

@@ -100,6 +100,11 @@ def load_panel():
         "gold_usd_oz": pd.to_numeric(pk["gold"], errors="coerce"),
     }).reindex(idx)
     P["fed_upper"] = fed_series(idx)
+    for cur in ("CNY", "EUR", "RUB"):                                 # бусад валютын сарын дундаж (байвал)
+        try:
+            P[cur.lower()] = series(rd("fx_month"), {"Үзүүлэлт": cur}).reindex(idx)
+        except Exception:
+            P[cur.lower()] = np.nan
     # Хөрөнгийн бирж (ҮСХ): TOP-20 индекс хаалт, зах зээлийн үнэлгээ, арилжааны дүн — файл байвал л
     for col, fname, label in [("top20", "stock_main", "Close"), ("mcap_bn", "stock_main", "Market capitalization /billion togrogs/"),
                               ("stock_turnover_mn", "stock_sales", "Total turnover of stocks /million togrogs/")]:
