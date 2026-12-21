@@ -1,28 +1,11 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй маягтын жагсаалт, openData1-ийн бие (sd)
+# Түр туршилт (хэрэглэгчийн зөвшөөрөлтэй): Шилэн дансны архивын скриптийг жижиг хэмжээгээр турших
 name: probe
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          set +e
-          curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
-          M=$(grep -oE '/static/js/main[^"]+\.js' /tmp/h | head -1)
-          curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
-          python3 - <<'PY'
-          import re
-          s=open('/tmp/j').read()
-          for pat in [r'[,;\s]sd=function', r'function sd\(', r'me=function']:
-              for m in list(re.finditer(pat, s))[:1]:
-                  print('--- ',pat,m.start()); print(s[m.start():m.start()+1500])
-          PY
-          B=https://back.shilendans.gov.mn/proxy/gap-report-service
-          echo "=== forms"
-          curl -s -m 60 -G "$B/reportForms" --data-urlencode "search=status:true AND isActive:true AND isOpenData:true" --data-urlencode size=500 > /tmp/f
-          python3 -c "
-          import json;d=json.load(open('/tmp/f'));c=d.get('content',[]);print('total',d.get('totalElements'),len(c))
-          for x in c: print(x['id'],'|',x['name'][:110],'|',(x.get('reportFormType') or {}).get('name') if isinstance(x.get('reportFormType'),dict) else x.get('reportFormType'))"
-          echo "=== headers 1894"
-          curl -s -m 30 -G "$B/reportFormHeaders" --data-urlencode "search=status:true AND reportFormId:1894 AND isMergeCol:false AND isOpenData:true" --data-urlencode sortField=col | head -c 1200; echo
-          echo "=== years 1894"; curl -s -m 30 "$B/reportFormDatas/distinctByYear?reportFormId=1894" | head -c 400; echo
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests && python scripts/archive_shilen.py --test
