@@ -292,6 +292,7 @@
 <section class="pane" id="pane-tender"><main>
   <h2 id="td-title">📋 Тендер</h2>
   <p class="sub">Төрийн худалдан авалтад оролцох алхам, шалгах хуудас, маягтын загвар. Салбар бүрийн сүүлийн тендерүүд автоматаар шинэчлэгдэнэ.</p>
+  <div class="card" style="border-left:4px solid #2a78d6"><b>🧾 Тендер бөглөгч (онлайн, үнэгүй)</b><br><span class="sub">Компанийн мэдээллээ нэг удаа оруулна → тендерийн ТӨХ-ийн шаардлагыг оруулна → шалгуурт хүрэх эсэхийг автоматаар шалгаж, Маягт 1–7-г Word/PDF болгон татна. Ажил, бараа, зөвлөх, үйлчилгээ — бүх төрөлд.</span><br><a class="btn" href="tender.html" target="_blank" rel="noopener" style="margin-top:8px;display:inline-block">Нээх →</a></div>
   <h3 style="font-size:16px;margin:14px 0 4px">🆕 Сүүлийн тендерүүд (салбараар)</h3>
   <p class="sub" id="td-upd"></p>
   <div class="tcat" id="td-cats"></div>
@@ -1761,7 +1762,7 @@ const TCAT = {works: "🏗 Ажил (барилга, засвар)", goods: "�
 function renderTender() {
   if (TGUIDE.title) $("td-title").textContent = TGUIDE.title;                    // гарчиг
   const C = TLATEST.cats || {};                                                  // салбар бүрийн жагсаалт
-  $("td-upd").textContent = TLATEST.updated ? `Сүүлд шинэчилсэн: ${TLATEST.updated} · эх сурвалж: tender.gov.mn` : "⚠ Автомат татагч удахгүй холбогдоно. Одоогоор tender.gov.mn дээрээс шууд харна уу.";
+  $("td-upd").textContent = TLATEST.updated ? `Сүүлд шинэчилсэн: ${TLATEST.updated} · эх сурвалж: tender.gov.mn` : "tender.gov.mn автомат татахыг хориглодог тул шинэ зарлалыг сайт дээрээс нь шууд харна уу.";
   if (!Object.values(C).some(a => a?.length)) {                                  // өгөгдөл огт байхгүй бол 4 хоосон картын оронд нэг мөр
     $("td-cats").innerHTML = `<div class="card">${Object.values(TCAT).join(" · ")} — <a href="https://www.tender.gov.mn" target="_blank" rel="noopener">tender.gov.mn</a></div>`; return renderTGuide();
   }

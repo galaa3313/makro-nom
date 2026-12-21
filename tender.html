@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тендер бөглөгч — маягт 1–7, шалгах хуудас</title>
+<style>
+  /* Өнгө, үндсэн хэмжээ — гэрэл/харанхуй горимд хоёуланд нь тохирно */
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#1d2430;--mut:#5d6878;--line:#dde2ea;--acc:#2a78d6;--ok:#2e9e5b;--bad:#c23b3b;--warn:#c79a1c}
+  @media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b212b;--ink:#e6ebf2;--mut:#9aa6b6;--line:#2d3542}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  h1{font-size:21px;margin:6px 0} h2{font-size:17px;margin:0 0 8px} .sub{color:var(--mut);font-size:13.5px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+  .steps button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14px}
+  .steps button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .btn.p{background:var(--acc);color:#fff;border-color:var(--acc)} .btn.s{padding:4px 10px;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 12px}
+  label{display:block;font-size:13px;color:var(--mut)}
+  input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+  table{border-collapse:collapse;width:100%;font-size:13.5px} th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  th{background:var(--bg)} td input{border:0;padding:4px;background:transparent}
+  .wrap{overflow-x:auto} .pane{display:none} .pane.on{display:block}
+  .chk li{list-style:none;margin:4px 0} .chk{padding-left:2px}
+  .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600} .warn{color:var(--warn);font-weight:600}
+  .fx{background:var(--bg);border-left:4px solid var(--acc);padding:7px 10px;border-radius:6px;font-size:14px;margin:8px 0}
+  .doc{background:#fff;color:#111;padding:24px;border:1px solid var(--line);border-radius:8px;font-family:"Times New Roman",serif;font-size:14px}
+  .doc h3{text-align:center;font-size:15px;margin:18px 0 8px} .doc table th,.doc table td{border:1px solid #444;color:#111} .doc table th{background:#eee}
+  .pb{page-break-after:always}
+  @media print{.noprint,.steps{display:none!important} body{background:#fff} main{max-width:none;padding:0} .doc{border:0;padding:0} .pane{display:none!important} #pane-out{display:block!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="noprint">
+    <a href="index.html" class="sub">← Макро шинжээч</a>
+    <h1>📋 Тендер бөглөгч</h1>
+    <p class="sub">Компанийн мэдээллээ <b>нэг удаа</b> оруулна → тендер бүрийн шаардлагыг (ТӨХ) оруулна → шалгуурт хүрэх эсэхийг автоматаар шалгаж, Маягт 1–7-г бөглөөд Word/PDF болгон татна. Мэдээлэл <b>зөвхөн таны төхөөрөмжид</b> хадгалагдана, хаашаа ч илгээгдэхгүй.</p>
+    <div class="fx">Компанийн паспорт (1 удаа) + Тендерийн ТӨХ (тендер бүрт 5 мин) = Шалгасан, бөглөсөн маягт 1–7 + шалгах хуудас</div>
+  </div>
+  <div class="steps noprint" id="steps">
+    <button data-s="co" class="on">1. Компани</button>
+    <button data-s="td">2. Тендер</button>
+    <button data-s="ck">3. Шалгалт</button>
+    <button data-s="out">4. Маягт татах</button>
+  </div>
+
+  <!-- ===== 1. Компанийн паспорт ===== -->
+  <section class="pane on" id="pane-co">
+    <div class="card"><h2>🏢 Үндсэн мэдээлэл</h2><div class="grid" id="co-basic"></div></div>
+    <div class="card"><h2>💰 Санхүү (сүүлийн 3 жил)</h2><p class="sub">Жилийн борлуулалтын орлого, төгрөгөөр. Шалгуурыг автоматаар тооцоход ашиглана.</p><div class="grid" id="co-fin"></div></div>
+    <div class="card"><h2>👷 Гол ажилтнууд (Маягт 2)</h2><div class="wrap"><table id="t-staff"></table></div><button class="btn s" data-add="staff">+ Мөр</button></div>
+    <div class="card"><h2>🚜 Машин механизм, тоног төхөөрөмж (Маягт 3)</h2><div class="wrap"><table id="t-equip"></table></div><button class="btn s" data-add="equip">+ Мөр</button></div>
+    <div class="card"><h2>✅ Гүйцэтгэсэн гэрээ (Маягт 4, 6)</h2><div class="wrap"><table id="t-done"></table></div><button class="btn s" data-add="done">+ Мөр</button></div>
+    <div class="card"><h2>⏳ Хэрэгжиж буй гэрээ (Маягт 5)</h2><div class="wrap"><table id="t-ongo"></table></div><button class="btn s" data-add="ongo">+ Мөр</button></div>
+    <div class="card noprint"><h2>💾 Хадгалах, шилжүүлэх</h2>
+      <p class="sub">Энэ хөтөч дээр автоматаар хадгалагдана. Өөр компьютер руу шилжүүлэх, нөөцлөхдөө файл болгон татаарай.</p>
+      <button class="btn" id="b-exp">⬇ Паспорт татах (.json)</button>
+      <label class="btn" style="display:inline-block">⬆ Файлаас оруулах<input type="file" id="b-imp" accept=".json" hidden></label>
+      <button class="btn" id="b-clr">🗑 Бүгдийг арилгах</button>
+    </div>
+  </section>
+
+  <!-- ===== 2. Тухайн тендерийн шаардлага ===== -->
+  <section class="pane" id="pane-td">
+    <div class="card"><h2>📄 Тендерийн мэдээлэл</h2><p class="sub">tender.gov.mn дээрх зарлал болон тендерийн баримт бичгийн <b>ТӨХ</b> (тендерийн өгөгдлийн хүснэгт)-ээс хуулна.</p><div class="grid" id="td-f"></div></div>
+    <div class="card"><h2>📏 Шалгуур (ТӨХ-өөс)</h2><div class="grid" id="td-q"></div></div>
+  </section>
+
+  <!-- ===== 3. Автомат шалгалт ===== -->
+  <section class="pane" id="pane-ck">
+    <div class="card"><h2>🎯 Шалгуурт хүрэх үү?</h2><div id="ck-res"></div></div>
+    <div class="card"><h2>🗓 Хугацааны төлөвлөгөө</h2><div id="ck-time"></div></div>
+    <div class="card"><h2>☑ Бүрдүүлэх баримтын шалгах хуудас</h2><p class="sub">Чагт энэ тендерийн хувьд хадгалагдана.</p><ul class="chk" id="ck-list"></ul></div>
+  </section>
+
+  <!-- ===== 4. Бөглөсөн маягт ===== -->
+  <section class="pane" id="pane-out">
+    <div class="card noprint">
+      <button class="btn p" id="b-doc">⬇ Word (.doc) татах</button>
+      <button class="btn" id="b-print">🖨 Хэвлэх / PDF</button>
+      <p class="sub">⚠ Энэ бол ажлын хуулбар. Албан ёсны маягтын үг хэллэг, дугаарлалтыг тухайн тендерийн баримт бичигтэй тулгаж, шаардлагатай бол тэр загвар руу хуулна уу. Хуулийн зөвлөгөө биш.</p>
+    </div>
+    <div class="doc" id="doc"></div>
+  </section>
+  <p class="sub noprint">Эх сурвалж: Сангийн яамны ажлын жишиг баримт бичиг (нээлттэй тендер) · tender.gov.mn. Хууль шинэчлэгдэж байгаа тул тухайн тендерийн баримтыг эцсийн эх сурвалж гэж үзнэ.</p>
+</main>
+
+<script>
+// ===== 0. Туслах функцууд =====
+const $ = id => document.getElementById(id);                                        // id-аар элемент авах
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));   // HTML-ээс хамгаалах
+const num = v => +String(v ?? "").replace(/[^\d.-]/g, "") || 0;                    // «1,200,000₮» → 1200000
+const fmt = n => n ? Math.round(n).toLocaleString("en-US") : "—";                   // 1200000 → «1,200,000»
+const KEY = "tender_tool_v1";                                                        // хөтөчийн санах ойн түлхүүр
+
+// ===== 1. Өгөгдлийн бүтэц (компани + тендер) =====
+const BLANK = {
+  co: {}, fin: {},                                                                   // компанийн үндсэн, санхүү
+  staff: [{}, {}, {}], equip: [{}, {}], done: [{}, {}], ongo: [{}],                  // хүснэгтүүд
+  td: {kind: "works", sec: "0.5", valid: "30", subk: "10", years: "3"}, chk: {}      // тендер (жишиг утгатай), чагтууд
+};
+let D;                                                                               // одоогийн өгөгдөл
+try { D = Object.assign(structuredClone(BLANK), JSON.parse(localStorage.getItem(KEY) || "{}")); }   // хадгалсныг уншина
+catch (e) { D = structuredClone(BLANK); }                                           // санах ой ажиллахгүй бол хоосон
+function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }   // хадгалах (алдаа гарвал тоохгүй)
+
+// ===== 2. Талбаруудын тодорхойлолт =====
+const CO_F = [["name", "Байгууллагын нэр"], ["reg", "Регистрийн дугаар"], ["addr", "Хаяг"], ["head", "Захирал (овог нэр)"], ["signer", "Гарын үсэг зурах хүн"], ["role", "Түүний албан тушаал"], ["phone", "Утас"], ["email", "И-мэйл"], ["bank", "Банк, дансны нэр"], ["lic", "Тусгай зөвшөөрөл (дугаар, хугацаа)"]];
+const Y = new Date().getFullYear();                                                  // одоогийн он
+const FIN_F = [1, 2, 3].map(i => [`y${i}`, `${Y - i} оны борлуулалт (₮)`]);         // сүүлийн 3 жил
+const TB = {                                                                         // хүснэгт бүрийн баганууд
+  staff: [["role", "Албан тушаал"], ["name", "Овог нэр"], ["prof", "Мэргэжил, зэрэг"], ["yrs", "Ажилласан жил"], ["exp", "Ижил ажлын туршлага"], ["cert", "Гэрчилгээ"]],
+  equip: [["name", "Нэр, марк"], ["qty", "Тоо"], ["own", "Өөрийн/түрээс"], ["yr", "Он"], ["loc", "Байршил"], ["doc", "Нотлох баримт"]],
+  done: [["cl", "Захиалагч"], ["work", "Ажлын нэр"], ["amt", "Дүн (₮)"], ["per", "Эхэлсэн–дууссан"], ["rl", "Үүрэг"], ["act", "Акт/гэрээ"]],
+  ongo: [["cl", "Захиалагч"], ["work", "Ажлын нэр"], ["amt", "Дүн (₮)"], ["pct", "Гүйцэтгэл %"], ["end", "Дуусах огноо"]]
+};
+const KIND = {works: "Ажил", goods: "Бараа", consult: "Зөвлөх үйлчилгээ", service: "Бусад үйлчилгээ"};   // худалдан авалтын төрөл
+const TD_F = [["client", "Захиалагч"], ["title", "Тендер шалгаруулалтын нэр"], ["no", "Дугаар"], ["kind", "Төрөл", "sel"], ["budget", "Төсөвт өртөг (₮)"], ["price", "Манай үнийн санал (₮, НӨАТ орсон)"], ["dur", "Гүйцэтгэх хугацаа"], ["open", "Тендер нээх огноо", "date"]];
+const TD_Q = [["turn", "Эргэлт ≥ төсөвт өртгийн хэдэн % (ТӨХ)"], ["years", "Санхүүгийн тайлан хэдэн жил"], ["simp", "Ижил гэрээ ≥ төсөвт өртгийн хэдэн %"], ["simn", "Ижил гэрээ хэдэн удаа"], ["sec", "Тендерийн баталгаа (%), шаардахгүй бол 0"], ["valid", "Хүчинтэй хугацаа (ажлын өдөр)"], ["subk", "Туслан гүйцэтгэгчийн дээд хязгаар (%)"], ["extra", "Нэмэлт шаардлага (ТӨХ-ийн тусгай)"]];
+
+// ===== 3. Маягт зурах (оролтын талбарууд) =====
+function fields(box, F, obj) {                                                       // энгийн талбаруудыг зурна
+  $(box).innerHTML = F.map(([k, n, t]) => `<div><label>${n}</label>${t === "sel"
+    ? `<select data-k="${k}">${Object.entries(KIND).map(([v, l]) => `<option value="${v}"${obj[k] === v ? " selected" : ""}>${l}</option>`).join("")}</select>`
+    : `<input data-k="${k}" ${t === "date" ? 'type="date"' : ""} value="${esc(obj[k])}">`}</div>`).join("");
+  $(box).querySelectorAll("[data-k]").forEach(el => el.oninput = () => { obj[el.dataset.k] = el.value; save(); });   // бичих бүрт хадгална
+}
+function table(name) {                                                               // засварлах боломжтой хүснэгт
+  const C = TB[name], R = D[name];
+  $("t-" + name).innerHTML = `<tr><th>№</th>${C.map(c => `<th>${c[1]}</th>`).join("")}<th></th></tr>` +
+    R.map((r, i) => `<tr><td>${i + 1}</td>${C.map(([k]) => `<td><input data-r="${i}" data-k="${k}" value="${esc(r[k])}"></td>`).join("")}<td><button class="btn s" data-del="${i}">✕</button></td></tr>`).join("");
+  $("t-" + name).querySelectorAll("input").forEach(el => el.oninput = () => { R[+el.dataset.r][el.dataset.k] = el.value; save(); });
+  $("t-" + name).querySelectorAll("[data-del]").forEach(b => b.onclick = () => { R.splice(+b.dataset.del, 1); save(); table(name); });   // мөр устгах
+}
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { D[b.dataset.add].push({}); save(); table(b.dataset.add); });   // мөр нэмэх
+
+// ===== 4. Автомат шалгалт =====
+function check() {
+  const T = D.td, bud = num(T.budget), price = num(T.price);                         // төсөвт өртөг, санал үнэ
+  const ys = Math.min(3, num(T.years) || 3), turns = [1, 2, 3].slice(0, ys).map(i => num(D.fin["y" + i])).filter(x => x);   // шаардсан жилүүдийн борлуулалт
+  const avg = turns.length ? turns.reduce((a, b) => a + b, 0) / turns.length : 0;    // дундаж эргэлт
+  const needT = bud * num(T.turn) / 100, needS = bud * num(T.simp) / 100;           // эргэлт, ижил гэрээний босго
+  const sims = D.done.filter(r => num(r.amt) >= needS && num(r.amt) > 0).length;     // босгод хүрсэн гэрээний тоо
+  const row = (ok, t, d) => `<p><span class="${ok === null ? "warn" : ok ? "ok" : "bad"}">${ok === null ? "⚠" : ok ? "✔" : "✘"} ${t}</span><br><span class="sub">${d}</span></p>`;
+  let h = "";
+  if (!bud) h += row(null, "Төсөвт өртөг оруулаагүй", "2-р алхамд төсөвт өртгөө оруулна уу.");
+  else {
+    h += num(T.turn) ? row(avg >= needT, `Эргэлт: дундаж ${fmt(avg)}₮ / шаардлага ${fmt(needT)}₮`, `Томьёо: сүүлийн ${ys} жилийн дундаж борлуулалт ≥ төсөвт өртөг × ${T.turn}%`) : row(null, "Эргэлтийн шаардлага (%) оруулаагүй", "ТӨХ-д заасан хувийг оруулна.");
+    h += num(T.simn) ? row(sims >= num(T.simn), `Ижил гэрээ: ${sims} / ${T.simn} удаа (тус бүр ≥ ${fmt(needS)}₮)`, "Маягт 4-ийн «Дүн» баганаас автоматаар тоолно. Ажлын төрөл ижил эсэхийг өөрөө шалгана.") : "";
+    if (price) {                                                                     // үнийн шалгалт
+      const r = price / bud * 100;
+      h += row(price <= bud ? (r >= 80 ? true : null) : false, `Санал үнэ = төсөвт өртгийн ${r.toFixed(1)}%`,
+        price > bud ? "Төсөвт өртгөөс давсан — ихэнх тохиолдолд хасагдана." : r < 80 ? "80%-иас доош — үнийн үндэслэл (тайлбар) хавсаргана." : "Хэвийн хүрээнд.");
+    }
+    if (num(T.sec)) h += row(true, `Тендерийн баталгаа: ${fmt(bud * num(T.sec) / 100)}₮ (${T.sec}%)`, `Хүчинтэй хугацаа ≥ ${T.valid || 30} ажлын өдөр. Банкнаас 7 хоногийн өмнө захиална.`);
+    if (num(T.subk)) h += row(null, `Туслан гүйцэтгэгч ≤ ${T.subk}%`, price ? `Таны санал үнээр дээд тал нь ${fmt(price * num(T.subk) / 100)}₮.` : "Санал үнэ оруулбал дүнг тооцно.");
+  }
+  if (!D.staff.some(r => r.name)) h += row(false, "Гол ажилтан бүртгээгүй", "1-р алхамд Маягт 2-ыг бөглөнө.");
+  $("ck-res").innerHTML = h;
+  // Хугацааны төлөвлөгөө — нээх огнооноос ухрааж тооцно
+  if (T.open) {
+    const o = new Date(T.open), now = new Date(), dd = Math.ceil((o - now) / 864e5);
+    const at = n => { const d = new Date(o); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+    $("ck-time").innerHTML = `<p><b>${dd >= 0 ? `Нээх хүртэл ${dd} хоног` : "Нээх огноо өнгөрсөн"}</b></p><ul>
+      <li>${at(14)} хүртэл — банкны баталгаа, тодорхойлолтуудыг захиалах</li>
+      <li>${at(7)} хүртэл — маягт 1–7, үнийн санал бэлэн</li>
+      <li>${at(2)} — эцсийн шалгалт, цахим гарын үсэг, илгээлт (серверийн цагаар!)</li></ul>`;
+  } else $("ck-time").innerHTML = `<p class="sub">2-р алхамд «Тендер нээх огноо»-г оруулбал төлөвлөгөө гарна.</p>`;
+  // Шалгах хуудас — төрлөөс хамаарч зарим мөр нэмэгдэнэ
+  const L = ["Маягт 1 — Тендер илгээх маягт", "Итгэмжлэл (гарын үсэг зурагч хуулийн төлөөлөгч биш бол)", "Шүүхийн шийдвэр гүйцэтгэлийн тодорхойлолт", "ТӨХ-д заасан бүртгэл, татвар, НДШ-ийн тодорхойлолт",
+    `Санхүүгийн тайлан (${ys} жил)`, "Аудитын дүгнэлт (үүрэгтэй бол)", "Банкны тодорхойлолт", "Зээлийн мэдээллийн тодорхойлолт",
+    "Маягт 2 — Гол ажилтнууд (CV, диплом)", ...(T.kind === "works" || T.kind === "service" ? ["Маягт 3 — Машин механизм, тоног төхөөрөмж"] : []),
+    "Маягт 4–6 — Ижил гэрээ, хэрэгжиж буй гэрээ, акт", "Тусгай зөвшөөрөл, гэрчилгээ", "Үнийн санал, төсвийн задаргаа",
+    ...(T.kind === "goods" ? ["Барааны техникийн нийцэл: брошур, гэрчилгээ, үйлдвэрлэгчийн мэдээлэл"] : ["Ажлын график, арга зүй (шаардсан бол)"]),
+    "Маягт 7 — Нууцлах баримтын жагсаалт", ...(num(T.sec) ? ["Тендерийн баталгаа"] : []), "Цахим системийн хураамж", "Цахим гарын үсгээр баталгаажуулсан",
+    ...(T.extra ? [`Нэмэлт: ${T.extra}`] : [])];
+  const ck = D.chk[T.no || "_"] ||= {};                                              // энэ тендерийн чагтууд
+  $("ck-list").innerHTML = L.map((t, i) => `<li><label style="color:var(--ink);font-size:14.5px"><input type="checkbox" data-i="${i}" style="width:auto"${ck[i] ? " checked" : ""}> ${esc(t)}</label></li>`).join("") +
+    `<li class="sub">${Object.values(ck).filter(Boolean).length} / ${L.length} бэлэн</li>`;
+  $("ck-list").querySelectorAll("input").forEach(c => c.onchange = () => { ck[c.dataset.i] = c.checked; save(); check(); });
+}
+
+// ===== 5. Бөглөсөн маягт үүсгэх =====
+function T2(head, rows) {                                                            // маягтын хүснэгт
+  return `<table><tr><th>№</th>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+function build() {
+  const C = D.co, T = D.td, full = r => Object.values(r).some(v => v);               // хоосон мөрийг алгасна
+  const kv = rows => `<table>${rows.map(([k, v]) => `<tr><th style="width:42%">${k}</th><td>${esc(v)}</td></tr>`).join("")}</table>`;
+  const sign = `<p style="margin-top:22px">Гарын үсэг: ____________ /${esc(C.signer || C.head || "")}/ · ${esc(C.role || "")} · Огноо: ${new Date().toISOString().slice(0, 10)}</p>`;
+  const hd = n => `<p style="text-align:right">${esc(C.name || "")} · ${esc(T.title || "")} ${T.no ? "(" + esc(T.no) + ")" : ""}</p><h3>МАЯГТ ${n}</h3>`;
+  let h = hd("1. ТЕНДЕР ИЛГЭЭХ МАЯГТ") + kv([["Захиалагч", T.client], ["Тендер шалгаруулалтын нэр, дугаар", `${T.title || ""} ${T.no || ""}`], ["Төрөл", KIND[T.kind]], ["Оролцогч", `${C.name || ""}, РД ${C.reg || ""}`], ["Хаяг, утас, и-мэйл", `${C.addr || ""} · ${C.phone || ""} · ${C.email || ""}`], ["Санал болгож буй үнэ (НӨАТ орсон)", T.price ? fmt(num(T.price)) + " ₮" : ""], ["Гүйцэтгэх хугацаа", T.dur], ["Тендерийн хүчинтэй хугацаа", `${T.valid || 30} ажлын өдөр`]]) +
+    `<p>Бид тендерийн баримт бичгийг бүрэн танилцсан бөгөөд хуульд заасан оролцох эрхгүй нөхцөлд хамаарахгүй, ирүүлсэн мэдээлэл үнэн зөв болохыг мэдэгдье.</p>` + sign + `<div class="pb"></div>`;
+  h += hd("2. ГОЛ АЖИЛТНУУД") + T2(TB.staff.map(c => c[1]), D.staff.filter(full).map(r => TB.staff.map(([k]) => r[k] || ""))) + sign + `<div class="pb"></div>`;
+  if (T.kind !== "consult") h += hd("3. МАШИН МЕХАНИЗМ, ТОНОГ ТӨХӨӨРӨМЖ") + T2(TB.equip.map(c => c[1]), D.equip.filter(full).map(r => TB.equip.map(([k]) => r[k] || ""))) + sign + `<div class="pb"></div>`;
+  const dn = D.done.filter(full);
+  h += hd("4. ГҮЙЦЭТГЭСЭН ИЖИЛ ТӨСТЭЙ ГЭРЭЭ") + T2(TB.done.map(c => c[1]), dn.map(r => TB.done.map(([k]) => k === "amt" ? fmt(num(r[k])) : r[k] || ""))) + sign + `<div class="pb"></div>`;
+  h += hd("5. ХЭРЭГЖИЖ БУЙ ГЭРЭЭ") + T2(TB.ongo.map(c => c[1]), D.ongo.filter(full).map(r => TB.ongo.map(([k]) => k === "amt" ? fmt(num(r[k])) : r[k] || ""))) + sign + `<div class="pb"></div>`;
+  h += hd("6. ИЖИЛ ТӨСТЭЙ ГЭРЭЭНИЙ ДЭЛГЭРЭНГҮЙ") + (dn.length ? dn : [{}]).map((r, i) => `<p><b>Гэрээ ${i + 1}</b></p>` + kv([["Гэрээний нэр", r.work], ["Захиалагч", r.cl], ["Гэрээний дүн", r.amt ? fmt(num(r.amt)) + " ₮" : ""], ["Хугацаа", r.per], ["Оролцогчийн үүрэг", r.rl], ["Ижил төстэй байдал", ""], ["Хавсралт", r.act]])).join("") + sign + `<div class="pb"></div>`;
+  h += hd("7. НУУЦЛАХ БАРИМТ БИЧГИЙН ЖАГСААЛТ") + T2(["Баримтын нэр", "Нууцлах үндэслэл"], [["", ""]]) + sign;
+  $("doc").innerHTML = h;
+}
+$("b-print").onclick = () => window.print();                                         // хэвлэх → «PDF болгон хадгалах»
+$("b-doc").onclick = () => {                                                         // Word-д нээгддэг .doc файл (HTML агуулгатай)
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"Times New Roman";font-size:12pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:4px}h3{text-align:center}.pb{page-break-after:always}</style></head><body>${$("doc").innerHTML.replace(/<div class="pb"><\/div>/g, '<br style="page-break-before:always">')}</body></html>`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + html], {type: "application/msword"}));
+  a.download = `Маягт_1-7_${(D.td.no || D.td.title || "тендер").replace(/[^\p{L}\p{N} _-]/gu, "")}.doc`; a.click();
+};
+
+// ===== 6. Хадгалах / оруулах =====
+$("b-exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], {type: "application/json"})); a.download = `компанийн_паспорт_${(D.co.name || "").replace(/[^\p{L}\p{N} _-]/gu, "")}.json`; a.click(); };
+$("b-imp").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { D = Object.assign(structuredClone(BLANK), JSON.parse(t)); save(); all(); } catch (x) { alert("Файл уншигдсангүй"); } }); };
+$("b-clr").onclick = () => { if (confirm("Бүх мэдээллийг арилгах уу?")) { D = structuredClone(BLANK); save(); all(); } };
+
+// ===== 7. Алхам солих =====
+document.querySelectorAll("#steps button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#steps button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + b.dataset.s));
+  if (b.dataset.s === "ck") check(); if (b.dataset.s === "out") build();            // шалгалт, маягтыг тухай бүр шинээр тооцно
+  scrollTo(0, 0);
+});
+function all() {                                                                     // бүх зүйлийг дахин зурна
+  fields("co-basic", CO_F, D.co); fields("co-fin", FIN_F, D.fin); fields("td-f", TD_F, D.td); fields("td-q", TD_Q, D.td);
+  Object.keys(TB).forEach(table);
+}
+all();
+</script>
+</body>
+</html>
