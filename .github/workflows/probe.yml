@@ -1,0 +1,23 @@
+# Түр шалгалт: tender.gov.mn-ийн нээлттэй зарлалын API-г олох (зөвхөн унших)
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          UA="Mozilla/5.0"
+          for u in https://www.tender.gov.mn/ https://www.tender.gov.mn/robots.txt; do
+            echo "=== $u"; curl -sL -m 30 -A "$UA" -o p.html -w "%{http_code} %{url_effective}\n" "$u"; head -c 2500 p.html; echo
+          done
+          curl -sL -m 30 -A "$UA" https://www.tender.gov.mn/ -o home.html
+          echo "=== scripts"; grep -oE 'src="[^"]+\.js[^"]*"' home.html | head -30
+          for s in $(grep -oE 'src="[^"]+\.js[^"]*"' home.html | sed 's/src="//;s/"$//' | head -20); do
+            case $s in http*) url=$s;; /*) url=https://www.tender.gov.mn$s;; *) url=https://www.tender.gov.mn/$s;; esac
+            curl -sL -m 30 -A "$UA" "$url" -o js.txt
+            echo "--- $url $(wc -c < js.txt)"
+            grep -oE '"/[a-zA-Z0-9_/{}$.-]*(api|invitation|tender|plan|notice|search)[a-zA-Z0-9_/{}$.-]*"' js.txt | sort -u | head -80
+            grep -oE 'https?://[a-zA-Z0-9.-]+(/[a-zA-Z0-9_/-]*)?' js.txt | sort -u | grep -v w3.org | head -30
+            grep -oE 'baseURL[^,;]{0,80}' js.txt | head -5
+          done
