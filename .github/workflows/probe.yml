@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): хүсэлт илгээх туслах функц (ve, _e)
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): параметрийн хэлбэр (pe), openData1-ийн дуудлага, маягтын жагсаалт
 name: probe
 on: workflow_dispatch
 jobs:
@@ -12,8 +12,14 @@ jobs:
           curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
           python3 - <<'PY'
           import re
-          s=open('/tmp/j').read()[:30000]
-          for pat in [r'[,;\s]ve=', r'[,;\s]_e=', r'function ve\(', r'function _e\(', r'K\.(get|post|request)\(']:
-              for m in list(re.finditer(pat, s))[:3]:
-                  print('---',pat,m.start()); print(s[m.start():m.start()+900])
+          s=open('/tmp/j').read()
+          for pat in [r'[,;\s]pe=function', r'function pe\(']:
+              for m in list(re.finditer(pat, s[:30000]))[:2]:
+                  print('--- pe',m.start()); print(s[m.start():m.start()+900])
+          for m in list(re.finditer(r'Qt\)\(', s))[:3] + list(re.finditer(r'[^a-zA-Z_$]Qt\(', s))[:3]:
+              print('--- Qt call',m.start()); print(s[max(0,m.start()-1200):m.start()+400])
           PY
+          echo "=== reportForms (isOpenData)"
+          B=https://back.shilendans.gov.mn/proxy/gap-report-service
+          curl -s -m 30 -G "$B/reportForms" --data-urlencode 'search={"status":true,"isActive":true,"isOpenData":true}' --data-urlencode size=3 | head -c 1500; echo
+          curl -s -m 30 "$B/reportForms?search=status:true,isActive:true,isOpenData:true&size=3" | head -c 1500; echo
