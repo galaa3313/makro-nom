@@ -1,30 +1,22 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): байгууллагын хуудасны замаар гүйлгээ авах
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): findGroupFormTypes-ийн параметр
 name: probe
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
       - run: |
-          pip -q install requests
-          python - <<'PY'
-          import requests, json, time
-          P="https://back.shilendans.gov.mn/proxy"; R=P+"/gap-report-service"
-          H={"User-Agent":"Mozilla/5.0","Origin":"https://shilendans.gov.mn","Referer":"https://shilendans.gov.mn/"}
-          def g(path, params=None, h=None):
-              r=requests.get(path, params=params, headers={**H, **(h or {})}, timeout=120); time.sleep(1)
-              try: return r.status_code, r.json()
-              except Exception: return r.status_code, r.text[:300]
-          S="status:true AND isActive:true AND isWish:false AND step:2"
-          st,o=g(P+"/gap-organization-service/orgs",{"search":S,"requestedFields":"id,name,refOrgTypeId","size":1000,"page":0})
-          orgs=o.get("content",[]); print("orgs page0",len(orgs),"total",o.get("totalElements"))
-          cand=[x for x in orgs if "яам" in x["name"].lower()][:3] or orgs[:3]
-          print("cand",[(x["id"],x["name"][:40],x.get("refOrgTypeId")) for x in cand])
-          st,grp=g(R+"/reportFormOrganizationGroups/findGroupFormTypes",{"orgId":cand[0]["id"]},{"orgId":str(cand[0]["id"])})
-          print("groups",st,json.dumps(grp,ensure_ascii=False)[:900])
-          for x in cand[:2]:
-              st,rec=g(R+"/reportFormOrganizationRecurrings/portal",{"year":2025},{"orgId":str(x["id"])})
-              print("recurrings",x["id"],st,json.dumps(rec,ensure_ascii=False)[:1200])
+          set +e
+          curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
+          M=$(grep -oE '/static/js/main[^"]+\.js' /tmp/h | head -1)
+          curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/j').read()
+          m=re.search(r',(\w{2,3})=function\(\)\{var e=Object\(m\.a\)\(O\.a\.mark\(\(function e\([^)]*\)\{[^}]*?ve\(\s*it\b', s)
+          fn=m.group(1) if m else None; print('=== fn for it =',fn)
+          if m: print(s[m.start():m.start()+420])
+          if fn:
+              for c in list(re.finditer(r'[^\w$.]'+re.escape(fn)+r'\(', s))[:3]:
+                  print('--- call',c.start()); print(s[max(0,c.start()-900):c.start()+500])
           PY
