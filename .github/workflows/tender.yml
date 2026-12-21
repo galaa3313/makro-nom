@@ -1,0 +1,42 @@
+# Тендерийн сүүлийн мэдээлэл: Шилэн дансны нээлттэй өгөгдөл (1831-р маягт) → data/tenders_latest.json
+name: Тендерийн мэдээлэл
+
+on:
+  schedule:
+    - cron: "43 1 * * 1,4"      # Даваа, Пүрэв 09:43 (УБ цаг) — 7 хоногт 2 удаа
+  workflow_dispatch:
+
+permissions:
+  contents: write                # үр дүнгээ commit хийх эрх
+
+concurrency:
+  group: makro-data              # макро өгөгдлийн ажилтай давхцахгүй (нэг файлд бичдэг)
+  cancel-in-progress: false
+
+jobs:
+  tender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Суулгах
+        run: pip install -q requests
+      # 1. Шилэн данснаас 3 сарын тендер татна (403/429 гарвал зогсоно)
+      - name: Тендер татах
+        run: python scripts/tender_fetch.py
+      # 2. Төрлийн код зөв эсэхийг шалгах түүвэр (лог дээр харагдана)
+      - name: Шалгах түүвэр
+        run: python -c "import json;d=json.load(open('data/tenders_latest.json'));[print(k,'|',' ;; '.join(x['name'][:50] for x in v[:4])) for k,v in d['cats'].items()]"
+      # 3. Сайтыг дахин бүтээж commit хийнэ
+      - name: Дашбоард бүтээх
+        run: pip install -q -r scripts/requirements.txt && python scripts/build_dashboard.py || echo "дашбоард бүтээж чадсангүй"
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/tenders_latest.json dashboard.html index.html
+          git diff --cached --quiet || git commit -m "тендер: $(date -u +%F)"
+          git pull --rebase -q && git push -q

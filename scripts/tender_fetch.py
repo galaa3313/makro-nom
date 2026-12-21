@@ -1,0 +1,167 @@
+"""Тендерийн сүүлийн мэдээлэл — Шилэн дансны нээлттэй өгөгдөл, 1831-р маягт («тендерийн ерөнхий мэдээлэл»).
+
+Яагаад энэ эх сурвалж вэ:
+  tender.gov.mn нь Cloudflare-ээр хамгаалагдсан тул автоматаар уншихгүй (тойрохгүй).
+  Төсвийн байгууллага бүр тендерийн үр дүнгээ Шилэн дансанд 1831-р маягтаар сар бүр тайлагнадаг.
+  Порталын өөрийн нүүр хуудас яг энэ хүсэлтийг илгээдэг (openData1). Арга барилыг ИЛ ТОД МЭДЭЭ-ийн
+  нээлттэй кодоос (github.com/iltodmedee-mn/unenmedee, MIT) суралцав.
+
+Баганууд: A код · B нэр · C төсөвт өртөг · D гэрээний дүн · E арга · F үнэлгээний үндэслэл ·
+          G шалгарсан · H татгалзсан оролцогч · I татгалзсан шалтгаан · J огноо
+
+Нууцлал: хасагдсан компани (H), шалтгаан доторх хүний нэр, улсын дугаарыг ХАДГАЛАХГҮЙ.
+Зөвхөн шалтгааны ангилал, тоо, нэргүйжүүлсэн жишээг гаргана.
+"""
+import collections
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+
+import requests
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "data", "tenders_latest.json")
+URL = "https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+H = {"User-Agent": "makro-nom open-data (+https://galaa3313.github.io/makro-nom/)", "Origin": "https://shilendans.gov.mn",
+     "Referer": "https://shilendans.gov.mn/", "Accept": "application/json", "Content-Type": "application/json",
+     "address": "127.0.0.1"}                                       # address толгой заавал (байхгүй бол 400)
+COLS = [5960, 5962, 5964, 5966, 5968, 5970, 5972, 5974, 5976, 5978]  # A…J баганын id
+GROUPS = [6, 117]                                                  # 6 = ТЕЗ (яам, аймаг), 117 = төсвийн байгууллага
+PAUSE = 8                                                          # хүсэлт хооронд 8 сек (эелдэг)
+
+# --- Ангилал ---------------------------------------------------------------
+# Тендерийн код: «ХААГ/2026 01 01 082» = он + төрлийн 2 оронтой код + дугаар.
+TYPE_CODE = {"01": "works", "02": "goods", "03": "consult", "04": "service"}
+KW = [  # кодоор тодорхойлогдохгүй бол нэрээр нь таана
+    ("consult", r"зөвлөх|хяналт|зураг төсөл|судалгаа|ТЭЗҮ|аудит|үнэлгээ хийх|магадлал"),
+    ("works", r"барилга|засвар|угсралт|зам |замын|шугам|дулаалга|ажил$|ажил\b|шинэчл|сүлжээ|байгууламж"),
+    ("service", r"үйлчилгээ|хоол|харуул|цэвэрлэгээ|даатгал|тээвэр|түрээс|сургалт|арчлалт"),
+    ("goods", r"нийлүүл|тоног|төхөөрөмж|бараа|эм |эмнэлгийн хэрэгсэл|тавилга|машин|өвс|тэжээл|шатахуун|хувцас|материал|компьютер"),
+]
+def kind_of(code, name):
+    m = re.search(r"/(\d{4})(\d{2})\d+$", code or "")               # он + төрөл + дугаар
+    if m and m.group(2) in TYPE_CODE:
+        return TYPE_CODE[m.group(2)]
+    for k, rx in KW:
+        if re.search(rx, name or "", re.I):
+            return k
+    return "goods"
+
+REASONS = [  # татгалзсан шалтгааны ангилал (дараалал чухал: эхэнд таарсан нь)
+    ("НДШ / ажилтны туршлага", r"нийгмийн даатгал|НДШ|даатгуулагч|ажилласан байх|жил ажилласан|туршлагатай байх"),
+    ("Ажилтны мэргэжил, гэрчилгээ", r"мэргэжилтэй|мэргэшсэн|гэрчилгээ|зэрэг|диплом|ажилтнаар санал болгосон|инженерээр санал"),
+    ("Техник, машин механизм", r"экскаватор|машин|техник|улсын үзлэг|оншилгоо|тоног төхөөрөмж.*(өмчлөл|түрээс)|механизм"),
+    ("Санхүү, эргэлт, банк", r"санхүүгийн тайлан|борлуулалт|эргэлт|банкны|зээл|аудит"),
+    ("Ижил төстэй гэрээ, туршлага", r"ижил төстэй|гэрээний дүн|гүйцэтгэсэн гэрээ|акт"),
+    ("Тендерийн баталгаа", r"баталгаа"),
+    ("Тусгай зөвшөөрөл", r"тусгай зөвшөөрөл|лиценз"),
+    ("Техникийн нийцэл", r"техникийн тодорхойлолт|нийцээгүй|шаардлагад нийцэхгүй|загвар|үзүүлэлт"),
+    ("Албан мэдэгдэл, маягт дутуу", r"албан мэдэгдэл|маягт|ирүүлээгүй|баталгаажуулж|хавсаргаагүй"),
+    ("Үнийн эрэмбэ (хасагдаагүй, 2+ байр)", r"эрэмбэ|харьцуулах үнэ|үнээр|28\.1\.2"),
+]
+def reason_of(text):
+    for name, rx in REASONS:
+        if re.search(rx, text, re.I):
+            return name
+    return "Бусад"
+
+def anonymize(t):
+    """Хүний нэр (Б.Бат), компанийн нэр (… ХХК), улсын дугаарыг арилгана."""
+    t = re.sub(r"\s+", " ", t or "").strip()
+    t = re.sub(r"\b[А-ЯӨҮЁ]{1,2}\s?\.\s?[А-ЯӨҮЁ][а-яөүё]+", "[нэр]", t)            # Б.Билгүүдэй → [нэр]
+    t = re.sub(r"[«\"“]?[\wА-яӨөҮүЁё .\-]{2,40}[»\"”]?\s+(ХХК|ХК|ТӨХК|ББСБ|ТББ|ХЗХ)\b", "[компани]", t)
+    t = re.sub(r"\b\d{4}\s?[А-ЯӨҮЁ]{2,3}\b", "[улсын дугаар]", t)                    # 3482УБ
+    return t[:220] + ("…" if len(t) > 220 else "")
+
+def num(v):
+    try:
+        n = round(float(str(v).replace(",", "").replace(" ", "")))
+        return n if n > 0 else None
+    except Exception:
+        return None
+
+NO_WIN = re.compile(r"ирээгүй|ороогүй|хүчингүй|цуцал|зарлаагүй|зарлагдаагүй|эхлээгүй|байхгүй|шалгараагүй|үнэлээгүй|дахин зарла|^[-–—.\s\d]*$", re.I)
+
+def months_back(n):
+    d = dt.date.today()
+    y, m = d.year, d.month
+    for _ in range(n):
+        yield y, m
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+
+def fetch(group, y, m):
+    body = {"reportFormId": 1831, "columns": COLS, "years": [y], "months": [m], "reportGroupIds": [group], "tez": [], "ttz": [], "orgs": []}
+    r = requests.post(URL, headers=H, json=body, timeout=240)
+    if r.status_code in (403, 429):
+        sys.exit(f"Шилэн данс {r.status_code} буцаалаа — зогсов (хүчээр оролдохгүй)")
+    r.raise_for_status()
+    d = r.json()
+    return d if isinstance(d, list) else []
+
+def main():
+    lots, rej, calls = {}, [], []
+    for y, m in reversed(list(months_back(3))):                  # хуучнаас шинэ рүү: шинэ тайлан давамгайлна
+        for g in GROUPS:
+            try:
+                rows = fetch(g, y, m)
+                calls.append(f"{g}/{y}-{m:02d}: {len(rows)}")
+            except SystemExit:
+                raise
+            except Exception as e:
+                calls.append(f"{g}/{y}-{m:02d}: алдаа {str(e)[:60]}")
+                continue
+            finally:
+                time.sleep(PAUSE)
+            rows.sort(key=lambda r: (r.get("registerNo") or r.get("name") or "", r.get("line") or 0))
+            cur = None                                            # татгалзсан мөр нь дээрх тендерт хамаарна
+            for r in rows:
+                org = r.get("registerNo") or r.get("name") or ""
+                if r.get("A") and r.get("B"):
+                    code, name = r["A"].strip(), re.sub(r"\s+", " ", r["B"]).strip()
+                    key = f"{org}|{code}|{name[:60].lower()}"
+                    win = (r.get("G") or "").strip()
+                    lot = lots.get(key, {})
+                    lot.update({k: v for k, v in {
+                        "code": code, "name": name[:200], "org": (r.get("name") or "")[:120], "gov": r.get("refTypeName"),
+                        "budget": num(r.get("C")), "contract": num(r.get("D")), "method": (r.get("E") or "")[:60],
+                        "winner": win[:120] if win and not NO_WIN.search(win) else None, "date": (r.get("J") or "")[:10] or None,
+                        "kind": kind_of(code, name), "ym": f"{y}-{m:02d}"}.items() if v not in (None, "")})
+                    lots[key] = lot
+                    cur = (org, lot["kind"])
+                if r.get("I") and cur and cur[0] == org:          # татгалзсан шалтгаан
+                    rej.append((cur[1], r["I"]))
+    # --- Нэгтгэл -----------------------------------------------------------
+    L = list(lots.values())
+    cats, stats = {}, {}
+    for k in TYPE_CODE.values():
+        items = [x for x in L if x["kind"] == k]
+        items.sort(key=lambda x: (x.get("ym", ""), x.get("date") or "", x.get("budget") or 0), reverse=True)
+        open_ = [x for x in items if not x.get("winner")]          # шалгарсан нь тайлагнагдаагүй = явагдаж буй/зарласан
+        done = [x for x in items if x.get("winner")]
+        cats[k] = [dict(x, status="явагдаж буй" if not x.get("winner") else "шалгарсан") for x in (open_[:12] + done[:8])]
+        rk = [t for kk, t in rej if kk == k]
+        rc = collections.Counter(reason_of(t) for t in rk)
+        ex = {}
+        for t in rk:                                              # ангилал бүрт 2 нэргүй жишээ
+            c = reason_of(t)
+            if len(ex.setdefault(c, [])) < 2:
+                ex[c].append(anonymize(t))
+        stats[k] = {"lots": len(items), "budget": sum(x.get("budget") or 0 for x in items), "awarded": len(done),
+                    "rejections": len(rk), "reasons": [[c, n, ex.get(c, [])] for c, n in rc.most_common(8)],
+                    "methods": collections.Counter((x.get("method") or "?")[:25] for x in items).most_common(5)}
+    out = {"updated": dt.date.today().isoformat(), "source": "Шилэн данс · 1831-р маягт (тендерийн ерөнхий мэдээлэл), нээлттэй өгөгдөл",
+           "months": sorted({x.get("ym") for x in L if x.get("ym")}), "calls": calls, "cats": cats, "stats": stats}
+    if not L:
+        sys.exit("Өгөгдөл ирсэнгүй — хуучин файлыг хэвээр үлдээв. " + "; ".join(calls))
+    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("OK", len(L), "тендер,", len(rej), "татгалзсан шалтгаан |", "; ".join(calls))
+    for k, s in stats.items():
+        print(k, s["lots"], "тендер", s["rejections"], "татгалзал", s["reasons"][:3] and [r[:2] for r in s["reasons"][:4]])
+
+if __name__ == "__main__":
+    main()
