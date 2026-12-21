@@ -18,6 +18,13 @@
   .exrow select{width:100%} th.sort{cursor:pointer} th.sort:hover{color:var(--acc)}
   .pbar{display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
   .pbar .tr{height:14px;background:var(--bg);border-radius:7px;overflow:hidden} .pbar .tr i{display:block;height:100%;background:var(--acc);border-radius:7px}
+  .adv-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--card)}  /* салбарын карт */
+  .adv-sec h3{margin:0 0 4px;font-size:17px}
+  .adv-it{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 0;border-top:1px dashed var(--line)}  /* нэг зөвлөмж */
+  .lv{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;height:fit-content}  /* түвшин */
+  .lv-hiih{background:#e3f4ea;color:#11743c} .lv-anhaar{background:#fff3df;color:#9a5b00} .lv-bitgii{background:#fde7e7;color:#b3261e}
+  .top5 li{margin:6px 0}
+  .seas td.c{font-size:11px;text-align:center;padding:4px 2px}  /* улирлын хүснэгтийн нүд */
   .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--mut)}
   main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
   h1{font-size:22px;margin:4px 0 2px} h2{font-size:16px;margin:0 0 8px}
@@ -89,6 +96,7 @@
 <!-- Табын мөр: дашбоард / ном / код ба заавар -->
 <nav class="tabs" role="tablist">
   <button class="tab on" data-p="dash">📊 Дашбоард</button>
+  <button class="tab" data-p="adv">💡 Зөвлөмж</button>
   <button class="tab" data-p="prices">🛒 Үнэ</button>
   <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
   <button class="tab" data-p="house">🏠 Байр</button>
@@ -104,6 +112,8 @@
 <main>
   <h1>Төгрөгийн ханшийн загвар</h1>
   <div class="sub" id="upd"></div>
+  <!-- Нүүрэн дээрх товч дүгнэлт: дарахад «Зөвлөмж» таб руу шилжинэ -->
+  <div class="card" id="dash-top" style="cursor:pointer;border-left:4px solid var(--hl)" onclick="document.querySelector('.tab[data-p=adv]').click()"></div>
 
   <!-- Өнөөдрийн өгөгдөл (өдөр бүр 10:07-д GitHub Actions шинэчилнэ) -->
   <div class="card" style="margin-top:12px">
@@ -218,6 +228,21 @@
 
 <!-- 4-р цонх: арга зүй ба API заавар (docs/*.md) -->
 <!-- ============ 5. Үнэ ба таамаг ============ -->
+<section class="pane" id="pane-adv"><main>
+  <h2>Гол дүгнэлт ба салбар бүрийн зөвлөмж</h2>
+  <p class="sub" id="adv-sub"></p>
+  <div class="card"><h3 style="font-size:16px">🎯 5 гол дүгнэлт</h3><ol class="top5" id="adv-top"></ol></div>
+  <div class="card" id="infl-card"></div>
+  <div class="btns" id="adv-filter" style="margin:12px 0"></div>
+  <div id="adv-list"></div>
+  <div class="card"><h3 style="font-size:16px">📅 Аль сард авбал хямд вэ? (сүүлийн 8 жилийн улирлын хэв маяг)</h3>
+    <p class="sub">Ногоон = чигээсээ хямд сар, улаан = үнэтэй сар. Тоо = чигээс хазайх % (УБ, ҮСХ).</p>
+    <div style="overflow-x:auto"><table class="seas" id="adv-seas"></table></div></div>
+  <details class="box"><summary><b>Зөвлөмж хэрхэн гардаг вэ?</b></summary>
+    <p>Зөвлөмж бүрийн тоо ҮСХ, Монголбанк, Дэлхийн банкны өгөгдлөөс <b>автоматаар</b> тооцогддог. Өгөгдөл шинэчлэгдэх бүрт (сар бүрийн 16-нд) зөвлөмж ч өөрчлөгдөнө.</p>
+    <p><b>Хийх</b> = магадлал өндөр, ашиг тодорхой. <b>Анхаар</b> = эрсдэлээ хуваах, хамгаалах. <b>Бүү</b> = одоогийн нөхцөлд алдагдалтай.</p>
+    <p>Энэ нь санхүүгийн зөвлөх үйлчилгээ биш. Загварын таамаг, түүхэн хэв маяг дээр суурилсан тул шийдвэр гаргахдаа өөрийн нөхцөлөө харгалзана уу.</p></details>
+</main></section>
 <section class="pane" id="pane-prices"><main>
   <h1>Өргөн хэрэглээний бараа, шатахуун, махны үнэ</h1>
   <div class="sub" id="pr-sub"></div>
@@ -778,6 +803,40 @@ const AIM = {"Total": "Улсын дүн", "Ulaanbaatar": "Улаанбаата�
   "Khentii": "Хэнтий", "Darkhan-Uul": "Дархан-Уул", "Orkhon": "Орхон", "Govisumber": "Говьсүмбэр"};
 const DIST = {Bayangol: "Баянгол", Bayanzurkh: "Баянзүрх", Songinokhairkhan: "Сонгинохайрхан", Sukhbaatar: "Сүхбаатар", "Khan-Uul": "Хан-Уул", Chingeltei: "Чингэлтэй", Average: "Дундаж"};
 
+
+// ----- 10.0 Зөвлөмж -----
+const LV = {hiih: "✅ Хийх", anhaar: "⚠ Анхаар", bitgii: "⛔ Бүү"};          // түвшний нэр
+const MNM = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+function renderAdvice(f = "all") {
+  if (!AN?.advice) return;
+  $("adv-sub").textContent = `Шинэчилсэн: ${AN.updated.replace("T", " ")} · бүх тоо өгөгдөл шинэчлэгдэх бүрт автоматаар дахин тооцогдоно`;
+  $("adv-top").innerHTML = AN.advice_top.map(x => `<li>${esc(x)}</li>`).join("");
+  // Салбарын шүүлтүүр товчнууд
+  $("adv-filter").innerHTML = `<button class="btn ${f === "all" ? "pri" : ""}" onclick="renderAdvice('all')">Бүх салбар</button>` +
+    AN.advice.map((s, i) => `<button class="btn ${f === i ? "pri" : ""}" onclick="renderAdvice(${i})">${s.icon} ${esc(s.name.split(",")[0])}</button>`).join("");
+  // Салбар бүрийн карт
+  $("adv-list").innerHTML = AN.advice.filter((s, i) => f === "all" || f === i).map(s => `<div class="adv-sec">
+    <h3>${s.icon} ${esc(s.name)}</h3><p class="sub" style="margin:0 0 6px">${esc(s.summary)}</p>
+    ${s.items.map(x => `<div class="adv-it"><span class="lv lv-${x.level}">${LV[x.level]}</span>
+      <div><b>${esc(x.do)}</b><div style="font-size:13px;margin-top:2px">🕒 <b>${esc(x.when)}</b></div>
+      <div class="sub" style="font-size:13px;margin-top:2px">Яагаад: ${esc(x.why)}</div></div></div>`).join("")}</div>`).join("");
+  // Инфляцын задаргаа: ханш + шатахуун + бусад
+  const I = AN.inflation;
+  $("infl-card").innerHTML = I ? `<h3 style="font-size:16px">📈 Инфляцын таамаг (12 сар): ${fmt(I.now, 1)}% → <b>${fmt(I.fc, 1)}%</b></h3>
+    <div class="formula">Инфляц ≈ суурь ${fmt(I.base, 1)}% + ханшийн нөлөө (${fmt(I.per_fx10, 1)} пп / 10%, ${I.lag} сар хоцорно) + шатахууны нөлөө (${fmt(I.per_fuel10, 1)} пп / 10%, 3 сар хоцорно).
+    Одоогийн таамгаар ханш <b>+${fmt(I.fx_part, 1)} пп</b>, шатахуун <b>+${fmt(I.fuel_part, 1)} пп</b> нэмнэ. R² ${fmt(I.r2, 2)}.</div>
+    <p class="sub" style="font-size:13px">Тээврийн зардал шатахуунаар дамжиж хүнс, барилгын материал бүгдэд нөлөөлдөг тул шатахуун инфляцын гол хөдөлгүүрийн нэг.</p>` : "";
+  // Улирлын хүснэгт: бараа × сар
+  const G = AN.goods.filter(g => g.season);
+  $("adv-seas").innerHTML = `<tr><th>Бараа</th>${MNM.map(m => `<th class="c">${m}</th>`).join("")}<th class="n">Хямд</th></tr>` + G.map(g => {
+    const mx = Math.max(...g.season.by_month.map(Math.abs)) || 1;
+    return `<tr><td style="font-size:12.5px">${esc(g.name.split(" (")[0])}</td>${g.season.by_month.map(v => {
+      const a = Math.min(1, Math.abs(v) / mx) * .55;                       // өнгөний эрч
+      return `<td class="c" style="background:${v < 0 ? `rgba(17,116,60,${a})` : `rgba(179,38,30,${a})`}">${v > 0 ? "+" : ""}${fmt(v, 0)}</td>`;
+    }).join("")}<td class="n"><b>${g.season.low}-р сар</b></td></tr>`;
+  }).join("");
+}
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
@@ -982,7 +1041,9 @@ async function openExplorer(name) {                                       // б�
 let exInit = false;
 document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
 
-renderPrices(); renderFuel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
+renderAdvice(); renderPrices();
+if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
+ renderFuel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").innerHTML = DOCS;
