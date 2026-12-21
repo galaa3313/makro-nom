@@ -65,7 +65,9 @@ def is_time(v):
 def fix_t(s):
     """ҮСХ-ны үсгийн алдааг засна: «22026-08» → «2026-08»."""
     s = s.strip()
-    return s[1:] if re.match(r"^2\d{4}-", s) else s
+    s = s[1:] if re.match(r"^2\d{4}-", s) else s
+    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})$", s)            # долоо хоногийн огноо → YYYY-MM-DD
+    return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else s
 
 
 def post(path, sel):

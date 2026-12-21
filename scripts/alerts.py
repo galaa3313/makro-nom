@@ -61,7 +61,12 @@ def collect():
                     ("beef", "Beef, with bones"), ("flour", "Flour, first grade"), ("rice", "Rice")):
         if gk in G:
             g = G[gk]
-            v[key] = (g["now"], g["now_since"]) if g.get("now") else (g["last"], g["period"])   # шинэ шийдвэрийн үнэ байвал түүгээр
+            if g.get("now"):
+                v[key] = (g["now"], g["now_since"])                       # шатахуун: хамгийн шинэ (ҮСХ долоо хоног / шийдвэр)
+            elif g.get("week") and g["week_date"][:7] >= g["period"]:
+                v[key] = (g["week"], g["week_date"])                      # бусад бараа: ҮСХ-ны долоо хоногийн үнэ
+            else:
+                v[key] = (g["last"], g["period"])
     F = a.get("finance", {})
     if F.get("deposit"):
         v["dep12"] = (F["deposit"]["mnt12"], F["deposit"]["period"])

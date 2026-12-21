@@ -169,10 +169,29 @@ if ai is not None:
         if g["key"].startswith("Gasoline"):
             g["fc_pct"], g["fc_price"], g["fuel_model"] = scen[0]["pct"], scen[0]["price"], True
 
-# Засгийн газрын шийдвэрээр өөрчлөгдсөн одоогийн шатахууны үнэ (ҮСХ-ээс шинэ бол)
+# Одоогийн шатахууны үнэ = хамгийн шинэ нь: (а) ҮСХ-ны ДОЛОО ХОНОГИЙН үнэ (автомат), (б) fuel_now.json (Засгийн газрын шийдвэр, гараар)
 fn_p = os.path.join(D, "fuel_now.json")
-if os.path.exists(fn_p):
-    FN = json.load(open(fn_p, encoding="utf-8"))
+wk_p = os.path.join(D, "weekly.json")
+WK = {}                                                               # ҮСХ долоо хоног: барааны нэр → (огноо, үнэ, өмнөх)
+if os.path.exists(wk_p):
+    for it in json.load(open(wk_p, encoding="utf-8"))["items"]:
+        WK[it["k"][0]] = it
+WMAP = {"Gasoline, AI-92": "Petrol, A-92,  l", "Diesel": "Diesel fuel,  l", "Mutton, with bones": "Mutton, kg", "Beef, with bones": "Beef, kg",
+        "Beef, without bones": "Beef, without bones, kg", "Horse meat": "Horse meat, kg", "Goat meat": "Goat meat, kg",
+        "Flour, first grade": "Flour, grade 1, prepacked, kg", "Flour, second grade": "Flour, grade 2, prepacked, kg", "Rice": "Rice, prepacked, kg",
+        "Sugar": "Sugar, prepacked, kg, imported", "Vegetable oil": "Vegetable oil, l, imported", "Egg": "Egg, piece, domestic", "Milk, cows": "Milk, fresh, not pasteurised, l"}
+for g in goods:                                                       # бараа бүрт ҮСХ-ны сүүлийн долоо хоногийн үнэ
+    w = WK.get(WMAP.get(g["key"], ""))
+    if w:
+        g.update(week=w["price"], week_date=w["date"], week_prev=w["prev"])
+FN = json.load(open(fn_p, encoding="utf-8")) if os.path.exists(fn_p) else {}
+for k, gk in (("ai92", "Petrol, A-92,  l"), ("diesel", "Diesel fuel,  l")):
+    w = WK.get(gk)
+    if w and (k not in FN or w["date"] >= FN[k]["since"]):            # ҮСХ шинэ бол гар оруулгыг орлоно
+        FN[k] = {"price": w["price"], "since": w["date"], "src": "https://data.1212.mn (ҮСХ, долоо хоногийн үнэ DT_NSO_0600_001V4)",
+                 "note": "ҮСХ-ны албан долоо хоногийн үнэ (автомат)", "auto": True}
+OUT["fuel_now"] = FN
+if FN:
     for g in goods:
         k = "ai92" if g["key"].startswith("Gasoline") else "diesel" if g["key"] == "Diesel" else None
         if k and k in FN and FN[k]["since"][:7] > g["period"]:
@@ -202,7 +221,6 @@ if dz is not None and "fuel" in OUT:
     jj = pd.concat([P["cpi_yoy"].rename("c"), (np.log(dz).diff(12) * 100).shift(3).rename("f")], axis=1).dropna()
     k_cpi_d = float(np.polyfit(jj["f"], jj["c"], 1)[0]) if len(jj) > 24 else None
     L_T, C_L, BBL = 1190, 400, 7.45                                  # литр/тонн, зардал ₮/л, баррель/тонн
-    FN = json.load(open(fn_p, encoding="utf-8")) if os.path.exists(fn_p) else {}
     now = FN.get("diesel", {}).get("price") or float(dz.iloc[-1])
     br_now = float(brent.iloc[-1]); fx_fc = BASE * (1 + FC / 100)
     border_known = {"summer": 1253, "winter": 1551, "brent_oct": float(brent[pd.Period("2026-10", "M")]) if pd.Period("2026-10", "M") in brent.index else 125.0}
@@ -592,8 +610,8 @@ dz_s = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": "Diesel
 hist = {"times": [str(i) for i in hidx], "ai92": tolist(ai_s[~ai_s.index.duplicated()] if ai_s is not None else None, hidx),
         "diesel": tolist(dz_s[~dz_s.index.duplicated()] if dz_s is not None else None, hidx),
         "brent": tolist(brent, hidx), "usd": tolist(usd, hidx), "policy": tolist(P["policy_rate"], hidx), "cpi": tolist(P["cpi_yoy"], hidx)}
-if os.path.exists(fn_p):                                              # Засгийн газрын шийдвэрийн шинэ үнийг сүүлийн цэг болгон нэмнэ
-    FN2 = json.load(open(fn_p, encoding="utf-8"))
+if FN:                                                                # хамгийн шинэ үнийг графикийн сүүлийн цэг болгон нэмнэ
+    FN2 = FN
     nm = max(FN2[k]["since"][:7] for k in ("ai92", "diesel") if k in FN2)
     if nm not in hist["times"]:
         hist["times"].append(nm)

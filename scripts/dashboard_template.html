@@ -1016,7 +1016,7 @@ $("al-perm").onclick = async () => { try { await Notification.requestPermission(
 
 
 // ----- 10.9 Шатахууны бодит өртөг ба импортлогчийн ашиг (тооцоолуур) -----
-const FUELK = {ai92: {n: "АИ-92", L: 1342, b: 705, now: 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: 1551, now: 5300, old: 5700}};  // L = 1 тонн дахь литр
+const FUELK = {ai92: {n: "АИ-92", L: 1342, b: 705, now: AN?.fuel_now?.ai92?.price || 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: 1551, now: AN?.fuel_now?.diesel?.price || 5300, old: 5700}};  // L = 1 тонн дахь литр; одоогийн үнэ ҮСХ долоо хоног/шийдвэрээс
 function fcCalc() {
   const k = $("fc-k").value, F = FUELK[k], fx = +$("fc-fx").value, B = +$("fc-b").value, C = +$("fc-c").value, T = +$("fc-t").value;
   const imp = B * fx / F.L;                                                // импортын өртөг ₮/л = $/т × ханш ÷ литр/т
@@ -1180,7 +1180,7 @@ function renderPrices(g = "all") {
   const rows = AN.goods.filter(x => g === "all" || x.group === g);
   $("pr-sub").textContent = `Улаанбаатар · ${mnName(AN.goods[0].period)} · ҮСХ · таамаг ${MODEL.horizon} хүртэл (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)`;
   $("pr-tab").innerHTML = `<tr><th>Бараа</th><th class="n">Одоо</th><th>3 жил</th><th class="n">Жилд өссөн</th><th class="n">12 сарын дараа</th><th class="n">Таамаг %</th><th>Ханшийн нөлөө (β)</th></tr>` +
-    rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n">${x.now ? `<b>${fmt(x.now)}₮</b><div class="sub" style="font-size:11.5px">${esc(x.now_since.slice(5))}-наас · <a href="${esc(x.now_src)}" target="_blank" rel="noopener">эх сурвалж</a><br>ҮСХ ${mnName(x.period)}: ${fmt(x.last)}₮</div>` : fmt(x.last) + "₮"}</td>
+    rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n">${!x.now && x.week ? `<b>${fmt(x.week)}₮</b><div class="sub" style="font-size:11.5px">${esc(x.week_date.slice(5))} долоо хоног (ҮСХ)${x.week_prev && x.week_prev !== x.week ? ` · өмнөх 7 хоногоос ${sgn((x.week / x.week_prev - 1) * 100)}%` : ""}<br>сарын дундаж ${fmt(x.last)}₮</div>` : x.now ? `<b>${fmt(x.now)}₮</b><div class="sub" style="font-size:11.5px">${esc(x.now_since.slice(5))}${(x.now_note || "").includes("автомат") ? " долоо хоног (ҮСХ)" : "-наас · шийдвэр"} · <a href="${esc(x.now_src.startsWith("http") ? x.now_src.split(" ")[0] : "#")}" target="_blank" rel="noopener">эх сурвалж</a><br>ҮСХ ${mnName(x.period)}: ${fmt(x.last)}₮</div>` : fmt(x.last) + "₮"}</td>
       <td>${spark(x.spark)}</td><td class="n ${x.yoy > 10 ? "neg" : x.yoy < 0 ? "pos" : ""}">${sgn(x.yoy)}%</td><td class="n"><b>≈${fmt(x.fc_price)}₮</b></td>
       <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${sgn(x.fc_pct)}%</td>
       <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag} сарын дараа дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("");
@@ -1298,6 +1298,7 @@ const EXDS = [["prices", "Гол барааны үнэ (аймаг, сараар
   ["mb_loans_region", "🏦 Зээл (аймгаар)"], ["mb_sme_loans", "🏦 БЖДҮ зээл"], ["loans_class", "🏦 Зээлийн чанар (чанаргүй, хугацаа хэтэрсэн)"],
   ["mb_mortgage_out", "🏠 Ипотекийн үлдэгдэл"], ["mb_mortgage_new", "🏠 Шинэ ипотек"], ["mb_mortgage_rate", "🏠 Ипотекийн хүү, хугацаа"], ["mb_mortgage_region", "🏠 Ипотек (байршлаар)"], ["mb_mortgage_borrow", "🏠 Ипотек (зээлдэгчдээр)"],
   ["mb_money", "💵 Мөнгөний нийлүүлэлт"], ["gov_debt", "🌐 Засгийн газрын өр"], ["gov_debt_repay", "🌐 Өрийн эргэн төлөлт"], ["ext_debt", "🌐 Нийт гадаад өр"],
+  ["weekly_ub", "📅 Долоо хоногийн үнэ (УБ: шатахуун, мах, гурил...)"], ["weekly_aimag", "📅 Долоо хоногийн үнэ (аймгууд)"],
   ["budget_rev", "🏛 Төсвийн орлого"], ["budget_exp", "🏛 Төсвийн зарлага"], ["budget_bal", "🏛 Төсвийн тэнцэл"], ["budget_func", "🏛 Зарлага чиг үүргээр"]];
 async function exLoad(name) {                                             // JSON-ыг ачаалж кэшлэнэ
   if (EX.cache[name]) return EX.cache[name];
@@ -1308,12 +1309,12 @@ async function exLoad(name) {                                             // JSO
 $("ex-ds").innerHTML = EXDS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("");
 async function exPick(name) {
   const d = await exLoad(name); if (!d) return; EX.ds = d;
-  $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(dm)}<select data-i="${i}">${d.dimValues[i].map(v => `<option>${esc(v)}</option>`).join("")}</select></label>`).join("");
+  $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(dm)}<select data-i="${i}">${d.dimValues[i].map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></label>`).join("");
   // Анхны сонголт: Улаанбаатар + бензин гэх мэт ухаалаг утга
   $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|Gasoline|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
 }
 $("ex-ds").onchange = () => exPick($("ex-ds").value);
-const freqOf = t => /^\d{4}-\d{2}$/.test(t) ? 12 : /^\d{4}-\d$/.test(t) ? 4 : 1;   // сар/улирал/жил
+const freqOf = t => /^\d{4}-\d{2}-\d{2}$/.test(t) ? 52 : /^\d{4}-\d{2}$/.test(t) ? 12 : /^\d{4}-\d$/.test(t) ? 4 : 1;   // долоо хоног/сар/улирал/жил
 $("ex-add").onclick = () => {
   const d = EX.ds; if (!d) return;
   const k = [...$("ex-dims").querySelectorAll("select")].map(s => s.value);
@@ -1332,7 +1333,7 @@ function exForecast(times, v) {                                           // э�
   const g = (lv[n - 1] - lv[n - 1 - back]) / back;                        // нэг үеийн дундаж өсөлт
   const ch = []; for (let i = f; i < n; i++) ch.push(lv[i] - lv[i - f]);
   const sd = Math.sqrt(ch.reduce((s, x) => s + (x - g * f) ** 2, 0) / Math.max(1, ch.length - 1));
-  const steps = f === 12 ? 12 : f === 4 ? 4 : 3, last = pts[n - 1][1];
+  const steps = f === 52 ? 52 : f === 12 ? 12 : f === 4 ? 4 : 3, last = pts[n - 1][1];
   return {g, sd, steps, f, last, lastT: pts[n - 1][0], path: Array.from({length: steps}, (_, h) => {
     const k = h + 1, m = Math.exp(g * k), e = sd * Math.sqrt(k / f);
     return {mid: last * m, lo: last * m * Math.exp(-e), hi: last * m * Math.exp(e)};
