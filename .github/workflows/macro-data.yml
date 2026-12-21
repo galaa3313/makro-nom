@@ -40,6 +40,10 @@ jobs:
           FORCE_REPORT: ${{ github.event.inputs.force_report || '0' }}
         run: python scripts/fetch_all.py
 
+      # 4-1. ҮСХ-ны долоо хоногийн үнэ (шатахуун, мах, гурил) → data/weekly.json
+      - name: Долоо хоногийн үнэ
+        run: python scripts/weekly_fetch.py || echo "долоо хоногийн үнэ алдаатай"
+
       # 4а. Дохио: ханш, нөөц, хүү өөрчлөгдвөл ба бондын хугацаа/мэдээ → Telegram + data/alerts.json
       - name: Дохио
         env:
