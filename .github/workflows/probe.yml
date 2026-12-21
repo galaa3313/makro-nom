@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): Шилэн дансны нээлттэй өгөгдлийн хуудас аль хаягаас өгөгдөл авдгийг олох
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй өгөгдлийн хүсэлтийн хэлбэр
 name: probe
 on: workflow_dispatch
 jobs:
@@ -8,10 +8,12 @@ jobs:
       - run: |
           set +e
           curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
-          for s in $(grep -oE '/static/js/[^"]+\.js' /tmp/h | sort -u); do
-            curl -s -m 60 "https://shilendans.gov.mn$s" > /tmp/j
-            echo "=== $s $(wc -c </tmp/j)"
-            grep -oE '"https?://[^"]{4,120}"' /tmp/j | sort -u | head -30
-            grep -oE '"/?api/[^"]{1,100}"' /tmp/j | sort -u | head -100
-            grep -oE '[a-zA-Z_]*[Oo]pen[Dd]ata[a-zA-Z_/]*' /tmp/j | sort -u | head -40
-          done
+          M=$(grep -oE '/static/js/main[^"]+\.js' /tmp/h | head -1)
+          curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/j').read()
+          for pat in ['back.shilendans.gov.mn/proxy','exportOpenData','openData','opendata/','/openData/']:
+              for m in list(re.finditer(re.escape(pat), s))[:6]:
+                  print('---',pat,m.start()); print(s[max(0,m.start()-300):m.start()+400].replace('\n',' '))
+          PY
