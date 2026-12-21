@@ -1,0 +1,35 @@
+# УИХ-ын гишүүдийн хөрөнгө, орлогын мэдүүлэг (parliament.mn + ХАСХОМ) → data/officials.json
+name: Гишүүдийн мэдүүлэг
+
+on:
+  schedule:
+    - cron: "29 22 * * 0"       # Даваа 06:29 (УБ цаг) — 7 хоногт 1 удаа (мэдүүлэг жилд 1 удаа шинэчлэгдэнэ)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: makro-data
+  cancel-in-progress: false
+
+jobs:
+  officials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      # 126 гишүүн × (жагсаалт + дэлгэрэнгүй + ХАСХОМ), хүсэлт хооронд 2.5 сек
+      - name: Мэдүүлэг татах
+        run: python scripts/officials_fetch.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/officials.json
+          git diff --cached --quiet || git commit -m "гишүүд: $(date -u +%F)"
+          git pull --rebase -q && git push -q
