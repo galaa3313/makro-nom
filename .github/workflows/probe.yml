@@ -1,0 +1,17 @@
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): Шилэн дансны нээлттэй өгөгдлийн хуудас аль хаягаас өгөгдөл авдгийг олох
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
+          for s in $(grep -oE '/static/js/[^"]+\.js' /tmp/h | sort -u); do
+            curl -s -m 60 "https://shilendans.gov.mn$s" > /tmp/j
+            echo "=== $s $(wc -c </tmp/j)"
+            grep -oE '"https?://[^"]{4,120}"' /tmp/j | sort -u | head -30
+            grep -oE '"/?api/[^"]{1,100}"' /tmp/j | sort -u | head -100
+            grep -oE '[a-zA-Z_]*[Oo]pen[Dd]ata[a-zA-Z_/]*' /tmp/j | sort -u | head -40
+          done
