@@ -19,7 +19,7 @@ jobs:
               except Exception: return r.status_code, r.text[:200]
           org=3616
           st,rec=g("/reportFormOrganizationRecurrings/portal",{"year":2025,"reportGroupId":117,"reportFormTypeId":1},{"orgId":str(org)})
-          recs=[y for x in rec["data"] for y in x["reportFormOrganizationRecurrings"]]
+          recs=[y for x in rec["data"] for y in (x.get("reportFormOrganizationRecurrings") or [])]; print("data item keys",[list(x.keys()) for x in rec["data"]][:3])
           print("forms:",len(recs)); r0=recs[0]
           print("rec keys",list(r0.keys())); print(json.dumps({k:v for k,v in r0.items() if k!="reportFormDatas"},ensure_ascii=False)[:700])
           print("rfd keys",list(r0["reportFormDatas"][0].keys()))
