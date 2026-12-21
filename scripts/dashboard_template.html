@@ -499,7 +499,7 @@ function openInd(i) {
     <div class="sh-h">${impTag(d.impact)}<div><h2>${esc(d.name)}</h2><div class="sub">${IMP[d.impact][0]} · ${esc(d.src)}</div></div></div>
     <table class="ff"><tr><th>Бодит (одоо)</th><th>Өмнөх</th><th>Өөрчлөлт</th></tr>
       <tr><td class="big ${v.cls}">${c == null ? "—" : fmt(c, d.dec) + d.unit}</td><td class="big">${p == null ? "—" : fmt(p, d.dec) + d.unit}</td>
-      <td class="big ${v.cls}">${v.ch == null ? "—" : (v.ch > 0 ? "+" : "") + fmt(v.ch, d.dec) + (v.pct != null ? ` (${v.pct > 0 ? "+" : ""}${fmt(v.pct, 1)}%)` : "")}</td></tr>
+      <td class="big ${v.cls}">${v.ch == null ? "—" : (v.ch > 0 ? "+" : "") + fmt(v.ch, d.dec) + (d.unit === "%" ? " пп" : (v.pct != null ? ` (${v.pct > 0 ? "+" : ""}${fmt(v.pct, 1)}%)` : ""))}</td></tr>
       <tr><td class="sub">${esc(d.curL(m))}</td><td class="sub">${esc(d.prevL(m))}</td><td><span class="pill ${v.cls}">${v.txt}</span></td></tr></table>
     ${levelNote(d, c, m) ? `<p class="note">${levelNote(d, c, m)}</p>` : ""}
     ${effect ? `<div class="box ${v.cls}"><b>Энэ удаагийн нөлөө:</b> ${effect}</div>` : ""}
