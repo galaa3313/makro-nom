@@ -3959,6 +3959,963 @@
 "batch": "nso_20261221-1433.zip",
 "at": "2026-12-21T14:50:52+00:00",
 "title": "NUMBER OF TOTAL BUSH AND TREES OF FRUITS, by type of crop, bag, khoroo, and by year by Indicator, Region and Year"
+},
+"Industry, service/Agriculture/DT_NSO_1002_014V1.px": {
+"updated": "2026-01-15T11:37:05",
+"ok": true,
+"cells": 336,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:52:56+00:00",
+"title": "NUMBER OF FARMER ENTERPRISES, by aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Construction/CONSTRUCTION, CAPITAL REPAIRS PERFORMED BY DOMESTIC ENTERPRISES, by soum and district,/DT_NSO_0902_008V1.px": {
+"updated": "2026-11-16T15:08:22",
+"ok": true,
+"cells": 41216,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:53:07+00:00",
+"title": "CONSTRUCTION, CAPITAL REPAIRS PERFORMED BY DOMESTIC ENTERPRISES, by soum, district, and by quarter by Region and Quarter"
+},
+"Industry, service/Construction/CONSTRUCTION, CAPITAL REPAIRS PERFORMED BY DOMESTIC ENTERPRISES, by soum and district,/DT_NSO_0902_008V2.px": {
+"updated": "2026-02-25T15:23:07",
+"ok": true,
+"cells": 13248,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:53:17+00:00",
+"title": "CONSTRUCTION, CAPITAL REPAIRS PERFORMED BY DOMESTIC ENTERPRISES, by soum, district, and by year by Region and Year"
+},
+"Industry, service/Construction/DT_NSO_0902_002V1.px": {
+"updated": "2026-11-16T10:15:36",
+"ok": true,
+"cells": 48832,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:53:28+00:00",
+"title": "CONSTRUCTION, CAPITAL REPAIRS AND MAINTENANCES, by type of construction, aimags and the Capital, and by quarter (cumulat"
+},
+"Industry, service/Construction/DT_NSO_0902_003V1.px": {
+"updated": "2026-12-04T12:27:08",
+"ok": true,
+"cells": 370,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:53:38+00:00",
+"title": "GROUPING OF CONSTRUCTION ENTERPRISES, by amount of completed construction, capital repairs and maintenance, and by year "
+},
+"Industry, service/Construction/DT_NSO_0902_004V1.px": {
+"updated": "2026-02-25T15:30:58",
+"ok": true,
+"cells": 444,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:53:47+00:00",
+"title": "STRUCTURE OF CONSTRUCTION, CAPITAL REPAIRS AND MAINTENANCE, by type of construction, and by year by Indicator and Year"
+},
+"Industry, service/Construction/DT_NSO_0902_005V1.px": {
+"updated": "2026-04-14T15:46:57",
+"ok": true,
+"cells": 115,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:53:55+00:00",
+"title": "COMMISSIONED CONSTRUCTION AND CAPITAL REPAIRS, by type and capacity of construction, and by year by Indicator and Year"
+},
+"Industry, service/Construction/DT_NSO_0902_006V1.px": {
+"updated": "2026-11-16T08:49:20",
+"ok": true,
+"cells": 906,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:54:03+00:00",
+"title": "CONSTRUCTION, CAPITAL REPAIRS AND MAINTENANCE, by type of enterprises, and by quarter (cumulative) by Indicator and Quar"
+},
+"Industry, service/Construction/DT_NSO_0902_009V1.px": {
+"updated": "2026-02-25T15:31:23",
+"ok": true,
+"cells": 8288,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:54:14+00:00",
+"title": "COMMISSIONED CONSTRUCTION, CAPITAL REPAIRS AND MAINTENANCE, by type of construction, aimags and the Capital, and by year"
+},
+"Industry, service/Construction/DT_NSO_1100_015V2.px": {
+"updated": "2026-10-19T14:48:59",
+"ok": true,
+"cells": 640,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:54:22+00:00",
+"title": "CONSTRUCTION COST INDEX,construction type by quarter"
+},
+"Industry, service/Construction/DT_NSO_1100_015V3.px": {
+"updated": "2026-11-11T14:53:43",
+"ok": true,
+"cells": 112,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:54:30+00:00",
+"title": "CHANGES OF CONSTRUCTION COST INDEX, constrution type by quarter"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_0300_071V04.px": {
+"updated": "2026-04-27T16:04:01",
+"ok": true,
+"cells": 90,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:54:39+00:00",
+"title": "OTHER INDICATORS OF CULTURE by Indicators and Time (Annual)"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_0300_071V05.px": {
+"updated": "2026-04-27T14:56:02",
+"ok": true,
+"cells": 36,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:54:48+00:00",
+"title": "PUBLIC LIBRARIES INDICATORS, by year by Indicator and Year"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_001V1.px": {
+"updated": "2026-04-27T14:59:35",
+"ok": true,
+"cells": 2016,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:54:58+00:00",
+"title": "PUBLIC LIBRARIES, PERMANENT READERS, NUMBER OF LIBRARY BOOK STOCK, aimags and the Capital, and by year by Indicator, Reg"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_002V1.px": {
+"updated": "2026-04-27T15:05:10",
+"ok": true,
+"cells": 644,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:55:08+00:00",
+"title": "NUMBER OF CINEMA, aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_003V1.px": {
+"updated": "2026-04-27T15:08:43",
+"ok": true,
+"cells": 1288,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:55:17+00:00",
+"title": "Data on cultural centre staff has been reported since 2012."
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_004V1.px": {
+"updated": "2026-04-27T15:10:44",
+"ok": true,
+"cells": 1344,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:55:27+00:00",
+"title": "EXHIBITS AND VISITORS OF MUSEUM, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_005V1.px": {
+"updated": "2026-04-27T15:13:02",
+"ok": true,
+"cells": 1344,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:55:36+00:00",
+"title": "PERFORMANCES AND SPECTATORS OF PROPESSIONAL ART ORGANIZATIONS, aimags and the Capital, and by year by Indicator, Region "
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_008V1.px": {
+"updated": "2026-04-27T15:14:20",
+"ok": true,
+"cells": 616,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:55:44+00:00",
+"title": "NUMBER OF SEATS IN PUBLIC LIBRARY, aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_009V1.px": {
+"updated": "2026-04-27T15:15:32",
+"ok": true,
+"cells": 616,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:55:53+00:00",
+"title": "NUMBER OF CULTURAL CENTER SEATING CAPACITY, aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Culture, cultural creative industry/DT_NSO_2002_010V1.px": {
+"updated": "2026-04-27T15:16:44",
+"ok": true,
+"cells": 154,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:56:02+00:00",
+"title": "EMPLOYEES IN THE ARTS AND CULTURAL INDUSTRIES, by type of organizations by Indicator and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_001V1.px": {
+"updated": "2025-09-29T12:07:24",
+"ok": true,
+"cells": 7560,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:56:11+00:00",
+"title": "GROSS INDUSTRIAL OUTPUT, by subdivision and by month (2003.01-2020.06) by Subdivision and Month"
+},
+"Industry, service/Industry/DT_NSO_1100_001V2.px": {
+"updated": "2026-12-16T15:54:23",
+"ok": true,
+"cells": 4218,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:56:21+00:00",
+"title": "GROSS INDUSTRIAL OUTPUT, by subdivision and by month by Subdivision and Month"
+},
+"Industry, service/Industry/DT_NSO_1100_002V2.px": {
+"updated": "2026-06-17T17:17:38",
+"ok": true,
+"cells": 741,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:56:29+00:00",
+"title": "COMPOSITION OF GROSS INDUSTRIAL OUTPUT, by subdivision and by year by Subdivision and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_004V1.px": {
+"updated": "2026-06-22T09:40:48",
+"ok": true,
+"cells": 1110,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:56:38+00:00",
+"title": "SALES OF INDUSTRIAL PRODUCTION, by Aimag and the Capital, and by year by Region and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_006V2.px": {
+"updated": "2026-12-16T15:36:19",
+"ok": true,
+"cells": 26486,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:56:47+00:00",
+"title": "PRODUCTION OF MAJOR COMMODIES, by Major commodities and Month by Major commodities and Month"
+},
+"Industry, service/Industry/DT_NSO_1100_007V1.px": {
+"updated": "2025-12-12T10:08:50",
+"ok": true,
+"cells": 8424,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:56:57+00:00",
+"title": "SOLD PRODUCTION OF INDUSTRY, by subdivision and by month (2001.01-2020.06) by Дэд салбар and Сар"
+},
+"Industry, service/Industry/DT_NSO_1100_008V1.px": {
+"updated": "2026-06-22T09:51:49",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:57:06+00:00",
+"title": "SOME INDUSTRIAL PRODUCTION PER CAPITA, by year by Commodities and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_009V1.px": {
+"updated": "2026-06-15T16:49:01",
+"ok": true,
+"cells": 518,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:57:14+00:00",
+"title": "BALANCE OF ELECTRICITY, by year by Indicators and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_010V1.px": {
+"updated": "2026-06-15T16:49:17",
+"ok": true,
+"cells": 703,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:57:23+00:00",
+"title": "BALANCE OF COAL, by year by Indicators and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_011V1.px": {
+"updated": "2026-07-30T15:04:18",
+"ok": true,
+"cells": 279,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:57:31+00:00",
+"title": "BALANCE OF THERMAL ENERGY, by year by Indicators and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_013V1.px": {
+"updated": "2026-06-22T11:51:13",
+"ok": true,
+"cells": 2738,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:57:39+00:00",
+"title": "PRODUCTION OF MAJOR COMMODITIES, by year by Commodities and Year"
+},
+"Industry, service/Industry/DT_NSO_1100_015V1.px": {
+"updated": "2026-10-21T10:04:23",
+"ok": true,
+"cells": 12852,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:57:49+00:00",
+"title": "SEASONALLY ADJUSTED INDUSTRIAL PRODUCTION INDEX, 2010=100, by Statisticial Indicator, Subdivision and Month"
+},
+"Industry, service/Industry/DT_NSO_1100_015V12.px": {
+"updated": "2026-12-16T15:46:05",
+"ok": true,
+"cells": 8778,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:57:58+00:00",
+"title": "SEASONALLY ADJUSTED INDUSTRIAL PRODUCTION INDEX, 2015=100, by subdivision and by month by Statistical indicator, Subdivi"
+},
+"Industry, service/Industry/DT_NSO_1100_016V1.px": {
+"updated": "2025-09-30T10:36:48",
+"ok": true,
+"cells": 12852,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:58:07+00:00",
+"title": "INDUSTRIAL PRODUCTION INDEX, 2010=100, by subdivision and by month by Statisticial Indicator, Subdivision and Month"
+},
+"Industry, service/Industry/DT_NSO_1100_016V4.px": {
+"updated": "2025-08-07T13:37:26",
+"ok": true,
+"cells": 14520,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:58:17+00:00",
+"title": "INDUSTRIAL PRODUCER PRICE INDEX, 2015=100, by division and month by Statistical indicator , Sector and Time"
+},
+"Industry, service/Industry/DT_NSO_1100_016V5.px": {
+"updated": "2026-12-16T16:28:33",
+"ok": true,
+"cells": 8778,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:58:26+00:00",
+"title": "INDUSTRIAL PRODUCTION INDEX, 2015=100, by division and by month by Statistical indicator, Subdivision and Month"
+},
+"Industry, service/Industry/DT_NSO_1100_032V1.px": {
+"updated": "2026-12-16T15:39:25",
+"ok": true,
+"cells": 4641,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:58:35+00:00",
+"title": "SOLD PRODUCTION OF INDUSTRY, by subdivision and by month by Subdivision and Month"
+},
+"Industry, service/Intellectual property/CERTIFIED UTILITY MODELS/DT_NSO_2002_054V7.px": {
+"updated": "2026-07-20T15:32:57",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:58:46+00:00",
+"title": "CERTIFIED UTILITY MODELS, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/CERTIFIED UTILITY MODELS/DT_NSO_2002_054V7_1.px": {
+"updated": "2026-01-16T17:39:06",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:58:54+00:00",
+"title": "CERTIFIED UTILITY MODELS, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/COPYRIGHT, BY TYPES OF WORK/DT_NSO_2002_054V4.px": {
+"updated": "2026-07-20T15:33:33",
+"ok": true,
+"cells": 136,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:59:03+00:00",
+"title": "COPYRIGHT, by types of work, by half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/COPYRIGHT, BY TYPES OF WORK/DT_NSO_2002_054V4_1.px": {
+"updated": "2026-01-16T17:47:25",
+"ok": true,
+"cells": 136,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:59:11+00:00",
+"title": "COPYRIGHT, by types of work, year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INDUSTRAL DESIGN/DT_NSO_054V3_2.px": {
+"updated": "2026-07-20T15:31:33",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:59:20+00:00",
+"title": "PATENT GRANTED FOR PRODUCT DESIGN, first half of year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INDUSTRAL DESIGN/DT_NSO_054V3_3.px": {
+"updated": "2026-01-23T10:19:00",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:59:29+00:00",
+"title": "PATENTS GRANTED FOR PRODUCT DESIGNS, by yearр by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INDUSTRAL DESIGN/DT_NSO_2002_054V3.px": {
+"updated": "2026-07-20T15:32:22",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:59:38+00:00",
+"title": "PATENT APPLICATIONS FOR INDUSTRIAL DESIGN, half a year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INDUSTRAL DESIGN/DT_NSO_2002_054V3_1.px": {
+"updated": "2026-01-16T17:35:16",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:59:47+00:00",
+"title": "PATENT APPLICATIONS FOR INDUSTRIAL DESIGN, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INVENTION/DT_NSO_054V1_2.px": {
+"updated": "2026-01-23T11:38:24",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T14:59:56+00:00",
+"title": "PATENTS GRANTED FOR NEW INVENTIONS, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INVENTION/DT_NSO_054V1_3.px": {
+"updated": "2026-07-20T15:36:00",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:00:05+00:00",
+"title": "PATENT APPLICATIONS FOR INVENTION, by half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INVENTION/DT_NSO_054V1_4.px": {
+"updated": "2026-01-23T11:41:23",
+"ok": true,
+"cells": 63,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:00:14+00:00",
+"title": "PATENTS GRANTED FOR NEW INVENTIONS, by international classification, at the end of the selected yearsллаар, жилээр by In"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INVENTION/DT_NSO_054V1_5.px": {
+"updated": "2026-07-20T15:36:21",
+"ok": true,
+"cells": 72,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:00:22+00:00",
+"title": "PATENTS GRANTED FOR NEW INVENTIONS, by international classification, at the end of the selected years by Indicator and Y"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INVENTION/DT_NSO_2002_054V1.px": {
+"updated": "2026-07-20T15:37:21",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:00:31+00:00",
+"title": "PATENT APPLICATIONS FOR INVENTION, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENT APPLICATIONS FOR INVENTION/DT_NSO_2002_054V1_1.px": {
+"updated": "2026-01-23T16:16:54",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:00:39+00:00",
+"title": "PATENT APPLICATIONS FOR INVENTION, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENTS IN FORCE/DT_NSO_2001_035V1.px": {
+"updated": "2026-07-20T15:35:22",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:00:47+00:00",
+"title": "PATENTS IN FORCE, by half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/PATENTS IN FORCE/DT_NSO_2001_035V1_1.px": {
+"updated": "2026-02-05T13:44:24",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:00:55+00:00",
+"title": "PATENTS IN FORCE, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/THE WORKS PROTECTED BY COPYRIGHT/DT_NSO_2002_054V5.px": {
+"updated": "2026-07-20T15:58:21",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:01:04+00:00",
+"title": "THE WORKS PROTECTED BY COPYRIGHT, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/THE WORKS PROTECTED BY COPYRIGHT/DT_NSO_2002_054V5_1.px": {
+"updated": "2026-01-16T17:37:08",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:01:12+00:00",
+"title": "THE WORKS PROTECTED BY COPYRIGHT, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TOTAL APPLICATIONS FOR TRADEMARK/DT_NSO_2002_054V8.px": {
+"updated": "2026-07-20T15:30:24",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:01:20+00:00",
+"title": "APPLICATIONS FOR TRADEMARK, by half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TOTAL APPLICATIONS FOR TRADEMARK/DT_NSO_2002_054V8_1.px": {
+"updated": "2026-01-16T17:38:49",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:01:28+00:00",
+"title": "APPLICATIONS FOR TRADEMARK, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TOTAL APPLICATIONS FOR UTILITY MODEL/DT_NSO_054V6_2.px": {
+"updated": "2026-01-23T10:58:30",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:01:36+00:00",
+"title": "APPLICATIONS FOR UTILITY MODEL, by year by Үзүүлэлт and Он"
+},
+"Industry, service/Intellectual property/TOTAL APPLICATIONS FOR UTILITY MODEL/DT_NSO_054V6_3.px": {
+"updated": "2026-07-20T15:27:02",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:01:44+00:00",
+"title": "UTILITY MODEL PATENT, first half of year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TOTAL APPLICATIONS FOR UTILITY MODEL/DT_NSO_2002_054V6.px": {
+"updated": "2026-07-20T15:57:47",
+"ok": true,
+"cells": 56,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:01:53+00:00",
+"title": "APPLICATIONS FOR UTILITY MODEL, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TOTAL APPLICATIONS FOR UTILITY MODEL/DT_NSO_2002_054V6_1.px": {
+"updated": "2026-01-23T11:53:49",
+"ok": true,
+"cells": 56,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:02:01+00:00",
+"title": "APPLICATIONS FOR UTILITY MODEL, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TOTAL PATENT GRANTS/DT_NSO_2002_054V2.px": {
+"updated": "2026-07-20T15:34:10",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:02:09+00:00",
+"title": "TOTAL PATENT GRANTS, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TOTAL PATENT GRANTS/DT_NSO_2002_054V2-1.px": {
+"updated": "2026-01-16T17:33:38",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:02:17+00:00",
+"title": "TOTAL PATENT GRANTS, for a year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TRADEMARK IN FORCE/DT_NSO_2001_035V3.px": {
+"updated": "2026-07-20T15:34:54",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:02:25+00:00",
+"title": "TRADEMARKS IN FORCE, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TRADEMARK IN FORCE/DT_NSO_2001_035V3_1.px": {
+"updated": "2026-01-16T17:31:32",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:02:34+00:00",
+"title": "TRADEMARKS IN FORCE, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TRADEMARK REGISTRATION/DT_NSO_054V9_2.px": {
+"updated": "2026-01-23T11:46:24",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:02:43+00:00",
+"title": "TRADEMARK REGISTRATIONS, by year by Үзүүлэлт and Он"
+},
+"Industry, service/Intellectual property/TRADEMARK REGISTRATION/DT_NSO_054V9_3.px": {
+"updated": "2026-07-20T15:38:29",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:02:52+00:00",
+"title": "Trademarks for which protection has been granted, first half of year by Үзүүлэлт and Он"
+},
+"Industry, service/Intellectual property/TRADEMARK REGISTRATION/DT_NSO_2002_054V9.px": {
+"updated": "2026-07-20T15:39:13",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:03:02+00:00",
+"title": "TRADEMARK REGISTRATIONS, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/TRADEMARK REGISTRATION/DT_NSO_2002_054V9_1.px": {
+"updated": "2026-01-23T16:15:44",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:03:13+00:00",
+"title": "TRADEMARK REGISTRATIONS, by year by Indicator and Year"
+},
+"Industry, service/Intellectual property/UTILITY MODELS IN FORCE/DT_NSO_2001_035V2.px": {
+"updated": "2026-07-20T15:34:35",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:03:22+00:00",
+"title": "UTILITY MODELS IN FORCE, by, half year by Indicator and Year"
+},
+"Industry, service/Intellectual property/UTILITY MODELS IN FORCE/DT_NSO_2001_035V2_1.px": {
+"updated": "2026-01-16T17:21:22",
+"ok": true,
+"cells": 8,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:03:31+00:00",
+"title": "UTILITY MODELS IN FORCE, by year by Indicator and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_001V1.px": {
+"updated": "2026-08-06T10:04:08",
+"ok": true,
+"cells": 26,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:03:40+00:00",
+"title": "GROSS LIVESTOCK OUTPUT by TOTAL and TIME (Annual)"
+},
+"Industry, service/Livestock/DT_NSO_1001_006V2.px": {
+"updated": "2026-12-03T10:33:56",
+"ok": true,
+"cells": 733260,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:04:34+00:00",
+"title": "SURVIVALS OF YOUNG ANIMALS, by type of livestock, by bag, khoroo, and by year by Type of livestock, Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_007V1.px": {
+"updated": "2026-04-09T11:55:56",
+"ok": true,
+"cells": 1540,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:04:44+00:00",
+"title": "AVERAGE SURVIVAL RATE PER 100 FEMALE BREEDING STOCK, aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_008V1.px": {
+"updated": "2026-10-21T07:29:48",
+"ok": true,
+"cells": 11928,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:04:53+00:00",
+"title": "NUMBER OF SURVIVAL, by type of livestock, aimags and the Capital, and by quarter by Type of livestock, Region and Quarte"
+},
+"Industry, service/Livestock/DT_NSO_1001_011V1.px": {
+"updated": "2026-10-21T07:37:11",
+"ok": true,
+"cells": 10584,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:05:03+00:00",
+"title": "LOSSES OF ADULT ANIMALS, by type of livestock, aimags and the Capital, and by quarter by Type of livestock, Region and Q"
+},
+"Industry, service/Livestock/DT_NSO_1001_013V3.px": {
+"updated": "2026-12-03T10:44:48",
+"ok": true,
+"cells": 466620,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:05:39+00:00",
+"title": "NUMBER OF LIVESTOCK DIED FROM DISAESES, by type of livestock, by bag, khoroo, and by year by Type of livestock, Region a"
+},
+"Industry, service/Livestock/DT_NSO_1001_015V3.px": {
+"updated": "2026-12-03T10:41:52",
+"ok": true,
+"cells": 466620,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:06:17+00:00",
+"title": "NUMBER OF MISCARRAGE FEMALE ANIMALS, by type of livestock, by bag, khoroo, and by year by Type of livestock, Region and "
+},
+"Industry, service/Livestock/DT_NSO_1001_016V3.px": {
+"updated": "2026-12-03T10:49:19",
+"ok": true,
+"cells": 466620,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:06:56+00:00",
+"title": "NUMBER OF BARREN FEMALE ANIMALS, by type of livestock, by bag, khoroo, and by year by Type of livestock, Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_017V1.px": {
+"updated": "2026-08-24T17:38:38",
+"ok": true,
+"cells": 3080,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:07:07+00:00",
+"title": "NUMBER OF PIGS, aimags and the Capital, and by year by Type, Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_018V1.px": {
+"updated": "2026-01-26T09:27:26",
+"ok": true,
+"cells": 1485,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:07:18+00:00",
+"title": "NUMBER OF POULTRY, aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_019V1.px": {
+"updated": "2026-08-06T10:31:48",
+"ok": true,
+"cells": 222,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:07:28+00:00",
+"title": "MAIN AGRICULTURAL PRODUCTION PER CAPITA, by year by PRODUCT and TIME (Annual)"
+},
+"Industry, service/Livestock/DT_NSO_1001_021V1.px": {
+"updated": "2026-12-03T10:57:46",
+"ok": true,
+"cells": 746592,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:08:24+00:00",
+"title": "NUMBER OF LIVESTOCK, by type of livestock, by bag, khoroo, and by year by Type of livestock, Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_024V1.px": {
+"updated": "2026-12-03T10:52:19",
+"ok": true,
+"cells": 466620,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:09:04+00:00",
+"title": "NUMBER OF BREEDING STOCK, by type of livestock, by bag, khoroo, and by year by Type of livestock, Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_029V1.px": {
+"updated": "2026-12-03T10:53:11",
+"ok": true,
+"cells": 733260,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:09:59+00:00",
+"title": "LOSSES OF ADULT ANIMALS, by type of livestock,by bag, khoroo, and by year by Type of livestock, Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_030V1.px": {
+"updated": "2026-12-03T10:56:31",
+"ok": true,
+"cells": 213312,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:10:22+00:00",
+"title": "NUMBER OF DOMESTIC ANIMALS, by type, by bag, khoroo, and by year by Type, Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_031V1.px": {
+"updated": "2026-04-21T10:02:26",
+"ok": true,
+"cells": 3360,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:10:32+00:00",
+"title": "NUMBER OF FRESHBRED, CROSSBRED, THOROUGHBRED AND IMPROVED BRED LIVESTOCK, by type of livestock, aimags and the Capital, "
+},
+"Industry, service/Livestock/DT_NSO_1001_040V2.px": {
+"updated": "2026-11-09T18:43:31",
+"ok": true,
+"cells": 339066,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:10:58+00:00",
+"title": "AVERAGE MARKET PRICE OF LIVESTOCK PRODUCTS, by month, aimags and the Capital by Indicator, Region and Month"
+},
+"Industry, service/Livestock/DT_NSO_1001_041V1.px": {
+"updated": "2026-08-06T10:38:29",
+"ok": true,
+"cells": 2240,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:11:10+00:00",
+"title": "PRODUCTION OF AGRICULTURE, by type, region, aimags and the Capital by STATISTICAL INDICATOR, AIMAG and TIME (Annual)"
+},
+"Industry, service/Livestock/DT_NSO_1001_052V2.px": {
+"updated": "2026-08-21T11:56:19",
+"ok": true,
+"cells": 28886,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:11:22+00:00",
+"title": "NUMBER OF YAK, bag, khoroo, and by year by Region and Year by Region and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_053V2.px": {
+"updated": "2026-12-15T11:14:24",
+"ok": true,
+"cells": 1590,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:11:32+00:00",
+"title": "HERD STRUCTURE, by type of livestock and year by Type of livestock, Indicator and Year"
+},
+"Industry, service/Livestock/DT_NSO_1001_054V2.px": {
+"updated": "2026-12-15T11:14:23",
+"ok": true,
+"cells": 160056,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:11:49+00:00",
+"title": "NUMBER OF BREEDING FEMALES THAT GAVE BIRTH, by type of livestock, bag, khoroo, and year by Type of livestock, Region and"
+},
+"Industry, service/Science/DT_NSO_2002_006V1.px": {
+"updated": "2026-05-22T13:41:29",
+"ok": true,
+"cells": 396,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:11:59+00:00",
+"title": "MAIN INDICATORS OF SCIENCE SECTOR, by year by Indicator and Year"
+},
+"Industry, service/Science/DT_NSO_2002_006V2.px": {
+"updated": "2026-04-24T08:47:30",
+"ok": true,
+"cells": 40,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:12:08+00:00",
+"title": "RESEARCH WORK FUNDED BY THE GENERAL GOVERNMENT BUDGET by Indicator and Он"
+},
+"Industry, service/Science/DT_NSO_2002_006V3.px": {
+"updated": "2026-04-24T08:47:34",
+"ok": true,
+"cells": 42,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:12:17+00:00",
+"title": "TOTAL SCIENTIFIC WORK, by sector, by year by Indicator and Year"
+},
+"Industry, service/Science/DT_NSO_2002_007V1.px": {
+"updated": "2026-04-24T08:47:39",
+"ok": true,
+"cells": 147,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:12:26+00:00",
+"title": "NUMBER OF FULL-TIME EMPLOYEES WITH SCIENTIFIC DEGREES AND TITLES, by year by Indicators and Year"
+},
+"Industry, service/Science/DT_NSO_2026_007V2.px": {
+"updated": "2026-12-14T14:45:57",
+"ok": true,
+"cells": 42,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:12:34+00:00",
+"title": "NUMBER OF SCIENTIFIC ORGANIZATIONS, by type of research organization and year by Indicators and Year"
+},
+"Industry, service/Science/DT_NSO_2026_007V3.px": {
+"updated": "2026-12-14T14:46:13",
+"ok": true,
+"cells": 162,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:12:42+00:00",
+"title": "EMPLOYEES, by age group, level of education, occupational category and year by Indicators and Year"
+},
+"Industry, service/Telecommunication/DT_NSO_1300_013V1_y.px": {
+"updated": "2026-09-25T17:47:31",
+"ok": true,
+"cells": 15792,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:12:52+00:00",
+"title": "KEY INDICATORS OF COMMUNICATION SERVICES, cumulative, by region, aimag and the Capital, semi-annual and annual by Indica"
+},
+"Industry, service/Telecommunication/POSTAL SERVICE INDICATORS, by types/DT_NSO_1300_014V1_q.px": {
+"updated": "2026-09-25T17:46:16",
+"ok": true,
+"cells": 3420,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:13:01+00:00",
+"title": "KEY INDICATORS OF POSTAL SERVICES, by type of postal item, semi-annually by Indicators, Type and Semi-annually"
+},
+"Industry, service/Telecommunication/POSTAL SERVICE INDICATORS, by types/DT_NSO_1300_014V1_y.px": {
+"updated": "2026-09-25T17:46:27",
+"ok": true,
+"cells": 240,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:13:09+00:00",
+"title": "KEY INDICATORS OF POSTAL SERVICES, by type of postal item, annually by Indicators, Type and Year"
+},
+"Industry, service/Telecommunication/REVENUE FOR INFORMATION AND TELECOMMUNICATIONS, by activities/DT_NSO_1300_015V1.px": {
+"updated": "2026-12-14T15:00:21",
+"ok": true,
+"cells": 826,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:13:19+00:00",
+"title": "REVENUE FOR INFORMATION AND TELECOMMUNICATIONS by Activities and Month"
+},
+"Industry, service/Telecommunication/REVENUE FOR INFORMATION AND TELECOMMUNICATIONS, by activities/DT_NSO_1300_015V2.px": {
+"updated": "2026-11-13T08:31:16",
+"ok": true,
+"cells": 273,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:13:27+00:00",
+"title": "REVENUE FOR INFORMATION AND TELECOMMUNICATIONS by activities and quarter"
+},
+"Industry, service/Telecommunication/REVENUE FOR INFORMATION AND TELECOMMUNICATIONS, by activities/DT_NSO_1300_015V3.px": {
+"updated": "2026-06-03T12:55:57",
+"ok": true,
+"cells": 63,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:13:35+00:00",
+"title": "REVENUE FOR INFORMATION AND TELECOMMUNICATIONS by activities and year"
+},
+"Industry, service/Telecommunication/REVENUE OF COMMUNICATION SECTOR, by type of operation, region, aimags and the Capital/DT_NSO_1300_015V1_q.px": {
+"ok": false,
+"err": "татаж чадсангүй: 20operation%2C%20region%2C%20aimags%20and%20the%20Capital/DT_NSO_1300_015V1_q.px",
+"title": "REVENUE FOR INFORMATION AND TELECOMMUNICATIONS by activities and quarter"
+},
+"Industry, service/Tourism/DT_NSO_1800_001V501.px": {
+"updated": "2026-12-15T14:15:48",
+"ok": true,
+"cells": 12495,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:14:38+00:00",
+"title": "INBOUND AND OUTBOUND PASSENGERS, by border crossings, by age groups and quarter by Sex, Indicators, Name of border cross"
+},
+"Industry, service/Tourism/DT_NSO_1800_002V502.px": {
+"updated": "2026-12-16T08:59:46",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:14:47+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, border crossings by duration stay and quarter by Indicators, Name of border crossings and "
+},
+"Industry, service/Tourism/DT_NSO_1800_004V504.px": {
+"updated": "2026-12-15T16:52:29",
+"ok": true,
+"cells": 4368,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:14:58+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by sex, age group, duration of stay, and by quarter by Хүйс, Статистик үзүүлэлт, Насны бүл"
+},
+"Industry, service/Tourism/DT_NSO_1800_004V505.px": {
+"updated": "2026-12-15T19:12:11",
+"ok": true,
+"cells": 1260,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:15:07+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by border crossing and purpose of visit by quarter by Статистик үзүүлэлт, Аяллын зорилго, "
+},
+"Industry, service/Tourism/DT_NSO_1800_005V2.px": {
+"updated": "2026-02-05T09:37:11",
+"ok": true,
+"cells": 1440,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:15:18+00:00",
+"title": "INBOUND FOREIGN PASSENGERS, by purpose of travel, geographical region, and by year by Geographical region, Purpose of vi"
+},
+"Industry, service/Tourism/DT_NSO_1800_005V3.px": {
+"updated": "2026-03-13T20:16:50",
+"ok": true,
+"cells": 96012,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:15:32+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, purpose of visit, country, and by year by Country name, Indicator and Year"
+},
+"Industry, service/Tourism/DT_NSO_1800_006V1.px": {
+"updated": "2026-01-15T18:17:10",
+"ok": true,
+"cells": 5120,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:15:42+00:00",
+"title": "NUMBER OF INBOUND TRANSPORTATIONS, type of transport, border crossing, and by year by Type of transport vehicles, Name o"
+},
+"Industry, service/Tourism/DT_NSO_1800_006V202.px": {
+"updated": "2026-12-14T18:16:42",
+"ok": true,
+"cells": 3312,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:15:52+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by sex, age group, purpose of travel, and by month by Sex, Purpose of travel, Age group an"
+},
+"Industry, service/Tourism/DT_NSO_1800_006V507.px": {
+"updated": "2026-12-17T15:28:13",
+"ok": true,
+"cells": 1512,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:16:01+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by purpose of visit, duration of stay, country, and by year by Statistic indicators, Count"
+},
+"Industry, service/Tourism/DT_NSO_1800_006V508.px": {
+"updated": "2026-12-18T15:55:15",
+"ok": true,
+"cells": 8568,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:16:11+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex and age grop, by year by Хүйс, Статистик үзүүлэлт, Улсын нэр and Он"
+},
+"Industry, service/Tourism/DT_NSO_1800_007V1.px": {
+"updated": "2026-01-15T18:17:25",
+"ok": true,
+"cells": 4960,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:16:21+00:00",
+"title": "NUMBER OF OUTBOUND TRANSPORTATIONS, type of transport, border crossings, and by year by Type of transport vehicles, Name"
+},
+"Industry, service/Tourism/DT_NSO_1800_007V202.px": {
+"updated": "2026-12-14T18:16:54",
+"ok": true,
+"cells": 4416,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:16:31+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by sex, age group, duration of stay, and by month by Sex, Duration of stay, Age group and "
+},
+"Industry, service/Tourism/DT_NSO_1800_008V202.px": {
+"updated": "2026-12-14T18:17:07",
+"ok": true,
+"cells": 3312,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:16:40+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, age group, purpose of travel, and by month by Sex, Purpose of travel, Age group an"
+},
+"Industry, service/Tourism/DT_NSO_1800_009V202.px": {
+"updated": "2026-12-14T18:17:15",
+"ok": true,
+"cells": 4416,
+"batch": "nso_20261221-1452.zip",
+"at": "2026-12-21T15:16:49+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, age group, duration of stay, and by month by Sex, Duration of stay, Age group and "
 }
 },
 "batches": [
@@ -3986,12 +4943,17 @@
 "file": "nso_20261221-1433.zip",
 "tables": 120,
 "at": "20261221-1433"
+},
+{
+"file": "nso_20261221-1452.zip",
+"tables": 119,
+"at": "20261221-1452"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 495,
-"failed": 0,
-"cells": 4173603
+"ok": 614,
+"failed": 1,
+"cells": 9443824
 }
 }
