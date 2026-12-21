@@ -13,6 +13,8 @@ on:
       - "scripts/analysis.py"         # шинжилгээ
       - "scripts/alerts.py"           # дохио
       - "data/bonds.json"             # бондын бүртгэл
+      - "data/events.json"            # графикийн үйл явдлууд
+      - "data/fuel_now.json"          # шатахууны одоогийн үнэ
       - "data/alert_rules.json"       # дохионы босго
   workflow_dispatch:                  # гараар ажиллуулах
 
