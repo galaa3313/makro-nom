@@ -320,6 +320,11 @@ if bestfit and "fuel" in OUT:
                         "base": round(bestfit["a"], 1), "lag": bestfit["lag"], "r2": round(bestfit["r2"], 2),
                         "per_fx10": round(bestfit["bx"] * 10, 1), "per_fuel10": round(bestfit["bf"] * 10, 1)}
 
+# Байрны бодит өсөлтийг ирэх 12 сарын ХҮЛЭЭГДЭХ инфляцаар (одоогийн биш) тооцно: бодит = нэрлэсэн − инфляцын таамаг
+if OUT.get("inflation"):
+    for h in house:
+        h["real_fc"] = round(h["fc_pct"] - OUT["inflation"]["fc"], 1)
+
 # ---------------------------------------------------------------- 9. Салбар бүрийн зөвлөмж (тоо нь өгөгдлөөс автоматаар)
 G = {g["key"]: g for g in goods}
 po, L, F, INF = OUT["policy"], OUT.get("loan_rates", {}), OUT.get("fuel", {}), OUT.get("inflation", {})
