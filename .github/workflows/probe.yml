@@ -1,0 +1,18 @@
+# Түр шалгалт: тендерийн урилгын нээлттэй эх сурвалжууд (зөвхөн унших)
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          UA="makro-nom/1.0 (+https://galaa3313.github.io/makro-nom/)"
+          for d in mddic.gov.mn mof.gov.mn mca.gov.mn moe.gov.mn mohs.gov.mn med.gov.mn mrpam.gov.mn ub.gov.mn mub.gov.mn mint.gov.mn mfa.gov.mn mojha.gov.mn mt.gov.mn mfald.gov.mn ngs.gov.mn mcud.gov.mn mlsp.gov.mn mod.gov.mn khural.mn; do
+            for path in "wp-json/wp/v2/posts?search=%D1%82%D0%B5%D0%BD%D0%B4%D0%B5%D1%80&per_page=3&_fields=date,link,title" "mn/wp-json/wp/v2/posts?search=%D1%82%D0%B5%D0%BD%D0%B4%D0%B5%D1%80&per_page=3&_fields=date,link,title"; do
+              code=$(curl -s -m 20 -A "$UA" -o r.json -w "%{http_code}" "https://$d/$path")
+              echo "$d /${path%%\?*} -> $code $(head -c 300 r.json | tr '\n' ' ')"
+            done
+          done
+          echo "=== iltodmedee"; for u in https://iltodmedee.mn/feed.xml https://iltodmedee.mn/robots.txt; do curl -s -m 20 -A "$UA" -o f.txt -w "%{http_code}\n" $u; head -c 1500 f.txt; echo; grep -c '<item>' f.txt; grep -i -o '<title>[^<]*тендер[^<]*</title>' f.txt | head -5; done
+          echo "=== user.tender"; curl -s -m 20 -A "$UA" -o u.html -w "%{http_code}\n" https://user.tender.gov.mn/; head -c 300 u.html
