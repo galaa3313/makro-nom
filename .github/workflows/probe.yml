@@ -1,22 +1,28 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): findGroupFormTypes-ийн параметр
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): байгууллагын хуудасны бүтэн гинж
 name: probe
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - run: |
-          set +e
-          curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
-          M=$(grep -oE '/static/js/main[^"]+\.js' /tmp/h | head -1)
-          curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
-          python3 - <<'PY'
-          import re
-          s=open('/tmp/j').read()
-          m=re.search(r',(\w{2,3})=function\(\)\{var e=Object\(m\.a\)\(O\.a\.mark\(\(function e\([^)]*\)\{[^}]*?ve\(\s*it\b', s)
-          fn=m.group(1) if m else None; print('=== fn for it =',fn)
-          if m: print(s[m.start():m.start()+420])
-          if fn:
-              for c in list(re.finditer(r'[^\w$.]'+re.escape(fn)+r'\(', s))[:3]:
-                  print('--- call',c.start()); print(s[max(0,c.start()-900):c.start()+500])
+          pip -q install requests
+          python - <<'PY'
+          import requests, json, time
+          R="https://back.shilendans.gov.mn/proxy/gap-report-service"
+          H={"User-Agent":"Mozilla/5.0","Origin":"https://shilendans.gov.mn","Referer":"https://shilendans.gov.mn/"}
+          def g(path, params=None, h=None):
+              r=requests.get(R+path, params=params, headers={**H, **(h or {})}, timeout=120); time.sleep(1)
+              try: return r.status_code, r.json()
+              except Exception: return r.status_code, r.text[:300]
+          org=3616
+          st,grp=g("/reportFormOrganizationGroups/findGroupFormTypes",{"orgId":org,"year":2025})
+          print("groups",st,len(grp) if isinstance(grp,list) else grp)
+          for x in (grp if isinstance(grp,list) else [])[:12]:
+              print("  G",x.get("reportGroup",{}).get("id"),x.get("reportGroup",{}).get("name"),[(t.get("id"),t.get("name")) for t in x.get("reportFormTypes",[])][:6])
+          G=grp[0]["reportGroup"]["id"]; T=grp[0]["reportFormTypes"][0]["id"]
+          st,rec=g("/reportFormOrganizationRecurrings/portal",{"year":2025,"reportGroupId":G,"reportFormTypeId":T},{"orgId":str(org)})
+          print("rec",st,json.dumps(rec,ensure_ascii=False)[:1500])
           PY
