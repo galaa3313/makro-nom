@@ -1,4 +1,4 @@
-# Түр шалгалт: тендерийн урилгын нээлттэй эх сурвалжууд (зөвхөн унших)
+# Түр шалгалт: Шилэн дансны нээлттэй өгөгдөл, 1831-р маягт (тендерийн ерөнхий мэдээлэл)
 name: probe
 on: workflow_dispatch
 jobs:
@@ -7,12 +7,20 @@ jobs:
     steps:
       - run: |
           set +e
-          UA="makro-nom/1.0 (+https://galaa3313.github.io/makro-nom/)"
-          for d in mddic.gov.mn mof.gov.mn mca.gov.mn moe.gov.mn mohs.gov.mn med.gov.mn mrpam.gov.mn ub.gov.mn mub.gov.mn mint.gov.mn mfa.gov.mn mojha.gov.mn mt.gov.mn mfald.gov.mn ngs.gov.mn mcud.gov.mn mlsp.gov.mn mod.gov.mn khural.mn; do
-            for path in "wp-json/wp/v2/posts?search=%D1%82%D0%B5%D0%BD%D0%B4%D0%B5%D1%80&per_page=3&_fields=date,link,title" "mn/wp-json/wp/v2/posts?search=%D1%82%D0%B5%D0%BD%D0%B4%D0%B5%D1%80&per_page=3&_fields=date,link,title"; do
-              code=$(curl -s -m 20 -A "$UA" -o r.json -w "%{http_code}" "https://$d/$path")
-              echo "$d /${path%%\?*} -> $code $(head -c 300 r.json | tr '\n' ' ')"
-            done
+          B=https://back.shilendans.gov.mn/proxy/gap-report-service
+          H=(-H "Origin: https://shilendans.gov.mn" -H "Referer: https://shilendans.gov.mn/" -H "address: 127.0.0.1" -H "accept: application/json")
+          echo "=== headers 1831"
+          curl -s -m 60 "${H[@]}" -G "$B/reportFormHeaders" --data-urlencode "search=status:true AND reportFormId:1831" --data-urlencode "size=100" | python3 -c "import sys,json;d=json.load(sys.stdin);d=d.get('data',d) if isinstance(d,dict) else d;[print(x.get('id'),x.get('col'),x.get('name') or x.get('title')) for x in (d if isinstance(d,list) else d.get('content',[]))]" 2>&1 | head -40
+          for m in 11 10; do
+          echo "=== openData1 group 6 2026-$m all cols"
+          curl -s -m 200 "${H[@]}" -H "content-type: application/json" -X POST "$B/reportFormDatas/openData1" \
+            -d "{\"reportFormId\":1831,\"columns\":[5960,5962,5964,5966,5968,5970,5972,5974,5976,5978],\"years\":[2026],\"months\":[$m],\"reportGroupIds\":[6],\"tez\":[],\"ttz\":[],\"orgs\":[]}" -o r$m.json -w "%{http_code} %{size_download}\n"
+          python3 - r$m.json <<'PY'
+          import sys,json,collections
+          d=json.load(open(sys.argv[1])); print(type(d).__name__, len(d))
+          for r in d[:6]: print(json.dumps(r,ensure_ascii=False)[:600])
+          c=collections.Counter((r.get('F') or '')[:30] for r in d); print('F:',c.most_common(12))
+          c=collections.Counter((r.get('E') or '')[:30] for r in d); print('E:',c.most_common(12))
+          c=collections.Counter((r.get('G') or '')[:25] for r in d); print('G:',c.most_common(8))
+          PY
           done
-          echo "=== iltodmedee"; for u in https://iltodmedee.mn/feed.xml https://iltodmedee.mn/robots.txt; do curl -s -m 20 -A "$UA" -o f.txt -w "%{http_code}\n" $u; head -c 1500 f.txt; echo; grep -c '<item>' f.txt; grep -i -o '<title>[^<]*тендер[^<]*</title>' f.txt | head -5; done
-          echo "=== user.tender"; curl -s -m 20 -A "$UA" -o u.html -w "%{http_code}\n" https://user.tender.gov.mn/; head -c 300 u.html
