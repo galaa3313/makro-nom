@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): API туслах функцүүдийн хэсэг
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): хүсэлт илгээх туслах функц (ve, _e)
 name: probe
 on: workflow_dispatch
 jobs:
@@ -12,12 +12,8 @@ jobs:
           curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
           python3 - <<'PY'
           import re
-          s=open('/tmp/j').read()
-          i=s.find('ut="'); print('--- block'); print(s[14800:16400])
-          for name in ['ve=function','tt=','Xt=function','Qt=function','Zt=function']:
-              for m in list(re.finditer(re.escape(name), s))[:2]:
-                  print('---',name,m.start()); print(s[m.start():m.start()+700])
-          # openData1 хэрэглэх функц: ",ut," эсвэл "(ut" 
-          for m in list(re.finditer(r'[(,]ut[,)]', s))[:6]:
-              print('--- use ut',m.start()); print(s[max(0,m.start()-600):m.start()+200])
+          s=open('/tmp/j').read()[:30000]
+          for pat in [r'[,;\s]ve=', r'[,;\s]_e=', r'function ve\(', r'function _e\(', r'K\.(get|post|request)\(']:
+              for m in list(re.finditer(pat, s))[:3]:
+                  print('---',pat,m.start()); print(s[m.start():m.start()+900])
           PY
