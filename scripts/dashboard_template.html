@@ -1010,6 +1010,38 @@ $("bell").onclick = () => {                                                // х
 };
 $("al-perm").onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} renderAlerts(); };
 
+
+// ----- 10.9 Шатахууны бодит өртөг ба импортлогчийн ашиг (тооцоолуур) -----
+const FUELK = {ai92: {n: "АИ-92", L: 1342, b: 705, now: 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: 1551, now: 5300, old: 5700}};  // L = 1 тонн дахь литр
+function fcCalc() {
+  const k = $("fc-k").value, F = FUELK[k], fx = +$("fc-fx").value, B = +$("fc-b").value, C = +$("fc-c").value, T = +$("fc-t").value;
+  const imp = B * fx / F.L;                                                // импортын өртөг ₮/л = $/т × ханш ÷ литр/т
+  const be = (imp + C + T) * 1.1;                                          // алдагдалгүй үнэ = (импорт + зардал + татвар) × 1.1 (НӨАТ)
+  const m = p => p / 1.1 - imp - C - T;                                    // литр тутмын цэвэр ашиг (НӨАТ-гүй)
+  const bmax = p => (p / 1.1 - C - T) * F.L / fx;                          // энэ үнэ ямар хилийн үнэд хүрэлцэх вэ
+  $("fc-out").innerHTML = `<table><tr><th></th><th class="n">₮/литр</th></tr>
+    <tr><td>Импортын өртөг: ${fmt(B)} $ × ${fmt(fx)} ÷ ${fmt(F.L)} л</td><td class="n">${fmt(imp)}</td></tr>
+    <tr><td>+ Тээвэр, хадгалалт, түгээлт, ашиг</td><td class="n">${fmt(C)}</td></tr><tr><td>+ Онцгой, гаалийн татвар</td><td class="n">${fmt(T)}</td></tr>
+    <tr><td>× 1.1 (НӨАТ) = <b>алдагдалгүй үнэ</b></td><td class="n"><b>${fmt(be)}</b></td></tr></table>
+    <div class="formula">Одоогийн үнэ <b>${fmt(F.now)}₮</b>: илүү/дутуу ${sgn(F.now / 1.1 - imp - T - C, 0)}₮/л → хилийн үнэ <b>${fmt(bmax(F.now))} $/т</b>-оос доош бол импортлогч алдагдалгүй.<br>
+    Өмнөх үнэ <b>${fmt(F.old)}₮</b>: илүү/дутуу ${sgn(F.old / 1.1 - imp - T - C, 0)}₮/л → ${fmt(bmax(F.old))} $/т хүртэлх хилийн үнийг даана.</div>`;
+}
+function renderFuelCost() {
+  if (!$("fc-box")) return;
+  $("fc-box").innerHTML = `<b>💡 Бодит өртөг: үнэ импортын үнэтэйгээ дүйцэж байна уу?</b>
+    <p class="sub" style="margin:4px 0">Тоог өөрчлөөд тооцоог шалгана. Тээвэр, түгээлт, ашгийн 400₮ = 2026.04-ний бүтцээс (2,590₮ үнэ, 705 $/т) гаргасан ойролцоо тоо. Татварыг 8-р сараас түр хассан тул 0.</p>
+    <div class="btns" style="gap:6px;align-items:center;flex-wrap:wrap">
+      <select id="fc-k" class="btn"><option value="ai92">АИ-92</option><option value="diesel">Дизель</option></select>
+      <label>Хилийн үнэ $/т <input id="fc-b" type="number" value="705" style="width:80px"></label>
+      <label>Ханш <input id="fc-fx" type="number" value="${Math.round(MODEL.usd_base)}" style="width:70px"></label>
+      <label>Зардал+ашиг ₮/л <input id="fc-c" type="number" value="400" style="width:60px"></label>
+      <label>Татвар ₮/л <input id="fc-t" type="number" value="0" style="width:55px"></label></div>
+    <div id="fc-out"></div>`;
+  $("fc-k").onchange = () => { $("fc-b").value = FUELK[$("fc-k").value].b; fcCalc(); };
+  ["fc-b", "fc-fx", "fc-c", "fc-t"].forEach(i => $(i).oninput = fcCalc);
+  fcCalc();
+}
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
@@ -1042,6 +1074,7 @@ function renderFuel() {
     <table><tr><th>Хувилбар</th><th class="n">Өөрчлөлт</th><th class="n">Үнэ</th></tr>${f.scenarios.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${sgn(s.pct)}%</td><td class="n"><b>≈${fmt(s.price)}₮</b></td></tr>`).join("")}</table>
     <div class="box" style="font-size:13.5px"><b>Гинжин нөлөө:</b> Brent ↑ эсвэл ханш ↑ → бензин, дизель ↑ → тээвэр, хүргэлтийн зардал ↑ → хүнс, барилгын материал ↑ → инфляц ↑ → Монголбанк хүү өсгөх дарамт ↑.
       Дизель (${fmt(AN.goods.find(x => x.key === "Diesel")?.last)}₮, жилээр ${sgn(AN.goods.find(x => x.key === "Diesel")?.yoy)}%) нь ачаа тээвэр, уул уурхай, хөдөө аж ахуйн гол түлш тул инфляцад илүү хүчтэй нөлөөлдөг.</div>
+    <div class="box" style="font-size:13.5px" id="fc-box"></div>
     <details class="box" style="font-size:13.5px"><summary><b>Засгийн газар бензиний үнийг барьж, дизелийг яагаад бага барьдаг вэ?</b></summary>
       <p><b>АИ-92</b> = Засгийн газар ОХУ-ын «Роснефть»-тэй хилийн үнийг гэрээгээр тохиролцож (жишээ нь 705 $/т), импортлогчдод үнээ барихыг шаарддаг → иргэдийн машин, таксины зардал, инфляцад шууд нөлөөлдөг тул улс төрийн хувьд хамгийн мэдрэмтгий.</p>
       <p><b>Дизель</b> = голчлон уул уурхай, ачаа тээвэр, хөдөө аж ахуйн компаниуд хэрэглэдэг. Үнийг өртгөөс доош барьвал (1) импортлогч алдагдал хүлээж оруулахаа больж <b>хомсдол</b> үүснэ (2026 оны 8–9-р сарын дараалал), (2) том уул уурхайн компанийг улсын мөнгөөр татаас өгсөнтэй адил болно. Тиймээс дизель хилийн үнийг дагаж хөдөлж, Засгийн газар зөвхөн татвар (онцгой, гааль) түр хасах, ОХУ-тай хэлэлцэх, хил үнэ буурахад үнийг бууруулахыг шаардах замаар зохицуулдаг.</p>
@@ -1226,7 +1259,7 @@ document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () =
 
 renderAdvice(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
- renderFuel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
+ renderFuel(); renderFuelCost(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").innerHTML = DOCS;
