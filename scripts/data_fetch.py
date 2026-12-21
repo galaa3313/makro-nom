@@ -1,0 +1,133 @@
+# -*- coding: utf-8 -*-
+"""
+СУДАЛГААНЫ ӨГӨГДӨЛ: ҮСХ-ны (data.1212.mn) албан API-аас БҮРЭН хүснэгтүүдийг татна.
+
+Томьёо:  хүснэгтийн бүтэц (GET) + бүх утга сонгох (POST, "all") = бүрэн хүснэгт
+         хэт том бол → эхний хувьсагчаар хувааж хэд хэдэн удаа татна.
+
+Гаралт:  data/stats/<нэр>.csv       — урт хэлбэр (хугацаа, хэмжигдэхүүн..., утга) Excel-д
+         data/explorer/<нэр>.json   — дашбоардын «Өгөгдөл судлаач»-д зориулсан нягт хэлбэр
+"""
+import json                                                           # JSON
+import os                                                             # зам
+import re                                                             # текст
+import sys                                                            # алдааны мэдээ
+import time                                                           # хүлээх
+import urllib.parse                                                   # URL кодлох
+
+import requests                                                       # HTTP
+
+BASE = "https://data.1212.mn/api/v1/en/NSO/"                          # ҮСХ API
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))    # repo
+STATS = os.path.join(ROOT, "data", "stats")                           # CSV хавтас
+EXPL = os.path.join(ROOT, "data", "explorer")                         # JSON хавтас
+os.makedirs(STATS, exist_ok=True)
+os.makedirs(EXPL, exist_ok=True)
+H = {"User-Agent": "makro-nom/1.0 (+github actions)"}                 # хүсэлтийн толгой
+
+# (нэр, монгол гарчиг, нэгж, хүснэгтийн зам)
+DATASETS = [
+    ("prices", "Гол барааны дундаж үнэ (аймаг, сараар)", "₮", "Economy, environment/Consumer Price Index/DT_NSO_0600_019V1.px"),
+    ("livestock_prices", "Мал аж ахуйн бүтээгдэхүүний зах зээлийн үнэ (мах г.м.)", "₮", "Industry, service/Livestock/DT_NSO_1001_040V2.px"),
+    ("crop_prices", "Газар тариалангийн бүтээгдэхүүний үнэ", "₮", "Industry, service/Agriculture/DT_NSO_1002_001V4.px"),
+    ("loan_rates", "Зээлийн жигнэсэн дундаж хүү (₮ ба валют, салбараар)", "%", "Economy, environment/Money and Finance/DT_NSO_0700_018V1.px"),
+    ("house_m2_all", "Орон сууцны 1 м² үнэ (6 дүүрэг)", "сая ₮", "Economy, environment/Housing price index/DT_NSO_0300_00V4.px"),
+    ("house_rent_all", "Орон сууцны түрээс (6 дүүрэг)", "сая ₮", "Economy, environment/Housing price index/DT_NSO_0300_00V5.px"),
+    ("pop_aimag", "Жилийн дундаж хүн ам (аймаг, нийслэл)", "мянган хүн", "Population, household/1_Population, household/DT_NSO_0300_002V1.px"),
+    ("pop_soum", "Жилийн дундаж хүн ам (сум, дүүрэг)", "хүн", "Regional development/Population and household/DT_NSO_0300_002V4.px"),
+    ("wages_aimag", "Сарын дундаж нэрлэсэн цалин (аймаг, улирлаар)", "мянган ₮", "Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender/DT_NSO_0400_021V2.px"),
+    ("wages_sector", "Сарын дундаж нэрлэсэн цалин (салбараар, улирлаар)", "мянган ₮", "Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities/DT_NSO_0400_022V2.px"),
+    ("cpi_groups", "Инфляц барааны бүлгээр (жилээр %)", "%", "Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px"),
+]
+MAX_CELLS = 90000                                                     # нэг хүсэлтийн дээд хэмжээ (аюулгүй)
+ERR = []                                                              # алдаанууд
+
+
+def url(p):
+    return BASE + urllib.parse.quote(p)
+
+
+def is_time(v):
+    """Хугацааны хувьсагч мөн эсэх (2026-11, 2026, 2026-Q3 гэх мэт)."""
+    t = v["valueTexts"][:3]
+    return bool(re.search(r"month|year|quarter|сар|он|улирал|time", v["text"], re.I)) and \
+        all(re.match(r"^\s*\d{4}", s) for s in t)
+
+
+def post(path, sel):
+    """Сонголтоор утга татна → [(түлхүүрүүд..., утга)]."""
+    body = {"query": [{"code": c, "selection": {"filter": "item", "values": vals}} for c, vals in sel],
+            "response": {"format": "json"}}
+    for a in range(3):                                                # 3 хүртэл дахин оролдоно
+        try:
+            r = requests.post(url(path), json=body, headers=H, timeout=180)
+            if r.status_code == 200:
+                return r.json()
+            print("  HTTP", r.status_code, r.text[:120], file=sys.stderr)
+        except Exception as e:
+            print("  алдаа", e, file=sys.stderr)
+        time.sleep(3 * (a + 1))
+    raise RuntimeError("татаж чадсангүй")
+
+
+def fetch(name, title, unit, path):
+    meta = requests.get(url(path), headers=H, timeout=60).json()
+    vars_ = meta["variables"]
+    labels = {v["code"]: dict(zip(v["values"], [s.strip() for s in v["valueTexts"]])) for v in vars_}
+    names = {v["code"]: v["text"] for v in vars_}
+    tcode = next((v["code"] for v in vars_ if is_time(v)), vars_[-1]["code"])
+    total = 1
+    for v in vars_:
+        total *= len(v["values"])
+    # Хэт том бол хамгийн олон утгатай хугацааны бус хувьсагчаар хувааж татна
+    split = None
+    if total > MAX_CELLS:
+        cand = [v for v in vars_ if v["code"] != tcode]
+        split = max(cand, key=lambda v: len(v["values"])) if cand else None
+    chunks = [[x] for x in split["values"]] if split else [None]
+    if split:                                                         # нэг хэсэг ч том бол бүлэглэнэ
+        per = max(1, MAX_CELLS // (total // len(split["values"])))
+        chunks = [split["values"][i:i + per] for i in range(0, len(split["values"]), per)]
+    rows = []
+    for ch in chunks:
+        sel = [(v["code"], ch if split and v["code"] == split["code"] else v["values"]) for v in vars_]
+        res = post(path, sel)
+        codes = [c["code"] for c in res["columns"] if c.get("type") != "c"]
+        for d in res["data"]:
+            raw = d["values"][0]
+            val = None if raw in ("", "..", ".", "-", "x") else float(str(raw).replace(",", ""))
+            rows.append({c: labels[c].get(k, k) for c, k in zip(codes, d["key"])} | {"value": val})
+        time.sleep(0.5)
+    dims = [c for c in names if c != tcode]
+    # CSV (Excel-д нээгдэх, кирилл зөв)
+    with open(os.path.join(STATS, name + ".csv"), "w", encoding="utf-8-sig") as f:
+        f.write(",".join(["time"] + [names[c] for c in dims] + ["value"]) + "\n")
+        for r in rows:
+            f.write(",".join([r[tcode]] + ['"' + r[c].replace('"', "'") + '"' for c in dims] + ["" if r["value"] is None else str(r["value"])]) + "\n")
+    # Судлаачийн JSON: хугацааны тэнхлэг + цуваа бүр (хэмжигдэхүүний хослол)
+    times = sorted({r[tcode] for r in rows if re.match(r"^\d{4}", r[tcode])})
+    ti = {t: i for i, t in enumerate(times)}
+    series = {}
+    for r in rows:
+        if r[tcode] not in ti:
+            continue
+        key = tuple(r[c] for c in dims)
+        series.setdefault(key, [None] * len(times))[ti[r[tcode]]] = r["value"]
+    out = {"name": name, "title": title, "unit": unit, "source": "ҮСХ · data.1212.mn · " + path.split("/")[-1].replace(".px", ""),
+           "dims": [names[c] for c in dims], "dimValues": [sorted({k[i] for k in series}) for i in range(len(dims))],
+           "times": times, "series": [{"k": list(k), "v": v} for k, v in series.items() if any(x is not None for x in v)]}
+    json.dump(out, open(os.path.join(EXPL, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"✓ {name}: {len(rows)} мөр, {len(out['series'])} цуваа, {times[0] if times else '-'}..{times[-1] if times else '-'}")
+    return {"name": name, "title": title, "unit": unit, "dims": out["dims"], "times": [times[0], times[-1]] if times else [], "n": len(out["series"])}
+
+
+if __name__ == "__main__":
+    index = []
+    for ds in DATASETS:
+        try:
+            index.append(fetch(*ds))
+        except Exception as e:
+            ERR.append(f"{ds[0]}: {e}")
+            print("✗", ds[0], e, file=sys.stderr)
+    json.dump({"datasets": index, "errors": ERR}, open(os.path.join(EXPL, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("алдаа:", ERR)

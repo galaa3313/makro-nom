@@ -8,6 +8,8 @@ on:
     paths:
       - "scripts/backtest_fetch.py"   # татах скрипт өөрчлөгдвөл
       - "scripts/model.py"            # загвар өөрчлөгдвөл
+      - "scripts/data_fetch.py"       # судалгааны өгөгдөл
+      - "scripts/analysis.py"         # шинжилгээ
   workflow_dispatch:                  # гараар ажиллуулах
 
 permissions:
@@ -27,9 +29,12 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Түүх татах
         run: python scripts/backtest_fetch.py
+      - name: Судалгааны өгөгдөл (үнэ, хүү, хүн ам, цалин)
+        run: python scripts/data_fetch.py || echo "зарим хүснэгт алдаатай"
       - name: Загвар ба Excel
         run: |
           python scripts/model.py
+          python scripts/analysis.py || echo "шинжилгээ алдаатай"
           python scripts/build_dashboard.py
       - name: Хадгалах
         run: |
