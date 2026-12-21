@@ -60,6 +60,9 @@
   select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
   /* Өнөөдрийн (live) самбар */
   /* Сурах таб: хичээл, толь, танилцуулга */
+  .ttb{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0} .ttb th,.ttb td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top} .ttb th{background:var(--bg)}  /* тендерийн хүснэгт */
+  .tchk{list-style:none;padding-left:4px} .tchk li{margin:3px 0}  /* шалгах хуудасны чагт */
+  .tcat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px} .tcat .card{margin:0}  /* салбарын картууд */
   .intro{background:var(--card);border:1px solid var(--line);border-left:4px solid #2a78d6;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
   .intro summary{cursor:pointer;list-style:none} .intro summary::-webkit-details-marker{display:none}
   .intro summary b{color:#2a78d6;font-size:12.5px;margin-left:6px;white-space:nowrap}
@@ -126,6 +129,7 @@
   <button class="tab" data-p="learn">🎓 Сурах</button>
   <button class="tab" data-p="adv">💡 Зөвлөмж</button>
   <button class="tab" data-p="state">🇲🇳 Улсын санхүү</button>
+  <button class="tab" data-p="tender">📋 Тендер</button>
   <button class="tab" data-p="prices">🛒 Үнэ</button>
   <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
   <button class="tab" data-p="fin">🏦 Зээл, өр, төсөв</button>
@@ -284,6 +288,16 @@
     <p>Зөвлөмж бүрийн тоо ҮСХ, Монголбанк, Дэлхийн банкны өгөгдлөөс <b>автоматаар</b> тооцогддог. Өгөгдөл шинэчлэгдэх бүрт (сар бүрийн 16-нд) зөвлөмж ч өөрчлөгдөнө.</p>
     <p><b>Хийх</b> = магадлал өндөр, ашиг тодорхой. <b>Анхаар</b> = эрсдэлээ хуваах, хамгаалах. <b>Бүү</b> = одоогийн нөхцөлд алдагдалтай.</p>
     <p>Энэ нь санхүүгийн зөвлөх үйлчилгээ биш. Загварын таамаг, түүхэн хэв маяг дээр суурилсан тул шийдвэр гаргахдаа өөрийн нөхцөлөө харгалзана уу.</p></details>
+</main></section>
+<section class="pane" id="pane-tender"><main>
+  <h2 id="td-title">📋 Тендер</h2>
+  <p class="sub">Төрийн худалдан авалтад оролцох алхам, шалгах хуудас, маягтын загвар. Салбар бүрийн сүүлийн тендерүүд автоматаар шинэчлэгдэнэ.</p>
+  <h3 style="font-size:16px;margin:14px 0 4px">🆕 Сүүлийн тендерүүд (салбараар)</h3>
+  <p class="sub" id="td-upd"></p>
+  <div class="tcat" id="td-cats"></div>
+  <h3 style="font-size:16px;margin:18px 0 4px">📘 Бүрдүүлэлтийн гарын авлага (ажил)</h3>
+  <div id="td-guide"></div>
+  <p class="sub" id="td-src"></p>
 </main></section>
 <section class="pane" id="pane-state"><main>
   <h2>🇲🇳 Монгол Улсын санхүү: «улсыг компани гэж үзвэл»</h2>
@@ -1556,8 +1570,10 @@ document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () =
 // ===== 15. СУРАХ ТАБ: хичээл (амьд тоотой), нэр томьёо, танилцуулга =====
 // ======================================================================
 const GLOSS = /*GLOSS*/[];                                                 // data/glossary.json
-const TG = /*TG*/{};                                                       // data/telegram.json (группийн линк)
-const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
+const TG = /*TG*/{};
+const TGUIDE = /*TGUIDE*/{};                                                // data/tender_guide.json (гарын авлага)
+const TLATEST = /*TLATEST*/{};                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
+const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", tender: "📋 Тендер", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
 const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
 const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span>`;               // түвшний шошго
@@ -1632,6 +1648,7 @@ const INTRO = {
   fin: ["Банкны зээл, хадгаламжийн хүү, улсын өр, бондууд — хэн хэдэн төгрөг зээлсэн.", "Компани тус бүрийн банкны зээл хуулиар нууц тул салбараар нь харуулна. Бондууд албан ёсны эх сурвалжтай, хугацаа дуусахад автоматаар сануулна."],
   house: ["Орон сууцны үнэ дүүргээр, бодит (инфляцыг хассан) өсөлт.", "Нэрлэсэн өсөлт инфляцаас бага бол байр бодитоор хямдарч байна гэсэн үг. Ипотекийн хүүтэй харьцуулж авах/зарах шийдвэрээ үнэл."],
   pop: ["Монголд хэдэн хүн, хаана амьдарч, хэрхэн өөрчлөгдөж байна — цалин, өрхийн орлоготой нь.", "Бодит цалин = цалингийн өсөлт − инфляц. Аймгийн хүн амын шилжилт нь байр, ажлын байрны эрэлтийг тодорхойлно."],
+  tender: ["Төрийн тендерт оролцох бүрдүүлэлт алхам алхмаар + салбар бүрийн сүүлийн зарлал.", "Шалгах хуудсыг тендер бүрт ашиглана. Тоо, хувь нь Сангийн яамны жишиг загвараас; тухайн тендерийн ТӨХ-ийг эцсийн эх сурвалж гэж үзнэ. Энэ нь хуулийн зөвлөгөө биш."],
   ex: ["ҮСХ, Монголбанкны 50 гаруй хүснэгтийг өөрөө шүүж, график зурж, таамаг гаргах.", "Хүснэгтээ сонгоод хэмжээс (бараа, аймаг)-ээ шүүнэ. CSV/PNG татаж болно. Өгөгдөл ажлын өдөр бүр автоматаар шинэчлэгдэнэ."],
 };
 Object.entries(INTRO).forEach(([p, [s, m]]) => {
@@ -1739,7 +1756,30 @@ function renderDemo() {
   const M = D.min_subsist; $("dm-ms").textContent = `${M.year} он: ` + Object.entries(M.v).filter(([, v]) => v).map(([k, v]) => `${AIM[k] || {"Central region": "Төвийн бүс", "Eastern region": "Зүүн бүс", "Western region": "Баруун бүс", "Khangai region": "Хангайн бүс"}[k] || k} ${fmt(v)}₮`).join(" · ") + " (нэг хүнд сард)";
 }
 
-renderLearn(); renderHH(); renderDemo();
+// ===== 18. Тендер таб: салбар бүрийн сүүлийн тендер + гарын авлага =====
+const TCAT = {works: "🏗 Ажил (барилга, засвар)", goods: "📦 Бараа", consult: "🧠 Зөвлөх үйлчилгээ", service: "🛠 Бусад үйлчилгээ"};   // салбарын нэр
+function renderTender() {
+  if (TGUIDE.title) $("td-title").textContent = TGUIDE.title;                    // гарчиг
+  const C = TLATEST.cats || {};                                                  // салбар бүрийн жагсаалт
+  $("td-upd").textContent = TLATEST.updated ? `Сүүлд шинэчилсэн: ${TLATEST.updated} · эх сурвалж: tender.gov.mn` : "⚠ Автомат татагч удахгүй холбогдоно. Одоогоор tender.gov.mn дээрээс шууд харна уу.";
+  if (!Object.values(C).some(a => a?.length)) {                                  // өгөгдөл огт байхгүй бол 4 хоосон картын оронд нэг мөр
+    $("td-cats").innerHTML = `<div class="card">${Object.values(TCAT).join(" · ")} — <a href="https://www.tender.gov.mn" target="_blank" rel="noopener">tender.gov.mn</a></div>`; return renderTGuide();
+  }
+  $("td-cats").innerHTML = Object.entries(TCAT).map(([k, n]) => {                // салбар тус бүрт нэг карт
+    const L = (C[k] || []).slice(0, 8);                                          // хамгийн сүүлийн 8 зарлал
+    const body = L.length ? `<ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li><a href="${esc(t.url || "https://www.tender.gov.mn")}" target="_blank" rel="noopener">${esc(t.name)}</a><br><span class="sub">${esc(t.org || "")}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.deadline ? " · ⏰ " + esc(t.deadline) : ""}</span></li>`).join("")}</ul>`
+      : `<p class="sub">Мэдээлэл хараахан ороогүй.</p>`;
+    return `<div class="card"><b>${n}</b>${body}</div>`;
+  }).join("");
+  renderTGuide();
+}
+function renderTGuide() {                                                        // гарын авлага + эх сурвалж
+  $("td-guide").innerHTML = (TGUIDE.sections || []).map((x, i) =>                // гарын авлагын хэсэг бүр нээгддэг хайрцаг
+    `<details class="les"${i === 0 ? " open" : ""}><summary><b>${esc(x.t)}</b><span class="s">${esc(x.s)}</span></summary>${x.h}</details>`).join("");
+  $("td-src").innerHTML = (TGUIDE.src || []).length ? "Эх сурвалж: " + TGUIDE.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ") + ` · шинэчилсэн ${esc(TGUIDE.updated || "")}` : "";
+}
+
+renderLearn(); renderHH(); renderDemo(); renderTender();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
