@@ -3,15 +3,18 @@
 name: archive
 on:
   schedule:
-    - cron: "23 */3 * * *"        # 3 цаг тутам
+    - cron: "23 */3 * * *"        # 3 цаг тутам (ҮСХ)
+    - cron: "41 4 2 * *"          # сар бүрийн 2-нд (Монголбанк, бүх тайлан)
   workflow_dispatch:
     inputs:
       max_tables: { description: "Нэг удаад хэдэн хүснэгт", default: "120" }
+      source: { description: "nso эсвэл mb", default: "nso" }
 permissions:
   contents: write                 # release үүсгэх, явцыг commit хийх
 concurrency: { group: archive, cancel-in-progress: false }
 jobs:
   nso:
+    if: github.event.schedule != '41 4 2 * *' && (github.event_name != 'workflow_dispatch' || github.event.inputs.source == 'nso')
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -37,4 +40,29 @@ jobs:
           git config user.name "macro-bot"; git config user.email "macro-bot@users.noreply.github.com"
           git add data/archive/nso_state.json data/catalog.json
           git diff --cached --quiet || git commit -m "архив: $(date -u +%F-%H%M)"
+          git pull --rebase -X theirs origin main && git push
+
+  # Монголбанкны бүх тайлан (сард нэг удаа бүтнээр нь)
+  mb:
+    if: github.event.schedule == '41 4 2 * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'mb')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - name: Монголбанк архивлах
+        run: python scripts/archive_mb.py
+      - name: Release-д байршуулах
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ls archive_out/*.zip >/dev/null 2>&1 || { echo "zip алга"; exit 0; }
+          gh release view mb-archive >/dev/null 2>&1 || gh release create mb-archive --title "Монголбанк архив" --notes "stat.mongolbank.mn-ийн бүх тайлан, сар бүр бүтнээр. Тайлан бүр: .csv + .meta.json"
+          gh release upload mb-archive archive_out/*.zip --clobber
+      - name: Явцыг хадгалах
+        run: |
+          git config user.name "macro-bot"; git config user.email "macro-bot@users.noreply.github.com"
+          git add data/archive/mb_state.json
+          git diff --cached --quiet || git commit -m "Монголбанк архив: $(date -u +%F)"
           git pull --rebase -X theirs origin main && git push
