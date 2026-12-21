@@ -5876,6 +5876,966 @@
 "batch": "nso_20261221-1518.zip",
 "at": "2026-12-21T15:42:13+00:00",
 "title": "INJURED PERSONS, by economic activities, and by quarter /2017-2023/ by Indicator, Economic activity and Quarter"
+},
+"Labour, business/Labour/INJURED PERSONS, by economic activities, type of accidents/DT_NSO_0400_039V5_1.px": {
+"updated": "2026-04-17T09:59:34",
+"ok": true,
+"cells": 880,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:44:04+00:00",
+"title": "INJURED PERSONS, by economic activities, type of accidents, and by year by Indicator, Economic activity and Year"
+},
+"Labour, business/Labour/INJURED PERSONS, by economic activities, type of accidents/DT_NSO_0400_039V5_2.px": {
+"updated": "2026-02-25T15:50:08",
+"ok": true,
+"cells": 1848,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:44:15+00:00",
+"title": "INJURED PERSONS, by economic activities, type of accidents, and by quarter /2017-2023/ by Indicator, Economic activity a"
+},
+"Labour, business/Labour/LABOUR FORCE PARTICIPATION RATE, by sex, age group, aimags and the Capital/DT_NSO_0400_018V1_1.px": {
+"updated": "2026-05-29T14:41:06",
+"ok": true,
+"cells": 47736,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:44:27+00:00",
+"title": "LABOUR FORCE PARTICIPATION RATE, by sex, age group, aimags and the Capital, and by year by Region, Indicator, Sex and Ye"
+},
+"Labour, business/Labour/LABOUR FORCE PARTICIPATION RATE, by sex, age group, aimags and the Capital/DT_NSO_0400_018V1_2.px": {
+"updated": "2026-11-20T15:35:42",
+"ok": true,
+"cells": 113724,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:44:41+00:00",
+"title": "LABOUR FORCE PARTICIPATION RATE, by sex, age group, aimags and the Capital, and by quarter by Region, Age group, Sex and"
+},
+"Labour, business/Labour/LABOUR FORCE, by sex, age group, aimags and the Capital/DT_NSO_0400_012V1_1.px": {
+"updated": "2026-05-29T13:33:36",
+"ok": true,
+"cells": 46410,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:44:52+00:00",
+"title": "LABOUR FORCE, by sex, age group, region, aimags and the Capital, and year"
+},
+"Labour, business/Labour/LABOUR FORCE, by sex, age group, aimags and the Capital/DT_NSO_0400_012V1_2.px": {
+"updated": "2026-11-20T15:35:33",
+"ok": true,
+"cells": 110565,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:45:10+00:00",
+"title": "LABOUR FORCE, by sex, age group, aimags and the Capital and quarter by Region, Age group, Sex and Quarter"
+},
+"Labour, business/Labour/LABOUR UNDERUTILIZATION RATE, by sex, age group, aimags and the Capital/DT_NSO_0400_020V2_1.px": {
+"updated": "2026-05-29T16:09:24",
+"ok": true,
+"cells": 190944,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:45:31+00:00",
+"title": "LABOUR UNDERUTILIZATION RATE, by sex, age group, aimags and the Capital, and by year by Region, Statistical indicator, A"
+},
+"Labour, business/Labour/LABOUR UNDERUTILIZATION RATE, by sex, age group, aimags and the Capital/DT_NSO_0400_020V2_2.px": {
+"updated": "2026-11-20T15:38:28",
+"ok": true,
+"cells": 454896,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:46:07+00:00",
+"title": "LABOUR UNDERUTILIZATION RATE, by sex, age group, region, aimag and the Capital, and by quarter by Region, Statistical in"
+},
+"Labour, business/Labour/LABOUR UNDERUTILIZATION, by sex, age group, aimags and the Capital/DT_NSO_0400_014V3_1.px": {
+"updated": "2026-05-29T15:56:52",
+"ok": true,
+"cells": 95472,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:46:22+00:00",
+"title": "LABOUR UNDERUTILIZATION, by sex, age group, aimags and the Capital, and by year by Region, Statistical indicator, Age gr"
+},
+"Labour, business/Labour/LABOUR UNDERUTILIZATION, by sex, age group, aimags and the Capital/DT_NSO_0400_014V3_2.px": {
+"updated": "2026-11-20T15:31:36",
+"ok": true,
+"cells": 454896,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:46:58+00:00",
+"title": "LABOUR UNDERUTILIZATION, by sex, age group, aimags and the Capital, and by quarter by Region, Statistical indicator, Age"
+},
+"Labour, business/Labour/NUMBER OF EMPLOYEES INVOLVED IN LABOUR DISPUTES OF INTEREST/DT_NSO_0400_49V1.px": {
+"updated": "2026-12-03T09:43:59",
+"ok": true,
+"cells": 342,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:47:07+00:00",
+"title": "NUMBER OF EMPLOYEES INVOLVED IN LABOUR INTEREST DISPUTES, by gender, form of ownership, legal status, and by year by Ind"
+},
+"Labour, business/Labour/NUMBER OF EMPLOYEES INVOLVED IN LABOUR DISPUTES OF INTEREST/DT_NSO_0400_50V1.px": {
+"updated": "2026-12-03T10:13:17",
+"ok": true,
+"cells": 396,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:47:15+00:00",
+"title": "NUMBER OF EMPLOYEES INVOLVED IN LABOUR INTEREST DISPUTES, by sex, economic activity, and by year by Indicator, Gender an"
+},
+"Labour, business/Labour/OCCUPATIONAL ACCIDENT, ACUTE POISONINGS, by region, aimags and the Capital/DT_NSO_0400_039V3_1.px": {
+"updated": "2026-04-17T09:59:14",
+"ok": true,
+"cells": 1080,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:47:23+00:00",
+"title": "INJURED PERSONS, by occupational accident, acute poisonings, region, aimags and the Capital, and by year by Indicator, R"
+},
+"Labour, business/Labour/OCCUPATIONAL ACCIDENT, ACUTE POISONINGS, by region, aimags and the Capital/DT_NSO_0400_039V3_2.px": {
+"updated": "2026-02-25T15:26:15",
+"ok": true,
+"cells": 3348,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:47:32+00:00",
+"title": "INJURED PERSONS, by occupational accident, acute poisonings, region, aimags and the Capital, and by quarter /2016-2023/ "
+},
+"Labour, business/Labour/PERSONS OUTSIDE THE LABOUR FORCE, by reason, by sex, age group, aimags and the Capital/DT_NSO_0400_036V1_1.px": {
+"updated": "2026-05-29T18:00:57",
+"ok": true,
+"cells": 1345890,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:49:14+00:00",
+"title": "PERSONS OUTSIDE THE LABOUR FORCE, by reason, by sex, age group, region, aimags and the Capital, and by year by Region, R"
+},
+"Labour, business/Labour/PERSONS OUTSIDE THE LABOUR FORCE, by reason, by sex, age group, aimags and the Capital/DT_NSO_0400_036V1_2.px": {
+"updated": "2026-11-20T15:06:40",
+"ok": true,
+"cells": 3206385,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:53:35+00:00",
+"title": "PERSONS OUTSIDE THE LABOUR FORCE, by reason, by sex, age group, region, aimags and the Capital, and by quarter by Region"
+},
+"Labour, business/Labour/RESOLUTION STATUS OF LABOUR DISPUTES OF INTEREST/DT_NSO_0400_43V1.px": {
+"updated": "2026-12-14T16:48:43",
+"ok": true,
+"cells": 2520,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:53:50+00:00",
+"title": "LABOUR DISPUTES OF INTEREST, by settlement status, by region, aimag and the capital, and by year by Indicator, Region an"
+},
+"Labour, business/Labour/RESOLUTION STATUS OF LABOUR DISPUTES OF INTEREST/DT_NSO_0400_44V1.px": {
+"updated": "2026-12-02T18:06:41",
+"ok": true,
+"cells": 1710,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:53:59+00:00",
+"title": "LABOUR DISPUTES OF INTEREST, by settlement status, form of ownership and legal status, and by year by Indicator, By Lega"
+},
+"Labour, business/Labour/RESOLUTION STATUS OF LABOUR DISPUTES OF INTEREST/DT_NSO_0400_45V1.px": {
+"updated": "2026-12-03T09:39:32",
+"ok": true,
+"cells": 1980,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:54:08+00:00",
+"title": "LABOUR INTEREST DISPUTES, BY DISPUTE RESOLUTION STATUS, economic activity and and by year by Indicator, Economic activit"
+},
+"Labour, business/Labour/UNEMPLOYED, by reason, sex, age group, aimags and the Capital/DT_NSO_0400_036V0_1.px": {
+"updated": "2026-05-29T14:29:58",
+"ok": true,
+"cells": 412776,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:54:39+00:00",
+"title": "UNEMPLOYED, by reason, sex, age group, aimags and the Capital, and by year by Region, Reason, Аge group, Sex and Year"
+},
+"Labour, business/Labour/UNEMPLOYED, by reason, sex, age group, aimags and the Capital/DT_NSO_0400_036V0_2.px": {
+"updated": "2026-11-17T19:10:13",
+"ok": true,
+"cells": 1621620,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:56:27+00:00",
+"title": "UNEMPLOYED, by reason, sex, age group, aimags and the Capital, and by quarter by Region, Reason, Age group, Sex and Quar"
+},
+"Labour, business/SMEs/DT_NSO_0500_001V10.px": {
+"updated": "2026-12-18T10:48:49",
+"ok": true,
+"cells": 22,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:56:38+00:00",
+"title": "SHARE TO TOTAL EXPORTS AND IMPORTS OF SMALL AND MEDIUM-SIZED LEGAL ENTITIES, by year by Indicator, Category and Year"
+},
+"Labour, business/SMEs/DT_NSO_0500_001V2.px": {
+"updated": "2026-12-17T17:25:38",
+"ok": true,
+"cells": 121,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:56:47+00:00",
+"title": "SMALL AND MEDIUM-SIZED LEGAL ENTITIES VALUE ADDED SHARES IN GDP, by economic activity, and by year by Economic activity "
+},
+"Labour, business/SMEs/DT_NSO_0500_001V9.px": {
+"updated": "2026-12-17T17:27:52",
+"ok": true,
+"cells": 297,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:56:56+00:00",
+"title": "SMALL AND MEDIUM-SIZED LEGAL ENTITIES VALUE ADDED SHARES IN GDP, by aimags and the Capital, and by year by Region and Ye"
+},
+"Labour, business/SMEs/DT_NSO_BR_01V11.px": {
+"updated": "2025-12-04T10:15:25",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:57:07+00:00",
+"title": "SMALL AND MEDIUM-SIZED LEGAL ENTITIES, by aimag and Capital, and by year by  Region and Year"
+},
+"Labour, business/SMEs/DT_NSO_BR_01V22.px": {
+"updated": "2025-12-04T09:15:23",
+"ok": true,
+"cells": 72,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:57:15+00:00",
+"title": "SMALL AND MEDIUM-SIZED LEGAL ENTITIES, by economic activity, and by year by Economic activity and Year"
+},
+"Labour, business/SMEs/DT_NSO_BR_01V221.px": {
+"updated": "2026-12-13T10:45:29",
+"ok": true,
+"cells": 81,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:57:25+00:00",
+"title": "REVENUE OF SMALL AND MEDIUM-SIZED LEGAL ENTITIES, by economic activity, and year by Economic activity and Year"
+},
+"Labour, business/SMEs/DT_NSO_BR_01V222.px": {
+"updated": "2026-12-14T08:45:21",
+"ok": true,
+"cells": 81,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:57:33+00:00",
+"title": "NUMBER OF EMPLOYEES OF SMALL AND MEDIUM-SIZED LEGAL ENTITIES, by economic activity and year by Economic activity and Yea"
+},
+"Labour, business/SMEs/DT_NSO_BR_01V33.px": {
+"updated": "2025-12-04T09:25:39",
+"ok": true,
+"cells": 128,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:57:42+00:00",
+"title": "SMALL AND MEDIUM-SIZED LEGAL ENTITIES, by employment size group and sales size group, and by year by Employment size gro"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_001V5.px": {
+"updated": "2026-05-26T13:57:17",
+"ok": true,
+"cells": 9568,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:57:53+00:00",
+"title": "COOPERATIVES REGISTERED IN THE BUSINESS REGISTRY, MEMBERS, by soum and district, and by year by Statistical indicator, R"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_001V5_1.px": {
+"updated": "2026-05-26T13:57:49",
+"ok": true,
+"cells": 4784,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:58:02+00:00",
+"title": "REGISTERED COOPERATIVES STAKEHOLDER’S CAPITAL THE BUSINESS REGISTER DATABASE, by soum and district, and by year by Skate"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_003V1.px": {
+"updated": "2026-01-22T16:08:39",
+"ok": true,
+"cells": 1512,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:58:11+00:00",
+"title": "NUMBER OF LEGAL ENTITIES REGISTERED IN THE BUSINESS REGISTRY, by activity status and legal type, and by year by Status o"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_005V2.px": {
+"updated": "2026-07-23T16:22:51",
+"ok": true,
+"cells": 93840,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:58:25+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by ownership type, soum and district, and by quarter by Ownership type, Region and Quarter"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_008V1.px": {
+"updated": "2026-07-23T16:18:26",
+"ok": true,
+"cells": 1275,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:58:34+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by employment size class and ownership type, and by quarter by Size group of employees, Owners"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_009V1.px": {
+"updated": "2026-07-23T16:01:16",
+"ok": true,
+"cells": 2295,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:58:42+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by size group of employees and type of legal status, and by quarter by Size group of employees"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_010V2.px": {
+"updated": "2026-07-23T16:37:02",
+"ok": true,
+"cells": 93840,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:58:56+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by size group of employment, soum and district, and by quarter by Size group of employment, Re"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_011V1.px": {
+"updated": "2026-07-23T15:42:23",
+"ok": true,
+"cells": 112608,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:59:11+00:00",
+"title": "NUMBER OF LEGAL ENTITIES REGISTERED IN THE BUSINESS REGISTRY, by activity status, soum and district, and by quarter by S"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_011V2.px": {
+"updated": "2026-01-22T15:51:15",
+"ok": true,
+"cells": 390,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:59:20+00:00",
+"title": "NUMBER OF ENTITIES REGISTERED IN DATABASE, by type of ownership and activity status, and by year by Status of activity, "
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_011V3.px": {
+"updated": "2026-07-23T16:03:30",
+"ok": true,
+"cells": 168912,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:59:35+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by type of legal status, soum and district, and by quarter by Type of legal, Region and Quarte"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_014V1.px": {
+"updated": "2026-07-23T15:53:50",
+"ok": true,
+"cells": 10098,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:59:45+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by section of economic activities and type of legal status, by and the quarter by Legal of typ"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_014V2.px": {
+"updated": "2026-07-23T16:06:15",
+"ok": true,
+"cells": 5610,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T15:59:54+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by economic activity and type of ownership, and by quarter by Ownership type, Economic activit"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_014V3.px": {
+"updated": "2026-07-23T16:26:09",
+"ok": true,
+"cells": 5610,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:00:03+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by economic activity and employment size class, and by year by Size group of employment, Econo"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_014V4.px": {
+"updated": "2026-06-15T13:29:52",
+"ok": true,
+"cells": 572,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:00:11+00:00",
+"title": "REGISTERED COOPERATIVES, AND MEMBER IN THE BUSINESS REGISTER DATABASE, by economic activity, and by year by Indicator, E"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_014V4_1.px": {
+"updated": "2026-06-15T13:31:24",
+"ok": true,
+"cells": 286,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:00:20+00:00",
+"title": "REGISTERED COOPERATIVES STAKEHOLDER’S CAPITAL IN THE BUSINESS REGISTER DATABASE, by economic activity, and by year by Sk"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_015V1.px": {
+"updated": "2026-07-23T15:56:02",
+"ok": true,
+"cells": 50490,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:00:30+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by division of economic activity and type of legal status, and by quarter by Type of legal, Di"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_015V2.px": {
+"updated": "2026-07-23T16:08:18",
+"ok": true,
+"cells": 28050,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:00:39+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by division of economic activity and type of ownership, and by quarter by Ownership type, Divi"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_015V3.px": {
+"updated": "2026-07-23T15:48:15",
+"ok": true,
+"cells": 33660,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:00:49+00:00",
+"title": "NUMBER OF LEGAL ENTITIES REGISTERED IN DATABASE, by division of economic activity and activity status, and by quarter by"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_015V4.px": {
+"updated": "2026-07-23T16:29:32",
+"ok": true,
+"cells": 28050,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:01:00+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by division of economic activity and size group of employees, and by quarter by Size group of "
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_015V5.px": {
+"updated": "2026-05-26T13:56:13",
+"ok": true,
+"cells": 2314,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:01:11+00:00",
+"title": "REGISTERED COOPERATIVES AND MEMBER IN THE BUSINESS REGISTER DATABASE, by divisions of economic activity, and by year by "
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_015V5_1.px": {
+"updated": "2026-06-12T16:12:47",
+"ok": true,
+"cells": 1157,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:01:22+00:00",
+"title": "REGISTERED COOPERATIVES STAKEHOLDER’S CAPITAL IN THE BUSINESS REGISTER, by divisions of economic activity, and by year b"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_016V1.px": {
+"updated": "2026-07-23T15:59:20",
+"ok": true,
+"cells": 109701,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:01:38+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by group of economic activity and type of legal status, and by quarter by Type of legal, Group"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_016V2.px": {
+"updated": "2026-07-23T16:10:45",
+"ok": true,
+"cells": 60945,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:01:49+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by group of economic activity and type of ownership, and by quarter by Ownership type, Group o"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_016V3.px": {
+"updated": "2026-07-23T15:50:54",
+"ok": true,
+"cells": 73134,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:01:59+00:00",
+"title": "NUMBER OF LEGAL ENTITIES REGISTERED IN THE BUSINESS REGISTRY, by group of economic activity and activity status, and by "
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_016V4.px": {
+"updated": "2026-07-23T16:32:53",
+"ok": true,
+"cells": 60945,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:02:11+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by group of economic activity and activity status, and by quarter by Employment size group, Gr"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_017V1.px": {
+"updated": "2026-07-23T16:34:52",
+"ok": true,
+"cells": 412896,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:02:41+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by economic activity, soum and district, and by quarter by Economic activity, Region and Quart"
+},
+"Labour, business/Statistical Business Register/DT_NSO_2600_018V1.px": {
+"updated": "2026-07-23T15:45:15",
+"ok": true,
+"cells": 6732,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:02:52+00:00",
+"title": "NUMBER OF LEGAL ENTITIES REGISTERED IN THE BUSINESS REGISTRY, by economic activity and activity status, and by quarter b"
+},
+"Labour, business/Wages/EMPLOYEES, by group of wages,and share to total/DT_NSO_0400_069V1.px": {
+"updated": "2026-12-16T11:26:25",
+"ok": true,
+"cells": 702,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:03:00+00:00",
+"title": "EMPLOYEES, by group of wages,and share to total, and by quarter by Group of wage and salaries and Quarter"
+},
+"Labour, business/Wages/EMPLOYEES, by group of wages,and share to total/DT_NSO_0400_069V1-1.px": {
+"updated": "2026-05-08T17:16:58",
+"ok": true,
+"cells": 102,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:03:08+00:00",
+"title": "EMPLOYEES, by group of wages,and share to total, year by Group of wages and Year"
+},
+"Labour, business/Wages/EMPLOYEES, by group of wages,and share to total/DT_NSO_0400_069V1-2.px": {
+"updated": "2026-12-16T11:47:24",
+"ok": true,
+"cells": 170,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:03:17+00:00",
+"title": "EMPLOYEES, by group of wages,and share to total, and by month by Group of wage and salaries and Month"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender/DT_NSO_0400_024V1.px": {
+"updated": "2026-05-04T16:27:56",
+"ok": true,
+"cells": 792,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:03:25+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender, year by SEX, LEGAL STATUS and TIMES (ANNUAL)"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender/DT_NSO_0400_024V2.px": {
+"updated": "2026-12-15T18:43:58",
+"ok": true,
+"cells": 3432,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:03:34+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender, and by quarter by Sex, Legal status and Quarter"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender/DT_NSO_0400_024V3.px": {
+"updated": "2026-10-16T17:17:02",
+"ok": true,
+"cells": 330,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:03:42+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender, and by month by Sex, Legal status and Month"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender/DT_NSO_0400_023V1.px": {
+"updated": "2026-09-15T15:33:19",
+"ok": true,
+"cells": 540,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:03:51+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender, year by SEX, TYPES OF OWNERSHIP and TIMES (ANNUAL)"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender/DT_NSO_0400_023V2.px": {
+"updated": "2026-12-16T11:13:02",
+"ok": true,
+"cells": 3030,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:04:00+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender, and by quarter by Sex, Types of ownership and Quarter"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender/DT_NSO_0400_023V3.px": {
+"updated": "2026-10-16T17:14:55",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:04:08+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender, and by month by Sex, Types of ownership and Month"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender/DT_NSO_0400_038V1.px": {
+"updated": "2026-05-06T09:55:33",
+"ok": true,
+"cells": 5544,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:04:17+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender by Sex,  Employees size group, Region and "
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender/DT_NSO_0400_038V2.px": {
+"updated": "2026-12-15T19:17:25",
+"ok": true,
+"cells": 25704,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:04:27+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender, and by quarter by Sex, Employees size gro"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender/DT_NSO_0400_038V3.px": {
+"updated": "2026-10-16T17:50:45",
+"ok": true,
+"cells": 5040,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:04:36+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender, by aimags and the Capital, and by month b"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities/DT_NSO_0400_022V1.px": {
+"updated": "2026-10-20T09:15:13",
+"ok": true,
+"cells": 1650,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:04:45+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities, year by Sex, Sector and Year"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities/DT_NSO_0400_022V2.px": {
+"updated": "2026-12-15T18:28:03",
+"ok": true,
+"cells": 6864,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:04:54+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities, and by quarter by Sex, Sector and Quarter"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities/DT_NSO_0400_022V3.px": {
+"updated": "2026-10-20T08:52:04",
+"ok": true,
+"cells": 660,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:05:03+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities, and by month by Sex, Sector and Month"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender/DT_NSO_0400_025V1.px": {
+"updated": "2026-09-08T15:41:32",
+"ok": true,
+"cells": 825,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:05:13+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender, year by Sex, Occupation classification and Time (Annual)"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender/DT_NSO_0400_025V2.px": {
+"updated": "2026-12-15T18:52:08",
+"ok": true,
+"cells": 3366,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:05:24+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender, and by quarter by Sex, Occupation classification and Quarter"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender/DT_NSO_0400_025V3.px": {
+"updated": "2026-10-16T17:18:56",
+"ok": true,
+"cells": 330,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:05:33+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender, and by month by Sex, Occupation classification and Month"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender/DT_NSO_0400_021V1.px": {
+"updated": "2026-05-04T16:26:27",
+"ok": true,
+"cells": 2604,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:05:43+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender, year by Sex, Region and Year"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender/DT_NSO_0400_021V2.px": {
+"updated": "2026-12-15T18:10:52",
+"ok": true,
+"cells": 8736,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:05:53+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by gender, by region, aimags and the Capital, and by quarter by Sex, Region and Quarter"
+},
+"Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender/DT_NSO_0400_021V3.px": {
+"updated": "2026-10-16T16:51:31",
+"ok": true,
+"cells": 840,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:06:01+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender, month by Sex, Region and Month"
+},
+"Labour, business/Wages/MONTHLY MEDIAN WAGES OF EMPLOYEES/DT_NSO_0400_069V2.px": {
+"updated": "2026-05-08T16:59:28",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:06:11+00:00",
+"title": "Monthly median wages of employees, year by MEDIAN WAGE and TIME (ANNUAL)"
+},
+"Labour, business/Wages/MONTHLY MEDIAN WAGES OF EMPLOYEES/DT_NSO_0400_069V2-1.px": {
+"updated": "2026-12-15T19:24:22",
+"ok": true,
+"cells": 4284,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:06:20+00:00",
+"title": "Monthly median wages of employees, by region, aimags and the Capital, by gender, and by quarter by Sex, Region and Quart"
+},
+"Labour, business/Wages/MONTHLY MEDIAN WAGES OF EMPLOYEES/DT_NSO_0400_069V2-2.px": {
+"updated": "2026-10-16T17:45:51",
+"ok": true,
+"cells": 840,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:06:29+00:00",
+"title": "Monthly median wages of employees, by region, aimags and the Capital, by gender, and by month by Sex, Region and Month"
+},
+"Labour, business/Wages/REAL WAGE INDEX (2023=100), by divisions of economic activities/DT_NSO_0400_036V2.px": {
+"updated": "2026-12-15T18:55:45",
+"ok": true,
+"cells": 1122,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:06:37+00:00",
+"title": "Real wage index (2023=100), by divisions of economic activities, and by quarter by Sector and Quarter"
+},
+"Labour, business/Wages/REAL WAGE INDEX (2023=100), by divisions of economic activities/DT_NSO_0400_036V3.px": {
+"updated": "2026-10-16T17:21:01",
+"ok": true,
+"cells": 220,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:06:45+00:00",
+"title": "Real wage index (2023=100), by divisions of economic activities, and by month by Sector of economic activities and Month"
+},
+"Labour, business/Wages/REAL WAGE INDEX (2023=100), by divisions of economic activities/DT_NSO_0400_036V4.px": {
+"updated": "2026-09-17T09:46:04",
+"ok": true,
+"cells": 748,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:06:54+00:00",
+"title": "Real wage index (2023=100), by divisions of economic activities, and by year by Sector and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_001V2.px": {
+"updated": "2026-09-11T11:34:12",
+"ok": true,
+"cells": 6864,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:07:03+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by sex, single year of age, and by year by Sex, Age and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_001V3.px": {
+"updated": "2026-09-11T11:38:28",
+"ok": true,
+"cells": 3915,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:07:12+00:00",
+"title": "POPULATION OF MONGOLIA, by sex, single year of age, and by year by Sex, Age and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_002V1.px": {
+"updated": "2026-05-04T14:42:21",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:07:21+00:00",
+"title": "MID-YEAR TOTAL POPULATION, by aimags and the Capital, and by year by Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_002V4.px": {
+"updated": "2026-05-30T17:30:53",
+"ok": true,
+"cells": 55600,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:07:32+00:00",
+"title": "MID-YEAR RESIDENT POPULATION, by bag, khoroo, and by year by Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_003V1.px": {
+"updated": "2026-04-10T11:59:13",
+"ok": true,
+"cells": 1968,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:07:41+00:00",
+"title": "POPULATION OF MONGOLIA, by sex, age group, and by year by Sex, Age group and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_004V1.px": {
+"updated": "2026-04-22T10:34:08",
+"ok": true,
+"cells": 3612,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:07:50+00:00",
+"title": "POPULATION OF MONGOLIA, by region, aimags and the Capital, urban and rural by Total, Aimag and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_004V5.px": {
+"updated": "2026-07-28T09:01:17",
+"ok": true,
+"cells": 79920,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:08:01+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by location, bag, khoroo, and by year by Region, Location and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_006V1.px": {
+"updated": "2026-10-21T12:02:39",
+"ok": true,
+"cells": 2352,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:08:10+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by location, aimags and the Capital, and by year by Location, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_006V2.px": {
+"updated": "2026-04-11T21:56:09",
+"ok": true,
+"cells": 8441,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:08:20+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by soum and discrict, and by year by Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_006V5.px": {
+"updated": "2026-10-21T12:10:22",
+"ok": true,
+"cells": 93240,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:08:35+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by location, bag, khoroo, and by year by Location, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_007V1.px": {
+"updated": "2026-05-15T12:17:37",
+"ok": true,
+"cells": 644,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:08:44+00:00",
+"title": "NUMBER OF ORPHAN CHILDREN, by aimags and the Capital, and by year by Indicators, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_008V1.px": {
+"updated": "2026-05-15T12:17:48",
+"ok": true,
+"cells": 644,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:08:52+00:00",
+"title": "CHILD LIVING WITH ONE OF THE PARENTS, by aimags and the Capital, and by year by Indicators, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_010V1.px": {
+"updated": "2025-10-06T17:54:57",
+"ok": true,
+"cells": 2240,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:09:01+00:00",
+"title": "NUMBER OF MOTHERS HEADED HOUSEHOLD, number of household members, by aimags and the Capital, and by year by Indicators, R"
+},
+"Population, household/1_Population, household/DT_NSO_0300_011V3.px": {
+"updated": "2026-05-15T12:18:03",
+"ok": true,
+"cells": 364,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:09:10+00:00",
+"title": "HOUSEHOLDS WITN 4 AND MORE CHILDREN AGED BELOW 18 YEARS OLD, by aimags and the Capital, and by year by Indicators, Regio"
+},
+"Population, household/1_Population, household/DT_NSO_0300_014V1.px": {
+"updated": "2026-09-11T12:09:30",
+"ok": true,
+"cells": 1932,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:09:19+00:00",
+"title": "Number of old aged living single headed households, by sex, by aimags and the Capital, and by year by Indicators, Region"
+},
+"Population, household/1_Population, household/DT_NSO_0300_027V1.px": {
+"updated": "2026-09-11T16:46:47",
+"ok": true,
+"cells": 637,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:09:28+00:00",
+"title": "POPULATION OF MONGOLIA, by sex and urban/rural by Location and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_030V1.px": {
+"updated": "2026-12-16T18:29:03",
+"ok": true,
+"cells": 144,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:09:37+00:00",
+"title": "NUMBER OF MONGOLIAN CITIZENS RESIDING ABROAD, by sex, age group, and census year by Sex, Age group and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_030V2.px": {
+"updated": "2026-12-16T18:29:13",
+"ok": true,
+"cells": 4032,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:09:46+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by household size, sex of household head, aimag and the capital city, and year by Хүйс, Household "
+},
+"Population, household/1_Population, household/DT_NSO_0300_033V1.px": {
+"updated": "2026-04-11T21:56:22",
+"ok": true,
+"cells": 952,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:09:55+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by aimags and the Capital, and by year by Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_034V1.px": {
+"updated": "2026-04-16T18:41:13",
+"ok": true,
+"cells": 840,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:10:03+00:00",
+"title": "DENSITY, by aimags and the Capital, and by year by Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_034V2.px": {
+"updated": "2026-05-18T16:32:59",
+"ok": true,
+"cells": 5872,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:10:12+00:00",
+"title": "DENSITY, by soum and discrict, and by year by Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_035V1.px": {
+"updated": "2026-05-06T19:43:52",
+"ok": true,
+"cells": 1764,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:10:21+00:00",
+"title": "DEPENDENCY RATIO, by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_035V2.px": {
+"updated": "2026-05-06T19:43:59",
+"ok": true,
+"cells": 16515,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:10:31+00:00",
+"title": "DEPENDENCY RATIO, by soum and district, and by year by Indicator, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_040V1.px": {
+"updated": "2026-04-09T11:09:01",
+"ok": true,
+"cells": 2408,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:10:40+00:00",
+"title": "POPULATION MIGRATION, by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_040V2.px": {
+"updated": "2026-12-16T18:29:25",
+"ok": true,
+"cells": 17043,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:10:49+00:00",
+"title": "NUMBER OF IN-MIGRANTS, by sex, age group, aimag and the capital, and year by Aimag and the capital, Sex, Age group and Y"
+},
+"Population, household/1_Population, household/DT_NSO_0300_040V3.px": {
+"updated": "2026-12-16T18:29:33",
+"ok": true,
+"cells": 14352,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:11:00+00:00",
+"title": "NUMBER OF OUT-MIGRANTS, by sex, age group, aimag and the capital, and year by Aimag and the capital, Sex, Age group and "
+},
+"Population, household/1_Population, household/DT_NSO_0300_067V2.px": {
+"updated": "2026-05-12T10:38:32",
+"ok": true,
+"cells": 925184,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:12:01+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by age group, bag, khoroo, and by year by Age group, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_068V2.px": {
+"updated": "2026-09-11T16:54:01",
+"ok": true,
+"cells": 240084,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:12:25+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by sex, bag, khoroo, and by year by Sex, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_0300_077V2.px": {
+"updated": "2026-09-03T10:36:43",
+"ok": true,
+"cells": 960,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:12:34+00:00",
+"title": "RESIDENT POPULTATION AGED 15 AND OVER, by age group, sex, marital status, and by census years by Marital status, Age gro"
+},
+"Population, household/1_Population, household/DT_NSO_2026_06.px": {
+"updated": "2026-12-17T11:29:51",
+"ok": true,
+"cells": 56,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:12:42+00:00",
+"title": "SINGLE FATHERS HEADING HOUSEHOLDS WITH CHILDREN UNDER 18 YEARS OF AGE, by aimags and the Capital, and by year by Region "
+},
+"Population, household/1_Population, household/DT_NSO_3300_044V1.px": {
+"updated": "2025-12-08T09:42:13",
+"ok": true,
+"cells": 1764,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:12:50+00:00",
+"title": "Single parent household, by aimags and the Capital, and by year by Total, Region and Year"
+},
+"Population, household/1_Population, household/DT_NSO_3300_045V1.px": {
+"updated": "2026-11-19T11:38:36",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:12:59+00:00",
+"title": "MOTHERS WHO HEAD HOUSEHOLD WITH CHILDREN AGED BELOW 18 YEARS OLD, by aimags and the Capital, and by year by Indicators, "
+},
+"Population, household/2_Regular movement of population/DT_NSO_0030_019V8.px": {
+"updated": "2026-12-16T18:30:16",
+"ok": true,
+"cells": 3136,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:13:09+00:00",
+"title": "NUMBER OF PERSONS WHO REGISTERED THEIR MARRIAGE, by sex, educational level aimag and the capital city, and year by Sex, "
+},
+"Population, household/2_Regular movement of population/DT_NSO_0030_019V9.px": {
+"updated": "2026-12-16T18:30:23",
+"ok": true,
+"cells": 1792,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:13:19+00:00",
+"title": "NUMBER OF PERSONS WHO REGISTERED THEIR MARRIAGE, by sex, previous marital status, aimag and the capital city, and year b"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0030_021V2.px": {
+"updated": "2026-12-16T18:30:34",
+"ok": true,
+"cells": 4032,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:13:29+00:00",
+"title": "NUMBER OF PERSONS WHO DIVORCED, by sex, age group, aimag and the capital, and year by Sex, Number of persons who divorce"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0030_021V4.px": {
+"updated": "2026-12-13T10:45:29",
+"ok": true,
+"cells": 2744,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:13:39+00:00",
+"title": "NUMBER OF PERSONS WHO DIVORCED, by sex, educational level, aimag and the capital city, and year by Sex, Educational leve"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0030_021V5.px": {
+"updated": "2026-12-16T18:31:22",
+"ok": true,
+"cells": 4032,
+"batch": "nso_20261221-1543.zip",
+"at": "2026-12-21T16:13:49+00:00",
+"title": "NUMBER OF PERSONS WHO RESTORED THEIR MARRIAGE, by sex, age group, aimag and the capital city, and year by Sex, Age group"
 }
 },
 "batches": [
@@ -5913,12 +6873,17 @@
 "file": "nso_20261221-1518.zip",
 "tables": 120,
 "at": "20261221-1518"
+},
+{
+"file": "nso_20261221-1543.zip",
+"tables": 120,
+"at": "20261221-1543"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 734,
+"ok": 854,
 "failed": 1,
-"cells": 15379739
+"cells": 26466336
 }
 }
