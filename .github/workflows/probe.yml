@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): openData1 + address толгой
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): тайлангийн мөрүүд (bodyInfo → bodies)
 name: probe
 on: workflow_dispatch
 jobs:
@@ -12,14 +12,27 @@ jobs:
           python - <<'PY'
           import requests, json, time
           R="https://back.shilendans.gov.mn/proxy/gap-report-service"
-          H={"User-Agent":"Mozilla/5.0","Origin":"https://shilendans.gov.mn","Referer":"https://shilendans.gov.mn/openData","address":"127.0.0.1"}
-          for F in (1116,1894):
-              hd=requests.get(R+"/reportFormHeaders",params={"search":f"status:true AND reportFormId:{F} AND isMergeCol:false AND isOpenData:true","size":200},headers=H,timeout=60).json()["content"]
-              cols=[h["id"] for h in hd]
-              for orgs,months in (([],[1]),([3616],[1]),([3616],[])):
-                  b={"reportFormId":F,"columns":cols,"years":[2025],"months":months,"reportGroupIds":[],"tez":[],"ttz":[],"orgs":orgs}
-                  t=time.time(); r=requests.post(R+"/reportFormDatas/openData1",json=b,headers=H,timeout=300); time.sleep(1)
-                  d=r.json() if r.text.strip() else []
-                  print("F",F,"orgs",orgs,"months",months,"->",r.status_code,len(d),f"{time.time()-t:.1f}s",f"{len(r.content)/1e6:.2f}MB")
-                  if d: print("   ",json.dumps(d[0],ensure_ascii=False)[:600])
+          H={"User-Agent":"Mozilla/5.0","Origin":"https://shilendans.gov.mn","Referer":"https://shilendans.gov.mn/","address":"127.0.0.1"}
+          def g(p,params,h=None):
+              r=requests.get(R+p,params=params,headers={**H,**(h or {})},timeout=180); time.sleep(1)
+              try: return r.status_code, r.json()
+              except Exception: return r.status_code, r.text[:200]
+          org=3616
+          st,rec=g("/reportFormOrganizationRecurrings/portal",{"year":2025,"reportGroupId":117,"reportFormTypeId":1},{"orgId":str(org)})
+          recs=[y for x in rec["data"] for y in x["reportFormOrganizationRecurrings"]]
+          print("forms:",len(recs)); r0=recs[0]
+          print("rec keys",list(r0.keys())); print(json.dumps({k:v for k,v in r0.items() if k!="reportFormDatas"},ensure_ascii=False)[:700])
+          print("rfd keys",list(r0["reportFormDatas"][0].keys()))
+          # 5 саяас дээш зарлагын гүйлгээ маягтыг хайх
+          tr=[r for r in recs if "зарлагын" in json.dumps(r,ensure_ascii=False) and "таван" in json.dumps(r,ensure_ascii=False)] or recs
+          r=tr[0]; d=[x for x in r["reportFormDatas"] if x.get("id")][:1]
+          print("pick",json.dumps({k:v for k,v in r.items() if k!="reportFormDatas"},ensure_ascii=False)[:300], d)
+          if d:
+              st,info=g("/reportFormDatas/bodyInfo/portal",{"id":d[0]["id"],"size":200})
+              print("info",st,json.dumps(info,ensure_ascii=False)[:800])
+              pages=(info or {}).get("pages") or []
+              if pages:
+                  p=pages[0]
+                  st,rows=g("/reportFormDatas/bodies/portal",{"reportFormOrgRecurringId":r.get("orgRecurringId") or r.get("id"),"id":d[0]["id"],"beginLine":p["beginLine"],"endLine":p["endLine"]})
+                  print("rows",st,len(rows) if isinstance(rows,list) else rows); print(json.dumps(rows[:3] if isinstance(rows,list) else rows,ensure_ascii=False)[:1200])
           PY
