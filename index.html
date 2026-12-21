@@ -563,8 +563,8 @@ async function refreshLive() {                                            // Pag
     if (!r.ok) return false; MACRO = await r.json(); renderLive(); return true;
   } catch (e) { return false; }
 }
-$("live-link").href = PAGES + "dashboard.html";
-$("live-btn").onclick = async () => { $("live-btn").textContent = "…"; const ok = await refreshLive(); $("live-btn").textContent = ok ? "Шинэчлэгдсэн ✓" : "↻ Шинэчлэх"; if (!ok) location.href = PAGES + "dashboard.html"; };
+$("live-link").href = PAGES;
+$("live-btn").onclick = async () => { $("live-btn").textContent = "…"; const ok = await refreshLive(); $("live-btn").textContent = ok ? "Шинэчлэгдсэн ✓" : "↻ Шинэчлэх"; if (!ok) location.href = PAGES; };
 renderLive(); refreshLive();
 
 // ===== 7. Табууд =====
