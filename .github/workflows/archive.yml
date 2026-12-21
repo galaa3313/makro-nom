@@ -12,9 +12,9 @@ on:
       source: { description: "nso, mb эсвэл shilen", default: "nso" }
 permissions:
   contents: write                 # release үүсгэх, явцыг commit хийх
-concurrency: { group: archive, cancel-in-progress: false }
 jobs:
   nso:
+    concurrency: { group: nso, cancel-in-progress: false }   # ҮСХ-ийн ажил давхцахгүй (бусад эх сурвалжтай зэрэг явна)
     if: (github.event_name == 'schedule' && github.event.schedule == '23 */3 * * *') || (github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'nso')
     runs-on: ubuntu-latest
     timeout-minutes: 70
@@ -48,6 +48,7 @@ jobs:
 
   # Монголбанкны бүх тайлан (сард нэг удаа бүтнээр нь)
   mb:
+    concurrency: { group: mb, cancel-in-progress: false }
     if: github.event.schedule == '41 4 2 * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'mb')
     runs-on: ubuntu-latest
     timeout-minutes: 120
