@@ -125,12 +125,17 @@ def main():
             if (time.time() - t0) / 60 > a.max_minutes:
                 stop = True; break
             groups = get(R + "/reportFormOrganizationGroups/findGroupFormTypes", {"orgId": o["id"], "year": y}) or []
-            seen, nrows = set(), 0
+            seen, nrows, aborted = set(), 0, False
+            rows_before = {k: len(v) for k, v in out.items()}
             for g in groups:
+                if aborted:
+                    break
                 gid = (g.get("reportGroup") or {}).get("id")
                 for t in g.get("reportFormTypes") or []:
                     rec = get(R + "/reportFormOrganizationRecurrings/portal", {"year": y, "reportGroupId": gid, "reportFormTypeId": t["id"]},
                               {"orgId": str(o["id"])}) or {}
+                    if (time.time() - t0) / 60 > a.max_minutes + 25:   # хатуу хязгаар: GitHub-ийн цагийн хязгаарт хүрэхээс өмнө
+                        aborted = True; break
                     for grp in rec.get("data") or []:
                         for rf in grp.get("reportFormOrganizationRecurrings") or []:
                             nm = (rf.get("name") or "").lower()
@@ -146,6 +151,10 @@ def main():
                                     out.setdefault((fid, y), []).append({"org_id": o["id"], "org": o["name"], "register": o.get("reg"),
                                                                          "year": y, "month": rd.get("month"), **{hd.get(c, c): v for c, v in line.items()}})
                                     nrows += 1
+            if aborted:                                           # дутуу татсан мөрүүдийг хасаад, дараагийн ээлжид бүтнээр нь
+                for k, n in list(out.items()):
+                    out[k] = n[:rows_before.get(k, 0)]
+                stop = True; break
             st["done"][key] = {"rows": nrows, "at": datetime.now(timezone.utc).strftime("%Y-%m-%d")}
             n_org += 1
             if n_org % 20 == 0:
