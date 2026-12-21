@@ -119,6 +119,966 @@
 "batch": "nso_20261221-0830.zip",
 "at": "2026-12-21T08:33:27+00:00",
 "title": "REGIONAL CONSUMER PRICE INDEX CHANGE, by group, compared to the previous month by Reference year, Region, Group and Mont"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_002V26.px": {
+"updated": "2026-12-14T11:11:34",
+"ok": true,
+"cells": 7074,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:49:48+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE, by goods and services, compared to the same period of the previous year by Reference year, "
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_003V4.px": {
+"updated": "2026-12-14T11:11:58",
+"ok": true,
+"cells": 13062,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:49:57+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE IN ULAANBAATAR CITY, by groups, compared to the previous month by Reference year, Group and "
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_008V1.px": {
+"updated": "2026-12-14T11:12:13",
+"ok": true,
+"cells": 17598,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:50:05+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, by groups and percent changes compared with the end of previous year by Reference year, G"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_009V1.px": {
+"updated": "2026-12-14T11:12:36",
+"ok": true,
+"cells": 17724,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:50:14+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, by group, monthly percent change by Reference year, Group and Month"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px": {
+"updated": "2026-12-14T11:12:45",
+"ok": true,
+"cells": 17094,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:50:23+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, by groups and percent changes, compared with the same period of previous year by Referenc"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_011V1.px": {
+"updated": "2026-12-14T11:13:06",
+"ok": true,
+"cells": 8526,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:50:32+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE IN ULAANBAATAR CITY, by group, compared to the end of the previous year by Reference year, G"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_012V1.px": {
+"updated": "2026-12-14T11:13:20",
+"ok": true,
+"cells": 8526,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:50:40+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE IN ULAANBAATAR CITY, by group, compared to the same period of the previous year by Indicator"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_013V2.px": {
+"updated": "2026-01-08T14:49:04",
+"ok": true,
+"cells": 70,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:50:48+00:00",
+"title": "INFLATION RATE by Indicator and Year"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_019V1.px": {
+"updated": "2026-12-14T11:13:48",
+"ok": true,
+"cells": 222912,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:51:07+00:00",
+"title": "AVERAGE PRICE OF MAIN SELECTED COMMODITIES, by type of goods and services, aimags and the Capital and by month by Region"
+},
+"Economy, environment/Environment/CONCENTRATION OF AIR POLLUTION, by location, by month/DT_NSO_2400_015V1.px": {
+"updated": "2026-12-04T15:19:50",
+"ok": true,
+"cells": 60996,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:51:16+00:00",
+"title": "SULPHUR DIOXIDE, by location, by month by Indicator, Location and Month"
+},
+"Economy, environment/Environment/CONCENTRATION OF AIR POLLUTION, by location, by month/DT_NSO_2400_015V2.px": {
+"updated": "2026-12-04T15:26:50",
+"ok": true,
+"cells": 60996,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:51:26+00:00",
+"title": "NITROGEN DIOXIDE, by location, by month by Indicator, Location and Month"
+},
+"Economy, environment/Environment/CONCENTRATION OF AIR POLLUTION, by location, by month/DT_NSO_2400_015V3.px": {
+"updated": "2026-12-04T15:33:33",
+"ok": true,
+"cells": 44064,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:51:35+00:00",
+"title": "CARBON MONOXIDE, by location, by month by Indicator, Location and Month"
+},
+"Economy, environment/Environment/CONCENTRATION OF AIR POLLUTION, by location, by month/DT_NSO_2400_015V4.px": {
+"updated": "2026-12-04T15:38:51",
+"ok": true,
+"cells": 44064,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:51:44+00:00",
+"title": "PARTICULATE MATTER PM10, by location, by month by Indicator, Location and Month"
+},
+"Economy, environment/Environment/CONCENTRATION OF AIR POLLUTION, by location, by month/DT_NSO_2400_015V5.px": {
+"updated": "2026-12-04T15:44:16",
+"ok": true,
+"cells": 43860,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:51:54+00:00",
+"title": "PARTICULATE MATTER PM2.5, by location, by month by Indicator, Location and Month"
+},
+"Economy, environment/Environment/CONCENTRATION OF AIR POLLUTION, by location, by month/DT_NSO_2400_015V6.px": {
+"updated": "2026-12-04T15:48:55",
+"ok": true,
+"cells": 40188,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:03+00:00",
+"title": "OZON O₃, by location, by month by Indicator, Location and Month"
+},
+"Economy, environment/Environment/DT_NSO_2024_135V01.px": {
+"updated": "2026-06-22T10:50:13",
+"ok": true,
+"cells": 5412,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:12+00:00",
+"title": "AVERAGE ANNUAL CONCENTRATIONS OF AIR POLLUTANTS, by station location and by year by Station location, Indicator and Year"
+},
+"Economy, environment/Environment/DT_NSO_2300_005V12.px": {
+"updated": "2025-09-24T12:29:20",
+"ok": true,
+"cells": 413,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:19+00:00",
+"title": "WATER QUALITY, by station location and by year by Indicator, Station location and Year"
+},
+"Economy, environment/Environment/DT_NSO_2400_001V1.px": {
+"updated": "2026-05-04T12:24:56",
+"ok": true,
+"cells": 203,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:27+00:00",
+"title": "UNIFIED LAND TERRITORY OF MONGOLIA, by main type and by year by Indicators and Year"
+},
+"Economy, environment/Environment/DT_NSO_2400_001V2.px": {
+"updated": "2026-04-20T18:38:19",
+"ok": true,
+"cells": 1012,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:35+00:00",
+"title": "REPORT ON LAND OWNED BY MONGOLIAN CITIZENS, by aimags and the capital and by year by Indicator, Aimags and the Capital a"
+},
+"Economy, environment/Environment/DT_NSO_2400_005V1.px": {
+"updated": "2026-04-20T18:18:19",
+"ok": true,
+"cells": 702,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:43+00:00",
+"title": "FOREST FIRES, by aimags and the capital and by year by Region and Year"
+},
+"Economy, environment/Environment/DT_NSO_2400_006V1.px": {
+"updated": "2026-06-22T08:32:02",
+"ok": true,
+"cells": 756,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:51+00:00",
+"title": "FOREST HARVEST VOLUME, by aimags and the capital and by year by Region and Year"
+},
+"Economy, environment/Environment/DT_NSO_2400_009V1.px": {
+"updated": "2026-04-20T19:08:51",
+"ok": true,
+"cells": 299,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:52:59+00:00",
+"title": "LAND DEGRADATION, by type and by year by Type and Year"
+},
+"Economy, environment/Environment/DT_NSO_2400_012V1.px": {
+"updated": "2026-12-14T15:03:35",
+"ok": true,
+"cells": 2320,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:53:07+00:00",
+"title": "DISASTERS AND DAMAGES, by indicator, national total and by month by Indicator and Month"
+},
+"Economy, environment/Environment/DT_NSO_2400_015V1.px": {
+"updated": "2025-09-25T15:46:44",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:53:14+00:00",
+"title": "MAXIMUM ALLOWABLE CONCENTRATION OF QUALITY STANDART, by chemical combination and by year by Indicator, Chemical combinat"
+},
+"Economy, environment/Environment/DT_NSO_2400_015V3.px": {
+"updated": "2026-09-04T13:58:34",
+"ok": true,
+"cells": 50912,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:53:24+00:00",
+"title": "SULPHUR DIOXIDE, by location, by month by Indicator, Location and Month"
+},
+"Economy, environment/Environment/DT_NSO_2400_015V4.px": {
+"updated": "2025-09-25T15:47:18",
+"ok": true,
+"cells": 20746,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:53:33+00:00",
+"title": "REPORT OF UNIFIED LAND TERRITORY OF MONGOLIA, by aimags and the capital, unified land territory and by year by Aimags an"
+},
+"Economy, environment/Environment/DT_NSO_2400_022V2.px": {
+"updated": "2026-12-14T15:04:42",
+"ok": true,
+"cells": 34716,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:53:42+00:00",
+"title": "AVERAGE AIR TEMPERATURE, by station location, indicator and by month by Indicator, Station location and Month"
+},
+"Economy, environment/Environment/DT_NSO_2400_022V3.px": {
+"updated": "2026-05-06T16:19:01",
+"ok": true,
+"cells": 891,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:53:50+00:00",
+"title": "AVERAGE AIR TEMPERATURE, by station location, indicator and by year by Indicator, Station location and Year"
+},
+"Economy, environment/Environment/DT_NSO_2400_026V1.px": {
+"updated": "2026-12-14T15:05:00",
+"ok": true,
+"cells": 7890,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:53:59+00:00",
+"title": "SUM OF PRECIPITATION, by station location and by month by Station location and Month"
+},
+"Economy, environment/Environment/DT_NSO_2400_027V1.px": {
+"updated": "2026-12-14T15:05:15",
+"ok": true,
+"cells": 7830,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:54:07+00:00",
+"title": "MAXIMUM WIND SPEED, by station location and by month by Station location and Month"
+},
+"Economy, environment/Environment/DT_NSO_2400_028V1.px": {
+"updated": "2026-12-14T15:05:24",
+"ok": true,
+"cells": 7710,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:54:16+00:00",
+"title": "NUMBER OF DUST DAYS, by station location and by month by Station location and Month"
+},
+"Economy, environment/Environment/DT_NSO_2400_028V2.px": {
+"updated": "2026-12-14T15:05:33",
+"ok": true,
+"cells": 1855,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:54:24+00:00",
+"title": "NUMBER OF SNOW STORM DAYS, by station location and by month by Station location and Month"
+},
+"Economy, environment/Environment/UNIFIED LAND TERRITORY OF MONGOLIA, by region, aimag and the Capital city, by year/DT_NSO_2400_029V1.px": {
+"updated": "2026-10-02T15:47:41",
+"ok": true,
+"cells": 621,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:54:32+00:00",
+"title": "UNIFIED LAND TERRITORY OF MONGOLIA, by region, aimag and the Capital city, by year by Region and Year"
+},
+"Economy, environment/Environment/UNIFIED LAND TERRITORY OF MONGOLIA, by region, aimag and the Capital city, by year/DT_NSO_2400_029V2.px": {
+"updated": "2026-10-02T09:20:01",
+"ok": true,
+"cells": 4232,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:54:40+00:00",
+"title": "AGRICULTURAL LAND, by aimag and the Capital city, by year by Indicator, Aimag and Year"
+},
+"Economy, environment/Environment/UNIFIED LAND TERRITORY OF MONGOLIA, by region, aimag and the Capital city, by year/DT_NSO_2400_029V3.px": {
+"updated": "2026-10-12T09:59:02",
+"ok": true,
+"cells": 4761,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:54:48+00:00",
+"title": "URBAN AND SETTLEMENT LAND, by aimag and the Capital city, by year by Indicator, Aimag and Month"
+},
+"Economy, environment/Environment/UNIFIED LAND TERRITORY OF MONGOLIA, by region, aimag and the Capital city, by year/DT_NSO_2400_029V4.px": {
+"updated": "2026-10-02T15:04:40",
+"ok": true,
+"cells": 3174,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:54:57+00:00",
+"title": "ROADS AND UTILITY NETWORKS LAND, by aimag and the Capital city, by year by Indicator, Aimag and Year"
+},
+"Economy, environment/Environment/UNIFIED LAND TERRITORY OF MONGOLIA, by region, aimag and the Capital city, by year/DT_NSO_2400_029V5.px": {
+"updated": "2026-10-02T15:26:41",
+"ok": true,
+"cells": 3174,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:55:05+00:00",
+"title": "FOREST FUND LAND, by aimag and the Capital city, by year by Indicator, Aimag and Year"
+},
+"Economy, environment/Environment/UNIFIED LAND TERRITORY OF MONGOLIA, by region, aimag and the Capital city, by year/DT_NSO_2400_029V6.px": {
+"updated": "2026-10-02T15:40:38",
+"ok": true,
+"cells": 3174,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:55:13+00:00",
+"title": "WATER FUND LAND, by aimag and the Capital city, by year by Indicator, Aimag and Year"
+},
+"Economy, environment/Environmental-Economic Account/DT_NSO_0700_001V1.px": {
+"updated": "2026-12-14T14:48:18",
+"ok": true,
+"cells": 66,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:55:21+00:00",
+"title": "ENVIRONMENTAL SUBSIDIES AND TRANSFERS by Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/DT_NSO_3600_001V1.px": {
+"updated": "2026-11-30T09:59:56",
+"ok": true,
+"cells": 735,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:55:29+00:00",
+"title": "MATERIAL FLOW ACCOUNT by Indicator, Type of materials and Year"
+},
+"Economy, environment/Environmental-Economic Account/DT_NSO_3600_002V1.px": {
+"updated": "2026-09-30T09:12:53",
+"ok": true,
+"cells": 1155,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:55:37+00:00",
+"title": "ENVIRONMENTAL TAXES ACCOUNT by Categories of environmental taxes, Economic activity and Year"
+},
+"Economy, environment/Environmental-Economic Account/DT_NSO_3600_010V1.px": {
+"updated": "2026-12-01T10:11:30",
+"ok": true,
+"cells": 20,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:55:45+00:00",
+"title": "TOTAL DOMESTIC CONSUMPTION OF ENERGY, by energy products by Energy products and Year"
+},
+"Economy, environment/Environmental-Economic Account/ENVIRONMENTAL PROTECTION EXPENDITURE ACCOUNTS/DT_NSO_2023_001V3.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 45,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:55:52+00:00",
+"title": "NATIONAL EXPENDITURE FOR ENVIRONMENTAL PROTECTION, by expenditure type by Expenditure and Year"
+},
+"Economy, environment/Environmental-Economic Account/ENVIRONMENTAL PROTECTION EXPENDITURE ACCOUNTS/DT_NSO_2023_001V4.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 36,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:00+00:00",
+"title": "NATIONAL EXPENDITURE FOR ENVIRONMENTAL PROTECTION, by institutional sectors by Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/ENVIRONMENTAL PROTECTION EXPENDITURE ACCOUNTS/DT_NSO_2023_001V5.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 45,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:08+00:00",
+"title": "NATIONAL EXPENDITURE FOR ENVIRONMENTAL PROTECTION, by environmental protection activities by Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/FLOW AND ASSET ACCOUNT FOR AGRICULTURE/DT_NSO_2023_001V01.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 390,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:16+00:00",
+"title": "PHYSICAL FLOW ACCOUNT FOR CROPS by Crops, Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/FLOW AND ASSET ACCOUNT FOR AGRICULTURE/DT_NSO_2023_001V02.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 210,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:23+00:00",
+"title": "PHYSICAL FLOW ACCOUNTS FOR LIVESTOCK PRODUCTS by Product, Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/FLOW AND ASSET ACCOUNT FOR AGRICULTURE/DT_NSO_2023_001V03.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 20,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:31+00:00",
+"title": "PHYSICAL ASSET ACCOUNT FOR CROPS by Sown area and Year"
+},
+"Economy, environment/Environmental-Economic Account/FLOW AND ASSET ACCOUNT FOR AGRICULTURE/DT_NSO_2023_001V04.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 264,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:39+00:00",
+"title": "ASSET ACCOUNT FOR LIVESTOCK by Type of livestock, Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/FLOW AND ASSET ACCOUNT FOR AGRICULTURE/DT_NSO_2023_001V05.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:46+00:00",
+"title": "PHYSICAL FLOW ACCOUNT FOR FERTILIZERS by Type of fertilizers, Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/FLOW AND ASSET ACCOUNT FOR AGRICULTURE/DT_NSO_2023_001V06.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:56:54+00:00",
+"title": "PHYSICAL FLOW ACCOUNT FOR PESTICIDES by Type of pesticides, Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/FOREST ACCOUNTS/DT_NSO_0600_001V1.px": {
+"updated": "2026-12-04T10:20:41",
+"ok": true,
+"cells": 32,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:02+00:00",
+"title": "PHYSICAL ASSET ACCOUNT FOR FOREST AND OTHER WOODED LAND by Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/FOREST ACCOUNTS/DT_NSO_0600_002V1.px": {
+"updated": "2026-12-04T10:21:13",
+"ok": true,
+"cells": 20,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:09+00:00",
+"title": "PHYSICAL ASSET ACCOUNT FOR TIMBER RESOURCES by Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/PHYSICAL FLOW ACCOUNT  FOR  WATER/DT_NSO_2023_001V1.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 2970,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:18+00:00",
+"title": "PHYSICAL USE TABLE FOR WATER by Flows, Indicator, Economic activity and Year"
+},
+"Economy, environment/Environmental-Economic Account/PHYSICAL FLOW ACCOUNT  FOR  WATER/DT_NSO_2023_001V2.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 2340,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:26+00:00",
+"title": "PHYSICAL SUPPLY TABLE FOR WATER by Flows, Indicator, Economic activity and Year"
+},
+"Economy, environment/Environmental-Economic Account/PHYSICAL FLOW ACCOUNTS FOR ENERGY/DT_NSO_3600_004V1.px": {
+"updated": "2026-11-27T11:54:14",
+"ok": true,
+"cells": 198,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:34+00:00",
+"title": "THE SUPPLY OF PRIMARY AND SECONDARY ENERGY, by economic activity by Indicator, Economic activity and Year"
+},
+"Economy, environment/Environmental-Economic Account/PHYSICAL FLOW ACCOUNTS FOR ENERGY/DT_NSO_3600_005V1.px": {
+"updated": "2026-11-27T11:54:23",
+"ok": true,
+"cells": 836,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:41+00:00",
+"title": "TOTAL SUPPLY OF ENERGY, by energy product by Indicator, Energy products and Year"
+},
+"Economy, environment/Environmental-Economic Account/PHYSICAL FLOW ACCOUNTS FOR ENERGY/DT_NSO_3600_006V1.px": {
+"updated": "2026-11-27T11:54:30",
+"ok": true,
+"cells": 77,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:49+00:00",
+"title": "TOTAL USE OF ENERGY, by component by Indicator and Year"
+},
+"Economy, environment/Environmental-Economic Account/PHYSICAL FLOW ACCOUNTS FOR ENERGY/DT_NSO_3600_007V1.px": {
+"updated": "2026-11-27T11:54:38",
+"ok": true,
+"cells": 209,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:57:57+00:00",
+"title": "TOTAL USE OF ENERGY, by energy product by Indicator, Energy products and Year"
+},
+"Economy, environment/Environmental-Economic Account/PHYSICAL FLOW ACCOUNTS FOR ENERGY/DT_NSO_3600_008V1.px": {
+"updated": "2026-11-27T11:54:50",
+"ok": true,
+"cells": 594,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:58:05+00:00",
+"title": "TOTAL DOMESTIC CONSUMPTION OF ENERGY, by energy products by Indicator, Energy products and Year"
+},
+"Economy, environment/Environmental-Economic Account/SEEA-SOLID WASTE ACCOUNTS/DT_NSO_3600_009V1.px": {
+"updated": "2026-12-01T16:37:36",
+"ok": true,
+"cells": 1440,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:58:13+00:00",
+"title": "TOTAL AMOUNT OF SOLID WASTE GENERATED, by waste types by Indicators, Waste types, Components and Year"
+},
+"Economy, environment/Environmental-Economic Account/SEEA-SOLID WASTE ACCOUNTS/DT_NSO_3600_009V2.px": {
+"updated": "2026-12-01T16:34:39",
+"ok": true,
+"cells": 132,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:58:21+00:00",
+"title": "RECYCLED WASTE, by waste types by Energy products and Year"
+},
+"Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_month.px": {
+"updated": "2026-12-14T15:25:58",
+"ok": true,
+"cells": 12606,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:58:29+00:00",
+"title": "EXPORT BY MAIN COMMODITIES, by month (cumulative) by Statistical indicator, Main commodities and Month (cumulative)"
+},
+"Economy, environment/Foreign Trade/EXPORT BY MAIN COMMODITIES/DT_NSO_1400_006V2_year.px": {
+"updated": "2026-04-13T09:51:54",
+"ok": true,
+"cells": 2046,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:58:37+00:00",
+"title": "EXPORT BY MAIN COMMODITIES, by year by Statistical indicator, Main commodities and Year"
+},
+"Economy, environment/Foreign Trade/EXPORT PRICE INDEX, by commodity group, month, percent/DT_NSO_1400_016V1.px": {
+"updated": "2026-12-14T11:32:26",
+"ok": true,
+"cells": 3360,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:58:46+00:00",
+"title": "EXPORT PRICE INDEX, CHANGES, (2024=100) by commodity group, month, percent by Statistical indicator, Commodity group and"
+},
+"Economy, environment/Foreign Trade/EXPORT PRICE INDEX, by commodity group, month, percent/old_DT_NSO_1400_016V1.px": {
+"updated": "2026-03-12T11:56:09",
+"ok": true,
+"cells": 2880,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:58:54+00:00",
+"title": "EXPORT PRICE INDEX, CHANGES, (2015=100)  by commodity group, month, percent by Statistical indicator, by commodity group"
+},
+"Economy, environment/Foreign Trade/EXPORTS, by commodity groups/DT_NSO_1400_005V1_month.px": {
+"updated": "2026-12-14T15:25:48",
+"ok": true,
+"cells": 4011,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:59:02+00:00",
+"title": "EXPORTS, by commodity groups and month (cumulative) by Commodity groups and Month (cumulative)"
+},
+"Economy, environment/Foreign Trade/EXPORTS, by commodity groups/DT_NSO_1400_005V1_year.px": {
+"updated": "2026-04-13T09:38:54",
+"ok": true,
+"cells": 651,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:59:10+00:00",
+"title": "EXPORTS, by commodity groups and year by Commodity groups and Year"
+},
+"Economy, environment/Foreign Trade/EXPORTS, IMPORTS, by country/DT_NSO_1400_006V3.px": {
+"updated": "2026-04-14T17:27:45",
+"ok": true,
+"cells": 2646,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:59:19+00:00",
+"title": "EXPORTS, by country and year by Countries and Year"
+},
+"Economy, environment/Foreign Trade/EXPORTS, IMPORTS, by country/DT_NSO_1400_010V3.px": {
+"updated": "2026-04-15T11:02:21",
+"ok": true,
+"cells": 3024,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:59:28+00:00",
+"title": "IMPORTS, by country and year by Countries and Year"
+},
+"Economy, environment/Foreign Trade/FOREIGN TRADE TOTAL TURNOVER, EXPORT, IMPORT/DT_NSO_1400_001V1_month.px": {
+"updated": "2026-12-14T15:25:02",
+"ok": true,
+"cells": 1436,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:59:36+00:00",
+"title": "FOREIGN TRADE TURNOVER, EXPORTS and IMPORTS, BALANCE, by month (cumulative) by Main indicators of foreign trade and Mont"
+},
+"Economy, environment/Foreign Trade/FOREIGN TRADE TOTAL TURNOVER, EXPORT, IMPORT/DT_NSO_1400_001V1_year.px": {
+"updated": "2026-04-13T09:30:49",
+"ok": true,
+"cells": 408,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:59:45+00:00",
+"title": "FOREIGN TRADE TURNOVER, EXPORTS and IMPORTS, BALANCE, by year by Main indicators of foreign trade and Year"
+},
+"Economy, environment/Foreign Trade/FOREIGN TRADE TOTAL TURNOVER, EXPORT, IMPORT/DT_NSO_1400_003V1.px": {
+"updated": "2026-12-14T15:25:39",
+"ok": true,
+"cells": 1436,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T10:59:53+00:00",
+"title": "FOREIGN TRADE MONTHLY TOTAL TURNOVER, EXPORT, IMPORT by Main indicators of foreign trade and Month"
+},
+"Economy, environment/Foreign Trade/IMPORT BY MAIN COMMODITIES/DT_NSO_1400_010V2_month.px": {
+"updated": "2026-12-14T15:26:29",
+"ok": true,
+"cells": 18336,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:02+00:00",
+"title": "IMPORT BY MAIN COMMODITIES, by month (cumulative) by Statistical indicator, Main commodities and Month (cumulative)"
+},
+"Economy, environment/Foreign Trade/IMPORT BY MAIN COMMODITIES/DT_NSO_1400_010V2_year.px": {
+"updated": "2026-08-26T11:24:22",
+"ok": true,
+"cells": 2976,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:11+00:00",
+"title": "IMPORT BY MAIN COMMODITIES, by year by Statistical indicator, Main commodities and Year"
+},
+"Economy, environment/Foreign Trade/IMPORT PRICE INDEX, by commodity group, month and percent/DT_NSO_1400_016V2.px": {
+"updated": "2026-12-14T11:32:26",
+"ok": true,
+"cells": 4410,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:19+00:00",
+"title": "IMPORT PRICE INDEX, CHANGES (2024=100) percent by Statistical indicator, by commodity group and month by Statistical ind"
+},
+"Economy, environment/Foreign Trade/IMPORT PRICE INDEX, by commodity group, month and percent/old_DT_NSO_1400_016V2.px": {
+"updated": "2026-03-12T11:56:13",
+"ok": true,
+"cells": 3780,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:27+00:00",
+"title": "IMPORT PRICE INDEX, CHANGES, (2015=100) percent by Statistical indicator, by commodity group and month by Statistical in"
+},
+"Economy, environment/Foreign Trade/IMPORTS, by commodity groups/DT_NSO_1400_009V1_month.px": {
+"updated": "2026-12-14T15:26:14",
+"ok": true,
+"cells": 4011,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:36+00:00",
+"title": "IMPORTS, by commodity groups and month (cumulative) by Commodity groups and Month (cumulative)"
+},
+"Economy, environment/Foreign Trade/IMPORTS, by commodity groups/DT_NSO_1400_009V1_year.px": {
+"updated": "2026-04-13T09:55:22",
+"ok": true,
+"cells": 651,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:44+00:00",
+"title": "IMPORTS, by commodity groups and year by Commodity groups and Year"
+},
+"Economy, environment/Foreign Trade/TERMS OF TRADE INDEX, by month/DT_NSO_1100_015V3_1.px": {
+"updated": "2026-12-14T11:32:25",
+"ok": true,
+"cells": 846,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:52+00:00",
+"title": "TERMS OF TRADE INDEX, CHANGES, (2024=100) by month by Statistical indicator, Classification and Month"
+},
+"Economy, environment/Foreign Trade/TERMS OF TRADE INDEX, by month/old_DT_NSO_1100_015V3_sar.px": {
+"updated": "2026-03-12T11:56:07",
+"ok": true,
+"cells": 756,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:00:59+00:00",
+"title": "TERMS OF TRADE INDEX, CHANGES, (2015=100) by month by Statistical indicator, Classification and Month"
+},
+"Economy, environment/Foreign Trade/TERMS OF TRADE INDEX, by month/old_DT_NSO_1100_015V3_uliral.px": {
+"updated": "2026-03-12T17:17:59",
+"ok": true,
+"cells": 144,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:01:07+00:00",
+"title": "TERMS OF TRADE INDEX, CHANGES, by quarter, 2015=100 by Statistical indicator, Classfication and Quarter"
+},
+"Economy, environment/Government budget/DT_NSO_0700_028V1.px": {
+"updated": "2026-12-14T15:11:16",
+"ok": true,
+"cells": 376,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:01:15+00:00",
+"title": "GENERAL GOVERNMENT DEBT, by quarter by Indicators and Quarter"
+},
+"Economy, environment/Government budget/DT_NSO_0700_028V2.px": {
+"updated": "2026-12-14T15:11:25",
+"ok": true,
+"cells": 94,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:01:23+00:00",
+"title": "REPAYMENT OF GOVERNMENT DEBT, by quarter by Indicators and Quarterly"
+},
+"Economy, environment/Government budget/DT_NSO_0700_028V3.px": {
+"updated": "2026-12-14T15:11:35",
+"ok": true,
+"cells": 329,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:01:30+00:00",
+"title": "GROSS EXTERNAL DEBT, by quarter by Indicators and Quarter"
+},
+"Economy, environment/Government budget/DT_NSO_0800_001V1.px": {
+"updated": "2026-09-04T16:04:58",
+"ok": true,
+"cells": 315,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:01:38+00:00",
+"title": "GOVERNMENT REVENUE, EXPENDITURE, AND BALANCE, by year by Indicator, Total and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_001V2.px": {
+"updated": "2026-09-28T11:05:08",
+"ok": true,
+"cells": 924,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:01:46+00:00",
+"title": "LOCAL GOVERNMENT REVENUE, by classification of revenue, by year by Indicator and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_001V3.px": {
+"updated": "2026-11-23T14:13:22",
+"ok": true,
+"cells": 320,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:01:54+00:00",
+"title": "EXPENDITURE OF GENERAL GOVERNMENT BUDGET, by function of expense, by year by Type of expenditure and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_002V1.px": {
+"updated": "2026-12-14T14:16:40",
+"ok": true,
+"cells": 33592,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:02:03+00:00",
+"title": "MONGOLIAN GENERAL GOVERNMENT REVENUE, by classification of revenue, by month, by cumulative by Indicator, Classification"
+},
+"Economy, environment/Government budget/DT_NSO_0800_003V1.px": {
+"updated": "2026-09-04T16:05:08",
+"ok": true,
+"cells": 1190,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:02:11+00:00",
+"title": "REVENUE OF GENERAL GOVERNMENT, by classification of revenue and by year by Indicator and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_004V1.px": {
+"updated": "2026-09-18T10:17:15",
+"ok": true,
+"cells": 924,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:02:19+00:00",
+"title": "LOCAL GOVERNMENT REVENUE, by classification of revenue, by year by Indicator and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_005V1.px": {
+"updated": "2026-12-14T14:16:56",
+"ok": true,
+"cells": 36176,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:02:28+00:00",
+"title": "MONGOLIAN GENERAL GOVERNMENT EXPENDITURE, by classification of expenditure, by month, by cumulative by Indicator, Classi"
+},
+"Economy, environment/Government budget/DT_NSO_0800_006V1.px": {
+"updated": "2026-11-27T18:53:39",
+"ok": true,
+"cells": 630,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:02:36+00:00",
+"title": "EXPENDITURE OF GENERAL GOVERNMENT, by classification of expenditure and by year by Indicator and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_007V1.px": {
+"updated": "2026-09-28T11:05:01",
+"ok": true,
+"cells": 1034,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:02:44+00:00",
+"title": "LOCAL GOVERNMENT EXPENDITURE, by classification of expenditure and by year by Indicator and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_008V1.px": {
+"updated": "2026-12-14T14:20:06",
+"ok": true,
+"cells": 323,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:02:52+00:00",
+"title": "EQUILIBRATED BALANCE OF GENERAL GOVERNMENT BUDGET, by month, by cumulative by Total and Month"
+},
+"Economy, environment/Government budget/DT_NSO_0800_011V1.px": {
+"updated": "2026-08-14T15:32:57",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:00+00:00",
+"title": "GRANTS FROM CENTRAL GOVERNMENT TO LOCAL GOVERNMENT, by region, aimag and the Capital and by year by Region and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_029V1.px": {
+"updated": "2026-09-08T14:09:36",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:08+00:00",
+"title": "EXPENDITURE OF LOCAL GOVERNMENT, by aimags and the Capital and by year by Region and Year"
+},
+"Economy, environment/Government budget/DT_NSO_0800_031V1.px": {
+"updated": "2026-09-18T10:16:17",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:16+00:00",
+"title": "REVENUE OF LOCAL GOVERNMENT, by aimags and the Capital and by year by Region and Year"
+},
+"Economy, environment/Housing price index/DT_NSO_0300_00V1.px": {
+"updated": "2026-12-14T11:14:10",
+"ok": true,
+"cells": 354,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:24+00:00",
+"title": "ANNUAL CHANGE OF HOUSING PRICE, by percent by Indicator, Groups and Month"
+},
+"Economy, environment/Housing price index/DT_NSO_0300_00V3.px": {
+"updated": "2025-10-14T10:11:18",
+"ok": true,
+"cells": 399,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:31+00:00",
+"title": "AVERAGE PRICE OF APARTMENT, per square meter, by central 6 districts of Ulaanbaatar, and by quarter, in 2007-2021 by Dis"
+},
+"Economy, environment/Housing price index/DT_NSO_0300_00V4.px": {
+"updated": "2026-12-14T11:14:10",
+"ok": true,
+"cells": 812,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:39+00:00",
+"title": "AVERAGE PRICE OF APARTMENT, per square meter, by central 6 districts of Ulaanbaatar city, and by month by Indicator, Dis"
+},
+"Economy, environment/Housing price index/DT_NSO_0300_00V5.px": {
+"updated": "2026-12-14T11:14:09",
+"ok": true,
+"cells": 168,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:47+00:00",
+"title": "AVERAGE MONTHLY RENT OF APARTMENTS, by central 6 districts of Ulaanbaatar city, and by month"
+},
+"Economy, environment/Housing price index/DT_NSO_0300_071V0.px": {
+"updated": "2026-12-14T11:17:24",
+"ok": true,
+"cells": 177,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:03:55+00:00",
+"title": "HOUSING PRICE INDEX, by months"
+},
+"Economy, environment/Housing price index/DT_NSO_1700_001V1.px": {
+"updated": "2026-05-15T10:53:25",
+"ok": true,
+"cells": 74,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:02+00:00",
+"title": "HOUSING STOCK, by living area, and by year by Indicator and Year"
+},
+"Economy, environment/Housing price index/DT_NSO_1700_005V1.px": {
+"updated": "2026-05-15T10:53:37",
+"ok": true,
+"cells": 222,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:10+00:00",
+"title": "COMMISSIONED DWELLING, by type of ownership, and by year by Indicator, Type of ownership and Year"
+},
+"Economy, environment/Investment/DT_NSO_0901_001V1.px": {
+"updated": "2026-09-01T16:59:39",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:18+00:00",
+"title": "INVESTMENT, by financial sources, technological composition, and by year by Investment by type and Year"
+},
+"Economy, environment/Investment/DT_NSO_0901_002V1.px": {
+"updated": "2026-09-01T16:26:13",
+"ok": true,
+"cells": 304,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:25+00:00",
+"title": "INVESTMENT, by economic activity, and by year by Economic activity and Year"
+},
+"Economy, environment/Investment/DT_NSO_0901_004V1.px": {
+"updated": "2026-09-01T16:29:15",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:33+00:00",
+"title": "STATE BUDGET INVESTMENT, by aimags and the Capital, and by year by Region and Year"
+},
+"Economy, environment/Investment/DT_NSO_0901_005V1.px": {
+"updated": "2026-09-01T16:26:54",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:41+00:00",
+"title": "LOCAL BUDGET INVESTMENT, by aimags and the Capital, and by year by Region and Year"
+},
+"Economy, environment/Investment/DT_NSO_1500_004V3_1.px": {
+"updated": "2026-05-19T08:56:45",
+"ok": true,
+"cells": 576,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:49+00:00",
+"title": "FOREIGN DIRECT INVESTMENT STOCK, by country and year by Country and Year"
+},
+"Economy, environment/Investment/DT_NSO_1500_004V3_2.px": {
+"updated": "2026-12-14T15:09:34",
+"ok": true,
+"cells": 2268,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:04:57+00:00",
+"title": "FOREIGN DIRECT INVESTMENT STOCK, by country and quarter by Country and Quarter"
+},
+"Economy, environment/Investment/DT_NSO_1500_004V4_1.px": {
+"updated": "2026-05-19T08:57:17",
+"ok": true,
+"cells": 480,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:05:05+00:00",
+"title": "FOREIGN DIRECT INVESTMENT INFLOWS, by country and year by Country and Year"
+},
+"Economy, environment/Investment/DT_NSO_1500_004V4_2.px": {
+"updated": "2026-12-14T15:10:09",
+"ok": true,
+"cells": 2016,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:05:13+00:00",
+"title": "FOREIGN DIRECT INVESTMENT INFLOWS, by country and quarter by Country and Quarter"
+},
+"Economy, environment/Investment/DT_NSO_1500_005V3_1.px": {
+"updated": "2026-05-19T08:57:36",
+"ok": true,
+"cells": 352,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:05:21+00:00",
+"title": "FOREIGN DIRECT INVESTMENT STOCK, by economic sector and year by Economic sector and Year"
+},
+"Economy, environment/Investment/DT_NSO_1500_005V3_2.px": {
+"updated": "2026-12-14T15:10:24",
+"ok": true,
+"cells": 1386,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:05:29+00:00",
+"title": "FOREIGN DIRECT INVESTMENT STOCK, by economic sector and quarter by Economic sector and Quarter"
+},
+"Economy, environment/Investment/DT_NSO_1500_005V4_1.px": {
+"updated": "2026-05-19T08:57:45",
+"ok": true,
+"cells": 330,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:05:36+00:00",
+"title": "FOREIGN DIRECT INVESTMENT INFLOWS, by economic sector and year by Economic sector and Year"
+},
+"Economy, environment/Investment/DT_NSO_1500_005V4_2.px": {
+"updated": "2026-12-14T15:10:39",
+"ok": true,
+"cells": 1386,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:05:45+00:00",
+"title": "FOREIGN DIRECT INVESTMENT INFLOWS, by economic sector and quarter by Economic sector and Quarter"
+},
+"Economy, environment/Money and Finance/DT_NSO_0300_2024V01.px": {
+"updated": "2026-12-15T08:48:01",
+"ok": true,
+"cells": 7014,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:05:53+00:00",
+"title": "SALES OF STOCK MARKET, by month by Indicator and Month"
+},
+"Economy, environment/Money and Finance/DT_NSO_0300_2024V02.px": {
+"updated": "2026-12-15T08:48:08",
+"ok": true,
+"cells": 10788,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:06:02+00:00",
+"title": "MAIN INDICATORS OF STOCK MARKET, by month by Indicators and Month"
+},
+"Economy, environment/Money and Finance/DT_NSO_0700_001V2.px": {
+"updated": "2026-12-14T11:30:27",
+"ok": true,
+"cells": 3294,
+"batch": "nso_20261221-1049.zip",
+"at": "2026-12-21T11:06:10+00:00",
+"title": "MONEY SUPPLY, by month by Indicators and Month"
 }
 },
 "batches": [
@@ -126,12 +1086,17 @@
 "file": "nso_20261221-0830.zip",
 "tables": 15,
 "at": "20261221-0830"
+},
+{
+"file": "nso_20261221-1049.zip",
+"tables": 120,
+"at": "20261221-1049"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 15,
+"ok": 135,
 "failed": 0,
-"cells": 759379
+"cells": 1724551
 }
 }
