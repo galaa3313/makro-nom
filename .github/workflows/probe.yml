@@ -1,26 +1,38 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): /orgs ба нэг байгууллагын нээлттэй өгөгдөл
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): аль байгууллагад өгөгдөл байгааг олох
 name: probe
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - run: |
-          set +e
-          P=https://back.shilendans.gov.mn/proxy
+          pip -q install requests
+          python - <<'PY'
+          import requests, json, time
+          P="https://back.shilendans.gov.mn/proxy"
+          H={"User-Agent":"Mozilla/5.0","Origin":"https://shilendans.gov.mn","Referer":"https://shilendans.gov.mn/openData"}
           S="status:true AND isActive:true AND isWish:false AND step:2"
-          echo "=== orgs"
-          curl -s -m 60 -G "$P/gap-organization-service/orgs" --data-urlencode "search=$S" --data-urlencode requestedFields=id,name --data-urlencode size=3 > /tmp/o; head -c 500 /tmp/o; echo
-          python3 -c "import json;d=json.load(open('/tmp/o'));print('total',d.get('totalElements'),d.get('totalPages'))"
-          OID=$(curl -s -m 60 -G "$P/gap-organization-service/orgs" --data-urlencode "search=$S AND name:'*Сангийн яам*'" --data-urlencode requestedFields=id,name --data-urlencode size=3 | python3 -c "import json,sys;c=json.load(sys.stdin).get('content',[]);print(c[0]['id'] if c else '')")
-          echo "OID=$OID"
-          for F in 1894 1116; do
-            H=$(curl -s -m 60 -G "$P/gap-report-service/reportFormHeaders" --data-urlencode "search=status:true AND reportFormId:$F AND isMergeCol:false AND isOpenData:true" --data-urlencode size=200 | python3 -c "import json,sys;print(json.dumps([h['id'] for h in json.load(sys.stdin)['content']]))")
-            for MO in "[]" "[1]"; do
-              echo "=== form $F org=$OID months=$MO"
-              curl -s -m 180 -X POST "$P/gap-report-service/reportFormDatas/openData1" -H "Content-Type: application/json" \
-                -d "{\"reportFormId\":$F,\"columns\":$H,\"years\":[2025],\"months\":$MO,\"reportGroupIds\":[],\"tez\":[],\"ttz\":[],\"orgs\":[$OID]}" > /tmp/r
-              python3 -c "import json;d=json.load(open('/tmp/r'));print(type(d).__name__,len(d));print(json.dumps(d[:2],ensure_ascii=False)[:700])"
-              sleep 2
-            done
-          done
+          o=requests.get(P+"/gap-organization-service/orgs",params={"search":S,"requestedFields":"id,name,refOrgTypeId","size":40,"page":3},headers=H,timeout=60).json()["content"]
+          print("orgs", [(x["id"],x["name"][:30]) for x in o[:6]])
+          for F in (1116,1894):
+              hd=requests.get(P+"/gap-report-service/reportFormHeaders",params={"search":f"status:true AND reportFormId:{F} AND isMergeCol:false AND isOpenData:true","size":200},headers=H,timeout=60).json()["content"]
+              cols=[h["id"] for h in hd]
+              for yr in (2025,2024):
+                  hit=0
+                  for x in o:
+                      b={"reportFormId":F,"columns":cols,"years":[yr],"months":[],"reportGroupIds":[],"tez":[],"ttz":[],"orgs":[x["id"]]}
+                      r=requests.post(P+"/gap-report-service/reportFormDatas/openData1",json=b,headers=H,timeout=120); time.sleep(1)
+                      d=r.json() if r.text.strip() else None
+                      n=len(d) if isinstance(d,list) else (d.get("totalElements") if isinstance(d,dict) else None)
+                      if n:
+                          print("HIT",F,yr,x["id"],x["name"][:40],n); print(json.dumps(d[:2] if isinstance(d,list) else d,ensure_ascii=False)[:900]); hit+=1
+                          if hit>=1: break
+                  print("form",F,"year",yr,"hits",hit)
+                  if hit: break
+          # бүх байгууллага (orgs хоосон) + reportGroupIds-гүй, сар бүх
+          b={"reportFormId":1116,"columns":cols,"years":[2025],"months":list(range(1,13)),"reportGroupIds":[],"tez":[],"ttz":[],"orgs":[x["id"] for x in o]}
+          r=requests.post(P+"/gap-report-service/reportFormDatas/openData1",json=b,headers=H,timeout=180)
+          print("40 org all months:", r.status_code, len(r.json()) if r.text.strip() else 'empty')
+          PY
