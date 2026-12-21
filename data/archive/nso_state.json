@@ -4916,6 +4916,966 @@
 "batch": "nso_20261221-1452.zip",
 "at": "2026-12-21T15:16:49+00:00",
 "title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, age group, duration of stay, and by month by Sex, Duration of stay, Age group and "
+},
+"Industry, service/Tourism/DT_NSO_1800_010V202.px": {
+"updated": "2026-12-14T18:17:22",
+"ok": true,
+"cells": 17388,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:18:56+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, country, and by month by Sex, Country name and Month"
+},
+"Industry, service/Tourism/INBOUND AND OUTBOUND PASSENGERS by Name of border crossing/DT_NSO_1800_001V202.px": {
+"updated": "2026-12-14T18:15:00",
+"ok": true,
+"cells": 3572,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:19:04+00:00",
+"title": "INBOUND AND OUTBOUND PASSENGERS, by border crossings, and by month by Pass direction, Name of border crossings and Month"
+},
+"Industry, service/Tourism/INBOUND AND OUTBOUND PASSENGERS by Name of border crossing/DT_NSO_1800_001V203.px": {
+"updated": "2026-10-13T22:52:23",
+"ok": true,
+"cells": 5092,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:19:13+00:00",
+"title": "INBOUND AND OUTBOUND PASSENGERS, by border crossings, and by quarter by Pass direction, Name of border crossings and Qua"
+},
+"Industry, service/Tourism/INBOUND AND OUTBOUND PASSENGERS by Name of border crossing/DT_NSO_1800_001V204.px": {
+"updated": "2026-01-15T18:14:18",
+"ok": true,
+"cells": 2232,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:19:22+00:00",
+"title": "INBOUND AND OUTBOUND PASSENGERS, by border crossings, and by year by Pass direction, Name of border crossings and Year"
+},
+"Industry, service/Tourism/Number of inbound and outbound foreign passengers by country of origin/DT_NSO_1800_004V202.px": {
+"updated": "2026-12-14T18:16:03",
+"ok": true,
+"cells": 47188,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:19:32+00:00",
+"title": "NUMBER OF INBOUND AND OUTBOUND FOREIGN PASSENGERS, by country, by month by Indicator, Country name and Month"
+},
+"Industry, service/Tourism/Number of inbound and outbound foreign passengers by country of origin/DT_NSO_1800_004V203.px": {
+"updated": "2026-10-13T22:50:01",
+"ok": true,
+"cells": 67268,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:19:42+00:00",
+"title": "NUMBER OF INBOUND AND OUTBOUND FOREIGN PASSENGERS, by country, by year by Indicator, Country name and Quarterly"
+},
+"Industry, service/Tourism/Number of inbound and outbound foreign passengers by country of origin/DT_NSO_1800_004V204.px": {
+"updated": "2026-01-15T18:16:23",
+"ok": true,
+"cells": 27108,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:19:52+00:00",
+"title": "NUMBER OF INBOUND AND OUTBOUND FOREIGN PASSENGERS, by country, and by year by Indicator, Country name and Year"
+},
+"Industry, service/Tourism/NUMBER OF INBOUND PASSENGERS by border crossings and purpose of visit/DT_NSO_1800_002V202.px": {
+"updated": "2026-12-14T18:15:13",
+"ok": true,
+"cells": 6768,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:20:01+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by purpose of vist, border crossings, and by month by Purpose of travel, Name of border cr"
+},
+"Industry, service/Tourism/NUMBER OF INBOUND PASSENGERS by border crossings and purpose of visit/DT_NSO_1800_002V203.px": {
+"updated": "2026-10-13T22:51:43",
+"ok": true,
+"cells": 9792,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:20:10+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by purpose of visit, border crossings, and by quarter by Purpose of travel, Name of border"
+},
+"Industry, service/Tourism/NUMBER OF INBOUND PASSENGERS by border crossings and purpose of visit/DT_NSO_1800_002V204.px": {
+"updated": "2026-01-15T18:15:22",
+"ok": true,
+"cells": 3672,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:20:19+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS,by purpose of travel, border crossings, and by year by Purpose of travel, Name of border cr"
+},
+"Industry, service/Tourism/NUMBER OF INBOUND TOURISTS by country/DT_NSO_1800_003V202.px": {
+"updated": "2026-12-14T18:15:54",
+"ok": true,
+"cells": 11797,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:20:28+00:00",
+"title": "NUMBER OF INBOUND TOURISTS, by country, and by year by Сountry name and Month"
+},
+"Industry, service/Tourism/NUMBER OF INBOUND TOURISTS by country/DT_NSO_1800_003V203.px": {
+"updated": "2026-10-13T22:50:48",
+"ok": true,
+"cells": 16817,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:20:37+00:00",
+"title": "NUMBER OF INBOUND TOURISTS, by country, and by quarter by Country name and Quarter"
+},
+"Industry, service/Tourism/NUMBER OF INBOUND TOURISTS by country/DT_NSO_1800_003V204.px": {
+"updated": "2026-01-15T18:15:56",
+"ok": true,
+"cells": 6777,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:20:46+00:00",
+"title": "NUMBER OF INBOUND TOURISTS, by country, and by year by Country name and Year"
+},
+"Industry, service/Tourism/NUMBER OF OUTBOUND MONGOLIAN, by border crossings and purpose of visit/DT_NSO_1800_005V102.px": {
+"updated": "2026-12-14T18:16:27",
+"ok": true,
+"cells": 8460,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:20:55+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by purpose of visit, border crossings, and by month by Purpose of travel, Name of border c"
+},
+"Industry, service/Tourism/NUMBER OF OUTBOUND MONGOLIAN, by border crossings and purpose of visit/DT_NSO_1800_005V104.px": {
+"updated": "2026-01-15T18:16:40",
+"ok": true,
+"cells": 4860,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:21:04+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by purpose of travel, border crossings, and by year by Purpose of travel, Name of border c"
+},
+"Industry, service/Trade, hotel and restaurant/DT_NSO_1600_001V1.px": {
+"updated": "2026-12-04T16:37:29",
+"ok": true,
+"cells": 27,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:21:13+00:00",
+"title": "TOTAL TRADE TURNOVER, by trade sub-sector, and by year by Indicator and Year"
+},
+"Industry, service/Trade, hotel and restaurant/INCOME OF THE FOOD SECTOR, by Aimag and Capital City/DT_NSO_1602_004V1_M.px": {
+"updated": "2026-12-14T15:03:19",
+"ok": true,
+"cells": 2968,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:21:21+00:00",
+"title": "INCOME OF THE FOOD SERVICE SECTOR by Region and Month"
+},
+"Industry, service/Trade, hotel and restaurant/INCOME OF THE FOOD SECTOR, by Aimag and Capital City/DT_NSO_1602_004V1_Q.px": {
+"updated": "2026-11-11T15:16:57",
+"ok": true,
+"cells": 1540,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:21:30+00:00",
+"title": "INCOME OF THE FOOD SERVICE SECTOR by Region and Quarter"
+},
+"Industry, service/Trade, hotel and restaurant/INCOME OF THE HOTEL SECTOR, by Aimag and Capital City/DT_NSO_1602_003V1_M.px": {
+"updated": "2026-12-14T15:03:31",
+"ok": true,
+"cells": 2968,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:21:38+00:00",
+"title": "INCOME OF THE ACCOMMODATION SECTOR by Region and Month"
+},
+"Industry, service/Trade, hotel and restaurant/INCOME OF THE HOTEL SECTOR, by Aimag and Capital City/DT_NSO_1602_003V1_Q.px": {
+"updated": "2026-11-11T15:16:45",
+"ok": true,
+"cells": 1540,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:21:47+00:00",
+"title": "INCOME OF THE ACCOMMODATION SECTOR by Region and Quarter"
+},
+"Industry, service/Trade, hotel and restaurant/TOTAL TRADE TURNOVER, by regions, aimags and the Capital/DT_NSO_1600_002V1_month.px": {
+"updated": "2026-12-14T15:00:31",
+"ok": true,
+"cells": 3304,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:21:55+00:00",
+"title": "TOTAL TRADE TURNOVER, by regions, aimags and the capital, by month by Region and Month"
+},
+"Industry, service/Trade, hotel and restaurant/TOTAL TRADE TURNOVER, by regions, aimags and the Capital/DT_NSO_1600_002V1_year.px": {
+"updated": "2026-12-04T16:42:56",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:22:03+00:00",
+"title": "TOTAL TRADE TURNOVER, by regions, aimags and the Capital, and by year by Region and Year"
+},
+"Industry, service/Transportation/CARRIED PASSENGERS, by air transport, by each direction and national level/DT_NSO_1200_012V5_m.px": {
+"updated": "2026-12-14T11:07:50",
+"ok": true,
+"cells": 21726,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:22:13+00:00",
+"title": "CARRIED PASSENGERS, by each direction, by national level and by month by Indicator and Month"
+},
+"Industry, service/Transportation/CARRIED PASSENGERS, by air transport, by each direction and national level/DT_NSO_1200_012V5_q.px": {
+"updated": "2026-11-12T14:37:33",
+"ok": true,
+"cells": 7191,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:22:22+00:00",
+"title": "CARRIED PASSENGERS, by each direction, by national level and by quarter by Indicator and Quarter"
+},
+"Industry, service/Transportation/CARRIED PASSENGERS, by air transport, by each direction and national level/DT_NSO_1200_012V5_y.px": {
+"updated": "2026-09-14T10:25:52",
+"ok": true,
+"cells": 1683,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:22:31+00:00",
+"title": "CARRIED PASSENGERS, by each direction, by national level and by year by Indicator and Year"
+},
+"Industry, service/Transportation/DT_NSO_1200_013V1.px": {
+"updated": "2026-05-21T10:30:24",
+"ok": true,
+"cells": 155630,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:22:46+00:00",
+"title": "NUMBER OF VEHICLES PASSED THE TECHNICAL INSPECTION, by type, region, aimags and the Capital, soum and district, and by y"
+},
+"Industry, service/Transportation/DT_NSO_1200_013V2.px": {
+"updated": "2026-05-21T10:03:48",
+"ok": true,
+"cells": 44576,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:22:57+00:00",
+"title": "NUMBER OF VEHICLES PASSED THE TECHNICAL INSPECTION, by age, region, aimags and the Capitall, soum and district, and by y"
+},
+"Industry, service/Transportation/DT_NSO_1200_013V3.px": {
+"updated": "2026-05-21T10:28:13",
+"ok": true,
+"cells": 7168,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:23:06+00:00",
+"title": "NUMBER OF REGISTERED VEHICLES, by type, region, aimags and the Capital, and by year by Types, Region and Year"
+},
+"Industry, service/Transportation/DT_NSO_1200_013V4.px": {
+"updated": "2026-05-21T09:58:35",
+"ok": true,
+"cells": 1960,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:23:14+00:00",
+"title": "NUMBER OF REGISTERED VEHICLES, by age, region, aimags and the Capital, and by year by Age, Region and Year"
+},
+"Industry, service/Transportation/DT_NSO_1200_013V5.px": {
+"updated": "2026-08-25T14:35:17",
+"ok": true,
+"cells": 2337,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:23:23+00:00",
+"title": "NUMBER OF IMPORTED VEHICLES, by country, type of vehicle, and by year by Type, Country and Year"
+},
+"Industry, service/Transportation/KEY INDICATORS OF AIR TRANSPORT, by national level/DT_NSO_1200_012V6_m.px": {
+"updated": "2026-12-14T11:07:19",
+"ok": true,
+"cells": 5876,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:23:32+00:00",
+"title": "KEY INDICATORS OF AIR TRANSPORT, by national level, and by month by Indicator and Month"
+},
+"Industry, service/Transportation/KEY INDICATORS OF AIR TRANSPORT, by national level/DT_NSO_1200_012V6_q.px": {
+"updated": "2026-12-14T11:07:26",
+"ok": true,
+"cells": 1950,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:23:40+00:00",
+"title": "KEY INDICATORS OF AIR TRANSPORT, by national level and by quarter by Indicator and Quarter"
+},
+"Industry, service/Transportation/KEY INDICATORS OF AIR TRANSPORT, by national level/DT_NSO_1200_012V6_y.px": {
+"updated": "2026-12-14T11:07:33",
+"ok": true,
+"cells": 1794,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:23:49+00:00",
+"title": "KEY INDICATORS OF AIR TRANSPORT, by national level and by year by Indicator and Year"
+},
+"Industry, service/Transportation/KEY INDICATORS OF AUTO TRANSPORT, by national level/DT_NSO_1200_012V1_m.px": {
+"updated": "2026-12-14T11:06:29",
+"ok": true,
+"cells": 276,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:23:57+00:00",
+"title": "KEY INDICATORS OF AUTO TRANSPORT, by national level and month by Indicator and Month"
+},
+"Industry, service/Transportation/KEY INDICATORS OF AUTO TRANSPORT, by national level/DT_NSO_1200_012V1_q.px": {
+"updated": "2026-12-14T11:06:37",
+"ok": true,
+"cells": 450,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:24:05+00:00",
+"title": "KEY INDICATORS OF AUTO TRANSPORT, by national level and quarter by Indicator and Quarter"
+},
+"Industry, service/Transportation/KEY INDICATORS OF AUTO TRANSPORT, by national level/DT_NSO_1200_012V1_y.px": {
+"updated": "2026-12-14T11:06:43",
+"ok": true,
+"cells": 1010,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:24:13+00:00",
+"title": "KEY INDICATORS OF AUTO TRANSPORT, by national level and by year by Indicator and Year"
+},
+"Industry, service/Transportation/KEY INDICATORS OF RAILWAY TRANSPORT, by national level/DT_NSO_1200_012V7_m.px": {
+"updated": "2026-12-14T11:06:53",
+"ok": true,
+"cells": 7458,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:24:22+00:00",
+"title": "KEY INDICATORS OF RAILWAY TRANSPORT, by national level and by month by Indicator and Month"
+},
+"Industry, service/Transportation/KEY INDICATORS OF RAILWAY TRANSPORT, by national level/DT_NSO_1200_012V7_q.px": {
+"updated": "2026-12-14T11:07:05",
+"ok": true,
+"cells": 2475,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:24:30+00:00",
+"title": "KEY INDICATORS OF RAILWAY TRANSPORT, by national level and by quarter by Indicator and Quarter"
+},
+"Industry, service/Transportation/KEY INDICATORS OF RAILWAY TRANSPORT, by national level/DT_NSO_1200_012V7_y.px": {
+"updated": "2026-12-14T11:07:10",
+"ok": true,
+"cells": 2772,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:24:39+00:00",
+"title": "KEY INDICATORS OF RAILWAY TRANSPORT, by national level and by year by Indicator and Year"
+},
+"Industry, service/Transportation/KEY INDICATORS OF TRANSPORTATION SECTOR, by national level/DT_NSO_1200_012V4_m.px": {
+"updated": "2026-12-14T11:08:02",
+"ok": true,
+"cells": 1242,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:24:47+00:00",
+"title": "KEY INDICATORS OF TRANSPORTATION SECTOR, by national level, and by month by Indicator and Month"
+},
+"Industry, service/Transportation/KEY INDICATORS OF TRANSPORTATION SECTOR, by national level/DT_NSO_1200_012V4_q.px": {
+"updated": "2026-12-14T11:08:11",
+"ok": true,
+"cells": 2025,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:24:56+00:00",
+"title": "KEY INDICATORS OF TRANSPORTATION SECTOR, by national level, and by quarter by Indicator and Quarter"
+},
+"Industry, service/Transportation/KEY INDICATORS OF TRANSPORTATION SECTOR, by national level/DT_NSO_1200_012V4_y.px": {
+"updated": "2026-12-14T11:08:18",
+"ok": true,
+"cells": 2727,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:25:04+00:00",
+"title": "KEY INDICATORS OF TRANSPORTATION SECTOR, by national level, and by year by Indicator and Year"
+},
+"Labour, business/Civil servants/CIVIL SERVANTS IN MONGOLIA, by education level, sex and by year/DT_NSO_0200_008V1.px": {
+"updated": "2026-12-03T17:08:39",
+"ok": true,
+"cells": 405,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:25:13+00:00",
+"title": "CIVIL SERVANTS IN MONGOLIA, by sex, level of education, by year,"
+},
+"Labour, business/Civil servants/CIVIL SERVANTS IN MONGOLIA, by education level, sex and by year/DT_NSO_0200_008V2.px": {
+"updated": "2026-12-03T17:08:49",
+"ok": true,
+"cells": 324,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:25:21+00:00",
+"title": "CIVIL SERVANTS IN MONGOLIA, by type of position, level of education, sex and by year,"
+},
+"Labour, business/Civil servants/CIVIL SERVANTS IN MONGOLIA, by years of service, sex, by year/DT_NSO_0200_009V1.px": {
+"updated": "2026-12-03T17:09:03",
+"ok": true,
+"cells": 270,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:25:29+00:00",
+"title": "CIVIL SERVANTS IN MONGOLIA, by classfication, years of service, sex, by year"
+},
+"Labour, business/Civil servants/CIVIL SERVANTS IN MONGOLIA, by years of service, sex, by year/DT_NSO_0200_009V2.px": {
+"updated": "2026-12-03T17:09:09",
+"ok": true,
+"cells": 216,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:25:37+00:00",
+"title": "CIVIL SERVANTS IN MONGOLIA, by type of position, years of service, sex, by year"
+},
+"Labour, business/Civil servants/CIVIL SERVANTS OF MONGOLIA, aimag and the Capital, and by year/DT_NSO_0400_039V0.px": {
+"updated": "2026-11-02T10:15:23",
+"ok": true,
+"cells": 124740,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:25:52+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by classification, sex, age group, aimags and the Capital, and by year, 1995-2022 by Region,"
+},
+"Labour, business/Civil servants/CIVIL SERVANTS OF MONGOLIA, aimag and the Capital, and by year/DT_NSO_3300_202405.px": {
+"updated": "2026-04-24T15:43:32",
+"ok": true,
+"cells": 1701,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:01+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by sex, age group, aimags and the Capital, and by year, since 2023 by Region, Age group, Sex"
+},
+"Labour, business/Civil servants/CIVIL SERVANTS OF MONGOLIA, aimag and the Capital, and by year/DT_NSO_3300_2024052.px": {
+"updated": "2026-04-24T15:43:39",
+"ok": true,
+"cells": 1215,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:09+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by classification, sex, aimag and the Capital, and by year, since 2023 by Region, Statistica"
+},
+"Labour, business/Civil servants/DT_NSO_0200_006V1.px": {
+"updated": "2026-09-14T10:38:13",
+"ok": true,
+"cells": 120,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:17+00:00",
+"title": "THE NUMBER OF POLITICAL POSITIONS, by sex, and by year by Name of position, Sex and Year"
+},
+"Labour, business/Civil servants/GENERAL ADMINISTRATION CIVIL SERVANTS OF MONGOLIA, by rank and by year/DT_NSO_0200_007V1.px": {
+"updated": "2026-04-24T15:37:55",
+"ok": true,
+"cells": 150,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:25+00:00",
+"title": "THE NUMBER OF HEAD OF GENERAL ADMINISTRATION, by sex, and by year by Name of position, Sex and Year"
+},
+"Labour, business/Civil servants/GENERAL ADMINISTRATION CIVIL SERVANTS OF MONGOLIA, by rank and by year/DT_NSO_0400_042V1.px": {
+"updated": "2026-12-04T09:29:49",
+"ok": true,
+"cells": 2394,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:34+00:00",
+"title": "GENERAL ADMINISTRATION CIVIL SERVANTS OF MONGOLIA, by rank, age, and by year by Total, Rank, Aged group, Sex and Year"
+},
+"Labour, business/Civil servants/GENERAL ADMINISTRATION CIVIL SERVANTS OF MONGOLIA, by rank and by year/DT_NSO_0400_042V2.px": {
+"updated": "2026-12-04T09:29:57",
+"ok": true,
+"cells": 486,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:42+00:00",
+"title": "GENERAL ADMINISTRATION CIVIL SERVANTS OF MONGOLIA, by rank, education level, sex and by year by Total, Rank, Education l"
+},
+"Labour, business/Decent work/DT_NSO_0400_045V1.px": {
+"updated": "2025-09-23T17:33:23",
+"ok": true,
+"cells": 208,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:50+00:00",
+"title": "1.3.1 PROPORTION OF POPULATION COVERED BY SOCIAL PROTECTION FLOORS/SYSTEMS PERCENT, by sex, age group, location, region,"
+},
+"Labour, business/Decent work/DT_NSO_0400_046V1.px": {
+"updated": "2026-09-09T14:48:05",
+"ok": true,
+"cells": 187,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:26:59+00:00",
+"title": "5.5.2 PROPORTION OF WOMEN IN MANAGERIAL POSITIONS PERCENT, by age group, location, region, and by year by Statistical In"
+},
+"Labour, business/Decent work/DT_NSO_0400_047V1.px": {
+"updated": "2026-06-26T11:17:59",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:27:07+00:00",
+"title": "8.2.1 ANNUAL GROWTH RATE OF REAL GDP PER EMPLOYED PERSON, by year by Indicator and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_048V1.px": {
+"updated": "2026-06-04T16:08:45",
+"ok": true,
+"cells": 425,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:27:15+00:00",
+"title": "8.5.1 AVERAGE HOURLY EARNINGS OF FEMALE AND MALE EMPLOYEES, by occupation, age, sex, location, region, and by year by Ca"
+},
+"Labour, business/Decent work/DT_NSO_0400_049V1.px": {
+"updated": "2026-06-03T16:22:42",
+"ok": true,
+"cells": 255,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:27:23+00:00",
+"title": "8.5.2 UNEMPLOYMENT RATE, by sex, age group, persons with disabilities, and by year by Category and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_050V1.px": {
+"updated": "2026-09-09T15:31:00",
+"ok": true,
+"cells": 170,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:27:31+00:00",
+"title": "8.6.1 PROPORTION OF YOUTH (AGED 15-24) NOT IN EDUCATION, EMPLOYMENT OR TRAINING PERCENT, by sex, location, region, and b"
+},
+"Labour, business/Decent work/DT_NSO_0400_051V1.px": {
+"updated": "2026-06-11T12:55:56",
+"ok": true,
+"cells": 60,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:27:39+00:00",
+"title": "8.8.1 INCIDENCE RATES OF FATAL AND NON-FATAL OCCUPATIONAL INJURIES, by sex, and by year by Indicator, Sex and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_052V1.px": {
+"updated": "2025-09-19T11:17:09",
+"ok": true,
+"cells": 104,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:27:47+00:00",
+"title": "8.7.1 NUMBER OF CHILDREN AGED 5-17 YEARS ENGAGED IN CHILDLABOUR, by sex, age group, location and region, and by year of "
+},
+"Labour, business/Decent work/DT_NSO_0400_053V1.px": {
+"updated": "2026-06-26T11:06:36",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:27:55+00:00",
+"title": "10.4.1 LABOUR SHARE OF GDP, COMPRISING WAGES AND SOCIAL PROTECTION TRANSFERS, by year by Indicator and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_054V1.px": {
+"updated": "2026-06-26T11:22:58",
+"ok": true,
+"cells": 19,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:03+00:00",
+"title": "1.A.2 PROPORTION OF TOTAL GOVERNMENT SPENDING ON ESSENTIAL SERVICES (EDUCATION, HEALTH AND SOCIAL PROTECTION), by year b"
+},
+"Labour, business/Decent work/DT_NSO_0400_055V1.px": {
+"updated": "2026-06-16T18:09:52",
+"ok": true,
+"cells": 357,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:11+00:00",
+"title": "EMPL-1 EMPLOYMENT-TO-POPULATIAN RATIO PERCENT, by sex, age group, location, and by year by Category and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_056V1.px": {
+"updated": "2025-09-19T16:39:43",
+"ok": true,
+"cells": 108,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:19+00:00",
+"title": "EARN-1 WORKING POVERTY RATE OF EMPLOYED PERSONS (WPRE, percent), by sex, age group, aimags and the Capital, and by year "
+},
+"Labour, business/Decent work/DT_NSO_0400_057V1.px": {
+"updated": "2026-06-04T11:59:54",
+"ok": true,
+"cells": 357,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:27+00:00",
+"title": "EARN-2 EMPLOYEES WITH LOW PAY RATE (ELPR), by sex, age group, location, region, and by year by Indicator and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_058V1.px": {
+"updated": "2026-06-03T17:19:11",
+"ok": true,
+"cells": 238,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:35+00:00",
+"title": "TIME-1. EMPLOYMENT IN EXCESSIVE WORKING TIME (more than 48 hours per week), by sex, age group, location, region, and by "
+},
+"Labour, business/Decent work/DT_NSO_0400_059V1.px": {
+"updated": "2026-06-04T15:06:05",
+"ok": true,
+"cells": 170,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:43+00:00",
+"title": "EQUA-1 OCCUPATIONAL SEGREGATION: FEMALE SHARE OF EMPLOYMENT by occupation, and by year by Indicator and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_060V1.px": {
+"updated": "2026-06-30T08:16:55",
+"ok": true,
+"cells": 14,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:51+00:00",
+"title": "SECU-1 PROPORTION OF POPULATION RECEIVING OLD-AGE PENSION, by year by Category and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_061V1.px": {
+"updated": "2026-06-16T17:13:53",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:28:59+00:00",
+"title": "DIAL-1 Trade union density rate (percentage) by Category and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_063V1.px": {
+"updated": "2026-06-26T11:01:21",
+"ok": true,
+"cells": 504,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:29:07+00:00",
+"title": "CONT-1. CHILDREN NOT IN SCHOOL (PERCENTAGE), by sex, region, and by year by Indicator, Category and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_064V1.px": {
+"updated": "2026-06-26T10:55:48",
+"ok": true,
+"cells": 22,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:29:15+00:00",
+"title": "CONT-2 ESTIMATED PERCENTAGE OF WORKING AGE POPULATION WHO ARE HIV POSITIVE, by year by Indicator and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_065V1.px": {
+"updated": "2025-09-24T11:11:05",
+"ok": true,
+"cells": 126,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:29:24+00:00",
+"title": "CONT-4 INCOME INEQUALITY (90:10 RATIO), by age, sex, location, region, and by year by Indicator and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_066V1.px": {
+"updated": "2026-05-29T08:39:14",
+"ok": true,
+"cells": 96,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:29:32+00:00",
+"title": "CONT-5 INFLATION AVERAGE RATE OF YEAR (CPI), by region, and by year by Indicator and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_067V1.px": {
+"updated": "2026-06-11T12:56:05",
+"ok": true,
+"cells": 374,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:29:40+00:00",
+"title": "CONT-6 EMPLOYMENT, by classification of economic activities, and by year by Economic activity and Year"
+},
+"Labour, business/Decent work/DT_NSO_0400_068V1.px": {
+"updated": "2025-09-26T17:24:18",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:29:48+00:00",
+"title": "CONT-7 EDUCATION OF ADULT POPULATION (ADULT LITERACE RATE),IN PERCENTAGE, by sex, and by census year by Category and Yea"
+},
+"Labour, business/Labour/CAUSES OF LABOUR DISPUTES OF INTEREST/DT_NSO_0400_46V1.px": {
+"updated": "2026-12-02T18:55:05",
+"ok": true,
+"cells": 2268,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:29:56+00:00",
+"title": "LABOUR INTEREST DISPUTES, by cause of dispute, aimag and the capital city, and by year by Indicator, Region and Year"
+},
+"Labour, business/Labour/CAUSES OF LABOUR DISPUTES OF INTEREST/DT_NSO_0400_47V1.px": {
+"updated": "2026-12-02T19:20:33",
+"ok": true,
+"cells": 1539,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:30:05+00:00",
+"title": "LABOUR INTEREST DISPUTUES, by cause of dispute, form of ownership and legal status, and by year by Indicator, By Legal S"
+},
+"Labour, business/Labour/CAUSES OF LABOUR DISPUTES OF INTEREST/DT_NSO_0400_48V1.px": {
+"updated": "2026-12-02T19:34:14",
+"ok": true,
+"cells": 1782,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:30:13+00:00",
+"title": "LABOUR INTEREST DISPUTES, by cause of dispute, economic activity, and by year by Indicator, Economic activity and Year"
+},
+"Labour, business/Labour/DT_NSO_0400_002V4.px": {
+"updated": "2025-09-26T17:59:47",
+"ok": true,
+"cells": 107016,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:30:28+00:00",
+"title": "REGISTERED UNEMPLOYED, by age group, sex, aimags and the Capital, and by month /2008.01-2024.04/ by Age group, Region, S"
+},
+"Labour, business/Labour/DT_NSO_0400_002V5.px": {
+"updated": "2025-09-26T17:59:51",
+"ok": true,
+"cells": 123984,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:30:43+00:00",
+"title": "REGISTERED UNEMPLOYED, by education level, sex, aimags and the Capital, and by month /2008.01-2024.04/ by Sex, Region, E"
+},
+"Labour, business/Labour/DT_NSO_0400_002V6.px": {
+"updated": "2025-09-26T17:59:57",
+"ok": true,
+"cells": 17064,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:30:53+00:00",
+"title": "REGISTERED UNEMPLOYED MOVEMENT, by aimags and the Capital, and by month /2014-2021/ by Region, Indicator and Month"
+},
+"Labour, business/Labour/DT_NSO_0400_002V7.px": {
+"updated": "2025-09-29T09:31:25",
+"ok": true,
+"cells": 46368,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:31:03+00:00",
+"title": "REGISTERED JOB SEEKERS, by age group, sex, aimags and the Capital, and by month /2014.01-2024.04/ by Аge group, Region, "
+},
+"Labour, business/Labour/DT_NSO_0400_002V8.px": {
+"updated": "2025-09-29T09:35:18",
+"ok": true,
+"cells": 69552,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:31:14+00:00",
+"title": "REGISTERED JOB SEEKERS, by education level, sex, aimags and the Capital, and by month /2014.01-2024.04/ by Sex, Region, "
+},
+"Labour, business/Labour/DT_NSO_0400_039V6_1.px": {
+"updated": "2026-12-15T15:58:58",
+"ok": true,
+"cells": 78,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:31:22+00:00",
+"title": "INJURED PERSONS, by age group, sex, and by year by Age group, Sex and Year"
+},
+"Labour, business/Labour/DT_NSO_0400_039V7_1.px": {
+"updated": "2026-12-15T15:59:03",
+"ok": true,
+"cells": 18,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:31:30+00:00",
+"title": "INJURED PERSONS, by citizenship, sex, and by year by Sex, Citizenship and Year"
+},
+"Labour, business/Labour/DT_NSO_0400_082V1.px": {
+"updated": "2026-11-26T14:13:10",
+"ok": true,
+"cells": 5508,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:31:39+00:00",
+"title": "INFORMAL EMPLOYMENT, by sex, region, aimags and the Capital, and by year by Region, Economic activity, Indicator, Sex an"
+},
+"Labour, business/Labour/DT_NSO_0400_082V5.px": {
+"updated": "2026-11-26T22:17:40",
+"ok": true,
+"cells": 4536,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:31:48+00:00",
+"title": "INFORMAL EMPLOYMENT, by production unit type, region, aimag and the capital, gender, year by Region, Economic activites,"
+},
+"Labour, business/Labour/DT_NSO_0400_082V6.px": {
+"updated": "2026-11-26T22:17:56",
+"ok": true,
+"cells": 30294,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:31:57+00:00",
+"title": "INFORMAL EMPLOYMENT, by classification of economic activities , region, aimag and the capital, gender, year by Region, D"
+},
+"Labour, business/Labour/DT_NSO_0400_082V7.px": {
+"updated": "2026-11-26T22:18:09",
+"ok": true,
+"cells": 17010,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:32:07+00:00",
+"title": "INFORMAL EMPLOYMENT, by status in employment, region, aimag and the capital, gender, year by Region, Economic activites,"
+},
+"Labour, business/Labour/DT_NSO_0400_39V1_2.px": {
+"updated": "2026-10-16T09:55:28",
+"ok": true,
+"cells": 2046,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:32:15+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by country, and by quarter by Country, Sex and Quarter"
+},
+"Labour, business/Labour/DT_NSO_0400_41V1_2.px": {
+"updated": "2026-10-16T08:48:18",
+"ok": true,
+"cells": 837,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:32:24+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by aimags and the Capital, and by quarter by Region and Quarter"
+},
+"Labour, business/Labour/DT_NSO_0400_42V1.px": {
+"updated": "2026-03-31T09:04:04",
+"ok": true,
+"cells": 2016,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:32:32+00:00",
+"title": "LABOUR INTERESTS DISPUTE, by region, aimag and the capital, and by year by Indicator, Region and Year"
+},
+"Labour, business/Labour/DT_NSO_0500_001V6.px": {
+"updated": "2026-10-16T08:51:38",
+"ok": true,
+"cells": 891,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:32:40+00:00",
+"title": "EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by economic activity, and by quarter by Divisions, Sex and Quarter"
+},
+"Labour, business/Labour/EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by country/DT_NSO_0500_001V5_1.px": {
+"updated": "2026-07-20T17:45:14",
+"ok": true,
+"cells": 72,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:32:48+00:00",
+"title": "EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by country, and by year by Sex, Country and Year"
+},
+"Labour, business/Labour/EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by country/DT_NSO_0500_001V5_2.px": {
+"updated": "2026-10-16T08:50:32",
+"ok": true,
+"cells": 243,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:32:56+00:00",
+"title": "EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by country, and by quarter by Country, Sex and Quarter"
+},
+"Labour, business/Labour/EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by sex, quarter/DT_NSO_0501_001V13.px": {
+"updated": "2026-12-02T15:34:12",
+"ok": true,
+"cells": 891,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:33:05+00:00",
+"title": "EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by age group and sex by Age group, Sex and Quarter"
+},
+"Labour, business/Labour/EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by sex, quarter/DT_NSO_0501_001V14.px": {
+"updated": "2026-12-02T15:34:20",
+"ok": true,
+"cells": 729,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:33:13+00:00",
+"title": "EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by education level and sex by Education level, Sex and Quarter"
+},
+"Labour, business/Labour/EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by sex, quarter/DT_NSO_0501_001V15.px": {
+"updated": "2026-12-02T15:34:34",
+"ok": true,
+"cells": 567,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:33:21+00:00",
+"title": "EMPLOYEES WORKING ABROAD ON A CONTRACTUAL BASIS, by marital status and sex by Marital status, Sex and Quarter"
+},
+"Labour, business/Labour/EMPLOYMENT INDICATORS OF POPULATION AGED 15 AND OVER, by national level/DT_NSO_0400_006V1_1.px": {
+"updated": "2026-05-29T16:22:37",
+"ok": true,
+"cells": 1326,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:33:29+00:00",
+"title": "EMPLOYMENT INDICATORS OF POPULATION AGED 15 AND OVER, by national level, and by year by Indicator, Sex and Year"
+},
+"Labour, business/Labour/EMPLOYMENT INDICATORS OF POPULATION AGED 15 AND OVER, by national level/DT_NSO_0400_006V1_2.px": {
+"updated": "2026-11-17T19:48:27",
+"ok": true,
+"cells": 3159,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:33:38+00:00",
+"title": "EMPLOYMENT INDICATORS OF POPULATION AGED 15 AND OVER, by national level, by and quarter by Indicator, Sex and Quarter"
+},
+"Labour, business/Labour/EMPLOYMENT TO POPULATION RATIO, by sex, age group, aimags and the Capital/DT_NSO_0400_035V3_1.px": {
+"updated": "2026-05-29T14:47:41",
+"ok": true,
+"cells": 47736,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:33:48+00:00",
+"title": "EMPLOYMENT TO POPULATION RATIO, by sex, age group, aimags and the Capital, and by year by Region, Indicator, Sex and Yea"
+},
+"Labour, business/Labour/EMPLOYMENT TO POPULATION RATIO, by sex, age group, aimags and the Capital/DT_NSO_0400_035V3_2.px": {
+"updated": "2026-11-20T15:35:50",
+"ok": true,
+"cells": 113724,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:34:03+00:00",
+"title": "EMPLOYMENT TO POPULATION RATIO, by sex, age group, aimags and the Capital, and by quarter by Region, Аge group, Sex and "
+},
+"Labour, business/Labour/EMPLOYMENT, by economic activities, sex, age group, aimags and the Capital/DT_NSO_0400_035V7_1.px": {
+"updated": "2026-05-29T14:30:56",
+"ok": true,
+"cells": 949806,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:35:26+00:00",
+"title": "EMPLOYMENT, by economic activities, sex, age group, aimags and the Capital, and by year by Region, Sex, Age group, Econo"
+},
+"Labour, business/Labour/EMPLOYMENT, by economic activities, sex, age group, aimags and the Capital/DT_NSO_0400_035V7_2.px": {
+"updated": "2026-08-17T16:30:29",
+"ok": true,
+"cells": 1714284,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:37:55+00:00",
+"title": "EMPLOYMENT, by economic activities, sex, age group,aimags and the Capital, and by quarter by Region, Economic activity, "
+},
+"Labour, business/Labour/EMPLOYMENT, by occupation, sex, age group, region, aimags and the Capital/DT_NSO_0400_006V12_1.px": {
+"updated": "2026-05-29T14:30:38",
+"ok": true,
+"cells": 196911,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:38:18+00:00",
+"title": "EMPLOYMENT, by occupation, sex, age group, region, aimags and the Capital, and by year by Region, Sex, Age group, Occupa"
+},
+"Labour, business/Labour/EMPLOYMENT, by occupation, sex, age group, region, aimags and the Capital/DT_NSO_0400_006V12_2.px": {
+"updated": "2026-11-17T18:16:14",
+"ok": true,
+"cells": 776061,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:39:17+00:00",
+"title": "EMPLOYMENT, by occupation, sex, age group, region, aimags and the Capital, and by quarter by Region, Occupation, Sex, Ag"
+},
+"Labour, business/Labour/EMPLOYMENT, by status in employment, age group, region, aimags and the Capital,  1985-2018/DT_NSO_0400_007V2_1.px": {
+"updated": "2026-05-29T14:30:46",
+"ok": true,
+"cells": 127296,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:39:35+00:00",
+"title": "EMPLOYMENT, by status in employment, age group, region, aimags and the Capital, and by year /1985-2018/ by Region, Statu"
+},
+"Labour, business/Labour/EMPLOYMENT, by status in employment, age group, region, aimags and the Capital,  1985-2018/DT_NSO_0400_007V2_2.px": {
+"updated": "2025-11-20T14:21:33",
+"ok": true,
+"cells": 172224,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:39:51+00:00",
+"title": "EMPLOYMENT, by status in employment, age group, region, aimags and the Capital, and by quarter /2007-2018/ by Region, St"
+},
+"Labour, business/Labour/EMPLOYMENT, by status in employment, sex, age group, region, aimags and the Capital, since 2019/DT_NSO_0500_001V8_1.px": {
+"updated": "2026-06-11T10:59:47",
+"ok": true,
+"cells": 132678,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:40:07+00:00",
+"title": "EMPLOYMENT, by status in employment, sex, age group, region, aimags and the Capital, and by year, since 2019 by Region, "
+},
+"Labour, business/Labour/EMPLOYMENT, by status in employment, sex, age group, region, aimags and the Capital, since 2019/DT_NSO_0500_001V8_2.px": {
+"updated": "2026-11-17T18:16:52",
+"ok": true,
+"cells": 587574,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:40:55+00:00",
+"title": "EMPLOYMENT, by status in employment, sex, age group, region, aimags and the Capital, and by quarter, since 2019 by Regio"
+},
+"Labour, business/Labour/FOREIGN WORKERS WITH LABOUR CONTRACT, by classification of occupation, quarter/DT_NSO_0500_001V7.px": {
+"updated": "2026-10-16T08:52:15",
+"ok": true,
+"cells": 310,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:41:04+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by classification of occupation, quarter by Occupation and Quarter"
+},
+"Labour, business/Labour/FOREIGN WORKERS WITH LABOUR CONTRACT, by classification of occupation, quarter/DT_NSO_0501_001V11.px": {
+"updated": "2026-12-02T15:33:57",
+"ok": true,
+"cells": 4004,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:41:13+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by Occupation and Wage Group by Occupation, Wage Group and Quarter"
+},
+"Labour, business/Labour/FOREIGN WORKERS WITH LABOUR CONTRACT, by economic activity, and by quarter/DT_NSO_0400_40V1.px": {
+"updated": "2026-10-16T08:47:07",
+"ok": true,
+"cells": 2046,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:41:23+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by economic activity, and by quarter by Divisions, Sex and Quarter"
+},
+"Labour, business/Labour/FOREIGN WORKERS WITH LABOUR CONTRACT, by economic activity, and by quarter/DT_NSO_0501_001V12.px": {
+"updated": "2026-12-02T15:34:05",
+"ok": true,
+"cells": 7436,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:41:32+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by economic activity and wage group by Divisions, Wage Group and Quarter"
+},
+"Labour, business/Labour/FOREIGN WORKERS WITH LABOUR CONTRACT, by sex, quarter/DT_NSO_0501_001V10.px": {
+"updated": "2026-12-02T15:33:39",
+"ok": true,
+"cells": 900,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:41:40+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by Legal Form of Organization and Sex by Legal Form of Organization, Sex and Quart"
+},
+"Labour, business/Labour/FOREIGN WORKERS WITH LABOUR CONTRACT, by sex, quarter/DT_NSO_0501_001V8.px": {
+"updated": "2026-12-02T15:34:52",
+"ok": true,
+"cells": 1023,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:41:48+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by age group, sex and quarter by Age group, Sex and Quarter"
+},
+"Labour, business/Labour/FOREIGN WORKERS WITH LABOUR CONTRACT, by sex, quarter/DT_NSO_0501_001V9.px": {
+"updated": "2026-12-02T15:35:08",
+"ok": true,
+"cells": 837,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:41:57+00:00",
+"title": "FOREIGN WORKERS WITH LABOUR CONTRACT, by education level, sex and quarter by Education level, Sex and Quarter"
+},
+"Labour, business/Labour/INJURED PERSONS, by economic activities/DT_NSO_0400_039V4_1.px": {
+"updated": "2026-04-17T09:59:23",
+"ok": true,
+"cells": 440,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:42:05+00:00",
+"title": "INJURED PERSONS, by economic activities, and by year by Indicator, Economic activity and Year"
+},
+"Labour, business/Labour/INJURED PERSONS, by economic activities/DT_NSO_0400_039V4_2.px": {
+"updated": "2025-09-24T16:55:44",
+"ok": true,
+"cells": 1232,
+"batch": "nso_20261221-1518.zip",
+"at": "2026-12-21T15:42:13+00:00",
+"title": "INJURED PERSONS, by economic activities, and by quarter /2017-2023/ by Indicator, Economic activity and Quarter"
 }
 },
 "batches": [
@@ -4948,12 +5908,17 @@
 "file": "nso_20261221-1452.zip",
 "tables": 119,
 "at": "20261221-1452"
+},
+{
+"file": "nso_20261221-1518.zip",
+"tables": 120,
+"at": "20261221-1518"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 614,
+"ok": 734,
 "failed": 1,
-"cells": 9443824
+"cells": 15379739
 }
 }
