@@ -31,14 +31,19 @@ def post(path, body=None):                                        # API дууд
 out["main"] = {p: post(f"report/main?lang=mn&parentId={p}") for p in range(0, 12)}
 lists = {}
 for p, v in out["main"].items():                                  # тайлан бүрийн дэд жагсаалт
-    for x in (v.get("result") or []) if isinstance(v, dict) else []:
+    res = v.get("result") if isinstance(v, dict) else None
+    for x in res if isinstance(res, list) else []:
+        if not isinstance(x, dict):
+            continue
         rid = x.get("id") or x.get("ID")
         if rid is not None and rid not in lists:
             lists[rid] = post(f"report/list?lang=mn&parentId={rid}")
 out["lists"] = lists
 ind = {}
 def walk(nodes):                                                  # модны бүх зангилааг гүйнэ
-    for n in nodes or []:
+    for n in nodes if isinstance(nodes, list) else []:
+        if not isinstance(n, dict):
+            continue
         yield n
         yield from walk(n.get("children") or n.get("CHILDREN"))
 for rid, v in lists.items():
