@@ -37,6 +37,14 @@ DATASETS = [
     ("pop_soum", "Жилийн дундаж хүн ам (сум, дүүрэг)", "хүн", "Regional development/Population and household/DT_NSO_0300_002V4.px"),
     ("wages_aimag", "Сарын дундаж нэрлэсэн цалин (аймаг, улирлаар)", "мянган ₮", "Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender/DT_NSO_0400_021V2.px"),
     ("wages_sector", "Сарын дундаж нэрлэсэн цалин (салбараар, улирлаар)", "мянган ₮", "Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities/DT_NSO_0400_022V2.px"),
+    ("gov_debt", "Засгийн газрын нийт өр (улирлаар)", "тэрбум ₮", "Economy, environment/Government budget/DT_NSO_0700_028V1.px"),
+    ("gov_debt_repay", "Засгийн газрын өрийн эргэн төлөлт (улирлаар)", "тэрбум ₮", "Economy, environment/Government budget/DT_NSO_0700_028V2.px"),
+    ("ext_debt", "Нийт гадаад өр, салбараар (улирлаар)", "сая $", "Economy, environment/Government budget/DT_NSO_0700_028V3.px"),
+    ("loans_class", "Банкны зээлийн үлдэгдэл, ангилал ба салбараар (сараар)", "сая ₮", "Economy, environment/Money and Finance/DT_NSO_0700_002V2.px"),
+    ("budget_rev", "Нэгдсэн төсвийн орлого, ангиллаар (сараар, өссөн дүн)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_002V1.px"),
+    ("budget_exp", "Нэгдсэн төсвийн зарлага, ангиллаар (сараар, өссөн дүн)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_005V1.px"),
+    ("budget_bal", "Нэгдсэн төсвийн тэнцвэржүүлсэн тэнцэл (сараар, өссөн дүн)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_008V1.px"),
+    ("budget_func", "Нэгдсэн төсвийн зарлага, чиг үүргээр (жилээр)", "сая ₮", "Economy, environment/Government budget/DT_NSO_0800_001V3.px"),
     ("cpi_groups", "Инфляц барааны бүлгээр (жилээр %)", "%", "Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px"),
 ]
 MAX_CELLS = 90000                                                     # нэг хүсэлтийн дээд хэмжээ (аюулгүй)
