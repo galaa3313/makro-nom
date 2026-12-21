@@ -6836,6 +6836,966 @@
 "batch": "nso_20261221-1543.zip",
 "at": "2026-12-21T16:13:49+00:00",
 "title": "NUMBER OF PERSONS WHO RESTORED THEIR MARRIAGE, by sex, age group, aimag and the capital city, and year by Sex, Age group"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0030_021V6.px": {
+"updated": "2026-12-16T18:31:27",
+"ok": true,
+"cells": 2688,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:15:54+00:00",
+"title": "NUMBER OF PERSONS WHO RESTORED THEIR MARRIAGE, by sex, marriage order, aimag and the capital city, and year by Sex, Marr"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_001V1.px": {
+"updated": "2026-10-13T19:21:01",
+"ok": true,
+"cells": 6972,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:16:02+00:00",
+"title": "BIRTHS, DEATHS AND NATURAL INCREASE PER 1000 POPULATION, by aimags and the Capital, and by quarter by Indicators, Region"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_013V1.px": {
+"updated": "2026-04-13T18:16:38",
+"ok": true,
+"cells": 246,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:16:10+00:00",
+"title": "NUMBER OF BIRTHS, by sex, and by year by Sex and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_013V2.px": {
+"updated": "2026-04-13T18:16:47",
+"ok": true,
+"cells": 246,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:16:18+00:00",
+"title": "NUMBER OF DEATHS, by sex, and by year by Sex and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_013V3.px": {
+"updated": "2026-04-11T21:58:50",
+"ok": true,
+"cells": 3108,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:16:26+00:00",
+"title": "NUMBER OF BIRTHS, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_013V4.px": {
+"updated": "2026-04-13T18:17:12",
+"ok": true,
+"cells": 17616,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:16:36+00:00",
+"title": "NUMBER OF DEATHS, by sex, soum and district, and by year by Sex, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_013V5.px": {
+"updated": "2026-04-13T18:17:23",
+"ok": true,
+"cells": 3108,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:16:44+00:00",
+"title": "NUMBER OF DEATHS, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_013V6.px": {
+"updated": "2026-04-13T18:17:29",
+"ok": true,
+"cells": 17760,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:16:53+00:00",
+"title": "NUMBER OF BIRTHS, by sex, soum and discrict, and by year by Sex, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_015V1.px": {
+"updated": "2026-04-13T18:17:40",
+"ok": true,
+"cells": 259,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:17:01+00:00",
+"title": "NUMBER OF DEATHS, by educational level, and by year by Education level and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_016V1.px": {
+"updated": "2026-04-13T18:17:46",
+"ok": true,
+"cells": 1887,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:17:09+00:00",
+"title": "NUMBER OF DEATHS, by sex, age group, and by year by Sex, Age group and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_016V2.px": {
+"updated": "2026-04-13T18:17:53",
+"ok": true,
+"cells": 16184,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:17:18+00:00",
+"title": "NUMBER OF DEATHS, by age group, aimags and the Capital, and by year by Age group, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_016V3.px": {
+"updated": "2026-04-15T21:32:46",
+"ok": true,
+"cells": 99824,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:17:32+00:00",
+"title": "NUMBER OF DEATHS, by age group, soum and district, and by year by Age group, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_016V4.px": {
+"updated": "2026-12-16T18:32:05",
+"ok": true,
+"cells": 2016,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:17:40+00:00",
+"title": "NUMBER OF DEATHS, by sex, marital status, aimag and the capital, and year by Sex, Marital status, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_016V5.px": {
+"updated": "2026-12-16T18:32:11",
+"ok": true,
+"cells": 4704,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:17:49+00:00",
+"title": "NUMBER OF DEATHS, by sex, place of death, aimag and the capital, and year by Sex, Place of death, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_018V1.px": {
+"updated": "2026-04-28T09:51:58",
+"ok": true,
+"cells": 2184,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:17:57+00:00",
+"title": "NUMBER OF MARRIAGES AND DIVORCES, by aimags and the Capital, and by year by Marital status, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_018V2.px": {
+"updated": "2026-05-05T11:17:03",
+"ok": true,
+"cells": 13946,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:18:07+00:00",
+"title": "NUMBER OF MARRIAGES AND DIVORCES, by soum and district, and by year by Indicator, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_019V1.px": {
+"updated": "2026-04-28T09:52:16",
+"ok": true,
+"cells": 558,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:18:15+00:00",
+"title": "REGISTERED MARRIAGES, by sex, age group, and by year by Age group, Sex and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_019V6.px": {
+"updated": "2026-06-15T11:14:14",
+"ok": true,
+"cells": 105696,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:18:29+00:00",
+"title": "REGISTERED MARRIAGES, by sex, soum and district, and by year by Sex, Age group, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_019V7.px": {
+"updated": "2026-12-16T18:32:44",
+"ok": true,
+"cells": 2688,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:18:38+00:00",
+"title": "NUMBER OF PERSONS WHO REGISTERED THEIR MARRIAGE, by sex, marriage order, aimag and the capital, and year by Sex, Marriag"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_020V1.px": {
+"updated": "2026-05-14T10:02:57",
+"ok": true,
+"cells": 2184,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:18:46+00:00",
+"title": "MARRIAGES AND DIVORCES, by per 1000 population, aimags and the Capital, and by year by Marital status, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_020V3.px": {
+"updated": "2026-05-12T11:42:58",
+"ok": true,
+"cells": 11010,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:18:55+00:00",
+"title": "MARRIAGES AND DIVORCES, by per 1000 population, soum and district, and by year by Marital status, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_021V1.px": {
+"updated": "2026-04-28T09:56:11",
+"ok": true,
+"cells": 222,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:19:03+00:00",
+"title": "DEVORCES, by duration of marriage, and by year by Duration of marriage and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_021V3.px": {
+"updated": "2026-12-16T18:33:10",
+"ok": true,
+"cells": 2688,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:19:11+00:00",
+"title": "NUMBER OF PERSONS WHO DIVORCED, by marriage order, aimag and the capital city, and year by Sex, Marriage order, Region a"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_022V1.px": {
+"updated": "2026-12-16T18:43:08",
+"ok": true,
+"cells": 130,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:19:19+00:00",
+"title": "CHILD ADOPTIONS, by age group, and by year by Age group and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_022V1_1.px": {
+"updated": "2026-12-13T10:45:29",
+"ok": true,
+"cells": 4032,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:19:27+00:00",
+"title": "NUMBER OF PERSONS WHO NEWLY REGISTERED THEIR MARRIAGE, by sex, age group, and year by Sex, Age group, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_022V2.px": {
+"updated": "2026-12-16T18:34:41",
+"ok": true,
+"cells": 2688,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:19:35+00:00",
+"title": "NUMBER OF PERSONS WHO NEWLY REGISTERED THEIR MARRIAGE, by marriage marriage order, aimag and the capital, and year by Хү"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V1.px": {
+"updated": "2026-12-16T18:35:08",
+"ok": true,
+"cells": 3360,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:19:44+00:00",
+"title": "NUMBER OF ADOPTED CHILDREN, by sex, age group, aimag and the capital, and year by Sex, Age group, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V1_1.px": {
+"updated": "2026-12-13T10:45:29",
+"ok": true,
+"cells": 3360,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:19:52+00:00",
+"title": "NUMBER OF ADOPTED CHILDREN, by sex, age group, aimag and the capital, and year by Хүйс, Насны бүлэг, Бүс and Он"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V2.px": {
+"updated": "2026-12-16T18:35:13",
+"ok": true,
+"cells": 3584,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:20:01+00:00",
+"title": "NUMBER OF ADOPTED CHILDREN, by employment status of parents, aimag and the capital, and year by Sex, Employment status, "
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V3.px": {
+"updated": "2026-04-13T18:18:23",
+"ok": true,
+"cells": 5505,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:20:09+00:00",
+"title": "SEX RATIO AT BIRTH, by soum and discrict, and by year by Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V4.px": {
+"updated": "2026-05-14T17:07:34",
+"ok": true,
+"cells": 46976,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:20:19+00:00",
+"title": "NUMBER OF BIRTHS, by mother's age group, soum and discrict, and by year by Age group, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V5.px": {
+"updated": "2026-12-16T18:36:00",
+"ok": true,
+"cells": 6720,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:20:28+00:00",
+"title": "NUMBER OF BIRTHS, by sex of child, father's age group, aimag and the capital, and year by Sex, Age group, Region and Yea"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V6.px": {
+"updated": "2026-12-16T18:35:49",
+"ok": true,
+"cells": 6048,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:20:36+00:00",
+"title": "NUMBER OF BIRTHS TO FOREIGN FATHERS, by sex of child, father's age group, aimag an by Sex, Age group, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_023V7.px": {
+"updated": "2026-12-16T18:39:28",
+"ok": true,
+"cells": 2744,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:20:45+00:00",
+"title": "NUMBER OF PERSONS WHO DIVORCED, by sex, educational level, aimag and the capital city, and year by Sex, Educational leve"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_024V1.px": {
+"updated": "2026-05-13T20:44:45",
+"ok": true,
+"cells": 4347,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:20:53+00:00",
+"title": "BIRTH, DEATH AND NATURAL INCREASE, by per 1000 population, aimags and the Capital, and by year by Indicator, Aimag/Capit"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_024V2.px": {
+"updated": "2026-05-13T20:46:43",
+"ok": true,
+"cells": 16515,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:21:02+00:00",
+"title": "DEATH PER 1000, by sex, soum and district, and by year by Sex, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_029V1.px": {
+"updated": "2026-05-05T18:23:45",
+"ok": true,
+"cells": 380,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:21:10+00:00",
+"title": "BIRTH RATES, by year by Age group and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_029V3.px": {
+"updated": "2026-05-13T20:56:27",
+"ok": true,
+"cells": 17616,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:21:19+00:00",
+"title": "CRUDE BIRTH RATE, by soum and district, and by year by Sex, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_030V1.px": {
+"updated": "2026-05-29T21:24:32",
+"ok": true,
+"cells": 2070,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:21:28+00:00",
+"title": "LIFE EXPECTANCY AT BIRTH, by sex, aimags and the Capital, and by year by Sex, Aimag and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_032V1.px": {
+"updated": "2026-04-23T11:15:04",
+"ok": true,
+"cells": 868,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:21:36+00:00",
+"title": "SEX RATIO AT BIRTH, by aimags and the Capital, and by year by Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_032V3.px": {
+"updated": "2026-04-23T11:15:14",
+"ok": true,
+"cells": 5505,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:21:44+00:00",
+"title": "SEX RATIO AT BIRTH, by soum and discrict, and by year by Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_036V1.px": {
+"updated": "2026-04-13T18:18:43",
+"ok": true,
+"cells": 1932,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:21:53+00:00",
+"title": "NUMBER OF BIRTHS, by aimags and the Capital, and by year by Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_036V2.px": {
+"updated": "2026-04-23T11:21:01",
+"ok": true,
+"cells": 1932,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:22:01+00:00",
+"title": "NUMBER OF DEATHS, by aimags and the Capital, and by year by Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_037V1.px": {
+"updated": "2026-04-13T18:18:49",
+"ok": true,
+"cells": 1036,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:22:09+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by aimags and the Capital, and by year by Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_038V1.px": {
+"updated": "2025-09-16T12:02:34",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:22:18+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by mother's educational level, and by year by Educational level and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_038V3.px": {
+"updated": "2026-04-13T18:19:00",
+"ok": true,
+"cells": 4508,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:22:26+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by mother's educational level, aimags and the Capital, and by year by Education level, Region and "
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_038V4.px": {
+"updated": "2026-04-15T21:32:13",
+"ok": true,
+"cells": 38535,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:22:36+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by mother's educational level, soum and district, and by year by Education level, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_039V1.px": {
+"updated": "2026-05-29T21:24:46",
+"ok": true,
+"cells": 90,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:22:43+00:00",
+"title": "LIFE EXPECTANCY, by sex, and by year by Sex and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_051V2.px": {
+"updated": "2026-12-05T18:45:48",
+"ok": true,
+"cells": 1344,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:22:52+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by marital status, aimags and the Capital, and by year by Marital status, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_051V3.px": {
+"updated": "2026-04-15T21:32:28",
+"ok": true,
+"cells": 11010,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:23:01+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by marital status, soum and district, and by year by Marital status, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_052V1.px": {
+"updated": "2026-05-05T19:55:40",
+"ok": true,
+"cells": 1456,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:23:09+00:00",
+"title": "ADOPTION, by per 1000 population, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Population, household/2_Regular movement of population/DT_NSO_0300_052V2.px": {
+"updated": "2026-04-13T18:19:31",
+"ok": true,
+"cells": 5505,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:23:17+00:00",
+"title": "ADOPTION, by soum and district, and by year by Region and Year"
+},
+"Population, household/3_Herdsmen/DT_NSO_1001_022V1.px": {
+"updated": "2026-07-27T15:52:29",
+"ok": true,
+"cells": 39096,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:23:28+00:00",
+"title": "NUMBER OF HERDSMEN, bag, khoroo,and by year by Indicator, Region and Year"
+},
+"Population, household/3_Herdsmen/DT_NSO_1001_022V4.px": {
+"updated": "2026-07-29T10:50:14",
+"ok": true,
+"cells": 76055,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:23:39+00:00",
+"title": "NUMBER OF HERDER HOUSEHOLDS, bag, khoroo, and by year by Indicator, Region and Year"
+},
+"Population, household/3_Herdsmen/DT_NSO_1001_025V1.px": {
+"updated": "2026-12-18T13:59:43",
+"ok": true,
+"cells": 373296,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:24:09+00:00",
+"title": "SOME INDICATORS OF HERDING HOUSEHOLDS, bag, khoroo, and by year by Indicator, Region and Year by Indicator, Region and Y"
+},
+"Population, household/3_Herdsmen/DT_NSO_1001_027V1.px": {
+"updated": "2026-08-07T12:09:36",
+"ok": true,
+"cells": 88880,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:24:21+00:00",
+"title": "NUMBER OF HERDER HOUSEHOLDS, bag, khoroo, and by year by Total, Region and Year"
+},
+"Population, household/3_Herdsmen/DT_NSO_1001_031V1.px": {
+"updated": "2026-08-04T16:22:02",
+"ok": true,
+"cells": 4312,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:24:30+00:00",
+"title": "GROUPING OF LIVESTOCK, by herder households, aimags and the Capital, and by year by Herder households, Region and Year"
+},
+"Population, household/3_Herdsmen/DT_NSO_1001_044V1.px": {
+"updated": "2026-11-11T07:48:23",
+"ok": true,
+"cells": 107900,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:24:45+00:00",
+"title": "NUMBER OF WELL, RESERVOIR AND AQUIFER, by type, bag, khoroo, and by every 3 year by Type, Region and Year"
+},
+"Population, household/3_Herdsmen/DT_NSO_1001_045V1.px": {
+"updated": "2026-12-15T11:14:04",
+"ok": true,
+"cells": 79272,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:24:56+00:00",
+"title": "МАЛЧДЫН ТОО, хүйс, насны бүтэц, сум, дүүрэг, жилээр"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_1700_001V2.px": {
+"updated": "2025-09-16T20:32:32",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:25:04+00:00",
+"title": "THE NUMBER OF OCCUPIED HOUSING, by main types of wall construction materials, region, aimags and the Capital, and by cen"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_1700_004V1.px": {
+"updated": "2025-06-24T13:08:32",
+"ok": true,
+"cells": 1456,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:25:12+00:00",
+"title": "BATHING SERVICE, by regions,aimags and the capital /1994-2019/ by Statistical indicator, Aimag and TIME"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_3500_001V1.px": {
+"updated": "2026-09-03T10:36:26",
+"ok": true,
+"cells": 6606,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:25:21+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by electricity source, region, aimags and the Capital, soum and district, and by census year by Ho"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_3500_002V1.px": {
+"updated": "2025-09-18T14:54:01",
+"ok": true,
+"cells": 6606,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:25:30+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by water supply type, region, aimags and the Capital, soum and district, and by census years by Ho"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_3500_003V0.px": {
+"updated": "2025-09-18T15:17:16",
+"ok": true,
+"cells": 40,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:25:38+00:00",
+"title": "THE NUMBER OF HOUSES, by type of dwelling, number of room and by census year by Type of dwellings, Number of room and Ye"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_3500_003V1.px": {
+"updated": "2026-09-03T10:36:12",
+"ok": true,
+"cells": 4404,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:25:46+00:00",
+"title": "PROPORTION OF HOUSEHOLDS WITH AND WITHOUT ACCESS TO SANITATION,region, aimags and the Capital, soum and district, and by"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_3500_003V2.px": {
+"updated": "2025-09-18T15:25:28",
+"ok": true,
+"cells": 25,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:25:54+00:00",
+"title": "THE NUMBER OF DWELLINGS, by type of dwelling, basic floor material, and by census year by Type of dwellings, Basic floor"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_3500_005V1.px": {
+"updated": "2026-09-03T10:35:59",
+"ok": true,
+"cells": 3303,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:26:02+00:00",
+"title": "HOUSEHOLDS WHO LIVE IN APARTMENT WITH CENTRALIZED AND INDEPENDENT ENGINEERING SYSTEMS, by Indicator, Region and Year"
+},
+"Population, household/3_Infrastructure, housing/DT_NSO_3500_006V1.px": {
+"updated": "2026-09-03T11:07:41",
+"ok": true,
+"cells": 4404,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:26:11+00:00",
+"title": "HOUSEHOLDS WHO LIVE IN HOUSE,GER AND OTHER DWELLING, by type of dwelling,region, aimags and the Capital, soum and distri"
+},
+"Population, household/4_Population projection/DT_NSO_0300_076V11.px": {
+"updated": "2025-09-16T17:41:31",
+"ok": true,
+"cells": 11172,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:26:20+00:00",
+"title": "2020-2050 POPULATION PROJECTION BASED ON RESIDENT POPULATION OF MONGOLIA, by sex, age group, aimags and the Capital, and"
+},
+"Population, household/4_Population projection/DT_NSO_0300_076V12.px": {
+"updated": "2025-09-16T12:09:23",
+"ok": true,
+"cells": 9672,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:26:29+00:00",
+"title": "2020-2050 POPULATION PROJECTION BASED ON RESIDENT POPULATION OF MONGOLIA, by sex, age group, and by medium scenario 1B b"
+},
+"Population, household/4_Population projection/DT_NSO_0300_076V13.px": {
+"updated": "2025-09-16T12:09:34",
+"ok": true,
+"cells": 9672,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:26:38+00:00",
+"title": "2020-2050 POPULATION PROJECTION BASED ON TOTAL POPULATION OF MONGOLIA, by sex, age group, and by medium scenario 2B by G"
+},
+"Population, household/5_Adminstrative units, territory/DT_NSO_0100_001V1.px": {
+"updated": "2026-04-16T17:59:51",
+"ok": true,
+"cells": 1392,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:26:46+00:00",
+"title": "ADMINISTRATIVE AND TERRITORIAL UNITS, by region, aimags and the Capital and by year by Indicator, Region and Year"
+},
+"Population, household/5_Adminstrative units, territory/DT_NSO_0100_002V1.px": {
+"updated": "2026-07-21T11:39:54",
+"ok": true,
+"cells": 195,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:26:54+00:00",
+"title": "MAJOR MOUNTAINS, by year by Mountains and Year"
+},
+"Population, household/5_Adminstrative units, territory/DT_NSO_0100_003V1.px": {
+"updated": "2026-07-21T11:43:30",
+"ok": true,
+"cells": 240,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:27:02+00:00",
+"title": "MAJOR RIVERS, by year by Rivers and Year"
+},
+"Population, household/5_Adminstrative units, territory/DT_NSO_0100_004V1.px": {
+"updated": "2026-04-16T17:31:08",
+"ok": true,
+"cells": 90,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:27:10+00:00",
+"title": "MAJOR LAKE, by year by Lake and Year"
+},
+"Regional development/Agriculture/DT_NSO_1001_033V1.px": {
+"updated": "2026-01-15T11:31:30",
+"ok": true,
+"cells": 110700,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:27:24+00:00",
+"title": "SOWN AREAS, by type of crop, soum, district, and by year by Indicator, Region and Year"
+},
+"Regional development/Agriculture/DT_NSO_1001_036V2.px": {
+"updated": "2026-01-15T11:31:39",
+"ok": true,
+"cells": 110700,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:27:38+00:00",
+"title": "HARVESTED CROP, by type of crop, soum, district, and by year by Indicator, Region and Year"
+},
+"Regional development/Agriculture/DT_NSO_1002_001V3.px": {
+"updated": "2026-01-15T11:31:52",
+"ok": true,
+"cells": 360,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:27:46+00:00",
+"title": "NUMBER OF FARM HOUSEHOLDS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Agriculture/DT_NSO_1002_001V4.px": {
+"updated": "2026-11-27T12:48:40",
+"ok": true,
+"cells": 22800,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:27:55+00:00",
+"title": "AVERAGE MARKET PRICE OF CROP PRODUCTS, by month, aimags and the Capital by Indicator, Region and Month"
+},
+"Regional development/Agriculture/DT_NSO_1002_014V1.px": {
+"updated": "2026-01-15T11:31:57",
+"ok": true,
+"cells": 360,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:28:03+00:00",
+"title": "NUMBER OF FARMER ENTERPRISES, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Construction/1.DT_NSO_0902_002V1.px": {
+"updated": "2025-09-15T09:02:00",
+"ok": true,
+"cells": 23460,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:28:13+00:00",
+"title": "CONSTRUCTION, CAPITAL REPAIRS AND MAINTENANCES, by type of construction, aimags and the Capital, and by quarter (cumulat"
+},
+"Regional development/Construction/2.DT_NSO_0902_008V1.px": {
+"updated": "2025-09-15T09:02:00",
+"ok": true,
+"cells": 16974,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:28:22+00:00",
+"title": "CONSTRUCTION, CAPITAL REPAIRS PERFORMED BY DOMESTIC ENTERPRISES, by soum, district, and by quarter by Region and Quarter"
+},
+"Regional development/Construction/3.DT_NSO_0902_009V1.px": {
+"updated": "2025-09-15T09:02:00",
+"ok": true,
+"cells": 5610,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:28:31+00:00",
+"title": "COMMISSIONED CONSTRUCTION, CAPITAL REPAIRS AND MAINTENANCE, by type of construction, aimags and the Capital, and by year"
+},
+"Regional development/Construction/DT_NSO_0902_002V1.px": {
+"updated": "2026-02-16T11:36:48",
+"ok": true,
+"cells": 47488,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:28:40+00:00",
+"title": "CONSTRUCTION, CAPITAL REPAIRS AND MAINTENANCES, by type of construction, aimags and the Capital, and by quarter (cumulat"
+},
+"Regional development/Culture, Tourism, Exercise, and Sports/DT_NSO_2002_001V1.px": {
+"updated": "2026-04-27T15:27:53",
+"ok": true,
+"cells": 2160,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:28:49+00:00",
+"title": "PUBLIC LIBRARIES, PERMANENT READERS, NUMBER OF LIBRARY BOOK STOCK, aimags and the Capital, and by year by Indicator, Reg"
+},
+"Regional development/Culture, Tourism, Exercise, and Sports/DT_NSO_2002_003V1.px": {
+"updated": "2026-04-27T15:32:35",
+"ok": true,
+"cells": 1380,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:28:57+00:00",
+"title": "Data on cultural centre staff has been reported since 2012."
+},
+"Regional development/Culture, Tourism, Exercise, and Sports/DT_NSO_2002_004V1.px": {
+"updated": "2026-04-27T15:37:27",
+"ok": true,
+"cells": 1440,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:29:05+00:00",
+"title": "EXHIBITS AND VISITORS OF MUSEUM, aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Regional development/Culture, Tourism, Exercise, and Sports/DT_NSO_2002_005V1.px": {
+"updated": "2026-04-27T15:43:07",
+"ok": true,
+"cells": 1440,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:29:13+00:00",
+"title": "PERFORMANCES AND SPECTATORS OF PROPESSIONAL ART ORGANIZATIONS, aimags and the Capital, and by year by Indicator, Region "
+},
+"Regional development/Culture, Tourism, Exercise, and Sports/DT_NSO_2002_008V1.px": {
+"updated": "2026-04-27T15:46:58",
+"ok": true,
+"cells": 660,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:29:21+00:00",
+"title": "NUMBER OF SEATS IN PUBLIC LIBRARY, aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Culture, Tourism, Exercise, and Sports/DT_NSO_2002_009V1.px": {
+"updated": "2026-04-27T15:50:20",
+"ok": true,
+"cells": 660,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:29:29+00:00",
+"title": "NUMBER OF CULTURAL CENTER SEATING CAPACITY, aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_002V1.px": {
+"updated": "2026-05-20T10:30:17",
+"ok": true,
+"cells": 2001,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:29:38+00:00",
+"title": "NUMBER OF PERSONS WITH DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_004V2.px": {
+"updated": "2026-05-18T16:49:22",
+"ok": true,
+"cells": 2001,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:29:46+00:00",
+"title": "NUMBER OF PERSONS WITH SEEING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_004V3.px": {
+"updated": "2026-05-18T17:00:04",
+"ok": true,
+"cells": 1131,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:29:54+00:00",
+"title": "NUMBER OF PERSONS WITH HEARING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_004V4.px": {
+"updated": "2026-05-18T17:22:23",
+"ok": true,
+"cells": 1131,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:02+00:00",
+"title": "NUMBER OF PERSONS WITH SPEAKING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_004V5.px": {
+"updated": "2026-05-20T09:16:14",
+"ok": true,
+"cells": 2001,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:10+00:00",
+"title": "NUMBER OF PERSONS WITH MOBILITY DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_004V6.px": {
+"updated": "2026-05-20T09:34:37",
+"ok": true,
+"cells": 2001,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:18+00:00",
+"title": "NUMBER OF PERSONS WITH MENTAL DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_004V7.px": {
+"updated": "2026-05-20T10:06:33",
+"ok": true,
+"cells": 2001,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:26+00:00",
+"title": "NUMBER OF PERSONS WITH COMBINATION DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Disability/DT_NSO_3900_004V8.px": {
+"updated": "2026-05-20T10:15:30",
+"ok": true,
+"cells": 2001,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:35+00:00",
+"title": "NUMBER OF PERSONS WITH OTHER DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_001V1.px": {
+"updated": "2026-02-09T10:07:08",
+"ok": true,
+"cells": 806,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:43+00:00",
+"title": "FULL-TIME TEACHERS IN GENERAL EDUCATIONAL SCHOOLS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_001V2.px": {
+"updated": "2026-02-10T15:44:28",
+"ok": true,
+"cells": 3700,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:51+00:00",
+"title": "FULL-TIME TEACHERS IN GENERAL EDUCATIONAL SCHOOLS, by soum and district, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_002V1.px": {
+"updated": "2026-10-22T14:04:54",
+"ok": true,
+"cells": 754,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:30:59+00:00",
+"title": "NUMBER OF GENERAL EDUCATIONAL SCHOOLS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_002V2.px": {
+"updated": "2026-05-27T16:39:31",
+"ok": true,
+"cells": 4070,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:31:07+00:00",
+"title": "GENERAL EDUCATIONAL SCHOOLS, by soum and district, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_004V1.px": {
+"updated": "2026-03-24T11:59:12",
+"ok": true,
+"cells": 806,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:31:15+00:00",
+"title": "FULL-TIME STUDENTS OF GENERAL EDUCATIONAL SCHOOLS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_006V1.px": {
+"updated": "2026-05-29T19:41:23",
+"ok": true,
+"cells": 1140,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:31:23+00:00",
+"title": "STUDENTS IN TECHNICAL AND VOCATIONAL EDUCATIONAL INSTITUTIONS, by sex, aimags and the Capital, and by year by Sex, Regio"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_008V2.px": {
+"updated": "2026-02-10T10:27:30",
+"ok": true,
+"cells": 1380,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:31:32+00:00",
+"title": "EMPLOYEES AND FULL-TIME TEACHERS IN TECHNICAL AND VOCATIONAL EDUCATIONAL INSTITUTIONS, by aimag and the capital, and yea"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_010V1.px": {
+"updated": "2026-10-20T09:24:10",
+"ok": true,
+"cells": 754,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:31:40+00:00",
+"title": "NUMBER OF FULL-TIME TEACHERS IN PRE-SCHOOL INSTITUTIONS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_010V2.px": {
+"updated": "2026-02-09T17:00:22",
+"ok": true,
+"cells": 2976,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:31:48+00:00",
+"title": "EMPLOYEES OF PRE-SCHOOL INSTITUTIONS, by sex, aimags and the Capital, and by year by Indicator, Region, Sex and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_011V1.px": {
+"updated": "2026-02-09T17:25:19",
+"ok": true,
+"cells": 806,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:31:56+00:00",
+"title": "NUMBER OF KINDERGARTENS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_011V3.px": {
+"updated": "2026-05-27T17:49:18",
+"ok": true,
+"cells": 2960,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:32:04+00:00",
+"title": "NUMBER OF KINDERGARTENS, by soum and district, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_012V1.px": {
+"updated": "2026-05-30T19:15:48",
+"ok": true,
+"cells": 5670,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:32:13+00:00",
+"title": "GROSS ENROLLMENT RATIO (GER), by sex, grade, aimags and the Capital, and by year by Sex, Region, Grade and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_013V1.px": {
+"updated": "2026-11-18T15:53:59",
+"ok": true,
+"cells": 580,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:32:22+00:00",
+"title": "NUMBER OF STUDENTS IN UNIVERSITIES, INSTITUTES AND COLLEGES, by sex, aimags and the Capital, and by year by Sex, Region "
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_019V1.px": {
+"updated": "2026-05-26T16:22:55",
+"ok": true,
+"cells": 464,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:32:30+00:00",
+"title": "GENERAL EDUCATIONAL SCHOOL'S PUPILS, REQUESTED TO LIVE IN DORMITORIES, by aimags and the Capital, and by year by Region "
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_020V1.px": {
+"updated": "2026-02-09T11:35:11",
+"ok": true,
+"cells": 496,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:32:39+00:00",
+"title": "GENERAL EDUCATIONAL SCHOOL'S PUPILS, LIVING IN DORMITORIES, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2001_023V2.px": {
+"updated": "2026-11-23T18:08:25",
+"ok": true,
+"cells": 168,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:32:46+00:00",
+"title": "FULL-TIME TEACHERS IN GENERAL EDUCATIONAL SCHOOLS, by educational degree, ag by Indicator and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_014V1.px": {
+"updated": "2026-05-27T15:59:15",
+"ok": true,
+"cells": 4070,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:32:55+00:00",
+"title": "NUMBER OF NEW ENTRANTS TO GENERAL EDUCATIONAL SCHOOLS, by soum and district, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_026V1.px": {
+"updated": "2026-05-30T17:35:05",
+"ok": true,
+"cells": 20664,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:33:04+00:00",
+"title": "NUMBER OF EMPLOYEES IN PRE-SCHOOLS INSTITUTIONS, by soum and district, and by year by Indicator, Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_056V1.px": {
+"updated": "2026-05-27T17:07:28",
+"ok": true,
+"cells": 7920,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:33:13+00:00",
+"title": "EVALUATION OF GENERAL ADMISSION EXAM (DIMENSIONAL SCORING), by sex, aimags and the Capital, and by year by Indicator, Re"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_057V1.px": {
+"updated": "2026-02-05T19:08:54",
+"ok": true,
+"cells": 1426,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:33:21+00:00",
+"title": "FULL-TIME GRADUATES FROM GENERAL EDUCATIONAL SCHOOLS, by grade, aimags and the Capital, and by year by Grade, Region and"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_057V2.px": {
+"updated": "2026-05-27T16:19:15",
+"ok": true,
+"cells": 4070,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:33:30+00:00",
+"title": "FULL-TIME STUDENTS OF GENERAL EDUCATIONAL SCHOOLS, by soum and district, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_057V3.px": {
+"updated": "2026-02-05T19:09:18",
+"ok": true,
+"cells": 2960,
+"batch": "nso_20261221-1615.zip",
+"at": "2026-12-21T16:33:38+00:00",
+"title": "FULL-TIME GRADUATES FROM GENERAL EDUCATIONAL SCHOOLS, by soum and district, and by year by Region and Year"
 }
 },
 "batches": [
@@ -6878,12 +7838,17 @@
 "file": "nso_20261221-1543.zip",
 "tables": 120,
 "at": "20261221-1543"
+},
+{
+"file": "nso_20261221-1615.zip",
+"tables": 120,
+"at": "20261221-1615"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 854,
+"ok": 974,
 "failed": 1,
-"cells": 26466336
+"cells": 28241618
 }
 }
