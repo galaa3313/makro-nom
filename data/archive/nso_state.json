@@ -9716,6 +9716,966 @@
 "batch": "nso_20261221-1657.zip",
 "at": "2026-12-21T17:19:32+00:00",
 "title": "MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities, year by Sex, Sector and Year"
+},
+"Society, development/Gender/DT_NSO_0400_023V1.px": {
+"updated": "2026-09-15T15:33:19",
+"ok": true,
+"cells": 540,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:21:23+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender, year by SEX, TYPES OF OWNERSHIP and TIMES (ANNUAL)"
+},
+"Society, development/Gender/DT_NSO_0400_023V2.px": {
+"updated": "2026-12-16T11:13:02",
+"ok": true,
+"cells": 3030,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:21:33+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender, and by quarter by Sex, Types of ownership and Quarter"
+},
+"Society, development/Gender/DT_NSO_0400_023V3.px": {
+"updated": "2026-10-16T17:14:55",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:21:43+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by type of ownership and gender, and by month by Sex, Types of ownership and Month"
+},
+"Society, development/Gender/DT_NSO_0400_024V1.px": {
+"updated": "2026-05-04T16:27:56",
+"ok": true,
+"cells": 792,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:21:52+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender, year by SEX, LEGAL STATUS and TIMES (ANNUAL)"
+},
+"Society, development/Gender/DT_NSO_0400_024V2.px": {
+"updated": "2026-12-15T18:43:58",
+"ok": true,
+"cells": 3432,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:22:02+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender, and by quarter by Sex, Legal status and Quarter"
+},
+"Society, development/Gender/DT_NSO_0400_024V3.px": {
+"updated": "2026-10-16T17:17:02",
+"ok": true,
+"cells": 330,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:22:12+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES , by legal status and gender, and by month by Sex, Legal status and Month"
+},
+"Society, development/Gender/DT_NSO_0400_025V1.px": {
+"updated": "2026-09-08T15:41:32",
+"ok": true,
+"cells": 825,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:22:21+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender, year by Sex, Occupation classification and Time (Annual)"
+},
+"Society, development/Gender/DT_NSO_0400_025V2.px": {
+"updated": "2026-12-15T18:52:08",
+"ok": true,
+"cells": 3366,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:22:31+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender, and by quarter by Sex, Occupation classification and Quarter"
+},
+"Society, development/Gender/DT_NSO_0400_025V3.px": {
+"updated": "2026-10-16T17:18:56",
+"ok": true,
+"cells": 330,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:22:39+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by occupation and gender, and by month by Sex, Occupation classification and Month"
+},
+"Society, development/Gender/DT_NSO_0400_035V3_1.px": {
+"updated": "2026-05-29T14:47:41",
+"ok": true,
+"cells": 47736,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:22:51+00:00",
+"title": "EMPLOYMENT TO POPULATION RATIO, by sex, age group, aimags and the Capital, and by year by Region, Indicator, Sex and Yea"
+},
+"Society, development/Gender/DT_NSO_0400_035V3_2.px": {
+"updated": "2026-11-20T15:35:50",
+"ok": true,
+"cells": 113724,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:23:08+00:00",
+"title": "EMPLOYMENT TO POPULATION RATIO, by sex, age group, aimags and the Capital, and by quarter by Region, Аge group, Sex and "
+},
+"Society, development/Gender/DT_NSO_0400_035V7_1.px": {
+"updated": "2026-05-29T14:30:56",
+"ok": true,
+"cells": 949806,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:24:33+00:00",
+"title": "EMPLOYMENT, by economic activities, sex, age group, aimags and the Capital, and by year by Region, Sex, Age group, Econo"
+},
+"Society, development/Gender/DT_NSO_0400_035V7_2.px": {
+"updated": "2026-08-17T16:30:29",
+"ok": true,
+"cells": 1714284,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:27:07+00:00",
+"title": "EMPLOYMENT, by economic activities, sex, age group,aimags and the Capital, and by quarter by Region, Economic activity, "
+},
+"Society, development/Gender/DT_NSO_0400_036V0_1.px": {
+"updated": "2026-05-29T14:29:58",
+"ok": true,
+"cells": 412776,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:27:45+00:00",
+"title": "UNEMPLOYED, by reason, sex, age group, aimags and the Capital, and by year by Region, Reason, Аge group, Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0400_036V0_2.px": {
+"updated": "2026-11-17T19:10:13",
+"ok": true,
+"cells": 1621620,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:29:47+00:00",
+"title": "UNEMPLOYED, by reason, sex, age group, aimags and the Capital, and by quarter by Region, Reason, Age group, Sex and Quar"
+},
+"Society, development/Gender/DT_NSO_0400_036V1_1.px": {
+"updated": "2026-05-29T18:00:57",
+"ok": true,
+"cells": 1345890,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:31:45+00:00",
+"title": "PERSONS OUTSIDE THE LABOUR FORCE, by reason, by sex, age group, region, aimags and the Capital, and by year by Region, R"
+},
+"Society, development/Gender/DT_NSO_0400_036V1_2.px": {
+"updated": "2026-11-20T15:06:41",
+"ok": true,
+"cells": 3206385,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:36:32+00:00",
+"title": "PERSONS OUTSIDE THE LABOUR FORCE, by reason, by sex, age group, region, aimags and the Capital, and by quarter by Region"
+},
+"Society, development/Gender/DT_NSO_0400_038V1.px": {
+"updated": "2026-05-06T09:55:33",
+"ok": true,
+"cells": 5544,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:36:51+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender by Sex,  Employees size group, Region and "
+},
+"Society, development/Gender/DT_NSO_0400_038V2.px": {
+"updated": "2026-12-15T19:17:25",
+"ok": true,
+"cells": 25704,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:37:01+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender, and by quarter by Sex, Employees size gro"
+},
+"Society, development/Gender/DT_NSO_0400_038V3.px": {
+"updated": "2026-10-16T17:50:45",
+"ok": true,
+"cells": 5040,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:37:11+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES OF EMPLOYEE, by employees size class and gender, by aimags and the Capital, and by month b"
+},
+"Society, development/Gender/DT_NSO_0400_039V0.px": {
+"updated": "2026-11-02T10:15:23",
+"ok": true,
+"cells": 124740,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:37:28+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by classification, sex, age group, aimags and the Capital, and by year, 1995-2022 by Region,"
+},
+"Society, development/Gender/DT_NSO_0400_048V1.px": {
+"updated": "2026-06-04T16:08:45",
+"ok": true,
+"cells": 425,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:37:39+00:00",
+"title": "8.5.1 AVERAGE HOURLY EARNINGS OF FEMALE AND MALE EMPLOYEES, by occupation, age, sex, location, region, and by year by Ca"
+},
+"Society, development/Gender/DT_NSO_0400_049V1.px": {
+"updated": "2026-06-03T16:22:42",
+"ok": true,
+"cells": 255,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:37:49+00:00",
+"title": "8.5.2 UNEMPLOYMENT RATE, by sex, age group, persons with disabilities, and by year by Category and Year"
+},
+"Society, development/Gender/DT_NSO_0400_055V1.px": {
+"updated": "2026-06-16T18:09:52",
+"ok": true,
+"cells": 357,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:37:59+00:00",
+"title": "EMPL-1 EMPLOYMENT-TO-POPULATIAN RATIO PERCENT, by sex, age group, location, and by year by Category and Year"
+},
+"Society, development/Gender/DT_NSO_0400_069V2-1.px": {
+"updated": "2026-12-15T19:24:23",
+"ok": true,
+"cells": 4284,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:38:10+00:00",
+"title": "Monthly median wages of employees, by region, aimags and the Capital, by gender, and by quarter by Sex, Region and Quart"
+},
+"Society, development/Gender/DT_NSO_0400_069V2-2.px": {
+"updated": "2026-10-16T17:45:51",
+"ok": true,
+"cells": 840,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:38:19+00:00",
+"title": "Monthly median wages of employees, by region, aimags and the Capital, by gender, and by month by Sex, Region and Month"
+},
+"Society, development/Gender/DT_NSO_0400_081V7.px": {
+"updated": "2025-09-19T16:46:05",
+"ok": true,
+"cells": 2464,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:38:31+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, aimags and the capital, and by year (2020-2021) b"
+},
+"Society, development/Gender/DT_NSO_0400_081V8.px": {
+"updated": "2025-10-10T10:44:50",
+"ok": true,
+"cells": 32296,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:38:43+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, soum and district, and by year (2020-2021) by Reg"
+},
+"Society, development/Gender/DT_NSO_0400_082V1.px": {
+"updated": "2026-11-26T14:13:10",
+"ok": true,
+"cells": 5508,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:38:54+00:00",
+"title": "INFORMAL EMPLOYMENT, by sex, region, aimags and the Capital, and by year by Region, Economic activity, Indicator, Sex an"
+},
+"Society, development/Gender/DT_NSO_0400_082V5.px": {
+"updated": "2026-11-26T22:17:40",
+"ok": true,
+"cells": 4536,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:39:04+00:00",
+"title": "INFORMAL EMPLOYMENT, by production unit type, region, aimag and the capital, gender, year by Region, Economic activites,"
+},
+"Society, development/Gender/DT_NSO_0400_082V6.px": {
+"updated": "2026-11-26T22:17:56",
+"ok": true,
+"cells": 30294,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:39:14+00:00",
+"title": "INFORMAL EMPLOYMENT, by classification of economic activities , region, aimag and the capital, gender, year by Region, D"
+},
+"Society, development/Gender/DT_NSO_0400_082V7.px": {
+"updated": "2026-11-26T22:18:09",
+"ok": true,
+"cells": 17010,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:39:25+00:00",
+"title": "INFORMAL EMPLOYMENT, by status in employment, region, aimag and the capital, gender, year by Region, Economic activites,"
+},
+"Society, development/Gender/DT_NSO_0500_001V8_1.px": {
+"updated": "2026-06-11T10:59:47",
+"ok": true,
+"cells": 132678,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:39:41+00:00",
+"title": "EMPLOYMENT, by status in employment, sex, age group, region, aimags and the Capital, and by year, since 2019 by Region, "
+},
+"Society, development/Gender/DT_NSO_0500_001V8_2.px": {
+"updated": "2026-11-17T18:16:52",
+"ok": true,
+"cells": 587574,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:40:33+00:00",
+"title": "EMPLOYMENT, by status in employment, sex, age group, region, aimags and the Capital, and by quarter, since 2019 by Regio"
+},
+"Society, development/Gender/DT_NSO_1800_005V3.px": {
+"updated": "2026-03-13T20:16:50",
+"ok": true,
+"cells": 96012,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:40:49+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, purpose of visit, country, and by year by Country name, Indicator and Year"
+},
+"Society, development/Gender/DT_NSO_1800_006V202.px": {
+"updated": "2026-12-14T18:16:42",
+"ok": true,
+"cells": 3312,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:40:58+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by sex, age group, purpose of travel, and by month by Sex, Purpose of travel, Age group an"
+},
+"Society, development/Gender/DT_NSO_1800_007V202.px": {
+"updated": "2026-12-14T18:16:54",
+"ok": true,
+"cells": 4416,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:41:07+00:00",
+"title": "NUMBER OF INBOUND PASSENGERS, by sex, age group, duration of stay, and by month by Sex, Duration of stay, Age group and "
+},
+"Society, development/Gender/DT_NSO_1800_008V202.px": {
+"updated": "2026-12-14T18:17:07",
+"ok": true,
+"cells": 3312,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:41:17+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, age group, purpose of travel, and by month by Sex, Purpose of travel, Age group an"
+},
+"Society, development/Gender/DT_NSO_1800_009V202.px": {
+"updated": "2026-12-14T18:17:15",
+"ok": true,
+"cells": 4416,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:41:27+00:00",
+"title": "NUMBER OF OUTBOUND MONGOLIAN, by sex, age group, duration of stay, and by month by Sex, Duration of stay, Age group and "
+},
+"Society, development/Gender/DT_NSO_2001_006V1.px": {
+"updated": "2026-01-17T15:10:58",
+"ok": true,
+"cells": 1064,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:41:37+00:00",
+"title": "STUDENTS IN TECHNICAL AND VOCATIONAL EDUCATIONAL INSTITUTIONS, by sex, aimags and the Capital, and by year by Sex, Regio"
+},
+"Society, development/Gender/DT_NSO_2001_008V1.px": {
+"updated": "2026-01-17T15:18:10",
+"ok": true,
+"cells": 52,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:41:47+00:00",
+"title": "FULL-TIME TEACHERS IN TECHNICAL AND VOCATIONAL EDUCATION INSTITUTIONS, by sex by Sex and Year"
+},
+"Society, development/Gender/DT_NSO_2001_010V2.px": {
+"updated": "2026-03-23T12:03:37",
+"ok": true,
+"cells": 2784,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:41:58+00:00",
+"title": "EMPLOYEES OF PRE-SCHOOL INSTITUTIONS, by sex, aimags and the Capital, and by year by Indicator, Region, Sex and Year"
+},
+"Society, development/Gender/DT_NSO_2001_013V1.px": {
+"updated": "2026-11-18T15:56:07",
+"ok": true,
+"cells": 580,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:42:07+00:00",
+"title": "NUMBER OF STUDENTS IN UNIVERSITIES, INSTITUTES AND COLLEGES, by sex, aimags and the Capital, and by year by Sex, Region "
+},
+"Society, development/Gender/DT_NSO_2001_015V2.px": {
+"updated": "2026-01-17T15:03:18",
+"ok": true,
+"cells": 240,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:42:16+00:00",
+"title": "STUDENTS IN TERTIARY EDUCATIONAL INSTITUTIONS, by educational degree, and by year by Educational degree and Year"
+},
+"Society, development/Gender/DT_NSO_2001_016V1.px": {
+"updated": "2026-01-17T15:06:33",
+"ok": true,
+"cells": 52,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:42:25+00:00",
+"title": "NUMBER OF FULL-TIME TEACHERS IN UNIVERSITIES, INSTITUTES AND COLLEGES, by sex, and by year by Sex and Year"
+},
+"Society, development/Gender/DT_NSO_2001_018V1.px": {
+"updated": "2026-01-17T13:23:53",
+"ok": true,
+"cells": 112,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:42:35+00:00",
+"title": "TOTAL NUMBER OF PUPILS STUDYING IN GENERAL EDUCATIONAL SCHOOLS, by year by Indicator and Year"
+},
+"Society, development/Gender/DT_NSO_2001_022V1.px": {
+"updated": "2026-10-22T08:58:04",
+"ok": true,
+"cells": 160,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:42:45+00:00",
+"title": "CHILDREN ENROLLED IN EARLY CHILDHOOD EDUCATION, by year by Indicator and Year"
+},
+"Society, development/Gender/DT_NSO_2001_023V1.px": {
+"updated": "2026-09-14T14:10:16",
+"ok": true,
+"cells": 595,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:42:55+00:00",
+"title": "STUDENTS AND GRADUATES OF VOCATIONAL AND TECHNICAL EDUCATIONAL INSTITUTIONS, by professional field, by field of study, a"
+},
+"Society, development/Gender/DT_NSO_2001_023V2.px": {
+"updated": "2026-09-14T14:11:07",
+"ok": true,
+"cells": 980,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:43:04+00:00",
+"title": "STUDENT AND GRADUATES OF VOCATIONAL AND TECHNICAL EDUCATIONAL INSTITUTIONS, by field of study, aimags and the Capital, a"
+},
+"Society, development/Gender/DT_NSO_2001_023V3.px": {
+"updated": "2026-01-17T15:24:05",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:43:13+00:00",
+"title": "STUDENTS IN TECHNICAL AND VOCATIONAL EDUCATIONAL INSTITUTIONS, by field of study, and by year by Field of study and Year"
+},
+"Society, development/Gender/DT_NSO_2001_023V4.px": {
+"updated": "2026-01-20T08:47:29",
+"ok": true,
+"cells": 510,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:43:22+00:00",
+"title": "STUDENTS IN TECHNICAL AND VOCATIONAL EDUCATIONAL INSTITUTIONS, by professional field, by field of study, and year by Pro"
+},
+"Society, development/Gender/DT_NSO_2001_024V1.px": {
+"updated": "2026-09-14T14:15:10",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:43:31+00:00",
+"title": "NUMBER OF GRADUATES OF TERTIARY EDUCATIONAL INSTITUTIONS, by type of ownership, educational degree, and by year by Type "
+},
+"Society, development/Gender/DT_NSO_2001_024V2.px": {
+"updated": "2026-09-14T14:16:07",
+"ok": true,
+"cells": 1050,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:43:40+00:00",
+"title": "GRADUATES OF DOMESTIC UNIVERSITIES, INSTITUTES AND COLLEGES, by professional field, by educational degree, and by year b"
+},
+"Society, development/Gender/DT_NSO_2001_024V3.px": {
+"updated": "2026-11-04T16:26:29",
+"ok": true,
+"cells": 900,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:43:50+00:00",
+"title": "STUDENTS OF DOMESTIC TERTIARY EDUCATION INSTITUTIONS, by professional field, by educational degree, and by year by Profe"
+},
+"Society, development/Gender/DT_NSO_2002_007V1.px": {
+"updated": "2026-04-24T08:47:39",
+"ok": true,
+"cells": 147,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:43:58+00:00",
+"title": "NUMBER OF FULL-TIME EMPLOYEES WITH SCIENTIFIC DEGREES AND TITLES, by year by Indicators and Year"
+},
+"Society, development/Gender/DT_NSO_2002_012V1.px": {
+"updated": "2026-05-26T15:38:12",
+"ok": true,
+"cells": 5292,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:44:07+00:00",
+"title": "GROSS ENROLLMENT RATIO (GER), by sex, grade, aimags and the Capital, and by year by Sex, Aimag, Grade and Year"
+},
+"Society, development/Gender/DT_NSO_2002_056V1.px": {
+"updated": "2026-11-06T10:16:32",
+"ok": true,
+"cells": 7392,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:44:17+00:00",
+"title": "EVALUATION OF GENERAL ADMISSION EXAM (DIMENSIONAL SCORING), by sex, aimags and the Capital, and by year by Indicator, Re"
+},
+"Society, development/Gender/DT_NSO_2002_058V1.px": {
+"updated": "2026-01-20T15:08:28",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:44:26+00:00",
+"title": "STUDENTS WITH DISABILITIES STUDYING IN GENERAL EDUCATIONAL SCHOOLS, by aimag and the Capital, and by year by Sex, Region"
+},
+"Society, development/Gender/DT_NSO_2002_058V2.px": {
+"updated": "2026-01-20T15:32:31",
+"ok": true,
+"cells": 504,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:44:34+00:00",
+"title": "NUMBER OF CHILDREN WITH DISABILITIES IN PRE-SCHOOL INSTITUTIONS, by aimag and the Capital, and by year by Sex, Region an"
+},
+"Society, development/Gender/DT_NSO_2002_065V2.px": {
+"updated": "2026-09-14T14:08:12",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:44:44+00:00",
+"title": "GROSS PRIMARY GRADUATION RATIO (GPGR), by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_2002_067V1.px": {
+"updated": "2026-01-16T18:48:42",
+"ok": true,
+"cells": 160,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:44:52+00:00",
+"title": "FULL-TIME TEACHERS OF EDUCATIONAL INSTITUTIONS FOR ALL LEVELS, by classification, and by year by Classification and Year"
+},
+"Society, development/Gender/DT_NSO_2002_068V1.px": {
+"updated": "2026-09-14T13:35:28",
+"ok": true,
+"cells": 208,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:45:01+00:00",
+"title": "GRADUATES OF EDUCATIONAL INSTITUTIONS FOR ALL LEVELS, by classification, and by year by Classification and Year"
+},
+"Society, development/Gender/DT_NSO_2002_069V2.px": {
+"updated": "2026-08-07T12:08:41",
+"ok": true,
+"cells": 336,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:45:10+00:00",
+"title": "STUDENTS STUDYING IN ALL LEVELS EDUCATIONAL INSTITUTIONS, by classification, and by year by Classification and Year"
+},
+"Society, development/Gender/DT_NSO_2026_012V3.px": {
+"updated": "2026-10-28T11:03:34",
+"ok": true,
+"cells": 184,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:45:18+00:00",
+"title": "SOME INDICATORS OF GENERAL EDUCATIONAL SCHOOLS by Indicator and Year"
+},
+"Society, development/Gender/DT_NSO_2026_028V1.px": {
+"updated": "2026-05-22T14:09:02",
+"ok": true,
+"cells": 555,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:45:28+00:00",
+"title": "STUDENTS OF UNIVERSITIES, INSTITUTES AND COLLEGES, by sex, and professional field, and by year by Professional field, Se"
+},
+"Society, development/Gender/DT_NSO_2026_028V2.px": {
+"updated": "2026-09-14T14:21:24",
+"ok": true,
+"cells": 648,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:45:40+00:00",
+"title": "GRADUATES OF DOMESTIC UNIVERSITIES, INSTITUTES AND COLLEGES, by sex, and professional field, and by year by Professional"
+},
+"Society, development/Gender/DT_NSO_2100_011V1.px": {
+"updated": "2026-12-15T21:44:12",
+"ok": true,
+"cells": 1260,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:45:49+00:00",
+"title": "LEADING CAUSES OF DEATH, By sex, disease group and by year by By sex, Diseases groups and Year"
+},
+"Society, development/Gender/DT_NSO_2300_004V_1.px": {
+"updated": "2026-05-18T11:00:07",
+"ok": true,
+"cells": 2964,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:45:58+00:00",
+"title": "NUMBER OF OFFENDERS, by sex, and by age group , by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Society, development/Gender/DT_NSO_2300_004V1.px": {
+"updated": "2026-12-16T09:25:34",
+"ok": true,
+"cells": 13485,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:46:10+00:00",
+"title": "NUMBER OF OFFENDERS, by sex, age group, aimags and the Capital, and by month (cumulative) by Indicator, Region and Month"
+},
+"Society, development/Gender/DT_NSO_2300_008V101.px": {
+"updated": "2026-05-18T11:48:47",
+"ok": true,
+"cells": 78,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:46:19+00:00",
+"title": "NUMBER OF CONVICTED PERSONS BY COURT, by sex, and by year by Indicator and Year"
+},
+"Society, development/Gender/DT_NSO_2300_035V201.px": {
+"updated": "2026-05-20T10:36:18",
+"ok": true,
+"cells": 6528,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:46:30+00:00",
+"title": "VICTIMS, by sex, age group, and types of crime, and by year by Indicator, Classification of crimes and Year"
+},
+"Society, development/Gender/DT_NSO_2300_037V2.px": {
+"updated": "2026-05-18T15:37:51",
+"ok": true,
+"cells": 130,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:46:40+00:00",
+"title": "LAWYERS, by sex, occupation, and by sex by Occupation and Year"
+},
+"Society, development/Gender/DT_NSO_2700_002V2.px": {
+"updated": "2026-10-16T20:20:22",
+"ok": true,
+"cells": 1260,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:46:50+00:00",
+"title": "GENDER INEQUALITY INDEX, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3300_044V1.px": {
+"updated": "2025-12-08T09:42:13",
+"ok": true,
+"cells": 1764,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:47:00+00:00",
+"title": "Single parent household, by aimags and the Capital, and by year by Total, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3300_045V1.px": {
+"updated": "2026-11-19T11:38:36",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:47:10+00:00",
+"title": "MOTHERS WHO HEAD HOUSEHOLD WITH CHILDREN AGED BELOW 18 YEARS OLD, by aimags and the Capital, and by year by Indicators, "
+},
+"Society, development/Gender/DT_NSO_3300_202405.px": {
+"updated": "2026-04-24T15:43:32",
+"ok": true,
+"cells": 1701,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:47:20+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by sex, age group, aimags and the Capital, and by year, since 2023 by Region, Age group, Sex"
+},
+"Society, development/Gender/DT_NSO_3300_2024052.px": {
+"updated": "2026-04-24T15:43:39",
+"ok": true,
+"cells": 1215,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:47:30+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by classification, sex, aimag and the Capital, and by year, since 2023 by Region, Statistica"
+},
+"Society, development/Gender/DT_NSO_3800_001V1.px": {
+"updated": "2025-09-23T16:17:01",
+"ok": true,
+"cells": 42,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:47:38+00:00",
+"title": "PROPORTION OF WOMEN WHO HAVE EXPERIENCED VIOLENCE IN THE LAST 12 MONTHS, аge15-49 and 15-64 by Age category, Location, T"
+},
+"Society, development/Gender/DT_NSO_3800_001V2.px": {
+"updated": "2025-09-23T16:17:14",
+"ok": true,
+"cells": 88,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:47:47+00:00",
+"title": "PROPORTION OF WOMEN WHO HAVE EXPERIENCED VIOLENCE IN THE LAST 12 MONTHS, Aged 15-49 and 15-64, by type of violence and a"
+},
+"Society, development/Gender/DT_NSO_3800_002V1.px": {
+"updated": "2025-09-25T18:12:02",
+"ok": true,
+"cells": 132,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:47:55+00:00",
+"title": "NON-PARTNERED VIOLENCE, by type of violence and age group by Indicator, Age group, Type and Year"
+},
+"Society, development/Gender/DT_NSO_3800_002V2.px": {
+"updated": "2025-09-25T18:12:13",
+"ok": true,
+"cells": 180,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:48:04+00:00",
+"title": "NON-PARTNERED VIOLENCE, by type of violence, perpetrator by Indicator, Relationship to the perpetrator, Type and Year"
+},
+"Society, development/Gender/DT_NSO_3800_002V3.px": {
+"updated": "2025-09-25T18:12:23",
+"ok": true,
+"cells": 36,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:48:12+00:00",
+"title": "NON-PARTNERED VIOLENCE, by type of violence, frequency by Indicator, Relationship to the perpetrator, Type and Year"
+},
+"Society, development/Gender/DT_NSO_3800_003V1.px": {
+"updated": "2025-09-25T17:26:09",
+"ok": true,
+"cells": 88,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:48:21+00:00",
+"title": "EVER-PARTNERED VIOLENCE, by type of violence and age group by Indicator, Age group, Type and Year"
+},
+"Society, development/Gender/DT_NSO_3800_003V2.px": {
+"updated": "2025-09-25T17:32:09",
+"ok": true,
+"cells": 56,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:48:32+00:00",
+"title": "EVER-PARTNERED VIOLENCE, by type of violence, partnership status by Indicator, Relationship to the perpetrator, Type and"
+},
+"Society, development/Gender/DT_NSO_3800_003V3.px": {
+"updated": "2025-09-25T17:32:19",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:48:41+00:00",
+"title": "EVER-PARTNERED VIOLENCE, by type of violence, frequency by Indicator, Relationship to the perpetrator, Type and Year"
+},
+"Society, development/Gender/DT_NSO_3800_004V1.px": {
+"updated": "2025-09-25T18:05:50",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:48:50+00:00",
+"title": "TOTAL WOMEN, by urban rural by Indicator, Location and Year"
+},
+"Society, development/Gender/DT_NSO_3800_004V2.px": {
+"updated": "2025-09-25T18:05:57",
+"ok": true,
+"cells": 104,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:48:58+00:00",
+"title": "TOTAL WOMEN, by region, aimags and the capital by Indicator, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3800_004V3.px": {
+"updated": "2025-09-25T18:06:04",
+"ok": true,
+"cells": 44,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:49:07+00:00",
+"title": "TOTAL WOMEN, by age group by Indicator, Age group and Year"
+},
+"Society, development/Gender/DT_NSO_3800_004V4.px": {
+"updated": "2025-09-25T18:06:12",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:49:16+00:00",
+"title": "TOTAL WOMEN, by education level by Indicator, Category and Year"
+},
+"Society, development/Gender/DT_NSO_3800_004V5.px": {
+"updated": "2025-09-25T18:06:23",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:49:26+00:00",
+"title": "TOTAL WOMEN, by location by Indicator, Location and Year"
+},
+"Society, development/Gender/DT_NSO_3800_005V1.px": {
+"updated": "2025-09-26T12:09:40",
+"ok": true,
+"cells": 42,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:49:35+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN LIFETIME, by type of violence, urban and rural by Indicator, Relat"
+},
+"Society, development/Gender/DT_NSO_3800_005V2.px": {
+"updated": "2025-09-26T12:09:50",
+"ok": true,
+"cells": 56,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:49:46+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN LIFETIME, by type of violence, location by Indicator, Location, Ty"
+},
+"Society, development/Gender/DT_NSO_3800_005V3.px": {
+"updated": "2025-09-26T12:09:56",
+"ok": true,
+"cells": 378,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:49:56+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN LIFETIME, by type of violence, region, aimags and the capital by I"
+},
+"Society, development/Gender/DT_NSO_3800_006V1.px": {
+"updated": "2025-09-26T12:14:15",
+"ok": true,
+"cells": 154,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:50:05+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN LIFETIME, by type of violence, age groups by Indicator, Type, Age "
+},
+"Society, development/Gender/DT_NSO_3800_006V2.px": {
+"updated": "2025-09-26T12:14:28",
+"ok": true,
+"cells": 84,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:50:14+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN LIFETIME, by education level by Indicator, Type, Category and Year"
+},
+"Society, development/Gender/DT_NSO_3800_007V1.px": {
+"updated": "2025-09-26T15:23:46",
+"ok": true,
+"cells": 42,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:50:22+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN CURRENT (LAST 12 MONTHS), by type of violence, urban and rural by "
+},
+"Society, development/Gender/DT_NSO_3800_007V2.px": {
+"updated": "2026-12-14T10:28:29",
+"ok": true,
+"cells": 56,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:50:31+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN CURRENT (LAST 12 MONTHS), by type of violence, location by Indicat"
+},
+"Society, development/Gender/DT_NSO_3800_007V3.px": {
+"updated": "2025-09-26T15:24:26",
+"ok": true,
+"cells": 378,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:50:41+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN CURRENT (LAST 12 MONTHS), by type of violence, regions, aimags and"
+},
+"Society, development/Gender/DT_NSO_3800_008V1.px": {
+"updated": "2025-09-26T15:24:29",
+"ok": true,
+"cells": 154,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:50:50+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN CURRENT (LAST 12 MONTHS), by type of violence, age groups by Indic"
+},
+"Society, development/Gender/DT_NSO_3800_008V2.px": {
+"updated": "2025-09-26T15:24:36",
+"ok": true,
+"cells": 84,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:50:58+00:00",
+"title": "EVER-PARTNERED WOMEN WHO HAVE EXPERIENCED VIOLENCE IN CURRENT (LAST 12 MONTHS), by type of violence, education level by "
+},
+"Society, development/Gender/DT_NSO_3900_002V1.px": {
+"updated": "2026-05-05T09:57:20",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:51:08+00:00",
+"title": "NUMBER OF PERSONS WITH DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V1.px": {
+"updated": "2026-05-05T09:56:57",
+"ok": true,
+"cells": 207,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:51:17+00:00",
+"title": "NUMBER OF PERSONS WITH DISABILITY, by type, and by year by Type of disability and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V2.px": {
+"updated": "2026-05-05T09:56:41",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:51:26+00:00",
+"title": "NUMBER OF PERSONS WITH SEEING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V3.px": {
+"updated": "2026-05-05T09:56:29",
+"ok": true,
+"cells": 1053,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:51:34+00:00",
+"title": "NUMBER OF PERSONS WITH HEARING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V4.px": {
+"updated": "2026-05-05T09:56:18",
+"ok": true,
+"cells": 1053,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:51:44+00:00",
+"title": "NUMBER OF PERSONS WITH SPEAKING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V5.px": {
+"updated": "2026-05-05T09:56:06",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:51:53+00:00",
+"title": "NUMBER OF PERSONS WITH MOBILITY DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V6.px": {
+"updated": "2026-05-05T09:55:53",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:52:01+00:00",
+"title": "NUMBER OF PERSONS WITH MENTAL DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V7.px": {
+"updated": "2026-05-05T09:55:17",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:52:10+00:00",
+"title": "NUMBER OF PERSONS WITH COMBINATION DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_3900_004V8.px": {
+"updated": "2026-05-05T09:55:37",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:52:19+00:00",
+"title": "NUMBER OF PERSONS WITH OTHER DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Household income and expenditure/ANNUAL AVERAGE MONETARY INCOME AND EXPENDITURE PER HOUSEHOLD, 1966-1996/DT_NSO_1900_015V1.px": {
+"updated": "2026-12-14T11:50:27",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:52:28+00:00",
+"title": "ANNUAL AVERAGE MONETARY INCOME PER HOUSEHOLD, by income type, urban, rural, and by year, 1966-1996 by Location, Types of"
+},
+"Society, development/Household income and expenditure/ANNUAL AVERAGE MONETARY INCOME AND EXPENDITURE PER HOUSEHOLD, 1966-1996/DT_NSO_1900_017V1.px": {
+"updated": "2026-12-14T11:50:36",
+"ok": true,
+"cells": 240,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:52:37+00:00",
+"title": "ANNUAL AVERAGE MONETARY EXPENDITURE PER HOUSEHOLD, by expenditure type, urban, rural, and by year, 1966-1996 by Location"
+},
+"Society, development/Household income and expenditure/CONSUMPTION OF MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_003V1.px": {
+"updated": "2026-12-14T11:48:53",
+"ok": true,
+"cells": 1856,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:52:46+00:00",
+"title": "CONSUMPTION OF MONTHLY AVERAGE INCOME PER HOUSEHOLD, by income type, urban, rural, region and by year, 1997-2025 by Loca"
+},
+"Society, development/Household income and expenditure/CONSUMPTION OF MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_004V1.px": {
+"updated": "2026-12-14T11:49:07",
+"ok": true,
+"cells": 1856,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:52:55+00:00",
+"title": "CONSUMPTION OF MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by expenditure type, urban, rural, region and by year, 1997-20"
+},
+"Society, development/Household income and expenditure/CONSUMPTION OF MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_020V1.px": {
+"updated": "2026-12-14T11:48:59",
+"ok": true,
+"cells": 3780,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:53:05+00:00",
+"title": "CONSUMPTION OF MONTHLY AVERAGE INCOME PER HOUSEHOLD, by income type, location and by quarter, 2005-2025 by Location, Typ"
+},
+"Society, development/Household income and expenditure/CONSUMPTION OF MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_021V1.px": {
+"updated": "2026-12-14T11:49:15",
+"ok": true,
+"cells": 3360,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:53:14+00:00",
+"title": "CONSUMPTION OF MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by expenditure type, location and by quarter, 2005-2025 by Loc"
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_018V2.px": {
+"updated": "2026-12-14T11:45:53",
+"ok": true,
+"cells": 1176,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:53:23+00:00",
+"title": "MONTHLY AVERAGE INCOME PER HOUSEHOLD, by income type, urban, rural, region and location, by quarter by Location, Types o"
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_019V2.px": {
+"updated": "2026-12-14T11:47:11",
+"ok": true,
+"cells": 756,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:53:31+00:00",
+"title": "MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by income type, urban, rural, region and location, by quarter by Location, Ty"
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_020V2.px": {
+"updated": "2026-12-14T11:46:48",
+"ok": true,
+"cells": 1176,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:53:41+00:00",
+"title": "CONSUMPTION OF MONTHLY AVERAGE INCOME PER HOUSEHOLD, by income type, urban, rural, region and location, by quarter by Lo"
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_021V2.px": {
+"updated": "2026-12-14T11:47:30",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:53:52+00:00",
+"title": "CONSUMPTION OF MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by urban, rural, region and location, by quarter by Location, "
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_030V3.px": {
+"updated": "2026-12-14T11:47:48",
+"ok": true,
+"cells": 1176,
+"batch": "nso_20261221-1721.zip",
+"at": "2026-12-21T17:54:01+00:00",
+"title": "TOTAL INCOME AND EXPENDITURE GROUPING, share to total of household, by urban, rural, region and location, by quarter by "
 }
 },
 "batches": [
@@ -9773,12 +10733,17 @@
 "file": "nso_20261221-1657.zip",
 "tables": 120,
 "at": "20261221-1657"
+},
+{
+"file": "nso_20261221-1721.zip",
+"tables": 120,
+"at": "20261221-1721"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 1214,
+"ok": 1334,
 "failed": 1,
-"cells": 35987899
+"cells": 46594233
 }
 }
