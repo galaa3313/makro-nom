@@ -1,0 +1,321 @@
+﻿time,Type of expenditure,value
+2025,"TOTAL EXPENDITURE AND NET LENDING",31289204.3
+2024,"TOTAL EXPENDITURE AND NET LENDING",30591083.9
+2023,"TOTAL EXPENDITURE AND NET LENDING",22509000.0
+2022,"TOTAL EXPENDITURE AND NET LENDING",18159668.9
+2021,"TOTAL EXPENDITURE AND NET LENDING",15630443.9
+2020,"TOTAL EXPENDITURE AND NET LENDING",13904273.0
+2019,"TOTAL EXPENDITURE AND NET LENDING",11661701.2
+2018,"TOTAL EXPENDITURE AND NET LENDING",9222928.6
+2017,"TOTAL EXPENDITURE AND NET LENDING",9017318.6
+2016,"TOTAL EXPENDITURE AND NET LENDING",9495332.9
+2025,"Current expenditure",7237904.4
+2024,"Current expenditure",7285978.4
+2023,"Current expenditure",5019785.9
+2022,"Current expenditure",4133315.1
+2021,"Current expenditure",4197511.0
+2020,"Current expenditure",4614628.6
+2019,"Current expenditure",3853861.8
+2018,"Current expenditure",3056758.2
+2017,"Current expenditure",2798348.6
+2016,"Current expenditure",2894140.2
+2025,"Fees of services done by others",302453.8
+2024,"Fees of services done by others",240538.0
+2023,"Fees of services done by others",154161.5
+2022,"Fees of services done by others",110363.5
+2021,"Fees of services done by others",97175.8
+2020,"Fees of services done by others",89200.8
+2019,"Fees of services done by others",88306.6
+2018,"Fees of services done by others",75782.4
+2017,"Fees of services done by others",64835.3
+2016,"Fees of services done by others",55955.8
+2025,"Other common expenses of goods and services",428159.1
+2024,"Other common expenses of goods and services",396453.7
+2023,"Other common expenses of goods and services",288564.0
+2022,"Other common expenses of goods and services",194585.2
+2021,"Other common expenses of goods and services",76901.3
+2020,"Other common expenses of goods and services",129235.6
+2019,"Other common expenses of goods and services",63602.4
+2018,"Other common expenses of goods and services",25205.0
+2017,"Other common expenses of goods and services",49508.9
+2016,"Other common expenses of goods and services",23237.0
+2025,"Subsidy",624285.3
+2024,"Subsidy",625563.9
+2023,"Subsidy",413565.1
+2022,"Subsidy",366910.8
+2021,"Subsidy",318878.0
+2020,"Subsidy",218711.8
+2019,"Subsidy",190442.1
+2018,"Subsidy",152560.4
+2017,"Subsidy",140770.8
+2016,"Subsidy",148391.8
+2025,"Domestic and foreign transfers of government",1574162.7
+2024,"Domestic and foreign transfers of government",1292265.0
+2023,"Domestic and foreign transfers of government",1243995.2
+2022,"Domestic and foreign transfers of government",1218869.3
+2021,"Domestic and foreign transfers of government",910173.4
+2020,"Domestic and foreign transfers of government",200163.1
+2019,"Domestic and foreign transfers of government",89683.5
+2018,"Domestic and foreign transfers of government",88315.5
+2017,"Domestic and foreign transfers of government",258442.1
+2016,"Domestic and foreign transfers of government",51523.7
+2025,"Social security contributions",5884442.5
+2024,"Social security contributions",5129861.1
+2023,"Social security contributions",3989573.5
+2022,"Social security contributions",3382285.5
+2021,"Social security contributions",2536207.8
+2020,"Social security contributions",2422607.1
+2019,"Social security contributions",2036742.0
+2018,"Social security contributions",1795542.4
+2017,"Social security contributions",1581703.3
+2016,"Social security contributions",1525616.2
+2025,"Social welfare contributions",2427463.9
+2024,"Social welfare contributions",2312075.6
+2023,"Social welfare contributions",2132276.7
+2022,"Social welfare contributions",2010128.3
+2021,"Social welfare contributions",1862179.1
+2020,"Social welfare contributions",1540407.8
+2019,"Social welfare contributions",673620.7
+2018,"Social welfare contributions",625453.9
+2017,"Social welfare contributions",555647.2
+2016,"Social welfare contributions",489927.9
+2025,"Other transfers",465116.4
+2024,"Other transfers",515272.0
+2023,"Other transfers",347512.3
+2022,"Other transfers",309021.2
+2021,"Other transfers",1264207.0
+2020,"Other transfers",269857.0
+2019,"Other transfers",198579.2
+2018,"Other transfers",166743.4
+2017,"Other transfers",230222.9
+2016,"Other transfers",167348.7
+2025,"Capital expenditure",5174100.5
+2024,"Capital expenditure",5752810.4
+2023,"Capital expenditure",3903651.5
+2022,"Capital expenditure",2548456.6
+2021,"Capital expenditure",2099919.1
+2020,"Capital expenditure",2034104.0
+2019,"Capital expenditure",2077878.8
+2018,"Capital expenditure",1085064.0
+2017,"Capital expenditure",1059757.6
+2016,"Capital expenditure",1448752.7
+2025,"Unclassified reserve",277207.7
+2024,"Unclassified reserve",384926.3
+2023,"Unclassified reserve",292227.4
+2022,"Unclassified reserve",187914.7
+2021,"Unclassified reserve",203387.0
+2020,"Unclassified reserve",118367.6
+2019,"Unclassified reserve",52658.9
+2018,"Unclassified reserve",54526.7
+2017,"Unclassified reserve",29936.2
+2016,"Unclassified reserve",53572.6
+2025,"Finance investments",19950.0
+2024,"Finance investments",1800.0
+2023,"Finance investments",7895.7
+2022,"Finance investments",28675.3
+2021,"Finance investments",6315.1
+2020,"Finance investments",4500.0
+2019,"Finance investments",14485.4
+2018,"Finance investments",10823.2
+2017,"Finance investments",11803.7
+2016,"Finance investments",445181.3
+2025,"Reserve assets",5807.4
+2024,"Reserve assets",13644.5
+2023,"Reserve assets",11907.2
+2022,"Reserve assets",11944.9
+2021,"Reserve assets",21469.0
+2020,"Reserve assets",21976.7
+2019,"Reserve assets",21029.6
+2018,"Reserve assets",13343.3
+2017,"Reserve assets",34100.4
+2016,"Reserve assets",11973.8
+2025,"Debt service",1331634.3
+2024,"Debt service",1075053.9
+2023,"Debt service",1047628.1
+2022,"Debt service",671151.9
+2021,"Debt service",419241.2
+2020,"Debt service",807277.2
+2019,"Debt service",954479.8
+2018,"Debt service",1169770.1
+2017,"Debt service",1386713.4
+2016,"Debt service",982193.0
+2025,"Other public activities",139921.1
+2024,"Other public activities",191585.6
+2023,"Other public activities",65536.9
+2022,"Other public activities",51083.0
+2021,"Other public activities",67030.7
+2020,"Other public activities",89720.8
+2019,"Other public activities",32106.5
+2018,"Other public activities",41221.2
+2017,"Other public activities",40660.4
+2016,"Other public activities",65072.6
+2025,"Health activities",434627.6
+2024,"Health activities",352413.9
+2023,"Health activities",40944.0
+2022,"Health activities",328421.1
+2021,"Health activities",244153.6
+2020,"Health activities",161364.7
+2019,"Health activities",115055.2
+2018,"Health activities",93013.9
+2017,"Health activities",69788.1
+2016,"Health activities",44220.1
+2025,"Environmental protection activities",191433.7
+2024,"Environmental protection activities",170866.4
+2023,"Environmental protection activities",126440.7
+2022,"Environmental protection activities",101265.3
+2021,"Environmental protection activities",127268.9
+2020,"Environmental protection activities",105003.4
+2019,"Environmental protection activities",65373.4
+2018,"Environmental protection activities",46220.9
+2017,"Environmental protection activities",42124.7
+2016,"Environmental protection activities",24485.9
+2025,"Education activities",3112188.8
+2024,"Education activities",2930958.8
+2023,"Education activities",2259999.2
+2022,"Education activities",1705662.4
+2021,"Education activities",714568.6
+2020,"Education activities",553580.9
+2019,"Education activities",541538.2
+2018,"Education activities",428144.3
+2017,"Education activities",407529.1
+2016,"Education activities",447114.3
+2025,"Culture activities",126753.0
+2024,"Culture activities",146144.6
+2023,"Culture activities",100540.9
+2022,"Culture activities",73470.0
+2021,"Culture activities",6302.7
+2020,"Culture activities",11291.7
+2019,"Culture activities",4154.1
+2018,"Culture activities",4442.9
+2017,"Culture activities",3185.1
+2016,"Culture activities",2631.1
+2025,"Sports activities",23433.9
+2024,"Sports activities",38609.4
+2023,"Sports activities",38104.7
+2022,"Sports activities",276.5
+2021,"Sports activities",12422.4
+2020,"Sports activities",13053.4
+2019,"Sports activities",15158.2
+2018,"Sports activities",14214.8
+2017,"Sports activities",11347.3
+2016,"Sports activities",14476.9
+2025,"Urban and public service and utility",549802.7
+2024,"Urban and public service and utility",451067.2
+2023,"Urban and public service and utility",278278.2
+2022,"Urban and public service and utility",205162.3
+2021,"Urban and public service and utility",158647.7
+2020,"Urban and public service and utility",143636.0
+2019,"Urban and public service and utility",119042.3
+2018,"Urban and public service and utility",83004.8
+2017,"Urban and public service and utility",65931.5
+2016,"Urban and public service and utility",59253.0
+2025,"Defence and compulsory social security",70994.2
+2024,"Defence and compulsory social security",31656.6
+2023,"Defence and compulsory social security",20729.5
+2022,"Defence and compulsory social security",15923.4
+2021,"Defence and compulsory social security",16596.5
+2020,"Defence and compulsory social security",12523.9
+2019,"Defence and compulsory social security",12572.5
+2018,"Defence and compulsory social security",8960.8
+2017,"Defence and compulsory social security",5570.0
+2016,"Defence and compulsory social security",15833.5
+2025,"Mining, transportation, construction and communication",9263.6
+2024,"Mining, transportation, construction and communication",12345.7
+2023,"Mining, transportation, construction and communication",8181.4
+2022,"Mining, transportation, construction and communication",5088.0
+2021,"Mining, transportation, construction and communication",6056.2
+2020,"Mining, transportation, construction and communication",5451.6
+2019,"Mining, transportation, construction and communication",5677.0
+2018,"Mining, transportation, construction and communication",6589.6
+2017,"Mining, transportation, construction and communication",5123.9
+2016,"Mining, transportation, construction and communication",4793.5
+2025,"Food, agriculture, industry and trade",265635.8
+2024,"Food, agriculture, industry and trade",351969.5
+2023,"Food, agriculture, industry and trade",185877.2
+2022,"Food, agriculture, industry and trade",163974.3
+2021,"Food, agriculture, industry and trade",121216.7
+2020,"Food, agriculture, industry and trade",285796.2
+2019,"Food, agriculture, industry and trade",96666.4
+2018,"Food, agriculture, industry and trade",88766.0
+2017,"Food, agriculture, industry and trade",82243.9
+2016,"Food, agriculture, industry and trade",53601.1
+2025,"Employment",58424.0
+2024,"Employment",78475.7
+2023,"Employment",64304.2
+2022,"Employment",71510.5
+2021,"Employment",36226.8
+2020,"Employment",23373.0
+2019,"Employment",38656.2
+2018,"Employment",38410.2
+2017,"Employment",37913.7
+2016,"Employment",32516.2
+2025,"Monitize contingents liabilities",18036.0
+2024,"Monitize contingents liabilities",10585.3
+2023,"Monitize contingents liabilities",6177.2
+2022,"Monitize contingents liabilities",6493.5
+2021,"Monitize contingents liabilities",10951.9
+2020,"Monitize contingents liabilities",9095.2
+2019,"Monitize contingents liabilities",8427.0
+2018,"Monitize contingents liabilities",347.1
+2017,"Monitize contingents liabilities",642.7
+2016,"Monitize contingents liabilities",313.3
+2025,"Holidays, festivals and anniversaries",10132.2
+2024,"Holidays, festivals and anniversaries",13364.4
+2023,"Holidays, festivals and anniversaries",14059.8
+2022,"Holidays, festivals and anniversaries",10977.2
+2021,"Holidays, festivals and anniversaries",11747.8
+2020,"Holidays, festivals and anniversaries",5727.7
+2019,"Holidays, festivals and anniversaries",8489.1
+2018,"Holidays, festivals and anniversaries",998.7
+2017,"Holidays, festivals and anniversaries",1052.9
+2016,"Holidays, festivals and anniversaries",2996.9
+2025,"Foreign Affairs",1037.3
+2024,"Foreign Affairs",3611.8
+2023,"Foreign Affairs",3643.5
+2022,"Foreign Affairs",7431.1
+2021,"Foreign Affairs",178.1
+2020,"Foreign Affairs",51.0
+2019,"Foreign Affairs",438.6
+2018,"Foreign Affairs",689.1
+2017,"Foreign Affairs",425.4
+2016,"Foreign Affairs",508.4
+2025,"Other economic activities",73590.0
+2024,"Other economic activities",84687.0
+2023,"Other economic activities",60763.1
+2022,"Other economic activities",53684.4
+2021,"Other economic activities",39498.9
+2020,"Other economic activities",44876.6
+2019,"Other economic activities",42364.0
+2018,"Other economic activities",36828.9
+2017,"Other economic activities",29159.5
+2016,"Other economic activities",191127.6
+2025,"Others",20550.8
+2024,"Others",20317.3
+2023,"Others",16277.7
+2022,"Others",15515.1
+2021,"Others",41835.1
+2020,"Others",15508.4
+2019,"Others",240611.8
+2018,"Others",11186.9
+2017,"Others",12829.8
+2016,"Others",238573.8
+2025,"One time contributions",80.0
+2024,"One time contributions",1367.8
+2023,"One time contributions",11138.3
+2022,"One time contributions",4692.6
+2021,"One time contributions",2176.5
+2020,"One time contributions",9695.7
+2019,"One time contributions",
+2018,"One time contributions",
+2017,"One time contributions",
+2016,"One time contributions",
+2025,"Local development fund",430611.8
+2024,"Local development fund",674814.1
+2023,"Local development fund",355259.4
+2022,"Local development fund",165416.0
+2021,"Local development fund",
+2020,"Local development fund",
+2019,"Local development fund",
+2018,"Local development fund",
+2017,"Local development fund",
+2016,"Local development fund",

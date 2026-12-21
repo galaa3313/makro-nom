@@ -1,0 +1,330 @@
+﻿time,Indicators,value
+2026-3,"Total",40182.7
+2026-2,"Total",39144.3
+2026-1,"Total",40217.5
+2025-4,"Total",40277.4
+2025-3,"Total",40280.4
+2025-2,"Total",38986.2
+2025-1,"Total",37885.3
+2024-4,"Total",37237.4
+2024-3,"Total",35782.8
+2024-2,"Total",35137.2
+2024-1,"Total",35083.9
+2023-4,"Total",34569.5
+2023-3,"Total",33246.3
+2023-2,"Total",33067.8
+2023-1,"Total",33409.3
+2022-4,"Total",33344.8
+2022-3,"Total",32515.0
+2022-2,"Total",32997.3
+2022-1,"Total",33520.8
+2021-4,"Total",33805.5
+2021-3,"Total",33184.6
+2021-2,"Total",32988.9
+2021-1,"Total",32390.1
+2020-4,"Total",32361.8
+2020-3,"Total",31445.9
+2020-2,"Total",30856.0
+2020-1,"Total",30517.4
+2019-4,"Total",30702.3
+2019-3,"Total",29816.8
+2019-2,"Total",29714.7
+2019-1,"Total",29545.9
+2018-4,"Total",28714.9
+2018-3,"Total",27901.6
+2018-2,"Total",27661.0
+2018-1,"Total",27905.5
+2017-4,"Total",27492.7
+2017-3,"Total",26216.3
+2017-2,"Total",25569.4
+2017-1,"Total",25016.6
+2016-4,"Total",24624.5
+2016-3,"Total",24649.1
+2016-2,"Total",24259.6
+2016-1,"Total",23459.0
+2015-4,"Total",22717.8
+2015-3,"Total",22376.7
+2015-2,"Total",22428.6
+2015-1,"Total",21678.1
+2026-3,"General government",8347.0
+2026-2,"General government",8414.9
+2026-1,"General government",8518.6
+2025-4,"General government",8750.2
+2025-3,"General government",8792.6
+2025-2,"General government",8694.2
+2025-1,"General government",8515.7
+2024-4,"General government",8397.1
+2024-3,"General government",8175.8
+2024-2,"General government",8013.0
+2024-1,"General government",8197.9
+2023-4,"General government",8105.1
+2023-3,"General government",7483.4
+2023-2,"General government",7632.6
+2023-1,"General government",8212.2
+2022-4,"General government",8012.5
+2022-3,"General government",7644.6
+2022-2,"General government",7888.6
+2022-1,"General government",8276.3
+2021-4,"General government",8454.2
+2021-3,"General government",8428.1
+2021-2,"General government",8471.2
+2021-1,"General government",8472.2
+2020-4,"General government",8653.8
+2020-3,"General government",8059.7
+2020-2,"General government",7896.2
+2020-1,"General government",7301.7
+2019-4,"General government",7806.2
+2019-3,"General government",7430.0
+2019-2,"General government",7448.3
+2019-1,"General government",7424.1
+2018-4,"General government",7184.2
+2018-3,"General government",7048.6
+2018-2,"General government",6929.3
+2018-1,"General government",7242.5
+2017-4,"General government",7321.0
+2017-3,"General government",6241.0
+2017-2,"General government",6016.2
+2017-1,"General government",5844.1
+2016-4,"General government",4868.6
+2016-3,"General government",4899.6
+2016-2,"General government",4785.8
+2016-1,"General government",4072.7
+2015-4,"General government",3759.9
+2015-3,"General government",3573.8
+2015-2,"General government",3673.7
+2015-1,"General government",3421.6
+2026-3,"Central Bank",1114.8
+2026-2,"Central Bank",1104.9
+2026-1,"Central Bank",1095.6
+2025-4,"Central Bank",1100.3
+2025-3,"Central Bank",1421.5
+2025-2,"Central Bank",1566.6
+2025-1,"Central Bank",1198.9
+2024-4,"Central Bank",1086.3
+2024-3,"Central Bank",1145.3
+2024-2,"Central Bank",1111.9
+2024-1,"Central Bank",1754.0
+2023-4,"Central Bank",1784.8
+2023-3,"Central Bank",1958.5
+2023-2,"Central Bank",1980.6
+2023-1,"Central Bank",2114.2
+2022-4,"Central Bank",2179.0
+2022-3,"Central Bank",2327.7
+2022-2,"Central Bank",2474.7
+2022-1,"Central Bank",2607.5
+2021-4,"Central Bank",2610.0
+2021-3,"Central Bank",2316.6
+2021-2,"Central Bank",2238.7
+2021-1,"Central Bank",2192.3
+2020-4,"Central Bank",2221.0
+2020-3,"Central Bank",2154.5
+2020-2,"Central Bank",2083.9
+2020-1,"Central Bank",1973.5
+2019-4,"Central Bank",1984.7
+2019-3,"Central Bank",1947.8
+2019-2,"Central Bank",2033.9
+2019-1,"Central Bank",2072.4
+2018-4,"Central Bank",2030.2
+2018-3,"Central Bank",1995.9
+2018-2,"Central Bank",2064.7
+2018-1,"Central Bank",2136.6
+2017-4,"Central Bank",2025.1
+2017-3,"Central Bank",1914.1
+2017-2,"Central Bank",1876.7
+2017-1,"Central Bank",1807.4
+2016-4,"Central Bank",1790.8
+2016-3,"Central Bank",1729.2
+2016-2,"Central Bank",1758.0
+2016-1,"Central Bank",2084.5
+2015-4,"Central Bank",1959.6
+2015-3,"Central Bank",2211.2
+2015-2,"Central Bank",1851.3
+2015-1,"Central Bank",1876.3
+2026-3,"Deposit-taking corporations, except the Central Bank",4607.1
+2026-2,"Deposit-taking corporations, except the Central Bank",4444.5
+2026-1,"Deposit-taking corporations, except the Central Bank",3953.6
+2025-4,"Deposit-taking corporations, except the Central Bank",4024.5
+2025-3,"Deposit-taking corporations, except the Central Bank",3455.0
+2025-2,"Deposit-taking corporations, except the Central Bank",3148.7
+2025-1,"Deposit-taking corporations, except the Central Bank",2996.0
+2024-4,"Deposit-taking corporations, except the Central Bank",2601.8
+2024-3,"Deposit-taking corporations, except the Central Bank",1976.2
+2024-2,"Deposit-taking corporations, except the Central Bank",1829.3
+2024-1,"Deposit-taking corporations, except the Central Bank",1733.2
+2023-4,"Deposit-taking corporations, except the Central Bank",1733.2
+2023-3,"Deposit-taking corporations, except the Central Bank",1614.3
+2023-2,"Deposit-taking corporations, except the Central Bank",1702.3
+2023-1,"Deposit-taking corporations, except the Central Bank",1556.7
+2022-4,"Deposit-taking corporations, except the Central Bank",1532.6
+2022-3,"Deposit-taking corporations, except the Central Bank",1368.8
+2022-2,"Deposit-taking corporations, except the Central Bank",1384.8
+2022-1,"Deposit-taking corporations, except the Central Bank",1336.4
+2021-4,"Deposit-taking corporations, except the Central Bank",1626.5
+2021-3,"Deposit-taking corporations, except the Central Bank",1633.0
+2021-2,"Deposit-taking corporations, except the Central Bank",1579.2
+2021-1,"Deposit-taking corporations, except the Central Bank",1590.6
+2020-4,"Deposit-taking corporations, except the Central Bank",1650.9
+2020-3,"Deposit-taking corporations, except the Central Bank",1764.1
+2020-2,"Deposit-taking corporations, except the Central Bank",1703.7
+2020-1,"Deposit-taking corporations, except the Central Bank",2212.5
+2019-4,"Deposit-taking corporations, except the Central Bank",2138.0
+2019-3,"Deposit-taking corporations, except the Central Bank",2205.4
+2019-2,"Deposit-taking corporations, except the Central Bank",2229.9
+2019-1,"Deposit-taking corporations, except the Central Bank",2380.4
+2018-4,"Deposit-taking corporations, except the Central Bank",2230.4
+2018-3,"Deposit-taking corporations, except the Central Bank",2309.3
+2018-2,"Deposit-taking corporations, except the Central Bank",2310.8
+2018-1,"Deposit-taking corporations, except the Central Bank",2346.9
+2017-4,"Deposit-taking corporations, except the Central Bank",2194.3
+2017-3,"Deposit-taking corporations, except the Central Bank",2230.6
+2017-2,"Deposit-taking corporations, except the Central Bank",2177.3
+2017-1,"Deposit-taking corporations, except the Central Bank",2350.7
+2016-4,"Deposit-taking corporations, except the Central Bank",2417.4
+2016-3,"Deposit-taking corporations, except the Central Bank",2539.9
+2016-2,"Deposit-taking corporations, except the Central Bank",2215.6
+2016-1,"Deposit-taking corporations, except the Central Bank",2181.6
+2015-4,"Deposit-taking corporations, except the Central Bank",2128.5
+2015-3,"Deposit-taking corporations, except the Central Bank",1971.8
+2015-2,"Deposit-taking corporations, except the Central Bank",2241.1
+2015-1,"Deposit-taking corporations, except the Central Bank",1719.8
+2026-3,"Other sectors",8288.7
+2026-2,"Other sectors",7556.4
+2026-1,"Other sectors",8041.5
+2025-4,"Other sectors",8183.7
+2025-3,"Other sectors",8242.4
+2025-2,"Other sectors",7604.1
+2025-1,"Other sectors",7530.6
+2024-4,"Other sectors",7897.9
+2024-3,"Other sectors",7830.4
+2024-2,"Other sectors",7910.0
+2024-1,"Other sectors",7865.8
+2023-4,"Other sectors",7865.8
+2023-3,"Other sectors",7905.1
+2023-2,"Other sectors",7899.5
+2023-1,"Other sectors",8086.2
+2022-4,"Other sectors",8436.0
+2022-3,"Other sectors",9007.5
+2022-2,"Other sectors",9351.5
+2022-1,"Other sectors",9105.6
+2021-4,"Other sectors",8842.5
+2021-3,"Other sectors",8664.4
+2021-2,"Other sectors",8697.5
+2021-1,"Other sectors",8363.6
+2020-4,"Other sectors",8430.2
+2020-3,"Other sectors",8267.7
+2020-2,"Other sectors",8142.0
+2020-1,"Other sectors",8371.5
+2019-4,"Other sectors",8407.2
+2019-3,"Other sectors",8411.2
+2019-2,"Other sectors",8355.5
+2019-1,"Other sectors",8299.3
+2018-4,"Other sectors",8041.9
+2018-3,"Other sectors",7676.4
+2018-2,"Other sectors",7895.5
+2018-1,"Other sectors",7944.4
+2017-4,"Other sectors",7955.8
+2017-3,"Other sectors",7966.8
+2017-2,"Other sectors",7890.6
+2017-1,"Other sectors",7473.5
+2016-4,"Other sectors",8121.5
+2016-3,"Other sectors",8224.2
+2016-2,"Other sectors",8304.1
+2016-1,"Other sectors",3786.9
+2015-4,"Other sectors",3749.0
+2015-3,"Other sectors",3727.5
+2015-2,"Other sectors",3798.4
+2015-1,"Other sectors",3730.0
+2026-3,"Direct investment: Intercompany lending",17825.1
+2026-2,"Direct investment: Intercompany lending",17623.6
+2026-1,"Direct investment: Intercompany lending",18608.2
+2025-4,"Direct investment: Intercompany lending",18218.8
+2025-3,"Direct investment: Intercompany lending",18368.9
+2025-2,"Direct investment: Intercompany lending",17972.6
+2025-1,"Direct investment: Intercompany lending",17644.2
+2024-4,"Direct investment: Intercompany lending",17254.3
+2024-3,"Direct investment: Intercompany lending",16655.2
+2024-2,"Direct investment: Intercompany lending",16272.9
+2024-1,"Direct investment: Intercompany lending",15080.6
+2023-4,"Direct investment: Intercompany lending",15080.6
+2023-3,"Direct investment: Intercompany lending",14285.0
+2023-2,"Direct investment: Intercompany lending",13852.9
+2023-1,"Direct investment: Intercompany lending",13440.0
+2022-4,"Direct investment: Intercompany lending",13184.8
+2022-3,"Direct investment: Intercompany lending",12166.4
+2022-2,"Direct investment: Intercompany lending",11897.7
+2022-1,"Direct investment: Intercompany lending",12195.0
+2021-4,"Direct investment: Intercompany lending",12272.2
+2021-3,"Direct investment: Intercompany lending",12142.5
+2021-2,"Direct investment: Intercompany lending",12002.4
+2021-1,"Direct investment: Intercompany lending",11771.4
+2020-4,"Direct investment: Intercompany lending",11405.9
+2020-3,"Direct investment: Intercompany lending",11199.9
+2020-2,"Direct investment: Intercompany lending",11030.2
+2020-1,"Direct investment: Intercompany lending",10658.3
+2019-4,"Direct investment: Intercompany lending",10366.2
+2019-3,"Direct investment: Intercompany lending",9822.4
+2019-2,"Direct investment: Intercompany lending",9647.2
+2019-1,"Direct investment: Intercompany lending",9369.8
+2018-4,"Direct investment: Intercompany lending",9228.2
+2018-3,"Direct investment: Intercompany lending",8871.4
+2018-2,"Direct investment: Intercompany lending",8460.7
+2018-1,"Direct investment: Intercompany lending",8235.2
+2017-4,"Direct investment: Intercompany lending",7996.5
+2017-3,"Direct investment: Intercompany lending",7863.9
+2017-2,"Direct investment: Intercompany lending",7608.6
+2017-1,"Direct investment: Intercompany lending",7541.0
+2016-4,"Direct investment: Intercompany lending",7426.3
+2016-3,"Direct investment: Intercompany lending",7256.1
+2016-2,"Direct investment: Intercompany lending",7196.0
+2016-1,"Direct investment: Intercompany lending",11333.4
+2015-4,"Direct investment: Intercompany lending",11120.9
+2015-3,"Direct investment: Intercompany lending",10892.4
+2015-2,"Direct investment: Intercompany lending",10864.0
+2015-1,"Direct investment: Intercompany lending",10930.5
+2026-3,"2026-3",
+2026-2,"2026-3",
+2026-1,"2026-3",
+2025-4,"2026-3",
+2025-3,"2026-3",
+2025-2,"2026-3",
+2025-1,"2026-3",
+2024-4,"2026-3",
+2024-3,"2026-3",
+2024-2,"2026-3",
+2024-1,"2026-3",
+2023-4,"2026-3",
+2023-3,"2026-3",
+2023-2,"2026-3",
+2023-1,"2026-3",
+2022-4,"2026-3",
+2022-3,"2026-3",
+2022-2,"2026-3",
+2022-1,"2026-3",
+2021-4,"2026-3",
+2021-3,"2026-3",
+2021-2,"2026-3",
+2021-1,"2026-3",
+2020-4,"2026-3",
+2020-3,"2026-3",
+2020-2,"2026-3",
+2020-1,"2026-3",
+2019-4,"2026-3",
+2019-3,"2026-3",
+2019-2,"2026-3",
+2019-1,"2026-3",
+2018-4,"2026-3",
+2018-3,"2026-3",
+2018-2,"2026-3",
+2018-1,"2026-3",
+2017-4,"2026-3",
+2017-3,"2026-3",
+2017-2,"2026-3",
+2017-1,"2026-3",
+2016-4,"2026-3",
+2016-3,"2026-3",
+2016-2,"2026-3",
+2016-1,"2026-3",
+2015-4,"2026-3",
+2015-3,"2026-3",
+2015-2,"2026-3",
+2015-1,"2026-3",

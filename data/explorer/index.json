@@ -138,6 +138,113 @@
    "n": 66
   },
   {
+   "name": "gov_debt",
+   "title": "Засгийн газрын нийт өр (улирлаар)",
+   "unit": "тэрбум ₮",
+   "dims": [
+    "Indicators"
+   ],
+   "times": [
+    "2015-1",
+    "2026-3"
+   ],
+   "n": 7
+  },
+  {
+   "name": "gov_debt_repay",
+   "title": "Засгийн газрын өрийн эргэн төлөлт (улирлаар)",
+   "unit": "тэрбум ₮",
+   "dims": [
+    "Indicators"
+   ],
+   "times": [
+    "2015-1",
+    "2026-3"
+   ],
+   "n": 2
+  },
+  {
+   "name": "ext_debt",
+   "title": "Нийт гадаад өр, салбараар (улирлаар)",
+   "unit": "сая $",
+   "dims": [
+    "Indicators"
+   ],
+   "times": [
+    "2015-1",
+    "2026-3"
+   ],
+   "n": 6
+  },
+  {
+   "name": "loans_class",
+   "title": "Банкны зээлийн үлдэгдэл, ангилал ба салбараар (сараар)",
+   "unit": "сая ₮",
+   "dims": [
+    "Loan classification",
+    "Sectors"
+   ],
+   "times": [
+    "1997-01",
+    "2026-11"
+   ],
+   "n": 24
+  },
+  {
+   "name": "budget_rev",
+   "title": "Нэгдсэн төсвийн орлого, ангиллаар (сараар, өссөн дүн)",
+   "unit": "сая ₮",
+   "dims": [
+    "Indicator",
+    "Classification"
+   ],
+   "times": [
+    "2000-01",
+    "2026-11"
+   ],
+   "n": 82
+  },
+  {
+   "name": "budget_exp",
+   "title": "Нэгдсэн төсвийн зарлага, ангиллаар (сараар, өссөн дүн)",
+   "unit": "сая ₮",
+   "dims": [
+    "Indicator",
+    "Classification"
+   ],
+   "times": [
+    "2000-01",
+    "2026-11"
+   ],
+   "n": 85
+  },
+  {
+   "name": "budget_bal",
+   "title": "Нэгдсэн төсвийн тэнцвэржүүлсэн тэнцэл (сараар, өссөн дүн)",
+   "unit": "сая ₮",
+   "dims": [
+    "Total"
+   ],
+   "times": [
+    "2000-01",
+    "2026-09"
+   ],
+   "n": 1
+  },
+  {
+   "name": "budget_func",
+   "title": "Нэгдсэн төсвийн зарлага, чиг үүргээр (жилээр)",
+   "unit": "сая ₮",
+   "dims": [
+    "Type of expenditure"
+   ],
+   "times": [
+    "2016",
+    "2025"
+   ],
+   "n": 32
+  },
+  {
    "name": "cpi_groups",
    "title": "Инфляц барааны бүлгээр (жилээр %)",
    "unit": "%",
@@ -150,7 +257,143 @@
     "2026-11"
    ],
    "n": 41
+  },
+  {
+   "name": "mb_deposit_rates",
+   "title": "Хадгаламжийн жигнэсэн дундаж хүү (хугацаа, ₮/валют)",
+   "unit": "%",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 142",
+   "series": 378,
+   "first": "2012-01#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_current_rates",
+   "title": "Харилцах дансны жигнэсэн дундаж хүү",
+   "unit": "%",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 143",
+   "series": 17,
+   "first": "2012-01#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_loan_rates",
+   "title": "Зээлийн жигнэсэн дундаж хүү (салбар, сектор)",
+   "unit": "%",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 172",
+   "series": 1448,
+   "first": "2016-03#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_loans_out",
+   "title": "Нийт зээлийн үлдэгдэл (эдийн засгийн салбараар)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 98",
+   "series": 296,
+   "first": "2012-03#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_loans_new",
+   "title": "Шинээр олгосон зээл (салбараар)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 99",
+   "series": 74,
+   "first": "2012-03#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_loans_indiv",
+   "title": "Иргэдийн зээлийн үлдэгдэл (төрлөөр)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 103",
+   "series": 296,
+   "first": "2012-03#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_loans_private",
+   "title": "Хувийн байгууллагын зээлийн үлдэгдэл",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 108",
+   "series": 216,
+   "first": "2012-03#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_loans_region",
+   "title": "Зээлийн үлдэгдэл (аймаг, нийслэлээр)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 133",
+   "series": 6520,
+   "first": "2017-09#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_mortgage_out",
+   "title": "Ипотекийн зээлийн үлдэгдэл (эх үүсвэрээр)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 149",
+   "series": 95,
+   "first": "2013-06#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_mortgage_new",
+   "title": "Шинээр олгосон ипотекийн зээл",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 150",
+   "series": 19,
+   "first": "2013-06#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_mortgage_rate",
+   "title": "Ипотекийн зээлийн хүү, хугацаа",
+   "unit": "%",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 152",
+   "series": 95,
+   "first": "2013-06#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_mortgage_region",
+   "title": "Ипотекийн зээлийн үлдэгдэл (байршлаар)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 155",
+   "series": 500,
+   "first": "2017-07#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_mortgage_borrow",
+   "title": "Ипотекийн зээл (зээлдэгчдээр)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 160",
+   "series": 372,
+   "first": "2017-07#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_money",
+   "title": "Мөнгөний нийлүүлэлт (M1, M2, хадгаламж)",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 84",
+   "series": 40,
+   "first": "2012-01#3",
+   "last": "2026-11#3"
+  },
+  {
+   "name": "mb_sme_loans",
+   "title": "БЖДҮ эрхлэгчдийн зээлийн үлдэгдэл",
+   "unit": "сая ₮",
+   "source": "Монголбанк · stat.mongolbank.mn · тайлан 1309",
+   "series": 49,
+   "first": "2012-03#3",
+   "last": "2026-11#3"
   }
  ],
- "errors": []
+ "errors": [],
+ "mb_errors": []
 }
