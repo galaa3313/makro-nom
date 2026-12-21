@@ -10676,6 +10676,966 @@
 "batch": "nso_20261221-1721.zip",
 "at": "2026-12-21T17:54:01+00:00",
 "title": "TOTAL INCOME AND EXPENDITURE GROUPING, share to total of household, by urban, rural, region and location, by quarter by "
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_052V1.px": {
+"updated": "2026-12-14T11:46:33",
+"ok": true,
+"cells": 490,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:55:54+00:00",
+"title": "MONTHLY AVERAGE INCOME PER HOUSEHOLD, by income type, by quintile of households, by quarter by Five equal household grou"
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_053V1.px": {
+"updated": "2026-12-14T11:47:21",
+"ok": true,
+"cells": 315,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:56:03+00:00",
+"title": "MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by expenditure type, by quintile of households, by quarter by Five equal hous"
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_054V1.px": {
+"updated": "2026-12-14T11:47:02",
+"ok": true,
+"cells": 168,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:56:13+00:00",
+"title": "MONTHLY MEDIAN INCOME PER HOUSEHOLD, by income type, urban, rural, region and location, by quarter by Location, Types of"
+},
+"Society, development/Household income and expenditure/DT_NSO_1900_055V1.px": {
+"updated": "2026-12-14T11:47:40",
+"ok": true,
+"cells": 168,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:56:22+00:00",
+"title": "MONTHLY MEDIAN EXPENDITURE PER HOUSEHOLD, by urban, rural, region and location, by quarter by Location, Types of expendi"
+},
+"Society, development/Household income and expenditure/MONETARY INCOME AND EXPENDITURE GROUPING, 2005-2025/DT_NSO_1900_030V2.px": {
+"updated": "2026-12-14T11:50:20",
+"ok": true,
+"cells": 6160,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:56:32+00:00",
+"title": "MONETARY INCOME AND EXPENDITURE GROUPING, share to total of household, by income and expenditure grouping, location, and"
+},
+"Society, development/Household income and expenditure/MONETARY INCOME AND EXPENDITURE GROUPING, 2005-2025/DT_NSO_1900_032V1.px": {
+"updated": "2026-12-14T11:50:13",
+"ok": true,
+"cells": 900,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:56:42+00:00",
+"title": "MONETARY INCOME AND EXPENDITURE GROUPING, share to total of household, by income and expenditure grouping, urban, rural,"
+},
+"Society, development/Household income and expenditure/MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_001V1.px": {
+"updated": "2026-12-14T11:47:55",
+"ok": true,
+"cells": 1856,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:56:53+00:00",
+"title": "MONTHLY AVERAGE INCOME PER HOUSEHOLD, by income type, urban, rural, region and by year, 1997-2025 by Location, Types of "
+},
+"Society, development/Household income and expenditure/MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_002V1.px": {
+"updated": "2026-12-14T11:48:30",
+"ok": true,
+"cells": 1856,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:57:02+00:00",
+"title": "MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by expenditure type, urban, rural, region and by year, 1997-2025 by Location,"
+},
+"Society, development/Household income and expenditure/MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_018V1.px": {
+"updated": "2026-12-14T11:48:13",
+"ok": true,
+"cells": 3780,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:57:12+00:00",
+"title": "MONTHLY AVERAGE INCOME PER HOUSEHOLD, by income type, location and by quarter, 2005-2025 by Location, Types of income an"
+},
+"Society, development/Household income and expenditure/MONTHLY AVERAGE INCOME AND EXPENDITURE PER HOUSEHOLD, 1997-2025/DT_NSO_1900_019V1.px": {
+"updated": "2026-12-14T11:48:46",
+"ok": true,
+"cells": 3360,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:57:22+00:00",
+"title": "MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by expenditure type, location and by quarter, 2005-2025 by Location, Types of"
+},
+"Society, development/Household income and expenditure/REAL INCOME AND EXPENDITURE INDEX, 2007-2025/DT_NSO_1900_036V4.px": {
+"updated": "2026-12-14T11:49:25",
+"ok": true,
+"cells": 1824,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:57:32+00:00",
+"title": "REAL INCOME INDEX, by income type, urban, rural, region, and location, by year, 2007-2025 by Location, Types of income a"
+},
+"Society, development/Household income and expenditure/REAL INCOME AND EXPENDITURE INDEX, 2007-2025/DT_NSO_1900_036V5.px": {
+"updated": "2026-12-14T11:49:31",
+"ok": true,
+"cells": 6336,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:57:42+00:00",
+"title": "REAL INCOME INDEX, by income type, urban, rural, region, and location, by quarter by Location, Types of income and Quart"
+},
+"Society, development/Household income and expenditure/REAL INCOME AND EXPENDITURE INDEX, 2007-2025/DT_NSO_1900_036V6.px": {
+"updated": "2026-12-14T11:49:37",
+"ok": true,
+"cells": 1596,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:57:52+00:00",
+"title": "REAL EXPENDITURE INDEX, by expenditure type, urban, rural, region, and location, by year, 2007-2025 by Location, Types o"
+},
+"Society, development/Household income and expenditure/REAL INCOME AND EXPENDITURE INDEX, 2007-2025/DT_NSO_1900_036V7.px": {
+"updated": "2026-12-14T11:50:05",
+"ok": true,
+"cells": 5632,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:58:02+00:00",
+"title": "REAL EXPENDITURE INDEX, by expenditure type, urban, rural, region, and location, by quarter by Location, Types of expend"
+},
+"Society, development/Human Development Index/DT_NSO_2700_001V1.px": {
+"updated": "2026-10-16T20:15:26",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:58:11+00:00",
+"title": "HUMAN DEVELOPMENT INDEX, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Human Development Index/DT_NSO_2700_001V2.px": {
+"updated": "2026-10-16T20:16:58",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:58:20+00:00",
+"title": "INEQUALITY-ADJUSTED HUMAN DEVELOPMENT INDEX, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Human Development Index/DT_NSO_2700_002V1.px": {
+"updated": "2026-10-16T20:19:12",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:58:30+00:00",
+"title": "GENDER DEVELOPMENT INDEX, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Human Development Index/DT_NSO_2700_002V2.px": {
+"updated": "2026-10-16T20:20:22",
+"ok": true,
+"cells": 1260,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:58:40+00:00",
+"title": "GENDER INEQUALITY INDEX, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Human Development Index/DT_NSO_2700_003V1.px": {
+"updated": "2025-09-29T16:22:52",
+"ok": true,
+"cells": 406,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:58:50+00:00",
+"title": "GENDER EMPOWERMENT MEASURE, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Human Development Index/DT_NSO_2700_004V1.px": {
+"updated": "2026-10-16T20:25:04",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:58:59+00:00",
+"title": "GENDER INEQUALTIY INDEX, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Human Development Index/DT_NSO_2700_005V1.px": {
+"updated": "2026-10-16T20:22:50",
+"ok": true,
+"cells": 2464,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:59:09+00:00",
+"title": "HUMAN DEVELOPMENT DIMENSION INDEX, by aimag and the Capital, and by year by Dimension index, Region and Year"
+},
+"Society, development/Law and crime/CRIME CAUSED OF DAMAGES AND DAMAGES WERE RESTITUTED,  year and month/DT_NSO_2300_006V_1.px": {
+"updated": "2026-07-06T16:49:05",
+"ok": true,
+"cells": 130,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:59:18+00:00",
+"title": "CRIME CAUSED OF DAMAGES AND DAMAGES WERE RESTITUTED, by year by Indicator and Year"
+},
+"Society, development/Law and crime/CRIME CAUSED OF DAMAGES AND DAMAGES WERE RESTITUTED,  year and month/DT_NSO_2300_006V1.px": {
+"updated": "2026-12-16T09:27:46",
+"ok": true,
+"cells": 835,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:59:27+00:00",
+"title": "CRIME CAUSED OF DAMAGES AND DAMAGES WERE RESTITUTED, by month (cumulative) by Indicator and Month"
+},
+"Society, development/Law and crime/DT_NSO_1500_015V3.px": {
+"updated": "2026-05-20T11:21:19",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:59:37+00:00",
+"title": "NUMBER OF CRIME-RELATED DEATHS, by aimags, and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_001A2.px": {
+"updated": "2026-05-20T10:43:11",
+"ok": true,
+"cells": 1296,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:59:46+00:00",
+"title": "CRIME CAUSED OF DAMAGES AND DAMAGES WERE RESTITUTED, by aimags and the Capital, and by year by Indicator, Region and Yea"
+},
+"Society, development/Law and crime/DT_NSO_2300_001A3.px": {
+"updated": "2026-04-07T09:59:54",
+"ok": true,
+"cells": 138,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T17:59:55+00:00",
+"title": "PROCESSING AND RESOLUTION OF PETITIONS, COMPLAINTS, AND INFORMATION REQUESTS, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_001A4.px": {
+"updated": "2026-03-30T17:23:28",
+"ok": true,
+"cells": 192,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:00:03+00:00",
+"title": "REPORT ON DECLARATION OF PRIVATE INTEREST, ASSET AND INCOME, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_008V101.px": {
+"updated": "2026-05-18T11:48:47",
+"ok": true,
+"cells": 78,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:00:13+00:00",
+"title": "NUMBER OF CONVICTED PERSONS BY COURT, by sex, and by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_009V1.px": {
+"updated": "2026-07-20T16:38:09",
+"ok": true,
+"cells": 31120,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:00:24+00:00",
+"title": "NUMBER OF RECORDED CRIMES, by classification, soum and district, and by year by Indicator, Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_012V1.px": {
+"updated": "2026-07-22T10:36:41",
+"ok": true,
+"cells": 29440,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:00:35+00:00",
+"title": "CRIME CAUSED DAMAGE AND DAMAGES WERE RESTITUED, by type of property, soum and district, and by year by Indicator, Region"
+},
+"Society, development/Law and crime/DT_NSO_2300_014V1.px": {
+"updated": "2026-05-20T11:18:40",
+"ok": true,
+"cells": 551,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:00:45+00:00",
+"title": "INJURED PERSONS, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_015V2.px": {
+"updated": "2026-05-20T11:18:10",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:00:54+00:00",
+"title": "CRIMES AGAINST HUMAN HEALTH IMMUNITY, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_016V1.px": {
+"updated": "2026-05-20T11:17:42",
+"ok": true,
+"cells": 3040,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:01:04+00:00",
+"title": "ENTITIES VICTIMISED, by legal status, aimag and Capital, and by year by Indicator, Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_017V1.px": {
+"updated": "2026-05-20T11:17:01",
+"ok": true,
+"cells": 11400,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:01:15+00:00",
+"title": "VICTIMS OF CRIME, by age group, aimag and Capital, and by year by Age group, Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_018V1.px": {
+"updated": "2026-05-20T11:26:06",
+"ok": true,
+"cells": 837,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:01:23+00:00",
+"title": "NUMBER OF CONVICTED PERSONS BY COURT, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_021V1.px": {
+"updated": "2026-05-20T11:16:34",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:01:33+00:00",
+"title": "CRIMES AGAINST HUMAN RIGHT TO BE LIVE, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_022V1.px": {
+"updated": "2026-05-20T11:15:31",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:01:43+00:00",
+"title": "CRIMES AGAINST HUMAN HEALTH IMMUNITY, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_023V1.px": {
+"updated": "2026-05-20T11:15:04",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:01:53+00:00",
+"title": "CRIMES AGAINST THE RIGHT OF OWNERSHIP, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_024V1.px": {
+"updated": "2026-05-20T11:14:18",
+"ok": true,
+"cells": 588,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:02:01+00:00",
+"title": "CRIME OF LIVESTOCK THEFT, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_025V1.px": {
+"updated": "2026-05-20T11:35:07",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:02:10+00:00",
+"title": "CRIMES AGAINST PUBLIC SAFETY AND INTEREST, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_026V1.px": {
+"updated": "2026-05-20T11:12:47",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:02:20+00:00",
+"title": "CRIMES AGAINST TRAFFIC SAFETY AND REGULATION OF VEHICLE USE, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_027V1.px": {
+"updated": "2026-05-20T11:12:13",
+"ok": true,
+"cells": 672,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:02:29+00:00",
+"title": "ECONOMIC CRIMES, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_031V1.px": {
+"updated": "2026-05-18T14:44:13",
+"ok": true,
+"cells": 45,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:02:38+00:00",
+"title": "REPORT OF FIRST INSTANCE COURT, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_032V1.px": {
+"updated": "2026-05-18T14:45:32",
+"ok": true,
+"cells": 45,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:02:46+00:00",
+"title": "REPORT OF THE COURT OF APPEAL, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_033V1.px": {
+"updated": "2026-05-18T14:46:52",
+"ok": true,
+"cells": 45,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:02:56+00:00",
+"title": "REPORT OF THE COURT OF SUPERVISORY INSTANCE, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_034V1.px": {
+"updated": "2026-05-18T14:55:23",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:03:06+00:00",
+"title": "RECORDED CRIME RATE PER 10000 POPULATION AGED 16 AND ABOVE, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_035V201.px": {
+"updated": "2026-05-20T10:36:18",
+"ok": true,
+"cells": 6528,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:03:17+00:00",
+"title": "VICTIMS, by sex, age group, and types of crime, and by year by Indicator, Classification of crimes and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_036V1.px": {
+"updated": "2026-05-18T15:23:02",
+"ok": true,
+"cells": 392,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:03:27+00:00",
+"title": "RESOLVED BY COURT CRIMINAL CASE RATE PER 10000 POPULATION AGED 16 AND ABOVE, by aimags and the Capital, and by year by R"
+},
+"Society, development/Law and crime/DT_NSO_2300_037V1.px": {
+"updated": "2026-05-18T15:36:21",
+"ok": true,
+"cells": 280,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:03:37+00:00",
+"title": "LAWYERS, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_037V2.px": {
+"updated": "2026-05-18T15:37:51",
+"ok": true,
+"cells": 130,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:03:45+00:00",
+"title": "LAWYERS, by sex, occupation, and by sex by Occupation and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_037V21.px": {
+"updated": "2026-05-18T15:52:20",
+"ok": true,
+"cells": 81,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:03:54+00:00",
+"title": "CONVICTED PERSONS BY COURT, by types of punishment, and by year by Types of punishment and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_037V3.px": {
+"updated": "2026-05-18T15:38:59",
+"ok": true,
+"cells": 80,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:04:03+00:00",
+"title": "LAWYERS, by age group, and by year by Age groups and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_037V4.px": {
+"updated": "2026-05-18T15:40:05",
+"ok": true,
+"cells": 40,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:04:12+00:00",
+"title": "LAWYERS, by educational degree, and by year by Educational degree and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_037V5.px": {
+"updated": "2026-05-18T15:41:34",
+"ok": true,
+"cells": 210,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:04:22+00:00",
+"title": "LAWYERS PASSED THE LEGAL PROFESSIONAL EXAM, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_038V1.px": {
+"updated": "2026-05-18T16:01:47",
+"ok": true,
+"cells": 320,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:04:31+00:00",
+"title": "OFFENDERS OF CRIMES, by types of crime, and by year by Classification of crimes and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_039V1.px": {
+"updated": "2026-05-18T16:04:11",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:04:40+00:00",
+"title": "RECORDED ACCIDENTS OF ROAD TRAFFIC, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_039V2.px": {
+"updated": "2026-05-18T16:08:31",
+"ok": true,
+"cells": 896,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:04:50+00:00",
+"title": "FROM CAUSED BY ACCIDENTS OF ROAD TRAFFIC, DIED AND INJURED PERSONS, by aimags and the Capital, and by year by Indicator,"
+},
+"Society, development/Law and crime/DT_NSO_2300_039V3.px": {
+"updated": "2026-05-18T16:11:35",
+"ok": true,
+"cells": 560,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:04:58+00:00",
+"title": "DIED PERSONS, FROM CAUSED BY ACCIDENTS OF ROAD TRAFFIC, by aimags and Capital, and by year by Indicator, Region and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_040V1.px": {
+"updated": "2026-05-18T16:17:48",
+"ok": true,
+"cells": 216,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:05:08+00:00",
+"title": "RESOLVED CRIMES, by type of crimes, and by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_041V1.px": {
+"updated": "2026-05-18T16:23:35",
+"ok": true,
+"cells": 128,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:05:16+00:00",
+"title": "RESOLVED CRIME ACCORDING TO THE LAW ON FAMILY, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_042V1.px": {
+"updated": "2026-05-18T16:25:18",
+"ok": true,
+"cells": 64,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:05:24+00:00",
+"title": "SETTLEMENT OF CHILD SUPPORT ALIMONY, by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_043V1.px": {
+"updated": "2026-10-23T11:00:46",
+"ok": true,
+"cells": 77,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:05:33+00:00",
+"title": "SETTLEMENT OF CHILD CRANT, by form payment, and by year by Indicator and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_044V1.px": {
+"updated": "2026-12-16T09:32:12",
+"ok": true,
+"cells": 15960,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:05:44+00:00",
+"title": "RECORDED CRIMES, by committed status, and aimags and the Capital, by month (cumulative) by Indicator, Region and Month"
+},
+"Society, development/Law and crime/DT_NSO_2300_045V1.px": {
+"updated": "2026-12-16T09:33:55",
+"ok": true,
+"cells": 10416,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:05:56+00:00",
+"title": "RECORDED VIOLATION, by aimags and the Capital, by month (cumulative) by Indicator, Region and Month"
+},
+"Society, development/Law and crime/DT_NSO_2300_046V1.px": {
+"updated": "2026-07-22T15:38:05",
+"ok": true,
+"cells": 87136,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:06:07+00:00",
+"title": "RECODED CRIME, by type of crime, soum and district, and by year by Region, Classification of crime and Year"
+},
+"Society, development/Law and crime/DT_NSO_2300_10V1.px": {
+"updated": "2026-05-20T11:22:59",
+"ok": true,
+"cells": 1792,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:06:17+00:00",
+"title": "LABOUR DISPUTE CASES RESOLVED BY COURT, by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Society, development/Law and crime/NUMBER OF CRIMINAL CASES REGISTERED BY THE ANTI-CORRUPTION AGENCY, by Type, Month and Year/DT_NSO_2300_001A_1.px": {
+"updated": "2026-05-20T10:37:44",
+"ok": true,
+"cells": 1296,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:06:25+00:00",
+"title": "Number of Crimes Registered with the Independent Authority Against Corruption, by committed status, aimags and Capital, "
+},
+"Society, development/Law and crime/NUMBER OF CRIMINAL CASES REGISTERED BY THE ANTI-CORRUPTION AGENCY, by Type, Month and Year/DT_NSO_2300_001A1.px": {
+"updated": "2026-12-16T09:05:51",
+"ok": true,
+"cells": 17928,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:06:37+00:00",
+"title": "Number of Crimes Registered with the Independent Authority Against Corruption, by committed status, aimags and Capital, "
+},
+"Society, development/Law and crime/NUMBER OF OFFENDERS, by region, aimag and the capital, sex , age group and month,  year/DT_NSO_2300_004V_1.px": {
+"updated": "2026-05-18T11:00:07",
+"ok": true,
+"cells": 2964,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:06:46+00:00",
+"title": "NUMBER OF OFFENDERS, by sex, and by age group , by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Society, development/Law and crime/NUMBER OF OFFENDERS, by region, aimag and the capital, sex , age group and month,  year/DT_NSO_2300_004V1.px": {
+"updated": "2026-12-16T09:25:34",
+"ok": true,
+"cells": 13485,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:06:56+00:00",
+"title": "NUMBER OF OFFENDERS, by sex, age group, aimags and the Capital, and by month (cumulative) by Indicator, Region and Month"
+},
+"Society, development/Law and crime/NUMBER OF RECORDED CRIMES, by classification, year and month/DT_NSO_2300_001V_1.px": {
+"updated": "2026-05-18T10:37:32",
+"ok": true,
+"cells": 130,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:07:05+00:00",
+"title": "NUMBER OF RECORDED CRIMES, by classification of crime, and by year by Classification of Crime and Year"
+},
+"Society, development/Law and crime/NUMBER OF RECORDED CRIMES, by classification, year and month/DT_NSO_2300_001V1.px": {
+"updated": "2026-12-16T09:13:37",
+"ok": true,
+"cells": 835,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:07:14+00:00",
+"title": "NUMBER OF RECORDED CRIMES, by classification of crimes, and by month (cumulative) by Classification of Crime and Month"
+},
+"Society, development/Law and crime/NUMBER OF RECORDED CRIMES, by region, aimag and the capital, year/DT_NSO_2300_003V_1.px": {
+"updated": "2026-05-18T10:51:33",
+"ok": true,
+"cells": 1406,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:07:23+00:00",
+"title": "NUMBER OF RECORDED CRIMES, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Law and crime/NUMBER OF RECORDED CRIMES, by region, aimag and the capital, year/DT_NSO_2300_003V1.px": {
+"updated": "2026-12-16T09:15:15",
+"ok": true,
+"cells": 5890,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:07:32+00:00",
+"title": "NUMBER OF RECORDED CRIMES, by aimags and the Capital, by month (cumulative) by Region and Month"
+},
+"Society, development/Law and crime/RECORDED CRIMES, by classification, year and month/DT_NSO_2300_036V2.px": {
+"updated": "2026-05-18T15:29:38",
+"ok": true,
+"cells": 690,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:07:42+00:00",
+"title": "RECORDED CRIMES, by classification of crime, and by year by Classification of crimes and Year"
+},
+"Society, development/Law and crime/RECORDED CRIMES, by classification, year and month/DT_NSO_2300_036V4.px": {
+"updated": "2026-12-16T09:30:19",
+"ok": true,
+"cells": 9044,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:07:53+00:00",
+"title": "RECORDED CRIMES, by classification of crime, and by month by Indicator, Classification of crime and Month"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_005V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:08:03+00:00",
+"title": "SHARE OF POOREST QUINTILE IN NATIONAL CONSUMPTION by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_006V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 448,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:08:12+00:00",
+"title": "PER CAPITA GDP by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_007V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 504,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:08:21+00:00",
+"title": "LABOUR FORCE PARTICIPATION RATE, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_008V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 364,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:08:29+00:00",
+"title": "UNEMPLOYMENT RATE OF 15-24 YEAR-OLDS, by aimag and the Capital by Aimag and ОН"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_009V1.px": {
+"updated": "2025-06-24T14:53:43",
+"ok": true,
+"cells": 532,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:08:40+00:00",
+"title": "NET ENROLMENT RATIO IN PRIMARY EDUCATION, by aimags and the Capital, by percent by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_010V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:08:49+00:00",
+"title": "PROPORTION OF PUPILS STARTING GRADE 1 WHO REACH GRADE 5, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_011V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 84,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:08:58+00:00",
+"title": "LITERACY RATE OF 15-24 YEAR-OLDS, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_012V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 588,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:09:08+00:00",
+"title": "RATIO OF GIRLS TO BOYS IN PRIMARY EDUCATION, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_013V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 532,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:09:17+00:00",
+"title": "RATIO OF GIRLS TO BOYS IN SECONDARY EDUCATION, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_014V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 448,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:09:26+00:00",
+"title": "RATIO OF FEMALE TO MALE STUDENTS IN TERTIARY EDUCATION, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_015V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:09:35+00:00",
+"title": "SHARE OF WOMEN IN WAGE EMPLOYMENT IN THE NON-AGRICULTURAL SECTOR by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_016V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 26,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:09:44+00:00",
+"title": "PROPORTION OF SEATS HELD BY WOMEN IN THE STATE GREAT HURAL [PARLIAMENT] by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_017V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 7,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:09:54+00:00",
+"title": "PROPORTION OF WOMEN CANDIDATES IN PARLIAMENTARY ELECTIONS, by aimags and tha Capital by National average and Time (Annua"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_018V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 868,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:10:03+00:00",
+"title": "UNDER-FIVE MORTALITY RATE PER 1000 LIVE BIRTHS by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_019V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:10:12+00:00",
+"title": "INFANT MORTALITY RATE PER 1000 LIVE BIRTHS by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_020V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 700,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:10:21+00:00",
+"title": "PROPORTION OF UNDER AGE 1 CHILDREN IMMUNISED AGAINST MEASLES by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_021V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 868,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:10:30+00:00",
+"title": "MATERNAL MORTALITY RATIO PER 100000 LIVE BIRTHS, by aimag and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_022V1.px": {
+"updated": "2025-06-24T14:48:53",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:10:38+00:00",
+"title": "PROPORTION OF BIRTHS ATTENDED BY SKILLED HEALTH PERSONNEL, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_023V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 11,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:10:47+00:00",
+"title": "HIV PREVALENCE AMONG PREGNANT WOMEN by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_024V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:10:56+00:00",
+"title": "HIV PREVALENCE AMONG POPULATION AGED 15-24 YEARS by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_025V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 700,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:11:05+00:00",
+"title": "PREVALENCE TUBERCULOSIS PER 100000 PERSON, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_026V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 700,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:11:14+00:00",
+"title": "INCIDENCE OF TUBERCULOSIS PER 100000 PERSON, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_027V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 700,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:11:23+00:00",
+"title": "DEATH RATES ASSOCIATED WITH TUBERCULOSIS PER 100000 PERSON, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_028V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 560,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:11:32+00:00",
+"title": "PROPORTION OF TUBERCULOSIS CASES DETECTED AND CURED UNDER DIRECTLY-OBSERVED TREATMENT SHORT COURSE (DOTS), by aimags and"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_029V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 644,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:11:42+00:00",
+"title": "PROPORTION OF FOREST AREA, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_030V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 700,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:11:52+00:00",
+"title": "PROPORTION OF SPECIAL PROTECTED AREA, by aimags and the Capital by Aimag and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_031V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 23,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:12:01+00:00",
+"title": "CARBON DIOXIDE EMISSIONS PER CAPITA, ton/person by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_032V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:12:10+00:00",
+"title": "AVERAGE DAILY CONCENTRATION OF NITROGEN DIOXIDE IN THE ATMOSPHERE OF ULAANBAATAR IN WINTER PERIOD, mkg/m3 by National av"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_033V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:12:19+00:00",
+"title": "AVERAGE CONCENTRATION OF SULPHURE DIOXIDE IN THE ATMOSPHERE OF ULAANBAATAR IN WINTER PERIOD, mkg/m3 by National average "
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_034V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:12:28+00:00",
+"title": "PROPORTION OF PROTECTED SURFACE WATER SOURCES by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_035V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 7,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:12:37+00:00",
+"title": "NUMBER OF PROTECTED AND REHABILITATED WATER SOURCES by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_036V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 112,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:12:46+00:00",
+"title": "PROPORTION OF POPULATION WITHOUT ACCESS TO SAFE DRINKING WATER SOURCES, by aimags and the Capital by Aimag and Time (Ann"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_037V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 112,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:12:54+00:00",
+"title": "PROPORTION OF POPULATION WITHOUT ACCESS TO IMPROVED SANITATION FACILITIES, by aimags and the Capital by Aimag and Time ("
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_038V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 28,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:13:02+00:00",
+"title": "PROPORTION OF POPULATION LIVING IN HOUSES AND APARTMENTS WITH CONNECTIONS TO ENGINEERING SERVICE NETWORKS (ELECTRICITY, "
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_039V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 20,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:13:11+00:00",
+"title": "PROPORTION OF OFFICIAL DEVELOPMENT ASSISTANCE (ODA) PROVIDED TO HELP BUILD TRADE CAPACITY by National average and Time ("
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_040V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:13:20+00:00",
+"title": "PROPORTION OF ODA TO BASIC SOCIAL SERVICES by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_041V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:13:29+00:00",
+"title": "PERCENTAGE OF EXPORT IN GROSS DOMESTIC PRODUCT (GDP) by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_042V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 25,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:13:38+00:00",
+"title": "FINANCIAL DEEPENING (RATIO OF MONEY SUPPLY TO GDP) by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_043V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:13:46+00:00",
+"title": "PROPORTION OF ODA IN GROSS NATIONAL INCOME by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_044V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 10,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:13:55+00:00",
+"title": "PROPORTION OF TRANSIT FREIGHT IN RAILWAY TRANSPORTATION by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_045V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:14:04+00:00",
+"title": "PROPORTION OF GOVERNMENT EXTERNAL DEBT IN GDP by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_046V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:14:13+00:00",
+"title": "PROPORTION OF GOVERNMENT EXTERNAL DEBT IN EXPORT by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_047V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:14:22+00:00",
+"title": "PROPORTION OF EXTERNAL DEBT IN GOVERNMENT REVENUE by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_048V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1755.zip",
+"at": "2026-12-21T18:14:31+00:00",
+"title": "GOVERNMENT EXTERNAL DEBT SERVICE AS A PERCENTAGE OF EXPORTS OF GOODS AND SERVICES by National average and Time (Annual)"
 }
 },
 "batches": [
@@ -10738,12 +11698,17 @@
 "file": "nso_20261221-1721.zip",
 "tables": 120,
 "at": "20261221-1721"
+},
+{
+"file": "nso_20261221-1755.zip",
+"tables": 120,
+"at": "20261221-1755"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 1334,
+"ok": 1454,
 "failed": 1,
-"cells": 46594233
+"cells": 46914229
 }
 }
