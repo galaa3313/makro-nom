@@ -72,6 +72,7 @@
   <!-- ===== 3. Автомат шалгалт ===== -->
   <section class="pane" id="pane-ck">
     <div class="card"><h2>🎯 Шалгуурт хүрэх үү?</h2><div id="ck-res"></div></div>
+    <div class="card" id="ck-real" hidden><h2>❌ Энэ салбарт бодитоор юунаас болж хасагддаг вэ?</h2><div id="ck-rej"></div></div>
     <div class="card"><h2>🗓 Хугацааны төлөвлөгөө</h2><div id="ck-time"></div></div>
     <div class="card"><h2>☑ Бүрдүүлэх баримтын шалгах хуудас</h2><p class="sub">Чагт энэ тендерийн хувьд хадгалагдана.</p><ul class="chk" id="ck-list"></ul></div>
   </section>
@@ -138,6 +139,8 @@ function table(name) {                                                          
 document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { D[b.dataset.add].push({}); save(); table(b.dataset.add); });   // мөр нэмэх
 
 // ===== 4. Автомат шалгалт =====
+let REJ = null;                                                                      // сайтын data/tenders_latest.json (байвал)
+fetch("data/tenders_latest.json").then(r => r.ok ? r.json() : null).then(d => { REJ = d; }).catch(() => {});
 const EXTRA = {                                                                      // төрөл бүрийн нэмэлт баримт
   works: ["Үнийн санал, төсвийн задаргаа (тоо хэмжээний жагсаалтаар)", "Ажлын график, арга зүй (ТӨХ шаардсан бол)"],
   goods: ["Санал болгож буй бараа техникийн тодорхойлолтод нийцэхийг нотлох баримт (брошур, гэрчилгээ)", "Нийлүүлэх хуваарь", "Сэлбэг хэрэгслийн жагсаалт (шаардсан бол)", "Дээж (ТӨХ шаардсан бол)"],
@@ -173,6 +176,12 @@ function check() {
   h += row(null, `Төрөл: ${KIND[T.kind || "works"]}`, KNOTE[T.kind || "works"]);
   if (!D.staff.some(r => r.name)) h += row(false, "Гол ажилтан бүртгээгүй", "1-р алхамд Маягт 2-ыг бөглөнө.");
   $("ck-res").innerHTML = h;
+  // Шилэн дансны сүүлийн 3 сарын албан тайлбараас — энэ салбарын хасагдсан шалтгааны тоо
+  const R = REJ?.stats?.[T.kind || "works"]?.reasons || [];
+  $("ck-real").hidden = !R.length;
+  if (R.length) $("ck-rej").innerHTML = R.filter(r => !/эрэмбэ/.test(r[0])).slice(0, 6).map(([c, n, ex]) =>
+    `<details style="margin:5px 0"><summary><b>${esc(c)}</b> — ${n} удаа</summary>${ex.map(e => `<p class="sub">«${esc(e)}»</p>`).join("")}</details>`).join("") +
+    `<p class="sub">Эх сурвалж: Шилэн данс 1831-р маягт (${esc(REJ.months?.join(", ") || "")}). Нэрсийг нууцалсан.</p>`;
   // Хугацааны төлөвлөгөө — нээх огнооноос ухрааж тооцно
   if (T.open) {
     const o = new Date(T.open), now = new Date(), dd = Math.ceil((o - now) / 864e5);
