@@ -487,6 +487,10 @@ if "deposit" in FIN:
 bp = os.path.join(D, "bonds.json")
 if os.path.exists(bp):
     BJ = json.load(open(bp, encoding="utf-8"))
+    today_s = datetime.now(UB).date().isoformat()
+    for b in BJ["bonds"]:                                           # хугацаа нь өнгөрсөн бол автоматаар «төлөгдсөн»
+        if b.get("maturity") and b["maturity"] < today_s and b.get("outstanding"):
+            b["outstanding"], b["status"] = 0, "Хугацаа дууссан (автомат)"
     live = [b for b in BJ["bonds"] if b.get("outstanding")]          # үлдэгдэлтэй бондууд
     years = {}
     for b in live:

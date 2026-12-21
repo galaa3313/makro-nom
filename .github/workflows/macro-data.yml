@@ -40,6 +40,13 @@ jobs:
           FORCE_REPORT: ${{ github.event.inputs.force_report || '0' }}
         run: python scripts/fetch_all.py
 
+      # 4а. Дохио: ханш, нөөц, хүү өөрчлөгдвөл ба бондын хугацаа/мэдээ → Telegram + data/alerts.json
+      - name: Дохио
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/alerts.py || echo "дохио алдаатай"
+
       # 4б. Дашбоардыг шинэ өгөгдлөөр дахин бүтээнэ (GitHub Pages дээр шууд харагдана)
       - name: Дашбоард
         run: python scripts/build_dashboard.py || echo "дашбоард бүтээж чадсангүй"

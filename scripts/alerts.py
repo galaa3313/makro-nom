@@ -1,0 +1,220 @@
+"""
+Дохиоллын систем: үзүүлэлт өөрчлөгдөхөд Telegram-аар мэдэгдэж, data/alerts.json-д бичнэ (дашбоардын 🔔).
+
+Ажиллах дараалал:
+  1) Одоогийн утгуудыг цуглуулна (macro.json — өдөр бүр, analysis.json + explorer — сар бүр)
+  2) Өмнөх утгатай (data/alerts_state.json) харьцуулж, data/alert_rules.json-ийн босгыг давбал дохио
+  3) Бондын хугацаа дуусахаас 90/30/7 хоногийн өмнө сануулна
+  4) Шинэ бондын мэдээ (Google News RSS) шүүж, шинэ гарчиг гарвал мэдэгдэнэ (баталгаажуулахыг танд үлдээнэ)
+Томьёо: өөрчлөлт % = (шинэ ÷ хуучин − 1) × 100; |өөрчлөлт| ≥ босго → дохио.
+"""
+import json, os, sys, re, html                                    # стандарт сангууд
+from datetime import datetime, timedelta, timezone, date
+from xml.etree import ElementTree as ET                           # RSS задлах
+from urllib.parse import quote
+import requests                                                   # HTTP
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "data")
+UB = timezone(timedelta(hours=8))                                 # Улаанбаатарын цаг
+NOW = datetime.now(UB)
+RULES = json.load(open(os.path.join(D, "alert_rules.json"), encoding="utf-8"))
+SP = os.path.join(D, "alerts_state.json")                         # өмнөх утгууд
+AP = os.path.join(D, "alerts.json")                               # дохионы түүх
+STATE = json.load(open(SP, encoding="utf-8")) if os.path.exists(SP) else {"values": {}, "sent": [], "news": []}
+HIST = json.load(open(AP, encoding="utf-8")) if os.path.exists(AP) else {"alerts": []}
+NEW = []                                                          # энэ удаагийн шинэ дохионууд
+
+
+def load(p):
+    """JSON файл уншина (байхгүй бол хоосон)."""
+    p = os.path.join(D, p)
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def last_of(ds_name, name):
+    """Судлаачийн JSON-оос нэрээр цувааны сүүлийн (огноо, утга)."""
+    ds = load(os.path.join("explorer", ds_name + ".json"))
+    for s in ds.get("series", []):
+        if " · ".join(s["k"]) == name:
+            pts = [(t, v) for t, v in zip(ds["times"], s["v"]) if v is not None]
+            return pts[-1] if pts else (None, None)
+    return (None, None)
+
+
+def collect():
+    """Бүх хянах үзүүлэлтийн одоогийн утгыг {түлхүүр: (утга, хугацаа)} болгож буцаана."""
+    m, a = load("macro.json"), load("analysis.json")
+    v = {}
+    fx = m.get("fx", {})
+    for k in ("usd", "cny"):
+        if fx.get(k):
+            v[k] = (fx[k], fx.get("date"))
+    if m.get("reserves", {}).get("value"):
+        v["reserves"] = (m["reserves"]["value"], m["reserves"].get("period"))
+    if m.get("policy_rate", {}).get("value") is not None:
+        v["policy_rate"] = (m["policy_rate"]["value"], m["policy_rate"].get("period"))
+    if m.get("cpi_yoy", {}).get("value") is not None:
+        v["cpi"] = (m["cpi_yoy"]["value"], m["cpi_yoy"].get("period"))
+    G = {g["key"]: g for g in a.get("goods", [])}
+    for key, gk in (("ai92", "Gasoline, AI-92"), ("diesel", "Diesel"), ("mutton", "Mutton, with bones"),
+                    ("beef", "Beef, with bones"), ("flour", "Flour, first grade"), ("rice", "Rice")):
+        if gk in G:
+            v[key] = (G[gk]["last"], G[gk]["period"])
+    F = a.get("finance", {})
+    if F.get("deposit"):
+        v["dep12"] = (F["deposit"]["mnt12"], F["deposit"]["period"])
+    if F.get("loan_rate", {}).get("mnt_new"):
+        v["loan_new"] = (F["loan_rate"]["mnt_new"], F.get("loans", {}).get("period"))
+    t, x = last_of("mb_money", "М2 мөнгө")
+    if x:
+        v["m2"] = (round(x / 1e6, 2), t)                           # сая ₮ → их наяд ₮
+    t, x = last_of("mb_money", "М2 мөнгө › Бусад харилцах, хадгаламж › Хадгаламж (төгрөг) › Иргэдийн хадгаламж (төгрөг)")
+    if x:
+        v["deposits"] = (round(x / 1e6, 2), t)
+    L = F.get("loans", {})
+    if L.get("total_bn"):
+        v["loans"] = (round(L["total_bn"] / 1000, 2), L.get("period"))
+        v["npl"] = (L.get("npl"), L.get("period"))
+    M = F.get("mortgage", {})
+    if M.get("total_bn"):
+        v["mortgage"] = (round(M["total_bn"] / 1000, 2), M.get("period"))
+    X = F.get("debt", {})
+    if X.get("gov", {}).get("Total"):
+        v["gov_debt"] = (round(X["gov"]["Total"] / 1000, 2), X.get("period"))
+    if X.get("ext", {}).get("Total"):
+        v["ext_debt"] = (X["ext"]["Total"], X.get("period"))
+        v["ext_debt_banks"] = (X["ext"].get("Deposit-taking corporations, except the Central Bank"), X.get("period"))
+        v["ext_debt_other"] = (X["ext"].get("Other sectors"), X.get("period"))
+    B = a.get("bonds", {})
+    if B.get("total"):
+        v["bonds_total"] = (B["total"], B.get("checked"))
+    return {k: x for k, x in v.items() if x[0] is not None}
+
+
+def add(kind, title, text, key=None):
+    """Шинэ дохио нэмнэ. kind: up (өсөлт) / down (бууралт) / info / bond."""
+    NEW.append({"time": NOW.isoformat(timespec="minutes"), "kind": kind, "title": title, "text": text, "key": key})
+
+
+def check_values(cur):
+    """Өмнөх утгатай харьцуулж дүрэм бүрээр шалгана."""
+    prev = STATE.setdefault("values", {})
+    for r in RULES["rules"]:
+        k = r["key"]
+        if k not in cur:
+            continue
+        val, per = cur[k]
+        old = prev.get(k)
+        if old is None:                                           # анх удаа → зөвхөн хадгална
+            prev[k] = {"v": val, "p": per}
+            continue
+        ov = old["v"]
+        if ov == val:
+            continue
+        d_abs, d_pct = val - ov, (val / ov - 1) * 100 if ov else 0
+        hit = (r.get("pct") is not None and abs(d_pct) >= r["pct"]) or (r.get("abs") is not None and abs(d_abs) >= r["abs"])
+        if r.get("dir") == "up" and d_abs < 0:
+            hit = False
+        crossed = [lv for lv in r.get("levels", []) if (ov < lv <= val) or (val < lv <= ov)]   # түвшин давсан эсэх
+        if hit or crossed:
+            arrow = "▲" if d_abs > 0 else "▼"
+            fmtv = lambda x: f"{x:,.2f}" if abs(x) < 100 else f"{x:,.0f}"
+            txt = f"{fmtv(ov)} → {fmtv(val)} {r['unit']} ({arrow} {d_pct:+.1f}%)" + (f" · {per}" if per else "")
+            if crossed:
+                txt += " · ⚠ " + ", ".join(f"{fmtv(c)} {r['unit']} түвшинг {'давлаа' if d_abs > 0 else 'доош орлоо'}" for c in crossed)
+            add("up" if d_abs > 0 else "down", f"{arrow} {r['label']}", txt, k)
+            prev[k] = {"v": val, "p": per}                         # дохио өгсний дараа шинэ суурь
+        elif per != old.get("p"):
+            prev[k] = {"v": val, "p": per}                         # шинэ үеийн өгөгдөл → суурийг шинэчилнэ
+
+
+def check_bonds():
+    """Бондын хугацаа дуусахыг сануулна (90/30/7 хоног)."""
+    bj = load("bonds.json")
+    sent = set(STATE.setdefault("sent", []))
+    for b in bj.get("bonds", []):
+        if not b.get("outstanding") or not b.get("maturity"):
+            continue
+        try:
+            md = date.fromisoformat(b["maturity"][:10])
+        except ValueError:
+            continue
+        left = (md - NOW.date()).days
+        for dd in RULES.get("bond_reminders_days", [90, 30, 7]):
+            tag = f"{b['name']}|{dd}"
+            if 0 <= left <= dd and tag not in sent:
+                add("bond", f"📜 {b['issuer']}: бонд {left} хоногийн дараа дуусна",
+                    f"{b['name']} · {b.get('coupon') or '—'}% · {b['outstanding']} сая $ · {b['maturity']}. Төлөх эсвэл дахин санхүүжүүлэх үед доллар гарна → ханшид нөлөө.", "bond")
+                sent.add(tag)
+                break                                             # хамгийн ойрын сануулга л
+        if left < 0 and f"{b['name']}|done" not in sent:
+            add("bond", f"✅ {b['issuer']}: бонд хугацаа дууссан", f"{b['name']} ({b['maturity']}). Бүртгэлд «төлөгдсөн» гэж тэмдэглэнэ үү.", "bond")
+            sent.add(f"{b['name']}|done")
+    STATE["sent"] = sorted(sent)
+
+
+def check_bond_news():
+    """Google News RSS-ээс Монголын бондын шинэ мэдээ хайна (гарчиг давхардуулахгүй)."""
+    seen = set(STATE.setdefault("news", []))
+    found = []
+    kw = re.compile(r"bond|notes|бонд|үнэт цаас", re.I)
+    mn = re.compile(r"mongol|монгол|golomt|голомт|khan bank|хаан банк|tdb|ххб|xac|хас банк|state bank|төрийн банк|bogd|богд|mik|мик|dbm|хөгжлийн банк|tsetsens|цэцэнс|erdenes|эрдэнэс|ulaanbaatar|нийслэл", re.I)
+    for q in RULES.get("bond_news_queries", []):
+        lang = "mn" if re.search(r"[а-яөү]", q, re.I) else "en"
+        url = f"https://news.google.com/rss/search?q={quote(q)}+when:30d&hl={lang}&gl=MN&ceid=MN:{lang}"
+        try:
+            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 makro-nom"})
+            root = ET.fromstring(r.content)
+        except Exception as e:
+            print("RSS алдаа:", q, e, file=sys.stderr)
+            continue
+        for it in root.iter("item"):
+            t = html.unescape(it.findtext("title") or "")
+            link = it.findtext("link") or ""
+            if not (kw.search(t) and mn.search(t)):
+                continue
+            key = re.sub(r"\W+", "", t.lower())[:80]
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append({"title": t, "link": link, "date": it.findtext("pubDate") or ""})
+    if found and STATE.get("news_init"):                          # анхны ажиллагаанд хуучин мэдээг дохио болгохгүй
+        for f in found[:8]:
+            add("bond", "📰 Бондын шинэ мэдээ", f"{f['title']} — {f['link']}", "bond_news")
+    STATE["news_init"] = True
+    STATE["news"] = sorted(seen)[-800:]
+    bn = load("bond_news.json") or {"items": []}
+    bn["items"] = (found + bn["items"])[:60]
+    json.dump(bn, open(os.path.join(D, "bond_news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def telegram(lines):
+    """Шинэ дохионуудыг нэг мессеж болгон Telegram руу илгээнэ."""
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    if not tok or not chat:
+        print("Telegram тохируулаагүй — алгаслаа")
+        return
+    text = "🔔 Макро дохио\n\n" + "\n\n".join(lines) + "\n\nДэлгэрэнгүй: https://galaa3313.github.io/makro-nom/"
+    try:
+        requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
+                      json={"chat_id": chat, "text": text[:4000], "disable_web_page_preview": True}, timeout=30)
+    except Exception as e:
+        print("Telegram алдаа:", e, file=sys.stderr)
+
+
+if __name__ == "__main__":
+    check_values(collect())
+    check_bonds()
+    if "--no-news" not in sys.argv:
+        check_bond_news()
+    STATE["checked"] = NOW.isoformat(timespec="minutes")
+    json.dump(STATE, open(SP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    HIST["alerts"] = (NEW + HIST.get("alerts", []))[:150]       # сүүлийн 150 дохио
+    HIST["checked"] = STATE["checked"]
+    json.dump(HIST, open(AP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"🔔 {len(NEW)} шинэ дохио")
+    for n in NEW:
+        print(" ", n["title"], "—", n["text"])
+    if NEW:
+        telegram([f"{n['title']}\n{n['text']}" for n in NEW])

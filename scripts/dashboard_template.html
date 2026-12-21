@@ -90,9 +90,25 @@
   .note{font-size:14px}
   .scroll{overflow-x:auto} details summary{cursor:pointer}
   .warn{font-size:12.5px;color:var(--mut);margin-top:16px}
+  /* 🔔 Дохионы хонх ба самбар */
+  #bell{position:fixed;right:14px;bottom:16px;z-index:20;width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+  #bell b{position:absolute;top:-4px;right:-4px;background:var(--hl);color:#fff;font-size:12px;border-radius:99px;padding:2px 7px}
+  #apanel{position:fixed;right:10px;bottom:80px;z-index:21;width:min(420px,calc(100vw - 20px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px;display:none}
+  #apanel.on{display:block}
+  .al{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px} .al .t{font-weight:700} .al.up .t{color:var(--bad)} .al.down .t{color:var(--good)} .al.new{background:#fff8e6;border-radius:8px;padding:8px}
+  .al .d{color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
+<!-- 🔔 Дохионы хонх: дарахад сүүлийн дохионууд харагдана -->
+<button id="bell" title="Дохио" aria-label="Дохио">🔔<b id="bell-n" hidden></b></button>
+<div id="apanel" role="dialog" aria-label="Дохионы жагсаалт">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>🔔 Дохио, мэдэгдэл</b><button class="btn" onclick="$('apanel').classList.remove('on')">✕</button></div>
+  <p class="sub" id="al-sub" style="margin:4px 0"></p>
+  <div class="btns" style="margin:6px 0"><button class="btn" id="al-perm">🔔 Хөтчийн мэдэгдэл асаах</button><button class="btn" onclick="document.querySelector('.tab[data-p=fin]').click();$('apanel').classList.remove('on');setTimeout(()=>$('bond-card').scrollIntoView(),50)">📜 Бондын хэсэг</button></div>
+  <div id="al-list"></div>
+  <details class="box"><summary><b>Дохио хэзээ ирдэг вэ?</b></summary><div id="al-rules" style="font-size:12.5px"></div></details>
+</div>
 <!-- Табын мөр: дашбоард / ном / код ба заавар -->
 <nav class="tabs" role="tablist">
   <button class="tab on" data-p="dash">📊 Дашбоард</button>
@@ -964,6 +980,36 @@ function renderBonds(f = "all") {
   }).join("");
 }
 
+
+// ----- 10.8 Дохио, мэдэгдэл (🔔) -----
+const AL = /*ALERTS*/null;                                                 // data/alerts.json (GitHub Actions бичнэ)
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }   // хадгалах санах ой (алдаанаас хамгаална)
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function renderAlerts() {
+  if (!AL) { $("bell").hidden = true; return; }
+  const seen = lsGet("al_seen") || "";                                     // сүүлд үзсэн дохионы цаг
+  const fresh = AL.alerts.filter(a => a.time > seen);                      // шинэ (үзээгүй) дохионууд
+  $("bell-n").hidden = !fresh.length; $("bell-n").textContent = fresh.length;
+  $("al-sub").textContent = `Сүүлд шалгасан: ${(AL.checked || "").replace("T", " ")} · Telegram-аар мөн ирнэ`;
+  $("al-list").innerHTML = (AL.alerts.length ? AL.alerts.map(a => `<div class="al ${a.kind} ${a.time > seen ? "new" : ""}">
+      <div class="t">${esc(a.title)}</div><div>${esc(a.text).replace(/(https?:\/\/\S+)/g, '<a href="$1" target="_blank" rel="noopener">холбоос</a>')}</div><div class="d">${a.time.replace("T", " ")}</div></div>`).join("")
+    : "<p class='sub'>Одоогоор дохио алга.</p>") +
+    (AL.news?.length ? `<h4 style="margin:12px 0 4px">📰 Бондын сүүлийн мэдээ (шалгах шаардлагатай)</h4>` + AL.news.slice(0, 8).map(n => `<div class="al"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="d">${esc((n.date || "").slice(0, 16))}</div></div>`).join("") : "");
+  $("al-rules").innerHTML = "<ul>" + AL.rules.map(r => `<li><b>${esc(r.label)}</b>: ${r.pct != null ? `±${r.pct}%` : `±${r.abs} ${esc(r.unit)}`}-аас их өөрчлөгдвөл${r.levels ? `, эсвэл ${r.levels.map(l => fmt(l)).join(" / ")} ${esc(r.unit)} түвшинг давбал` : ""}</li>`).join("") +
+    "<li><b>Бонд</b>: хугацаа дуусахаас 90, 30, 7 хоногийн өмнө; шинэ бондын мэдээ гарвал</li></ul><p>Босгыг <code>data/alert_rules.json</code> файлд өөрчилнө.</p>";
+  // Хөтчийн мэдэгдэл: зөвшөөрөл өгсөн бол шинэ дохио бүрийг гаргана
+  if (fresh.length && "Notification" in window && Notification.permission === "granted" && lsGet("al_notified") !== fresh[0].time) {
+    fresh.slice(0, 3).forEach(a => { try { new Notification(a.title, {body: a.text.slice(0, 180)}); } catch (e) {} });
+    lsSet("al_notified", fresh[0].time);
+  }
+  $("al-perm").hidden = !("Notification" in window) || Notification.permission === "granted";
+}
+$("bell").onclick = () => {                                                // хонх дарахад самбар нээгдэж, бүгдийг «үзсэн» болгоно
+  $("apanel").classList.toggle("on");
+  if (AL?.alerts?.length) { lsSet("al_seen", AL.alerts[0].time); setTimeout(() => { $("bell-n").hidden = true; }, 400); }
+};
+$("al-perm").onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} renderAlerts(); };
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
@@ -1174,7 +1220,7 @@ async function openExplorer(name) {                                       // б�
 let exInit = false;
 document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
 
-renderAdvice(); renderFin(); renderBonds(); renderPrices();
+renderAdvice(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
 

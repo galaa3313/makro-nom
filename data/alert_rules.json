@@ -1,0 +1,37 @@
+{
+ "_about": "Дохиоллын дүрэм. pct = өмнөх утгаас хэдэн %-иар өөрчлөгдвөл дохио өгөх; abs = хэдэн нэгжээр; levels = давж гарвал дохио өгөх түвшнүүд; dir = up (зөвхөн өсөлт) / both (өсөлт, бууралт). Тоог өөрчилж мэдрэмжийг тохируулна.",
+ "rules": [
+  {"key": "usd", "label": "Долларын ханш", "unit": "₮", "pct": 0.7, "dir": "both", "levels": [3650, 3700, 3800, 3900, 4000]},
+  {"key": "cny", "label": "Юанийн ханш", "unit": "₮", "pct": 1.0, "dir": "both"},
+  {"key": "reserves", "label": "Валютын нөөц", "unit": "сая $", "pct": 3.0, "dir": "both", "levels": [8000, 7000]},
+  {"key": "policy_rate", "label": "Бодлогын хүү", "unit": "%", "abs": 0.25, "dir": "both"},
+  {"key": "cpi", "label": "Инфляц", "unit": "%", "abs": 0.5, "dir": "both", "levels": [10, 15, 20]},
+  {"key": "ai92", "label": "АИ-92 бензин (УБ)", "unit": "₮", "pct": 2.0, "dir": "both", "levels": [3000, 3500, 4000]},
+  {"key": "diesel", "label": "Дизель түлш (УБ)", "unit": "₮", "pct": 2.0, "dir": "both", "levels": [5000, 6000]},
+  {"key": "mutton", "label": "Хонины мах (УБ, кг)", "unit": "₮", "pct": 5.0, "dir": "both"},
+  {"key": "beef", "label": "Үхрийн мах (УБ, кг)", "unit": "₮", "pct": 5.0, "dir": "both"},
+  {"key": "flour", "label": "Гурил 1-р (УБ, кг)", "unit": "₮", "pct": 3.0, "dir": "both"},
+  {"key": "rice", "label": "Цагаан будаа (УБ, кг)", "unit": "₮", "pct": 3.0, "dir": "both"},
+  {"key": "dep12", "label": "Шинэ 12 сарын хадгаламжийн хүү (₮)", "unit": "%", "abs": 0.3, "dir": "both"},
+  {"key": "loan_new", "label": "Шинэ зээлийн хүү (₮)", "unit": "%", "abs": 0.3, "dir": "both"},
+  {"key": "m2", "label": "Мөнгөний нийлүүлэлт (М2)", "unit": "их наяд ₮", "pct": 2.0, "dir": "both"},
+  {"key": "deposits", "label": "Иргэдийн төгрөгийн хадгаламж", "unit": "их наяд ₮", "pct": 2.0, "dir": "both"},
+  {"key": "loans", "label": "Банкны нийт зээл", "unit": "их наяд ₮", "pct": 2.0, "dir": "both"},
+  {"key": "mortgage", "label": "Ипотекийн зээл", "unit": "их наяд ₮", "pct": 2.0, "dir": "both"},
+  {"key": "npl", "label": "Чанаргүй зээлийн хувь", "unit": "%", "abs": 0.3, "dir": "both"},
+  {"key": "gov_debt", "label": "Засгийн газрын өр", "unit": "их наяд ₮", "pct": 2.0, "dir": "both"},
+  {"key": "ext_debt", "label": "Нийт гадаад өр", "unit": "сая $", "pct": 2.0, "dir": "both"},
+  {"key": "ext_debt_banks", "label": "Банкуудын гадаад өр", "unit": "сая $", "pct": 5.0, "dir": "both"},
+  {"key": "ext_debt_other", "label": "Компаниудын гадаад өр", "unit": "сая $", "pct": 5.0, "dir": "both"},
+  {"key": "bonds_total", "label": "Гадаад бондын нийт үлдэгдэл", "unit": "сая $", "pct": 0.1, "dir": "both"}
+ ],
+ "bond_reminders_days": [90, 30, 7],
+ "bond_news_queries": [
+  "Mongolia bond priced notes",
+  "Mongolian bank senior notes",
+  "Development Bank of Mongolia notes",
+  "Mongolia sovereign bond tender offer",
+  "Монгол бонд гаргалаа ам.доллар",
+  "олон улсын зах зээлд бонд Монгол банк"
+ ]
+}

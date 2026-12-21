@@ -45,7 +45,12 @@ BOOK = os.getenv("BOOK_URL", "book.html")                             # ном �
 MACRO = json.load(open(os.path.join(ROOT, "data", "macro.json"), encoding="utf-8"))   # өдөр бүрийн өгөгдөл
 PAGES = "https://galaa3313.github.io/makro-nom/"
 ap = os.path.join(ROOT, "data", "analysis.json")                    # салбарын шинжилгээ
-ANALYSIS = json.load(open(ap, encoding="utf-8")) if os.path.exists(ap) else None                     # GitHub Pages хаяг
+ANALYSIS = json.load(open(ap, encoding="utf-8")) if os.path.exists(ap) else None
+def _j(n):                                                          # data/ доторх JSON-ыг уншина (байхгүй бол None)
+    q = os.path.join(ROOT, "data", n)
+    return json.load(open(q, encoding="utf-8")) if os.path.exists(q) else None
+ALERTS = {"alerts": (_j("alerts.json") or {}).get("alerts", [])[:60], "checked": (_j("alerts.json") or {}).get("checked"),
+          "news": (_j("bond_news.json") or {}).get("items", [])[:20], "rules": (_j("alert_rules.json") or {}).get("rules", [])}                     # GitHub Pages хаяг
 
 html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="utf-8").read()
 html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
@@ -58,6 +63,7 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*MACRO*/null", json.dumps(MACRO, ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*PAGES*/\"\"", json.dumps(PAGES))
             .replace("/*ANALYSIS*/null", json.dumps(ANALYSIS, ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*ALERTS*/null", json.dumps(ALERTS, ensure_ascii=False).replace("</", "<\\/"))
             # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
             .replace("/*FILES*/[]", json.dumps(files, ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")))

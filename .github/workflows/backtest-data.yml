@@ -11,6 +11,9 @@ on:
       - "scripts/data_fetch.py"       # судалгааны өгөгдөл
       - "scripts/mb_fetch.py"         # Монголбанкны хүү, зээл, ипотек
       - "scripts/analysis.py"         # шинжилгээ
+      - "scripts/alerts.py"           # дохио
+      - "data/bonds.json"             # бондын бүртгэл
+      - "data/alert_rules.json"       # дохионы босго
   workflow_dispatch:                  # гараар ажиллуулах
 
 permissions:
@@ -38,7 +41,13 @@ jobs:
         run: |
           python scripts/model.py
           python scripts/analysis.py || echo "шинжилгээ алдаатай"
-          python scripts/build_dashboard.py
+      - name: Дохио (үнэ, хүү, зээл, өр, бонд)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/alerts.py || echo "дохио алдаатай"
+      - name: Дашбоард
+        run: python scripts/build_dashboard.py
       - name: Хадгалах
         run: |
           git config user.name "macro-bot"
