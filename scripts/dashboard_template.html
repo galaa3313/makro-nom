@@ -455,7 +455,7 @@ function renderLive() {
   $("live").innerHTML = IND.map((d, i) => {
     const c = d.cur(m), p = d.prev(m), v = verdict(d, c, p);
     if (c == null) return "";
-    const chTxt = v.ch == null ? "" : `<span class="${v.cls}">${v.ch > 0 ? "▲" : v.ch < 0 ? "▼" : "■"} ${fmt(Math.abs(v.pct ?? 0), 1)}%</span>`;
+    const chTxt = v.ch == null ? "" : `<span class="${v.cls}">${v.ch > 0 ? "▲" : v.ch < 0 ? "▼" : "■"} ${d.unit === "%" ? fmt(Math.abs(v.ch), 2) + " пп" : fmt(Math.abs(v.pct ?? 0), 1) + "%"}</span>`;   // хувьт үзүүлэлтэд пунктээр
     return `<button class="it ind" data-i="${i}">
       <div class="l">${impTag(d.impact)}${esc(d.name)}</div>
       <div class="v">${fmt(c, d.dec)}${d.unit}</div>
