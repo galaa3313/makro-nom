@@ -83,6 +83,20 @@
    "dir": "both"
   },
   {
+   "key": "border_diesel",
+   "label": "Дизелийн хилийн үнэ (ҮСХ гааль)",
+   "unit": "$/т",
+   "pct": 5.0,
+   "dir": "both"
+  },
+  {
+   "key": "border_petrol",
+   "label": "Бензиний хилийн үнэ (ҮСХ гааль)",
+   "unit": "$/т",
+   "pct": 5.0,
+   "dir": "both"
+  },
+  {
    "key": "beef",
    "label": "Үхрийн мах (УБ, кг)",
    "unit": "₮",

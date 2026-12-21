@@ -204,6 +204,50 @@ if FN:
             s["price"] = round(FN["ai92"]["price"] * (1 + s["pct"] / 100))
 
 
+# ---------------------------------------------------------------- 11б. Хилийн (гаалийн) дундаж үнэ — ҮСХ импорт
+# Томьёо: сарын хилийн үнэ $/т = Δ(үнийн дүн, мянган $) ÷ Δ(тоо хэмжээ, мянган тн)  (хүснэгт нь оны эхнээс өссөн дүнтэй)
+BORDER = {}
+im = load_ex("imports_main")
+if im:
+    T_ = im["times"]
+    def cum(ind, com):
+        for s_ in im["series"]:
+            if s_["k"] == [ind, com]:
+                return dict(zip(T_, s_["v"]))
+        return {}
+    for key, com in (("diesel", "Diesel /thous.t/"), ("petrol", "Petrol /thous.t/"), ("jet", "Jet fuel /thous.t/")):
+        V, Q = cum("Value(USD.thous)", com), cum("Volume", com)
+        rows = []
+        for t_ in T_:
+            y_, m_ = t_.split("-")
+            pv = f"{y_}-{int(m_) - 1:02d}" if m_ != "01" else None   # 1-р сар бол өссөн дүн = сарын дүн
+            if V.get(t_) is None or Q.get(t_) is None:
+                continue
+            dv = V[t_] - (V.get(pv) or 0) if pv else V[t_]
+            dq = Q[t_] - (Q.get(pv) or 0) if pv else Q[t_]
+            if dq and dq > 0.5:
+                rows.append({"t": t_, "usd_t": round(dv / dq), "kt": round(dq, 1)})
+        BORDER[key] = rows
+    OUT["border"] = {k: v[-48:] for k, v in BORDER.items()}
+
+
+# ---------------------------------------------------------------- 11в. Сар бүрийн өртөг ба жижиглэнгийн үнийн зөрүү
+# Томьёо: илүү/дутуу ₮/л = жижиглэнгийн үнэ ÷ 1.1 − хилийн үнэ × ханш ÷ литр/т − 400₮ (тээвэр, түгээлт, ердийн ашиг) − татвар
+if BORDER:
+    gap = {}
+    for key, gk, LT in (("petrol", "Gasoline, AI-92", 1342), ("diesel", "Diesel", 1190)):
+        rs = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": gk})
+        rs = rs[~rs.index.duplicated()] if rs is not None else None
+        out = []
+        for r in BORDER.get(key, [])[-24:]:
+            pp = pd.Period(r["t"], "M")
+            if rs is None or pp not in rs.index or pp not in usd.index:
+                continue
+            cost = r["usd_t"] * float(usd[pp]) / LT
+            out.append({"t": r["t"], "border": r["usd_t"], "cost": round(cost), "retail": round(float(rs[pp])),
+                        "gap": round(float(rs[pp]) / 1.1 - cost - 400)})
+        gap[key] = out
+    OUT["fuel_gap"] = gap
 # ---------------------------------------------------------------- 12. Дизелийн тусдаа загвар
 # Томьёо: жижиглэнгийн үнэ = (хилийн үнэ $/т × ханш ÷ 1190 л/т + зардал 400₮ + татвар) × 1.1 (НӨАТ)
 #         хилийн үнэ $/т ≈ Brent $/баррель × 7.45 (баррель/т) + «нэмэгдэл» (дизелийн хомсдол, өвлийн дизель, тээвэр)
@@ -223,11 +267,21 @@ if dz is not None and "fuel" in OUT:
     L_T, C_L, BBL = 1190, 400, 7.45                                  # литр/тонн, зардал ₮/л, баррель/тонн
     now = FN.get("diesel", {}).get("price") or float(dz.iloc[-1])
     br_now = float(brent.iloc[-1]); fx_fc = BASE * (1 + FC / 100)
-    border_known = {"summer": 1253, "winter": 1551, "brent_oct": float(brent[pd.Period("2026-10", "M")]) if pd.Period("2026-10", "M") in brent.index else 125.0}
-    prem_crisis = border_known["winter"] - border_known["brent_oct"] * BBL        # 2026 өвлийн нэмэгдэл ($/т)
-    # Хямралаас өмнөх «хэвийн» нэмэгдэл: 2025.11-ний 3,140₮ үнээс урвуу тооцоо (татвар ~150₮/л гэж үзэв)
-    fx25 = float(usd[pd.Period("2025-11", "M")]); br25 = float(brent[pd.Period("2025-11", "M")])
-    prem_norm = ((3140 / 1.1 - C_L - 150) * L_T / fx25) - br25 * BBL
+    # Нэмэгдэл = хилийн бодит үнэ (ҮСХ гааль) − 7.45 × Brent (хилийн үнэ 1–2 сар хоцорч тогтдог тул өмнөх 2 сарын дундаж Brent)
+    def prem_at(row):
+        pp = pd.Period(row["t"], "M"); b2 = [float(brent[pp - k]) for k in (1, 2) if (pp - k) in brent.index]
+        return row["usd_t"] - BBL * (sum(b2) / len(b2)) if b2 else None
+    drows = BORDER.get("diesel", [])
+    if drows:
+        last_b = drows[-1]
+        prem_crisis = prem_at(last_b)                                   # одоогийн (хамгийн сүүлийн сарын) нэмэгдэл
+        norm_rows = [r for r in drows if "2024-07" <= r["t"] <= "2025-12"]   # хямралаас өмнөх 18 сар
+        pn = [prem_at(r) for r in norm_rows if prem_at(r) is not None]
+        prem_norm = sum(pn) / len(pn) if pn else 290.0
+        border_known = {"last": last_b["usd_t"], "last_t": last_b["t"]}
+    else:
+        border_known = {"last": 1551, "last_t": "2026-10"}
+        prem_crisis, prem_norm = 1551 - 125 * BBL, 290.0
     def retail(brent_usd, prem, fx, tax=0):
         b = brent_usd * BBL + prem                                     # хилийн үнэ $/т
         return b, (b * fx / L_T + C_L + tax) * 1.1
@@ -244,7 +298,7 @@ if dz is not None and "fuel" in OUT:
     OUT["diesel"] = {"now": now, "now_since": FN.get("diesel", {}).get("since"), "ussx": float(dz.iloc[-1]), "period": str(tl),
                      "yoy": round(act, 1), "reg": {"beta": round(reg["b"], 2), "lag": reg["lag"], "r2": round(reg["r2"], 2), "pred_2026": round(reg_pred, 1) if reg_pred else None},
                      "cpi_per_10": round(k_cpi_d * 10, 2) if k_cpi_d else None,
-                     "brent": br_now, "fx_fc": round(fx_fc), "border_summer": border_known["summer"], "border_winter": border_known["winter"],
+                     "brent": br_now, "fx_fc": round(fx_fc), "border_last": border_known["last"], "border_last_t": border_known["last_t"],
                      "prem_crisis": round(prem_crisis), "prem_norm": round(prem_norm), "breakeven_border": round(be_border),
                      "scenarios": scen, "central": scen[1]}
     for g in goods:                                                   # дизелийн таамгийг энэ загвараар солино

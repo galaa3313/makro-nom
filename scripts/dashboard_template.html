@@ -1016,7 +1016,8 @@ $("al-perm").onclick = async () => { try { await Notification.requestPermission(
 
 
 // ----- 10.9 Шатахууны бодит өртөг ба импортлогчийн ашиг (тооцоолуур) -----
-const FUELK = {ai92: {n: "АИ-92", L: 1342, b: 705, now: AN?.fuel_now?.ai92?.price || 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: 1551, now: AN?.fuel_now?.diesel?.price || 5300, old: 5700}};  // L = 1 тонн дахь литр; одоогийн үнэ ҮСХ долоо хоног/шийдвэрээс
+const BL = k => { const r = AN?.border?.[k]; return r && r.length ? r[r.length - 1].usd_t : null; };   // хамгийн сүүлийн хилийн үнэ
+const FUELK = {ai92: {n: "АИ-92", L: 1342, b: BL("petrol") || 705, now: AN?.fuel_now?.ai92?.price || 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: BL("diesel") || 1551, now: AN?.fuel_now?.diesel?.price || 5300, old: 5700}};  // L = 1 тонн дахь литр; одоогийн үнэ ҮСХ долоо хоног/шийдвэрээс
 function fcCalc() {
   const k = $("fc-k").value, F = FUELK[k], fx = +$("fc-fx").value, B = +$("fc-b").value, C = +$("fc-c").value, T = +$("fc-t").value;
   const imp = B * fx / F.L;                                                // импортын өртөг ₮/л = $/т × ханш ÷ литр/т
@@ -1033,14 +1034,19 @@ function fcCalc() {
 function renderFuelCost() {
   if (!$("fc-box")) return;
   $("fc-box").innerHTML = `<b>💡 Бодит өртөг: үнэ импортын үнэтэйгээ дүйцэж байна уу?</b>
-    <p class="sub" style="margin:4px 0">Тоог өөрчлөөд тооцоог шалгана. Тээвэр, түгээлт, ашгийн 400₮ = 2026.04-ний бүтцээс (2,590₮ үнэ, 705 $/т) гаргасан ойролцоо тоо. Татварыг 8-р сараас түр хассан тул 0.</p>
+    <p class="sub" style="margin:4px 0">Хилийн үнийн анхны утга = ҮСХ-ны гаалийн мэдээний хамгийн сүүлийн сар (автомат). Тээвэр, түгээлт, ашгийн 400₮ нь ойролцоо тоо. Татварыг 8-р сараас түр хассан тул 0.</p>
     <div class="btns" style="gap:6px;align-items:center;flex-wrap:wrap">
       <select id="fc-k" class="btn"><option value="ai92">АИ-92</option><option value="diesel">Дизель</option></select>
-      <label>Хилийн үнэ $/т <input id="fc-b" type="number" value="705" style="width:80px"></label>
+      <label>Хилийн үнэ $/т <input id="fc-b" type="number" value="${FUELK.ai92.b}" style="width:80px"></label>
       <label>Ханш <input id="fc-fx" type="number" value="${Math.round(MODEL.usd_base)}" style="width:70px"></label>
       <label>Зардал+ашиг ₮/л <input id="fc-c" type="number" value="400" style="width:60px"></label>
       <label>Татвар ₮/л <input id="fc-t" type="number" value="0" style="width:55px"></label></div>
-    <div id="fc-out"></div>`;
+    <div id="fc-out"></div>
+    <h4 style="margin:12px 0 4px">📋 Сар бүрийн хилийн үнэ ба импортлогчид үлдэх зөрүү (ҮСХ гааль + ҮСХ үнэ)</h4>
+    <div class="btns" style="gap:6px"><button class="btn pri" id="fg-p" onclick="fuelGap('petrol')">Бензин</button><button class="btn" id="fg-d" onclick="fuelGap('diesel')">Дизель</button></div>
+    <div style="overflow-x:auto"><table id="fg-tab"></table></div>
+    <p class="sub" style="font-size:12.5px"><b>Томьёо:</b> зөрүү = жижиглэнгийн үнэ ÷ 1.1 − хилийн үнэ × ханш ÷ литр/т − 400₮. <b>Нэмэх</b> = импортлогч ердийн зардал, ашгаас илүү үлдээж байна, <b>хасах</b> = ердийн ашгаасаа бага (алдагдал ч байж болно).<br>
+    ⚠ «Бензин»-ий гаалийн дундаж үнэд АИ-92 болон илүү үнэтэй Евро/АИ-95 хоёулаа орно. Иймээс АИ-92-ын бодит өртөг үүнээс арай бага, ялангуяа Евро импорт нэмэгдсэн 2026 оны 8–11-р сард.</p>`;
   $("fc-k").onchange = () => { $("fc-b").value = FUELK[$("fc-k").value].b; fcCalc(); };
   ["fc-b", "fc-fx", "fc-c", "fc-t"].forEach(i => $(i).oninput = fcCalc);
   fcCalc();
@@ -1055,16 +1061,16 @@ function renderDiesel() {
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Одоо (УБ)</div><div class="v">${fmt(Z.now)}₮</div><div class="s">${Z.now_since ? esc(Z.now_since) + "-наас · " : ""}ҮСХ ${mnName(Z.period)}: ${fmt(Z.ussx)}₮ (жилд ${sgn(Z.yoy)}%)</div></div>
       <div class="it"><div class="l">12 сарын төв таамаг</div><div class="v">≈${fmt(c.price)}₮</div><div class="s">${sgn(c.pct)}% · хилийн үнэ ≈${fmt(c.border)} $/т</div></div>
-      <div class="it"><div class="l">Одоогийн үнэ даах хилийн үнэ</div><div class="v">${fmt(Z.breakeven_border)} $/т</div><div class="s">өвлийн хилийн үнэ ${fmt(Z.border_winter)} $/т байсан</div></div>
+      <div class="it"><div class="l">Одоогийн үнэ даах хилийн үнэ</div><div class="v">${fmt(Z.breakeven_border)} $/т</div><div class="s">ҮСХ-ны гаалийн мэдээгээр ${esc(Z.border_last_t)}-д ${fmt(Z.border_last)} $/т байсан</div></div>
       ${Z.cpi_per_10 != null ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(Z.cpi_per_10, 1)} пп</div><div class="s">дизель 10% өсөхөд ~3 сарын дараа</div></div>` : ""}</div>
     <div class="formula"><b>1. Хилийн үнэ</b> ($/т) = Brent ${fmt(Z.brent, 1)} $ × 7.45 баррель + <b>нэмэгдэл</b> (дизелийн хомсдол, өвлийн дизель, тээвэр).<br>
-      Нэмэгдэл: хямралаас өмнө ≈<b>${fmt(Z.prem_norm)} $/т</b> (2025.11-ний 3,140₮ үнээс урвуу тооцоо) → 2026 өвөл ≈<b>${fmt(Z.prem_crisis)} $/т</b> (1,551 − 125 × 7.45).<br>
+      Нэмэгдэл = ҮСХ-ны гаалийн хилийн үнэ − 7.45 × Brent (өмнөх 2 сарын дундаж). Хямралаас өмнө (2024.07–2025.12) дунджаар ≈<b>${fmt(Z.prem_norm)} $/т</b> → ${esc(Z.border_last_t)}-д ≈<b>${fmt(Z.prem_crisis)} $/т</b>.<br>
       <b>2. Жижиглэнгийн үнэ</b> = (хилийн үнэ × ханш ${fmt(Z.fx_fc)} ÷ 1,190 л + 400₮ зардал + татвар) × 1.1 НӨАТ.</div>
     <table><tr><th>Хувилбар (12 сарын дараа)</th><th class="n">Хилийн үнэ</th><th class="n">Үнэ</th><th class="n">Одооноос</th></tr>
       ${Z.scenarios.map((s, i) => `<tr${i === 1 ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${esc(s.name)}</td><td class="n">${fmt(s.border)} $/т</td><td class="n"><b>≈${fmt(s.price)}₮</b></td><td class="n ${s.pct > 0 ? "neg" : "pos"}">${sgn(s.pct)}%</td></tr>`).join("")}</table>
     <div class="box" style="font-size:13.5px"><b>Яагаад тусдаа загвар хэрэгтэй вэ?</b> Энгийн регресс (дизель ↔ Brent×ханш, β ${fmt(Z.reg.beta, 2)}, ${Z.reg.lag} сар хоцорно, R² ${fmt(Z.reg.r2, 2)}) 2026 оны өсөлтийг <b>${sgn(Z.reg.pred_2026)}%</b> гэж тооцох байсан, бодит нь <b>${sgn(Z.yoy)}%</b>.
       Зөрүү нь Brent-д тусдаггүй <b>нэмэгдэл</b>: дэлхийн дизелийн хомсдол (жишиг үнэ баррель нь 121 $), ОХУ дотоодын түлшний хямралаас болж хилийн үнийг өсгөсөн, өвлийн дизель. ОХУ нийлүүлэлтээ зогсоогоогүй (1–7-р сард дизель +7%), харин <b>үнээ</b> өсгөсөн. Тиймээс энэ загвар нэмэгдлийг тусад нь тооцдог.<br>
-      <b>Анхаар:</b> хилийн үнэ ба нэмэгдэл нь хэвлэлд гарсан хэдхэн тоонд тулгуурласан ойролцоо тооцоо. Шинэ хилийн үнэ мэдээлэгдвэл <code>data/fuel_now.json</code>-оор шинэчилнэ.</div>`;
+      <b>Эх сурвалж:</b> хилийн үнийг ҮСХ-ны «Импорт гол бараагаар» (DT_NSO_1400_010V2) хүснэгтийн тонн ба долларын дүнгээс сар бүр автоматаар тооцдог (үнийн дүн ÷ тоо хэмжээ). Сарын мэдээ дараа сарын дундуур гардаг тул ~1 сарын хоцрогдолтой.</div>`;
 }
 
 
@@ -1172,6 +1178,14 @@ function spark(a, w = 90, h = 26) {                                       // ж�
   const pts = a.map((v, i) => `${(i * w / (a.length - 1)).toFixed(1)},${(h - 2 - (v - lo) / r * (h - 4)).toFixed(1)}`).join(" ");
   const up = a[a.length - 1] >= a[0];
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${up ? "var(--bad)" : "var(--good)"}" stroke-width="1.6"/></svg>`;
+}
+
+
+function fuelGap(k) {                                                      // сар бүрийн хилийн үнэ, өртөг, жижиглэн, зөрүү
+  const G = AN?.fuel_gap?.[k]; if (!G) return;
+  $("fg-p").classList.toggle("pri", k === "petrol"); $("fg-d").classList.toggle("pri", k === "diesel");
+  $("fg-tab").innerHTML = `<tr><th>Сар</th><th class="n">Хилийн үнэ $/т</th><th class="n">Импортын өртөг ₮/л</th><th class="n">Жижиглэн ₮/л</th><th class="n">Зөрүү ₮/л</th></tr>` +
+    G.slice().reverse().map(r => `<tr><td>${r.t}</td><td class="n">${fmt(r.border)}</td><td class="n">${fmt(r.cost)}</td><td class="n">${fmt(r.retail)}</td><td class="n ${r.gap < 0 ? "neg" : "pos"}"><b>${sgn(r.gap, 0)}</b></td></tr>`).join("");
 }
 
 // ----- 10.1 Үнэ -----
@@ -1398,7 +1412,7 @@ document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () =
 
 renderAdvice(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
- renderFuel(); drawFuelChart(); renderFuelCost(); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
+ renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").innerHTML = DOCS;

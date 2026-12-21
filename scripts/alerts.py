@@ -67,6 +67,10 @@ def collect():
                 v[key] = (g["week"], g["week_date"])                      # бусад бараа: ҮСХ-ны долоо хоногийн үнэ
             else:
                 v[key] = (g["last"], g["period"])
+    for k in ("diesel", "petrol"):                                    # хилийн үнэ (ҮСХ гааль)
+        rows = a.get("border", {}).get(k) or []
+        if rows:
+            v["border_" + k] = (rows[-1]["usd_t"], rows[-1]["t"])
     F = a.get("finance", {})
     if F.get("deposit"):
         v["dep12"] = (F["deposit"]["mnt12"], F["deposit"]["period"])
