@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй өгөгдлийн хүсэлтийн параметр
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): API туслах функцүүдийн хэсэг
 name: probe
 on: workflow_dispatch
 jobs:
@@ -13,11 +13,11 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('/tmp/j').read()
-          # ut=openData1, bt=distinctByYear, ht=reportFormHeaders хувьсагчийг ашигласан газрууд
-          for v in ['ut','bt','ht']:
-              for m in list(re.finditer(r'\.(get|post)\(\s*'+v+r'\b', s))[:4]:
-                  print('---',v,m.start()); print(s[max(0,m.start()-700):m.start()+500])
-          for kw in ['openDataMenu','openDataList','isOpenData','findAllOpen','OpenData']:
-              for m in list(re.finditer(kw, s))[:3]:
-                  print('---',kw,m.start()); print(s[max(0,m.start()-300):m.start()+300])
+          i=s.find('ut="'); print('--- block'); print(s[14800:16400])
+          for name in ['ve=function','tt=','Xt=function','Qt=function','Zt=function']:
+              for m in list(re.finditer(re.escape(name), s))[:2]:
+                  print('---',name,m.start()); print(s[m.start():m.start()+700])
+          # openData1 хэрэглэх функц: ",ut," эсвэл "(ut" 
+          for m in list(re.finditer(r'[(,]ut[,)]', s))[:6]:
+              print('--- use ut',m.start()); print(s[max(0,m.start()-600):m.start()+200])
           PY
