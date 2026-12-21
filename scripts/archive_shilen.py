@@ -90,15 +90,26 @@ def report_rows(rec_id, year, month):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-minutes", type=float, default=50)      # нэг удаад ажиллах хугацаа
+    ap.add_argument("--shard", type=int, default=0)               # энэ ажилтны дугаар (0..shards-1)
+    ap.add_argument("--shards", type=int, default=1)              # зэрэг ажиллах ажилтны тоо
     a = ap.parse_args()
     t0 = time.time()
+    global STATE_P
+    legacy = {}
+    if a.shards > 1:                                              # ажилтан бүр өөрийн тэмдэглэлтэй (зөрчилдөхгүй)
+        if os.path.exists(STATE_P):
+            legacy = json.load(open(STATE_P, encoding="utf-8")).get("done", {})   # өмнө нь татсаныг давтахгүй
+        STATE_P = STATE_P.replace(".json", f"_{a.shard}.json")
     st = json.load(open(STATE_P, encoding="utf-8")) if os.path.exists(STATE_P) else {}
     st.setdefault("done", {}); st.setdefault("batches", []); st.setdefault("hdr", {})
     if not st.get("orgs") or st.get("orgs_at", "")[:7] != datetime.now(timezone.utc).strftime("%Y-%m"):
         st["orgs"] = [{"id": o["id"], "name": o["name"], "type": o.get("refOrgTypeId"), "reg": o.get("registerNo")} for o in orgs()]
         st["orgs_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    O = st["orgs"]
-    print("байгууллага:", len(O))
+    O = [o for i, o in enumerate(st["orgs"]) if i % a.shards == a.shard]   # байгууллагыг ажилтнуудад хуваана
+    for k, v in legacy.items():                                   # өмнөх нэгдсэн тэмдэглэлээс энэ ажилтных
+        if int(k.split(":")[1]) in {o["id"] for o in O}:
+            st["done"].setdefault(k, v)
+    print(f"ажилтан {a.shard + 1}/{a.shards} · байгууллага:", len(O))
     hdr_cache = {int(k): v for k, v in st["hdr"].items()}
     out = {}                                                      # (маягт, он) → [мөр]
     meta = {}                                                     # маягтын нэр
@@ -145,13 +156,13 @@ def main():
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
     if out:
         os.makedirs(OUT, exist_ok=True)
-        zp = os.path.join(OUT, f"shilendans_{stamp}.zip")
+        zp = os.path.join(OUT, f"shilendans_{stamp}_w{a.shard}.zip")
         with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for (fid, y), rows in out.items():
                 cols = list(dict.fromkeys(k for r in rows for k in r))   # бүх баганын нэр (дарааллаар)
                 buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=cols); w.writeheader(); w.writerows(rows)
                 nm = (meta.get(fid) or str(fid))[:70].replace("/", "-").replace("\\", "-").replace(":", "-")
-                z.writestr(f"shilendans/{fid}_{nm}/{y}/{stamp}.csv", "\ufeff" + buf.getvalue())
+                z.writestr(f"shilendans/{fid}_{nm}/{y}/{stamp}_w{a.shard}.csv", "\ufeff" + buf.getvalue())
         st["batches"].append({"file": os.path.basename(zp), "orgs": n_org, "rows": sum(len(v) for v in out.values()), "at": stamp})
         print(f"zip: {zp} {os.path.getsize(zp) / 1e6:.1f} MB")
     total = len(O) * len(YEARS)

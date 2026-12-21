@@ -29,7 +29,16 @@ def rel_size(prefix):
         return None, None
 
 
-nso, mb, sh = load("nso_state.json"), load("mb_state.json"), load("shilen_state.json")
+nso, mb = load("nso_state.json"), load("mb_state.json")
+# Шилэн данс: ажилтан бүрийн тэмдэглэлийг нэгтгэнэ (shilen_state_0.json, _1, _2); байхгүй бол хуучин нэгдсэн файл
+import glob
+_sh = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(A, "shilen_state_*.json")))] or [load("shilen_state.json")]
+_done = {}
+for s_ in _sh:
+    _done.update(s_.get("done", {}))
+_orgs = max((len(s_.get("orgs", [])) for s_ in _sh), default=0)
+_years = next((s_.get("summary", {}).get("years") for s_ in _sh if s_.get("summary")), [2026, 2025, 2024, 2023, 2022])
+sh = {"summary": {"parts_done": len(_done), "parts_total": _orgs * len(_years), "rows": sum(v.get("rows", 0) for v in _done.values())}} if _orgs else {}
 rows = []                                                         # [нэр, дууссан, нийт, нэгж, MB, файл, тайлбар]
 s = nso.get("summary", {})
 rows.append(["📊 ҮСХ (data.1212.mn)", s.get("ok", 0), s.get("catalog", 1555), "хүснэгт", *rel_size("nso-archive"),
