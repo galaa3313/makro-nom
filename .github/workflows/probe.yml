@@ -1,4 +1,4 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): нээлттэй өгөгдлийн шүүлтүүрийн байгууллагын жагсаалт
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): ТЕЗ, байгууллагын жагсаалтын хаяг
 name: probe
 on: workflow_dispatch
 jobs:
@@ -13,10 +13,11 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('/tmp/j').read()
-          seg=s[405000:445000]
-          names=set(re.findall(r'\b([A-Za-z_$][\w$]{0,3})\)\(', seg))|set(re.findall(r'[=,(]\s*([A-Za-z_$][\w$]{0,3})\((?:\{|[a-z],)', seg))
-          print('--- calls', sorted(names)[:200])
-          for kw in ['organizations','tezs','setOrganizations','refOrgTypeId','orgList']:
-              for m in list(re.finditer(kw, seg))[:4]:
-                  print('---',kw,405000+m.start()); print(seg[max(0,m.start()-500):m.start()+300])
+          for name in ['ki','Si','Gr','Yr','wi','ya','_a','Sa']:
+              m=re.search(r'[,;\s]'+re.escape(name)+r'=function', s[:60000])
+              if m:
+                  t=s[m.start():m.start()+520]
+                  print('---',name); print(t)
+          # md() доторх байгууллага хайх функц k
+          i=s.find('function md(){'); print('--- md'); print(s[i:i+2200])
           PY
