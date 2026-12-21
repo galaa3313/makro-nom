@@ -130,6 +130,7 @@
   <button class="tab" data-p="adv">💡 Зөвлөмж</button>
   <button class="tab" data-p="state">🇲🇳 Улсын санхүү</button>
   <button class="tab" data-p="tender">📋 Тендер</button>
+  <button class="tab" data-p="mps">🏛 УИХ гишүүд</button>
   <button class="tab" data-p="prices">🛒 Үнэ</button>
   <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
   <button class="tab" data-p="fin">🏦 Зээл, өр, төсөв</button>
@@ -300,8 +301,20 @@
   <div id="td-guide"></div>
   <p class="sub" id="td-src"></p>
 </main></section>
+<section class="pane" id="pane-mps"><main>
+  <h2>🏛 УИХ-ын гишүүдийн хөрөнгө, орлого</h2>
+  <p class="sub" id="mp-sub"></p>
+  <div class="card" style="border-left:4px solid #c79a1c;font-size:14px">⚖️ <b>Мэдүүлэг бол буруутгал биш.</b> Тоо бүр гишүүний өөрөө Авлигатай тэмцэх газрын ХАСХОМ системд гаргасан албан мэдүүлгээс. Өөрчлөлтийн шалтгааныг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу. Сум ▲▼ нь тоог л заана, үнэлгээ биш.</div>
+  <input id="mp-q" placeholder="Нэр, тойргоор хайх… (жишээ: Баянгол, Ганбаатар)" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
+  <div class="btns" id="mp-party"></div>
+  <div class="btns" id="mp-sort"></div>
+  <div id="mp-list"></div>
+  <p class="sub">Хөрөнгө = үл хөдлөх, тээврийн хэрэгсэл, газар, хадгаламж, авлага, бусад (мал, үнэт зүйл, хувьцаа). Орлого = өөрийн + гэр бүлийн. Өөрчлөлт: өмнөх оны суурь 50 сая₮-өөс бага бол хувь тооцохгүй; 500%-иас их бол «500%+». Нэг жилийн нийт дүн бусад жилээсээ 20 дахин зөрвөл нэгжийн алдаа байж болзошгүй гэж тэмдэглэн харьцуулалтад оруулахгүй.</p>
+</main></section>
 <section class="pane" id="pane-state"><main>
   <h2>🇲🇳 Монгол Улсын санхүү: «улсыг компани гэж үзвэл»</h2>
+  <div class="card" style="border-left:4px solid #2e9e5b;font-size:14px">📖 2027 оны батлагдсан төсөв, яам бүрийн зарлага, аймгийн шилжүүлэг, аудитын дүгнэлтийн дэлгэрэнгүйг <a href="https://iltodmedee.mn/budget" target="_blank" rel="noopener">ИЛ ТОД МЭДЭЭ-ийн төсвийн хуудаснаас</a> үзээрэй (CC BY 4.0). Энд бид түүх, «нэг өрх» харьцуулалт, таамаг дээр төвлөрнө.</div>
+  <div class="card" id="sh-top"></div>
   <p class="sub">Улсын орлого, зарлага, өр, хөрөнгийг компанийн санхүүгийн тайлан шиг жил жилээр харна. ҮСХ, Монголбанк, Сангийн яам, УИХ-ын албан тоо · автоматаар шинэчлэгдэнэ.</p>
   <details class="box"><summary><b>💡 Энгийнээр: энэ хэсгийг хэрхэн унших вэ?</b> (дарж нээнэ)</summary>
     <p>Монгол Улсыг нэг том компани гэж төсөөл. <b>Орлого</b> нь татвар, роялти, шимтгэл. <b>Зарлага</b> нь төрийн албан хаагчийн цалин, тэтгэвэр, тэтгэмж, зам барилга, өрийн хүү.</p>
@@ -1573,8 +1586,10 @@ document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () =
 const GLOSS = /*GLOSS*/[];                                                 // data/glossary.json
 const TG = /*TG*/{};
 const TGUIDE = /*TGUIDE*/{};                                                // data/tender_guide.json (гарын авлага)
-const TLATEST = /*TLATEST*/{};                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
-const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", tender: "📋 Тендер", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
+const TLATEST = /*TLATEST*/{};
+const MPS = /*MPS*/{};                                                    // data/officials.json (гишүүдийн мэдүүлэг)
+const SHTOP = /*SHTOP*/{};                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
+const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", tender: "📋 Тендер", mps: "🏛 УИХ гишүүд", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
 const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
 const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span>`;               // түвшний шошго
@@ -1776,8 +1791,13 @@ function renderTender() {
       <h4 style="margin:10px 0 4px">❌ Яагаад хасагдсан бэ? (${st.rejections || 0} тохиолдол, албан тайлбараар)</h4>
       ${(st.reasons || []).map(([c, n, ex]) => `<details style="margin:4px 0"><summary><b>${esc(c)}</b> — ${n} ${bar(n, rmax)}</summary>${ex.map(e => `<p class="sub" style="margin:4px 0 4px 12px">«${esc(e)}»</p>`).join("")}</details>`).join("") || `<p class="sub">Энэ салбарт татгалзсан тайлбар ирээгүй.</p>`}
       <p class="sub">Хасагдсан компани, хүний нэрийг нууцалсан. Зорилго: ижил алдаа давтахгүй байх.</p></div>
-    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? "🟡" : "🟢"} ${esc(t.name)}<br><span class="sub">${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span></li>`).join("")}</ul>
-      <p class="sub">🟡 шалгарсан нь хараахан тайлагнагдаагүй · 🟢 шалгарсан. Дэлгэрэнгүйг tender.gov.mn дээр кодоор нь хайна.</p></div>`;
+    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? "🟡" : "🟢"} ${esc(t.name)}<br><span class="sub">${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span><br><button class="btn" style="padding:3px 9px;font-size:12.5px;margin-top:3px" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>
+      <p class="sub">🟡 шалгарсан нь хараахан тайлагнагдаагүй · 🟢 шалгарсан. Товч дарахад код хуулагдаж tender.gov.mn нээгдэнэ — хайлтын талбарт буулгана. Шалгарсан компанийн нэр нь захиалагчийн Шилэн дансанд тайлагнасан албан мэдээлэл.</p></div>`;
+  $("td-cats").querySelectorAll("[data-tcode]").forEach(b => b.onclick = () => {   // кодыг хуулж, хайлтын хуудсыг нээнэ
+    try { navigator.clipboard?.writeText(b.dataset.tcode); } catch (e) {}
+    b.textContent = "✔ " + b.dataset.tcode + " хуулагдлаа — хайлтад буулгана уу";
+    window.open("https://www.tender.gov.mn/mn/invitation", "_blank", "noopener");
+  });
   $("td-cats").querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { TK = b.dataset.tk; renderTender(); });
   renderTGuide();
 }
@@ -1787,7 +1807,50 @@ function renderTGuide() {                                                       
   $("td-src").innerHTML = (TGUIDE.src || []).length ? "Эх сурвалж: " + TGUIDE.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ") + ` · шинэчилсэн ${esc(TGUIDE.updated || "")}` : "";
 }
 
-renderLearn(); renderHH(); renderDemo(); renderTender();
+// ===== 19. УИХ гишүүд: ХАСХОМ мэдүүлэг (буруутгалгүй, зөвхөн тоо) =====
+let MP_P = "", MP_S = "assets";                                                   // сонгосон нам, эрэмбэ
+const mpAmt = v => v == null ? "—" : v >= 1e9 ? fmt(v / 1e9, 2) + " тэрбум₮" : fmt(v / 1e6, 1) + " сая₮";   // ₮ → уншигдах
+const chg = v => v == null ? "" : `<span style="color:${v >= 0 ? "#2e9e5b" : "#c23b3b"}">${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}</span>`;
+function renderMps() {
+  const M = MPS.members || []; if (!M.length) { $("mp-sub").textContent = "Өгөгдөл хараахан ороогүй."; return; }
+  $("mp-sub").textContent = `${M.length} гишүүн · ${MPS.source} · шинэчилсэн ${MPS.updated} · мэдүүлэг жилд 1 удаа`;
+  const P = {}; M.forEach(m => P[m.party || "?"] = (P[m.party || "?"] || 0) + 1);   // нам бүрийн тоо
+  $("mp-party").innerHTML = [["", `Бүгд (${M.length})`], ...Object.entries(P).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, `${k} (${v})`])]
+    .map(([k, l]) => `<button class="btn${k === MP_P ? " pri" : ""}" data-mp="${esc(k)}">${esc(l)}</button>`).join("");
+  $("mp-sort").innerHTML = "Эрэмбэ: " + [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Өөрчлөлт"], ["name", "Нэр"]]
+    .map(([k, l]) => `<button class="btn${k === MP_S ? " pri" : ""}" data-ms="${k}">${l}</button>`).join("");
+  const q = ($("mp-q").value || "").toLowerCase();
+  const odd = m => (m.flags?.length > 0) || (m.assets > 5e10 && m.income && m.assets / m.income > 300);   // нэгж шалгах шаардлагатай
+  const val = m => MP_S !== "name" && odd(m) ? -1e18 : (m[MP_S] ?? -1e17);       // шалгах шаардлагатайг эрэмбийн төгсгөлд
+  const L = M.filter(m => (!MP_P || m.party === MP_P) && (!q || (m.name + (m.constituency || "")).toLowerCase().includes(q)))
+    .sort((a, b) => MP_S === "name" ? a.name.localeCompare(b.name, "mn") : val(b) - val(a));
+  const top = Math.max(...M.filter(m => !odd(m)).map(m => m.assets || 0)) || 1;   // шалгах шаардлагатайг масштабаас хасна
+  $("mp-list").innerHTML = L.map(m => {
+    const o = odd(m);
+    const yrs = (m.years || []).map(y => `<tr${y.unit_suspect ? ' style="opacity:.6"' : ""}><td>${y.year}${y.unit_suspect ? " ⚠" : ""}</td><td>${mpAmt(y.assets)}</td><td>${mpAmt((y.income_own || 0) + (y.income_family || 0))}</td><td>${mpAmt(y.loans)}</td></tr>`).join("");
+    return `<details class="les"><summary><b>${esc(m.name)}</b> <span class="sub">· ${esc(m.party || "")}${m.constituency ? " · " + esc(m.constituency) : " · намын жагсаалт"}</span>
+      <span class="s">Хөрөнгө ${m.last_year || ""}: <b>${mpAmt(m.assets)}</b> ${chg(m.assets_chg)} · Орлого: <b>${mpAmt(m.income)}</b> ${chg(m.income_chg)}${!m.years?.length ? " · мэдүүлэг олдсонгүй" : ""}${o ? " · ⚠ нэгж шалгах (эрэмбэд ороогүй)" : ""}</span>
+      <span style="display:block;height:6px;border-radius:3px;background:#2a78d6;margin-top:4px;width:${o ? 0 : Math.min(100, Math.max(1, (m.assets || 0) / top * 100))}%"></span></summary>
+      ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого (гэр бүлийн хамт)</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
+      ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}${o && !m.flags?.length ? `<p class="sub">⚠ Хөрөнгө нь орлогоосоо 300 дахин их: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй. ХАСХОМ-оос шалгана уу.</p>` : ""}
+      <p>${m.xacxom ? `<a class="btn" href="${esc(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${esc(m.profile)}" target="_blank" rel="noopener">parliament.mn ↗</a></p></details>`;
+  }).join("") || `<p class="sub">Олдсонгүй.</p>`;
+  $("mp-party").querySelectorAll("[data-mp]").forEach(b => b.onclick = () => { MP_P = b.dataset.mp; renderMps(); });
+  $("mp-sort").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { MP_S = b.dataset.ms; renderMps(); });
+}
+$("mp-q").oninput = renderMps;
+// ===== 20. Шилэн данс: хамгийн их төлбөр авсан 10 байгууллага (Улсын санхүү таб) =====
+function renderShTop() {
+  const el = $("sh-top"); if (!el) return;
+  if (!SHTOP.top?.length) { el.hidden = true; return; }
+  const mx = SHTOP.top[0].amount || 1;
+  el.innerHTML = `<h3 style="font-size:16px">💸 Төрийн данснаас хамгийн их мөнгө авсан 10 байгууллага (${esc(SHTOP.from)} – ${esc(SHTOP.to)})</h3>
+    ${SHTOP.top.map((t, i) => `<div style="margin:6px 0"><b>${i + 1}. ${esc(t.name)}</b> — ${mpAmt(t.amount)}<span style="display:block;height:6px;border-radius:3px;background:#e0752d;width:${t.amount / mx * 100}%"></span></div>`).join("")}
+    ${SHTOP.cats?.length ? `<p class="sub" style="margin-top:8px"><b>Зардлын ангилал:</b> ${SHTOP.cats.slice(0, 8).map(c => `${esc(c.name)} ${mpAmt(c.amount)}`).join(" · ")}</p>` : ""}
+    <p class="sub">Эх сурвалж: Шилэн данс (shilendans.gov.mn). Төлбөр авсан нь буруу зүйл гэсэн үг биш: ихэнх нь цалин, тэтгэвэр, барилгын гэрээ.</p>`;
+}
+
+renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
