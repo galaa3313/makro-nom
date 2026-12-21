@@ -1,0 +1,137 @@
+{
+"tables": {
+"Economy, environment/Balance of Payments/BALANCE OF PAYMENTS/DT_NSO_0100_001V10.px": {
+"updated": "2026-12-14T15:00:27",
+"ok": true,
+"cells": 14766,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:30:47+00:00",
+"title": "BALANCE OF PAYMENTS, by month by Indicator and Month"
+},
+"Economy, environment/Balance of Payments/BALANCE OF PAYMENTS/DT_NSO_0100_001V10_quarter.px": {
+"updated": "2026-11-09T16:13:46",
+"ok": true,
+"cells": 4899,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:30:56+00:00",
+"title": "BALANCE OF PAYMENTS, by quarter by Indicator and Quarter"
+},
+"Economy, environment/Balance of Payments/BALANCE OF PAYMENTS/DT_NSO_0100_001V10_year.px": {
+"updated": "2026-04-21T10:15:08",
+"ok": true,
+"cells": 1173,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:31:04+00:00",
+"title": "BALANCE OF PAYMENTS, by year by Indicator and Year"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0300_010V5.px": {
+"updated": "2026-12-15T18:06:21",
+"ok": true,
+"cells": 44700,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:31:16+00:00",
+"title": "WEEKLY PRICES OF MAIN PRODUCTS AND GASOLINE, aimags"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0303_07V7.px": {
+"updated": "2026-12-14T11:08:22",
+"ok": true,
+"cells": 187950,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:31:34+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE IN AIMAGS, by group, compared to the previous month by Reference year, Region, Groups and Mo"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0303_07V8.px": {
+"updated": "2026-12-14T11:09:03",
+"ok": true,
+"cells": 200550,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:31:53+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE IN AIMAGS, by group, compared to the same period of the previous year by Reference year, Reg"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0303_07V9.px": {
+"updated": "2026-12-14T11:09:12",
+"ok": true,
+"cells": 200550,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:32:13+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE IN AIMAGS, by group, compared to the end of the previous year by Reference year, Region, Gro"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_001V3.px": {
+"updated": "2026-12-14T11:10:10",
+"ok": true,
+"cells": 10542,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:32:22+00:00",
+"title": "NATIONAL BASE CONSUMER PRICE INDEX, by group and month by Reference year, Group and Month"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_001V4.px": {
+"updated": "2026-12-15T18:06:39",
+"ok": true,
+"cells": 9362,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:32:31+00:00",
+"title": "WEEKLY PRICES OF MAIN PRODUCTS AND GASOLINE IN CAPITAL CITY by Products and Time"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_002V1.px": {
+"updated": "2026-06-26T09:49:28",
+"ok": true,
+"cells": 35,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:32:39+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, 1991-1-16=100 by Indicator and Year"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_002V21.px": {
+"updated": "2026-12-14T11:10:31",
+"ok": true,
+"cells": 7722,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:32:49+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE, by goods and services, compared to the previous month by Reference year, Region, Group and "
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_002V22.px": {
+"updated": "2026-12-14T11:10:38",
+"ok": true,
+"cells": 7074,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:32:59+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE, by goods and services, compared to the end of the previous year by Reference year, Region, "
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_002V23.px": {
+"updated": "2026-12-14T11:10:54",
+"ok": true,
+"cells": 22008,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:33:08+00:00",
+"title": "REGIONAL CONSUMER PRICE INDEX CHANGE, by group, compared to the same period of the previous year by Reference year, Regi"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_002V24.px": {
+"updated": "2026-12-14T11:11:03",
+"ok": true,
+"cells": 24024,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:33:18+00:00",
+"title": "REGIONAL CONSUMER PRICE INDEX CHANGE, by group, compared to the end of the previous year by Reference year, Region, Grou"
+},
+"Economy, environment/Consumer Price Index/DT_NSO_0600_002V25.px": {
+"updated": "2026-12-14T11:11:11",
+"ok": true,
+"cells": 24024,
+"batch": "nso_20261221-0830.zip",
+"at": "2026-12-21T08:33:27+00:00",
+"title": "REGIONAL CONSUMER PRICE INDEX CHANGE, by group, compared to the previous month by Reference year, Region, Group and Mont"
+}
+},
+"batches": [
+{
+"file": "nso_20261221-0830.zip",
+"tables": 15,
+"at": "20261221-0830"
+}
+],
+"summary": {
+"catalog": 1555,
+"ok": 15,
+"failed": 0,
+"cells": 759379
+}
+}
