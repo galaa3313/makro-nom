@@ -1,38 +1,27 @@
-# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): аль байгууллагад өгөгдөл байгааг олох
+# Түр шалгалт (хэрэглэгчийн зөвшөөрөлтэй): байгууллагын хуудасны тайлан/гүйлгээ авдаг функцууд
 name: probe
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
       - run: |
-          pip -q install requests
-          python - <<'PY'
-          import requests, json, time
-          P="https://back.shilendans.gov.mn/proxy"
-          H={"User-Agent":"Mozilla/5.0","Origin":"https://shilendans.gov.mn","Referer":"https://shilendans.gov.mn/openData"}
-          S="status:true AND isActive:true AND isWish:false AND step:2"
-          o=requests.get(P+"/gap-organization-service/orgs",params={"search":S,"requestedFields":"id,name,refOrgTypeId","size":40,"page":3},headers=H,timeout=60).json()["content"]
-          print("orgs", [(x["id"],x["name"][:30]) for x in o[:6]])
-          for F in (1116,1894):
-              hd=requests.get(P+"/gap-report-service/reportFormHeaders",params={"search":f"status:true AND reportFormId:{F} AND isMergeCol:false AND isOpenData:true","size":200},headers=H,timeout=60).json()["content"]
-              cols=[h["id"] for h in hd]
-              for yr in (2025,2024):
-                  hit=0
-                  for x in o:
-                      b={"reportFormId":F,"columns":cols,"years":[yr],"months":[],"reportGroupIds":[],"tez":[],"ttz":[],"orgs":[x["id"]]}
-                      r=requests.post(P+"/gap-report-service/reportFormDatas/openData1",json=b,headers=H,timeout=120); time.sleep(1)
-                      d=r.json() if r.text.strip() else None
-                      n=len(d) if isinstance(d,list) else (d.get("totalElements") if isinstance(d,dict) else None)
-                      if n:
-                          print("HIT",F,yr,x["id"],x["name"][:40],n); print(json.dumps(d[:2] if isinstance(d,list) else d,ensure_ascii=False)[:900]); hit+=1
-                          if hit>=1: break
-                  print("form",F,"year",yr,"hits",hit)
-                  if hit: break
-          # бүх байгууллага (orgs хоосон) + reportGroupIds-гүй, сар бүх
-          b={"reportFormId":1116,"columns":cols,"years":[2025],"months":list(range(1,13)),"reportGroupIds":[],"tez":[],"ttz":[],"orgs":[x["id"] for x in o]}
-          r=requests.post(P+"/gap-report-service/reportFormDatas/openData1",json=b,headers=H,timeout=180)
-          print("40 org all months:", r.status_code, len(r.json()) if r.text.strip() else 'empty')
+          set +e
+          curl -s -L -m 30 https://shilendans.gov.mn/openData > /tmp/h
+          M=$(grep -oE '/static/js/main[^"]+\.js' /tmp/h | head -1)
+          curl -s -m 60 "https://shilendans.gov.mn$M" > /tmp/j
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/j').read()
+          # dt=bodyInfo/portal, jt=bodies/portal, xt=recurrings/portal хэрэглэдэг функцууд
+          for v in ['dt','jt','xt','ot']:
+              for m in list(re.finditer(r'(?:ve|_e)\(\s*'+v+r'\b', s))[:2]:
+                  i=s.rfind(',',0,m.start()-60); print('---',v,m.start()); print(s[m.start()-260:m.start()+260])
+          # тэдгээр функцийн нэрийг олоод дуудлагыг хэвлэнэ
+          for v in ['dt','jt','xt']:
+              m=re.search(r',(\w{2,3})=function\(\)\{var e=Object\(m\.a\)\(O\.a\.mark\(\(function e\([^)]*\)\{[^}]*?(?:ve|_e)\(\s*'+v+r'\b', s)
+              if m:
+                  fn=m.group(1); print('=== fn for',v,'=',fn)
+                  for c in list(re.finditer(r'[^\w$]'+re.escape(fn)+r'\(', s))[:3]:
+                      print('--- call',fn,c.start()); print(s[max(0,c.start()-700):c.start()+200])
           PY
