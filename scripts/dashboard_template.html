@@ -1820,7 +1820,7 @@ function renderMps() {
   $("mp-sort").innerHTML = "Эрэмбэ: " + [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Өөрчлөлт"], ["name", "Нэр"]]
     .map(([k, l]) => `<button class="btn${k === MP_S ? " pri" : ""}" data-ms="${k}">${l}</button>`).join("");
   const q = ($("mp-q").value || "").toLowerCase();
-  const odd = m => (m.flags?.length > 0) || (m.assets > 5e10 && m.income && m.assets / m.income > 300);   // нэгж шалгах шаардлагатай
+  const odd = m => m.flags?.length > 0;                                            // олон жилийн мэдүүлэг 20×-ээс их зөрсөн (нэгжийн алдаа байж болзошгүй)
   const val = m => MP_S !== "name" && odd(m) ? -1e18 : (m[MP_S] ?? -1e17);       // шалгах шаардлагатайг эрэмбийн төгсгөлд
   const L = M.filter(m => (!MP_P || m.party === MP_P) && (!q || (m.name + (m.constituency || "")).toLowerCase().includes(q)))
     .sort((a, b) => MP_S === "name" ? a.name.localeCompare(b.name, "mn") : val(b) - val(a));
@@ -1832,7 +1832,7 @@ function renderMps() {
       <span class="s">Хөрөнгө ${m.last_year || ""}: <b>${mpAmt(m.assets)}</b> ${chg(m.assets_chg)} · Орлого: <b>${mpAmt(m.income)}</b> ${chg(m.income_chg)}${!m.years?.length ? " · мэдүүлэг олдсонгүй" : ""}${o ? " · ⚠ нэгж шалгах (эрэмбэд ороогүй)" : ""}</span>
       <span style="display:block;height:6px;border-radius:3px;background:#2a78d6;margin-top:4px;width:${o ? 0 : Math.min(100, Math.max(1, (m.assets || 0) / top * 100))}%"></span></summary>
       ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого (гэр бүлийн хамт)</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
-      ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}${o && !m.flags?.length ? `<p class="sub">⚠ Хөрөнгө нь орлогоосоо 300 дахин их: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй. ХАСХОМ-оос шалгана уу.</p>` : ""}
+      ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}
       <p>${m.xacxom ? `<a class="btn" href="${esc(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${esc(m.profile)}" target="_blank" rel="noopener">parliament.mn ↗</a></p></details>`;
   }).join("") || `<p class="sub">Олдсонгүй.</p>`;
   $("mp-party").querySelectorAll("[data-mp]").forEach(b => b.onclick = () => { MP_P = b.dataset.mp; renderMps(); });
