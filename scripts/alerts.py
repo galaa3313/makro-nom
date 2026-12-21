@@ -189,11 +189,15 @@ def check_bond_news():
         lang = "mn" if re.search(r"[а-яөү]", q, re.I) else "en"
         url = f"https://news.google.com/rss/search?q={quote(q)}+when:30d&hl={lang}&gl=MN&ceid=MN:{lang}"
         try:
-            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 makro-nom"})
+            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
             root = ET.fromstring(r.content)
         except Exception as e:
             print("RSS алдаа:", q, e, file=sys.stderr)
+            STATE.setdefault("diag", {})[q] = f"алдаа: {str(e)[:80]}"
             continue
+        n_all = len(list(root.iter("item")))
+        STATE.setdefault("diag", {})[q] = f"HTTP {r.status_code}, нийт {n_all} гарчиг"
+        print("RSS:", q, "→", STATE["diag"][q])
         for it in root.iter("item"):
             t = html.unescape(it.findtext("title") or "")
             link = it.findtext("link") or ""
