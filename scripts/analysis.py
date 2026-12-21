@@ -483,5 +483,31 @@ if "deposit" in FIN:
                     x["level"] = "hiih"
     OUT["advice_top"].append(f"12 сарын хадгаламж: төгрөг {D_['mnt12']:.1f}% vs доллар {D_['fx12']:.1f}% + ханш → ханш {D_['breakeven_fx']:.1f}%-иас бага сулрах бол төгрөг ашигтай.")
 
+# ---------------------------------------------------------------- 11. Гадаад бондын бүртгэл ба төлөлтийн хуанли
+bp = os.path.join(D, "bonds.json")
+if os.path.exists(bp):
+    BJ = json.load(open(bp, encoding="utf-8"))
+    live = [b for b in BJ["bonds"] if b.get("outstanding")]          # үлдэгдэлтэй бондууд
+    years = {}
+    for b in live:
+        if b.get("maturity"):
+            y = int(b["maturity"][:4])
+            years.setdefault(y, {"total": 0, "gov": 0, "state": 0, "bank": 0, "corp": 0})
+            years[y]["total"] += b["outstanding"]; years[y][b["type"]] += b["outstanding"]
+    rv_ = pd.read_csv(os.path.join(D, "history", "reserves.csv"))   # валютын нөөц (сая $, Монголбанк)
+    res_musd = float(str(rv_.sort_values("time")["reserves"].iloc[-1]).replace(",", ""))
+    by_type = {}
+    for b in live:
+        by_type[b["type"]] = round(by_type.get(b["type"], 0) + b["outstanding"], 1)
+    peak = max(years.items(), key=lambda kv: kv[1]["total"]) if years else None
+    OUT["bonds"] = {"checked": BJ["checked"], "list": BJ["bonds"],
+                    "by_year": [{"year": y, **{k: round(v, 1) for k, v in d.items()}} for y, d in sorted(years.items())],
+                    "by_type": by_type, "total": round(sum(by_type.values()), 1), "reserves": res_musd,
+                    "peak": {"year": peak[0], "total": round(peak[1]["total"], 1)} if peak else None}
+    nxt = min((y for y in years if y > datetime.now(UB).year), default=None)   # дараагийн жилийн төлөлт
+    OUT["bonds"]["next"] = {"year": nxt, "total": round(years[nxt]["total"], 1)} if nxt else None
+    if nxt and res_musd:
+        OUT["advice_top"].append(f"Гадаад бондын төлөлт {nxt} онд ≈{years[nxt]['total'] / 1000:.1f} тэрбум $ (валютын нөөцийн {100 * years[nxt]['total'] / res_musd:.0f}%) → дахин санхүүжүүлж чадахгүй бол төгрөгт дарамт.")
+
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})

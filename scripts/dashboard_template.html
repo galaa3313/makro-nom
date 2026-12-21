@@ -291,6 +291,14 @@
   <div class="card"><h3 style="font-size:16px">🏦 Банкны зээл: нийт ба салбараар</h3><div id="fin-loans"></div></div>
   <div class="card"><h3 style="font-size:16px">🏠 Ипотекийн зээл</h3><div id="fin-mort"></div></div>
   <div class="card"><h3 style="font-size:16px">🌐 Засгийн газрын өр ба нийт гадаад өр</h3><div id="fin-debt"></div></div>
+  <div class="card" id="bond-card"><h3 style="font-size:16px">📜 Гадаад бонд: хэн, хэзээ, хэдийг, ямар хүүтэй</h3>
+    <p class="sub" id="bond-sub"></p><div id="bond-years"></div><div class="btns" id="bond-filter" style="margin:10px 0"></div>
+    <div style="overflow-x:auto"><table id="bond-tab"></table></div>
+    <details class="box"><summary><b>Найдвартай байдлын тэмдэг юу гэсэн үг вэ?</b></summary>
+      <p><span class="tag" style="background:#e3f4ea;color:#11743c">Албан</span> Сангийн яам, Монголбанкны баримт · <span class="tag" style="background:#e6f0fb;color:#0b5cad">Гаргагч</span> банк, компанийн өөрийн мэдээ ·
+      <span class="tag" style="background:#efe8fb;color:#6a3fb5">Хуулийн фирм</span> гүйлгээнд зөвлөсөн фирмийн мэдээ · <span class="tag" style="background:#fff3df;color:#9a5b00">Зах зээл</span> санхүүгийн мэдээ, өгөгдлийн сайт (бусдаас бага найдвартай).</p>
+      <p>«Тооцоолсон» гэсэн тэмдэглэлтэй мөрийн тоо шууд эх сурвалжгүй, бусад тооноос гаргасан. Эх сурвалжууд зөрвөл тэмдэглэлд хоёуланг нь бичсэн.</p>
+      <p><b>Шинэ бонд хэрхэн олох вэ:</b> Сангийн яамны улирлын «Өрийн статистик бюллетень» (mof.gov.mn), Монголбанкны гадаад өрийн статистик (stat.mongolbank.mn), банк, компаниудын вэбсайтын мэдээ, МХБ-ийн мэдэгдлүүд (банкууд МХБ-д бүртгэлтэй тул гадаадад бонд гаргахаа заавал мэдэгддэг), Сингапурын биржийн (SGX) мэдэгдлүүд.</p></details></div>
   <div class="card"><h3 style="font-size:16px">🏛 Нэгдсэн төсөв (оны эхнээс)</h3><div id="fin-bud"></div></div>
   <div class="card"><h3 style="font-size:16px">📈 Дэлгэрэнгүйг график дээр</h3><div class="btns" id="fin-links"></div></div>
   <details class="box"><summary><b>Компани тус бүрийн зээл, өрийг харж болох уу?</b></summary>
@@ -928,6 +936,34 @@ function renderFin() {
     .map(([k, l]) => `<button class="btn" onclick="openExplorer('${k}')">📈 ${l}</button>`).join("");
 }
 
+
+// ----- 10.7 Гадаад бондын бүртгэл -----
+const BT = {gov: "Засгийн газар", state: "Төрийн байгууллага", bank: "Банк", corp: "Компани"};          // төрөл
+const CF = {official: ["Албан", "#e3f4ea", "#11743c"], issuer: ["Гаргагч", "#e6f0fb", "#0b5cad"], legal: ["Хуулийн фирм", "#efe8fb", "#6a3fb5"], market: ["Зах зээл", "#fff3df", "#9a5b00"]};
+function renderBonds(f = "all") {
+  const B = AN?.bonds; if (!B) { $("bond-card").style.display = "none"; return; }
+  $("bond-sub").innerHTML = `Үлдэгдэлтэй гадаад бонд нийт <b>$${fmt(B.total / 1000, 2)} тэрбум</b> (валютын нөөц $${fmt(B.reserves / 1000, 1)} тэрбумын ${fmt(100 * B.total / B.reserves, 0)}%) · ${Object.entries(B.by_type).map(([k, v]) => `${BT[k]} $${fmt(v, 0)} сая`).join(" · ")} · шалгасан ${B.checked}`;
+  // Жил бүрийн төлөлт: нөөцтэй харьцуулсан баар
+  const mx = Math.max(...B.by_year.map(y => y.total));
+  $("bond-years").innerHTML = `<h4 style="margin:8px 0 4px">Жил бүр төлөх ёстой бонд (сая $)</h4>` + B.by_year.map(y => `<div class="pbar" style="grid-template-columns:48px 1fr 110px"><span><b>${y.year}</b></span>
+    <div class="tr" style="display:flex">${["gov", "state", "bank", "corp"].map((k, i) => y[k] ? `<i title="${BT[k]} ${fmt(y[k], 0)}" style="width:${100 * y[k] / mx}%;background:${["var(--acc)", "#6a3fb5", "var(--hl)", "var(--good)"][i]};border-radius:0"></i>` : "").join("")}</div>
+    <b>${fmt(y.total, 0)} <span class="sub">(${fmt(100 * y.total / B.reserves, 0)}% нөөц)</span></b></div>`).join("") +
+    `<p class="sub" style="font-size:12.5px">🟦 Засгийн газар 🟪 Төрийн байгууллага 🟧 Банк 🟩 Компани. Нэг жилд их хэмжээгээр давхцах нь ханшид эрсдэлтэй: шинэ бондоор солих (дахин санхүүжүүлэх) боломж зах зээлийн нөхцөлөөс хамаарна.</p>`;
+  $("bond-filter").innerHTML = [["all", "Бүгд"], ["gov", "Засгийн газар"], ["state", "Төрийн"], ["bank", "Банк"], ["corp", "Компани"], ["done", "Төлөгдсөн"]]
+    .map(([k, l]) => `<button class="btn ${f === k ? "pri" : ""}" onclick="renderBonds('${k}')">${l}</button>`).join("");
+  const rows = B.list.filter(b => f === "all" ? b.outstanding : f === "done" ? !b.outstanding && b.status : b.type === f && b.outstanding)
+    .sort((a, b) => (a.maturity || "9999").localeCompare(b.maturity || "9999"));
+  $("bond-tab").innerHTML = `<tr><th>Гаргагч / бонд</th><th class="n">Хүү</th><th>Гарсан → Дуусах</th><th class="n">Үлдэгдэл, сая $</th><th>Бирж</th><th>Эх сурвалж</th></tr>` + rows.map(b => {
+    const c = CF[b.conf] || CF.market;
+    return `<tr><td><b>${esc(b.issuer)}</b><div class="sub">${esc(b.name)}${b.isin ? " · " + esc(b.isin) : ""}</div><div class="sub" style="font-size:12px">${esc(b.use || "")}${b.note ? " · <i>" + esc(b.note) + "</i>" : ""}</div></td>
+      <td class="n">${b.coupon != null ? fmt(b.coupon, 3).replace(/0+$/, "").replace(/\.$/, "") + "%" : "—"}</td>
+      <td style="white-space:nowrap">${esc(b.issued || "—")}<br>→ <b>${esc(b.maturity ? b.maturity.slice(0, 7) : "—")}</b>${b.status ? `<div class="sub">${esc(b.status)}</div>` : ""}</td>
+      <td class="n">${b.outstanding != null ? fmt(b.outstanding, 1) : "—"}${b.amount && b.amount !== b.outstanding ? `<div class="sub">гаргасан ${fmt(b.amount, 0)}</div>` : ""}</td>
+      <td>${esc(b.exchange || "—")}</td>
+      <td><a href="${esc(b.src)}" target="_blank" rel="noopener"><span class="tag" style="background:${c[1]};color:${c[2]}">${c[0]}</span></a></td></tr>`;
+  }).join("");
+}
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
@@ -1138,7 +1174,7 @@ async function openExplorer(name) {                                       // б�
 let exInit = false;
 document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
 
-renderAdvice(); renderFin(); renderPrices();
+renderAdvice(); renderFin(); renderBonds(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
 
