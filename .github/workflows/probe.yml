@@ -23,6 +23,10 @@ jobs:
           for x in (grp if isinstance(grp,list) else [])[:12]:
               print("  G",x.get("reportGroup",{}).get("id"),x.get("reportGroup",{}).get("name"),[(t.get("id"),t.get("name")) for t in x.get("reportFormTypes",[])][:6])
           G=grp[0]["reportGroup"]["id"]; T=grp[0]["reportFormTypes"][0]["id"]
-          st,rec=g("/reportFormOrganizationRecurrings/portal",{"year":2025,"reportGroupId":G,"reportFormTypeId":T},{"orgId":str(org)})
-          print("rec",st,json.dumps(rec,ensure_ascii=False)[:1500])
+          for hh in ({"orgId":str(org)},{"orgId":str(org),"address":"127.0.0.1"},{"orgid":str(org),"address":"warn"}):
+              st,rec=g("/reportFormOrganizationRecurrings/portal",{"year":2025,"reportGroupId":G,"reportFormTypeId":T},hh)
+              print("rec",list(hh),st,json.dumps(rec,ensure_ascii=False)[:1200])
+              if st==200: break
+          st,rec=g("/reportFormOrganizationRecurrings/portal",{"year":"2025","reportGroupId":117,"reportFormTypeId":1,"orgId":org},{"orgId":str(org),"address":"127.0.0.1"})
+          print("rec2",st,json.dumps(rec,ensure_ascii=False)[:600])
           PY
