@@ -73,6 +73,7 @@
   .ud{display:grid;grid-template-columns:1fr 1fr;gap:8px} @media(max-width:520px){.ud{grid-template-columns:1fr}}
   .pos2{border-top:3px solid var(--good)} .neg2{border-top:3px solid var(--bad)}
   .note{font-size:14px}
+  .scroll{overflow-x:auto} details summary{cursor:pointer}
   .warn{font-size:12.5px;color:var(--mut);margin-top:16px}
 </style>
 </head>
@@ -137,16 +138,48 @@
     <div id="ch-bt"></div>
     <div class="legend"><span style="--c:var(--ink)">Бодит</span><span style="--c:var(--acc)">Загвар</span><span style="--c:var(--mut)">5 жилийн чиг</span></div>
     <table id="bt" style="margin-top:10px"></table>
+    <details open style="margin-top:10px"><summary><b>Энэ графикийг хэрхэн унших вэ?</b></summary>
+    <div class="box" style="font-size:14px">
+      <b>Зорилго:</b> «Загвар өнгөрсөн хугацаанд хэр зөв таасан бэ?» гэдгийг шалгах.<br><br>
+      <b>Цэг бүр = тухайн сард хийсэн 12 сарын таамаг.</b> Жишээ нь 2022 оны 1-р сарын цэг = «2022.01-ээс 2023.01 хүртэл ханш хэдэн % өсөх вэ».<br>
+      ⚫ <b>Хар шугам (Бодит)</b> = дараа нь бодитоор хэдэн % өссөн бэ. Сүүлийн 12 сарын бодит үр дүн хараахан гараагүй тул хар шугам жилийн өмнө зогссон.<br>
+      🔵 <b>Цэнхэр (Загвар)</b> = тухайн үед зөвхөн тэр үеийн өгөгдлөөр загвар юу гэж таамагласан бэ.<br>
+      ⚪ <b>Тасархай (Чиг)</b> = «өмнөх 5 жилийн адил үргэлжилнэ» гэсэн хамгийн энгийн таамаг.<br>
+      ➖ <b>0-ийн шугам</b>: дээр нь = төгрөг суларсан, доор нь = чангарсан.<br><br>
+      <b>Юу харагдаж байна:</b><br>
+      • <b>2021 оны сүүл – 2022:</b> хар шугам +22% хүртэл огцом өссөн. Энэ нь хил хаалт, нүүрсний экспортын уналт, гадаад шок зэрэг гэнэтийн үйл явдлаас болсон. Ийм шокийг ямар ч загвар урьдчилж мэддэггүй (цэнхэр ~8%).<br>
+      • <b>2023:</b> бодитоор төгрөг <b>чангарсан</b> (0-ээс доош), нүүрсний экспорт дээд амжилт тогтоосон үе. Загвар ~3% гэж буулгасан. Чиглэл нь зөв ч хэмжээг дутуу үнэлсэн.<br>
+      • <b>2024–2025:</b> загвар бодит үр дүнтэй ойр явж, огцом шокгүй үед сайн ажилладгаа харуулсан.<br>
+      • <b>Баруун захын цэнхэр (2026):</b> одоогийн таамаг +6.5%. Бодит үр дүн 2027 онд гарна.<br><br>
+      <b>Хүснэгтийг унших нь:</b><br>
+      • <b>Алдаа (RMSE)</b> = таамаг бодитоос дунджаар хэдэн %-иар зөрсөн бэ. <b>Бага байх тусмаа сайн.</b> Загвар 6.23% &lt; чиг 6.65% &lt; «өөрчлөгдөхгүй» 7.51%.<br>
+      • <b>Корреляц</b> = таамаг ба бодит хамт хөдөлдөг үү (0 = огт үгүй, 1 = төгс). Загвар 0.40 &gt; чиг 0.28.<br>
+      • <b>Чиглэл зөв 81%</b> = 100 сарын 81-д нь «ердийнхөөс илүү суларна уу, бага уу» гэдгийг зөв хэлсэн.<br>
+      • <b>85 сар</b> = хэдэн удаа шалгасан бэ.<br><br>
+      <b>Дүгнэлт:</b> Загвар чиглэлийг сайн хэлдэг, харин гэнэтийн шокийн хэмжээг тааж чадахгүй. Иймээс таамгийг <b>±6% хүрээтэйгээр</b> ойлгох хэрэгтэй.
+    </div></details>
+  </div>
+
+  <!-- Ирээдүйн таамаг: олон шинжилгээ -->
+  <div class="card" style="margin-top:12px" id="an-card">
+    <h2>Ирээдүйн ханш: 6 өөр шинжилгээ</h2>
+    <div class="sub">Нэг аргад найдахгүйн тулд өөр өөр логикоор тооцож, хооронд нь харьцуулав. Мөр бүр «яаж бодсон» тайлбартай.</div>
+    <div id="an-verdict" class="box"></div>
+    <div class="scroll"><table id="an"></table></div>
+    <h3 style="font-size:15px;margin:16px 0 6px">Загварын замнал (сар сараар)</h3>
+    <div class="scroll"><table id="an-path"></table></div>
   </div>
 
   <!-- Хүчин зүйлс -->
   <div class="card" style="margin-top:12px">
-    <h2>Одоогийн хүчин зүйлс</h2>
+    <h2>Ханшид нөлөөлж буй хүчин зүйлс: энгийнээр</h2>
+    <div class="box" id="fac-sum"></div>
+    <details class="sub" style="margin:6px 0 10px"><summary>z-оноо гэж юу вэ? (томьёо)</summary>
     <div class="formula">
-      <b>Индекс</b> = дундаж( z нүүрс + z урсгал данс + z металл + z бодит хүү ) ÷ 4<br>
-      <b>12 сарын таамаг</b> = 5 жилийн чиг + β × Индекс &nbsp; (β &lt; 0 → индекс ↑ = төгрөг чангарна)<br>
-      <b>z</b> = (одоогийн утга − өнгөрсөн дундаж) ÷ хазайлт &nbsp; → +1 = ердийнхөөс 1 «алхам» сайн
-    </div>
+      <b>z</b> = (одоогийн утга − түүхэн дундаж) ÷ хэлбэлзэл → <b>0</b> = ердийн, <b>+1</b> = ердийнхөөс нэлээд сайн, <b>−1</b> = нэлээд муу, <b>±2</b> = онцгой<br>
+      <b>Индекс</b> = дундаж( z нүүрс + z урсгал данс + z металл + z бодит хүү )<br>
+      <b>12 сарын таамаг</b> = 5 жилийн чиг + β × Индекс &nbsp; (β &lt; 0 → индекс сайжрах тусам төгрөг чангарна)
+    </div></details>
     <table id="fac"></table>
   </div>
 
@@ -305,29 +338,80 @@ lineChart($("ch-bt"), months.slice(j0), [
 $("bt").innerHTML = "<tr><th>Арга</th><th class='n'>Сар</th><th class='n'>Алдаа (RMSE)</th><th class='n'>Корреляц</th><th class='n'>Чиглэл зөв</th></tr>" +
   MODEL.backtest.map(b => `<tr><td>${b["арга"]}</td><td class="n">${b["сар"]}</td><td class="n">${fmt(b["RMSE_%"], 2)}%</td><td class="n">${b["корреляц"] == null ? "—" : fmt(b["корреляц"], 2)}</td><td class="n">${b["чиглэл_зөв_%"] == null ? "—" : fmt(b["чиглэл_зөв_%"], 0) + "%"}</td></tr>`).join("");
 
-// ===== 6. Хүчин зүйлсийн хүснэгт (z-оноог баараар) =====
-const facs = Object.entries(MODEL.factors).sort((a, b) => b[1].in_model - a[1].in_model);
-$("fac").innerHTML = "<tr><th>Хүчин зүйл</th><th class='n'>Утга</th><th class='n'>z</th><th>−3 … +3</th></tr>" + facs.map(([k, f]) => {
-  const z = f.z ?? 0, w = Math.min(Math.abs(z), 3) / 3 * 50, left = z >= 0 ? 50 : 50 - w;
-  const sign = (k === "f_imp" || k === "f_fed6") ? -1 : 1;                // импорт, Fed ↑ = төгрөгт муу
-  const c = z * sign >= 0 ? "var(--good)" : "var(--bad)";
-  return `<tr><td>${f.in_model ? "<b>" + f.name + "</b>" : f.name}<div class="sub">${f.unit} · ${f.src}${f.in_model ? " · загварт" : ""}</div></td>
-    <td class="n">${fmt(f.value, 1)}</td><td class="n">${f.z == null ? "—" : (z > 0 ? "+" : "") + fmt(z, 2)}</td>
-    <td><div class="bar"><i style="left:${left}%;width:${w}%;background:${c}"></i></div></td></tr>`;
-}).join("");
-
-// ===== 6б. Өнөөдрийн самбар =====
-// Томьёо: GitHub Actions (өдөр бүр) → data/macro.json → энэ самбар. Pages дээр нээвэл файлыг шууд дахин уншина.
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));  // аюулгүй текст
-// өөрчлөлт: upGood = өсөх нь төгрөгт сайн уу (ногоон), эсрэг тохиолдолд улаан
-const pc = (v, upGood = true, d = 1) => v == null ? "" : `<span class="${(v > 0) === upGood ? "dn" : "up"}">${v > 0 ? "+" : ""}${fmt(v, d)}%</span>`;
-
 // ----- Туслах: сарын цувааны утга -----
 const valAt = (c, m) => { const i = months.indexOf(m); return i < 0 ? null : col(c)[i]; };     // тухайн сарын утга
 const prevM = m => { let [y, mo] = m.split("-").map(Number); mo--; if (!mo) { mo = 12; y--; } return `${y}-${String(mo).padStart(2, "0")}`; };  // өмнөх сар
 const mnName = m => m ? `${m.slice(0, 4)} оны ${+m.slice(5, 7)}-р сар` : "";                   // «2026 оны 11-р сар»
 const normP = p => { const s = String(p || ""); if (/^\d{4}M\d{2}$/.test(s)) return s.replace("M", "-"); return s.slice(0, 7); };  // 2026M11 → 2026-11
 const lastNum = c => { const a = col(c); for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return [months[i], a[i]]; return [null, null]; };
+
+// ===== 6. Хүчин зүйлс: энгийн хэлээр + олон шинжилгээ =====
+// Хүчин зүйл бүрийн утгыг энгийн өгүүлбэр болгох. bad = өсөх нь төгрөгт муу
+const FX = {
+  f_coal:  {bad: false, say: v => `Сүүлийн 3 сарын нүүрсний экспорт өнгөрсөн оны мөн үеэс <b>${v > 0 ? "+" : ""}${fmt(v, 1)}%</b> ${v < 0 ? "бага" : "их"} гарсан.`},
+  f_ca12:  {bad: false, say: v => `Сүүлийн 12 сарын урсгал данс <b>${fmt(v, 0)} сая $</b> (${v < 0 ? "алдагдал" : "ашиг"}).`},
+  f_metal: {bad: false, say: v => `Зэс, алтны үнэ сүүлийн 3 сард дунджаар <b>${v > 0 ? "+" : ""}${fmt(v, 1)}%</b> ${v < 0 ? "унасан" : "өссөн"}.`},
+  f_real:  {bad: false, say: v => `Бодит хүү (бодлогын хүү − инфляц) = <b>${v > 0 ? "+" : ""}${fmt(v, 1)}%</b>. ${v < 0 ? "Хадгаламжийн хүү инфляцаас бага тул төгрөг хадгалах сонирхол сул." : "Төгрөгөөр хадгалах нь ашигтай."}`},
+  f_exp:   {bad: false, say: v => `Нийт экспорт сүүлийн 3 сард жилээр <b>${v > 0 ? "+" : ""}${fmt(v, 1)}%</b>.`},
+  f_imp:   {bad: true,  say: v => `Импорт сүүлийн 3 сард жилээр <b>${v > 0 ? "+" : ""}${fmt(v, 1)}%</b> (их өсөх нь доллар их гадагшилна гэсэн үг).`},
+  f_res12: {bad: false, say: v => `Сүүлийн 12 сард гадаад нөөц <b>${v > 0 ? "+" : ""}${fmt(v, 0)} сая $</b>-оор ${v > 0 ? "нэмэгдсэн" : "буурсан"}.`},
+  f_fed6:  {bad: true,  say: v => `АНУ-ын Fed хүүгээ 6 сард <b>${v > 0 ? "+" : ""}${fmt(v, 2)}</b> нэгжээр өөрчилсөн.`},
+};
+// z-оноог үг болгох (eff = төгрөгт нөлөөлөх чиглэлээр засварласан z)
+const zWord = eff => eff >= 1.5 ? ["онцгой сайн", "pos"] : eff >= 0.5 ? ["ердийнхөөс сайн", "pos"] : eff > -0.5 ? ["ердийн түвшинд", "neu"] : eff > -1.5 ? ["ердийнхөөс муу", "neg"] : ["онцгой муу", "neg"];
+const facs = Object.entries(MODEL.factors).sort((a, b) => b[1].in_model - a[1].in_model);
+$("fac").innerHTML = "<tr><th>Хүчин зүйл ба тайлбар</th><th class='n'>z</th><th>Төгрөгт</th></tr>" + facs.map(([k, f]) => {
+  const z = f.z ?? 0, eff = FX[k]?.bad ? -z : z, [w, cls] = zWord(eff);
+  const bw = Math.min(Math.abs(eff), 3) / 3 * 50, left = eff >= 0 ? 50 : 50 - bw;
+  const arrow = cls === "pos" ? "▲ дэмжинэ" : cls === "neg" ? "▼ сулруулна" : "■ бараг нөлөөгүй";
+  return `<tr><td>${f.in_model ? "<b>" + f.name + "</b> <span class='pill'>загварт</span>" : f.name}
+      <div style="font-size:13.5px;margin-top:3px">${FX[k] ? FX[k].say(f.value) : fmt(f.value, 1)} → <span class="${cls}"><b>${w}</b></span>.</div>
+      <div class="sub">${f.unit} · ${f.src}</div></td>
+    <td class="n">${f.z == null ? "—" : (z > 0 ? "+" : "") + fmt(z, 2)}</td>
+    <td style="min-width:110px"><div class="bar"><i style="left:${left}%;width:${bw}%;background:var(--${cls === "pos" ? "good" : cls === "neg" ? "bad" : "mut"})"></i></div><div class="${cls}" style="font-size:12px;margin-top:3px">${arrow}</div></td></tr>`;
+}).join("");
+// Нэгтгэл: аль хүчин төгрөгийг дэмжиж, аль нь сулруулж байна
+{
+  const core = facs.filter(([k, f]) => f.in_model && f.z != null);
+  const plus = core.filter(([, f]) => f.z >= 0.5).map(([, f]) => f.name), minus = core.filter(([, f]) => f.z <= -0.5).map(([, f]) => f.name);
+  $("fac-sum").innerHTML = `<b>Дүгнэлт:</b> Загварын 4 гол хүчин зүйлээс төгрөгийг <span class="pos"><b>дэмжиж</b></span> буй нь: ${plus.join(", ") || "алга"}. <span class="neg"><b>Сулруулж</b></span> буй нь: ${minus.join(", ") || "алга"}.
+    Дундаж нь (индекс) <b>${MODEL.index > 0 ? "+" : ""}${fmt(MODEL.index, 2)}</b> → ${MODEL.index < -0.2 ? "сулруулах хүчнүүд арай давамгай" : MODEL.index > 0.2 ? "дэмжих хүчнүүд давамгай" : "тэнцвэртэй"}.
+    Иймээс загвар ханш ердийн чигээс (${fmt(MODEL.drift_pct, 1)}%) ${MODEL.forecast_pct > MODEL.drift_pct ? "<b>илүү</b>" : "<b>бага</b>"} өснө гэж үзэж байна.`;
+}
+
+// ----- 6 өөр шинжилгээ -----
+{
+  const B = MODEL.usd_base, H = MODEL.horizon, b = MODEL.beta, d = MODEL.drift_pct, cpi = MACRO?.cpi_yoy?.value ?? 14, US = 3;
+  const row = (name, pct, how, cls = "") => ({name, pct, usd: B * (1 + pct / 100), how, cls});
+  const A = [
+    row("1. Загвар (4 хүчин зүйл)", MODEL.forecast_pct, `5 жилийн чиг ${fmt(d, 1)}% + β(${fmt(b, 2)}) × индекс(${fmt(MODEL.index, 2)}). Түүхэн тестээр хамгийн бага алдаатай (±${fmt(MODEL.rmse_pct, 1)}%).`, "main"),
+    row("2. Ердийн чиг", d, "Сүүлийн 5 жилд жилд дунджаар хэдэн % суларсан бэ гэдгийг цааш үргэлжлүүлэв. «Юу ч өөрчлөгдөхгүй» гэсэн суурь."),
+    row("3. Инфляцын зөрүү (PPP)", cpi - US, `Монголын инфляц ${fmt(cpi, 1)}% − АНУ-ын ~${US}% (таамаглал). Онолоор үнэ хурдан өсөх улсын валют тэр хэмжээгээр сулрах ёстой. Урт хугацаанд л ажилладаг, 1 жилд хэтрүүлэх хандлагатай.`),
+    row("4. Сайн хувилбар", d + b * 0.5, "Нүүрс, металлын үнэ сэргэж индекс +0.5 болбол (Хятадын эрэлт сэргэх, хил нээлттэй)."),
+    row("5. Муу хувилбар", d + b * -1.5, "Нүүрс, металл цааш унаж, бодит хүү сөрөг хэвээр, индекс −1.5 болбол."),
+    {name: "6. Голомт Капитал (номын 12.2)", pct: null, usd: 3775, lo: 3720, hi: 3830, how: "Мэргэжлийн шинжээчдийн 2027 оны эцсийн суурь таамаг 3,720–3,830₮. Харьцуулах зорилгоор (хугацаа ~1 сар зөрүүтэй)."},
+  ];
+  $("an").innerHTML = `<tr><th>Арга</th><th class="n">${H} гэхэд</th><th class="n">Өөрчлөлт</th><th>Яаж бодсон</th></tr>` + A.map(r =>
+    `<tr${r.cls === "main" ? ' style="background:var(--bg)"' : ""}><td><b>${r.name}</b></td><td class="n"><b>${r.lo ? fmt(r.lo) + "–" + fmt(r.hi) : "≈" + fmt(r.usd)}₮</b></td>
+     <td class="n ${(r.usd > B) ? "neg" : "pos"}">${r.pct == null ? (r.usd / B * 100 - 100 > 0 ? "+" : "") + fmt(r.usd / B * 100 - 100, 1) : (r.pct > 0 ? "+" : "") + fmt(r.pct, 1)}%</td><td class="sub" style="font-size:12.5px">${r.how}</td></tr>`).join("");
+  const vals = A.map(r => r.usd), avg = vals.reduce((s, v) => s + v, 0) / vals.length, mn = Math.min(...vals), mx = Math.max(...vals);
+  $("an-verdict").innerHTML = `<b>Нэгдсэн дүгнэлт:</b> 6 аргын <b>бүгд</b> төгрөг сулрана гэж үзэж байна (одоо ${fmt(B)}₮, ${MODEL.as_of}-ын дундаж).
+    ${H} гэхэд ханш ойролцоогоор <b>${fmt(mn)}–${fmt(mx)}₮</b>, дундаж нь <b>≈${fmt(avg)}₮</b> (${avg > B ? "+" : ""}${fmt((avg / B - 1) * 100, 1)}%).
+    Хамгийн найдвартай гэж тооцогдсон загвар ≈<b>${fmt(MODEL.forecast_usd)}₮</b> гэж байна.<br>
+    <span class="sub">Утга нь: доллараар зээлтэй, импортын бараа авдаг бол эрт худалдан авах/хэдж хийх нь ашигтай; төгрөгийн хадгаламжийн бодит өгөөж инфляцаас бага.</span>`;
+  // Сар сараар замнал (загварын шугаман хуваарилалт ба хүрээ)
+  const steps = [3, 6, 9, 12], ym = m => { let [y, mo] = MODEL.as_of.split("-").map(Number); mo += m; while (mo > 12) { mo -= 12; y++; } return `${y}-${String(mo).padStart(2, "0")}`; };
+  $("an-path").innerHTML = "<tr><th>Хэзээ</th><th class='n'>Төв таамаг</th><th class='n'>Хүрээ</th></tr>" + steps.map(s => {
+    const p = MODEL.forecast_pct * s / 12, e = MODEL.rmse_pct * Math.sqrt(s / 12);   // алдаа хугацааны язгуураар өснө
+    return `<tr><td>${mnName(ym(s))} (+${s} сар)</td><td class="n"><b>≈${fmt(B * (1 + p / 100))}₮</b></td><td class="n">${fmt(B * (1 + (p - e) / 100))}–${fmt(B * (1 + (p + e) / 100))}₮</td></tr>`;
+  }).join("");
+}
+
+// ===== 6б. Өнөөдрийн самбар =====
+// Томьёо: GitHub Actions (өдөр бүр) → data/macro.json → энэ самбар. Pages дээр нээвэл файлыг шууд дахин уншина.
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));  // аюулгүй текст
+// өөрчлөлт: upGood = өсөх нь төгрөгт сайн уу (ногоон), эсрэг тохиолдолд улаан
+const pc = (v, upGood = true, d = 1) => v == null ? "" : `<span class="${(v > 0) === upGood ? "dn" : "up"}">${v > 0 ? "+" : ""}${fmt(v, d)}%</span>`;
 
 // ----- Үзүүлэлт бүрийн тодорхойлолт (ForexFactory-ийн мэдээ шиг) -----
 // impact: 3 = өндөр (улаан), 2 = дунд (улбар шар), 1 = бага (шар)
