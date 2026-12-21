@@ -11636,6 +11636,803 @@
 "batch": "nso_20261221-1755.zip",
 "at": "2026-12-21T18:14:31+00:00",
 "title": "GOVERNMENT EXTERNAL DEBT SERVICE AS A PERCENTAGE OF EXPORTS OF GOODS AND SERVICES by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_049V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 23,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:16:20+00:00",
+"title": "PROPORTION OF EXTERNAL DEBT SERVICE IN GOVERNMENT REVENUE by National average and ОН"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_050V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 675,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:16:28+00:00",
+"title": "TELEPHONE LINES PER 1000 POPULATION by By aimags and the capital and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_051V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:16:36+00:00",
+"title": "INTERNET USERS PER 1000 POPULATION by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_052V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:16:45+00:00",
+"title": "CELLULAR SUBSCRIBERS PER 1000 POPULATION by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_053V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 405,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:16:53+00:00",
+"title": "HUMAN DEVELOPMENT INDEX, by aimags and the Capital by By aimags and the capital and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_054V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 11,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:01+00:00",
+"title": "IMPLEMENTATION/ENFORCEMENT OF JUDICIAL DECISIONS by National average and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_055V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 297,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:09+00:00",
+"title": "NUMBER OF ATTORNEYS THAT PROVIDE SERVICES TO CITIZENS WHO ARE NOT ABLE TO PAY FOR SUCH SERVICES by By aimag and the capi"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_056V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 196,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:17+00:00",
+"title": "NUMBER OF STATE ORGANIZATIONS THAT REGULARLY PLACE REPORTS OF THEIR BUDGETS AND EXPENDITURES ON THEIR WEBSITES by Aimag "
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_057V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 7,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:25+00:00",
+"title": "NUMBER OF CIVIL SOCIETY ORGANIZATIONS THAT HAVE OFFICIALLY EXPRESSED THEIR VIEWS IN THE PROCESS OF DEVELOPING AND APPROV"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_058V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 66,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:33+00:00",
+"title": "INDEX OF CORRUPTION, by aimags and the Capital by By aimags and the capital and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_059V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 7,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:41+00:00",
+"title": "PERCEPTION OF CORRUPTION IN POLITICAL ORGANIZATIONS, JUDICIAL AND LAW ENFORCEMENT INSTITUTIONS by National average and T"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_060V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:49+00:00",
+"title": "PREVALENCE OF UNDERWEIGHT CHILDREN UNDER AGE FIVE, by urban and rural with soum center by By urban and rural with soum c"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_061V1.px": {
+"updated": "2025-09-26T19:35:14",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:17:57+00:00",
+"title": "DIAL-1 Trade union density rate (percentage) by Category and Year"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_061V2.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 3,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:18:05+00:00",
+"title": "CONTRACEPTIVE PREVALENCE RATE by indcator and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_062V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 28,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:18:13+00:00",
+"title": "PREVALENCE OF UNDERWEIGHT CHILDREN UNDER AGE FIVE, by age group by By age group and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_063V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 18,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:18:21+00:00",
+"title": "PREVALENCE OF UNDERWEIGHT CHILDREN UNDER AGE FIVE, by regions by By region and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_064V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 15,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:18:30+00:00",
+"title": "PREVALENCE OF UNDERWEIGHT CHILDREN UNDER AGE FIVE, by location by By location and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_065V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 28,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:18:38+00:00",
+"title": "PREVALENCE OF UNDERWEIGHT CHILDREN UNDER AGE FIVE, by mother's educational level by by mother's educational level and Ti"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_066V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:18:46+00:00",
+"title": "PREVALENCE OF UNDERWEIGHT CHILDREN UNDER AGE FIVE, by quintiles by by quintiles and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_067V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:18:55+00:00",
+"title": "PREVALENCE OF STUNTING /HEIGHT FOR AGE/ CHILDREN UNDER AGE FIVE, by urban and rural with soum center by By urban and rur"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_068V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:19:03+00:00",
+"title": "PREVALENCE OF STUNTING /HEIGHT FOR AGE/ CHILDREN UNDER AGE FIVE, by sex by By sex and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_069V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:19:13+00:00",
+"title": "PREVALENCE OF STUNTING /HEIGHT FOR AGE/ CHILDREN UNDER AGE FIVE, by age group by By age group and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_070V1.px": {
+"updated": "2025-05-09T19:04:42",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:19:21+00:00",
+"title": "PREVALENCE OF STUNTING /HEIGHT FOR AGE/ CHILDREN UNDER AGE FIVE, by region by By region and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_071V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 10,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:19:29+00:00",
+"title": "PREVALENCE OF STUNTING /HEIGHT FOR AGE/ CHILDREN UNDER AGE FIVE, by location by By location and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_072V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:19:37+00:00",
+"title": "PREVALENCE OF STUNTING /HEIGHT FOR AGE/ CHILDREN UNDER AGE FIVE, by mother's educational level by by mother's educationa"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_073V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:19:45+00:00",
+"title": "PREVALENCE OF STUNTING /HEIGHT FOR AGE/ CHILDREN UNDER AGE FIVE, by quintiles by by quintiles and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_074V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:19:53+00:00",
+"title": "PREVALENCE OF WASTING /WEIGHT FOR HEIGHT/ CHILDREN UNDER AGE FIVE, by urban and rural with soum center by By urban and r"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_075V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 9,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:02+00:00",
+"title": "PREVALENCE OF WASTING /WEIGHT FOR HEIGHT/ CHILDREN UNDER AGE FIVE, by sex by By sex and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_076V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:10+00:00",
+"title": "PREVALENCE OF WASTING /WEIGHT FOR HEIGHT/ CHILDREN UNDER AGE FIVE, by age group by By age group and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_077V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:17+00:00",
+"title": "PREVALENCE OF WASTING /WEIGHT FOR HEIGHT/ CHILDREN UNDER AGE FIVE, by region by By region and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_078V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 10,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:25+00:00",
+"title": "PREVALENCE OF WASTING /WEIGHT FOR HEIGHT/ CHILDREN UNDER AGE FIVE, by location by By location and Time (Annual)"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_079V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 21,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:33+00:00",
+"title": "PREVALENCE OF WASTING /WEIGHT FOR HEIGHT/ CHILDREN UNDER AGE FIVE, by mother's educational level by by mother's educatio"
+},
+"Society, development/Millennium Development Goals Indicators/DT_NSO_2800_080V1.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:42+00:00",
+"title": "PREVALENCE OF WASTING /WEIGHT FOR HEIGHT/ CHILDREN UNDER AGE FIVE, by quintiles by by quintiles and Time (Annual)"
+},
+"Society, development/Monasteries, Temples and Churches/DT_NSO_2003_001V1.px": {
+"updated": "2026-04-06T13:43:17",
+"ok": true,
+"cells": 3080,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:50+00:00",
+"title": "TEMPLES AND CHURCHES, by type of religion, aimags and the Capital, and by year by Type of religion, Region and Year"
+},
+"Society, development/Monasteries, Temples and Churches/DT_NSO_2003_002V1.px": {
+"updated": "2026-04-06T15:01:04",
+"ok": true,
+"cells": 3080,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:20:58+00:00",
+"title": "MONKS AND MISSIONARIES, by type of religion, aimags and the Capital, and by year by Type of religion, Region and Year"
+},
+"Society, development/Monasteries, Temples and Churches/DT_NSO_2003_003V1.px": {
+"updated": "2026-04-06T12:08:35",
+"ok": true,
+"cells": 3080,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:21:07+00:00",
+"title": "STUDENTS STUDYING IN RELIGIOUS SCHOOLS AND COLLEGES, by type of religion, aimags and the Capital, and by year by Type of"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/DT_NSO_1900_014V1.px": {
+"updated": "2026-12-14T17:22:00",
+"ok": true,
+"cells": 162,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:21:15+00:00",
+"title": "CONSUMPTION SHARES, by household quintiles, urban, rural, and by year, 2008-2020 by Group, Location and Year"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/DT_NSO_1900_022V1.px": {
+"updated": "2026-11-19T09:45:33",
+"ok": true,
+"cells": 1095,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:21:23+00:00",
+"title": "POVERTY MAP, by region, aimags and the Capital, soum and dictrict, 2011 by Indicator, Region and Year"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/INEQUALITY, Gini index, Theil index/DT_NSO_1900_036V1.px": {
+"updated": "2026-12-03T16:35:44",
+"ok": true,
+"cells": 154,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:21:31+00:00",
+"title": "INEQUALITY, Gini coefficient and Theil index, based on monthly consumption per capita, by urban, rural, region, location"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/INEQUALITY, Gini index, Theil index/DT_NSO_1900_036V8.px": {
+"updated": "2026-12-03T16:25:20",
+"ok": true,
+"cells": 84,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:21:39+00:00",
+"title": "INEQUALITY, Gini coefficient and Theil index, based on monthly per capita income, by region, and by quarter by Indicator"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/INEQUALITY, Gini index, Theil index/DT_NSO_1900_036V9.px": {
+"updated": "2026-12-03T16:25:24",
+"ok": true,
+"cells": 84,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:21:47+00:00",
+"title": "INEQUALITY, Gini coefficient and Theil index, based on monthly per capita expenditure, by region, and by quarter by Indi"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/MINIMUM SUBSISTENCE LEVEL OF POPULATION, per capita per month, by region/DT_NSO_1900_010V1.px": {
+"updated": "2026-12-14T17:10:06",
+"ok": true,
+"cells": 130,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:21:55+00:00",
+"title": "MINIMUM SUBSISTENCE LEVEL OF POPULATION, per capita per month, by region, and by year, 2001-2026 by Region and Year"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/MINIMUM SUBSISTENCE LEVEL OF POPULATION, per capita per month, by region/DT_NSO_1900_016V1.px": {
+"updated": "2026-11-19T17:06:42",
+"ok": true,
+"cells": 12,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:03+00:00",
+"title": "MINIMUM SUBSISTENCE LEVEL OF POPULATION, per capita per month, by region, and by year, 1999-2000 by Region and Year"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/MONTHLY AVERAGE PER CAPITA CONSUMPTION, 2003-2020/DT_NSO_1900_008V1.px": {
+"updated": "2026-12-14T17:19:33",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:11+00:00",
+"title": "MONTHLY AVERAGE PER CAPITA CONSUMPTION, by main categories of consumption, poverty status, region, and by year /2003-202"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/MONTHLY AVERAGE PER CAPITA CONSUMPTION, 2003-2020/DT_NSO_1900_013V1.px": {
+"updated": "2026-12-14T17:20:37",
+"ok": true,
+"cells": 330,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:19+00:00",
+"title": "MONTHLY AVERAGE PER CAPITA CONSUMPTION, by household deciles, urban, rural, and by year, 2003-2020 by Group, Location an"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/PER ADULT EQUIVALENT MONTHLY AVERAGE CONSUMPTION by consumption category, urban, rural, region and location/DT_NSO_1900_023V1.px": {
+"updated": "2026-12-14T17:17:39",
+"ok": true,
+"cells": 540,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:27+00:00",
+"title": "PER ADULT EQUIVALENT MONTHLY AVERAGE CONSUMPTION by consumption category, average consumption (MNT), urban, rural, regio"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/PER ADULT EQUIVALENT MONTHLY AVERAGE CONSUMPTION by consumption category, urban, rural, region and location/DT_NSO_1900_024V1.px": {
+"updated": "2026-12-14T17:18:38",
+"ok": true,
+"cells": 540,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:35+00:00",
+"title": "PER ADULT EQUIVALENT MONTHLY AVERAGE CONSUMPTION by consumption category, consumption share, urban, rural, region and lo"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/POVERTY MAIN INDICATORS, by urban, rural, region and location/DT_NSO_1900_007V1.px": {
+"updated": "2026-12-18T11:17:02",
+"ok": true,
+"cells": 432,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:43+00:00",
+"title": "POVERTY MAIN INDICATORS, by urban, rural, region and location, by year, 1995-2020 by Indicator, Location and Year"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/POVERTY MAIN INDICATORS, by urban, rural, region and location/DT_NSO_1900_007V12.px": {
+"updated": "2026-12-14T17:14:32",
+"ok": true,
+"cells": 36,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:51+00:00",
+"title": "POVERTY MAIN INDICATORS, by urban, rural, region and location, by year, 2022 by Indicator, Location and Year"
+},
+"Society, development/Poverty, inequality and minimum subsistence level/POVERTY MAIN INDICATORS, by urban, rural, region and location/DT_NSO_1900_035V1.px": {
+"updated": "2026-12-14T17:15:48",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:22:59+00:00",
+"title": "POVERTY MAIN INDICATORS, by region, aimags and the Capital, by year, 2016-2020 by Indicator, Aimag and Year"
+},
+"Society, development/Social Insurance and Welfare/AMOUNT OF BENEFITS GRANTED FROM THE SOCIAL INSURANCE FUND, by type of benefits/DT_NSO_2026_31V1.px": {
+"updated": "2026-12-16T19:07:41",
+"ok": true,
+"cells": 570,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:23:07+00:00",
+"title": "AMOUNT OF BENEFITS GRANTED FROM THE SOCIAL INSURANCE FUND, by type of benefits(by cumulative), by Type and Monthly"
+},
+"Society, development/Social Insurance and Welfare/AMOUNT OF BENEFITS GRANTED FROM THE SOCIAL INSURANCE FUND, by type of benefits/DT_NSO_2100_30V6.px": {
+"updated": "2026-10-28T12:13:01",
+"ok": true,
+"cells": 48,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:23:15+00:00",
+"title": "AMOUNT OF BENEFITS GRANTED FROM THE SOCIAL INSURANCE FUND, by type of benefits by Indicators and Year"
+},
+"Society, development/Social Insurance and Welfare/BENEFIT RECEIVERS, by type of benefits/DT_NSO_2026_30V1.px": {
+"updated": "2026-12-16T19:07:54",
+"ok": true,
+"cells": 570,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:23:23+00:00",
+"title": "NUMBER OF BENEFICIARIES RECEIVING PENSIONS FROM THE SOCIAL INSURANCE FUND,(by cumulative) by Type and Month"
+},
+"Society, development/Social Insurance and Welfare/BENEFIT RECEIVERS, by type of benefits/DT_NSO_2100_30V5.px": {
+"updated": "2026-10-28T13:05:33",
+"ok": true,
+"cells": 144,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:23:31+00:00",
+"title": "BENEFIT RECEIVERS, by type of benefits by Gender, Indicators and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_01.px": {
+"updated": "2026-10-22T16:11:50",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:23:39+00:00",
+"title": "REVENUE OF SOCIAL INSURANCE FUND, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_02.px": {
+"updated": "2026-05-20T14:58:34",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:23:46+00:00",
+"title": "SOCIAL INSURANCE FUND, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_03.px": {
+"updated": "2026-05-20T15:03:03",
+"ok": true,
+"cells": 56,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:23:54+00:00",
+"title": "MONTHLY AVERAGE PENSION OF BENEFICIARIES FROM THE SOCIAL INSURANCE FUND, by type and by year. by Type and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_04.px": {
+"updated": "2026-05-20T15:09:42",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:02+00:00",
+"title": "NUMBER OF PENSIONARIES, WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year by R"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_05.px": {
+"updated": "2026-05-21T15:22:28",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:10+00:00",
+"title": "NUMBER OF OLD-AGE PENSIONERS FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_06.px": {
+"updated": "2026-05-20T15:17:17",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:18+00:00",
+"title": "NUMBER OF DISABLED PENSION FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_07.px": {
+"updated": "2026-05-20T15:21:02",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:26+00:00",
+"title": "NUMBER OF SURVIVORS PENSIONERS FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by Region and Yea"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_08.px": {
+"updated": "2026-05-20T15:29:51",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:34+00:00",
+"title": "NUMBER OF MILITARY PENSIONERS FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_09.px": {
+"updated": "2026-10-26T16:54:05",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:42+00:00",
+"title": "EXPENDITURE OF THE SOCIAL INSURANCE FUND ON PENSIONS, by aimags and the Capital, and by year. by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_10.px": {
+"updated": "2026-10-26T17:06:20",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:50+00:00",
+"title": "EXPENDITURE OF THE SOCIAL INSURANCE FUND ON OLD-AGE PENSIONERS, by aimags and the Capital, and by year by Region and Yea"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_11.px": {
+"updated": "2026-10-26T17:07:08",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:24:59+00:00",
+"title": "EXPENDITURE OF THE SOCIAL INSURANCE FUND ON DISABILITY PENSIONS, by aimags the Capital, and by year by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_12.px": {
+"updated": "2026-10-26T17:19:32",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:25:07+00:00",
+"title": "EXPENDITURE OF THE SOCIAL INSURANCE FUND ON SURVIVORS PENSIONS,by aimags and the Capital, and by year. by Region and Yea"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_13.px": {
+"updated": "2026-10-19T17:49:58",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:25:15+00:00",
+"title": "EXPENDITURE OF THE SOCIAL INSURANCE FUND ON MILITARY PENSIONS, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_14.px": {
+"updated": "2026-05-20T15:58:50",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:25:23+00:00",
+"title": "NUMBER OF BENEFIT FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_15.px": {
+"updated": "2026-10-19T15:53:42",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:25:31+00:00",
+"title": "NUMBER OF RECIPIENTS OF DISABILITY BENEFITS FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by R"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_16.px": {
+"updated": "2026-05-20T16:10:36",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:25:39+00:00",
+"title": "NUMBER OF RECIPIENTS OF PREGNANT AND MATERNITY BENEFITS FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and b"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_17.px": {
+"updated": "2026-05-20T16:16:35",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:25:47+00:00",
+"title": "NUMBER OF RECIPIENTS OF BENEFITS PAID TO FAMILY MEMBERS OF DECEASED INSURED PERSONS FROM THE SOCIAL INSURANCE FUND, by a"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_18.px": {
+"updated": "2026-05-20T16:19:54",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:25:55+00:00",
+"title": "NUMBER OF RECIPIENTS OF UNEMPLOYMENT BENEFITS FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_19.px": {
+"updated": "2026-05-20T16:23:09",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:26:03+00:00",
+"title": "NUMBER OF RECIPIENTS OF HEALTH REHABILITATION SERVICES FUNDED BY THE SOCIAL INSURANCE FUND, by aimags and the Capital, a"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_21.px": {
+"updated": "2026-10-26T18:10:08",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:26:11+00:00",
+"title": "TOTAL AMOUNT OF BENEFITS PAID FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_22.px": {
+"updated": "2026-10-19T16:09:22",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:26:19+00:00",
+"title": "EXPENDITURE OF THE SOCIAL INSURANCE FUND ON TEMPORARY DISABILITY BENEFITS, by aimags and the Capital, and by year. by Re"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_23.px": {
+"updated": "2026-10-19T17:10:24",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:26:26+00:00",
+"title": "AMOUNT OF PREGNANT AND MATERNITY BENEFITS PAID FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. b"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_24.px": {
+"updated": "2026-10-19T16:24:28",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:26:34+00:00",
+"title": "AMOUNT OF FUNERAL BENEFITS PAID FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by Region and Ye"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_25.px": {
+"updated": "2026-10-19T15:51:34",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:26:42+00:00",
+"title": "AMOUNT OF UNEMPLOYMENT BENEFITS PAID FROM THE SOCIAL INSURANCE FUND, by aimags and the Capital, and by year. by Region a"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2025_27.px": {
+"updated": "2026-10-19T13:44:38",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:26:50+00:00",
+"title": "TOTAL AMOUNT OF PENSIONS GRANTED FROM SOCIAL WELFARE, by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2026_03.px": {
+"ok": false,
+"err": "татаж чадсангүй: SO/Society%2C%20development/Social%20Insurance%20and%20Welfare/DT_NSO_2026_03.px",
+"title": "Beneficiaries of the Mother's Glory Medal Cash Incentive, by type,by aimags and the Capital, and by year by Indicators, "
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2026_04.px": {
+"updated": "2026-12-17T15:20:30",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:27:53+00:00",
+"title": "Beneficiaries of Benefits for Mothers and Single Parents with Many Children, by aimags and the Capital, and by year by R"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2026_05.px": {
+"updated": "2026-12-17T16:24:11",
+"ok": true,
+"cells": 40,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:28:02+00:00",
+"title": "Age-based Benefit, age group, and by year by Age group and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2026_07.px": {
+"updated": "2026-12-18T13:44:29",
+"ok": true,
+"cells": 336,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:28:10+00:00",
+"title": "NUMBER OF PENSIONARIES, WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, by sex, age group, and by year by Sex, Age "
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2026_1.px": {
+"updated": "2026-12-17T11:20:52",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:28:18+00:00",
+"title": "RECIPIENTS OF SOCIAL WELFARE PENSIONS,by aimags and the Capital, and by year by Region and Year"
+},
+"Society, development/Social Insurance and Welfare/DT_NSO_2026_2.px": {
+"updated": "2026-12-17T11:40:22",
+"ok": true,
+"cells": 224,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:28:26+00:00",
+"title": "Number of Children Receiving Child Benefits from the Social Welfare Fund, by aimags and the Capital, and by year by Regi"
+},
+"Society, development/Social Insurance and Welfare/EXPENDITURE OF SOCIAL SINSURANCE FUND, by type/DT_NSO_2200_012V1.px": {
+"updated": "2026-10-07T16:40:20",
+"ok": true,
+"cells": 96,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:28:34+00:00",
+"title": "SOCIAL INSURANCE FUND, by type and by year by Type and Year"
+},
+"Society, development/Social Insurance and Welfare/EXPENDITURE OF SOCIAL SINSURANCE FUND, by type/DT_NSO_2200_012V1_1.px": {
+"updated": "2026-12-16T19:08:20",
+"ok": true,
+"cells": 1491,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:28:42+00:00",
+"title": "EXPENDITURE OF SOCIAL INSURANCE FUND, by type and month(by cumulative) by By type and monthly (by cumulative)"
+},
+"Society, development/Social Insurance and Welfare/NUMBER OF PENSIONARIES, WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, by type of pension, annual/DT_NSO_2200_001V1.px": {
+"updated": "2026-12-16T19:07:32",
+"ok": true,
+"cells": 895,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:28:53+00:00",
+"title": "NUMBER OF PENSIONARIES, WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, (by cumulative) by Indicator and Month"
+},
+"Society, development/Social Insurance and Welfare/NUMBER OF PENSIONARIES, WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, by type of pension, annual/DT_NSO_2200_001V1_1.px": {
+"updated": "2026-10-19T14:35:16",
+"ok": true,
+"cells": 155,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:01+00:00",
+"title": "NUMBER OF PENSIONARIES, WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, by type of pension, annual, by Indicator an"
+},
+"Society, development/Social Insurance and Welfare/PERSONS INVOLVED SOCIAL WELFARE ACTIVITIES, by type/DT_NSO_2200_016V1.px": {
+"updated": "2026-12-16T19:07:06",
+"ok": true,
+"cells": 4847,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:10+00:00",
+"title": "PERSONS WHO INVOLVED IN THE SOCIAL WELFARE ACTIVITIES, (by cumulative) by Indicators and Month"
+},
+"Society, development/Social Insurance and Welfare/PERSONS INVOLVED SOCIAL WELFARE ACTIVITIES, by type/DT_NSO_2200_016V1_1.px": {
+"updated": "2026-09-07T09:40:38",
+"ok": true,
+"cells": 504,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:18+00:00",
+"title": "PERSONS INVOLVED SOCIAL WELFARE ACTIVITIES, by type, annual by Indicators and Year"
+},
+"Society, development/Social Insurance and Welfare/REVENUE OF SOCIAL INSURANCE FUND, by type/DT_NSO_2200_004V1.px": {
+"updated": "2026-10-07T12:31:13",
+"ok": true,
+"cells": 132,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:26+00:00",
+"title": "Revenue of social insurance fund by Indicators and Year"
+},
+"Society, development/Social Insurance and Welfare/REVENUE OF SOCIAL INSURANCE FUND, by type/DT_NSO_2200_004V1_1.px": {
+"updated": "2026-12-16T19:08:31",
+"ok": true,
+"cells": 1491,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:34+00:00",
+"title": "REVENUE OF SOCIAL INSURANCE FUND, by type, by month (by cumulative), by Indicators and Monthly"
+},
+"Society, development/Social Insurance and Welfare/THE NUMBER OF INSURERS, by type/DT_NSO_2200_008V2.px": {
+"updated": "2026-12-16T19:08:05",
+"ok": true,
+"cells": 465,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:43+00:00",
+"title": "THE NUMBER OF INSURERS,by type, by month (by cumulative) by Indicators and Month"
+},
+"Society, development/Social Insurance and Welfare/THE NUMBER OF INSURERS, by type/DT_NSO_2200_008V3.px": {
+"updated": "2026-10-19T18:58:49",
+"ok": true,
+"cells": 93,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:50+00:00",
+"title": "The number of insurers, annual by Indicators and Year"
+},
+"Society, development/Social Insurance and Welfare/TOTAL AMOUNT OF GRANTED PENSIONS AND BENEFITS, SERVICES IN SOCIAL WELFARE ACTIVITES, by type/DT_NSO_2200_010V4.px": {
+"updated": "2026-12-16T19:07:19",
+"ok": true,
+"cells": 3852,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:29:59+00:00",
+"title": "TOTAL AMOUNT OF GRANTED PENSIONS AND BENEFITS, SERVICES IN SOCIAL WELFARE ACTIVITES,(by cumulative) by By type and Month"
+},
+"Society, development/Social Insurance and Welfare/TOTAL AMOUNT OF GRANTED PENSIONS AND BENEFITS, SERVICES IN SOCIAL WELFARE ACTIVITES, by type/DT_NSO_2200_010V4_1.px": {
+"updated": "2026-12-17T12:14:46",
+"ok": true,
+"cells": 180,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:30:07+00:00",
+"title": "TOTAL AMOUNT OF GRANTED PENSIONS AND BENEFITS, SERVICES IN SOCIAL WELFARE ACTIVITES, by type, annual, by Indicators and "
+},
+"Society, development/Social Insurance and Welfare/WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, by type/DT_NSO_2200_002V1.px": {
+"updated": "2026-12-16T19:06:42",
+"ok": true,
+"cells": 1015,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:30:15+00:00",
+"title": "WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, (by cumulative) by Type and Month"
+},
+"Society, development/Social Insurance and Welfare/WHO RECEIPT PENSIONS FROM THE SOCIAL INSURANCE FUND, by type/DT_NSO_2200_002V1_1.px": {
+"updated": "2026-10-28T11:54:39",
+"ok": true,
+"cells": 155,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:30:23+00:00",
+"title": "EXPENDITURE OF THE SOCIAL INSURANCE FUND ON PENSIONS,by type and by year by Indicators and Year"
+},
+"Society, development/Sustainable Development Goals/DT_NSO_4000_001.px": {
+"updated": "2025-05-09T19:04:43",
+"ok": true,
+"cells": 18,
+"batch": "nso_20261221-1816.zip",
+"at": "2026-12-21T18:30:32+00:00",
+"title": "Ядуурлын үндэсний түвшнээс доогуур амьжиргаатай хүн амын эзлэх хувь, хүйсээр, насны бүлгээр by Үзүүлэлт and ОН"
 }
 },
 "batches": [
@@ -11703,12 +12500,17 @@
 "file": "nso_20261221-1755.zip",
 "tables": 120,
 "at": "20261221-1755"
+},
+{
+"file": "nso_20261221-1816.zip",
+"tables": 99,
+"at": "20261221-1816"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 1454,
-"failed": 1,
-"cells": 46914229
+"ok": 1553,
+"failed": 2,
+"cells": 46953279
 }
 }
