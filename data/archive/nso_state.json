@@ -7796,6 +7796,966 @@
 "batch": "nso_20261221-1615.zip",
 "at": "2026-12-21T16:33:38+00:00",
 "title": "FULL-TIME GRADUATES FROM GENERAL EDUCATIONAL SCHOOLS, by soum and district, and by year by Region and Year"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_058V1.px": {
+"updated": "2026-02-09T12:20:01",
+"ok": true,
+"cells": 780,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:35:32+00:00",
+"title": "STUDENTS WITH DISABILITIES STUDYING IN GENERAL EDUCATIONAL SCHOOLS, by aimag and the Capital, and by year by Sex, Region"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_058V2.px": {
+"updated": "2026-02-09T17:17:24",
+"ok": true,
+"cells": 558,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:35:41+00:00",
+"title": "NUMBER OF CHILDREN WITH DISABILITIES IN PRE-SCHOOL INSTITUTIONS, by aimag and the Capital, and by year by Sex, Region an"
+},
+"Regional development/Education, Science, and Intellectual Property/DT_NSO_2002_058V4.px": {
+"updated": "2026-05-29T19:28:50",
+"ok": true,
+"cells": 2960,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:35:51+00:00",
+"title": "CHILDREN IN PRE-SCHOOL INSTITUTIONS, by soum and district, and by year by Region and Year"
+},
+"Regional development/Election/DT_NSO_0100_001D1.px": {
+"updated": "2026-05-19T16:43:34",
+"ok": true,
+"cells": 6480,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:36:03+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, aimags and the Capital, and by year by Region, Re"
+},
+"Regional development/Election/DT_NSO_0100_001D2.px": {
+"updated": "2026-06-02T18:00:41",
+"ok": true,
+"cells": 79704,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:36:15+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, soum and district, and by year by Region, Represe"
+},
+"Regional development/Election/DT_NSO_0400_081V7.px": {
+"updated": "2026-01-14T16:50:58",
+"ok": true,
+"cells": 2640,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:36:25+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, aimags and the capital, and by year (2020-2021) b"
+},
+"Regional development/Election/DT_NSO_0400_081V8.px": {
+"updated": "2026-01-21T12:18:38",
+"ok": true,
+"cells": 32472,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:36:36+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, soum and district, and by year (2020-2021) by Reg"
+},
+"Regional development/Government budget/DT_NSO_0800_011V1.px": {
+"updated": "2026-05-28T16:55:02",
+"ok": true,
+"cells": 1080,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:36:45+00:00",
+"title": "GRANTS FROM CENTRAL GOVERNMENT TO LOCAL GOVERNMENT, by region, aimag and the Capital, by year by Region and Year"
+},
+"Regional development/Government budget/DT_NSO_0800_029V1.px": {
+"updated": "2026-05-28T16:55:11",
+"ok": true,
+"cells": 1080,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:36:55+00:00",
+"title": "EXPENDITURE OF LOCAL GOVERNMENT, by aimags and the Capital, by year by Region and Year"
+},
+"Regional development/Government budget/DT_NSO_0800_031V1.px": {
+"updated": "2026-05-28T16:55:19",
+"ok": true,
+"cells": 1080,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:37:04+00:00",
+"title": "REVENUE OF LOCAL GOVERNMENT, by aimags and the Capital, by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_0300_071V01.px": {
+"updated": "2026-05-14T09:28:42",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:37:14+00:00",
+"title": "EMPLOYEES OF HEALTH ORGANIZATIONS, by specialization categories, and by year by Specialization and Year"
+},
+"Regional development/Health/DT_NSO_0300_071V02.px": {
+"updated": "2026-10-21T17:16:31",
+"ok": true,
+"cells": 108,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:37:23+00:00",
+"title": "INPATIENTS, per 10000 population and by year by Classification of disease and Year"
+},
+"Regional development/Health/DT_NSO_2100_004V1.px": {
+"updated": "2026-05-14T10:52:11",
+"ok": true,
+"cells": 1110,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:37:33+00:00",
+"title": "NUMBER OF INPATIENTS, by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_004V4.px": {
+"updated": "2026-12-14T18:24:45",
+"ok": true,
+"cells": 3799,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:37:42+00:00",
+"title": "INPATIENTS, by month by Region and Month"
+},
+"Regional development/Health/DT_NSO_2100_005V3.px": {
+"updated": "2026-02-02T08:49:12",
+"ok": true,
+"cells": 6380,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:37:53+00:00",
+"title": "HOSPITAL BEDS, by type, aimags and the Capital, and by year by Region, Indicator and Year"
+},
+"Regional development/Health/DT_NSO_2100_006V1.px": {
+"updated": "2026-05-14T11:14:14",
+"ok": true,
+"cells": 1110,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:38:03+00:00",
+"title": "NUMBER OF PHYSICIANS, by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_007V1.px": {
+"updated": "2026-05-14T11:18:21",
+"ok": true,
+"cells": 1110,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:38:11+00:00",
+"title": "NUMBER OF PHARMACISTS, by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_009V2.px": {
+"updated": "2026-10-21T17:16:30",
+"ok": true,
+"cells": 145,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:38:20+00:00",
+"title": "NUMBER OF PERSONS PER PHYSICIAN, aimags and the Capital, and by year by Бүс and Он"
+},
+"Regional development/Health/DT_NSO_2100_010V2.px": {
+"updated": "2026-10-21T17:16:30",
+"ok": true,
+"cells": 145,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:38:29+00:00",
+"title": "NUMBER OF PERSONS PER NURSE, aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_011V1.px": {
+"updated": "2026-05-14T12:48:06",
+"ok": true,
+"cells": 864,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:38:38+00:00",
+"title": "DEATHS, by sex, diseases groups and by year by By sex, Diseases groups and Year"
+},
+"Regional development/Health/DT_NSO_2100_013V1.px": {
+"updated": "2026-05-14T14:23:39",
+"ok": true,
+"cells": 609,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:38:47+00:00",
+"title": "MATERNAL MORTALITY RATIO, per 100000 live births, by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_015V1.px": {
+"updated": "2026-12-14T18:24:59",
+"ok": true,
+"cells": 3930,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:38:56+00:00",
+"title": "INFANT MORTALITY RATE, per 1000 live births, aimags and the Capital and by month by Region and Month"
+},
+"Regional development/Health/DT_NSO_2100_015V2.px": {
+"updated": "2026-05-14T15:18:46",
+"ok": true,
+"cells": 609,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:39:05+00:00",
+"title": "INFANT MORTALITY, per 1000 live births, by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_017V2.px": {
+"updated": "2026-05-14T16:43:03",
+"ok": true,
+"cells": 630,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:39:14+00:00",
+"title": "NUMBER OF MOTHERS DEVIVERED CHILD, by year by Бүс and Он"
+},
+"Regional development/Health/DT_NSO_2100_017V3.px": {
+"updated": "2026-12-14T18:25:08",
+"ok": true,
+"cells": 3799,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:39:24+00:00",
+"title": "NUMBER OF MOTHERS DELIVERED CHILD, by month by Region and Month"
+},
+"Regional development/Health/DT_NSO_2100_026V1.px": {
+"updated": "2026-10-22T16:03:40",
+"ok": true,
+"cells": 1624,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:39:33+00:00",
+"title": "MID LEVEL MEDICAL PERSONNEL, by professions, and by year by Indicator, Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_029V1.px": {
+"updated": "2026-05-14T11:59:37",
+"ok": true,
+"cells": 26,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:39:41+00:00",
+"title": "PERCENTAGE OF PREGNANT WOMEN WHO HAD FIRST ANTENANTAL CARE VISIT IN THE FIRST 3 MONTHS OF PREGNANCY, by year by National"
+},
+"Regional development/Health/DT_NSO_2100_030V1.px": {
+"updated": "2026-05-14T12:08:38",
+"ok": true,
+"cells": 104,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:39:50+00:00",
+"title": "EXPENDITURE ON HEALTH SECTOR, by year by Indicator and Year"
+},
+"Regional development/Health/DT_NSO_2100_030V2.px": {
+"updated": "2026-12-14T18:25:26",
+"ok": true,
+"cells": 3930,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:40:00+00:00",
+"title": "UNDER-FIVE MORTALITY, per 1000 live births, aimags and the Capital and by month by Region and Month"
+},
+"Regional development/Health/DT_NSO_2100_032V1.px": {
+"updated": "2026-05-14T12:04:14",
+"ok": true,
+"cells": 156,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:40:09+00:00",
+"title": "IMMUNIZATION COVERRAGE FOR INFANTS, by types of immunization and by year by By type and Year"
+},
+"Regional development/Health/DT_NSO_2100_035V1.px": {
+"updated": "2026-12-14T18:25:40",
+"ok": true,
+"cells": 1572,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:40:20+00:00",
+"title": "CASES OF COMMUNICABLE DISEASES, by type of selected diseases and by month by Indicators and Month"
+},
+"Regional development/Health/DT_NSO_2100_041V3.px": {
+"updated": "2026-05-14T15:49:02",
+"ok": true,
+"cells": 609,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:40:30+00:00",
+"title": "UNDER-FIVE MORTALITY, per 1000 live births, by year by Region and Year"
+},
+"Regional development/Health/DT_NSO_2100_045V1.px": {
+"updated": "2026-10-21T17:16:32",
+"ok": true,
+"cells": 290,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:40:39+00:00",
+"title": "NEW CASES AND MORTALITY OF CANCER, per 10000 population, aimags and the Capital, and by year by Indicator, Region and Ye"
+},
+"Regional development/Health/DT_NSO_2100_046V1.px": {
+"updated": "2026-05-14T12:02:17",
+"ok": true,
+"cells": 16,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:40:48+00:00",
+"title": "PERCENTAGE OF MOTHERS DELIVERED CHILD, BY COVERED ANC FOR 6 MORE TIMES, by year by Total and Year"
+},
+"Regional development/Health/DT_NSO_2100_050V1.px": {
+"updated": "2026-12-14T18:25:57",
+"ok": true,
+"cells": 3930,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:40:59+00:00",
+"title": "MATERNAL MORTALITY, per 100000 live births, aimags and the Capital and by month by Region and Month"
+},
+"Regional development/Health/DT_NSO_2100_050V2_1856.px": {
+"updated": "2026-10-22T14:58:55",
+"ok": true,
+"cells": 88,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:41:09+00:00",
+"title": " PROPORTION OF BIRTHS ATTENDED BY SKILLED HEALTH PERSONNEL,by region by Region and Year"
+},
+"Regional development/Human development/DT_NSO_2700_001V1.px": {
+"updated": "2025-12-02T09:42:40",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:41:18+00:00",
+"title": "HUMAN DEVELOPMENT INDEX, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Human development/DT_NSO_2700_002V1.px": {
+"updated": "2025-12-02T09:49:20",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:41:27+00:00",
+"title": "GENDER DEVELOPMENT INDEX, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Human development/DT_NSO_2700_002V2.px": {
+"updated": "2025-12-02T09:51:45",
+"ok": true,
+"cells": 810,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:41:37+00:00",
+"title": "GENDER INEQUALITY INDEX, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Human development/DT_NSO_2700_004V1.px": {
+"updated": "2025-12-02T09:53:59",
+"ok": true,
+"cells": 270,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:41:46+00:00",
+"title": "GENDER INEQUALTIY INDEX, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Human development/DT_NSO_2700_005V1.px": {
+"updated": "2025-12-02T09:56:01",
+"ok": true,
+"cells": 900,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:41:56+00:00",
+"title": "HUMAN DEVELOPMENT DIMENSION INDEX, by aimag and the Capital, and by year by Dimension index, Region and Year"
+},
+"Regional development/Infrastructure, housing/DT_NSO_1700_001V2.px": {
+"updated": "2025-09-19T15:55:02",
+"ok": true,
+"cells": 270,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:42:04+00:00",
+"title": "THE NUMBER OF OCCUPIED HOUSING, by main types of wall construction materials, region, aimags and the Capital, and by cen"
+},
+"Regional development/Infrastructure, housing/DT_NSO_3500_001V1.px": {
+"updated": "2026-09-03T10:37:42",
+"ok": true,
+"cells": 5535,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:42:15+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by electricity source, region, aimags and the Capital, soum and district, and by census year by Ho"
+},
+"Regional development/Infrastructure, housing/DT_NSO_3500_002V1.px": {
+"updated": "2025-09-21T14:33:06",
+"ok": true,
+"cells": 6642,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:42:24+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by water supply type, region, aimags and the Capital, soum and district, and by census years by Ho"
+},
+"Regional development/Infrastructure, housing/DT_NSO_3500_003V1.px": {
+"updated": "2026-09-03T10:37:22",
+"ok": true,
+"cells": 4428,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:42:33+00:00",
+"title": "PROPORTION OF HOUSEHOLDS WITH AND WITHOUT ACCESS TO SANITATION,region, aimags and the Capital, soum and district, and by"
+},
+"Regional development/Infrastructure, housing/DT_NSO_3500_005V1.px": {
+"updated": "2026-09-03T10:37:04",
+"ok": true,
+"cells": 3321,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:42:43+00:00",
+"title": "HOUSEHOLDS WHO LIVE IN APARTMENT WITH CENTRALIZED AND INDEPENDENT ENGINEERING SYSTEMS, by region, aimags and the Capital"
+},
+"Regional development/Infrastructure, housing/DT_NSO_3500_006V1.px": {
+"updated": "2026-09-03T10:36:55",
+"ok": true,
+"cells": 4428,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:42:52+00:00",
+"title": "HOUSEHOLDS WHO LIVE IN HOUSE,GER AND OTHER DWELLING, by type of dwelling,region, aimags and the Capital, soum and distri"
+},
+"Regional development/Justice and crime/DT_NSO_1500_015V3.px": {
+"updated": "2026-05-20T12:00:55",
+"ok": true,
+"cells": 780,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:43:01+00:00",
+"title": "NUMBER OF CRIME-RELATED DEATHS, by aimags, and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_001A_1.px": {
+"updated": "2026-05-20T15:05:17",
+"ok": true,
+"cells": 1392,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:43:10+00:00",
+"title": "Number of Crimes Registered with the Independent Authority Against Corruption, by committed status, aimags and Capital, "
+},
+"Regional development/Justice and crime/DT_NSO_2300_001A2.px": {
+"updated": "2026-05-20T16:04:39",
+"ok": true,
+"cells": 1392,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:43:19+00:00",
+"title": "CRIME CAUSED OF DAMAGES AND DAMAGES WERE RESTITUTED, by aimags and the Capital, and by year by Indicator, Region and Yea"
+},
+"Regional development/Justice and crime/DT_NSO_2300_003V_1.px": {
+"updated": "2026-05-20T16:14:38",
+"ok": true,
+"cells": 1480,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:43:29+00:00",
+"title": "NUMBER OF RECORDED CRIMES, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_004V_1.px": {
+"updated": "2026-05-20T16:35:53",
+"ok": true,
+"cells": 3120,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:43:38+00:00",
+"title": "NUMBER OF OFFENDERS, by sex, and by age group , by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_014V1.px": {
+"updated": "2026-05-20T17:05:03",
+"ok": true,
+"cells": 589,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:43:47+00:00",
+"title": "INJURED PERSONS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_015V2.px": {
+"updated": "2026-05-20T17:14:53",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:43:56+00:00",
+"title": "CRIMES AGAINST HUMAN HEALTH IMMUNITY, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_016V1.px": {
+"updated": "2026-05-20T17:41:24",
+"ok": true,
+"cells": 3192,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:44:07+00:00",
+"title": "ENTITIES VICTIMISED, by legal status, aimag and Capital, and by year by Indicator, Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_017V1.px": {
+"updated": "2026-05-21T11:35:49",
+"ok": true,
+"cells": 11970,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:44:18+00:00",
+"title": "VICTIMS OF CRIME, by age group, aimag and Capital, and by year by Age group, Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_018V1.px": {
+"updated": "2026-05-21T11:44:02",
+"ok": true,
+"cells": 899,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:44:28+00:00",
+"title": "NUMBER OF CONVICTED PERSONS BY COURT, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_021V1.px": {
+"updated": "2026-05-21T11:53:00",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:44:38+00:00",
+"title": "CRIMES AGAINST HUMAN RIGHT TO BE LIVE, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_022V1.px": {
+"updated": "2026-05-21T12:01:54",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:44:48+00:00",
+"title": "CRIMES AGAINST HUMAN HEALTH IMMUNITY, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_023V1.px": {
+"updated": "2026-05-21T12:09:35",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:44:58+00:00",
+"title": "CRIMES AGAINST THE RIGHT OF OWNERSHIP, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_024V1.px": {
+"updated": "2026-05-21T12:16:05",
+"ok": true,
+"cells": 630,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:45:08+00:00",
+"title": "CRIME OF LIVESTOCK THEFT, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_025V1.px": {
+"updated": "2026-05-21T13:49:52",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:45:17+00:00",
+"title": "CRIMES AGAINST PUBLIC SAFETY AND INTEREST, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_026V1.px": {
+"updated": "2026-05-21T14:13:58",
+"ok": true,
+"cells": 780,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:45:27+00:00",
+"title": "CRIMES AGAINST TRAFFIC SAFETY AND REGULATION OF VEHICLE USE, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_027V1.px": {
+"updated": "2026-05-21T14:14:03",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:45:36+00:00",
+"title": "ECONOMIC CRIMES, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_037V1.px": {
+"updated": "2026-05-21T14:21:03",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:45:47+00:00",
+"title": "LAWYERS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_039V1.px": {
+"updated": "2026-05-21T14:26:41",
+"ok": true,
+"cells": 780,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:45:55+00:00",
+"title": "RECORDED ACCIDENTS OF ROAD TRAFFIC, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Justice and crime/DT_NSO_2300_10V1.px": {
+"updated": "2026-05-20T16:57:30",
+"ok": true,
+"cells": 1920,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:46:05+00:00",
+"title": "LABOUR DISPUTE CASES RESOLVED BY COURT, by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Regional development/Labour and business/DT_NSO_0400_012V1_10.px": {
+"updated": "2026-05-29T16:43:34",
+"ok": true,
+"cells": 19227,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:46:15+00:00",
+"title": "LABOUR FORCE, by age group, gender, region, aimags and the Capital, by annual"
+},
+"Regional development/Labour and business/DT_NSO_0400_012V1_20.px": {
+"updated": "2026-11-17T19:54:01",
+"ok": true,
+"cells": 80301,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:46:26+00:00",
+"title": "LABOUR FORCE, by age group, gender, region, aimags and the Capital, and by quarter"
+},
+"Regional development/Labour and business/DT_NSO_0400_018V1_10.px": {
+"updated": "2026-05-29T18:05:46",
+"ok": true,
+"cells": 19227,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:46:36+00:00",
+"title": "LABOUR FORCE PARTICIPATION RATE, by age group, gender, region, aimags and the Capital, by annual"
+},
+"Regional development/Labour and business/DT_NSO_0400_018V1_20.px": {
+"updated": "2026-11-17T19:54:20",
+"ok": true,
+"cells": 80301,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:46:47+00:00",
+"title": "LABOUR FORCE PARTICIPATION RATE, by age group, gender, region, aimags and the Capital, and by quarter"
+},
+"Regional development/Labour and business/DT_NSO_0400_020V2_10.px": {
+"updated": "2026-05-29T17:45:29",
+"ok": true,
+"cells": 19227,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:46:58+00:00",
+"title": "UNEMPLOYMENT RATE, by age group, gender, region, aimags and the Capital, by annual"
+},
+"Regional development/Labour and business/DT_NSO_0400_020V2_11.px": {
+"updated": "2026-05-29T17:50:36",
+"ok": true,
+"cells": 7917,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:47:07+00:00",
+"title": "COMPOSITE MEASURE OF LABOUR UNDERUTILIZATION, by age group, gender, region, aimags and the Capital, by annual"
+},
+"Regional development/Labour and business/DT_NSO_0400_020V2_20.px": {
+"updated": "2026-11-17T19:30:25",
+"ok": true,
+"cells": 80301,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:47:18+00:00",
+"title": "UNEMPLOYMENT RATE, by age group, gender, region, aimags and the Capital, and by quarter"
+},
+"Regional development/Labour and business/DT_NSO_0400_020V2_21.px": {
+"updated": "2026-11-17T19:30:47",
+"ok": true,
+"cells": 35061,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:47:29+00:00",
+"title": "COMPOSITE MEASURE OF LABOUR UNDERUTILIZATION, by age group, gender, region, aimags and the Capital, and by quarter"
+},
+"Regional development/Labour and business/DT_NSO_0400_035V3_10.px": {
+"updated": "2026-05-29T18:09:21",
+"ok": true,
+"cells": 19227,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:47:39+00:00",
+"title": "EMPLOYMENT TO POPULATION RATIO, by age group, gender, region, aimags and the Capital, by annual"
+},
+"Regional development/Labour and business/DT_NSO_0400_035V3_20.px": {
+"updated": "2026-11-17T19:54:30",
+"ok": true,
+"cells": 80301,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:47:50+00:00",
+"title": "EMPLOYMENT TO POPULATION RATIO, by age group, gender, region, aimags and the Capital, and by quarter"
+},
+"Regional development/Labour and business/DT_NSO_0400_035V7_10.px": {
+"updated": "2026-05-29T14:47:26",
+"ok": true,
+"cells": 19227,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:48:00+00:00",
+"title": "EMPLOYED, by age group, gender, region, aimags and the Capital, and by annual by Region, Gender, Age group and Year"
+},
+"Regional development/Labour and business/DT_NSO_0400_035V7_20.px": {
+"updated": "2026-11-17T18:15:33",
+"ok": true,
+"cells": 80301,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:48:12+00:00",
+"title": "EMPLOYED, by age group, gender, region, aimags and the Capital, and by quarter by Region, Gender, Age group and Quarter"
+},
+"Regional development/Labour and business/DT_NSO_0400_036V0_10.px": {
+"updated": "2026-05-29T16:47:12",
+"ok": true,
+"cells": 19227,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:48:23+00:00",
+"title": "UNEMPLOYED, by age group, gender, region, aimags and the Capital, by annual"
+},
+"Regional development/Labour and business/DT_NSO_0400_036V0_20.px": {
+"updated": "2026-11-17T19:09:35",
+"ok": true,
+"cells": 80301,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:48:35+00:00",
+"title": "UNEMPLOYED, by age group, gender, region, aimags and the Capital, and by quarter"
+},
+"Regional development/Labour and business/DT_NSO_0400_036V1_10.px": {
+"updated": "2026-06-24T19:54:48",
+"ok": true,
+"cells": 19227,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:48:46+00:00",
+"title": "PERSONS OUTSIDE THE LABOUR FORCE, by age group, gender, region, aimags and the Capital, by annual"
+},
+"Regional development/Labour and business/DT_NSO_0400_036V1_20.px": {
+"updated": "2026-11-17T19:09:49",
+"ok": true,
+"cells": 80301,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:48:57+00:00",
+"title": "PERSONS OUTSIDE THE LABOUR FORCE, by age group, gender, region, aimags and the Capital, and by quarter"
+},
+"Regional development/Labour and business/DT_NSO_3300_202405.px": {
+"updated": "2026-04-24T15:37:15",
+"ok": true,
+"cells": 1890,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:49:10+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by region, aimag and the capital, gender, age group, year, since 2023 by Region, Age group, "
+},
+"Regional development/Labour and business/DT_NSO_3300_2024052.px": {
+"updated": "2026-04-24T15:37:27",
+"ok": true,
+"cells": 1350,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:49:22+00:00",
+"title": "CIVIL SERVANTS OF MONGOLIA, by classification, by region, aimags and the Capital, gender and Year by Region, Statistical"
+},
+"Regional development/Livestock/DT_NSO_1001_040V2.px": {
+"updated": "2026-12-15T10:35:28",
+"ok": true,
+"cells": 340119,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:49:50+00:00",
+"title": "AVERAGE MARKET PRICE OF LIVESTOCK PRODUCTS, by month, aimags and the Capital by Indicator, Region and Month"
+},
+"Regional development/Livestock/DT_NSO_1001_108V1.px": {
+"updated": "2026-07-21T16:55:55",
+"ok": true,
+"cells": 9900,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:50:02+00:00",
+"title": "SURVIVALS OF YOUNG ANIMALS, aimags and the Capital, and by year by Type of livestock, Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_109V1.px": {
+"updated": "2026-07-21T17:37:54",
+"ok": true,
+"cells": 10080,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:50:12+00:00",
+"title": "NUMBER OF LIVESTOCK, by type of livestock, aimags and the Capital, and by year by Type of livestock, Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_110V2.px": {
+"updated": "2026-04-20T15:34:19",
+"ok": true,
+"cells": 39024,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:50:24+00:00",
+"title": "NUMBER OF HERDSMEN, bag, khoroo,and by year by Indicator, Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_120V1.px": {
+"updated": "2026-02-09T16:06:47",
+"ok": true,
+"cells": 454020,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:51:04+00:00",
+"title": "NUMBER OF LIVESTOCK DIED FROM DISAESES, by type of livestock, bag, khoroo, and by year by Type of livestock, Region and "
+},
+"Regional development/Livestock/DT_NSO_1001_120V2.px": {
+"updated": "2026-07-22T09:33:05",
+"ok": true,
+"cells": 1020,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:51:14+00:00",
+"title": "NUMBER OF HERDER HOUSEHOLDS, aimags and the Capital city, and by year by Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_130V2.px": {
+"updated": "2026-07-22T09:54:02",
+"ok": true,
+"cells": 1050,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:51:24+00:00",
+"title": "NUMBER OF HERDER HOUSEHOLDS, aimags and the Capital city, and by year by Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_131V1.px": {
+"updated": "2026-02-10T17:18:38",
+"ok": true,
+"cells": 28028,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:51:38+00:00",
+"title": "NUMBER OF YAK, bag, khoroo, and by year by Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_132V1.px": {
+"updated": "2026-07-22T10:36:00",
+"ok": true,
+"cells": 2880,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:51:48+00:00",
+"title": "NUMBER OF DOMESTIC ANIMALS, by type, aimags and the Capital, and by year by Type, Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_133V1.px": {
+"updated": "2026-07-22T11:18:32",
+"ok": true,
+"cells": 6300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:51:58+00:00",
+"title": "NUMBER OF MISCARRAGE FEMALE ANIMALS, aimags and the Capital, and by year by Type of livestock, Region and Year"
+},
+"Regional development/Livestock/DT_NSO_1001_134V1.px": {
+"updated": "2026-07-22T12:07:02",
+"ok": true,
+"cells": 1050,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:52:07+00:00",
+"title": "NUMBER OF BARREN FEMALE ANIMALS, by type of livestock, aimag and the Capital, and by year by Type of livestock, Region a"
+},
+"Regional development/Livestock/DT_NSO_1001_135V1.px": {
+"updated": "2026-07-22T13:26:18",
+"ok": true,
+"cells": 1050,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:52:16+00:00",
+"title": "NUMBER OF BREEDING STOCK, by type of livestock, aimags and the Capital, and by year by Type of livestock, Region and Yea"
+},
+"Regional development/Livestock/DT_NSO_1001_136V1.px": {
+"updated": "2026-07-22T13:39:52",
+"ok": true,
+"cells": 6300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:52:29+00:00",
+"title": "LOSSES OF ADULT ANIMALS, by type of livestock, aimags and the Capital, and by year by Type of livestock, Region and Year"
+},
+"Regional development/Monasteries, Temples and Churches/DT_NSO_2003_001V1.px": {
+"updated": "2026-04-09T17:04:20",
+"ok": true,
+"cells": 3300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:52:39+00:00",
+"title": "TEMPLES AND CHURCHES, by type of religion, aimags and the Capital, and by year by Type of religion, Region and Year"
+},
+"Regional development/Monasteries, Temples and Churches/DT_NSO_2003_002V1.px": {
+"updated": "2026-05-18T15:13:43",
+"ok": true,
+"cells": 3300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:52:50+00:00",
+"title": "MONKS AND MISSIONARIES, by type of religion, aimags and the Capital, and by year by Type of religion, Region and Year"
+},
+"Regional development/Monasteries, Temples and Churches/DT_NSO_2003_003V1.px": {
+"updated": "2026-05-18T16:09:10",
+"ok": true,
+"cells": 3300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:53:00+00:00",
+"title": "STUDENTS STUDYING IN RELIGIOUS SCHOOLS AND COLLEGES, by type of religion, aimags and the Capital, and by year by Type of"
+},
+"Regional development/Money and Finance/DT_NSO_0700_005V1.px": {
+"updated": "2026-03-20T10:23:55",
+"ok": true,
+"cells": 728,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:53:08+00:00",
+"title": "LOANS OUTSTANDING, by region, aimag and the Capital city, by year by Region and Year"
+},
+"Regional development/Money and Finance/DT_NSO_0700_006V1.px": {
+"updated": "2026-01-20T11:10:38",
+"ok": true,
+"cells": 750,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:53:17+00:00",
+"title": "OUTSTANDING INDIVIDIAL DEPOSITS, by region, aimag and Capital, by year by Region and Year"
+},
+"Regional development/Money and Finance/DT_NSO_0700_007V1.px": {
+"updated": "2026-01-20T11:10:52",
+"ok": true,
+"cells": 720,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:53:26+00:00",
+"title": "OUTSTANDING NON-PERFORMING LOANS, by region, aimag and the Capital, by year by Region and Year"
+},
+"Regional development/National accounts/DT_NSO_0500_005V2.px": {
+"updated": "2026-11-18T16:56:10",
+"ok": true,
+"cells": 450,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:53:39+00:00",
+"title": "PRIVATE SECTOR VALUE ADDED SHARES IN GDP, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/National accounts/DT_NSO_0500_007V1.px": {
+"updated": "2026-11-18T16:56:56",
+"ok": true,
+"cells": 780,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:53:48+00:00",
+"title": "GROSS DOMESTIC PRODUCT, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/National accounts/DT_NSO_0500_011V1.px": {
+"updated": "2026-11-18T16:56:27",
+"ok": true,
+"cells": 780,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:53:57+00:00",
+"title": "GROSS DOMESTIC PRODUCT PER CAPITA, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/National accounts/DT_NSO_0500_020V22.px": {
+"updated": "2026-11-23T14:04:15",
+"ok": true,
+"cells": 300,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:54:06+00:00",
+"title": "GROSS FIXED CAPITAL FORMATION, by aimags and the Capital, and by year (2015-2024*) by Region and Year"
+},
+"Regional development/National accounts/DT_NSO_0500_020V302.px": {
+"updated": "2026-11-23T15:37:21",
+"ok": true,
+"cells": 180,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:54:14+00:00",
+"title": "GROSS FIXED CAPITAL FORMATION, by aimags and the Capital, and by year (pilot estimation) by Region and Year"
+},
+"Regional development/National accounts/DT_NSO_0500_021V1.px": {
+"updated": "2026-11-18T16:55:58",
+"ok": true,
+"cells": 11700,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:54:26+00:00",
+"title": "INDUSTRIAL COMPOSITION OF GROSS DOMESTIC PRODUCT, by aimags and the Capital, and by year by Region, Economic activity an"
+},
+"Regional development/National accounts/DT_NSO_0500_021V2.px": {
+"updated": "2026-11-18T16:55:41",
+"ok": true,
+"cells": 11700,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:54:38+00:00",
+"title": "GROSS DOMESTIC PRODUCT, by economic activity, aimags and the Capital, and by year by Region, Economic activity and Year"
+},
+"Regional development/National accounts/DT_NSO_0901_004V1.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:54:47+00:00",
+"title": "STATE BUDGET INVESTMENT, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/National accounts/DT_NSO_0901_005V1.px": {
+"updated": "2025-09-17T10:10:46",
+"ok": true,
+"cells": 420,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:54:55+00:00",
+"title": "LOCAL BUDGET INVESTMENT, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_002V4.px": {
+"updated": "2026-10-21T12:08:10",
+"ok": true,
+"cells": 9225,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:55:06+00:00",
+"title": "MID-YEAR RESIDENT POPULATION, by soum and district, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_004V1.px": {
+"updated": "2026-05-18T20:09:38",
+"ok": true,
+"cells": 3870,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:55:16+00:00",
+"title": "POPULATION OF MONGOLIA, by location, aimags and the Capital, and by year by Location, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_004V5.px": {
+"updated": "2026-07-28T09:08:55",
+"ok": true,
+"cells": 13284,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:55:25+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by soum and district, and by year by Region, Location and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_006V2.px": {
+"updated": "2026-05-06T13:57:07",
+"ok": true,
+"cells": 8487,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:55:35+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by soum and discrict, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_006V5.px": {
+"updated": "2026-10-21T12:17:05",
+"ok": true,
+"cells": 15498,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:55:45+00:00",
+"title": "NUMBER OF HOUSEHOLDS, by location, soum and discrict, and by year by Location, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_007V1_1.px": {
+"updated": "2026-05-15T16:40:42",
+"ok": true,
+"cells": 690,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:55:53+00:00",
+"title": "NUMBER OF ORPHAN CHILDREN, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_008V1_2.px": {
+"updated": "2026-05-15T16:36:20",
+"ok": true,
+"cells": 690,
+"batch": "nso_20261221-1635.zip",
+"at": "2026-12-21T16:56:02+00:00",
+"title": "CHILD LIVING WITH ONE OF THE PARENTS, by aimags and the Capital, and by year by Region and Year"
 }
 },
 "batches": [
@@ -7843,12 +8803,17 @@
 "file": "nso_20261221-1615.zip",
 "tables": 120,
 "at": "20261221-1615"
+},
+{
+"file": "nso_20261221-1635.zip",
+"tables": 120,
+"at": "20261221-1635"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 974,
+"ok": 1094,
 "failed": 1,
-"cells": 28241618
+"cells": 30202452
 }
 }
