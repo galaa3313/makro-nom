@@ -1,0 +1,40 @@
+# ҮСХ-ны бүх хүснэгтийг бага багаар архивлах (3 цаг тутам, ~120 хүснэгт)
+# Үр дүн: GitHub Releases → «nso-archive» дотор zip-ууд, явц → data/archive/nso_state.json
+name: archive
+on:
+  schedule:
+    - cron: "23 */3 * * *"        # 3 цаг тутам
+  workflow_dispatch:
+    inputs:
+      max_tables: { description: "Нэг удаад хэдэн хүснэгт", default: "120" }
+permissions:
+  contents: write                 # release үүсгэх, явцыг commit хийх
+concurrency: { group: archive, cancel-in-progress: false }
+jobs:
+  nso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      # Каталогийг 7 хоногт нэг шинэчилнэ (шинэ хүснэгт, шинэчилсэн огноо)
+      - name: Каталог
+        run: |
+          if [ -z "$(find data/catalog.json -mtime -7 2>/dev/null)" ]; then python scripts/catalog.py; else echo "каталог шинэ"; fi
+      - name: Архивлах
+        run: python scripts/archive_nso.py --max-tables "${{ github.event.inputs.max_tables || '120' }}" --max-minutes 50
+      # zip-ийг «nso-archive» release-д хавсаргана (репог томруулахгүй)
+      - name: Release-д байршуулах
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ls archive_out/*.zip >/dev/null 2>&1 || { echo "шинэ zip алга"; exit 0; }
+          gh release view nso-archive >/dev/null 2>&1 || gh release create nso-archive --title "ҮСХ архив" --notes "data.1212.mn-ийн бүх хүснэгтийн архив. Хүснэгт бүр: .csv (өгөгдөл) + .meta.json (2 хэлээр нэр, утгууд). Явц: data/archive/nso_state.json"
+          gh release upload nso-archive archive_out/*.zip --clobber
+      - name: Явцыг хадгалах
+        run: |
+          git config user.name "macro-bot"; git config user.email "macro-bot@users.noreply.github.com"
+          git add data/archive/nso_state.json data/catalog.json
+          git diff --cached --quiet || git commit -m "архив: $(date -u +%F-%H%M)"
+          git pull --rebase -X theirs origin main && git push
