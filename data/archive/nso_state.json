@@ -8756,6 +8756,966 @@
 "batch": "nso_20261221-1635.zip",
 "at": "2026-12-21T16:56:02+00:00",
 "title": "CHILD LIVING WITH ONE OF THE PARENTS, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_013V4.px": {
+"updated": "2026-10-21T11:56:02",
+"ok": true,
+"cells": 17712,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:58:08+00:00",
+"title": "NUMBER OF DEATHS, by sex, soum and district, and by year by Sex, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_013V6.px": {
+"updated": "2026-10-21T11:56:33",
+"ok": true,
+"cells": 15498,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:58:19+00:00",
+"title": "NUMBER OF BIRTHS, by sex, soum and discrict, and by year by Sex, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_016V3.px": {
+"updated": "2026-10-21T11:57:11",
+"ok": true,
+"cells": 87822,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:58:29+00:00",
+"title": "NUMBER OF DEATHS, by age group, soum and district, and by year by Age group, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_018V2.px": {
+"updated": "2026-05-06T13:57:24",
+"ok": true,
+"cells": 12546,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:58:38+00:00",
+"title": "NUMBER OF MARRIAGES AND DIVORCES, by soum and district, and by year by Indicator, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_019V6.px": {
+"updated": "2026-10-21T11:57:23",
+"ok": true,
+"cells": 99630,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:58:52+00:00",
+"title": "REGISTERED MARRIAGES, by sex, soum and district, and by year by Sex, Age group, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_020V1.px": {
+"updated": "2026-05-18T19:45:29",
+"ok": true,
+"cells": 1140,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:59:01+00:00",
+"title": "MARRIAGES AND DIVORCES, by per 1000 population, aimags and the Capital, and by year by Marital status, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_023V4.px": {
+"updated": "2026-10-21T12:20:24",
+"ok": true,
+"cells": 47232,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:59:10+00:00",
+"title": "NUMBER OF BIRTHS, by mother's age group, soum and discrict, and by year by Age group, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_024V2.px": {
+"updated": "2026-10-21T11:57:58",
+"ok": true,
+"cells": 16605,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:59:19+00:00",
+"title": "DEATH PER 1000, by sex, soum and district, and by year by Sex, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_029V3.px": {
+"updated": "2026-10-21T11:58:09",
+"ok": true,
+"cells": 17712,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:59:28+00:00",
+"title": "CRUDE BIRTH RATE, by soum and district, and by year by Sex, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_030V1.px": {
+"updated": "2026-05-29T21:25:27",
+"ok": true,
+"cells": 2700,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:59:37+00:00",
+"title": "LIFE EXPECTANCY AT BIRTH, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_032V3.px": {
+"updated": "2026-10-21T11:58:31",
+"ok": true,
+"cells": 5166,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:59:45+00:00",
+"title": "SEX RATIO AT BIRTH, by soum and discrict, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_034V2.px": {
+"updated": "2026-10-21T12:16:19",
+"ok": true,
+"cells": 5166,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T16:59:54+00:00",
+"title": "DENSITY, by soum and discrict, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_035V2.px": {
+"updated": "2026-10-21T12:16:23",
+"ok": true,
+"cells": 15498,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:00:03+00:00",
+"title": "DEPENDENCY RATIO, by soum and district, and by year by Indicator, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_038V4.px": {
+"updated": "2026-05-06T13:57:36",
+"ok": true,
+"cells": 38745,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:00:12+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by mother's educational level, soum and district, and by year by Education level, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_040V1.px": {
+"updated": "2026-04-15T21:16:14",
+"ok": true,
+"cells": 2580,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:00:21+00:00",
+"title": "POPULATION MIGRATION, by aimags and the Capital, and by year by Indicator, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_051V3.px": {
+"updated": "2026-10-21T11:59:30",
+"ok": true,
+"cells": 11070,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:00:30+00:00",
+"title": "WOMEN WHO GAVE BIRTH, by marital status, soum and district, and by year by Indicator, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_052V2.px": {
+"updated": "2026-10-21T11:59:58",
+"ok": true,
+"cells": 5535,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:00:38+00:00",
+"title": "ADOPTION, by soum and district, and by year by Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_067V2.px": {
+"updated": "2026-10-21T12:16:34",
+"ok": true,
+"cells": 153504,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:00:53+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by age group, soum and district, and by year by Age group, Region and Year"
+},
+"Regional development/Population and household/DT_NSO_0300_068V2.px": {
+"updated": "2026-10-21T12:16:37",
+"ok": true,
+"cells": 39852,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:01:03+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by sex, by soum and district, and by year by Sex, Region and Year"
+},
+"Regional development/Population livelihood/DT_NSO_1900_001V3.px": {
+"updated": "2026-01-12T13:36:55",
+"ok": true,
+"cells": 1152,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:01:11+00:00",
+"title": "MONTHLY AVERAGE INCOME PER HOUSEHOLD, by region, and by year /2007-2024/ by Region, Types of income and Year"
+},
+"Regional development/Population livelihood/DT_NSO_1900_002V3.px": {
+"updated": "2026-01-12T13:36:09",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:01:20+00:00",
+"title": "MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by region, and by year /2007-2024/ by Region, Types of expenditure and Year"
+},
+"Regional development/Population livelihood/DT_NSO_1900_003V3.px": {
+"updated": "2026-01-12T13:35:31",
+"ok": true,
+"cells": 1152,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:01:28+00:00",
+"title": "COMPOSITION OF MONTHLY AVERAGE INCOME PER HOUSEHOLD, by region, and by year /2007-2024/ by Region, Types of income and Y"
+},
+"Regional development/Population livelihood/DT_NSO_1900_004V3.px": {
+"updated": "2026-01-12T13:34:41",
+"ok": true,
+"cells": 1008,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:01:36+00:00",
+"title": "COMPOSITION OF MONTHLY AVERAGE EXPENDITURE PER HOUSEHOLD, by region, and by year /2007-2024/ by Region, Types of expendi"
+},
+"Regional development/Population livelihood/DT_NSO_1900_036V4.px": {
+"updated": "2026-01-12T13:31:29",
+"ok": true,
+"cells": 112,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:01:45+00:00",
+"title": "INEQUALITY, based on monthly consumption per capita, by region, and by year by Index, Region and Year"
+},
+"Regional development/Price/DT_NSO_0303_07V71.px": {
+"updated": "2026-12-14T11:03:08",
+"ok": true,
+"cells": 225540,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:02:04+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE, by aimags and the Capital, compared to the previous month by Reference year, Region, Groups"
+},
+"Regional development/Price/DT_NSO_0303_07V81.px": {
+"updated": "2026-12-14T11:03:14",
+"ok": true,
+"cells": 240660,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:02:23+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE, by aimags and the Capital city, compared to the same period of the previous year by Referen"
+},
+"Regional development/Price/DT_NSO_0303_07V91.px": {
+"updated": "2026-12-14T11:03:24",
+"ok": true,
+"cells": 240660,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:02:43+00:00",
+"title": "CONSUMER PRICE INDEX CHANGE, by aimags and the Capital, compared to the end of the previous year by Reference year, Regi"
+},
+"Regional development/Price/DT_NSO_0600_001V3.px": {
+"updated": "2026-12-14T11:03:34",
+"ok": true,
+"cells": 10542,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:02:52+00:00",
+"title": "NATIONAL BASE CONSUMER PRICE INDEX, by group and month by Reference year, Group and Month"
+},
+"Regional development/Price/DT_NSO_0600_002V1.px": {
+"updated": "2026-06-12T14:00:47",
+"ok": true,
+"cells": 35,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:00+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, 1991-1-16=100 by Indicator and Year"
+},
+"Regional development/Price/DT_NSO_0600_008V1.px": {
+"updated": "2026-12-14T11:04:00",
+"ok": true,
+"cells": 17598,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:09+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, by groups and percent changes compared with the end of previous year by Reference year, G"
+},
+"Regional development/Price/DT_NSO_0600_009V1.px": {
+"updated": "2026-12-14T11:04:46",
+"ok": true,
+"cells": 17724,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:18+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, by group, monthly percent change by Reference year, Group and Month"
+},
+"Regional development/Price/DT_NSO_0600_010V1.px": {
+"updated": "2026-12-14T11:06:02",
+"ok": true,
+"cells": 17094,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:27+00:00",
+"title": "NATIONAL CONSUMER PRICE INDEX, by groups and percent changes, compared with the same period of previous year by Referenc"
+},
+"Regional development/Price/DT_NSO_0600_013V2.px": {
+"updated": "2026-01-08T14:47:45",
+"ok": true,
+"cells": 70,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:35+00:00",
+"title": "INFLATION RATE by Indicator and Year"
+},
+"Regional development/SMEs/DT_NSO_0500_001V9.px": {
+"updated": "2026-12-17T17:26:33",
+"ok": true,
+"cells": 210,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:43+00:00",
+"title": "SMALL AND MEDIUM-SIZED ENTERPRISES VALUE ADDED SHARES IN GDP, by aimags and the Capital, and by year by Region and Year"
+},
+"Regional development/SMEs/DT_NSO_BR_01V11_1.px": {
+"updated": "2025-12-04T10:21:26",
+"ok": true,
+"cells": 240,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:51+00:00",
+"title": "SMALL AND MEDIUM-SIZED LEGAL ENTITIES, by aimags and the Capital, and by year by Region and Annual"
+},
+"Regional development/Statistical business register/DT_NSO_2600_001V5_2.px": {
+"updated": "2026-05-26T14:53:17",
+"ok": true,
+"cells": 9620,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:03:59+00:00",
+"title": "REGISTERED COOPERATIVES, MEMBER IN THE BUSINESS REGISTER DATABASE, by soum and district, and by year by Statistical indi"
+},
+"Regional development/Statistical business register/DT_NSO_2600_001V5_3.px": {
+"updated": "2026-05-26T18:18:42",
+"ok": true,
+"cells": 4810,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:04:09+00:00",
+"title": "REGISTERED COOPERATIVES STAKEHOLDER’S CAPITAL THE BUSINESS REGISTER DATABASE, by soum and district, and by year by Stati"
+},
+"Regional development/Statistical business register/DT_NSO_2600_005V2_1.px": {
+"updated": "2026-07-23T16:56:47",
+"ok": true,
+"cells": 94350,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:04:22+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by soum, district and ownership type, and by quarter by Ownership type, Region and Quarter"
+},
+"Regional development/Statistical business register/DT_NSO_2600_010V2_1.px": {
+"updated": "2026-07-23T17:07:54",
+"ok": true,
+"cells": 94350,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:04:36+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by employment size class, soum and district, and by quarter by Size group of employment, Regio"
+},
+"Regional development/Statistical business register/DT_NSO_2600_011V1_1.px": {
+"updated": "2026-07-23T16:46:57",
+"ok": true,
+"cells": 113220,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:04:49+00:00",
+"title": "NUMBER OF LEGAL ENTITIES REGISTERED IN THE BUSINESS REGISTRY, by activity status, soum and district, and by quarter by S"
+},
+"Regional development/Statistical business register/DT_NSO_2600_011V3_1.px": {
+"updated": "2026-07-23T16:52:07",
+"ok": true,
+"cells": 169830,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:05:04+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by type of legal status, soum and district, and by quarter by Type of legal, Region and Quarte"
+},
+"Regional development/Statistical business register/DT_NSO_2600_017V1_1.px": {
+"updated": "2026-07-23T17:10:18",
+"ok": true,
+"cells": 415140,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:05:34+00:00",
+"title": "NUMBER OF LEGAL ENTITIES, by section of economic activiies, soum and district, and by quarter by Section, Region and Qua"
+},
+"Regional development/Territory, administrative units/DT_NSO_0100_001V1.px": {
+"updated": "2025-09-15T09:43:53",
+"ok": true,
+"cells": 1364,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:05:43+00:00",
+"title": "ADMINISTRATIVE AND TERRITORIAL UNITS, by region, aimags and the Capital and by year by Indicator, Region and Year"
+},
+"Regional development/Trade/DT_NSO_1602_003V1.px": {
+"updated": "2026-11-20T16:40:20",
+"ok": true,
+"cells": 1650,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:05:52+00:00",
+"title": "INCOME OF THE HOTEL SECTOR by Region and Quarter"
+},
+"Regional development/Trade/DT_NSO_1602_003V1_1.px": {
+"updated": "2026-11-20T16:40:25",
+"ok": true,
+"cells": 3180,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:06:01+00:00",
+"title": "INCOME OF THE HOTEL SECTOR by Region and Month"
+},
+"Regional development/Trade/DT_NSO_1602_004V1.px": {
+"updated": "2026-11-20T16:43:23",
+"ok": true,
+"cells": 1650,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:06:09+00:00",
+"title": "“INCOME OF THE FOOD SECTOR by Region and Quarter"
+},
+"Regional development/Trade/DT_NSO_1602_004V1_1.px": {
+"updated": "2026-11-20T16:43:29",
+"ok": true,
+"cells": 3150,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:06:17+00:00",
+"title": "INCOME OF THE FOOD SECTOR by Region and Month"
+},
+"Regional development/Trade/TOTAL TRADE TURNOVER, by regions, aimags and the Capital/DT_NSO_1600_002V1_month.px": {
+"updated": "2026-12-14T15:09:39",
+"ok": true,
+"cells": 3540,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:06:26+00:00",
+"title": "TOTAL TRADE TURNOVER, by regions, aimags and the capital, by month by Region and Month"
+},
+"Regional development/Trade/TOTAL TRADE TURNOVER, by regions, aimags and the Capital/DT_NSO_1600_002V1_year.px": {
+"updated": "2026-12-04T16:57:11",
+"ok": true,
+"cells": 270,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:06:34+00:00",
+"title": "TOTAL TRADE TURNOVER, by regions, aimags and Capital, by year by Region and Year"
+},
+"Regional development/Transportation/DT_NSO_1200_013V1.px": {
+"updated": "2026-05-21T10:36:35",
+"ok": true,
+"cells": 156420,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:06:49+00:00",
+"title": "NUMBER OF VEHICLES PASSED THE TECHNICAL INSPECTION, by type, region, aimags and the Capital, soum and district, and by y"
+},
+"Regional development/Transportation/DT_NSO_1200_013V3.px": {
+"updated": "2026-05-21T10:45:27",
+"ok": true,
+"cells": 7680,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:06:58+00:00",
+"title": "NUMBER OF REGISTERED VEHICLES, by type, region, aimags and the Capital, and by year by Type, Region and Year"
+},
+"Regional development/Transportation/DT_NSO_1300_013V1_q.px": {
+"updated": "2025-09-16T17:46:42",
+"ok": true,
+"cells": 36000,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:07:07+00:00",
+"title": "KEY INDICATORS OF COMMUNICATION SERVICES, by region, aimags and the Capital, and by quarter by Indicator, Region and Qua"
+},
+"Regional development/Transportation/DT_NSO_1300_015V1_q.px": {
+"updated": "2025-10-06T15:41:32",
+"ok": true,
+"cells": 28860,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:07:16+00:00",
+"title": "REVENUE OF COMMUNICATION SECTOR, by type of operation, region, aimags and the Capital, and by quarter by Region, Indicat"
+},
+"Society, development/Disability/DT_NSO_3900_002V1.px": {
+"updated": "2026-05-05T09:57:20",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:07:24+00:00",
+"title": "NUMBER OF PERSONS WITH DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V1.px": {
+"updated": "2026-05-05T09:56:57",
+"ok": true,
+"cells": 207,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:07:32+00:00",
+"title": "NUMBER OF PERSONS WITH DISABILITY, by type, and by year by Type of disability and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V2.px": {
+"updated": "2026-05-05T09:56:41",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:07:40+00:00",
+"title": "NUMBER OF PERSONS WITH SEEING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V3.px": {
+"updated": "2026-05-05T09:56:29",
+"ok": true,
+"cells": 1053,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:07:48+00:00",
+"title": "NUMBER OF PERSONS WITH HEARING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V4.px": {
+"updated": "2026-05-05T09:56:18",
+"ok": true,
+"cells": 1053,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:07:56+00:00",
+"title": "NUMBER OF PERSONS WITH SPEAKING DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V5.px": {
+"updated": "2026-05-05T09:56:06",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:08:05+00:00",
+"title": "NUMBER OF PERSONS WITH MOBILITY DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V6.px": {
+"updated": "2026-05-05T09:55:53",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:08:14+00:00",
+"title": "NUMBER OF PERSONS WITH MENTAL DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V7.px": {
+"updated": "2026-05-05T09:55:17",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:08:26+00:00",
+"title": "NUMBER OF PERSONS WITH COMBINATION DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Disability/DT_NSO_3900_004V8.px": {
+"updated": "2026-05-05T09:55:37",
+"ok": true,
+"cells": 1863,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:08:35+00:00",
+"title": "NUMBER OF PERSONS WITH OTHER DISABILITY, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Election/DT_NSO_0200_001V1.px": {
+"updated": "2026-05-15T18:50:30",
+"ok": true,
+"cells": 272,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:08:43+00:00",
+"title": "ELECTION RESULTS OF THE PRESIDENT OF MONGOLIA BY ELECTION YEAR by Candidates and Year"
+},
+"Society, development/Election/DT_NSO_0200_002V1.px": {
+"updated": "2026-01-02T15:01:55",
+"ok": true,
+"cells": 414,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:08:51+00:00",
+"title": "MEMBERS OF THE PARLIAMENT AND REPRESENTATIVES OF THE CITIZENS REPRESENTATIVE KHURAL, parties (during the election year) "
+},
+"Society, development/Election/DT_NSO_0200_003V1.px": {
+"updated": "2026-01-02T15:08:01",
+"ok": true,
+"cells": 54,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:08:59+00:00",
+"title": "PARTICIPATION OF ELECTIONER (during the election year) by Type, Indicator and Year"
+},
+"Society, development/Election/DT_NSO_0200_004V1.px": {
+"updated": "2026-03-03T16:05:27",
+"ok": true,
+"cells": 81,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:09:07+00:00",
+"title": "MEMBERS OF PARLIAMENT OF MONGOLIA, by sex and age group (during the election year) by Age group, Sex and Year"
+},
+"Society, development/Election/DT_NSO_0200_005V1.px": {
+"updated": "2026-01-02T15:17:41",
+"ok": true,
+"cells": 81,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:09:15+00:00",
+"title": "MEMBERS OF PARLIAMENT OF MONGOLIA, by profession, share to total (during the election year) by Occupation and Year"
+},
+"Society, development/Food Security/DT_NSO_1003_001V1.px": {
+"updated": "2026-10-14T10:18:27",
+"ok": true,
+"cells": 247,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:09:23+00:00",
+"title": "ANNUAL FOOD CONSUMPTION OF STANDARD POPULATION, by national average, product type and by year by Product type and Year"
+},
+"Society, development/Food Security/DT_NSO_1003_002V1.px": {
+"updated": "2026-10-14T10:18:41",
+"ok": true,
+"cells": 180,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:09:31+00:00",
+"title": "LEVEL OF FOOD SUPPLY, by national average, product type and by year by Product type and Year"
+},
+"Society, development/Food Security/DT_NSO_1003_003V1.px": {
+"updated": "2026-10-14T10:18:51",
+"ok": true,
+"cells": 156,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:09:40+00:00",
+"title": "NATIONAL AVERAGE FOR DAILY DIETARY CALORIES INTAKE FOR STANDARD PERSON DURING COLD SEASONS, by location and by year by L"
+},
+"Society, development/Food Security/DT_NSO_1003_004V1.px": {
+"updated": "2026-10-14T10:19:05",
+"ok": true,
+"cells": 156,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:09:48+00:00",
+"title": "NATIONAL AVERAGE FOR DAILY DIETARY CALORIES INTAKE FOR STANDARD PERSON DURING WARM SEASONS, by location and by year by L"
+},
+"Society, development/Food Security/DT_NSO_1003_005V1.px": {
+"updated": "2026-10-14T10:19:14",
+"ok": true,
+"cells": 324,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:09:56+00:00",
+"title": "FOOD SUPPLY LEVEL, by source, product type and by year by Source, Product type and Year"
+},
+"Society, development/Food Security/DT_NSO_1003_006V1.px": {
+"updated": "2026-10-16T11:54:26",
+"ok": true,
+"cells": 306,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:10:03+00:00",
+"title": "FOOD ACCESSIBILITY, by season, product type and by year by Season, Product type and Year"
+},
+"Society, development/Food Security/DT_NSO_1900_005V1.px": {
+"updated": "2026-05-29T15:08:27",
+"ok": true,
+"cells": 1296,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:10:12+00:00",
+"title": "MONTHLY AVERAGE PER CAPITA CONSUMPTION OF SOME FOODSTUFF, by adult equivalent, location, and by year by Location, Foodst"
+},
+"Society, development/Food Security/DT_NSO_1900_006V1.px": {
+"updated": "2026-05-29T15:11:36",
+"ok": true,
+"cells": 408,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:10:19+00:00",
+"title": "COMPOSITION OF DAILY FOODSTUFF CONSUMPTION AND CALORIES PER CAPITA, by adult equivalent, location, and by year by Locati"
+},
+"Society, development/Food Security/DT_NSO_2300_20V1.px": {
+"updated": "2025-09-24T11:35:06",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:10:27+00:00",
+"title": "PREVALENCE OF FOOD INSECURITY, by household, national average, location and by year by Location, Indicator and Year"
+},
+"Society, development/Food Security/DT_NSO_2300_22V1.px": {
+"updated": "2025-09-24T11:35:13",
+"ok": true,
+"cells": 24,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:10:35+00:00",
+"title": "PREVALENCE OF FOOD INSECURITY, by population, national average, location and by year by Location, Indicator and Year"
+},
+"Society, development/Gender/DT_NSO_0100_001D1.px": {
+"updated": "2026-05-19T14:05:49",
+"ok": true,
+"cells": 6048,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:10:44+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, aimags and the Capital, and by year by Region, Re"
+},
+"Society, development/Gender/DT_NSO_0100_001D2.px": {
+"updated": "2026-06-02T18:47:01",
+"ok": true,
+"cells": 79272,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:10:54+00:00",
+"title": "REPRESENTATIVES OF CITIZENS’ REPRESENTATIVE KHURAL, by sex, age group, soum and district, and by year by Region, Represe"
+},
+"Society, development/Gender/DT_NSO_0200_004V1.px": {
+"updated": "2026-03-03T16:05:27",
+"ok": true,
+"cells": 81,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:02+00:00",
+"title": "MEMBERS OF PARLIAMENT OF MONGOLIA, by sex and age group (during the election year) by Age group, Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0200_006V1.px": {
+"updated": "2026-09-14T10:38:13",
+"ok": true,
+"cells": 120,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:10+00:00",
+"title": "THE NUMBER OF POLITICAL POSITIONS, by sex, and by year by Name of position, Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0200_007V1.px": {
+"updated": "2026-04-24T15:37:55",
+"ok": true,
+"cells": 150,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:17+00:00",
+"title": "THE NUMBER OF HEAD OF GENERAL ADMINISTRATION, by sex, and by year by Name of position, Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0200_008V1.px": {
+"updated": "2026-12-03T17:08:40",
+"ok": true,
+"cells": 405,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:26+00:00",
+"title": "CIVIL SERVANTS IN MONGOLIA, by sex, level of education, by year,"
+},
+"Society, development/Gender/DT_NSO_0300_001V2.px": {
+"updated": "2026-09-11T11:34:12",
+"ok": true,
+"cells": 6864,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:34+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by sex, single year of age, and by year by Sex, Age and Year"
+},
+"Society, development/Gender/DT_NSO_0300_001V3.px": {
+"updated": "2026-09-11T11:38:29",
+"ok": true,
+"cells": 3915,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:43+00:00",
+"title": "POPULATION OF MONGOLIA, by sex, single year of age, and by year by Sex, Age and Year"
+},
+"Society, development/Gender/DT_NSO_0300_003V1.px": {
+"updated": "2026-04-10T11:59:13",
+"ok": true,
+"cells": 1968,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:51+00:00",
+"title": "POPULATION OF MONGOLIA, by sex, age group, and by year by Sex, Age group and Year"
+},
+"Society, development/Gender/DT_NSO_0300_013V1.px": {
+"updated": "2026-04-13T18:16:38",
+"ok": true,
+"cells": 246,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:11:59+00:00",
+"title": "NUMBER OF BIRTHS, by sex, and by year by Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0300_013V2.px": {
+"updated": "2026-04-13T18:16:47",
+"ok": true,
+"cells": 246,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:12:07+00:00",
+"title": "NUMBER OF DEATHS, by sex, and by year by Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0300_013V3.px": {
+"updated": "2026-04-11T21:58:50",
+"ok": true,
+"cells": 3108,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:12:16+00:00",
+"title": "NUMBER OF BIRTHS, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_0300_013V4.px": {
+"updated": "2026-04-13T18:17:12",
+"ok": true,
+"cells": 17616,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:12:26+00:00",
+"title": "NUMBER OF DEATHS, by sex, soum and district, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_0300_013V5.px": {
+"updated": "2026-04-13T18:17:23",
+"ok": true,
+"cells": 3108,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:12:36+00:00",
+"title": "NUMBER OF DEATHS, by sex, aimags and the Capital, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_0300_013V6.px": {
+"updated": "2026-04-13T18:17:29",
+"ok": true,
+"cells": 17760,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:12:45+00:00",
+"title": "NUMBER OF BIRTHS, by sex, soum and discrict, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_0300_014V1.px": {
+"updated": "2026-09-11T12:09:30",
+"ok": true,
+"cells": 1932,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:12:53+00:00",
+"title": "Number of old aged living single headed households, by sex, by aimags and the Capital, and by year by Indicators, Region"
+},
+"Society, development/Gender/DT_NSO_0300_016V1.px": {
+"updated": "2026-04-13T18:17:46",
+"ok": true,
+"cells": 1887,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:13:02+00:00",
+"title": "NUMBER OF DEATHS, by sex, age group, and by year by Sex, Age group and Year"
+},
+"Society, development/Gender/DT_NSO_0300_019V1.px": {
+"updated": "2026-04-28T09:52:16",
+"ok": true,
+"cells": 558,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:13:10+00:00",
+"title": "REGISTERED MARRIAGES, by sex, age group, and by year by Age group, Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0300_024V2.px": {
+"updated": "2026-05-13T20:46:43",
+"ok": true,
+"cells": 16515,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:13:20+00:00",
+"title": "DEATH PER 1000, by sex, soum and district, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_0300_027V1.px": {
+"updated": "2026-09-11T16:46:48",
+"ok": true,
+"cells": 637,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:13:29+00:00",
+"title": "POPULATION OF MONGOLIA, by sex and urban/rural by Location and Year"
+},
+"Society, development/Gender/DT_NSO_0300_030V1.px": {
+"updated": "2026-12-16T18:29:03",
+"ok": true,
+"cells": 144,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:13:37+00:00",
+"title": "NUMBER OF MONGOLIAN CITIZENS RESIDING ABROAD, by sex, age group, and census year by Sex, Age group and Year"
+},
+"Society, development/Gender/DT_NSO_0300_039V1.px": {
+"updated": "2026-05-29T21:24:46",
+"ok": true,
+"cells": 90,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:13:45+00:00",
+"title": "LIFE EXPECTANCY, by sex, and by year by Sex and Year"
+},
+"Society, development/Gender/DT_NSO_0300_068V2.px": {
+"updated": "2026-09-11T16:54:01",
+"ok": true,
+"cells": 240084,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:14:05+00:00",
+"title": "RESIDENT POPULATION IN MONGOLIA, by sex, bag, khoroo, and by year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_0300_071V01.px": {
+"updated": "2026-05-04T13:23:18",
+"ok": true,
+"cells": 252,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:14:14+00:00",
+"title": "EMPLOYEES OF HEALTH ORGANIZATIONS, by specialization categories, and by year by Specialization and Year"
+},
+"Society, development/Gender/DT_NSO_0300_077V2.px": {
+"updated": "2026-09-03T10:36:43",
+"ok": true,
+"cells": 960,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:14:22+00:00",
+"title": "RESIDENT POPULTATION AGED 15 AND OVER, by age group, sex, marital status, and by census years by Marital status, Age gro"
+},
+"Society, development/Gender/DT_NSO_0400_002V4.px": {
+"updated": "2025-09-26T17:59:47",
+"ok": true,
+"cells": 107016,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:14:35+00:00",
+"title": "REGISTERED UNEMPLOYED, by age group, sex, aimags and the Capital, and by month /2008.01-2024.04/ by Age group, Region, S"
+},
+"Society, development/Gender/DT_NSO_0400_002V5.px": {
+"updated": "2025-09-26T17:59:51",
+"ok": true,
+"cells": 123984,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:14:50+00:00",
+"title": "REGISTERED UNEMPLOYED, by education level, sex, aimags and the Capital, and by month /2008.01-2024.04/ by Sex, Region, E"
+},
+"Society, development/Gender/DT_NSO_0400_002V7.px": {
+"updated": "2025-09-29T09:31:25",
+"ok": true,
+"cells": 46368,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:15:00+00:00",
+"title": "REGISTERED JOB SEEKERS, by age group, sex, aimags and the Capital, and by month /2014.01-2024.04/ by Аge group, Region, "
+},
+"Society, development/Gender/DT_NSO_0400_002V8.px": {
+"updated": "2025-09-29T09:35:18",
+"ok": true,
+"cells": 69552,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:15:09+00:00",
+"title": "REGISTERED JOB SEEKERS, by education level, sex, aimags and the Capital, and by month /2014.01-2024.04/ by Sex, Region, "
+},
+"Society, development/Gender/DT_NSO_0400_006V12_1.px": {
+"updated": "2026-05-29T14:30:38",
+"ok": true,
+"cells": 196911,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:15:28+00:00",
+"title": "EMPLOYMENT, by occupation, sex, age group, region, aimags and the Capital, and by year by Region, Sex, Age group, Occupa"
+},
+"Society, development/Gender/DT_NSO_0400_006V12_2.px": {
+"updated": "2026-11-17T18:16:14",
+"ok": true,
+"cells": 776061,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:16:22+00:00",
+"title": "EMPLOYMENT, by occupation, sex, age group, region, aimags and the Capital, and by quarter by Region, Occupation, Sex, Ag"
+},
+"Society, development/Gender/DT_NSO_0400_012V1_1.px": {
+"updated": "2026-05-29T13:33:36",
+"ok": true,
+"cells": 46410,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:16:35+00:00",
+"title": "LABOUR FORCE, by sex, age group, region, aimags and the Capital, and year"
+},
+"Society, development/Gender/DT_NSO_0400_012V1_2.px": {
+"updated": "2026-11-20T15:35:33",
+"ok": true,
+"cells": 110565,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:16:50+00:00",
+"title": "LABOUR FORCE, by sex, age group, aimags and the Capital and quarter by Region, Age group, Sex and Quarter"
+},
+"Society, development/Gender/DT_NSO_0400_014V3_1.px": {
+"updated": "2026-05-29T15:56:52",
+"ok": true,
+"cells": 95472,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:17:04+00:00",
+"title": "LABOUR UNDERUTILIZATION, by sex, age group, aimags and the Capital, and by year by Region, Statistical indicator, Age gr"
+},
+"Society, development/Gender/DT_NSO_0400_014V3_2.px": {
+"updated": "2026-11-20T15:31:37",
+"ok": true,
+"cells": 454896,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:17:39+00:00",
+"title": "LABOUR UNDERUTILIZATION, by sex, age group, aimags and the Capital, and by quarter by Region, Statistical indicator, Age"
+},
+"Society, development/Gender/DT_NSO_0400_018V1_1.px": {
+"updated": "2026-05-29T14:41:06",
+"ok": true,
+"cells": 47736,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:17:49+00:00",
+"title": "LABOUR FORCE PARTICIPATION RATE, by sex, age group, aimags and the Capital, and by year by Region, Indicator, Sex and Ye"
+},
+"Society, development/Gender/DT_NSO_0400_018V1_2.px": {
+"updated": "2026-11-20T15:35:42",
+"ok": true,
+"cells": 113724,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:18:04+00:00",
+"title": "LABOUR FORCE PARTICIPATION RATE, by sex, age group, aimags and the Capital, and by quarter by Region, Age group, Sex and"
+},
+"Society, development/Gender/DT_NSO_0400_020V2_1.px": {
+"updated": "2026-05-29T16:09:24",
+"ok": true,
+"cells": 190944,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:18:24+00:00",
+"title": "LABOUR UNDERUTILIZATION RATE, by sex, age group, aimags and the Capital, and by year by Region, Statistical indicator, A"
+},
+"Society, development/Gender/DT_NSO_0400_020V2_2.px": {
+"updated": "2026-11-20T15:38:28",
+"ok": true,
+"cells": 454896,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:18:57+00:00",
+"title": "LABOUR UNDERUTILIZATION RATE, by sex, age group, region, aimag and the Capital, and by quarter by Region, Statistical in"
+},
+"Society, development/Gender/DT_NSO_0400_021V1.px": {
+"updated": "2026-05-04T16:26:27",
+"ok": true,
+"cells": 2604,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:19:06+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender, year by Sex, Region and Year"
+},
+"Society, development/Gender/DT_NSO_0400_021V2.px": {
+"updated": "2026-12-15T18:10:52",
+"ok": true,
+"cells": 8736,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:19:15+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by gender, by region, aimags and the Capital, and by quarter by Sex, Region and Quarter"
+},
+"Society, development/Gender/DT_NSO_0400_021V3.px": {
+"updated": "2026-10-16T16:51:31",
+"ok": true,
+"cells": 840,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:19:23+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender, month by Sex, Region and Month"
+},
+"Society, development/Gender/DT_NSO_0400_022V1.px": {
+"updated": "2026-10-20T09:15:13",
+"ok": true,
+"cells": 1650,
+"batch": "nso_20261221-1657.zip",
+"at": "2026-12-21T17:19:32+00:00",
+"title": "MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities, year by Sex, Sector and Year"
 }
 },
 "batches": [
@@ -8808,12 +9768,17 @@
 "file": "nso_20261221-1635.zip",
 "tables": 120,
 "at": "20261221-1635"
+},
+{
+"file": "nso_20261221-1657.zip",
+"tables": 120,
+"at": "20261221-1657"
 }
 ],
 "summary": {
 "catalog": 1555,
-"ok": 1094,
+"ok": 1214,
 "failed": 1,
-"cells": 30202452
+"cells": 35987899
 }
 }
