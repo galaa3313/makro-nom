@@ -1065,14 +1065,73 @@ function renderDiesel() {
       <b>Анхаар:</b> хилийн үнэ ба нэмэгдэл нь хэвлэлд гарсан хэдхэн тоонд тулгуурласан ойролцоо тооцоо. Шинэ хилийн үнэ мэдээлэгдвэл <code>data/fuel_now.json</code>-оор шинэчилнэ.</div>`;
 }
 
+
+// ----- 10.11 Үйл явдлын тэмдэглэгээтэй график ба жижиг графикууд -----
+const EVC = {fuel: "#c0392b", fx: "#0b5cad", rate: "#6a3fb5", world: "#ff5a00"};      // үйл явдлын төрлийн өнгө
+const EVN = {fuel: "Шатахуун", fx: "Ханш", rate: "Хүү", world: "Дэлхий"};
+// series: [{name, y:[...], color, axis:'l'|'r', dash}], cats: харуулах үйл явдлын төрлүүд, from: эхлэх сар
+function eventChart(elId, listId, times, series, cats, from, unitL, unitR) {
+  const el = $(elId); if (!el) return;
+  const i0 = Math.max(0, times.findIndex(t => t >= from));
+  const T = times.slice(i0), S = series.map(s => ({...s, y: s.y.slice(i0)}));
+  const W = el.clientWidth || 380, H = 300, L = 48, R = S.some(s => s.axis === "r") ? 44 : 10, TP = 26, B = 26;
+  const rng = ax => { const v = S.filter(s => (s.axis || "l") === ax).flatMap(s => s.y).filter(x => x != null); if (!v.length) return [0, 1];
+    let lo = Math.min(...v), hi = Math.max(...v), p = (hi - lo) * .08 || 1; return [lo - p, hi + p]; };
+  const [l0, l1] = rng("l"), [r0, r1] = rng("r");
+  const X = i => L + (W - L - R) * i / Math.max(1, T.length - 1);
+  const Y = (v, ax) => { const [a, b] = ax === "r" ? [r0, r1] : [l0, l1]; return TP + (H - TP - B) * (1 - (v - a) / (b - a)); };
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+  for (let k = 0; k <= 4; k++) {                                            // хэвтээ шугам ба тэнхлэгийн тоо
+    const v = l0 + (l1 - l0) * k / 4, y = Y(v, "l");
+    s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="tick" style="font-size:10.5px" x="${L - 4}" y="${y + 4}" text-anchor="end">${fmt(v, Math.abs(l1) < 100 ? 1 : 0)}</text>`;
+    if (R > 10) { const vr = r0 + (r1 - r0) * k / 4; s += `<text class="tick" style="font-size:10.5px" x="${W - R + 4}" y="${y + 4}">${fmt(vr, 0)}</text>`; }
+  }
+  const step = Math.max(1, Math.ceil(T.length / 7));
+  T.forEach((t, i) => { if (i % step === 0) s += `<text class="tick" style="font-size:10.5px" x="${X(i)}" y="${H - 6}" text-anchor="middle">${t.slice(0, 7)}</text>`; });
+  // Үйл явдлын босоо шугам + дугаар
+  const evs = (AN.events || []).filter(e => cats.includes(e.cat) && e.date.slice(0, 7) >= T[0] && e.date.slice(0, 7) <= T[T.length - 1]);
+  evs.forEach((e, n) => { const i = T.indexOf(e.date.slice(0, 7)); if (i < 0) return; const x = X(i), c = EVC[e.cat];
+    s += `<line x1="${x}" x2="${x}" y1="${TP - 4}" y2="${H - B}" stroke="${c}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>
+      <circle cx="${x}" cy="${TP - 12 + (n % 2) * 0}" r="8" fill="${c}"/><text x="${x}" y="${TP - 8}" text-anchor="middle" style="font-size:10px;fill:#fff;font-weight:700">${n + 1}</text>`; });
+  S.forEach(se => { let d = "", pen = false; se.y.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v, se.axis || "l").toFixed(1); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2.2" ${se.dash ? `stroke-dasharray="${se.dash}"` : ""}/>`; });
+  el.innerHTML = s + "</svg>" + `<div class="legend" style="font-size:12.5px">${S.map(x => `<span style="--c:${x.color}">${esc(x.name)}${x.axis === "r" ? " (баруун тэнхлэг" + (unitR ? ", " + unitR : "") + ")" : unitL ? " (" + unitL + ")" : ""}</span>`).join("")}</div>`;
+  // Доорх он цагийн тайлбар
+  $(listId).innerHTML = evs.length ? `<ol style="padding-left:20px;margin:8px 0;font-size:13px">${evs.map(e => `<li style="margin:5px 0"><b style="color:${EVC[e.cat]}">${esc(e.date)} · ${esc(e.title)}</b> <span class="tag">${EVN[e.cat]}</span><br>${esc(e.text)}${e.src ? ` <a href="${esc(e.src)}" target="_blank" rel="noopener">эх сурвалж</a>` : ""}</li>`).join("")}</ol>` : "";
+}
+function rangeBtns(id, cur, fn) {                                          // хугацааны сонголтын товчнууд
+  $(id).innerHTML = [["2019-01", "2019 оноос"], ["2022-01", "2022 оноос"], ["2025-06", "Сүүлийн 1.5 жил"]].map(([v, l]) => `<button class="btn ${v === cur ? "pri" : ""}" onclick="${fn}('${v}')">${l}</button>`).join("");
+}
+function drawFuelChart(from = "2019-01") {
+  const H = AN?.hist; if (!H) return;
+  rangeBtns("fuel-rng", from, "drawFuelChart");
+  eventChart("fuel-chart", "fuel-ev", H.times, [
+    {name: "АИ-92 ₮/л", y: H.ai92, color: "var(--acc)"}, {name: "Дизель ₮/л", y: H.diesel, color: "var(--bad)"},
+    {name: "Brent $/баррель", y: H.brent, color: "var(--hl)", axis: "r", dash: "5 4"}], ["fuel", "world"], from, "₮", "$");
+}
+function drawMacroChart(from = "2019-01") {
+  const H = AN?.hist; if (!H) return;
+  rangeBtns("mac-rng", from, "drawMacroChart");
+  eventChart("mac-chart", "mac-ev", H.times, [
+    {name: "Бодлогын хүү %", y: H.policy, color: "#6a3fb5"}, {name: "Инфляц %", y: H.cpi, color: "var(--bad)"},
+    {name: "Доллар ₮", y: H.usd, color: "var(--acc)", axis: "r", dash: "5 4"}], ["rate", "fx", "world"], from, "%", "₮");
+}
+function spark(a, w = 90, h = 26) {                                       // жижиг график (36 сар)
+  if (!a || a.length < 2) return "";
+  const lo = Math.min(...a), hi = Math.max(...a), r = hi - lo || 1;
+  const pts = a.map((v, i) => `${(i * w / (a.length - 1)).toFixed(1)},${(h - 2 - (v - lo) / r * (h - 4)).toFixed(1)}`).join(" ");
+  const up = a[a.length - 1] >= a[0];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${up ? "var(--bad)" : "var(--good)"}" stroke-width="1.6"/></svg>`;
+}
+
 // ----- 10.1 Үнэ -----
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
   const rows = AN.goods.filter(x => g === "all" || x.group === g);
   $("pr-sub").textContent = `Улаанбаатар · ${mnName(AN.goods[0].period)} · ҮСХ · таамаг ${MODEL.horizon} хүртэл (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)`;
-  $("pr-tab").innerHTML = `<tr><th>Бараа</th><th class="n">Одоо</th><th class="n">Жилд өссөн</th><th class="n">12 сарын дараа</th><th class="n">Таамаг %</th><th>Ханшийн нөлөө (β)</th></tr>` +
+  $("pr-tab").innerHTML = `<tr><th>Бараа</th><th class="n">Одоо</th><th>3 жил</th><th class="n">Жилд өссөн</th><th class="n">12 сарын дараа</th><th class="n">Таамаг %</th><th>Ханшийн нөлөө (β)</th></tr>` +
     rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n">${x.now ? `<b>${fmt(x.now)}₮</b><div class="sub" style="font-size:11.5px">${esc(x.now_since.slice(5))}-наас · <a href="${esc(x.now_src)}" target="_blank" rel="noopener">эх сурвалж</a><br>ҮСХ ${mnName(x.period)}: ${fmt(x.last)}₮</div>` : fmt(x.last) + "₮"}</td>
-      <td class="n ${x.yoy > 10 ? "neg" : x.yoy < 0 ? "pos" : ""}">${sgn(x.yoy)}%</td><td class="n"><b>≈${fmt(x.fc_price)}₮</b></td>
+      <td>${spark(x.spark)}</td><td class="n ${x.yoy > 10 ? "neg" : x.yoy < 0 ? "pos" : ""}">${sgn(x.yoy)}%</td><td class="n"><b>≈${fmt(x.fc_price)}₮</b></td>
       <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${sgn(x.fc_pct)}%</td>
       <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag} сарын дараа дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("");
   const fx = AN.goods.filter(x => x.fx_used).map(x => x.name.split(" (")[0]);
@@ -1087,6 +1146,9 @@ document.querySelectorAll("#pr-filter .btn").forEach(b => b.onclick = () => {
 function renderFuel() {
   const f = AN?.fuel; if (!f) { $("fuel-card").style.display = "none"; return; }
   $("fuel-body").innerHTML = `
+    <h3 style="font-size:15px;margin:6px 0">📈 Шатахууны үнэ ба Brent: он цагийн дарааллаар, гол үйл явдлуудтай</h3>
+    <div class="btns" id="fuel-rng"></div><div id="fuel-chart"></div>
+    <details class="box" open style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд: юу болж, үнэ яаж өөрчлөгдсөн бэ?</b></summary><div id="fuel-ev"></div></details>
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">АИ-92 (УБ)</div><div class="v">${fmt(f.now || f.ai92)}₮</div><div class="s">${f.now ? `${esc(f.now_since)}-наас (Засгийн газрын шийдвэр) · ҮСХ ${mnName(f.period)}: ${fmt(f.ai92)}₮` : mnName(f.period) + " · ҮСХ"}</div></div>
       <div class="it"><div class="l">Brent газрын тос</div><div class="v">$${fmt(f.brent, 1)}</div><div class="s">${esc(f.brent_period)} · жилээр ${sgn(f.brent_yoy)}% · Дэлхийн банк</div></div>
@@ -1116,6 +1178,9 @@ function renderProb(h = 12) {
 function renderPolicy() {
   const p = AN?.policy; if (!p) return;
   $("pol-body").innerHTML = `
+    <h3 style="font-size:15px;margin:6px 0">📈 Бодлогын хүү, инфляц, долларын ханш: он цагаар</h3>
+    <div class="btns" id="mac-rng"></div><div id="mac-chart"></div>
+    <details class="box" style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд</b></summary><div id="mac-ev"></div></details>
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div></div>
       <div class="it"><div class="l">Инфляц</div><div class="v">${fmt(p.cpi, 1)}%</div><div class="s">зорилт 6 ±2%</div></div>
@@ -1150,8 +1215,8 @@ function renderPolicy() {
 function renderHouse() {
   const H = AN?.house; if (!H?.length) return;
   const rows = [...H].sort((a, b) => a.type.localeCompare(b.type) || b.fc_pct - a.fc_pct);
-  $("hs-tab").innerHTML = `<tr><th>Дүүрэг</th><th>Төрөл</th><th class="n">1 м² одоо</th><th class="n">Жилд</th><th class="n">2022 оноос/жил</th><th class="n">12 сарын дараа</th><th class="n">Бодит (−инфляц)</th></tr>` +
-    rows.map(x => `<tr${x.district === "Average" ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${DIST[x.district] || esc(x.district)}</td><td>${x.type}</td><td class="n">${fmt(x.last, 2)} сая</td>
+  $("hs-tab").innerHTML = `<tr><th>Дүүрэг</th><th>Төрөл</th><th class="n">1 м² одоо</th><th>3 жил</th><th class="n">Жилд</th><th class="n">2022 оноос/жил</th><th class="n">12 сарын дараа</th><th class="n">Бодит (−инфляц)</th></tr>` +
+    rows.map(x => `<tr${x.district === "Average" ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${DIST[x.district] || esc(x.district)}</td><td>${x.type}</td><td class="n">${fmt(x.last, 2)} сая</td><td>${spark(x.spark, 70)}</td>
       <td class="n">${sgn(x.yoy)}%</td><td class="n">${sgn(x.cagr)}%</td><td class="n"><b>≈${fmt(x.fc, 2)} сая</b> (${sgn(x.fc_pct)}%)</td><td class="n ${x.real_fc < 0 ? "neg" : "pos"}">${sgn(x.real_fc)}%</td></tr>`).join("");
   const av = H.find(x => x.district === "Average" && x.type === "Хуучин"), nw = H.find(x => x.district === "Average" && x.type === "Шинэ");
   const best = [...H].filter(x => x.district !== "Average").sort((a, b) => b.fc_pct - a.fc_pct)[0];
@@ -1282,7 +1347,7 @@ document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () =
 
 renderAdvice(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
- renderFuel(); renderFuelCost(); renderDiesel(); renderProb(12); renderPolicy(); renderHouse(); renderPop();
+ renderFuel(); drawFuelChart(); renderFuelCost(); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").innerHTML = DOCS;

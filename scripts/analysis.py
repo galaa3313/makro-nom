@@ -577,5 +577,38 @@ if os.path.exists(bp):
     if nxt and res_musd:
         OUT["advice_top"].append(f"Гадаад бондын төлөлт {nxt} онд ≈{years[nxt]['total'] / 1000:.1f} тэрбум $ (валютын нөөцийн {100 * years[nxt]['total'] / res_musd:.0f}%) → дахин санхүүжүүлж чадахгүй бол төгрөгт дарамт.")
 
+# ---------------------------------------------------------------- 13. Графикт зориулсан түүх (2019 оноос, сараар) + жижиг графикууд
+def tolist(s, idx):
+    """Цувааг өгсөн сарын индексээр жагсаалт болгоно (байхгүй сар = None)."""
+    return [None if (s is None or i not in s.index or pd.isna(s[i])) else round(float(s[i]), 2) for i in idx]
+hidx = pd.period_range("2019-01", P.index.max() if hasattr(P.index, "max") else "2026-11", freq="M")
+ai_s = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": "Gasoline, AI-92"})
+dz_s = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": "Diesel"})
+hist = {"times": [str(i) for i in hidx], "ai92": tolist(ai_s[~ai_s.index.duplicated()] if ai_s is not None else None, hidx),
+        "diesel": tolist(dz_s[~dz_s.index.duplicated()] if dz_s is not None else None, hidx),
+        "brent": tolist(brent, hidx), "usd": tolist(usd, hidx), "policy": tolist(P["policy_rate"], hidx), "cpi": tolist(P["cpi_yoy"], hidx)}
+if os.path.exists(fn_p):                                              # Засгийн газрын шийдвэрийн шинэ үнийг сүүлийн цэг болгон нэмнэ
+    FN2 = json.load(open(fn_p, encoding="utf-8"))
+    nm = max(FN2[k]["since"][:7] for k in ("ai92", "diesel") if k in FN2)
+    if nm not in hist["times"]:
+        hist["times"].append(nm)
+        for k in ("ai92", "diesel", "brent", "usd", "policy", "cpi"):
+            hist[k].append(FN2[k]["price"] if k in FN2 else None)
+OUT["hist"] = hist
+ev_p = os.path.join(D, "events.json")
+OUT["events"] = json.load(open(ev_p, encoding="utf-8"))["events"] if os.path.exists(ev_p) else []
+for g in goods:                                                       # бараа бүрт 36 сарын жижиг график
+    s = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": g["key"]})
+    if s is not None:
+        s = s[~s.index.duplicated()]
+        g["spark"] = [round(float(x)) for x in s.iloc[-36:]]
+if hm:                                                                # байр: дүүрэг бүрийн 1м² үнийн түүх
+    for h in house:
+        for s in hm["series"]:
+            k = s["k"]
+            if h["district"] in k and (("new" in str(k).lower()) == (h["type"] == "Шинэ")):
+                h["spark"] = [x for x in s["v"] if x is not None][-36:]
+                break
+
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})
