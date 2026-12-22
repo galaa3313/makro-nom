@@ -196,6 +196,28 @@
   #bh td.n{white-space:nowrap}                                           /* төсвийн хүснэгт: тоо нэг мөрөнд */
   .cxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}  /* эвхэх товч + шүүлтүүр */
   .cxbar input{flex:1 1 180px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+
+  /* ===== Задрах цонх (drill): ард нь бүдгэрч, дотор нь тодорно ===== */
+  #drill{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,15,30,.35);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  #drill.on{display:flex}
+  #drill .dr-in{background:var(--card);color:var(--ink);width:min(760px,100%);max-height:92vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;animation:drIn .18s ease-out}
+  @keyframes drIn{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  @media(max-width:600px){#drill{align-items:flex-end}#drill .dr-in{border-radius:18px 18px 0 0;max-height:94vh}}
+  .dr-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .dr-hd button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;height:36px;min-width:36px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+  .dr-bc{flex:1;font-size:12.5px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .dr-bc a{color:var(--acc);cursor:pointer}
+  .dr-body{overflow:auto;padding:14px 16px 22px}
+  .dr-row{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-radius:10px;cursor:default}
+  .dr-row.go{cursor:pointer} .dr-row.go:hover{background:var(--soft)}
+  .dr-bar{height:6px;border-radius:3px;background:var(--soft);margin-top:5px;overflow:hidden} .dr-bar i{display:block;height:100%;border-radius:3px}
+  /* Дашбоардын хавтан (дарж задлах) */
+  .dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+  .dtile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:transform .12s,box-shadow .12s;position:relative}
+  .dtile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.10)}
+  .dtile .k{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);padding-right:4px} .dtile .v{font-size:21px;font-weight:750;margin:4px 0 2px;white-space:nowrap}
+  .dtile .s{font-size:12.5px;color:var(--mut)} .dtile .go{position:absolute;right:12px;bottom:10px;color:var(--acc);font-size:12px} .dtile{padding-bottom:28px}
+  .dtile.big .v{font-size:30px} .dtile.big{grid-column:1/-1;background:linear-gradient(135deg,var(--navy),#1e3a8a);color:#fff;border:0} .dtile.big .k,.dtile.big .s{color:rgba(255,255,255,.75)} .dtile.big .go{color:#fff}
 </style>
 </head>
 <body>
@@ -610,6 +632,7 @@
 <section class="pane" id="pane-docs"><main class="doc" id="docs-view"></main></section>
 
 <!-- Дэлгэрэнгүй цонх -->
+<div id="drill" role="dialog" aria-modal="true"><div class="dr-in"><div class="dr-hd"><button id="dr-back" aria-label="Буцах">←</button><div class="dr-bc" id="dr-bc"></div><button id="dr-x" aria-label="Хаах">✕</button></div><div class="dr-body" id="dr-body"></div></div></div>
 <div id="sheet" role="dialog" aria-modal="true"><div class="sheet-in"><button id="sheet-x" aria-label="Хаах">✕</button><div id="sheet-body"></div></div></div>
 <div class="tip" id="tip"></div>
 
@@ -671,6 +694,8 @@ $("gh-xlsx").href = RAW.replace("raw.githubusercontent.com", "github.com").repla
 
 // ===== 5. Шугаман график (SVG) =====
 // series = [{y:[...], color, width, dash}], band = {i, lo, hi}
+var DR = {stack: [], fmtV: v => fmt(v, 1)};
+var DRC = ["#2563eb", "#f59e0b", "#7c3aed", "#059669", "#dc2626", "#0891b2", "#db2777", "#65a30d", "#ea580c", "#64748b"];
 const LCH = [];                                                            // зурсан шугаман графикуудын жагсаалт (дахин зурахад)
 function lineChart(el, xs, series, opt = {}) {
   if (!el._lc) { el._lc = 1; LCH.push(el); }                               // анх зурахад бүртгэнэ
@@ -678,14 +703,13 @@ function lineChart(el, xs, series, opt = {}) {
   const W = Math.max(300, el.clientWidth || 900);                         // жинхэнэ пикселийн өргөн → үсэг томрохгүй
   const H = Math.round(Math.min(340, Math.max(220, W * 0.36)));           // өндөр: өргөнөөс хамаарна
   const all = series.flatMap(s => s.y).concat(opt.extra || []).filter(v => v != null);
-  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * .06; lo -= pad; hi += pad;
+  const TK = niceTicks(Math.min(...all), Math.max(...all)); let lo = TK[0], hi = TK.at(-1);   // тэнхлэгийн «гоё» тоонууд
   const lab = v => fmt(v, opt.dec || 0);                                  // тэнхлэгийн тэмдэг
-  const L = 14 + 7.2 * Math.max(...[0, 1, 2, 3, 4].map(k => lab(lo + (hi - lo) * k / 4).length)), R = 14, T = 10, B = 26;  // зүүн зай = хамгийн урт тоо
+  const L = 14 + 7.2 * Math.max(...TK.map(v => lab(v).length)), R = 14, T = 10, B = 26;  // зүүн зай = хамгийн урт тоо
   const n = xs.length + (opt.extraX || 0);
   const X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block" role="img">`;
-  for (let k = 0; k <= 4; k++) {                                          // хэвтээ шугам + тэмдэг
-    const v = lo + (hi - lo) * k / 4;
+  for (const v of TK) {                                                   // хэвтээ шугам + тэмдэг
     s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${lab(v)}</text>`;
   }
   if (opt.zero && lo < 0 && hi > 0) s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-width="1"/>`;
@@ -2186,9 +2210,10 @@ function renderHome() {
     ["Импорт (оны эхнээс)", M.imports_cum ? n(M.imports_cum.value / 1000, 2) + " тэрбум $" : "—", M.imports_cum ? `${esc(M.imports_cum.period)} · ${arrow(M.imports_cum.yoy_pct, false)} жилд` : "", "dash"],
     ["Урсгал данс", M.current_account ? n(M.current_account.value, 0) + " сая $" : "—", M.current_account ? `${esc(M.current_account.period)} · сөрөг = валют гадагшилсан` : "", "dash"],
     ["Зэсийн үнэ (дэлхий)", M.metals ? n(M.metals.copper, 0) + " $/тн" : "—", M.metals ? `${esc(M.metals.period)} · алт ${n(M.metals.gold, 0)} $/унц` : "", "dash"],
-    ["Ажилгүйдэл", om("Ажилгүйдэл") ? n(om("Ажилгүйдэл")[1]) + "%" : "—", om("Ажилгүйдэл") ? `${esc(om("Ажилгүйдэл")[0])} · ЭЗБӨЧСТ (opendata.mn)` : "", "pop"],
+    (() => { const U = BUDHIST.unemp || {}, y = Object.keys(U).sort().at(-1);                // ажилгүйдэл: ҮСХ-ны жилийн албан тоо
+      return ["Ажилгүйдэл", y ? n(U[y], 1) + "%" : "—", y ? `${y} он · ҮСХ (ажиллах хүчний судалгаа)` : "", "pop"]; })(),
     ["Дундаж цалин", ODS.wage ? n(ODS.wage.national, 0) + " мянган ₮" : "—", ODS.wage ? `${esc(ODS.wage.q)} улирал · ҮСХ` : "", "pop"],
-    ["Чанаргүй зээл", om("Чанаргүй зээлийн эзлэх хувь") ? n(om("Чанаргүй зээлийн эзлэх хувь")[1], 2) + "%" : "—", om("Чанаргүй зээлийн эзлэх хувь") ? `${esc(om("Чанаргүй зээлийн эзлэх хувь")[0])} · нийт зээлд` : "", "fin"],
+    ["Чанаргүй зээл", AN?.finance?.loans?.npl != null ? n(AN.finance.loans.npl, 1) + "%" : "—", AN?.finance?.loans ? `${esc(AN.finance.loan_tree?.period || AN.finance.loans.period || "")} · нийт зээлийн · Монголбанк` : "", "fin"],
     ["АНУ-ын ФЕД-ийн хүү", M.fed ? n(M.fed.value, 2) + "%" : "—", M.china_pmi ? `Хятадын PMI ${n(M.china_pmi.value)} (${M.china_pmi.value >= 50 ? "тэлж" : "агшиж"} байна)` : "", "dash"],
   ];
   $("home-kpi").innerHTML = K.map(([k, v, t, p]) => `<div class="kpi" data-go="${p}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${t}</div></div>`).join("");
@@ -2340,14 +2365,19 @@ function collapseLong(root = document) {
 setTimeout(collapseLong, 300);
 
 // ===== Нэгдсэн төсөв 1990 оноос: орлого, зарлага, тэнцэл + тухайн оны Ерөнхий сайд =====
+function niceTicks(lo, hi, n = 4) {                                        // тэнхлэгийн «гоё» тоонууд (1, 2, 2.5, 5 × 10^k алхам)
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw || 1)), st = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw) || raw;
+  const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, t = []; for (let v = a; v <= b + st / 2; v += st) t.push(+v.toFixed(10));
+  return t;
+}
 function barSvg(el, xs, series, opt = {}) {                                 // баганан график (жинхэнэ пикселийн өргөнөөр)
   const W = Math.max(300, el.clientWidth || 900), H = opt.h || 260, T = 10, B = 24;
   const vals = series.flatMap(s => s.y).filter(v => v != null).concat(0);
-  let lo = Math.min(...vals), hi = Math.max(...vals); const p = (hi - lo) * .05; hi += p; if (lo < 0) lo -= p;
-  const lab = v => fmt(v, opt.dec || 0), L = 12 + 7.2 * Math.max(...[0, 1, 2, 3, 4].map(k => lab(lo + (hi - lo) * k / 4).length)), R = 8;
+  const TK = niceTicks(Math.min(...vals), Math.max(...vals)), lo = TK[0], hi = TK.at(-1);   // тэнхлэг гоё тоогоор
+  const lab = v => fmt(v, opt.dec || 0), L = 12 + 7.2 * Math.max(...TK.map(v => lab(v).length)), R = 8;
   const n = xs.length, bw = (W - L - R) / n, Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block">`;
-  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${lab(v)}</text>`; }
+  TK.forEach(v => { s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${lab(v)}</text>`; });
   s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
   const step = Math.max(1, Math.ceil(n * 40 / (W - L - R)));                // онуудын тэмдэг давхцахгүй
   xs.forEach((x, i) => {
@@ -2400,56 +2430,35 @@ addEventListener("resize", () => { const e = $("bh"); if (e?._draw && e.offsetPa
 
 // ===== Өр: эхлээд ерөнхий зураг, дараа нь задаргаа (томьёо хэлбэрээр) =====
 function renderDebt(X) {
-  const G = X.gov, E = X.ext, pop = AN?.demo?.pop || null;
-  const st = (AN?.state?.rows || []).filter(r => r.gdp && r.kind === "actual").at(-1);                    // сүүлийн оны ДНБ (сая ₮)
-  const usd = MACRO?.fx?.usd || MODEL.usd_base;                                    // 1$ = ? ₮
-  const tr = v => fmt(v / 1000, 1) + " их наяд ₮";                                  // тэрбум ₮ → их наяд
-  const usdT = v => "$" + fmt(v / 1000, 1) + " тэрбум";                             // сая $ → тэрбум $
-  // Хэвтээ задаргааны зурвас: [нэр, утга, өнгө]
-  const bar = parts => { const t = parts.reduce((a, p) => a + p[1], 0);
-    return `<div style="display:flex;height:30px;border-radius:8px;overflow:hidden;margin:8px 0 6px">${parts.map(([n, v, c]) => `<div title="${n}: ${fmt(100 * v / t, 0)}%" style="flex:${v};background:${c};color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${100 * v / t >= 9 ? fmt(100 * v / t, 0) + "%" : ""}</div>`).join("")}</div>`; };
-  const leg = parts => `<div class="legend" style="margin-bottom:6px">${parts.map(([n, v, c, t]) => `<span><b style="color:${c}">■</b> ${n}: <b>${t}</b></span>`).join("")}</div>`;
-  const govPerPerson = pop ? G.Total * 1e9 / pop : null, extPerPerson = pop ? E.Total * 1e6 * usd / pop : null;
-  const P = [  // Нийт гадаад өр — хэн өртэй, хэн төлөх вэ
-    ["Компани хоорондын зээл", E["Direct investment: Intercompany lending"], "#7c3aed", "Гадаадын эзэнтэй компани (жишээ нь Оюу толгой) толгой компаниасаа авсан зээл", "Тухайн компани өөрөө"],
-    ["Засгийн газар", E["General government"], "#dc2626", "Бонд, олон улсын байгууллага, улс орнуудаас авсан зээл", "Улсын төсөв — татвар төлөгч бид"],
-    ["Бусад компаниуд", E["Other sectors"], "#f59e0b", "Уул уурхай, худалдааны компаниудын гадаадаас авсан зээл, бонд", "Тухайн компани"],
-    ["Арилжааны банкууд", E["Deposit-taking corporations, except the Central Bank"], "#2563eb", "Банкуудын гадаадад гаргасан бонд, гадаадаас татсан эх үүсвэр", "Тухайн банк"],
-    ["Монголбанк", E["Central Bank"], "#059669", "Хятадын төв банктай хийсэн своп зэрэг", "Монголбанк"]];
-  $("fin-debt").innerHTML = `<p class="sub">${esc(X.period)} улирал · Сангийн яам, Монголбанк, ҮСХ</p>
-  <div class="box"><b>Эхлээд ерөнхий зураг: энэ 2 өөр зүйл</b>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px">
-      <div style="background:var(--card);border:1px solid var(--line);border-left:4px solid #dc2626;border-radius:10px;padding:10px 12px">
-        <div class="sub">① ЗАСГИЙН ГАЗРЫН ӨР (төр л өртэй)</div><div style="font-size:24px;font-weight:750">${tr(G.Total)}</div>
-        <div class="sub">жилд ${sgn(X.gov_yoy)}%${st ? ` · ${esc(st.year)} оны ДНБ-ий <b>${fmt(100 * G.Total * 1000 / st.gdp, 0)}%</b>` : ""}${govPerPerson ? ` · хүн бүрт <b>${fmt(govPerPerson / 1e6, 1)} сая ₮</b>` : ""}</div>
-        <p style="margin:6px 0 0;font-size:13.5px">Улсын төсвөөс, өөрөөр хэлбэл <b>татвараар</b> төлөх өр.</p></div>
-      <div style="background:var(--card);border:1px solid var(--line);border-left:4px solid #7c3aed;border-radius:10px;padding:10px 12px">
-        <div class="sub">② УЛСЫН НИЙТ ГАДААД ӨР (Монголд байгаа бүгд)</div><div style="font-size:24px;font-weight:750">${usdT(E.Total)}</div>
-        <div class="sub">жилд ${sgn(X.ext_yoy)}% · ≈ ${tr(E.Total * usd / 1000)}${extPerPerson ? ` · хүн бүрт ≈ <b>${fmt(extPerPerson / 1e6, 1)} сая ₮</b>` : ""}</div>
-        <p style="margin:6px 0 0;font-size:13.5px">Төр + банк + компаниуд <b>гадаадад</b> өртэй дүн. Ихэнхийг нь <b>компаниуд өөрсдөө</b> төлнө.</p></div></div>
-    <div class="formula" style="margin-top:10px">Хоёулаад нь орсон хэсэг = Засгийн газрын <b>гадаад</b> өр. ① дотор дотоодын өр байна, ② дотор компани, банкны өр байна. Тиймээс 2 тоог <b>нэмж болохгүй</b>.</div></div>
-
-  <h4 style="margin:16px 0 2px">① Засгийн газрын өр юунаас бүрдэх вэ?</h4>
-  <div class="formula">Нийт ${tr(G.Total)} = Гадаад ${tr(G["General government foreign debt1"])} + Дотоод ${tr(G["General government domestic debt"])} + Баталгаа ${tr(G["Government guarantee"])}</div>
-  ${bar([["Гадаад", G["General government foreign debt1"], "#dc2626"], ["Дотоод", G["General government domestic debt"], "#f59e0b"], ["Баталгаа", G["Government guarantee"], "#64748b"]])}
-  <ul style="margin:4px 0 10px;padding-left:18px;font-size:14px">
-    <li><b>Гадаад өр</b>: гадаадаас доллар, иен, юаниар зээлсэн өр. Төгрөг сулрахад <b>төгрөгөөр тооцсон дүн нь өөрөө өснө</b>.</li>
-    <li><b>Дотоод өр</b>: дотоодын банк, иргэдээс төгрөгөөр зээлсэн өр (Засгийн газрын үнэт цаас).</li>
-    <li><b>Баталгаа</b>: Засгийн газар бусдын зээлд «төлж чадахгүй бол би төлнө» гэж өгсөн амлалт.</li></ul>
-  <div class="formula">Гадаад өр ${tr(G["General government foreign debt1"])} = Бонд ${tr(G["Debt securities"])} + Зээл ${tr(G.Loans)}</div>
-  ${bar([["Бонд", G["Debt securities"], "#b91c1c"], ["Зээл", G.Loans, "#fca5a5"]])}
-  <ul style="margin:4px 0 10px;padding-left:18px;font-size:14px">
-    <li><b>Бонд</b> («Чингис», «Гэрэгэ», «Номад» г.м.): дэлхийн хөрөнгө оруулагчдад зарсан өрийн бичиг. Хүү нь өндөр, хугацаа дуусахад <b>бүх мөнгийг нэг дор</b> төлнө.</li>
-    <li><b>Зээл</b>: АХБ, Дэлхийн банк, ОУВС, Япон, Хятад зэрэг улс, байгууллагаас авсан зээл. Хүү нь бага, урт хугацаанд <b>хэсэгчилж</b> төлнө.</li></ul>
-  <div class="formula">Өрөнд төлсөн (${esc(X.period)} байдлаар, Сангийн яам) = үндсэн төлбөр ${bn(X.repay["Principal payment"])} + хүү ${bn(X.repay["Interest payment"])} = <b>${bn(X.repay["Principal payment"] + X.repay["Interest payment"])}</b>${govPerPerson ? ` → хүн бүрт ≈ ${fmt((X.repay["Principal payment"] + X.repay["Interest payment"]) * 1e9 / pop / 1e6, 2)} сая ₮` : ""}</div>
-
-  <h4 style="margin:16px 0 2px">② Улсын нийт гадаад өр: хэн өртэй, хэн төлөх вэ?</h4>
-  <div class="formula">Нийт ${usdT(E.Total)} = ${P.map(p => `${p[0]} ${usdT(p[1])}`).join(" + ")}</div>
-  ${bar(P.map(p => [p[0], p[1], p[2]]))}${leg(P.map(p => [p[0], p[1], p[2], fmt(100 * p[1] / E.Total, 0) + "%"]))}
-  <div style="overflow-x:auto"><table class="ttb"><tr><th>Хэн өртэй</th><th class="n">Дүн</th><th>Юу вэ (энгийнээр)</th><th>Хэн төлөх вэ</th></tr>
-    ${P.map(([n, v, c, w, who]) => `<tr><td><b style="color:${c}">■</b> <b>${n}</b></td><td class="n">${usdT(v)}<div class="sub">${fmt(100 * v / E.Total, 0)}%</div></td><td>${w}</td><td>${who}</td></tr>`).join("")}</table></div>
-  <div class="formula">Яагаад чухал вэ? Гадаад өр бүрийг <b>доллараар</b> төлнө → төлөхийн тулд доллар гадагшилна → <b>төгрөг сулрах</b> дарамт үүснэ. Харин компани хоорондын зээлийг ихэвчлэн экспортын орлогоосоо төлдөг тул эрсдэл нь харьцангуй бага.</div>
-  <p class="sub">Тэмдэглэл: ①-ийн «гадаад өр» (Сангийн яам, төгрөгөөр) болон ②-ын «Засгийн газар» (Монголбанкны гадаад өрийн статистик, доллараар) нь хамрах хүрээ, ханшийн тооцоо өөр тул яг тэнцүү гарахгүй.</p>`;
+  const G = X.gov, E = X.ext, pop = AN?.demo?.pop || null, usd = MACRO?.fx?.usd || MODEL.usd_base;
+  const st = (AN?.state?.rows || []).filter(r => r.gdp && r.kind === "actual").at(-1);
+  const trF = v => fmt(v / 1000, 2) + " их наяд ₮", usdF = v => "$" + fmt(v / 1000, 2) + " тэрбум";
+  const gov = {n: "Засгийн газрын өр", v: G.Total, yoy: X.gov_yoy, note: "Улсын төсвөөс — татвараар төлөх өр.", c: [
+    {n: "Гадаад өр", v: G["General government foreign debt1"], note: "Гадаадаас доллар, иен, юаниар зээлсэн. Төгрөг сулрахад төгрөгөөр тооцсон дүн нь өснө.", c: [
+      {n: "Бонд", v: G["Debt securities"], note: "«Чингис», «Гэрэгэ», «Номад» г.м. — дэлхийн хөрөнгө оруулагчдад зарсан өрийн бичиг. Хүү өндөр, хугацаа дуусахад нэг дор төлнө."},
+      {n: "Зээл", v: G.Loans, note: "АХБ, Дэлхийн банк, ОУВС, Япон, Хятад зэрэг улс, байгууллагаас. Хүү бага, урт хугацаанд хэсэгчилж төлнө."}]},
+    {n: "Дотоод өр", v: G["General government domestic debt"], note: "Дотоодын банк, иргэдээс төгрөгөөр — Засгийн газрын үнэт цаас."},
+    {n: "Баталгаа", v: G["Government guarantee"], note: "Бусдын зээлд «төлж чадахгүй бол би төлнө» гэсэн амлалт."}]};
+  const W = [["Компани хоорондын зээл", E["Direct investment: Intercompany lending"], "Гадаадын эзэнтэй компани (жишээ нь Оюу толгой) толгой компаниасаа авсан зээл — компани өөрөө төлнө."],
+    ["Засгийн газар", E["General government"], "Бонд, олон улсын байгууллагын зээл — улсын төсөв төлнө."], ["Бусад компаниуд", E["Other sectors"], "Уул уурхай, худалдааны компаниудын гадаад зээл, бонд — компани өөрөө."],
+    ["Арилжааны банкууд", E["Deposit-taking corporations, except the Central Bank"], "Банкуудын гадаад бонд, эх үүсвэр — банк өөрөө."], ["Монголбанк", E["Central Bank"], "Хятадын төв банктай хийсэн своп г.м."]];
+  const ext = {n: "Улсын нийт гадаад өр", v: E.Total, yoy: X.ext_yoy, note: "Төр + банк + компаниуд гадаадад өртэй дүн (доллараар). Ихэнхийг компаниуд өөрсдөө төлнө.", c: W.map(([n, v, note]) => ({n, v, note}))};
+  const rep = X.repay["Principal payment"] + X.repay["Interest payment"];
+  $("fin-debt").innerHTML = `<p class="sub">${esc(X.period)} · Сангийн яам, Монголбанк, ҮСХ · хавтан дээр дарж задлана</p>
+  <div class="dtiles">
+    ${dtile("gov", "① Засгийн газрын өр", trF(G.Total), `жилд ${sgn(X.gov_yoy)}%${st ? ` · ДНБ-ий ${fmt(100 * G.Total * 1000 / st.gdp, 0)}%` : ""}${pop ? ` · хүн бүрт ${fmt(G.Total * 1e9 / pop / 1e6, 1)} сая ₮` : ""}`)}
+    ${dtile("ext", "② Улсын нийт гадаад өр", usdF(E.Total), `жилд ${sgn(X.ext_yoy)}% · ≈ ${trF(E.Total * usd / 1000)}`)}
+    <div class="dtile" style="cursor:default"><div class="k">Өрөнд төлсөн</div><div class="v">${fmt(rep / 1000, 2)} их наяд ₮</div><div class="s">үндсэн ${fmt(X.repay["Principal payment"])} + хүү ${fmt(X.repay["Interest payment"])} тэрбум</div></div>
+  </div>
+  <div class="formula">① ба ② бол <b>2 өөр</b> зүйл: ① = зөвхөн төр (татвараар төлнө), ② = Монголд байгаа бүх хүн, компани гадаадад өртэй дүн. Хоёуланд нь Засгийн газрын <b>гадаад</b> өр давхар орсон тул <b>нэмж болохгүй</b>.</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px">
+    <div><div class="sub" style="margin-bottom:4px">① Засгийн газрын өр</div><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${gov.c.map((c, i) => `<i title="${c.n}" style="flex:${c.v};background:${DRC[i]}"></i>`).join("")}</div>
+      <div class="legend">${gov.c.map((c, i) => `<span><b style="color:${DRC[i]}">■</b> ${c.n} ${fmt(100 * c.v / G.Total, 0)}%</span>`).join("")}</div></div>
+    <div><div class="sub" style="margin-bottom:4px">② Гадаад өр — хэн өртэй</div><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${ext.c.map((c, i) => `<i title="${c.n}" style="flex:${c.v};background:${DRC[i]}"></i>`).join("")}</div>
+      <div class="legend">${ext.c.map((c, i) => `<span><b style="color:${DRC[i]}">■</b> ${c.n} ${fmt(100 * c.v / E.Total, 0)}%</span>`).join("")}</div></div></div>
+  <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">ℹ Яагаад чухал вэ?</summary><p class="sub">Гадаад өрийг доллараар төлнө → доллар гадагшилна → төгрөг сулрах дарамт. Компани хоорондын зээлийг ихэвчлэн экспортын орлогоосоо төлдөг тул эрсдэл харьцангуй бага. ①-ийн гадаад өр (Сангийн яам, ₮) ба ②-ын «Засгийн газар» (Монголбанк, $) хамрах хүрээ, ханшаараа ялгаатай тул яг тэнцэхгүй.</p></details>`;
+  const D = {gov, ext};
+  $("fin-debt").querySelectorAll("[data-dt]").forEach(t => t.onclick = () => drillOpen(D[t.dataset.dt], t.dataset.dt === "ext" ? usdF : trF));
 }
 
 // ===== Банкны зээл: ерөнхий зураг → «хэн зээлсэн» → «юунд зарцуулсан» =====
@@ -2462,48 +2471,35 @@ function roundTo(vals, total, d = 1) {
 }
 function renderLoans(L, M, R) {
   const LT = AN?.finance?.loan_tree, T = LT?.tree; if (!T) return;
-  const f1 = v => fmt(v, 1), tr = v => fmt(v / 1000, 1) + " их наяд ₮";
-  const COL = ["#2563eb", "#f59e0b", "#94a3b8", "#7c3aed", "#059669", "#dc2626", "#0891b2", "#db2777", "#65a30d", "#64748b"];
-  // Нэг зангилааг бөөрөнхийлөхдөө хүүхдүүдийн нийлбэр эцэгтэйгээ яг тэнцэх (roundTo)
-  const kids = n => { const r = roundTo(n.c.map(c => c.v), n.vr ?? n.v); return n.c.map((c, i) => ({...c, vr: r[i]})); };
-  let uid = 0;
-  const node = (n, depth, open) => {                                     // мөр + доош задрах хэсэг
-    const K = n.c?.length ? kids(n) : [], id = "lt" + (uid++);
-    const head = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      ${K.length ? `<span class="tw-ar" style="width:14px;color:var(--mut)">${open ? "▾" : "▸"}</span>` : `<span style="width:14px"></span>`}
-      <span style="flex:1 1 200px;${n.rest ? "color:var(--mut)" : ""}">${esc(n.n)}</span>
-      <b style="white-space:nowrap">${f1(n.vr ?? n.v)} тэрбум</b>
-      ${n.share != null ? `<span class="sub" style="width:52px;text-align:right">${fmt(n.share, 1)}%</span>` : ""}
-      ${n.yoy != null ? `<span class="sub ${n.yoy > 20 ? "neg" : ""}" style="width:84px;text-align:right;white-space:nowrap">жилд ${sgn(n.yoy)}%</span>` : `<span style="width:84px"></span>`}</div>`;
-    if (!K.length) return `<div style="padding:6px 0 6px ${depth * 16}px;border-top:1px solid var(--line)">${head}</div>`;
-    const kk = K.map((c, i) => ({...c, share: 100 * c.v / n.v, col: COL[i % COL.length]}));
-    return `<details ${open ? "open" : ""} style="border-top:1px solid var(--line)" ontoggle="this.querySelector('.tw-ar').textContent=this.open?'▾':'▸'">
-      <summary style="list-style:none;cursor:pointer;padding:6px 0 6px ${depth * 16}px">${head}</summary>
-      <div style="padding-left:${depth * 16 + 22}px">
-        <div class="formula" style="margin:4px 0">${esc(n.n)} ${f1(n.vr ?? n.v)} = ${kk.map(c => `${esc(c.n.length > 40 ? c.n.split(/[,;]/)[0] : c.n)} ${f1(c.vr)}`).join(" + ")} <span class="sub">(тэрбум ₮)</span></div>
-        <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 6px">${kk.map(c => `<i title="${esc(c.n)}: ${fmt(c.share, 1)}%" style="flex:${c.v};background:${c.col}"></i>`).join("")}</div>
-      </div>${kk.map(c => node(c, depth + 1, false)).join("")}</details>`;
-  };
-  const top = {...T, c: T.c};                                             // 1-р шат: хэн зээлсэн
-  const sec = {n: "Нийт зээлийн үлдэгдэл (салбараар)", v: T.v, yoy: T.yoy, c: (T.sectors || []).map(x => x.n === "Бусад" ? {...x, n: "Салбар заагаагүй — иргэдийн хэрэглээний зээлүүд"} : x)};
+  const bnF = v => fmt(v, 1) + " тэрбум ₮", tr = v => fmt(v / 1000, 1) + " их наяд ₮";
+  const NOTE = {"Иргэд": "Хувь хүмүүсийн авсан зээл: цалин, тэтгэвэр, хэрэглээ, ипотек, жижиг бизнес.",
+    "Хувийн байгууллага": "Компани, аж ахуйн нэгжийн бизнесийн зээл.", "Салбар заагаагүй — хэрэглээний зээлүүд": "Ямар нэг салбарт хамаарахгүй иргэдийн хэрэглээний зээл."};
+  const addNote = n => ({...n, note: n.note || NOTE[n.n] || (n.rest ? "Дэд ангилалд хуваагдаагүй үлдэгдэл (эх хүснэгтийн нийлбэрээс зөрүүгээр)." : null), c: (n.c || []).map(addNote)});
+  const root = addNote({...T, n: "Нийт зээлийн үлдэгдэл", note: "Монголын банкуудаас иргэд, байгууллагын авсан, хараахан төлөөгүй зээлийн нийт үлдэгдэл (Монголбанк)."});
+  const sec = addNote({n: "Салбараар (юунд зарцуулсан)", v: T.v, yoy: T.yoy, note: "Мөн тэр нийт зээлийг юунд зарцуулснаар нь хуваасан — «хэн зээлсэн»-тэй нэмж болохгүй.",
+    c: (T.sectors || []).map(x => x.n === "Бусад" ? {...x, n: "Салбар заагаагүй — иргэдийн хэрэглээний зээл"} : x)});
   const Mo = LT.mortgage, mik = Mo?.c?.flatMap(x => x.c || []).filter(x => /МИК.*шилжсэн/.test(x.n)).reduce((a, x) => a + x.v, 0) || 0;
-  $("fin-loans").innerHTML = `<p class="sub">${mnName(LT.period)} · Монголбанк · бүх тоо тэрбум ₮, шат бүрийн нийлбэр эцэгтэйгээ яг тэнцэнэ</p>
-  <div class="box"><b>Эхлээд ерөнхий зураг</b>
-    <div style="font-size:28px;font-weight:750;margin:4px 0">${tr(T.v)}</div>
-    <div class="sub">Монголын банкуудаас иргэд, байгууллагын авсан, хараахан төлөөгүй зээлийн нийт үлдэгдэл · жилд <b>${sgn(T.yoy)}%</b>${AN?.demo?.pop ? ` · хүн бүрт ≈ <b>${fmt(T.v * 1e9 / AN.demo.pop / 1e6, 1)} сая ₮</b>` : ""}</div>
-    <div class="formula" style="margin-top:8px">Доорх мөр бүрийг <b>дарж</b> дотор нь юунаас бүрдэж байгааг шат шатаар задлана (▸ = задлах боломжтой). Мөр бүр: <b>дүн</b> · эцгийнхээ хэдэн <b>%</b> · <b>жилийн өсөлт</b>.</div></div>
-  <h4 style="margin:16px 0 4px">① Хэн зээлсэн бэ? → тэр нь юунд?</h4>
-  <div>${node(top, 0, true)}</div>
-  ${Mo ? `<h4 style="margin:16px 0 4px">② Ипотек — тусдаа хүснэгт</h4>
-  <p class="sub" style="margin:2px 0 6px">Ипотекийг Монголбанк эх үүсвэрээр нь тусад нь гаргадаг. Үүний <b>МИК-д шилжсэн ${f1(mik)} тэрбум</b> нь Монголын ипотекийн корпорацид зарагдаж банкны балансаас гарсан тул дээрх ${tr(T.v)}-д <b>ороогүй</b>. Банкинд үлдсэн ≈ ${f1(Mo.v - mik)} тэрбум нь дээрх «Иргэд › Үл хөдлөх хөрөнгийн үйл ажиллагаа» (${f1(T.c[0]?.c?.find(x => /Үл хөдлөх/.test(x.n))?.v || 0)} тэрбум) дотор голчлон багтана.</p>
-  <div>${node(Mo, 0, true)}</div>` : ""}
-  <h4 style="margin:16px 0 4px">③ Өөр өнцөг: юунд зарцуулсан бэ? (бүх зээлдэгч нийлээд)</h4>
-  <p class="sub" style="margin:2px 0 6px">Мөн тэр ${tr(T.v)}-ийг салбараар хуваасан — ①-тэй <b>нэмж болохгүй</b>, нэг мөнгийг өөр өнцгөөс харсан.</p>
-  <div>${node(sec, 0, false)}</div>
-  <h4 style="margin:16px 0 2px">④ Зээлийн чанар ба хүү</h4>
-  <div class="formula">Чанаргүй зээл = хугацаандаа төлөгдөхгүй байгаа зээл: нийт <b>${fmt(L.npl, 1)}%</b> ≈ ${tr(T.v * L.npl / 100)} (иргэд ${fmt(L.npl_indiv, 1)}%, байгууллага ${fmt(L.npl_private, 1)}%).<br>
-    Шинэ зээлийн дундаж хүү (₮): <b>${fmt(R.mnt_new, 1)}%</b> · иргэд ${fmt(R.indiv, 1)}% · байгууллага ${fmt(R.private, 1)}% · шинэ ипотек ${fmt(R.mortgage_new, 1)}%.</div>
-  <p class="sub">Тайлбар: ҮСХ-ны «зээлийн ангилал» хүснэгтэд нийт ${f1(L.by_borrower?.Total || 0)} тэрбум гэж гардаг — банк бус байгууллага зэрэг хамрах хүрээ өөр тул Монголбанкны ${f1(T.v)}-аас бага зэрэг зөрнө. Энд Монголбанкны хүснэгтүүдийг ашиглав.</p>`;
+  const mort = Mo && addNote({...Mo, note: `Орон сууцны зээл, эх үүсвэрээр. Үүний МИК-д шилжсэн ${bnF(mik)} нь Монголын ипотекийн корпорацид зарагдаж банкны балансаас гарсан тул нийт ${tr(T.v)}-д ороогүй.`});
+  const [ind, pri, oth] = T.c, cons = ind?.c?.find(x => /Салбар заагаагүй/.test(x.n));
+  const nplAmt = T.v * L.npl / 100;
+  const D = {all: root, ind: root.c[0], pri: root.c[1], sec, mort, cons: cons && addNote(cons)};
+  $("fin-loans").innerHTML = `<p class="sub">${mnName(LT.period)} · Монголбанк · хавтан дээр дарж шат шатаар задлана</p>
+  <div class="dtiles">
+    ${dtile("all", "Нийт зээлийн үлдэгдэл", tr(T.v), `жилд ${sgn(T.yoy)}%${AN?.demo?.pop ? ` · хүн бүрт ≈ ${fmt(T.v * 1e9 / AN.demo.pop / 1e6, 1)} сая ₮` : ""}`, "big")}
+    ${dtile("ind", "Иргэд", tr(ind.v), `${fmt(100 * ind.v / T.v, 0)}% · жилд ${sgn(ind.yoy)}%`)}
+    ${dtile("pri", "Хувийн байгууллага", tr(pri.v), `${fmt(100 * pri.v / T.v, 0)}% · жилд ${sgn(pri.yoy)}%`)}
+    ${cons ? dtile("cons", "Хэрэглээний зээлүүд", tr(cons.v), "цалин, тэтгэвэр, карт, малчны…") : ""}
+    ${mort ? dtile("mort", "Ипотек", tr(Mo.v), "6%-ийн хөтөлбөр + банкны эх үүсвэр") : ""}
+    ${dtile("sec", "Салбараар", (T.sectors?.length || 0) + " салбар", "юунд зарцуулсан бэ?")}
+  </div>
+  <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0">${T.c.map((c, i) => `<i title="${esc(c.n)}" style="flex:${c.v};background:${DRC[i]}"></i>`).join("")}</div>
+  <div class="legend">${T.c.map((c, i) => `<span><b style="color:${DRC[i]}">■</b> ${esc(c.n)} ${fmt(100 * c.v / T.v, 1)}%</span>`).join("")}</div>
+  <div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px">
+    <div class="kpi"><div class="k">Чанаргүй зээл</div><div class="v">${fmt(L.npl, 1)}%</div><div class="s">≈ ${tr(nplAmt)} · иргэд ${fmt(L.npl_indiv, 1)}%, байгууллага ${fmt(L.npl_private, 1)}%</div></div>
+    <div class="kpi"><div class="k">Шинэ зээлийн хүү (₮)</div><div class="v">${fmt(R.mnt_new, 1)}%</div><div class="s">иргэд ${fmt(R.indiv, 1)}% · байгууллага ${fmt(R.private, 1)}%</div></div>
+    <div class="kpi"><div class="k">Шинэ ипотекийн хүү</div><div class="v">${fmt(R.mortgage_new, 1)}%</div><div class="s">дундаж (₮)</div></div></div>
+  <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">ℹ Эх сурвалжийн тайлбар</summary><p class="sub">Монголбанкны зээлийн үлдэгдлийн хүснэгтүүд (салбар, иргэд, хувийн байгууллага, ипотек). Шат бүрийн нийлбэр эцэгтэйгээ 0.1 тэрбумын нарийвчлалтай тэнцэнэ. ҮСХ-ны «зээлийн ангилал» хүснэгтэд нийт ${fmt(L.by_borrower?.Total || 0, 1)} тэрбум гэж гардаг (хамрах хүрээ өөр).</p></details>`;
+  $("fin-loans").querySelectorAll("[data-dt]").forEach(t => t.onclick = () => D[t.dataset.dt] && drillOpen(D[t.dataset.dt], bnF));
 }
 
 // ===== Төгрөг эсвэл доллар? — тэнцэх цэгийг 1 сая төгрөгийн жишээгээр тайлбарлана =====
@@ -2534,6 +2530,44 @@ function depExplain(D) {
       <p style="margin:6px 0"><b>Өөр нэг тохиолдол:</b> ханш огт өөрчлөгдөхгүй (0%) бол долларын хүү <b>${fmt(D.mnt12, 1)}%-иас дээш</b> гарсан үед л төгрөгийг гүйцнэ (${fmt(be, 1)}% биш) — учир нь ханш өсөхгүй бол долларын өгөөж зөвхөн хүүнээс бүрдэнэ.</p>
       <p style="margin:6px 0"><b>Товчоор:</b> доллар төгрөгийг гүйцэх 2 зам бий: ① хүү ${fmt(D.fx12, 1)}% хэвээр, доллар <b>${fmt(be, 1)}%-иас илүү</b> үнэтэй болох; ② ханш хэвээр, долларын хүү <b>${fmt(D.mnt12, 1)}%-иас</b> дээш гарах. Бодит байдалд долларын хүү бараг өөрчлөгддөггүй тул ихэвчлэн <b>ханш</b> шийддэг.</p></div></div>`;
 }
+
+// ===== Задрах цонх: мод хэлбэрийн өгөгдлийг шат шатаар харуулна =====
+// node = {n: нэр, v: дүн, yoy?: жилийн өсөлт %, c?: [хүүхдүүд], note?: тайлбар}; fmtV = дүнг хэвлэх функц
+function drillOpen(root, fmtV) { DR.stack = [root]; DR.fmtV = fmtV || DR.fmtV; drillRender(); $("drill").classList.add("on"); document.body.style.overflow = "hidden"; }
+function drillClose() { $("drill").classList.remove("on"); document.body.style.overflow = ""; }
+function donut(parts, size = 150) {                                          // цагираган график (SVG)
+  const t = parts.reduce((a, p) => a + Math.max(0, p.v), 0) || 1, R = size / 2, r = R * .62; let a0 = -Math.PI / 2, s = "";
+  parts.forEach((p, i) => { const a1 = a0 + 2 * Math.PI * Math.max(0, p.v) / t, big = a1 - a0 > Math.PI ? 1 : 0, P = (a, rr) => `${(R + rr * Math.cos(a)).toFixed(2)},${(R + rr * Math.sin(a)).toFixed(2)}`;
+    if (a1 - a0 > .0005) s += `<path d="M${P(a0, R)} A${R},${R} 0 ${big} 1 ${P(a1 - 1e-4, R)} L${P(a1 - 1e-4, r)} A${r},${r} 0 ${big} 0 ${P(a0, r)}Z" fill="${p.col}"><title>${esc(p.n)}: ${fmt(100 * p.v / t, 1)}%</title></path>`; a0 = a1; });
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;flex:0 0 ${size}px">${s}</svg>`;
+}
+function drillRender() {
+  const n = DR.stack.at(-1), F = DR.fmtV;
+  $("dr-back").style.visibility = DR.stack.length > 1 ? "visible" : "hidden";
+  $("dr-bc").innerHTML = DR.stack.map((x, i) => i < DR.stack.length - 1 ? `<a data-i="${i}">${esc(x.n)}</a>` : `<b style="color:var(--ink)">${esc(x.n)}</b>`).join(" › ");
+  const K = (n.c || []).slice().sort((a, b) => b.v - a.v), rv = roundTo(K.map(c => c.v), n.v);   // нийлбэр яг тэнцэх бөөрөнхийлөл
+  const kk = K.map((c, i) => ({...c, vr: rv[i], col: DRC[i % DRC.length], sh: 100 * c.v / n.v}));
+  $("dr-body").innerHTML = `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      ${kk.length ? donut(kk) : ""}
+      <div style="flex:1;min-width:200px"><div class="sub">${esc(n.n)}</div><div style="font-size:30px;font-weight:800;line-height:1.15">${F(n.v)}</div>
+        ${n.yoy != null ? `<div class="sub">жилд <b class="${n.yoy > 0 ? "" : ""}">${sgn(n.yoy)}%</b></div>` : ""}
+        ${n.note ? `<p style="font-size:13.5px;margin:8px 0 0">${n.note}</p>` : ""}</div></div>
+    ${kk.length ? `<div class="formula" style="margin:12px 0 6px;font-size:12.5px">${esc(n.n)} ${F(n.v)} = ${kk.map(c => `${esc(c.n.length > 34 ? c.n.split(/[,;—]/)[0].trim() : c.n)} ${F(c.vr).replace(/ (тэрбум|их наяд) ₮$/, "")}`).join(" + ")}</div>
+    <div>${kk.map((c, i) => `<div class="dr-row ${c.c?.length ? "go" : ""}" data-k="${i}">
+        <i style="width:12px;height:12px;border-radius:3px;background:${c.col}"></i>
+        <div><div style="font-size:14px">${esc(c.n)}${c.c?.length ? ` <span style="color:var(--acc);font-size:12px">задлах ›</span>` : ""}</div>
+          <div class="dr-bar"><i style="width:${Math.max(.5, c.sh)}%;background:${c.col}"></i></div>${c.note ? `<div class="sub" style="margin-top:4px">${c.note}</div>` : ""}</div>
+        <div style="text-align:right;white-space:nowrap"><b>${F(c.vr)}</b><div class="sub">${fmt(c.sh, 1)}%${c.yoy != null ? ` · жилд ${sgn(c.yoy)}%` : ""}</div></div></div>`).join("")}</div>` : `<p class="sub">Цаашид задрах дэд ангилал эх сурвалжид байхгүй.</p>`}`;
+  $("dr-body").scrollTop = 0;
+  $("dr-body").querySelectorAll(".dr-row.go").forEach(r => r.onclick = () => { const c = kk[+r.dataset.k]; DR.stack.push({...c, v: c.vr}); drillRender(); });   // харагдсан (бөөрөнхийлсөн) дүнгээр үргэлжилнэ
+  $("dr-bc").querySelectorAll("a").forEach(a => a.onclick = () => { DR.stack = DR.stack.slice(0, +a.dataset.i + 1); drillRender(); });
+}
+$("dr-x").onclick = drillClose;
+$("dr-back").onclick = () => { if (DR.stack.length > 1) { DR.stack.pop(); drillRender(); } };
+$("drill").onclick = e => { if (e.target.id === "drill") drillClose(); };              // ард дарахад хаагдана
+addEventListener("keydown", e => { if (e.key === "Escape" && $("drill").classList.contains("on")) drillClose(); });
+// Хавтан: дарахад задрах цонх нээгдэнэ
+function dtile(id, k, v, s, cls = "") { return `<div class="dtile ${cls}" data-dt="${id}"><span class="go">задлах ›</span><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`; }
 </script>
 </body>
 </html>

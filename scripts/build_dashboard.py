@@ -78,7 +78,13 @@ try:
     for r in csv.DictReader(open("data/history/cpi_yoy.csv", encoding="utf-8-sig")):
         if r["time"].endswith("-12") and r["value"] and r["time"][:4] not in INFL:
             INFL[r["time"][:4]] = round(float(r["value"]), 1)
+    # Ажилгүйдлийн түвшин (ҮСХ, ажиллах хүчний судалгаа, жилээр)
+    UNEMP = {}
+    for r in csv.DictReader(open("data/stats/labour_main.csv", encoding="utf-8-sig")):
+        if r["Indicator"].startswith("Unemployment rate") and r["Sex"] == "Total" and r["value"]:
+            UNEMP[r["time"][:4]] = float(r["value"])
     BUDHIST = {"years": {y: v for y, v in sorted(BUDHIST.items()) if v[0]},           # орлоготой онууд л
+               "unemp": UNEMP,
                "growth": GROW, "infl": INFL,
                "events": json.load(open("data/budget_events.json", encoding="utf-8")),
                "pm": json.load(open("data/pm_list.json", encoding="utf-8"))}
