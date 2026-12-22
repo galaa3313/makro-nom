@@ -439,6 +439,7 @@
 <section class="pane" id="pane-state"><main>
   <h2>🇲🇳 Монгол Улсын санхүү: «улсыг компани гэж үзвэл»</h2>
   <div class="card" style="border-left:4px solid #2e9e5b;font-size:14px">📖 2027 оны төсвийн тоо бүгд <b>УИХ-ын батлагдсан «Эцсийн найруулга»</b> албан файлаас (<a href="https://lawforum.parliament.mn/files/18773/?d=1" target="_blank" rel="noopener">хуулийн эх ↓</a>), <a href="https://d.parliament.mn/tusul/e2ce7745-9966-414d-bd53-e9df85b4e2d2" target="_blank" rel="noopener">УИХ-ын төслийн хуудас</a>. Аудитын дүгнэлтийг <a href="https://audit.mn" target="_blank" rel="noopener">Үндэсний аудитын газар</a>-аас.</div>
+  <div class="card" id="bh"></div>                                          <!-- нэгдсэн төсөв 1990 оноос -->
   <div class="card" id="b27"></div>
   <div class="card" id="sh-top"></div>
   <div class="card" id="sup"></div>
@@ -1084,7 +1085,7 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
     const f = document.createElement("iframe"); f.src = BOOK; f.title = "Макро ном"; $("pane-book").appendChild(f);
   }
   // Нуугдмал байхад зурсан графикийг жинхэнэ өргөнөөр нь дахин зурна
-  setTimeout(redrawLC, 0); setTimeout(collapseLong, 50);                                                // шугаман графикуудыг жинхэнэ өргөнөөр дахин зурна
+  setTimeout(redrawLC, 0); setTimeout(collapseLong, 50); setTimeout(() => { const e = $("bh"); if (e?._draw && e.offsetParent) e._draw(); }, 0);                                                // шугаман графикуудыг жинхэнэ өргөнөөр дахин зурна
   setTimeout(() => { if (typeof CH !== "undefined") Object.keys(CH).forEach(id => { const e = $(id); if (e && e.closest(".pane.on")) eventChart(...CH[id].args); }); }, 0);
   scrollTo(0, 0);
 });
@@ -1746,6 +1747,7 @@ const GLOSS = /*GLOSS*/[];                                                 // da
 const TG = /*TG*/{};
 const TGUIDE = /*TGUIDE*/{};                                                // data/tender_guide.json (гарын авлага)
 const TLATEST = /*TLATEST*/{};
+const BUDHIST = /*BUDHIST*/{};                                            // нэгдсэн төсөв жилээр [орлого, зарлага, тэнцэл] сая ₮ + Ерөнхий сайд
 const MPS = /*MPS*/{};                                                    // data/officials.json (гишүүдийн мэдүүлэг)
 const SHTOP = /*SHTOP*/{};
 const SUPTOP = /*SUPTOP*/{};
@@ -1974,7 +1976,8 @@ function renderTGuide() {                                                       
 // ===== 19. УИХ гишүүд: ХАСХОМ мэдүүлэг (буруутгалгүй, зөвхөн тоо) =====
 let MP_P = "", MP_S = "assets", MP_D = -1;                                        // нам, эрэмбийн талбар, чиглэл (-1 = ихээс бага)
 const PCOL = {"Монгол Ардын нам": "#d64545", "Ардчилсан нам": "#2a78d6", "Хүн нам": "#8a5cc2", "Иргэний зориг ногоон нам": "#2e9e5b", "Үндэсний эвсэл": "#c79a1c"};   // намын өнгө
-const mpAmt = v => v == null ? "—" : v >= 1e12 ? fmt(v / 1e12, 2) + " их наяд₮" : v >= 1e9 ? fmt(v / 1e9, 2) + " тэрбум₮" : fmt(v / 1e6, 1) + " сая₮";   // ₮ → уншигдах
+const mpAmt = v => { if (v == null) return "—"; if (v === 0) return "0 ₮"; const a = Math.abs(v), sg = v < 0 ? "−" : "";   // ₮ → уншигдах (хасах тоонд ч)
+  return sg + (a >= 1e12 ? fmt(a / 1e12, 2) + " их наяд ₮" : a >= 1e9 ? fmt(a / 1e9, 2) + " тэрбум ₮" : a >= 1e6 ? fmt(a / 1e6, 1) + " сая ₮" : fmt(a, 0) + " ₮"); };
 const chg = v => v == null ? "" : ` <span style="color:${v >= 0 ? "#2e9e5b" : "#c23b3b"};font-size:12px">${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}</span>`;
 const mpLoans = m => (m.years || []).at(-1)?.loans ?? null;                        // сүүлийн оны зээл
 const MP_KEYS = [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Хөрөнгийн өөрчлөлт"], ["loans", "Зээл"], ["name", "Нэр"]];
@@ -2006,11 +2009,11 @@ function renderMps() {
     const ini = (m.name || "?").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
     return `<div class="mp" style="--pc:${pc}"><div class="rk">${i + 1}</div>
       <a class="av" href="${esc(m.profile)}" target="_blank" rel="noopener" title="parliament.mn дээрх албан ёсны зураг, танилцуулга">${esc(ini)}</a><div>
-      <div class="nm">${esc(m.name)}</div>
+      <div class="nm"><a href="#" data-mpd="${m.id}" style="color:inherit">${esc(m.name)}</a></div>
       <div class="meta">${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) : "намын жагсаалт"}${m.last_year ? " · " + m.last_year + " оны мэдүүлэг" : " · мэдүүлэг олдсонгүй"}${o ? " · ⚠ нэгж шалгах" : ""}</div>
       <div class="nums"><div><div class="k">Хөрөнгө</div><div class="v">${mpAmt(m.assets)}${chg(m.assets_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.assets || 0) / mxA * 100)}%"></i></div></div>
         <div><div class="k">Орлого (гэр бүлийн хамт)</div><div class="v">${mpAmt(m.income)}${chg(m.income_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.income || 0) / mxI * 100)}%"></i></div></div></div>
-      <a class="pl" href="${esc(m.profile)}" target="_blank" rel="noopener">👤 Зураг, танилцуулга — parliament.mn ↗</a></div>
+      <button class="pl" type="button" data-mpd="${m.id}" style="cursor:pointer;background:var(--card);font:inherit;font-size:12px">📋 Дэлгэрэнгүй профайл</button> <a class="pl" href="${esc(m.profile)}" target="_blank" rel="noopener">👤 Зураг — parliament.mn ↗</a></div>
       <details><summary>Он бүрээр, эх сурвалж</summary>
         ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
         ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}
@@ -2019,6 +2022,66 @@ function renderMps() {
   $("mp-party").querySelectorAll("[data-mp]").forEach(b => b.onclick = () => { MP_P = b.dataset.mp; renderMps(); });
   $("mp-sort").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { MP_S = b.dataset.ms; MP_D = -1; renderMps(); });   // шинэ талбар → ихээс бага (нэр бол А–Я)
   $("mp-dir").onclick = () => { MP_D = -MP_D; renderMps(); };
+  $("mp-list").querySelectorAll("[data-mpd]").forEach(b => b.onclick = e => { e.preventDefault(); mpProfile(+b.dataset.mpd); });   // дэлгэрэнгүй профайл
+}
+
+// ===== Гишүүний дэлгэрэнгүй профайл (ХАСХОМ мэдүүлэг + ирц + Шилэн данс) =====
+function mpProfile(id) {
+  const m = (MPS.members || []).find(x => x.id === id); if (!m) return;
+  const Y = (m.years || []).filter(y => y.assets != null), last = Y.at(-1) || {}, pc = PCOL[m.party] || "#999";
+  const ini = (m.name || "?").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();   // нэрийн үсэг
+  const A = (ODS.attend?.members || []).find(r => r[0] === m.short), ses = ODS.attend?.sessions;                  // ирц: овгийн үсэг.нэр-ээр тааруулна
+  // 1) Толгой
+  let h = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">
+      <a href="${esc(m.profile)}" target="_blank" rel="noopener" title="Албан ёсны зураг — parliament.mn" style="flex:0 0 72px;height:72px;border-radius:50%;background:${pc};color:#fff;display:flex;align-items:center;justify-content:center;font:700 26px Inter Variable,Inter,sans-serif;text-decoration:none">${esc(ini)}</a>
+      <div><h2 style="margin:0">${esc(m.name)}</h2><div class="sub">${esc(m.short || "")}</div>
+      <div class="sub" style="color:var(--ink)">УИХ-ын гишүүн · <span style="color:${pc}">●</span> ${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) + (m.votes ? ` (${Number(m.votes).toLocaleString("en")} санал)` : "") : "намын жагсаалт"} · ${(m.term_start || "2024").slice(0, 4)}–2028</div></div></div>
+    <p>${m.xacxom ? `<a class="btn" href="${esc(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${esc(m.profile)}" target="_blank" rel="noopener">👤 Зураг, намтар — parliament.mn ↗</a></p>
+    <p class="sub">Тоо бүрийг Авлигатай тэмцэх газрын ХАСХОМ системээс авсан, гишүүн өөрөө гаргасан албан мэдүүлэг (₮). <b>Мэдүүлэг бол буруутгал биш.</b> Өөрчлөлт ямар шалтгаантайг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу.</p>`;
+  // 2) Ирц
+  if (A) {
+    const seg = [["Ирсэн", A[1], "var(--good)"], ["Томилолт", A[2], "var(--acc)"], ["Эмнэлэг", A[3], "#8a5cc2"], ["Чөлөө", A[4], "var(--hl)"], ["Шалтгаан бүртгэгдээгүй", A[5], "var(--bad)"]];
+    h += `<h3>🏛 Нэгдсэн хуралдааны ирц</h3><p class="sub">${esc(ODS.attend.from)} – ${esc(ODS.attend.to)}, ${ses} хуралдаан · эх сурвалж: УИХ-ын Тамгын газар (opendata.mn 226)</p>
+      <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0">${seg.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("")}</div>
+      <div class="legend">${seg.map(([k, v, c]) => `<span><b style="color:${c}">■</b> ${k}: <b>${v}</b></span>`).join("")}</div>
+      <p class="sub">«Шалтгаан бүртгэгдээгүй» гэдэг нь ирсэн цаг ч, томилолт/чөлөөний тэмдэглэл ч өгөгдөлд байхгүй тохиолдол. Тасалсан гэж батлахгүй.</p>`;
+  }
+  if (!Y.length) { sheet(h + `<p>ХАСХОМ мэдүүлэг олдсонгүй.</p>`); return; }
+  // 3) Гол дүн (сүүлийн он)
+  const tile = (k, v) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  h += `<h3>💼 ${last.year} оны мэдүүлэг</h3><div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    ${tile("Нийт хөрөнгө", mpAmt(last.assets))}${tile("Өөрийн орлого", mpAmt(last.income_own))}${tile("Гэр бүлийн орлого", mpAmt(last.income_family))}${tile("Зээл (өр)", mpAmt(last.loans || 0))}</div>`;
+  // 4) Анхаарах өөрчлөлт: хөрөнгө жилд 50%-иас их өөрчлөгдсөн бол
+  const ch = []; for (let i = 1; i < Y.length; i++) { const a = Y[i - 1].assets, b = Y[i].assets; if (a > 0 && !Y[i].unit_suspect && !Y[i - 1].unit_suspect) { const p = (b / a - 1) * 100; if (Math.abs(p) >= 50) ch.push(`Хөрөнгө ${Y[i - 1].year}→${Y[i].year} онд <b>${p > 0 ? "+" : ""}${p.toFixed(0)}%</b> (${mpAmt(a)} → ${mpAmt(b)})`); } }
+  if (ch.length) h += `<div class="box"><b>Анхаарах өөрчлөлт</b> <span class="sub">(тооцоолсон, дүгнэлт биш)</span><ul style="margin:6px 0 0;padding-left:18px">${ch.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  // 5) Жилийн баганан график
+  const mx = Math.max(...Y.map(y => y.assets)) || 1;
+  h += `<h3>📊 Нийт хөрөнгө жилээр</h3><div style="display:flex;align-items:flex-end;gap:8px;height:150px;margin:8px 0 4px">${Y.map(y => `<div style="flex:1;text-align:center;font-size:11.5px;color:var(--mut)"><div style="font-weight:600;color:var(--ink)">${mpAmt(y.assets)}</div><div style="height:${Math.max(3, y.assets / mx * 110)}px;background:${pc};opacity:${y.unit_suspect ? .35 : .85};border-radius:6px 6px 0 0;margin-top:3px"></div>${y.year}</div>`).join("")}</div>`;
+  // 6) Задаргаа: ангилал × он
+  const R = [["Албан тушаал", y => `<span class="sub">${esc(y.position || "")}</span>`], ["Өөрийн орлого", y => mpAmt(y.income_own)], ["Гэр бүлийн орлого", y => mpAmt(y.income_family)],
+    ["Үл хөдлөх (барилга)", y => mpAmt(y.buildings) + (y.buildings_n ? ` <span class="sub">· ${y.buildings_n} ш</span>` : "")], ["Тээврийн хэрэгсэл", y => mpAmt(y.transport)], ["Газар", y => mpAmt(y.land)],
+    ["Хадгаламж", y => mpAmt(y.savings)], ["Авлага", y => mpAmt(y.receivables)], ["Хувьцаа, зөвшөөрөл, бусад", y => mpAmt(y.other)], ["<b>Нийт хөрөнгө</b>", y => `<b>${mpAmt(y.assets)}</b>`],
+    ["Зээл (өр)", y => mpAmt(y.loans || 0)], ["Бэлэг", y => mpAmt(y.gift || 0)]];
+  h += `<h3>🧾 Задаргаа</h3><div style="overflow-x:auto"><table class="ttb"><tr><th>Үзүүлэлт</th>${Y.map(y => `<th>${y.year}${y.unit_suspect ? " ⚠" : ""}</th>`).join("")}</tr>
+    ${R.map(([k, f]) => `<tr><td>${k}</td>${Y.map(y => `<td>${f(y)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  // 7) Сүүлийн оны жагсаалтууд (гишүүний өөрийн бичсэнээр)
+  const li = (t, v) => v ? `<p><b>${t} (${last.year}):</b> ${esc(v)}</p>` : "";
+  h += li("🚗 Тээврийн хэрэгсэл", last.vehicles) + li("🗺 Газар", last.lands) + li("🏦 Зээлдүүлэгч", last.lenders) + li("🎁 Бэлэг", last.gift_type);
+  // 8) Мэдүүлсэн компаниуд + Шилэн дансны тулгалт
+  if (last.companies?.length) {
+    h += `<h3>🏢 Мэдүүлсэн компаниуд</h3><p class="sub">${last.year} оны мэдүүлэгт гишүүн өөрөө бичсэн байгууллагууд. Шилэн данстай нэрээр нь тулгана.</p><div id="mp-co">${last.companies.map(c => `<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(c[0])}</b> <span class="sub">${esc([c[1], c[2]].filter(Boolean).join(" · "))}</span><div class="sub" data-co="${esc(c[0])}">Шилэн данс шалгаж байна…</div></div>`).join("")}</div>
+      <p class="sub">Шилэн дансны мөр нь тухайн нэртэй компанид төрийн байгууллага төлбөр шилжүүлсэн гэсэн нийтийн бүртгэл. Хууль зөрчсөн гэсэн үг биш. Нэрээр тулгадаг тул ижил нэртэй өөр компани байж болно; регистрээр нь шалгана уу.</p>`;
+  }
+  h += `<p class="sub">Эх сурвалж: <a href="${esc(m.xacxom || "https://xacxom.iaac.mn")}" target="_blank" rel="noopener">АТГ, ХАСХОМ</a> · parliament.mn · <a href="https://shilendans.gov.mn/supplier" target="_blank" rel="noopener">Шилэн данс</a> · opendata.mn · шинэчилсэн ${esc(MPS.updated)}</p>`;
+  sheet(h);
+  // Компани бүрийг Шилэн дансны индекстэй тулгана (индексийг нэг удаа татна)
+  if (last.companies?.length) coLoad().then(() => {
+    const k = t => coKey(t).replace(/(ххк|хк|төүг|llc)$/, "");
+    $("sheet-body").querySelectorAll("[data-co]").forEach(e => {
+      const r = CO.rows.find(x => coKey(x.n).replace(/(ххк|хк|төүг|llc)$/, "") === k(e.dataset.co));
+      e.innerHTML = r?.s ? `💳 Шилэн данс: төрийн байгууллагаас <b>${mpAmt(r.s[0])}</b> · ${r.s[1]} гүйлгээ${r.r ? " · регистр " + esc(r.r) : ""} (${esc(CO.src.s)}, ${esc(SUPTOP.from || "")} – ${esc(SUPTOP.to || "")})` : "Шилэн дансанд төрөөс төлбөр авсан бүртгэл олдсонгүй (энэ оны мэдээлэлд)";
+    });
+  }).catch(() => {});
 }
 $("mp-q").oninput = renderMps;
 // ===== 20. Шилэн данс: хамгийн их төлбөр авсан 10 байгууллага (Улсын санхүү таб) =====
@@ -2269,6 +2332,61 @@ function collapseLong(root = document) {
   });
 }
 setTimeout(collapseLong, 300);
+
+// ===== Нэгдсэн төсөв 1990 оноос: орлого, зарлага, тэнцэл + тухайн оны Ерөнхий сайд =====
+function barSvg(el, xs, series, opt = {}) {                                 // баганан график (жинхэнэ пикселийн өргөнөөр)
+  const W = Math.max(300, el.clientWidth || 900), H = opt.h || 260, T = 10, B = 24;
+  const vals = series.flatMap(s => s.y).filter(v => v != null).concat(0);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const p = (hi - lo) * .05; hi += p; if (lo < 0) lo -= p;
+  const lab = v => fmt(v, opt.dec || 0), L = 12 + 7.2 * Math.max(...[0, 1, 2, 3, 4].map(k => lab(lo + (hi - lo) * k / 4).length)), R = 8;
+  const n = xs.length, bw = (W - L - R) / n, Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block">`;
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${lab(v)}</text>`; }
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+  const step = Math.max(1, Math.ceil(n * 40 / (W - L - R)));                // онуудын тэмдэг давхцахгүй
+  xs.forEach((x, i) => {
+    const gw = bw * .8 / series.length, x0 = L + bw * i + bw * .1;
+    series.forEach((se, j) => { const v = se.y[i]; if (v == null) return; const c = typeof se.color === "function" ? se.color(v) : se.color;
+      s += `<rect x="${(x0 + gw * j).toFixed(1)}" y="${Math.min(Y(v), Y(0)).toFixed(1)}" width="${Math.max(1, gw - .5).toFixed(1)}" height="${Math.abs(Y(v) - Y(0)).toFixed(1)}" fill="${c}" rx="1"><title>${x} · ${se.name}: ${lab(v)}${opt.unit || ""}</title></rect>`; });
+    if ((n - 1 - i) % step === 0) s += `<text class="tick" x="${L + bw * (i + .5)}" y="${H - 7}" text-anchor="middle">${x}</text>`;
+  });
+  el.innerHTML = s + "</svg>"; el._bar = [xs, series, opt];
+}
+function renderBudHist() {
+  const el = $("bh"); if (!el) return;
+  const Yr = BUDHIST.years || {}, ys = Object.keys(Yr); if (!ys.length) { el.hidden = true; return; }
+  const PM = BUDHIST.pm || {}, amt = v => mpAmt(v * 1e6);          // сая ₮ → «их наяд ₮»
+  const def = ys.filter(y => Yr[y][2] < 0).length;
+  // Ерөнхий сайдаар нэгтгэх (нэг хүн өөр намаас байж болно): нэр бүрийн он, алдагдалтай он, дундаж тэнцэл/орлого %, нийт тэнцэл
+  const G = {}; ys.forEach(y => (PM.years?.[y] || []).forEach(([n, p]) => { const g = G[n] = G[n] || {n, ps: [], y: []}; g.y.push(y); if (!g.ps.includes(p)) g.ps.push(p); }));
+  const pmRows = Object.values(G).map(g => ({...g, d: g.y.filter(y => Yr[y][2] < 0).length,
+    avg: g.y.reduce((a, y) => a + Yr[y][2] / Yr[y][0] * 100, 0) / g.y.length, sum: g.y.reduce((a, y) => a + Yr[y][2], 0)}))
+    .sort((a, b) => b.y.at(-1) - a.y.at(-1) || b.y[0] - a.y[0]);           // сүүлийнх нь эхэнд
+  el.innerHTML = `<h3>📜 Нэгдсэн төсөв ${ys[0]}–${ys.at(-1)}: орлого ба зарлага</h3>
+    <p class="sub">Эх сурвалж: Сангийн яам, <a href="https://www.1212.mn/mn/statistic/statcate/573051/table-view/DT_NSO_0800_001V1" target="_blank" rel="noopener">Үндэсний статистикийн хороо (1212.mn)</a> · Ерөнхий сайд: <a href="https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia" target="_blank" rel="noopener">Засгийн газрын түүх</a></p>
+    <p>Батлагдсан төлөвлөгөө биш — <b>жил бүрийн гүйцэтгэл</b>. Нэрлэсэн үнээр (инфляцийг тооцоогүй) тул 1990-ээд оны тоо одоогийнхоос маш бага харагдана. <b>${ys.length} жилийн ${def}-д нь</b> төсөв алдагдалтай гарсан.</p>
+    <div class="legend"><span><b style="color:#dc2626">■</b> Зарлага</span><span><b style="color:#059669">■</b> Орлого</span><span class="sub">их наяд ₮</span></div>
+    <div id="bh-1" style="margin:4px 0 14px"></div>
+    <h4 style="margin:6px 0 2px">Тэнцэл, орлогын хувиар (хасах = алдагдал)</h4>
+    <div id="bh-2" style="margin:4px 0 14px"></div>
+    <h4 style="margin:6px 0 6px">Ерөнхий сайд бүрийн үед</h4>
+    <p class="sub">Тухайн хүн Засгийн газрыг тэргүүлсэн бүх он (он дотор солигдсон бол хоёуланд нь тооцно). Дундаж тэнцэл = он бүрийн тэнцэл ÷ орлого-ын дундаж.</p>
+    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Ерөнхий сайд (нам)</th><th>Он</th><th class="n">Алдагдалтай он</th><th class="n">Дундаж тэнцэл / орлого</th><th class="n">Нийт тэнцэл</th></tr></thead><tbody>
+    ${pmRows.map(r => `<tr><td><b>${esc(r.n)}</b> <span class="sub">(${esc(r.ps.join("; "))})</span></td><td>${r.y[0]}${r.y.length > 1 ? "–" + r.y.at(-1) : ""} <span class="sub">· ${r.y.length} он</span></td><td class="n">${r.d}/${r.y.length}</td><td class="n" style="color:${r.avg < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${r.avg > 0 ? "+" : ""}${fmt(r.avg, 1)}%</td><td class="n">${amt(r.sum)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <h4 style="margin:12px 0 6px">Нэгдсэн төсвийн орлого, зарлага, тэнцэл, тухайн оны Ерөнхий сайд</h4>
+    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Он</th><th>Ерөнхий сайд (нам)</th><th class="n">Орлого</th><th class="n">Зарлага</th><th class="n">Тэнцэл</th></tr></thead><tbody>
+    ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amt(b)}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <p class="sub">Ерөнхий сайдын нэр нь тухайн онд Засгийн газрыг хэн тэргүүлж байсныг л харуулна. Төсвийг УИХ баталдаг, гүйцэтгэлд дэлхийн зах зээлийн үнэ, хямрал (2009, 2016, 2020) их нөлөөлдөг; алдагдал, өсөлтийг нэг хүн эсвэл намд оноосон дүгнэлт биш. Нэрлэсэн үнээр тул нийт тэнцлийг өөр үетэй шууд харьцуулахдаа % баганыг ашиглана уу.</p>`;
+  const draw = () => {
+    barSvg($("bh-1"), ys, [{name: "Зарлага", y: ys.map(y => Yr[y][1] / 1e6), color: "#dc2626"}, {name: "Орлого", y: ys.map(y => Yr[y][0] / 1e6), color: "#059669"}], {dec: 0, unit: " их наяд ₮"});
+    barSvg($("bh-2"), ys, [{name: "Тэнцэл", y: ys.map(y => Yr[y][2] / Yr[y][0] * 100), color: v => v < 0 ? "#dc2626" : "#059669"}], {dec: 0, unit: "%", h: 220});
+  };
+  draw(); el._draw = draw;
+}
+renderBudHist();
+addEventListener("resize", () => { const e = $("bh"); if (e?._draw && e.offsetParent) e._draw(); });
 </script>
 </body>
 </html>

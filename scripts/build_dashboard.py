@@ -61,6 +61,19 @@ def _j(name, default):
 
 
 html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="utf-8").read()
+
+# Нэгдсэн төсөв 1990 оноос (ҮСХ DT_NSO_0800_001V1, сая ₮) + тухайн оны Ерөнхий сайд
+BUDHIST = {}
+try:
+    import csv
+    for r in csv.DictReader(open("data/stats/budget_year.csv", encoding="utf-8-sig")):
+        y = int(r["time"][:4]); k = {"Revenue": 0, "Expenditure": 1, "Balance": 2}.get(r["Indicator"])
+        if y >= 1990 and k is not None and r["Total"] == "Total" and r["value"] not in ("", None):
+            BUDHIST.setdefault(str(y), [None, None, None])[k] = float(r["value"])
+    BUDHIST = {"years": {y: v for y, v in sorted(BUDHIST.items()) if v[0]},           # орлоготой онууд л
+               "pm": json.load(open("data/pm_list.json", encoding="utf-8"))}
+except Exception as e:
+    print("төсвийн түүх алгасав:", e); BUDHIST = {}
 html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*COLS*/[]", json.dumps(cols))
             .replace("/*ROWS*/[]", json.dumps(rows, ensure_ascii=False))
@@ -75,6 +88,7 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*TG*/{}", json.dumps({"invite": _j("telegram.json", {}).get("invite", "")}, ensure_ascii=False))
             .replace("/*TGUIDE*/{}", json.dumps(_j("tender_guide.json", {}), ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*TLATEST*/{}", json.dumps(_j("tenders_latest.json", {}), ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*BUDHIST*/{}", json.dumps(BUDHIST, ensure_ascii=False, separators=(",", ":")))
             .replace("/*MPS*/{}", json.dumps(_j("officials.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
             .replace("/*ODS*/{}", json.dumps(_j("opendata_summary.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
             .replace("/*SUPTOP*/{}", json.dumps(_j("shilen_suppliers_top.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
