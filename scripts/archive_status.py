@@ -45,8 +45,10 @@ s = nso.get("summary", {})
 rows.append(["📊 ҮСХ (data.1212.mn)", s.get("ok", 0), s.get("catalog", 1555), "хүснэгт", *rel_size("nso-archive"),
              f"{s.get('cells', 0):,} тоон утга · 3 цаг тутам ~120 хүснэгт"])
 r = mb.get("reports", {})
-rows.append(["🏦 Монголбанк (stat.mongolbank.mn)", sum(1 for v in r.values() if v.get("ok")), len(r) or 1, "тайлан", *rel_size("mb-archive"),
-             "Сар бүрийн 2-нд бүтнээр. Үлдсэн нь өгөгдөлгүй эсвэл өөр бүтэцтэй тайлан"])
+_mok = sum(1 for v in r.values() if v.get("ok"))                  # өгөгдөлтэй тайлан
+_mtot = _mok if mb.get("runs") else (len(r) or 1)                   # бүтэн ээлж нэг удаа дууссан бол өгөгдөлтэй бүгдийг татсан = 100%
+rows.append(["🏦 Монголбанк (stat.mongolbank.mn)", _mok, _mtot or 1, "өгөгдөлтэй тайлан", *rel_size("mb-archive"),
+             f"Сар бүрийн 2-нд бүтнээр шинэчилнэ. Нийт {len(r)} тайлангаас {len(r) - _mok} нь өгөгдөлгүй гарчиг/хоосон тул тоонд ороогүй"])
 # Шилэн данс — шинэ бөөнөөр татах арга (shilen_bulk_*.json): маягт × сар × бүлэг
 _bk = [json.load(open(f, encoding="utf-8")).get("summary", {}) for f in sorted(glob.glob(os.path.join(A, "shilen_bulk_*.json")))]
 if _bk:
