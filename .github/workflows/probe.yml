@@ -1,10 +1,10 @@
-# Түр шалгалт: Монголбанкны татагдаагүй 70 тайлан яагаад өгөгдөлгүй вэ (1341, 1380, 1388)
+# Түр шалгалт 2: Монголбанк 1341 — шууд эцэг хавтас, зөвхөн навч индикатор, ойрын он
 name: probe
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q requests
@@ -12,28 +12,26 @@ jobs:
         run: |
           import sys, json; sys.path.insert(0, "scripts")
           import archive_mb as m
+          m.PAUSE = 0.7
           from datetime import date
-          # «Хүйсээр ангилсан үзүүлэлтүүд» картыг олж, мод бүтцийг (эцэг id-тай) гаргана
-          cards = m.items(m.post("report/main?lang=mn&parentId=10"))
-          card = next(c for c in cards if "Хүйс" in m.nm(c))
-          print("КАРТ", card.get("id"), m.nm(card), json.dumps(card, ensure_ascii=False)[:300])
-          par = {}
-          def rec(pid, d):
-              if d > 5: return
-              for r in m.items(m.post(f"report/list?lang=mn&parentId={pid}")):
-                  par[r["id"]] = pid; rec(r["id"], d + 1)
-          rec(card["id"], 0)
-          print("нийт", len(par))
-          for rid in (1341, 1380, 1388):
+          t = date.today()
+          # 1323 → хүүхдүүд → ач нар (1341-ийн эцгийг олно), зөвхөн 3 түвшин
+          path = {}
+          for a in m.items(m.post("report/list?lang=mn&parentId=1323")):
+              for b in m.items(m.post(f"report/list?lang=mn&parentId={a['id']}")):
+                  for c in m.items(m.post(f"report/list?lang=mn&parentId={b['id']}")):
+                      path[str(c["id"])] = [str(a["id"]), str(b["id"])]
+                  path.setdefault(str(b["id"]), [str(a["id"])])
+          print("1341 эцгүүд:", path.get("1341"), "| 1380:", path.get("1380"))
+          for rid in ("1341", "1380"):
               nodes = m.items(m.post(f"indicator/list?lang=mn&reportId={rid}"))
-              print(f"\n=== {rid} эцэг={par.get(rid)} индикатор={len(nodes)}", json.dumps(nodes[:2], ensure_ascii=False)[:400])
-              ids = [str(n["id"]) for n in nodes if "id" in n]
-              t = date.today()
-              for pid in {card["id"], par.get(rid)}:
-                  for iv in ("3", "2", "4", "5"):
-                      for rc in (1, 0):
-                          body = {"id": rid, "parentId": pid, "rCheck": rc, "cycle_data": {"interval": iv, "year_start": "2015", "mq_start": "1", "day_start": "1", "year_end": str(t.year), "mq_end": str(t.month), "day_end": str(t.day)}, "indicators": ids}
+              pids = {n.get("parent") for n in nodes}
+              leaf = [str(n["id"]) for n in nodes if str(n["id"]) not in pids]
+              print(f"=== {rid}: индикатор {len(nodes)}, навч {len(leaf)}")
+              for pid in ["1323"] + (path.get(rid) or []):
+                  for ids, lab in ((leaf, "навч"), ([str(n["id"]) for n in nodes], "бүгд")):
+                      for iv, ys in (("3", "2022"), ("2", "2022"), ("4", "2020")):
+                          body = {"id": int(rid), "parentId": int(pid), "rCheck": 1, "cycle_data": {"interval": iv, "year_start": ys, "mq_start": "1", "day_start": "1", "year_end": str(t.year), "mq_end": str(t.month), "day_end": str(t.day)}, "indicators": ids}
                           res = m.post("indicator/data?lang=mn", body)
-                          rep = (res.get("result") or {}) if isinstance(res, dict) else {}
-                          rows = rep.get("report") if isinstance(rep, dict) else None
-                          print(f"  parent={pid} iv={iv} rCheck={rc}: success={res.get('success') if isinstance(res, dict) else '?'} мөр={len(rows) if rows else 0}", (json.dumps(rows[0], ensure_ascii=False)[:250] if rows else json.dumps(res, ensure_ascii=False)[:250]))
+                          rows = ((res.get("result") or {}).get("report") if isinstance(res.get("result"), dict) else None) if isinstance(res, dict) else None
+                          print(f"  parent={pid} {lab} iv={iv}: {res.get('success')} мөр={len(rows) if rows else 0}", json.dumps(rows[0], ensure_ascii=False)[:200] if rows else "")
