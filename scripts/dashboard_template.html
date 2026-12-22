@@ -191,6 +191,10 @@
   @media(max-width:600px){.brand span{display:none}}                     /* утсанд тайлбарыг нууна */
   .al.new{background:var(--soft)}                                        /* шинэ мэдэгдэл: сэдвийн өнгө */
   svg text{font-family:inherit}                                          /* бүх графикт нэг фонт */
+  table.cx tr:not(:has(th)):nth-child(n+12){display:none}                 /* эвхсэн хүснэгт: эхний мөрүүд л */
+  table.cx thead+tbody tr:nth-child(n+11){display:none}
+  .cxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}  /* эвхэх товч + шүүлтүүр */
+  .cxbar input{flex:1 1 180px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
 </style>
 </head>
 <body>
@@ -438,6 +442,12 @@
   <div class="card" id="b27"></div>
   <div class="card" id="sh-top"></div>
   <div class="card" id="sup"></div>
+  <div class="card" id="co">                                                <!-- компанийн нэгдсэн хайлт -->
+    <h3 style="font-size:16px">🔎 Компани хайх — бүх эх сурвалжаас нэг дор</h3>
+    <p class="sub">Шилэн данс (улсаас авсан төлбөр), ТОП-100, тендерийн хар жагсаалт, ашигт малтмал олборлогчдын бүртгэлээс нэр эсвэл регистрээр хайна.</p>
+    <input id="co-q" type="search" placeholder="Компанийн нэр эсвэл регистр… (жишээ: Таван толгой)" autocomplete="off" style="width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px">
+    <div id="co-res" style="margin-top:10px"></div>
+  </div>
   <div class="card" id="od"></div>
   <p class="sub">Улсын орлого, зарлага, өр, хөрөнгийг компанийн санхүүгийн тайлан шиг жил жилээр харна. ҮСХ, Монголбанк, Сангийн яам, УИХ-ын албан тоо · автоматаар шинэчлэгдэнэ.</p>
   <details class="box"><summary><b>💡 Энгийнээр: энэ хэсгийг хэрхэн унших вэ?</b> (дарж нээнэ)</summary>
@@ -1074,7 +1084,7 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
     const f = document.createElement("iframe"); f.src = BOOK; f.title = "Макро ном"; $("pane-book").appendChild(f);
   }
   // Нуугдмал байхад зурсан графикийг жинхэнэ өргөнөөр нь дахин зурна
-  setTimeout(redrawLC, 0);                                                // шугаман графикуудыг жинхэнэ өргөнөөр дахин зурна
+  setTimeout(redrawLC, 0); setTimeout(collapseLong, 50);                                                // шугаман графикуудыг жинхэнэ өргөнөөр дахин зурна
   setTimeout(() => { if (typeof CH !== "undefined") Object.keys(CH).forEach(id => { const e = $(id); if (e && e.closest(".pane.on")) eventChart(...CH[id].args); }); }, 0);
   scrollTo(0, 0);
 });
@@ -2090,6 +2100,7 @@ function renderOd() {
     ${body}${srcLine(OD_T)}
     <p class="sub">Мөн татагдаж буй: ашигт малтмал олборлогч ${ODS.mining_orgs?.n ?? "—"}, тусгай зөвшөөрөл ${ODS.licenses?.n ?? "—"}, татан буугдсан байгууллага ${(ODS.liquidated?.n ?? 0).toLocaleString("en")} мөр.</p>`;
   el.querySelectorAll("[data-od]").forEach(b => b.onclick = () => { OD_T = b.dataset.od; renderOd(); });
+  if (typeof collapseLong === "function") setTimeout(() => collapseLong(el), 0);   // урт жагсаалтыг эвхэнэ
 }
 
 // ===== 0. НҮҮР: гол үзүүлэлтийн мөр + ханшийн таамаг + хэсгүүд =====
@@ -2214,6 +2225,50 @@ $("docs-view").innerHTML = DOCS;
   $("theme").onclick = () => { m = ORD[(ORD.indexOf(m) + 1) % 3]; try { localStorage.setItem("theme", m); } catch (e) {} apply(); };
   apply();
 })();
+
+// ===== Компанийн нэгдсэн хайлт =====
+// Анх бичихэд data/companies_index.json-г нэг удаа татна; дараа нь хөтөч дотроо шууд хайна
+let CO = null, CO_P = null;
+const coKey = t => String(t || "").toLowerCase().replace(/ё/g, "е").replace(/[\s"'«»“”.,()\-]/g, "");   // хайлтын түлхүүр
+function coLoad() { return CO_P || (CO_P = fetch("data/companies_index.json").then(r => r.json()).then(d => { d.rows.forEach(r => r.k = coKey(r.n) + "|" + (r.r || "")); return CO = d; })); }
+function coRow(r) {                                                         // нэг компанийн карт
+  const b = [];
+  if (r.s) b.push(`<span class="pill" title="${esc(CO.src.s)}">💳 Шилэн данс: <b>${mpAmt(r.s[0])}</b> · ${r.s[1]} гүйлгээ</span>`);
+  if (r.t) b.push(`<span class="pill" title="${esc(CO.src.t)}">🏆 ТОП-100: ${Object.entries(r.t).sort().map(([y, k]) => `${y} — #${k}`).join(", ")}</span>`);
+  if (r.b) b.push(`<span class="pill" style="background:${r.b[3] ? "rgba(220,38,38,.12);color:var(--bad)" : "var(--bg)"}" title="${esc(r.b[2])}">⛔ Хар жагсаалт ${esc(r.b[0])} – ${esc(r.b[1])}${r.b[3] ? " (идэвхтэй)" : " (дууссан)"}</span>`);
+  if (r.m != null) b.push(`<span class="pill" title="${esc(CO.src.m)}">⛏ Ашигт малтмал олборлогч${r.m ? " · " + esc(r.m) : ""}</span>`);
+  return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${esc(r.n)}</b>${r.r ? ` <span class="sub">· РД ${esc(r.r)}</span>` : ""}${r.sec ? ` <span class="sub">· ${esc(r.sec)}</span>` : ""}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${b.join("")}</div></div>`;
+}
+function coSearch() {
+  const q = coKey($("co-q").value), el = $("co-res");
+  if (q.length < 2) { el.innerHTML = ""; return; }
+  if (!CO) { el.innerHTML = `<p class="sub">Индекс ачаалж байна…</p>`; coLoad().then(coSearch).catch(() => el.innerHTML = `<p class="sub">⚠ Индекс ачаалж чадсангүй.</p>`); return; }
+  const hit = CO.rows.filter(r => r.k.includes(q)), top = hit.slice(0, 30);
+  el.innerHTML = `<p class="sub">${hit.length.toLocaleString("en")} илэрц${hit.length > 30 ? " — эхний 30-г харуулав, нэрээ нарийвчилна уу" : ""} · нийт ${CO.n.toLocaleString("en")} байгууллага · ${esc(CO.updated)}</p>` + top.map(coRow).join("");
+}
+if ($("co-q")) { let t; $("co-q").oninput = () => { clearTimeout(t); t = setTimeout(coSearch, 200); }; }
+
+// ===== Урт хүснэгтийг эвхэх =====
+// 12-оос олон мөртэй хүснэгтэд эхний 10 мөрийг л харуулж, «Бүгдийг харах» товч + хүснэгт доторх шүүлтүүр нэмнэ
+function collapseLong(root = document) {
+  root.querySelectorAll(".pane.on table, #od table").forEach(t => {
+    const rows = [...t.querySelectorAll("tr")].filter(r => !r.querySelector("th"));   // өгөгдлийн мөрүүд
+    if (rows.length <= 12 || t.dataset.cx) return;                                     // богино эсвэл аль хэдийн эвхсэн
+    t.dataset.cx = 1; t.classList.add("cx");
+    const host = t.parentElement.style.overflowX || t.parentElement.classList.contains("tw") ? t.parentElement : t;   // гүйлгэх хайрцаг байвал түүний дараа
+    const bar = document.createElement("div"); bar.className = "cxbar";
+    bar.innerHTML = `<button type="button" class="chip">▼ Бүгдийг харах (${rows.length.toLocaleString("en")} мөр)</button><input type="search" placeholder="Энэ хүснэгтээс шүүх…">`;
+    host.after(bar);
+    const [btn, inp] = bar.children;
+    btn.onclick = () => { const open = t.classList.toggle("cx"); btn.textContent = open ? `▼ Бүгдийг харах (${rows.length.toLocaleString("en")} мөр)` : "▲ Хураах"; };
+    inp.oninput = () => {                                                              // бичсэн үгтэй мөрийг л үлдээнэ
+      const q = inp.value.trim().toLowerCase(); t.classList.toggle("cx", !q && btn.textContent.startsWith("▼"));
+      [...t.querySelectorAll("tr")].forEach(r => { if (!r.querySelector("th")) r.style.display = !q || r.textContent.toLowerCase().includes(q) ? "" : "none"; });
+    };
+  });
+}
+setTimeout(collapseLong, 300);
 </script>
 </body>
 </html>

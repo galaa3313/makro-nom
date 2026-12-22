@@ -33,6 +33,9 @@ jobs:
       # 1в. Шилэн данс: БҮХ бэлтгэн нийлүүлэгч (~51 мянга; 403/429 гарвал зогсоно)
       - name: Шилэн данс бүх нийлүүлэгч
         run: python scripts/shilen_suppliers.py || echo "нийлүүлэгчийн жагсаалт алгасав"
+      # 1г. Компанийн нэгдсэн хайлтын индекс (Шилэн данс + opendata)
+      - name: Компанийн индекс
+        run: python scripts/company_index.py || echo "индекс алгасав"
       # 2. Төрлийн код зөв эсэхийг шалгах түүвэр (лог дээр харагдана)
       - name: Шалгах түүвэр
         run: python -c "import json;d=json.load(open('data/tenders_latest.json'));[print(k,'|',' ;; '.join(x['name'][:50] for x in v[:4])) for k,v in d['cats'].items()]"
@@ -44,7 +47,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           # 1) зөвхөн өгөгдлөө commit → 2) сүүлийн кодыг татна → 3) дашбоардыг шинээр бүтээнэ (conflict гарахгүй)
-          git add data/tenders_latest.json data/shilen_top.json data/shilen_suppliers.json data/shilen_suppliers_top.json 2>/dev/null || true
+          git add data/tenders_latest.json data/shilen_top.json data/shilen_suppliers.json data/shilen_suppliers_top.json data/companies_index.json 2>/dev/null || true
           git diff --cached --quiet || git commit -q -m "тендер: $(date -u +%F)"
           git checkout -- dashboard.html index.html 2>/dev/null || true
           git pull --rebase -q
