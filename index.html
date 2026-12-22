@@ -193,7 +193,7 @@
   svg text{font-family:inherit}                                          /* бүх графикт нэг фонт */
   table.cx tr:not(:has(th)):nth-child(n+12){display:none}                 /* эвхсэн хүснэгт: эхний мөрүүд л */
   table.cx thead+tbody tr:nth-child(n+11){display:none}
-  #bh td.n{white-space:nowrap}                                           /* төсвийн хүснэгт: тоо нэг мөрөнд */
+  #bh td.n,#pane-state td.n{white-space:nowrap}                                           /* төсвийн хүснэгт: тоо нэг мөрөнд */
   .cxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}  /* эвхэх товч + шүүлтүүр */
   .cxbar input{flex:1 1 180px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
 
@@ -222,7 +222,7 @@
   .mapbar{font-size:12.5px;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .mapbar button{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
   .hero{background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:4px 0 14px}
-  .qq{display:flex;flex-wrap:wrap;gap:8px} .qq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+  .qq{display:flex;flex-wrap:wrap;gap:8px} @media(max-width:600px){.qq{display:grid;grid-template-columns:1fr 1fr}.qq button{font-size:13px;padding:8px 10px;text-align:left}} .qq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
   .qq button:hover{border-color:var(--acc);color:var(--acc)}
   abbr.g{text-decoration:none;border-bottom:1px dotted var(--mut);cursor:help}
   #gpop{position:fixed;z-index:60;max-width:300px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
@@ -459,6 +459,7 @@
 <section class="pane" id="pane-adv"><main>
   <h2>Гол дүгнэлт ба салбар бүрийн зөвлөмж</h2>
   <p class="sub" id="adv-sub"></p>
+  <div class="box" style="font-size:13px">ℹ Энэ хэсэг <b>боловсролын зорилготой</b> — хувийн санхүүгийн эсвэл хөрөнгө оруулалтын зөвлөгөө биш. Шийдвэр гаргахдаа өөрийн нөхцөл байдлыг харгалзаж, шаардлагатай бол мэргэжлийн зөвлөхөөс асуугаарай.</div>
   <div class="card"><h3 style="font-size:16px">🎯 5 гол дүгнэлт</h3><ol class="top5" id="adv-top"></ol></div>
   <div class="card" id="infl-card"></div>
   <div class="btns" id="adv-filter" style="margin:12px 0"></div>
@@ -1646,7 +1647,7 @@ function renderPolicy() {
       <div class="it"><div class="l">Тейлорын дүрмээр «байх ёстой»</div><div class="v">${fmt(p.taylor, 1)}%</div></div>
     </div>
     <div class="formula"><b>Тейлорын дүрэм:</b> зохистой хүү = 2% (бодит саармаг) + инфляц + 0.5 × (инфляц − зорилт) = 2 + ${fmt(p.cpi, 1)} + 0.5 × (${fmt(p.cpi, 1)} − 6) = <b>${fmt(p.taylor, 1)}%</b>
-    → одоогийн ${fmt(p.current, 1)}%-иас <b>${fmt(p.taylor - p.current, 1)} пп</b> өндөр. Хүүг өсгөх дарамт их байна.</div>
+    → одоогийн ${fmt(p.current, 1)}%-иас <b>${fmt(p.taylor - p.current, 1)} пп</b> өндөр. Хүүг өсгөх дарамт их байна.<br><span class="sub">Тэмдэглэл: энэ бол сурах бичгийн онолын жишиг — Монголбанк үүнийг шууд дагадаггүй (ханш, санхүүгийн тогтвортой байдлыг ч харгалздаг).</span></div>
     ${p.p_up != null ? `<h3 style="font-size:15px">Түүхэн магадлал (дараагийн 6 сард)</h3>
     <p class="sub">2010 оноос хойш одоогийнхтой төстэй нөхцөл (инфляц &gt; 10%, бодит хүү &lt; 0) <b>${p.similar_months} сар</b> тохиолдсон. Тэдгээрийн дараах 6 сард:</p>
     <div class="pbar"><span>▲ Өсгөсөн</span><div class="tr"><i style="width:${p.p_up}%;background:var(--bad)"></i></div><b>${fmt(p.p_up, 0)}%</b></div>
@@ -2019,9 +2020,9 @@ function renderTender() {
     $("td-upd").textContent = "Өгөгдөл хараахан ороогүй.";
     $("td-cats").innerHTML = `<div class="card">${Object.values(TCAT).join(" · ")} — <a href="https://www.tender.gov.mn" target="_blank" rel="noopener">tender.gov.mn</a></div>`; return renderTGuide();
   }
-  $("td-upd").textContent = `Шинэчилсэн: ${TLATEST.updated} · ${(TLATEST.months || []).join(", ")} сарын тайлан · эх сурвалж: ${TLATEST.source}`;
+  $("td-upd").textContent = `Шинэчилсэн: ${TLATEST.updated} · ${(TLATEST.months || []).join(", ")} сарын тайлан · эх сурвалж: ${String(TLATEST.source || "").replace(/\s*·\s*\d+-р маягт[^·]*/, " — тендерийн мэдээлэл")}`;
   const TSORT = {new: ["Шинэ эхэндээ", () => 0], bud: ["Төсөв ↓ ихээс бага", (a, b) => (b.budget || 0) - (a.budget || 0)], budu: ["Төсөв ↑ багаас их", (a, b) => (a.budget || 0) - (b.budget || 0)], az: ["Нэр А–Я", (a, b) => a.name.localeCompare(b.name, "mn")], open: ["Явагдаж буй эхэндээ", (a, b) => (a.winner ? 1 : 0) - (b.winner ? 1 : 0)]};
-  const st = S[TK] || {}, L = [...(C[TK] || [])].sort(TSORT[TS][1]);                                       // сонгосон салбарын тоо, жагсаалт
+  const st = S[TK] || {}, L = [...new Map((C[TK] || []).map(t => [t.code || t.name, t])).values()].sort(TSORT[TS][1]);   // ижил кодтой давхардлыг хасна                                       // сонгосон салбарын тоо, жагсаалт
   const bar = (n, max) => `<span style="display:inline-block;height:8px;border-radius:4px;background:#c23b3b;width:${Math.max(4, n / max * 100)}%"></span>`;
   const rmax = Math.max(1, ...(st.reasons || []).map(r => r[1]));
   $("td-cats").innerHTML = `<div class="btns" style="margin:6px 0">${Object.entries(TCAT).map(([k, n]) => `<button class="btn${k === TK ? " pri" : ""}" data-tk="${k}">${n} (${S[k]?.lots || 0})</button>`).join("")}</div>
@@ -2451,7 +2452,7 @@ function renderBudHist() {
     <div id="bh-2" style="margin:4px 0 14px"></div>
     <h4 style="margin:6px 0 6px">Ерөнхий сайд бүрийн үед</h4>
     <p class="sub">Тухайн хүн Засгийн газрыг тэргүүлсэн бүх он (он дотор солигдсон бол хоёуланд нь тооцно). Дундаж тэнцэл = он бүрийн тэнцэл ÷ орлого-ын дундаж.</p>
-    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Ерөнхий сайд (нам)</th><th>Он</th><th class="n">Алдагдалтай он</th><th class="n">Дундаж тэнцэл / орлого</th><th class="n">Нийт тэнцэл</th></tr></thead><tbody>
+    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Ерөнхий сайд (нам)</th><th>Он</th><th class="n">Алдагдалтай жил / нийт жил</th><th class="n">Дундаж тэнцэл / орлого</th><th class="n">Нийт тэнцэл</th></tr></thead><tbody>
     ${pmRows.map(r => `<tr><td><b>${esc(r.n)}</b> <span class="sub">(${esc(r.ps.join("; "))})</span></td><td>${r.y[0]}${r.y.length > 1 ? "–" + r.y.at(-1) : ""} <span class="sub">· ${r.y.length} он</span></td><td class="n">${r.d}/${r.y.length}</td><td class="n" style="color:${r.avg < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${r.avg > 0 ? "+" : ""}${fmt(r.avg, 1)}%</td><td class="n">${amt(r.sum)}</td></tr>`).join("")}
     </tbody></table></div>
     <h4 style="margin:12px 0 6px">Нэгдсэн төсвийн орлого, зарлага, тэнцэл, тухайн оны Ерөнхий сайд</h4>
