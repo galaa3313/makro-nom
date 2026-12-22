@@ -19,10 +19,12 @@ y = today.year
 # 1–2-р сард өмнөх бүтэн жил (цөөн долоо хоногийн өгөгдөл төөрөгдүүлэхээс сэргийлнэ)
 fr, to = (f"{y-1}-01-01", f"{y-1}-12-31") if today.strftime("%m-%d") < "03-01" else (f"{y}-01-01", today.isoformat())
 
-def page(n, size):
-    """Нэг хуудас татах; хоосон шүүлтүүрүүдийг заавал явуулна (үгүй бол 400). Алдаа бол None."""
-    p = {"page": n, "size": size, "startDate": fr, "endDate": to, "supplierType": "", "ezaType": "", "registerNo": "", "orgName": ""}
-    for t in range(3):                       # түр алдаанд 3 удаа оролдоно
+LIMIT = 12000                                # сервер ~12,400-аас цааших мөрийг өгдөггүй → хугацааг хуваана
+
+def page(n, size, d1, d2):
+    """Нэг хуудас татах (d1–d2 хугацаанд); хоосон шүүлтүүрүүдийг заавал явуулна. Алдаа бол None."""
+    p = {"page": n, "size": size, "startDate": d1, "endDate": d2, "supplierType": "", "ezaType": "", "registerNo": "", "orgName": ""}
+    for t in range(3):
         try:
             r = requests.get(URL, params=p, headers=H, timeout=180)
         except requests.RequestException:
@@ -32,23 +34,45 @@ def page(n, size):
         time.sleep(10 * (t + 1))
     return None
 
-# Офсетоор (хэддүгээр мөрөөс) явна: том хуудас алдаа өгвөл тэр хэсгийг жижиг хуудсаар (500→100→20) дахин татна
-rows, off, total, skipped = [], 0, None, 0
-while total is None or off < total:
-    got = None
-    for size in (SIZE, 100, 20):
-        if off % size: continue              # офсет нь хуудасны хэмжээнд хуваагдах ёстой
-        got = page(off // size, size)
-        if got is not None: break
-    if got is None:                          # 20-оор ч болохгүй бол тэр 20 мөрийг алгасаад цааш
-        skipped += 20; off += 20; continue
-    total = max(total or 0, got.get("totalElements") or 0) or total   # сервер жижиг хуудсанд буруу нийт тоо өгдөг тул хамгийн ихийг барина
-    cont = got.get("content") or []
-    for c in cont:
-        rows.append([(c.get("name") or "").strip(), c.get("register") or "", float(c.get("amount") or 0), int(c.get("count") or 0)])
-    if not cont: break
-    off += len(cont); time.sleep(PAUSE)
-print("алгассан мөр:", skipped)
+def window(d1, d2):
+    """Нэг хугацааны бүх мөр. Хэтэрхий олон бол хоёр хуваана (рекурс)."""
+    first = page(0, 20, d1, d2)
+    if first is None: return None
+    tot = first.get("totalElements") or 0
+    a, b = dt.date.fromisoformat(d1), dt.date.fromisoformat(d2)
+    if tot > LIMIT and a < b:                # хязгаараас их → хугацааг хагаслана
+        m = a + (b - a) // 2
+        L, R = window(d1, m.isoformat()), window((m + dt.timedelta(days=1)).isoformat(), d2)
+        return None if L is None or R is None else L + R
+    out, off = [], 0
+    while off < tot:
+        got = None
+        for size in (SIZE, 100, 20):
+            if off % size: continue
+            got = page(off // size, size, d1, d2)
+            if got is not None: break
+        if got is None: return out          # энэ хугацааны үлдсэнийг авч чадсангүй (лог дээр харагдана)
+        cont = got.get("content") or []
+        if not cont: break
+        out += cont; off += len(cont); time.sleep(PAUSE)
+    print(f"  {d1}–{d2}: {len(out)}/{tot}")
+    return out
+
+# Сар бүрээр татаж, регистрээр нэгтгэнэ (нэг байгууллага олон сард гарна → дүн, тоог нэмнэ)
+agg, total, skipped = {}, 0, 0
+a, end = dt.date.fromisoformat(fr), dt.date.fromisoformat(to)
+while a <= end:
+    b = min(end, (a.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1))   # сарын сүүлч
+    part = window(a.isoformat(), b.isoformat()) or []
+    for c in part:
+        k = c.get("register") or (c.get("name") or "").strip()
+        r = agg.setdefault(k, [(c.get("name") or "").strip(), c.get("register") or "", 0.0, 0])
+        r[2] += float(c.get("amount") or 0); r[3] += int(c.get("count") or 0)
+    a = b + dt.timedelta(days=1)
+rows = list(agg.values())
+whole = page(0, 20, fr, to)                   # бүтэн жилийн нийт тоо (шалгалт)
+total = (whole or {}).get("totalElements") or len(rows)
+print("нэгтгэсэн:", len(rows), "/", total)
 
 if len(rows) < 1000: sys.exit(f"Цөөн мөр ({len(rows)}) — хуучныг үлдээв")
 rows.sort(key=lambda r: -r[2])               # их дүнгээс бага руу
