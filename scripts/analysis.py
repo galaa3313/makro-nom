@@ -575,7 +575,7 @@ if lo:
         if k.startswith("Зээлийн үлдэгдэл › ") and k.count("›") == 1:
             v = [(t, x) for t, x in zip(lo["times"], s["v"]) if x is not None]
             if v:
-                sectors.append({"name": k.split(" › ")[1].split(";")[0].replace("*", "")[:60], "bn": round(last(v) / 1000, 1),
+                sectors.append({"name": k.split(" › ")[1].split(";")[0].replace("*", "")[:60], "bn": round(last(v) / 1000, 4),
                                 "share": round(100 * last(v) / last(tot), 1), "yoy": pct(last(v), ago(v, 12))})
 sectors.sort(key=lambda x: -x["bn"])
 lc = {k: ser("loans_class", f"{k} · Total") for k in ("Loans outstanding", "Non-performing loans", "Principal in arrears")}
@@ -583,7 +583,13 @@ npl = lambda sec: round(100 * last(ser("loans_class", f"Non-performing loans · 
 FIN["loans"] = {"period": tot[-1][0] if tot else None, "total_bn": round(last(tot) / 1000) if tot else None, "yoy": pct(last(tot), ago(tot, 12)),
                 "indiv_bn": round(last(ser("loans_class", "Loans outstanding · Individuals")) / 1000) if ser("loans_class", "Loans outstanding · Individuals") else None,
                 "private_bn": round(last(ser("loans_class", "Loans outstanding · Private sector")) / 1000) if ser("loans_class", "Loans outstanding · Private sector") else None,
-                "npl": npl("Total"), "npl_indiv": npl("Individuals"), "npl_private": npl("Private sector"), "sectors": sectors[:12]}
+                "npl": npl("Total"), "npl_indiv": npl("Individuals"), "npl_private": npl("Private sector"), "sectors": sectors,
+                "sectors_total_bn": round(last(tot) / 1000, 4) if tot else None,
+                # Зээлдэгчээр (ҮСХ/Монголбанк, зээлийн ангилал): бүх хэсэг нь нийлбэртэйгээ яг тэнцэнэ (тэрбум ₮)
+                "by_borrower": {"period": (ser("loans_class", "Loans outstanding · Total") or [[None]])[-1][0],
+                                **{k: round(last(ser("loans_class", f"Loans outstanding · {k}")) / 1000, 4) for k in
+                                   ("Total", "Individuals", "Private sector", "Public sector", "Other financial corporations", "Other")
+                                   if ser("loans_class", f"Loans outstanding · {k}")}}}
 # 10.4 Ипотек
 mo = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл")
 mb_ = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › Банкны эх үүсвэр")

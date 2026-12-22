@@ -2455,15 +2455,27 @@ function renderDebt(X) {
 }
 
 // ===== Банкны зээл: ерөнхий зураг → «хэн зээлсэн» → «юунд зарцуулсан» =====
+// Тоонуудыг 1 оронтой бөөрөнхийлөхдөө нийлбэр нь яг нийт дүнтэйгээ тэнцүү байхаар (хамгийн их үлдэгдлийн арга)
+function roundTo(vals, total, d = 1) {
+  const f = 10 ** d, T = Math.round(total * f), fl = vals.map(v => Math.floor(v * f));
+  let need = T - fl.reduce((a, b) => a + b, 0);
+  vals.map((v, i) => [v * f - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (need > 0) { fl[i]++; need--; } });
+  return fl.map(x => x / f);
+}
 function renderLoans(L, M, R) {
   const t = v => fmt(v / 1000, 1) + " их наяд ₮", pc = v => fmt(100 * v / L.total_bn, 0) + "%";
   const bar = parts => `<div style="display:flex;height:30px;border-radius:8px;overflow:hidden;margin:8px 0 6px">${parts.map(([n, v, c]) => `<div title="${n}: ${pc(v)}" style="flex:${v};background:${c};color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap">${100 * v / L.total_bn >= 8 ? pc(v) : ""}</div>`).join("")}</div>`;
   const leg = parts => `<div class="legend">${parts.map(([n, v, c]) => `<span><b style="color:${c}">■</b> ${n}: <b>${t(v)}</b> (${pc(v)})</span>`).join("")}</div>`;
-  const oth = Math.max(0, L.total_bn - L.indiv_bn - L.private_bn);            // иргэд, хувийн байгууллагаас бусад (төр г.м.)
-  const mort = M?.total_bn || 0, cons = L.indiv_bn - mort;                    // иргэдийн зээл = ипотек + бусад иргэдийн зээл
-  const W = [["Иргэд: ипотек", mort, "#1d4ed8"], ["Иргэд: бусад зээл", cons, "#60a5fa"], ["Хувийн байгууллага", L.private_bn, "#f59e0b"], ["Бусад", oth, "#94a3b8"]];
+  const g = v => fmt(v, 1) + " тэрбум";                                     // томьёонд тэрбумаар, 1 орны нарийвчлалтай → нийлбэр яг таарна
+  const BB = {...(L.by_borrower || {})}, TT = BB.Total || L.total_bn;               // зээлдэгчээр ангилсан хүснэгт (бүх хэсэг нь нийлбэртэйгээ тэнцэнэ)
+  [BB.Individuals, BB["Private sector"], BB["Public sector"], BB["Other financial corporations"], BB.Other] = roundTo([BB.Individuals, BB["Private sector"], BB["Public sector"] || 0, BB["Other financial corporations"] || 0, BB.Other || 0], TT);
+  const pub = (BB["Public sector"] || 0) + (BB["Other financial corporations"] || 0) + (BB.Other || 0);
+  const mort = M?.total_bn || 0, cons = (BB.Individuals || L.indiv_bn) - mort;  // иргэдийн зээл = ипотек + бусад иргэдийн зээл
+  const W = [["Иргэд: ипотек", mort, "#1d4ed8"], ["Иргэд: бусад зээл", cons, "#60a5fa"], ["Хувийн байгууллага", BB["Private sector"] || L.private_bn, "#f59e0b"], ["Төр, санхүүгийн бусад", pub, "#94a3b8"]];
   const nm = n => n === "Бусад" ? "Салбар заагаагүй" : n;                   // «Бусад» = салбар заагаагүй (ихэвчлэн иргэдийн зээл)
-  const S = L.sectors.slice(0, 6), rest = L.total_bn - S.reduce((a, x) => a + x.bn, 0);   // эхний 6 салбар + үлдсэн
+  const STOT = L.sectors_total_bn || L.total_bn, SR = roundTo(L.sectors.map(x => x.bn), STOT);   // салбар бүр, нийлбэр нь яг тэнцэнэ
+  L = {...L, sectors: L.sectors.map((x, i) => ({...x, bn: SR[i]}))};
+  const S = L.sectors.slice(0, 6), rest = Math.round((STOT - S.reduce((a, x) => a + x.bn, 0)) * 10) / 10;   // үлдсэн бүх салбар   // эхний 6 салбар + үлдсэн
   const COL = ["#64748b", "#dc2626", "#7c3aed", "#f59e0b", "#059669", "#0891b2", "#cbd5e1"];
   const SP = [...S.map((x, i) => [nm(x.name).split(",")[0], x.bn, COL[i]]), ["Бусад салбарууд", rest, COL[6]]];
   $("fin-loans").innerHTML = `<p class="sub">${mnName(L.period)} · Монголбанк</p>
@@ -2473,21 +2485,22 @@ function renderLoans(L, M, R) {
     <div class="formula" style="margin-top:8px">Энэ ${t(L.total_bn)}-ийг <b>2 өөр өнцгөөс</b> задална: ① <b>хэн</b> зээлсэн бэ, ② <b>юунд</b> зарцуулсан бэ. Хоёулаа нэг л мөнгийг өөрөөр хуваасан тул тоонуудыг хооронд нь <b>нэмж болохгүй</b>.</div></div>
 
   <h4 style="margin:16px 0 2px">① Хэн зээлсэн бэ?</h4>
-  <div class="formula">Нийт ${t(L.total_bn)} = Иргэд ${t(L.indiv_bn)} + Хувийн байгууллага ${t(L.private_bn)}${oth > 50 ? ` + Бусад ${t(oth)}` : ""}</div>
-  ${mort ? `<div class="formula">Иргэд ${t(L.indiv_bn)} = Ипотек ${t(mort)} + Бусад иргэдийн зээл ${t(cons)}</div>` : ""}
+  <div class="formula">Нийт ${g(TT)} = Иргэд ${g(BB.Individuals)} + Хувийн байгууллага ${g(BB["Private sector"])} + Төрийн байгууллага ${g(BB["Public sector"] || 0)} + Санхүүгийн бусад байгууллага ${g(BB["Other financial corporations"] || 0)} + Бусад ${g(BB.Other || 0)} (₮)</div>
+  ${mort ? `<div class="formula">Иргэд ${g(BB.Individuals)} = Ипотек ${g(mort)} + Бусад иргэдийн зээл ${g(cons)} (₮)</div>` : ""}
   ${bar(W)}${leg(W)}
+  ${Math.abs(TT - L.total_bn) > 5 ? `<p class="sub">Анхаар: Монголбанк зээлийн үлдэгдлийг 2 хүснэгтээр гаргадаг. Зээлдэгчээр ангилсан хүснэгтэд нийт <b>${g(TT)}</b>, салбараар ангилсан хүснэгтэд <b>${g(L.total_bn)}</b> — хамрах хүрээ бага зэрэг өөр тул ${g(Math.abs(TT - L.total_bn))} (${fmt(100 * Math.abs(TT - L.total_bn) / TT, 1)}%) зөрүүтэй. Хэсэг бүр өөрийн хүснэгтийн нийлбэртэйгээ яг тэнцэнэ.</p>` : ""}
   <ul style="margin:6px 0 10px;padding-left:18px;font-size:14px">
     <li><b>Ипотек</b>: орон сууцны зээл. ${M ? `Үүнээс 6%-ийн хөтөлбөрийн (Монголбанкны эх үүсвэр) ${t(M.prog_bn)}, банкны өөрийн эх үүсвэрээс ${t(M.bank_bn)}.` : ""}</li>
     <li><b>Бусад иргэдийн зээл</b>: цалин, тэтгэврийн барьцаат зээл, хэрэглээний зээл, кредит карт, автомашины зээл г.м.</li>
     <li><b>Хувийн байгууллага</b>: компани, ААН-ийн бизнесийн зээл.</li>
-    ${oth > 50 ? `<li><b>Бусад</b>: төрийн өмчит байгууллага, санхүүгийн бусад байгууллага г.м.</li>` : ""}</ul>
+    <li><b>Төр, санхүүгийн бусад</b>: төрийн байгууллага, ТӨК, банк бус санхүүгийн байгууллага, ХЗХ г.м.</li></ul>
 
   <h4 style="margin:16px 0 2px">② Юунд зарцуулсан бэ? (салбараар)</h4>
-  <div class="formula">Нийт ${t(L.total_bn)} = ${SP.map(x => `${x[0]} ${fmt(x[1] / 1000, 1)}`).join(" + ")} (их наяд ₮)</div>
+  <div class="formula">Нийт ${g(L.sectors_total_bn || L.total_bn)} = ${SP.map(x => `${x[0]} ${fmt(x[1], 1)}`).join(" + ")} (тэрбум ₮)</div>
   ${bar(SP)}${leg(SP)}
   <div style="overflow-x:auto"><table class="ttb"><tr><th>Салбар</th><th class="n">Үлдэгдэл</th><th class="n">Эзлэх хувь</th><th class="n">Жилд</th></tr>
-    ${L.sectors.map(x => `<tr><td>${esc(nm(x.name))}</td><td class="n">${bn(x.bn)}</td><td class="n">${fmt(x.share, 1)}%</td><td class="n ${x.yoy > 20 ? "neg" : ""}">${sgn(x.yoy)}%</td></tr>`).join("")}
-    <tr><td class="sub">Бусад жижиг салбарууд</td><td class="n">${bn(L.total_bn - L.sectors.reduce((a, x) => a + x.bn, 0))}</td><td></td><td></td></tr></table></div>
+    ${L.sectors.map(x => `<tr><td>${esc(nm(x.name))}</td><td class="n">${fmt(x.bn, 1)} тэрбум ₮</td><td class="n">${fmt(x.share, 1)}%</td><td class="n ${x.yoy > 20 ? "neg" : ""}">${sgn(x.yoy)}%</td></tr>`).join("")}
+    <tr style="font-weight:700;background:var(--soft)"><td>Нийт (${L.sectors.length} салбар)</td><td class="n">${fmt(STOT, 1)} тэрбум ₮</td><td class="n">100%</td><td></td></tr></table></div>
   <p class="sub">«Салбар заагаагүй» = Монголбанкны статистикт «Бусад» гэсэн ангилал, ихэвчлэн иргэдийн цалин, тэтгэврийн, хэрэглээний зээл. Жилд 20%-иас хурдан өсч буй салбарыг улаанаар тэмдэглэв.</p>
 
   <h4 style="margin:16px 0 2px">③ Зээлийн чанар ба хүү</h4>
