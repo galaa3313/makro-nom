@@ -1917,12 +1917,12 @@ function renderB27() {
   const tr = v => v == null ? "—" : v >= 1000 ? fmt(v / 1000, 2) + " их наяд" : fmt(v, 1) + " тэрбум";   // тэрбум → уншигдах
   el.innerHTML = `<h3 style="font-size:17px;margin:0 0 4px">🏛 ${esc(B27.title)} <span class="sub">· УИХ ${esc(B27.approved)}-нд баталсан · төлөвлөгөө, гүйцэтгэл биш</span></h3>
     <div class="nums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${B27.kpi.map(([k, v, n]) => `<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><div class="sub">${esc(k)}</div><div style="font:700 18px ui-monospace,monospace">${esc(v)}</div><div class="sub" style="font-size:11.5px">${esc(n)}</div></div>`).join("")}</div>
-    <details class="les" open><summary><b>👤 Танд хамаатай: юу, хэзээ, хэнд</b><span class="s">✔ = мэдээ, УИХ-ын эх сурвалжаар давхар баталгаажсан</span></summary>
-      ${tb(["Юу өөрчлөгдөх вэ", "Хэзээ", "Хэнд / хэд", ""], B27.you.map(([a, b, c, ok]) => [esc(a), `<b>${esc(b)}</b>`, esc(c), ok ? "✔" : "<span class='sub'>нэгтгэлээр</span>"]))}</details>
+    <details class="les" open><summary><b>👤 Танд хамаатай: юу, хэзээ, хэнд</b><span class="s">✔ = ${esc(B27.you_src || "албан эх сурвалжаар шалгасан")}</span></summary>
+      ${tb(["Юу өөрчлөгдөх вэ", "Хэзээ", "Хэнд / хэд", ""], B27.you.map(([a, b, c, ok]) => [esc(a), `<b>${esc(b)}</b>`, esc(c), ok ? "✔" : "<span class='sub'>шалгаагүй</span>"]))}</details>
     <details class="les"><summary><b>🧱 Зарлагын бүтэц: урсгал ба хөрөнгийн</b><span class="s">${B27.struct.map(x => x[2] + "%").join(" / ")}</span></summary>
       ${B27.struct.map(([k, v, p]) => `<div style="margin:6px 0"><b>${esc(k)}</b> — ${v} их наяд ₮ · ${p}%<span style="display:block;height:7px;border-radius:4px;background:#2a78d6;width:${p}%"></span></div>`).join("")}<p class="sub">${esc(B27.struct_note)}</p></details>
     <details class="les"><summary><b>⭐ Онцлох зардал, хөнгөлөлт</b><span class="s">${B27.spend.length} чиглэл</span></summary>
-      ${tb(["Чиглэл", "Агуулга", "Дүн", "Нийтээс %"], B27.spend.map(([a, b, v, p]) => [esc(a), esc(b), tr(v) + " ₮", p + "%"]))}<p class="sub">${esc(B27.ot)}</p></details>
+      ${tb(["Чиглэл", "Агуулга", "Дүн", "Нийтээс %"], B27.spend.map(([a, b, v, p]) => [esc(a), esc(b), tr(v) + " ₮", p + "%"]))}<p class="sub">${esc(B27.spend_note || "")}</p><p class="sub">${esc(B27.ot)}</p></details>
     <details class="les"><summary><b>🏢 Мөнгө хаашаа явах вэ: яамаар (хуулиар)</b><span class="s">эхний 8 яам · 36-аас</span></summary>
       ${tb(["Яам", "Урсгал", "Хөрөнгө", "Нийт", "%"], B27.min.map(([a, u, h, t, p]) => [esc(a), tr(u), tr(h), "<b>" + tr(t) + "</b>", p + "%"]))}<p class="sub">${esc(B27.min_note)}</p></details>
     <details class="les"><summary><b>🗺 Аймаг, хот бүр (хуулийн 14, 15, 16-р зүйл)</b><span class="s">${B27.aimag.length} аймаг, хот</span></summary>
