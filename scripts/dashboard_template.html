@@ -323,6 +323,7 @@
 <section class="pane" id="pane-state"><main>
   <h2>🇲🇳 Монгол Улсын санхүү: «улсыг компани гэж үзвэл»</h2>
   <div class="card" style="border-left:4px solid #2e9e5b;font-size:14px">📖 2027 оны батлагдсан төсөв, яам бүрийн зарлага, аймгийн шилжүүлэг, аудитын дүгнэлтийн дэлгэрэнгүйг <a href="https://iltodmedee.mn/budget" target="_blank" rel="noopener">ИЛ ТОД МЭДЭЭ-ийн төсвийн хуудаснаас</a> үзээрэй (CC BY 4.0). Энд бид түүх, «нэг өрх» харьцуулалт, таамаг дээр төвлөрнө.</div>
+  <div class="card" id="b27"></div>
   <div class="card" id="sh-top"></div>
   <p class="sub">Улсын орлого, зарлага, өр, хөрөнгийг компанийн санхүүгийн тайлан шиг жил жилээр харна. ҮСХ, Монголбанк, Сангийн яам, УИХ-ын албан тоо · автоматаар шинэчлэгдэнэ.</p>
   <details class="box"><summary><b>💡 Энгийнээр: энэ хэсгийг хэрхэн унших вэ?</b> (дарж нээнэ)</summary>
@@ -1597,7 +1598,8 @@ const TG = /*TG*/{};
 const TGUIDE = /*TGUIDE*/{};                                                // data/tender_guide.json (гарын авлага)
 const TLATEST = /*TLATEST*/{};
 const MPS = /*MPS*/{};                                                    // data/officials.json (гишүүдийн мэдүүлэг)
-const SHTOP = /*SHTOP*/{};                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
+const SHTOP = /*SHTOP*/{};
+const B27 = /*B27*/{};                                                    // data/budget2027.json (2027 оны батлагдсан төсөв)                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
 const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", tender: "📋 Тендер", mps: "🏛 УИХ гишүүд", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
 const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
@@ -1907,7 +1909,32 @@ new MutationObserver(() => document.querySelectorAll("table:not(.doc table) tr:f
 })).observe(document.body, {childList: true, subtree: true});
 document.querySelectorAll("table tr:first-child > th").forEach(th => { const tb = th.closest("table"); if (tb.rows.length > 2 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt"); });
 
-renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop();
+// ===== 22. 2027 оны батлагдсан төсөв (Улсын санхүү таб) =====
+function renderB27() {
+  const el = $("b27"); if (!el) return;
+  if (!B27.kpi) { el.hidden = true; return; }
+  const tb = (head, rows) => `<div style="overflow-x:auto"><table class="ttb"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>`;   // хүснэгт
+  const tr = v => v == null ? "—" : v >= 1000 ? fmt(v / 1000, 2) + " их наяд" : fmt(v, 1) + " тэрбум";   // тэрбум → уншигдах
+  el.innerHTML = `<h3 style="font-size:17px;margin:0 0 4px">🏛 ${esc(B27.title)} <span class="sub">· УИХ ${esc(B27.approved)}-нд баталсан · төлөвлөгөө, гүйцэтгэл биш</span></h3>
+    <div class="nums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${B27.kpi.map(([k, v, n]) => `<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><div class="sub">${esc(k)}</div><div style="font:700 18px ui-monospace,monospace">${esc(v)}</div><div class="sub" style="font-size:11.5px">${esc(n)}</div></div>`).join("")}</div>
+    <details class="les" open><summary><b>👤 Танд хамаатай: юу, хэзээ, хэнд</b><span class="s">✔ = мэдээ, УИХ-ын эх сурвалжаар давхар баталгаажсан</span></summary>
+      ${tb(["Юу өөрчлөгдөх вэ", "Хэзээ", "Хэнд / хэд", ""], B27.you.map(([a, b, c, ok]) => [esc(a), `<b>${esc(b)}</b>`, esc(c), ok ? "✔" : "<span class='sub'>нэгтгэлээр</span>"]))}</details>
+    <details class="les"><summary><b>🧱 Зарлагын бүтэц: урсгал ба хөрөнгийн</b><span class="s">${B27.struct.map(x => x[2] + "%").join(" / ")}</span></summary>
+      ${B27.struct.map(([k, v, p]) => `<div style="margin:6px 0"><b>${esc(k)}</b> — ${v} их наяд ₮ · ${p}%<span style="display:block;height:7px;border-radius:4px;background:#2a78d6;width:${p}%"></span></div>`).join("")}<p class="sub">${esc(B27.struct_note)}</p></details>
+    <details class="les"><summary><b>⭐ Онцлох зардал, хөнгөлөлт</b><span class="s">${B27.spend.length} чиглэл</span></summary>
+      ${tb(["Чиглэл", "Агуулга", "Дүн", "Нийтээс %"], B27.spend.map(([a, b, v, p]) => [esc(a), esc(b), tr(v) + " ₮", p + "%"]))}<p class="sub">${esc(B27.ot)}</p></details>
+    <details class="les"><summary><b>🏢 Мөнгө хаашаа явах вэ: яамаар (хуулиар)</b><span class="s">эхний 8 яам · 36-аас</span></summary>
+      ${tb(["Яам", "Урсгал", "Хөрөнгө", "Нийт", "%"], B27.min.map(([a, u, h, t, p]) => [esc(a), tr(u), tr(h), "<b>" + tr(t) + "</b>", p + "%"]))}<p class="sub">${esc(B27.min_note)}</p></details>
+    <details class="les"><summary><b>🗺 Аймаг, хот бүр (хуулийн 14, 15, 16-р зүйл)</b><span class="s">${B27.aimag.length} аймаг, хот</span></summary>
+      ${tb(["Аймаг, хот", "Улсаас авах", "Улсад өгөх", "ОНХС"], B27.aimag.map(([a, g, o, f]) => [esc(a), g ?? "—", o ?? "—", f]))}<p class="sub">${esc(B27.aimag_note)}</p></details>
+    <details class="les"><summary><b>💳 Өр, зээл, сан</b><span class="s">өрийн үндсэн төлбөр ${esc(B27.debt[0][1])}</span></summary>
+      ${tb(["Үзүүлэлт", "Дүн"], B27.debt.map(([a, b]) => [esc(a), esc(b)]))}<p class="sub">${esc(B27.debt_note)}</p></details>
+    <details class="les"><summary><b>⚖️ Төсвийн тогтвортой байдлын зөвлөлийн дүгнэлт</b><span class="s">3 гол санаа</span></summary>
+      <ul>${B27.council.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>
+    <p class="sub">Эх сурвалж: ${B27.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}. Хуулийн нийлбэрүүд зарим газар хоорондоо таардаггүй (дээр тэмдэглэв) — эх хуультай тулгана уу.</p>`;
+}
+
+renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderB27();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
