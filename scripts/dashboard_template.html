@@ -193,6 +193,7 @@
   svg text{font-family:inherit}                                          /* бүх графикт нэг фонт */
   table.cx tr:not(:has(th)):nth-child(n+12){display:none}                 /* эвхсэн хүснэгт: эхний мөрүүд л */
   table.cx thead+tbody tr:nth-child(n+11){display:none}
+  #bh td.n{white-space:nowrap}                                           /* төсвийн хүснэгт: тоо нэг мөрөнд */
   .cxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}  /* эвхэх товч + шүүлтүүр */
   .cxbar input{flex:1 1 180px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
 </style>
@@ -2347,7 +2348,7 @@ function barSvg(el, xs, series, opt = {}) {                                 // �
   xs.forEach((x, i) => {
     const gw = bw * .8 / series.length, x0 = L + bw * i + bw * .1;
     series.forEach((se, j) => { const v = se.y[i]; if (v == null) return; const c = typeof se.color === "function" ? se.color(v) : se.color;
-      s += `<rect x="${(x0 + gw * j).toFixed(1)}" y="${Math.min(Y(v), Y(0)).toFixed(1)}" width="${Math.max(1, gw - .5).toFixed(1)}" height="${Math.abs(Y(v) - Y(0)).toFixed(1)}" fill="${c}" rx="1"><title>${x} · ${se.name}: ${lab(v)}${opt.unit || ""}</title></rect>`; });
+      s += `<rect x="${(x0 + gw * j).toFixed(1)}" y="${Math.min(Y(v), Y(0)).toFixed(1)}" width="${Math.max(1, gw - .5).toFixed(1)}" height="${Math.abs(Y(v) - Y(0)).toFixed(1)}" fill="${c}" rx="1"><title>${x} · ${se.name}: ${lab(v)}${opt.unit || ""}${opt.ev?.[x] ? "\n" + opt.ev[x] : ""}</title></rect>`; });
     if ((n - 1 - i) % step === 0) s += `<text class="tick" x="${L + bw * (i + .5)}" y="${H - 7}" text-anchor="middle">${x}</text>`;
   });
   el.innerHTML = s + "</svg>"; el._bar = [xs, series, opt];
@@ -2375,13 +2376,17 @@ function renderBudHist() {
     ${pmRows.map(r => `<tr><td><b>${esc(r.n)}</b> <span class="sub">(${esc(r.ps.join("; "))})</span></td><td>${r.y[0]}${r.y.length > 1 ? "–" + r.y.at(-1) : ""} <span class="sub">· ${r.y.length} он</span></td><td class="n">${r.d}/${r.y.length}</td><td class="n" style="color:${r.avg < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${r.avg > 0 ? "+" : ""}${fmt(r.avg, 1)}%</td><td class="n">${amt(r.sum)}</td></tr>`).join("")}
     </tbody></table></div>
     <h4 style="margin:12px 0 6px">Нэгдсэн төсвийн орлого, зарлага, тэнцэл, тухайн оны Ерөнхий сайд</h4>
-    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Он</th><th>Ерөнхий сайд (нам)</th><th class="n">Орлого</th><th class="n">Зарлага</th><th class="n">Тэнцэл</th></tr></thead><tbody>
-    ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amt(b)}</td></tr>`; }).join("")}
+    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Он</th><th>Ерөнхий сайд (нам)</th><th class="n">Орлого</th><th class="n">Зарлага</th><th class="n">Тэнцэл</th><th class="n">ДНБ өсөлт</th><th class="n">Инфляц</th><th>Онцлох үйл явдал</th></tr></thead><tbody>
+    ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y], g = BUDHIST.growth?.[y], f = BUDHIST.infl?.[y], ev = BUDHIST.events?.years?.[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amt(b)}</td>
+      <td class="n" style="color:${g < 0 ? "var(--bad)" : "inherit"}">${g == null ? "—" : (g > 0 ? "+" : "") + fmt(g, 1) + "%"}</td>
+      <td class="n" style="color:${f >= 10 ? "var(--bad)" : "inherit"};font-weight:${f >= 10 ? 600 : 400}">${f == null ? "—" : fmt(f, 1) + "%"}</td>
+      <td class="sub" style="min-width:220px">${ev ? esc(ev) : ""}</td></tr>`; }).join("")}
     </tbody></table></div>
+    <p class="sub">ДНБ өсөлт = бодит (тогтмол үнээр) жилийн өөрчлөлт, ҮСХ. Инфляц = 12-р сарын жилийн өөрчлөлт (ХҮИ), ҮСХ — 1993 оноос. Улаан = 10%-иас дээш инфляц эсвэл агшилт. Үйл явдал = тухайн оны эдийн засагт нөлөөлсөн гол үйл явдлын товч тойм.</p>
     <p class="sub">Ерөнхий сайдын нэр нь тухайн онд Засгийн газрыг хэн тэргүүлж байсныг л харуулна. Төсвийг УИХ баталдаг, гүйцэтгэлд дэлхийн зах зээлийн үнэ, хямрал (2009, 2016, 2020) их нөлөөлдөг; алдагдал, өсөлтийг нэг хүн эсвэл намд оноосон дүгнэлт биш. Нэрлэсэн үнээр тул нийт тэнцлийг өөр үетэй шууд харьцуулахдаа % баганыг ашиглана уу.</p>`;
   const draw = () => {
-    barSvg($("bh-1"), ys, [{name: "Зарлага", y: ys.map(y => Yr[y][1] / 1e6), color: "#dc2626"}, {name: "Орлого", y: ys.map(y => Yr[y][0] / 1e6), color: "#059669"}], {dec: 0, unit: " их наяд ₮"});
-    barSvg($("bh-2"), ys, [{name: "Тэнцэл", y: ys.map(y => Yr[y][2] / Yr[y][0] * 100), color: v => v < 0 ? "#dc2626" : "#059669"}], {dec: 0, unit: "%", h: 220});
+    barSvg($("bh-1"), ys, [{name: "Зарлага", y: ys.map(y => Yr[y][1] / 1e6), color: "#dc2626"}, {name: "Орлого", y: ys.map(y => Yr[y][0] / 1e6), color: "#059669"}], {dec: 0, unit: " их наяд ₮", ev: BUDHIST.events?.years});
+    barSvg($("bh-2"), ys, [{name: "Тэнцэл", y: ys.map(y => Yr[y][2] / Yr[y][0] * 100), color: v => v < 0 ? "#dc2626" : "#059669"}], {dec: 0, unit: "%", h: 220, ev: BUDHIST.events?.years});
   };
   draw(); el._draw = draw;
 }

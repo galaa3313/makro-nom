@@ -70,7 +70,17 @@ try:
         y = int(r["time"][:4]); k = {"Revenue": 0, "Expenditure": 1, "Balance": 2}.get(r["Indicator"])
         if y >= 1990 and k is not None and r["Total"] == "Total" and r["value"] not in ("", None):
             BUDHIST.setdefault(str(y), [None, None, None])[k] = float(r["value"])
+    # ДНБ-ий бодит өсөлт (%) ба жилийн инфляц (12-р сарын жилийн өөрчлөлт, %)
+    GROW, INFL = {}, {}
+    for r in csv.DictReader(open("data/stats/gdp_year.csv", encoding="utf-8-sig")):
+        if r["Statistical indicator"].startswith("Annual changes") and r["Economic activity"] == "Total" and r["value"]:
+            GROW[r["time"].rstrip("*")[:4]] = round(float(r["value"]), 1)
+    for r in csv.DictReader(open("data/history/cpi_yoy.csv", encoding="utf-8-sig")):
+        if r["time"].endswith("-12") and r["value"] and r["time"][:4] not in INFL:
+            INFL[r["time"][:4]] = round(float(r["value"]), 1)
     BUDHIST = {"years": {y: v for y, v in sorted(BUDHIST.items()) if v[0]},           # орлоготой онууд л
+               "growth": GROW, "infl": INFL,
+               "events": json.load(open("data/budget_events.json", encoding="utf-8")),
                "pm": json.load(open("data/pm_list.json", encoding="utf-8"))}
 except Exception as e:
     print("төсвийн түүх алгасав:", e); BUDHIST = {}
