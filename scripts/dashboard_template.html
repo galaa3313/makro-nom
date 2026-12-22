@@ -2,8 +2,9 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ханшийн загвар — түүхэн өгөгдөл ба таамаг</title>
+<title>Макро шинжээч — Монголын эдийн засаг, төр, тендер, ханшийн таамаг</title>
 <meta name="claude:search" content="Төгрөгийн ханшийн загвар ба макро үзүүлэлтийн самбар: ханш, нөөц, инфляц, нүүрс зэрэг картууд дээр дарж ForexFactory маягийн тайлбар, өмнөх ба одоогийн утга, нөлөөг харна. 12 сарын ханшийн таамгийн алхамчилсан тайлбар, макро ном, код ба API-гийн табтай.">
 <style>
   /* Өнгө, үсгийн үндсэн тохиргоо (цайвар ба бараан горим) */
@@ -54,7 +55,7 @@
   .tab[hidden],.tabs[hidden]{display:none}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
-  .kpi .k{font-size:12px;color:var(--mut)} .kpi .v{font:700 20px/1.25 ui-monospace,monospace;margin:2px 0} .kpi .n{font-size:11.5px;color:var(--mut)}
+  .kpi .k{font-size:12px;color:var(--mut)} .kpi .v{font:700 20px/1.25 "Inter Variable",Inter,system-ui,sans-serif;margin:2px 0} .kpi .n{font-size:11.5px;color:var(--mut)}
   .kpi .up{color:#c0392b} .kpi .dn{color:#1e8a4c}
   .hsecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
   .hsec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer} .hsec b{display:block;font-size:15px;margin-bottom:4px} .hsec span{font-size:12.5px;color:var(--mut)}
@@ -83,9 +84,9 @@
   .sortbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13.5px} .sortbar .lbl{color:var(--mut)}  /* эрэмбийн самбар */
   .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer} .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
   .mp{display:grid;grid-template-columns:30px 48px 1fr;align-items:start;gap:4px 10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc,#999);border-radius:12px;margin:8px 0;padding:10px 12px}  /* гишүүний карт */
-  .mp .rk{font:600 18px/1.2 ui-monospace,monospace;color:var(--mut);text-align:right}
+  .mp .rk{font:600 18px/1.2 "Inter Variable",Inter,system-ui,sans-serif;color:var(--mut);text-align:right}
   .mp .nm{font-weight:650;font-size:15.5px} .mp .meta{color:var(--mut);font-size:12.5px}
-  .mp .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px} .mp .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em} .mp .v{font:600 15px ui-monospace,monospace}
+  .mp .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px} .mp .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em} .mp .v{font:600 15px "Inter Variable",Inter,system-ui,sans-serif}
   .mp .bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden} .mp .bar i{display:block;height:100%;background:var(--pc,#2a78d6)}
   /* Гишүүний дүрс: нэрийн үсэг + намын өнгө (зураг хуулахгүй) */
   .mp .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 system-ui;color:#fff;background:linear-gradient(135deg,var(--pc,#999),color-mix(in srgb,var(--pc,#999) 55%,#000));box-shadow:0 2px 6px color-mix(in srgb,var(--pc,#999) 35%,transparent);letter-spacing:.02em;text-decoration:none}
@@ -135,6 +136,51 @@
   #apanel.on{display:block}
   .al{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px} .al .t{font-weight:700} .al.up .t{color:var(--bad)} .al.down .t{color:var(--good)} .al.new{background:#fff8e6;border-radius:8px;padding:8px}
   .al .d{color:var(--mut);font-size:12px}
+
+  /* ===== Дизайны систем v2 — Tremor (нээлттэй эх, Apache-2.0) санхүүгийн самбарын хэв маягаар ===== */
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e7eb;--acc:#2563eb;--hl:#f59e0b;--good:#059669;--bad:#dc2626;--band:rgba(37,99,235,.10);--navy:#0b1f3a;--soft:#f1f5f9}
+  @media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2b;--ink:#e2e8f0;--mut:#94a3b8;--line:#1f2a3d;--acc:#60a5fa;--hl:#fbbf24;--good:#34d399;--bad:#f87171;--band:rgba(96,165,250,.14);--navy:#060d1a;--soft:#162033}}
+  body{font-family:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+  main{max-width:1180px;padding:20px 16px 48px}
+  h1{font-size:26px;font-weight:750;letter-spacing:-.02em;margin:6px 0 4px} h2{font-size:17px;font-weight:700;letter-spacing:-.01em} h3{letter-spacing:-.01em}
+  .card{border-radius:14px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);padding:16px 18px;margin:12px 0}
+  .card h3{font-size:16px;font-weight:700;margin:0 0 6px}
+  .sub{color:var(--mut);font-size:13px;line-height:1.5}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  /* Толгой хэсэг */
+  .brand{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .brand b{font-size:16px;letter-spacing:-.01em} .brand b i{font-style:normal;color:var(--hl)} .brand span{font-size:12px;opacity:.75}
+  /* Хэсгийн навигаци — сегмент товч */
+  .secs{background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;gap:6px;top:0}
+  .sec{border:1px solid transparent;background:transparent;color:var(--mut);font-weight:600;font-size:14px;padding:7px 12px;border-radius:10px}
+  .sec:hover{background:var(--soft);color:var(--ink)}
+  .sec.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  /* Дэд табууд — доогуур зураастай */
+  .tabs{background:var(--card);border-bottom:1px solid var(--line);padding:0 12px;gap:2px;top:51px}
+  .tab{border-radius:0;padding:11px 12px;font-size:14px;color:var(--mut);border-bottom:2px solid transparent}
+  .tab:hover{color:var(--ink)}
+  .tab.on{background:transparent;box-shadow:none;color:var(--acc);border-bottom-color:var(--acc);font-weight:650}
+  /* KPI хавтан */
+  .kpis{gap:10px}
+  .kpi{border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,transform .15s}
+  .kpi:hover{border-color:var(--acc);transform:translateY(-1px)}
+  .kpi .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;color:var(--mut)}
+  .kpi .v{font-family:"Inter Variable","Inter",system-ui,sans-serif;font-weight:750;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+  .kpi .up{color:var(--bad);font-weight:600} .kpi .dn{color:var(--good);font-weight:600}
+  /* Хүснэгт */
+  table{font-size:13.5px} th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;background:var(--soft);position:sticky;top:0}
+  tr:hover td{background:var(--soft)} td{border-bottom:1px solid var(--line)}
+  .ttb th:first-child,table th:first-child{border-top-left-radius:8px} .ttb th:last-child,table th:last-child{border-top-right-radius:8px}
+  /* Товч, чип */
+  .btn{border-radius:10px;font-weight:600;font-size:13.5px;padding:8px 13px}
+  .chip{border-radius:999px;font-weight:600}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .hsec{border-radius:14px;padding:14px 16px;transition:border-color .15s} .hsec:hover{border-color:var(--acc)}
+  .hsec b{font-size:15.5px}
+  details summary{cursor:pointer}
+  body,table,.kpi .v{font-variant-numeric:tabular-nums}
+  @media (min-width:1000px){#home-kpi{grid-template-columns:repeat(6,1fr)}}
+  @media (max-width:520px){h1{font-size:22px} .kpi .v{font-size:19px} .card{padding:14px} .tabs{top:49px}}
 </style>
 </head>
 <body>
@@ -147,6 +193,7 @@
   <div id="al-list"></div>
   <details class="box"><summary><b>Дохио хэзээ ирдэг вэ?</b></summary><div id="al-rules" style="font-size:12.5px"></div></details>
 </div>
+<header class="brand"><b>Макро <i>шинжээч</i></b><span>Монголын эдийн засаг · албан эх сурвалжаас</span></header>
 <!-- Навигаци: 7 үндсэн хэсэг (дээд мөр) → хэсэг бүрийн дэд таб (доод мөр) -->
 <nav class="secs" role="tablist">
   <button class="sec on" data-g="home">🏠 Нүүр</button>
@@ -377,7 +424,7 @@
 </main></section>
 <section class="pane" id="pane-state"><main>
   <h2>🇲🇳 Монгол Улсын санхүү: «улсыг компани гэж үзвэл»</h2>
-  <div class="card" style="border-left:4px solid #2e9e5b;font-size:14px">📖 2027 оны төсвийн тоо бүгд <b>УИХ-ын батлагдсан «Эцсийн найруулга»</b> албан файлаас (<a href="https://lawforum.parliament.mn/files/18773/?d=1" target="_blank" rel="noopener">хуулийн эх ↓</a>) ✔. Аудитын дүгнэлт, нэмэлт тайлбарыг <a href="https://iltodmedee.mn/budget" target="_blank" rel="noopener">ИЛ ТОД МЭДЭЭ</a>-ээс харж болно.</div>
+  <div class="card" style="border-left:4px solid #2e9e5b;font-size:14px">📖 2027 оны төсвийн тоо бүгд <b>УИХ-ын батлагдсан «Эцсийн найруулга»</b> албан файлаас (<a href="https://lawforum.parliament.mn/files/18773/?d=1" target="_blank" rel="noopener">хуулийн эх ↓</a>), <a href="https://d.parliament.mn/tusul/e2ce7745-9966-414d-bd53-e9df85b4e2d2" target="_blank" rel="noopener">УИХ-ын төслийн хуудас</a>. Аудитын дүгнэлтийг <a href="https://audit.mn" target="_blank" rel="noopener">Үндэсний аудитын газар</a>-аас.</div>
   <div class="card" id="b27"></div>
   <div class="card" id="sh-top"></div>
   <div class="card" id="sup"></div>
@@ -1999,7 +2046,7 @@ function renderOd() {
       ${tb(["Байгууллага", "Шалтгаан", "Эхэлсэн", "Дуусах"], B.active.map(r => [esc(r[0]), `<span class="sub">${esc(r[1])}</span>`, esc(r[2] || ""), `<b>${esc(r[3] || "")}</b>`]))}`;
   } else if (OD_T === "tender") {
     const X = ODS.tender, last = X.years.at(-1);
-    body = `<div class="nums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${X.years.map(([y, n, b]) => `<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><div class="sub">${y} он</div><div style="font:700 18px ui-monospace,monospace">${n.toLocaleString("en")} тендер</div><div class="sub">нийт төсөв ${mpAmt(b)}</div></div>`).join("")}</div>
+    body = `<div class="nums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${X.years.map(([y, n, b]) => `<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><div class="sub">${y} он</div><div style="font:700 18px "Inter Variable",Inter,system-ui,sans-serif">${n.toLocaleString("en")} тендер</div><div class="sub">нийт төсөв ${mpAmt(b)}</div></div>`).join("")}</div>
       <p class="sub"><b>${X.last} оны төлөв:</b> ${X.status.map(([k, v]) => `${esc(k)} ${v.toLocaleString("en")}`).join(" · ")}</p>
       <p class="sub"><b>Төрлөөр:</b> ${X.kinds.map(([k, v]) => `${esc(k)} ${v.toLocaleString("en")}`).join(" · ")}</p>
       <h4 style="margin:10px 0 4px">Хамгийн их төсөвтэй ${X.big.length} тендер (${X.last})</h4>
@@ -2105,7 +2152,7 @@ function renderB27() {
   const tb = (head, rows) => `<div style="overflow-x:auto"><table class="ttb"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>`;   // хүснэгт
   const tr = v => v == null ? "—" : v >= 1000 ? fmt(v / 1000, 2) + " их наяд" : fmt(v, 1) + " тэрбум";   // тэрбум → уншигдах
   el.innerHTML = `<h3 style="font-size:17px;margin:0 0 4px">🏛 ${esc(B27.title)} <span class="sub">· УИХ ${esc(B27.approved)}-нд баталсан · төлөвлөгөө, гүйцэтгэл биш</span></h3>
-    <div class="nums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${B27.kpi.map(([k, v, n]) => `<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><div class="sub">${esc(k)}</div><div style="font:700 18px ui-monospace,monospace">${esc(v)}</div><div class="sub" style="font-size:11.5px">${esc(n)}</div></div>`).join("")}</div>
+    <div class="nums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${B27.kpi.map(([k, v, n]) => `<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><div class="sub">${esc(k)}</div><div style="font:700 18px "Inter Variable",Inter,system-ui,sans-serif">${esc(v)}</div><div class="sub" style="font-size:11.5px">${esc(n)}</div></div>`).join("")}</div>
     <details class="les" open><summary><b>👤 Танд хамаатай: юу, хэзээ, хэнд</b><span class="s">✔ = ${esc(B27.you_src || "албан эх сурвалжаар шалгасан")}</span></summary>
       ${tb(["Юу өөрчлөгдөх вэ", "Хэзээ", "Хэнд / хэд", ""], B27.you.map(([a, b, c, ok]) => [esc(a), `<b>${esc(b)}</b>`, esc(c), ok ? "✔" : "<span class='sub'>шалгаагүй</span>"]))}</details>
     <details class="les"><summary><b>🧱 Зарлагын бүтэц: урсгал ба хөрөнгийн</b><span class="s">${B27.struct.map(x => x[2] + "%").join(" / ")}</span></summary>
