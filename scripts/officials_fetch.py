@@ -50,6 +50,16 @@ def n(v):                                          # "1,234.5" → 1234.5 (хо�
     except ValueError: return None
 def mnt(v): return None if v is None else round(v * 1000)   # мянган ₮ → ₮
 
+def clean(v):                                       # хоосон зай, таслалыг цэгцэлнэ (хоосон бол None)
+    v = re.sub(r"\s+", " ", str(v or "")).strip(" ,")
+    return v or None
+
+def companies(names, counts, deals):                # «А ХХК, Б ХХК» + «13ш, 0ш» + «70%, 100%» → [[нэр, хувьцаа, хувь/дүн]]
+    sp = lambda x: [t.strip() for t in re.split(r",\s+", str(x).strip())] if x else []   # мянгатын таслал (1,000,000) хэвээр үлдэнэ
+    N, C, D = sp(names), sp(counts), sp(deals)
+    if len(D) != len(N): D = []                     # тоо таарахгүй бол хувийг харуулахгүй
+    return [[nm, (C[i] if i < len(C) else "").replace("Хувьцаа", "").strip(), D[i] if i < len(D) else ""] for i, nm in enumerate(N) if nm] or None
+
 def declarations(xid):
     """ХАСХОМ-ын мөрүүд → он бүрийн нэгтгэл (₮)."""
     rows = (get(XAC.format(xid)) or {}).get("retdata") or []
@@ -71,6 +81,14 @@ def declarations(xid):
             "other": mnt(sum(x or 0 for x in oth)) if any(x is not None for x in oth) else None,
             "loans": mnt(n(r.get("loan_total_balance")) if r.get("loan_total_balance") not in (None, "") else n(r.get("loan_total_value"))),
             "assets": mnt(sum(p or 0 for p in parts)) if filed else None,   # хоосон мэдүүлэг ≠ 0 ₮
+            "gift": mnt(n(r.get("gift_total_value"))),                        # бэлэг (₮)
+            # Дэлгэрэнгүй (гишүүний өөрөө бичсэн текст, ХАСХОМ-оос шууд)
+            "buildings_n": sum(int(r.get(k) or 0) for k in r if k.startswith("count_") and k.endswith("_building")),   # барилгын тоо
+            "vehicles": clean(r.get("transports")),                          # тээврийн хэрэгслийн жагсаалт
+            "lands": clean(r.get("lands")),                                  # газрын жагсаалт (эзэмших/өмчлөх, м²)
+            "companies": companies(r.get("stock_owner_name"), r.get("stock_count"), r.get("deal")),   # хувьцаа эзэмшдэг компани
+            "lenders": clean(r.get("lenders")),                              # зээлдүүлэгч
+            "gift_type": clean(r.get("gift_type")),
         }
     return [by[y] for y in sorted(by)]
 
