@@ -1,0 +1,37 @@
+# opendata.mn (Засгийн газрын нээлттэй өгөгдөл) — өдөрт 2 удаа албан API-аас татна
+name: opendata.mn
+
+on:
+  schedule:
+    - cron: "17 23,11 * * *"     # УБ цагаар 07:17 ба 19:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: makro-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      # 403/429 гарвал зогсоно; багц бүр data/opendata/<id>.json
+      - name: Татах
+        run: python scripts/opendata_fetch.py
+      - name: Хэмжээ шалгах
+        run: du -sh data/opendata/* | sort -h
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/opendata
+          git diff --cached --quiet || git commit -m "opendata.mn: $(date -u +%F)"
+          git pull --rebase -q && git push -q
