@@ -1932,7 +1932,7 @@
 "1756:2024:2:117": {
 "ok": false,
 "tries": 2,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1843:2024:2:6": {
 "ok": true,
@@ -2212,7 +2212,7 @@
 "1756:2024:5:117": {
 "ok": false,
 "tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
 "1823:2024:5:6": {
 "ok": true,
@@ -2263,9 +2263,10 @@
 "at": "2026-12-22"
 },
 "1116:2024:6:117": {
-"ok": false,
-"tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"ok": true,
+"rows": 15697,
+"orgs": 2381,
+"at": "2026-12-22"
 },
 "1310:2024:6:117": {
 "ok": true,
@@ -2493,189 +2494,123 @@
 "tries": 1,
 "err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
-"1843:2024:2:6": {
-"ok": true,
-"rows": 3,
-"orgs": 3,
-"at": "2026-12-22"
-},
-"1863:2024:2:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"2321:2024:2:6": {
+"1756:2024:9:117": {
 "ok": false,
 "tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
-"2853:2024:2:6": {
+"1843:2024:9:6": {
 "ok": true,
-"rows": 0,
-"orgs": 0,
+"rows": 8,
+"orgs": 6,
 "at": "2026-12-22"
 },
-"1112:2024:3:117": {
+"1853:2024:9:6": {
 "ok": true,
-"rows": 13122,
-"orgs": 3742,
-"at": "2026-12-22"
-},
-"1112:2024:3:6": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1116:2024:3:117": {
-"ok": true,
-"rows": 14747,
-"orgs": 2888,
-"at": "2026-12-22"
-},
-"1116:2024:3:6": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1310:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1314:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1314:2024:3:6": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1351:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1354:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1354:2024:3:6": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1590:2024:3:6": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1823:2024:3:6": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1843:2024:3:6": {
-"ok": true,
-"rows": 2,
-"orgs": 2,
-"at": "2026-12-22"
-},
-"1853:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1894:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1894:2024:3:6": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"2274:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"2321:2024:3:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"2321:2024:3:6": {
-"ok": true,
-"rows": 20942,
+"rows": 4661,
 "orgs": 58,
 "at": "2026-12-22"
 },
-"2334:2024:3:6": {
+"1863:2024:9:117": {
 "ok": true,
 "rows": 0,
 "orgs": 0,
 "at": "2026-12-22"
 },
-"2853:2024:3:117": {
-"ok": true,
-"rows": 2228,
-"orgs": 217,
-"at": "2026-12-22"
-},
-"1112:2024:4:117": {
-"ok": true,
-"rows": 13643,
-"orgs": 3706,
-"at": "2026-12-22"
-},
-"1112:2024:4:6": {
+"1894:2024:9:117": {
 "ok": true,
 "rows": 0,
 "orgs": 0,
 "at": "2026-12-22"
 },
-"1310:2024:4:117": {
+"2853:2024:9:117": {
+"ok": true,
+"rows": 2941,
+"orgs": 232,
+"at": "2026-12-22"
+},
+"2853:2024:9:6": {
 "ok": true,
 "rows": 0,
 "orgs": 0,
 "at": "2026-12-22"
 },
-"1310:2024:4:6": {
+"3553:2024:9:117": {
 "ok": true,
-"rows": 1619,
-"orgs": 31,
+"rows": 12964,
+"orgs": 2025,
 "at": "2026-12-22"
 },
-"1314:2024:4:117": {
+"1112:2024:10:6": {
 "ok": true,
 "rows": 0,
 "orgs": 0,
 "at": "2026-12-22"
 },
-"1314:2024:4:6": {
+"1310:2024:10:117": {
 "ok": true,
 "rows": 0,
 "orgs": 0,
+"at": "2026-12-22"
+},
+"1314:2024:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1314:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1351:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1590:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1863:2024:10:6": {
+"ok": true,
+"rows": 1947,
+"orgs": 35,
+"at": "2026-12-22"
+},
+"1894:2024:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1894:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2274:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2853:2024:10:117": {
+"ok": true,
+"rows": 3011,
+"orgs": 242,
+"at": "2026-12-22"
+},
+"3553:2024:10:117": {
+"ok": true,
+"rows": 14580,
+"orgs": 2214,
 "at": "2026-12-22"
 }
 },
@@ -2729,24 +2664,24 @@
 "at": "20261222-1227"
 },
 {
-"file": "shilenbulk_20261222-1307_w2.zip",
-"units": 35,
-"rows": 154492,
-"at": "20261222-1307"
+"file": "shilenbulk_20261222-1348_w2.zip",
+"units": 57,
+"rows": 239838,
+"at": "20261222-1348"
 },
 {
-"file": "shilenbulk_20261222-1429_w2.zip",
-"units": 90,
-"rows": 152317,
-"at": "20261222-1429"
+"file": "shilenbulk_20261222-1509_w2.zip",
+"units": 79,
+"rows": 121616,
+"at": "20261222-1509"
 }
 ],
 "summary": {
 "forms": 18,
-"units_total": 712,
-"units_done": 393,
-"rows": 1352852,
+"units_total": 711,
+"units_done": 413,
+"rows": 1408661,
 "gave_up": 20,
-"left": 319
+"left": 298
 }
 }
