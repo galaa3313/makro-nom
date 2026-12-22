@@ -1965,14 +1965,14 @@ function renderSup() {
   const all = supRows().map((r, i) => [i + 1, ...r]);
   const L = q ? all.filter(r => r[1].toLowerCase().includes(q) || String(r[2]).includes(q)) : all;
   const mx = all[0]?.[3] || 1;
-  el.innerHTML = `<h3 style="font-size:16px">🏢 Төрөөс төлбөр авсан бүх байгууллага — ${(SUPTOP.total || 0).toLocaleString("en")} нийлүүлэгч</h3>
+  el.innerHTML = `<h3 style="font-size:16px">🏢 Төрөөс төлбөр авсан бүх байгууллага — ${(SUPTOP.n || 0).toLocaleString("en")} нийлүүлэгч</h3>
     <p class="sub">${esc(SUPTOP.from)} – ${esc(SUPTOP.to)} · нийт ${mpAmt(SUPTOP.sum)} · эх сурвалж: <a href="https://shilendans.gov.mn/supplier" target="_blank" rel="noopener">Шилэн данс › Бэлтгэн нийлүүлэгч</a></p>
     <input id="sup-q" class="inp" placeholder="🔎 Компанийн нэр эсвэл регистр (жишээ: хайбрид, 5467446)" value="${esc(SUP_Q)}" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;font-size:14px">
     <p class="sub" id="sup-st">${SUPALL ? `Бүх ${supRows().length.toLocaleString("en")} мөрөөс хайж байна` : q ? "Бүх жагсаалтыг ачаалж байна…" : "ТОП 100 харагдаж байна · хайхад бүх жагсаалт ачаалагдана"} · ${L.length.toLocaleString("en")} илэрц</p>
     <div style="overflow-x:auto"><table class="ttb"><tr><th>#</th><th>Байгууллага</th><th>Регистр</th><th>Авсан дүн</th><th>Гүйлгээ</th></tr>
     ${L.slice(0, SUP_N).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}<span style="display:block;height:4px;border-radius:2px;background:#e0752d;width:${Math.max(1, r[3] / mx * 100)}%"></span></td><td>${esc(r[2])}</td><td><b>${mpAmt(r[3])}</b></td><td>${r[4]}</td></tr>`).join("")}</table></div>
     ${L.length > SUP_N ? `<button class="chip" id="sup-more" style="margin-top:8px">+ Дахиад 100 харах (${(L.length - SUP_N).toLocaleString("en")} үлдсэн)</button>` : ""}
-    <p class="sub">Төлбөр авсан нь буруу зүйл гэсэн үг биш — ихэнх нь гэрээт ажил, бараа, үйлчилгээ, тээврийн татаас.</p>`;
+    <p class="sub">Сар бүрээр татаж регистрээр нэгтгэсэн (5 сая ₮-өөс дээш гүйлгээ). Шилэн дансны хуудсанд харагдах «${(SUPTOP.total_server || 0).toLocaleString("en")}» нь сар бүрийн мөрийн нийлбэр тул давтагдашгүй байгууллагын тоо биш. Төлбөр авсан нь буруу зүйл гэсэн үг биш — ихэнх нь гэрээт ажил, бараа, үйлчилгээ, тээврийн татаас.</p>`;
   const inp = $("sup-q");
   inp.oninput = () => { SUP_Q = inp.value; SUP_N = 100; loadSupAll(); renderSup(); const i2 = $("sup-q"); i2.focus(); i2.setSelectionRange(i2.value.length, i2.value.length); };
   const mo = $("sup-more"); if (mo) mo.onclick = () => { SUP_N += 100; renderSup(); };
