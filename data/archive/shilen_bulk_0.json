@@ -48,9 +48,10 @@
 "at": "2026-12-22"
 },
 "1894:2026:1:117": {
-"ok": false,
-"tries": 1,
-"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+"ok": true,
+"rows": 194671,
+"orgs": 4165,
+"at": "2026-12-22"
 },
 "2321:2026:1:117": {
 "ok": true,
@@ -511,24 +512,24 @@
 },
 "batches": [
 {
-"file": "shilenbulk_20261222-0236_w0.zip",
-"units": 59,
-"rows": 314522,
-"at": "20261222-0236"
+"file": "shilenbulk_20261222-0317_w0.zip",
+"units": 58,
+"rows": 119851,
+"at": "20261222-0317"
 },
 {
-"file": "shilenbulk_20261222-0400_w0.zip",
-"units": 20,
-"rows": 63282,
-"at": "20261222-0400"
+"file": "shilenbulk_20261222-0440_w0.zip",
+"units": 15,
+"rows": 242876,
+"at": "20261222-0440"
 }
 ],
 "summary": {
 "forms": 18,
 "units_total": 696,
-"units_done": 79,
-"rows": 377804,
+"units_done": 73,
+"rows": 362727,
 "gave_up": 0,
-"left": 617
+"left": 623
 }
 }
