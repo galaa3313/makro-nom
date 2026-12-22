@@ -35,17 +35,26 @@ def page(n, size, d1, d2):
     return None
 
 MISS = []                                    # бүрэн авч чадаагүй сарууд (лог, json-д бичнэ)
+def chunk(d1, d2, off, size):
+    """off-оос эхлэх size мөр. Алдаатай бол 10 дахин жижиг хуудсаар (1000→100→10) хувааж, эвдэрсэн хэсгийг л алгасна."""
+    got = page(off // size, size, d1, d2); time.sleep(PAUSE)
+    if got is not None: return got.get("content") or [], got.get("totalElements") or 0
+    if size <= 10:
+        MISS.append([d1, off, size]); print(f"  ⚠ {d1}: {off}–{off + size} мөрийг сервер өгөхгүй байна — алгасав"); return [], None
+    out = []
+    for o in range(off, off + size, size // 10):
+        c, _ = chunk(d1, d2, o, size // 10); out += c
+        if len(c) < size // 10 and _ is not None: break   # төгсгөлд хүрсэн
+    return out, None
+
 def window(d1, d2):
     """Нэг сарын бүх мөр — 1000-аар хуудаслана (огноог сервер сараар л шүүдэг тул сараас жижиглэхгүй)."""
-    out, tot, n = [], None, 0
-    while tot is None or n * SIZE < tot:
-        got = page(n, SIZE, d1, d2); time.sleep(PAUSE)
-        if got is None:
-            MISS.append([d1, len(out), tot]); print(f"  ⚠ {d1}: {len(out)}/{tot} дээр зогсов"); break
-        tot = got.get("totalElements") or 0
-        cont = got.get("content") or []
-        if not cont: break                    # серверийн totalElements бүлэглэхээс өмнөх тоо → хоосон хуудас = дууссан
-        out += cont; n += 1
+    out, tot, off = [], None, 0
+    while True:
+        cont, t = chunk(d1, d2, off, SIZE)
+        if t: tot = t
+        if not cont: break                    # серверийн totalElements бүлэглэхээс өмнөх тоо → хоосон = дууссан
+        out += cont; off += SIZE
     return out
 
 # Сар бүрээр татаж, регистрээр нэгтгэнэ (нэг байгууллага олон сард гарна → дүн, тоог нэмнэ)
