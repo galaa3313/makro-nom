@@ -36,6 +36,11 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/opendata data/opendata_summary.json dashboard.html index.html
-          git diff --cached --quiet || git commit -m "opendata.mn: $(date -u +%F)"
-          git pull --rebase -q && git push -q
+          # 1) зөвхөн өгөгдлөө commit → 2) сүүлийн кодыг татна → 3) дашбоардыг шинээр бүтээнэ (conflict гарахгүй)
+          git add data/opendata data/opendata_summary.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -q -m "opendata.mn: $(date -u +%F)"
+          git checkout -- dashboard.html index.html 2>/dev/null || true
+          git pull --rebase -q
+          pip install -q -r scripts/requirements.txt && python scripts/build_dashboard.py || true
+          git add dashboard.html index.html; git diff --cached --quiet || git commit -q -m "дашбоард: $(date -u +%F)"
+          git push -q

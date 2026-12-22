@@ -12,9 +12,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "https://back.shilendans.gov.mn/proxy/gap-integration-service/integrationECopyCredits/getBeltgenNiiluulegch"
 H = {"User-Agent": "makro-nom open-data (+https://galaa3313.github.io/makro-nom/)", "Accept": "application/json",
      "Origin": "https://shilendans.gov.mn", "Referer": "https://shilendans.gov.mn/supplier", "address": "127.0.0.1"}
-SIZE, PAUSE = 500, 1.5                       # нэг хуудсанд 500 мөр → ~104 хүсэлт
+SIZE, PAUSE = 2000, 2.0                      # нэг хуудсанд 2000 мөр (сар бүрийн цонхонд гүн хуудаслалт үүсэхгүй)
 
-today = (dt.datetime.utcnow() + dt.timedelta(hours=8)).date()     # Улаанбаатарын өнөөдөр
+today = (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)).date()     # Улаанбаатарын өнөөдөр
 y = today.year
 # 1–2-р сард өмнөх бүтэн жил (цөөн долоо хоногийн өгөгдөл төөрөгдүүлэхээс сэргийлнэ)
 fr, to = (f"{y-1}-01-01", f"{y-1}-12-31") if today.strftime("%m-%d") < "03-01" else (f"{y}-01-01", today.isoformat())
@@ -47,11 +47,12 @@ def window(d1, d2):
     out, off = [], 0
     while off < tot:
         got = None
-        for size in (SIZE, 100, 20):
+        for size in (SIZE, 500, 100):
             if off % size: continue
             got = page(off // size, size, d1, d2)
             if got is not None: break
-        if got is None: return out          # энэ хугацааны үлдсэнийг авч чадсангүй (лог дээр харагдана)
+        if got is None:
+            print(f"  ⚠ {d1}–{d2}: {len(out)}/{tot} дээр зогсов"); return out
         cont = got.get("content") or []
         if not cont: break
         out += cont; off += len(cont); time.sleep(PAUSE)
