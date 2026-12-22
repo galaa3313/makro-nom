@@ -590,6 +590,43 @@ FIN["loans"] = {"period": tot[-1][0] if tot else None, "total_bn": round(last(to
                                 **{k: round(last(ser("loans_class", f"Loans outstanding · {k}")) / 1000, 4) for k in
                                    ("Total", "Individuals", "Private sector", "Public sector", "Other financial corporations", "Other")
                                    if ser("loans_class", f"Loans outstanding · {k}")}}}
+# 10.3б Зээлийн мод: 50.8 их наядаас эхлээд бүх шатаар (Монголбанкны хүснэгтүүд, тэрбум ₮)
+def ltree(name, root, label=None):
+    """Монголбанкны «A › B › C» түлхүүрүүдээс мод үүсгэнэ: {n, v, yoy, c:[...]}. Хүүхдүүдийн нийлбэр эцэгтэйгээ таарахгүй бол «Бусад/ангилагдаагүй» нэмнэ."""
+    d = load_ex(name)
+    if not d: return None
+    T = d["times"]; nodes = {}
+    for s in d["series"]:
+        k = s["k"][0]
+        if not (k == root or k.startswith(root + " › ")): continue
+        v = [(t, x) for t, x in zip(T, s["v"]) if x is not None]
+        if not v: continue
+        nodes[k] = {"n": k.split(" › ")[-1].replace("*", "").strip(), "v": round(v[-1][1] / 1000, 4), "yoy": pct(v[-1][1], ago(v, 12)), "c": []}
+    if root not in nodes: return None
+    for k in sorted(nodes, key=lambda x: x.count("›")):
+        if k == root: continue
+        par = k.rsplit(" › ", 1)[0]
+        if par in nodes: nodes[par]["c"].append(nodes[k])
+    def fix(n):
+        n["c"].sort(key=lambda x: -x["v"])
+        if n["c"]:
+            rest = n["v"] - sum(c["v"] for c in n["c"])
+            if rest > 0.5: n["c"].append({"n": "Бусад (дэд ангилалд ороогүй)", "v": round(rest, 4), "yoy": None, "c": [], "rest": True})
+            for c in n["c"]: fix(c)
+    fix(nodes[root]); nodes[root]["n"] = label or nodes[root]["n"]
+    for c in nodes[root]["c"]:                                      # «Бусад*» салбар = салбар заагаагүй (цалин, тэтгэврийн г.м. зээл)
+        if c["n"] == "Бусад" and c["c"]: c["n"] = "Салбар заагаагүй — хэрэглээний зээлүүд"
+    return nodes[root]
+T_all = ltree("mb_loans_out", "Зээлийн үлдэгдэл", "Нийт зээлийн үлдэгдэл")
+T_ind = ltree("mb_loans_indiv", "Зээлийн үлдэгдэл", "Иргэд")
+T_pri = ltree("mb_loans_private", "Зээлийн үлдэгдэл", "Хувийн байгууллага")
+T_mor = ltree("mb_mortgage_out", "Нийт зээлийн үлдэгдэл", "Ипотек (орон сууцны зээл)")
+if T_all and T_ind and T_pri:
+    rest = T_all["v"] - T_ind["v"] - T_pri["v"]
+    T_all = {"n": T_all["n"], "v": T_all["v"], "yoy": T_all["yoy"], "src": "Монголбанк — зээлийн үлдэгдэл (салбар, иргэд, хувийн байгууллагаар)",
+             "c": [T_ind, T_pri, {"n": "Төр, санхүүгийн байгууллага, бусад", "v": round(rest, 4), "yoy": None, "c": [], "rest": True}],
+             "sectors": T_all["c"]}                                   # салбараар огтлол (2 дахь өнцөг)
+FIN["loan_tree"] = {"period": (load_ex("mb_loans_out") or {}).get("times", [None])[-1], "tree": T_all, "mortgage": T_mor}
 # 10.4 Ипотек
 mo = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл")
 mb_ = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › Банкны эх үүсвэр")
