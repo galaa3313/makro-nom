@@ -832,8 +832,36 @@ OUT_STATE["fy"] = fy
 OUT_STATE["rev_struct"] = struct(dr, [("Corporate income tax", "ААН-ийн орлогын албан татвар"), ("Personal income tax", "Хувь хүний орлогын албан татвар"), ("Value added tax", "НӨАТ"),
     ("Social security contributions", "Нийгмийн даатгалын шимтгэл"), ("Other taxes", "Бусад татвар (роялти г.м.)"), ("Taxes on foreign trade", "Гадаад худалдааны татвар"),
     ("Excise taxes", "Онцгой албан татвар"), ("Property taxes", "Өмчийн татвар"), ("Non-tax revenue", "Татварын бус орлого"), ("Future heritage fund", "Ирээдүйн өв сан руу")]) if dr and fy else []
-OUT_STATE["exp_struct"] = struct(de, [("Wages and salaries", "Цалин"), ("Goods and services", "Бараа, үйлчилгээ (цалингаас бусад)"), ("Subsidies and transfers", "Татаас, шилжүүлэг (тэтгэвэр, тэтгэмж)"),
-    ("Capital expenditure", "Хөрөнгө оруулалт"), ("Interest payments", "Өрийн хүү"), ("Other income", "Бусад")]) if de and fy else []
+# Засвар: «Goods and services» нь цалинг агуулдаг тул давхар тоологдож байсан; «Other income» = цалингаас бусад бараа, үйлчилгээ
+OUT_STATE["exp_struct"] = struct(de, [("Wages and salaries", "Цалин"), ("Other income", "Бараа, үйлчилгээ (цалингаас бусад)"), ("Subsidies and transfers", "Татаас, шилжүүлэг (тэтгэвэр, тэтгэмж)"),
+    ("Capital expenditure", "Хөрөнгө оруулалт"), ("Interest payments", "Өрийн хүү"), ("Other lending minus repayments", "Зээл олголт (цэвэр)")]) if de and fy else []
+# Төсвийн мод (сүүлийн бүтэн он, тэрбум ₮): шат бүрийн нийлбэр эцэгтэйгээ тэнцэнэ
+def _yv(d_, key):
+    for s_ in (d_ or {}).get("series", []):
+        if s_["k"] == [key]:
+            v = dict(zip([str(x)[:4] for x in d_["times"]], s_["v"])).get(fy)
+            return round(v / 1000, 4) if v is not None else None
+def _nd(n, key, d_, note=None, c=None):
+    v = _yv(d_, key)
+    return {"n": n, "v": v, "note": note, "c": [x for x in (c or []) if x and x.get("v")]} if v is not None else None
+if dr and de and fy:
+    OUT_STATE["tree_rev"] = _nd("Төсвийн нийт орлого", "Total revenue and grants", dr, "Төрийн нэг жилд олсон бүх мөнгө (сангуудад хуваарилахаас өмнө).", [
+        _nd("Тэнцвэржүүлсэн орлого (зарцуулж болох)", "Total equilibrated revenue and grants", dr, "Төсвийн хуулиар зарлагад ашиглаж болох хэсэг.", [
+            _nd("Татварын орлого", "Tax revenue", dr, "Иргэд, компаниас авдаг татвар.", [
+                _nd("Орлогын албан татвар", "Income tax", dr, None, [_nd("ААН-ийн орлогын албан татвар", "Corporate income tax", dr, "Компанийн ашгаас."), _nd("Хувь хүний орлогын албан татвар", "Personal income tax", dr, "Цалин, орлогоос 10%.")]),
+                _nd("НӨАТ", "Value added tax", dr, "Бараа, үйлчилгээний үнэд шингэсэн 10%."), _nd("Нийгмийн даатгалын шимтгэл", "Social security contributions", dr, "Тэтгэвэр, эрүүл мэндийн даатгалд."),
+                _nd("Бусад татвар (роялти г.м.)", "Other taxes", dr, "Ашигт малтмалын нөөц ашигласны төлбөр (роялти) голлоно."), _nd("Гадаад худалдааны татвар", "Taxes on foreign trade", dr, "Импортын гаалийн татвар."),
+                _nd("Онцгой албан татвар", "Excise taxes", dr, "Архи, тамхи, шатахуун, машин."), _nd("Өмчийн татвар", "Property taxes", dr, "Үл хөдлөх, газар."), _nd("Тусгай зориулалтын орлого", "Income of special purposes", dr)]),
+            _nd("Татварын бус орлого", "Non-tax revenue", dr, "Ногдол ашиг (жишээ нь Эрдэнэс), хүү, төлбөр, хураамж."), _nd("Тусламж", "Grants and transfers", dr, "Гадаадын буцалтгүй тусламж."), _nd("Хөрөнгийн орлого", "CAPITAL REVENUE", dr)]),
+        _nd("Ирээдүйн өв сан руу", "Future heritage fund", dr, "Уул уурхайн орлогын нэг хэсгийг ирээдүйд хадгална."),
+        _nd("Хуримтлалын сан руу", "Accumulation fund", dr), _nd("Тогтворжуулалтын сан руу", "Stabilization fund", dr, "Үнэ унах үед ашиглах нөөц.")])
+    OUT_STATE["tree_exp"] = _nd("Төсвийн нийт зарлага", "Total expenditure and net lending", de, "Төрийн нэг жилд зарцуулсан бүх мөнгө.", [
+        _nd("Урсгал зарлага", "Current expenditure", de, "Жил бүр давтагддаг зардал.", [
+            _nd("Татаас, шилжүүлэг", "Subsidies and transfers", de, "Тэтгэвэр, тэтгэмж, халамж, хөнгөлөлт."),
+            _nd("Бараа, үйлчилгээ", "Goods and services", de, "Төрийн байгууллагуудын үйл ажиллагаа.", [_nd("Цалин", "Wages and salaries", de, "Төрийн албан хаагч, багш, эмчийн цалин."), _nd("Бусад бараа, үйлчилгээ", "Other income", de, "Түрээс, эрчим хүч, бичиг хэрэг г.м.")]),
+            _nd("Өрийн хүү", "Interest payments", de, "Засгийн газрын өрөнд төлдөг хүү.")]),
+        _nd("Хөрөнгийн зарлага (хөрөнгө оруулалт)", "Capital expenditure", de, "Зам, сургууль, эмнэлэг барих.", [_nd("Дотоодын хөрөнгө оруулалт", "Domestic investment", de), _nd("Их засвар", "Capital repairs", de), _nd("Барааны нөөц", "Commodity stocks", de)]),
+        _nd("Зээл олголт (цэвэр)", "Other lending minus repayments", de)])
 # Аймаг, нийслэлийн төсөв: орлого, зарлага, төвөөс авсан дэмжлэг, нэг хүнд ногдох
 LR, LE, LG = (load_ex(n) for n in ("local_rev", "local_exp", "local_grants"))
 loc = []
