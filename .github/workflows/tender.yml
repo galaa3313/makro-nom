@@ -30,6 +30,9 @@ jobs:
       # 1б. Шилэн данс: хамгийн их төлбөр авсан 10 байгууллага (алдаа гарвал алгасна)
       - name: Шилэн данс топ-10
         run: python scripts/shilen_top.py || echo "топ-10 алгасав"
+      # 1в. Шилэн данс: БҮХ бэлтгэн нийлүүлэгч (~51 мянга; 403/429 гарвал зогсоно)
+      - name: Шилэн данс бүх нийлүүлэгч
+        run: python scripts/shilen_suppliers.py || echo "нийлүүлэгчийн жагсаалт алгасав"
       # 2. Төрлийн код зөв эсэхийг шалгах түүвэр (лог дээр харагдана)
       - name: Шалгах түүвэр
         run: python -c "import json;d=json.load(open('data/tenders_latest.json'));[print(k,'|',' ;; '.join(x['name'][:50] for x in v[:4])) for k,v in d['cats'].items()]"
@@ -40,6 +43,6 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/tenders_latest.json dashboard.html index.html; git add data/shilen_top.json 2>/dev/null || true
+          git add data/tenders_latest.json dashboard.html index.html; git add data/shilen_top.json data/shilen_suppliers.json data/shilen_suppliers_top.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "тендер: $(date -u +%F)"
           git pull --rebase -q && git push -q

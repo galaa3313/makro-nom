@@ -330,6 +330,7 @@
   <div class="card" style="border-left:4px solid #2e9e5b;font-size:14px">📖 2027 оны төсвийн тоо бүгд <b>УИХ-ын батлагдсан «Эцсийн найруулга»</b> албан файлаас (<a href="https://lawforum.parliament.mn/files/18773/?d=1" target="_blank" rel="noopener">хуулийн эх ↓</a>) ✔. Аудитын дүгнэлт, нэмэлт тайлбарыг <a href="https://iltodmedee.mn/budget" target="_blank" rel="noopener">ИЛ ТОД МЭДЭЭ</a>-ээс харж болно.</div>
   <div class="card" id="b27"></div>
   <div class="card" id="sh-top"></div>
+  <div class="card" id="sup"></div>
   <p class="sub">Улсын орлого, зарлага, өр, хөрөнгийг компанийн санхүүгийн тайлан шиг жил жилээр харна. ҮСХ, Монголбанк, Сангийн яам, УИХ-ын албан тоо · автоматаар шинэчлэгдэнэ.</p>
   <details class="box"><summary><b>💡 Энгийнээр: энэ хэсгийг хэрхэн унших вэ?</b> (дарж нээнэ)</summary>
     <p>Монгол Улсыг нэг том компани гэж төсөөл. <b>Орлого</b> нь татвар, роялти, шимтгэл. <b>Зарлага</b> нь төрийн албан хаагчийн цалин, тэтгэвэр, тэтгэмж, зам барилга, өрийн хүү.</p>
@@ -1604,6 +1605,7 @@ const TGUIDE = /*TGUIDE*/{};                                                // d
 const TLATEST = /*TLATEST*/{};
 const MPS = /*MPS*/{};                                                    // data/officials.json (гишүүдийн мэдүүлэг)
 const SHTOP = /*SHTOP*/{};
+const SUPTOP = /*SUPTOP*/{};   // Шилэн данс: эхний 100 нийлүүлэгч (бүгдийг хайхад data/shilen_suppliers.json-ийг дуудна)
 const B27 = /*B27*/{};                                                    // data/budget2027.json (2027 оны батлагдсан төсөв)                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
 const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", tender: "📋 Тендер", mps: "🏛 УИХ гишүүд", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
@@ -1886,6 +1888,36 @@ function renderShTop() {
     <p class="sub">Эх сурвалж: Шилэн данс (shilendans.gov.mn). Төлбөр авсан нь буруу зүйл гэсэн үг биш: ихэнх нь цалин, тэтгэвэр, барилгын гэрээ.</p>`;
 }
 
+// ===== 20б. Шилэн данс: БҮХ бэлтгэн нийлүүлэгч — ТОП 100 + нэр/регистрээр хайх =====
+let SUPALL = null, SUP_Q = "", SUP_N = 100;
+function supRows() { return (SUPALL || SUPTOP).rows || []; }
+function renderSup() {
+  const el = $("sup"); if (!el) return;
+  if (!SUPTOP.rows?.length) { el.hidden = true; return; }
+  const src = SUPALL || SUPTOP, q = SUP_Q.trim().toLowerCase();
+  // Хайлт: нэр эсвэл регистрийн хэсгээр; байр (rank)-ыг бүх жагсаалт дахь байраар нь харуулна
+  const all = supRows().map((r, i) => [i + 1, ...r]);
+  const L = q ? all.filter(r => r[1].toLowerCase().includes(q) || String(r[2]).includes(q)) : all;
+  const mx = all[0]?.[3] || 1;
+  el.innerHTML = `<h3 style="font-size:16px">🏢 Төрөөс төлбөр авсан бүх байгууллага — ${(SUPTOP.total || 0).toLocaleString("en")} нийлүүлэгч</h3>
+    <p class="sub">${esc(SUPTOP.from)} – ${esc(SUPTOP.to)} · нийт ${mpAmt(SUPTOP.sum)} · эх сурвалж: <a href="https://shilendans.gov.mn/supplier" target="_blank" rel="noopener">Шилэн данс › Бэлтгэн нийлүүлэгч</a></p>
+    <input id="sup-q" class="inp" placeholder="🔎 Компанийн нэр эсвэл регистр (жишээ: хайбрид, 5467446)" value="${esc(SUP_Q)}" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;font-size:14px">
+    <p class="sub" id="sup-st">${SUPALL ? `Бүх ${supRows().length.toLocaleString("en")} мөрөөс хайж байна` : q ? "Бүх жагсаалтыг ачаалж байна…" : "ТОП 100 харагдаж байна · хайхад бүх жагсаалт ачаалагдана"} · ${L.length.toLocaleString("en")} илэрц</p>
+    <div style="overflow-x:auto"><table class="ttb"><tr><th>#</th><th>Байгууллага</th><th>Регистр</th><th>Авсан дүн</th><th>Гүйлгээ</th></tr>
+    ${L.slice(0, SUP_N).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}<span style="display:block;height:4px;border-radius:2px;background:#e0752d;width:${Math.max(1, r[3] / mx * 100)}%"></span></td><td>${esc(r[2])}</td><td><b>${mpAmt(r[3])}</b></td><td>${r[4]}</td></tr>`).join("")}</table></div>
+    ${L.length > SUP_N ? `<button class="chip" id="sup-more" style="margin-top:8px">+ Дахиад 100 харах (${(L.length - SUP_N).toLocaleString("en")} үлдсэн)</button>` : ""}
+    <p class="sub">Төлбөр авсан нь буруу зүйл гэсэн үг биш — ихэнх нь гэрээт ажил, бараа, үйлчилгээ, тээврийн татаас.</p>`;
+  const inp = $("sup-q");
+  inp.oninput = () => { SUP_Q = inp.value; SUP_N = 100; loadSupAll(); renderSup(); const i2 = $("sup-q"); i2.focus(); i2.setSelectionRange(i2.value.length, i2.value.length); };
+  const mo = $("sup-more"); if (mo) mo.onclick = () => { SUP_N += 100; renderSup(); };
+}
+function loadSupAll() {          // бүх жагсаалтыг (≈3 MB) зөвхөн хайх үед нэг удаа татна
+  if (SUPALL || loadSupAll.busy) return; loadSupAll.busy = true;
+  fetch("data/shilen_suppliers.json").then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => { SUPALL = d; renderSup(); })
+    .catch(() => { const s = $("sup-st"); if (s) s.textContent = "⚠ Бүх жагсаалтыг ачаалж чадсангүй — ТОП 100 дотроос хайж байна"; loadSupAll.busy = false; });
+}
+
 // ===== 21. Сайт даяар: хүснэгтийн толгойг дарж эрэмбэлэх (А–Я / их→бага) =====
 // «1.2 тэрбум₮», «35%», «12,500», «2025» гэх мэт утгыг тоо болгон харьцуулна; текст бол монгол цагаан толгойгоор.
 const UNIT = [[/их наяд/, 1e12], [/тэрбум/, 1e9], [/сая/, 1e6], [/мянга/, 1e3]];
@@ -1943,7 +1975,7 @@ function renderB27() {
     <p class="sub">Эх сурвалж: ${B27.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}. Хуулийн нийлбэрүүд зарим газар хоорондоо таардаггүй (дээр тэмдэглэв) — эх хуультай тулгана уу.</p>`;
 }
 
-renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderB27();
+renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderSup(); renderB27();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();

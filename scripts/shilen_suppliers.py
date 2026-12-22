@@ -1,0 +1,50 @@
+"""Шилэн данс: төрийн сангаас төлбөр авсан БҮХ бэлтгэн нийлүүлэгч (~51 мянга) — нэр, регистр, дүн, гүйлгээний тоо.
+Эх сурвалж: shilendans.gov.mn/supplier хуудасны өөрийнх нь дууддаг нээлттэй хүсэлт (getBeltgenNiiluulegch).
+Параметрийн нэрийг ИЛ ТОД МЭДЭЭ-ийн нээлттэй кодоос (MIT) суралцав.
+Гаралт:
+  data/shilen_suppliers.json      — бүгд (сайтын хайлт энэ файлыг дуудаж уншина)
+  data/shilen_suppliers_top.json  — эхний 100 (дашбоардад шууд суулгана)
+403/429 гарвал зогсоно; 1 хүсэлт тутамд 1.5 сек амарна.
+"""
+import datetime as dt, json, os, sys, time, requests
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+URL = "https://back.shilendans.gov.mn/proxy/gap-integration-service/integrationECopyCredits/getBeltgenNiiluulegch"
+H = {"User-Agent": "makro-nom open-data (+https://galaa3313.github.io/makro-nom/)", "Accept": "application/json",
+     "Origin": "https://shilendans.gov.mn", "Referer": "https://shilendans.gov.mn/supplier", "address": "127.0.0.1"}
+SIZE, PAUSE = 500, 1.5                       # нэг хуудсанд 500 мөр → ~104 хүсэлт
+
+today = (dt.datetime.utcnow() + dt.timedelta(hours=8)).date()     # Улаанбаатарын өнөөдөр
+y = today.year
+# 1–2-р сард өмнөх бүтэн жил (цөөн долоо хоногийн өгөгдөл төөрөгдүүлэхээс сэргийлнэ)
+fr, to = (f"{y-1}-01-01", f"{y-1}-12-31") if today.strftime("%m-%d") < "03-01" else (f"{y}-01-01", today.isoformat())
+
+def page(n):
+    """Нэг хуудас татах; хоосон шүүлтүүрүүдийг заавал явуулна (үгүй бол 400)."""
+    p = {"page": n, "size": SIZE, "startDate": fr, "endDate": to, "supplierType": "", "ezaType": "", "registerNo": "", "orgName": ""}
+    for t in range(3):                       # түр алдаанд 3 удаа оролдоно
+        r = requests.get(URL, params=p, headers=H, timeout=180)
+        if r.status_code in (403, 429): sys.exit(f"Шилэн данс {r.status_code} — зогсов")
+        if r.ok: return r.json()
+        time.sleep(10 * (t + 1))
+    r.raise_for_status()
+
+rows, n, total = [], 0, None
+while True:
+    d = page(n)
+    total = d.get("totalElements", total)
+    for c in d.get("content") or []:
+        rows.append([(c.get("name") or "").strip(), c.get("register") or "", float(c.get("amount") or 0), int(c.get("count") or 0)])
+    if d.get("last") or not d.get("content"): break
+    n += 1; time.sleep(PAUSE)
+
+if len(rows) < 1000: sys.exit(f"Цөөн мөр ({len(rows)}) — хуучныг үлдээв")
+rows.sort(key=lambda r: -r[2])               # их дүнгээс бага руу
+meta = {"updated": today.isoformat(), "from": fr, "to": to, "total": total, "n": len(rows), "sum": round(sum(r[2] for r in rows)),
+        "cols": ["нэр", "регистр", "дүн ₮", "гүйлгээний тоо"],
+        "source": "Шилэн данс (shilendans.gov.mn/supplier) — төрийн сангаас бэлтгэн нийлүүлэгчид хийсэн төлбөр"}
+json.dump({**meta, "rows": rows}, open(os.path.join(ROOT, "data", "shilen_suppliers.json"), "w", encoding="utf-8"),
+          ensure_ascii=False, separators=(",", ":"))
+json.dump({**meta, "rows": rows[:100]}, open(os.path.join(ROOT, "data", "shilen_suppliers_top.json"), "w", encoding="utf-8"),
+          ensure_ascii=False, separators=(",", ":"))
+print("OK", fr, to, len(rows), "/", total, "нийт", round(meta["sum"] / 1e12, 2), "их наяд ₮")
