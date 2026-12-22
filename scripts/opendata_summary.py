@@ -73,6 +73,16 @@ if w:
                    "series": [[r["Улирал"], r["Утга"]] for r in w["rows"] if (r.get("Салбар") or "").strip() == "Улсын дундаж" and r.get("Утга") is not None]}
     src["wage"] = w
 
+# 5б. Макро үзүүлэлт (ЭЗБӨЧСТ) — үзүүлэлт бүрийн сүүлийн 2 утга
+mc = ld(238)
+if mc:
+    g = C.defaultdict(list)
+    for r in mc["rows"]:
+        if r.get("Огноо") and r.get("Утга") is not None:
+            g[(r.get("Макро эдийн засгийн үзүүлэлт") or "").strip()].append((r["Огноо"], r["Утга"], r.get("Хэмжих нэгж") or ""))
+    out["macro"] = {k: sorted(v)[-2:] for k, v in g.items()}
+    src["macro"] = mc
+
 # 6. Ашигт малтмал: зөвшөөрөл, олборлогч, татан буугдсан — тоо л
 for key, i in (("mining_orgs", 248), ("licenses", 249), ("liquidated", 265)):
     x = ld(i)

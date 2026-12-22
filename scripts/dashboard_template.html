@@ -48,7 +48,17 @@
   .legend span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
   .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:6px;font-size:12px;display:none;z-index:30}
   /* Табууд (цонхнууд) */
-  .tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .secs{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:6px;padding:8px 10px 4px;overflow-x:auto}
+  .sec{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .sec.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .tab[hidden],.tabs[hidden]{display:none}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+  .kpi .k{font-size:12px;color:var(--mut)} .kpi .v{font:700 20px/1.25 ui-monospace,monospace;margin:2px 0} .kpi .n{font-size:11.5px;color:var(--mut)}
+  .kpi .up{color:#c0392b} .kpi .dn{color:#1e8a4c}
+  .hsecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  .hsec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer} .hsec b{display:block;font-size:15px;margin-bottom:4px} .hsec span{font-size:12.5px;color:var(--mut)}
+  .tabs{position:sticky;top:46px;z-index:5;background:var(--bg);display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto}
   .tab{border:0;background:transparent;color:var(--mut);font:inherit;font-size:14.5px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
   .tab.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
   .pane{display:none} .pane.on{display:block}
@@ -137,29 +147,69 @@
   <div id="al-list"></div>
   <details class="box"><summary><b>Дохио хэзээ ирдэг вэ?</b></summary><div id="al-rules" style="font-size:12.5px"></div></details>
 </div>
-<!-- Табын мөр: дашбоард / ном / код ба заавар -->
+<!-- Навигаци: 7 үндсэн хэсэг (дээд мөр) → хэсэг бүрийн дэд таб (доод мөр) -->
+<nav class="secs" role="tablist">
+  <button class="sec on" data-g="home">🏠 Нүүр</button>
+  <button class="sec" data-g="econ">📈 Эдийн засаг</button>
+  <button class="sec" data-g="gov">🏛 Төр, ил тод</button>
+  <button class="sec" data-g="tnd">📋 Тендер</button>
+  <button class="sec" data-g="dec">🧭 Шийдвэр, таамаг</button>
+  <button class="sec" data-g="lrn">🎓 Сурах</button>
+  <button class="sec" data-g="mkt">💹 Зах зээл</button>
+</nav>
 <nav class="tabs" role="tablist">
-  <button class="tab on" data-p="dash">📊 Дашбоард</button>
-  <button class="tab" data-p="learn">🎓 Сурах</button>
-  <button class="tab" data-p="adv">💡 Зөвлөмж</button>
-  <button class="tab" data-p="state">🇲🇳 Улсын санхүү</button>
-  <button class="tab" data-p="tender">📋 Тендер</button>
-  <button class="tab" data-p="mps">🏛 УИХ гишүүд</button>
-  <button class="tab" data-p="prices">🛒 Үнэ</button>
-  <button class="tab" data-p="prob">🎲 Магадлал, хүү</button>
-  <button class="tab" data-p="fin">🏦 Зээл, өр, төсөв</button>
-  <button class="tab" data-p="house">🏠 Байр</button>
-  <button class="tab" data-p="pop">👥 Хүн ам, амьжиргаа</button>
-  <button class="tab" data-p="ex">📈 Өгөгдөл судлаач</button>
-  <button class="tab" data-p="book">📘 Макро ном</button>
-  <button class="tab" data-p="code">🧩 Код ба API</button>
-  <button class="tab" data-p="docs">📄 Арга зүй</button>
+  <button class="tab on" data-p="home" data-g="home">🏠 Тойм</button>
+  <button class="tab" data-p="dash" data-g="econ">💱 Ханш, загвар</button>
+  <button class="tab" data-p="prices" data-g="econ">🛒 Үнэ, инфляц</button>
+  <button class="tab" data-p="fin" data-g="econ">🏦 Мөнгө, зээл, өр</button>
+  <button class="tab" data-p="pop" data-g="econ">👥 Хүн ам, амьжиргаа</button>
+  <button class="tab" data-p="ex" data-g="econ">🔎 Өгөгдөл судлаач</button>
+  <button class="tab" data-p="state" data-g="gov">🇲🇳 Улсын санхүү</button>
+  <button class="tab" data-p="mps" data-g="gov">🏛 УИХ гишүүд</button>
+  <button class="tab" data-p="tender" data-g="tnd">📋 Тендер</button>
+  <button class="tab" data-p="adv" data-g="dec">💡 Зөвлөмж</button>
+  <button class="tab" data-p="prob" data-g="dec">🎲 Магадлал, хүү</button>
+  <button class="tab" data-p="house" data-g="dec">🏠 Байр</button>
+  <button class="tab" data-p="learn" data-g="lrn">🎓 Хичээл</button>
+  <button class="tab" data-p="book" data-g="lrn">📘 Макро ном</button>
+  <button class="tab" data-p="docs" data-g="lrn">📄 Арга зүй</button>
+  <button class="tab" data-p="code" data-g="lrn">🧩 Код ба API</button>
+  <button class="tab" data-p="mkt" data-g="mkt">💹 Бирж (удахгүй)</button>
 </nav>
 
 <!-- 1-р цонх: дашбоард -->
-<section class="pane on" id="pane-dash">
+<!-- Нүүр: гол үзүүлэлт, ханшийн таамаг, хэсгүүд рүү холбоос -->
+<section class="pane on" id="pane-home">
 <main>
-  <h1>Төгрөгийн ханшийн загвар</h1>
+  <h1>Монголын эдийн засаг — өнөөдөр</h1>
+  <p class="sub" id="home-upd"></p>
+  <div id="home-kpi" class="kpis"></div>
+  <div class="card" id="home-fc"></div>
+  <div class="card" id="home-top"></div>
+  <h2 style="font-size:17px;margin:18px 0 6px">Хэсгүүд</h2>
+  <div id="home-secs" class="hsecs"></div>
+  <p class="sub" style="margin-top:14px">Бүх тоо албан эх сурвалжаас (Монголбанк, ҮСХ, Сангийн яам, Шилэн данс, opendata.mn, УИХ) автоматаар татагдана. Үзүүлэлт бүр дээр эх сурвалж, огноо нь бичигдсэн.</p>
+</main>
+</section>
+
+<!-- Зах зээл: МХБ, ХАА-н бирж, уул уурхайн бирж — дараагийн шат -->
+<section class="pane" id="pane-mkt">
+<main>
+  <h1>💹 Зах зээл, бирж</h1>
+  <div class="card"><b>Удахгүй нэмэгдэнэ</b>
+    <ul style="margin:8px 0 0 18px;line-height:1.7">
+      <li><b>Монголын хөрөнгийн бирж (МХБ)</b> — компани бүрийн хувьцааны ханш, зах зээлийн үнэлгээ, ногдол ашиг, дансны (номинал) үнэ ба зах зээлийн үнийн харьцаа, санхүүгийн тайлан, таамаг</li>
+      <li><b>Монголын хөдөө аж ахуйн бирж</b> — ноос, ноолуур, арьс шир, үр тарианы арилжааны үнэ</li>
+      <li><b>Монголын үнэт металл, уул уурхайн бирж</b> — нүүрс, зэс, төмрийн хүдрийн арилжаа, дэлхийн үнэтэй харьцуулалт</li>
+    </ul>
+    <p class="sub" style="margin-top:8px">Зөвхөн албан эх сурвалжаас (mse.mn, ama.mn, mme.mn) нээлттэй мэдээллээр. Бот хаалттай хэсгийг тойрохгүй.</p>
+  </div>
+</main>
+</section>
+
+<section class="pane" id="pane-dash">
+<main>
+  <h1>💱 Төгрөгийн ханш, загвар</h1>
   <div class="sub" id="upd"></div>
   <!-- Нүүрэн дээрх товч дүгнэлт: дарахад «Зөвлөмж» таб руу шилжинэ -->
   <div class="card" id="dash-top" style="cursor:pointer;border-left:4px solid var(--hl)" onclick="document.querySelector('.tab[data-p=adv]').click()"></div>
@@ -936,7 +986,21 @@ $("live-btn").onclick = async () => { $("live-btn").textContent = "…"; const o
 renderLive(); refreshLive();
 
 // ===== 7. Табууд =====
+// Хэсэг (дээд мөр): тухайн хэсгийн дэд табуудыг л харуулна; хэсэг дээр дарахад сүүлд нээсэн дэд таб нээгдэнэ
+const SEC_LAST = {};
+function showSec(g) {
+  document.querySelectorAll(".sec").forEach(x => x.classList.toggle("on", x.dataset.g === g));
+  const tabs = [...document.querySelectorAll(".tab")];
+  tabs.forEach(x => x.hidden = x.dataset.g !== g);
+  document.querySelector(".tabs").hidden = tabs.filter(x => x.dataset.g === g).length < 2;   // ганц дэд табтай бол мөрийг нууна
+}
+document.querySelectorAll(".sec").forEach(b => b.onclick = () => {
+  const g = b.dataset.g, t = document.querySelector(`.tab[data-p="${SEC_LAST[g] || ""}"]`) || document.querySelector(`.tab[data-g="${g}"]`);
+  t.click();
+});
+showSec("home");
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  SEC_LAST[b.dataset.g] = b.dataset.p; showSec(b.dataset.g);
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".pane").forEach(x => x.classList.toggle("on", x.id === "pane-" + b.dataset.p));
   if (b.dataset.p === "book" && !$("pane-book").firstChild) {           // номыг анх нээхэд л ачаална
@@ -1832,7 +1896,7 @@ function renderTGuide() {                                                       
 // ===== 19. УИХ гишүүд: ХАСХОМ мэдүүлэг (буруутгалгүй, зөвхөн тоо) =====
 let MP_P = "", MP_S = "assets", MP_D = -1;                                        // нам, эрэмбийн талбар, чиглэл (-1 = ихээс бага)
 const PCOL = {"Монгол Ардын нам": "#d64545", "Ардчилсан нам": "#2a78d6", "Хүн нам": "#8a5cc2", "Иргэний зориг ногоон нам": "#2e9e5b", "Үндэсний эвсэл": "#c79a1c"};   // намын өнгө
-const mpAmt = v => v == null ? "—" : v >= 1e9 ? fmt(v / 1e9, 2) + " тэрбум₮" : fmt(v / 1e6, 1) + " сая₮";   // ₮ → уншигдах
+const mpAmt = v => v == null ? "—" : v >= 1e12 ? fmt(v / 1e12, 2) + " их наяд₮" : v >= 1e9 ? fmt(v / 1e9, 2) + " тэрбум₮" : fmt(v / 1e6, 1) + " сая₮";   // ₮ → уншигдах
 const chg = v => v == null ? "" : ` <span style="color:${v >= 0 ? "#2e9e5b" : "#c23b3b"};font-size:12px">${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}</span>`;
 const mpLoans = m => (m.years || []).at(-1)?.loans ?? null;                        // сүүлийн оны зээл
 const MP_KEYS = [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Хөрөнгийн өөрчлөлт"], ["loans", "Зээл"], ["name", "Нэр"]];
@@ -1960,6 +2024,48 @@ function renderOd() {
   el.querySelectorAll("[data-od]").forEach(b => b.onclick = () => { OD_T = b.dataset.od; renderOd(); });
 }
 
+// ===== 0. НҮҮР: гол үзүүлэлтийн мөр + ханшийн таамаг + хэсгүүд =====
+function renderHome() {
+  const M = MACRO || {}, OM = ODS.macro || {}, n = (v, d = 1) => v == null ? "—" : Number(v).toLocaleString("en", {maximumFractionDigits: d});
+  const arrow = (v, good) => v == null ? "" : `<span class="${(v > 0) === good ? "dn" : "up"}">${v > 0 ? "▲" : "▼"} ${n(Math.abs(v), 1)}%</span>`;
+  const om = k => (OM[k] || []).at(-1);                                  // opendata.mn-ийн сүүлийн утга [огноо, утга, нэгж]
+  const K = [   // [нэр, утга, тайлбар, дарахад очих таб]
+    ["1 USD (Монголбанк)", M.fx ? n(M.fx.usd, 2) + " ₮" : "—", M.fx ? `${esc(M.fx.date)} · 1 CNY = ${n(M.fx.cny, 2)} ₮` : "", "dash"],
+    ["Инфляц (жилийн)", M.cpi_yoy ? n(M.cpi_yoy.value) + "%" : "—", M.cpi_yoy ? `${esc(M.cpi_yoy.period)} · зорилт 6% (±2)` : "", "prices"],
+    ["Бодлогын хүү", M.policy_rate ? n(M.policy_rate.value, 2) + "%" : "—", M.policy_rate ? `Монголбанк · ${esc(M.policy_rate.period)}` : "", "fin"],
+    ["Гадаад валютын нөөц", M.reserves ? n(M.reserves.value / 1000, 2) + " тэрбум $" : "—", M.reserves ? `${esc(M.reserves.period)} · ${arrow(M.reserves.mom_pct, true)} сард` : "", "fin"],
+    ["Нүүрсний экспорт (сар)", M.coal_month ? n(M.coal_month.value / 1000, 2) + " сая тн" : "—", M.coal_month ? `${esc(M.coal_month.period)} · ${arrow(M.coal_month.yoy_pct, true)} жилд` : "", "dash"],
+    ["Импорт (оны эхнээс)", M.imports_cum ? n(M.imports_cum.value / 1000, 2) + " тэрбум $" : "—", M.imports_cum ? `${esc(M.imports_cum.period)} · ${arrow(M.imports_cum.yoy_pct, false)} жилд` : "", "dash"],
+    ["Урсгал данс", M.current_account ? n(M.current_account.value, 0) + " сая $" : "—", M.current_account ? `${esc(M.current_account.period)} · сөрөг = валют гадагшилсан` : "", "dash"],
+    ["Зэсийн үнэ (дэлхий)", M.metals ? n(M.metals.copper, 0) + " $/тн" : "—", M.metals ? `${esc(M.metals.period)} · алт ${n(M.metals.gold, 0)} $/унц` : "", "dash"],
+    ["Ажилгүйдэл", om("Ажилгүйдэл") ? n(om("Ажилгүйдэл")[1]) + "%" : "—", om("Ажилгүйдэл") ? `${esc(om("Ажилгүйдэл")[0])} · ЭЗБӨЧСТ (opendata.mn)` : "", "pop"],
+    ["Дундаж цалин", ODS.wage ? n(ODS.wage.national, 0) + " мянган ₮" : "—", ODS.wage ? `${esc(ODS.wage.q)} улирал · ҮСХ` : "", "pop"],
+    ["Чанаргүй зээл", om("Чанаргүй зээлийн эзлэх хувь") ? n(om("Чанаргүй зээлийн эзлэх хувь")[1], 2) + "%" : "—", om("Чанаргүй зээлийн эзлэх хувь") ? `${esc(om("Чанаргүй зээлийн эзлэх хувь")[0])} · нийт зээлд` : "", "fin"],
+    ["АНУ-ын ФЕД-ийн хүү", M.fed ? n(M.fed.value, 2) + "%" : "—", M.china_pmi ? `Хятадын PMI ${n(M.china_pmi.value)} (${M.china_pmi.value >= 50 ? "тэлж" : "агшиж"} байна)` : "", "dash"],
+  ];
+  $("home-kpi").innerHTML = K.map(([k, v, t, p]) => `<div class="kpi" data-go="${p}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${t}</div></div>`).join("");
+  $("home-kpi").querySelectorAll("[data-go]").forEach(e => e.onclick = () => goTab(e.dataset.go));
+  $("home-upd").textContent = `Шинэчилсэн: ${(M.updated || "").replace("T", " ").slice(0, 16)} · картыг дарж дэлгэрэнгүйг харна`;
+  // Ханшийн таамаг: загварын төв утга + магадлал
+  const P = (AN?.fx_prob || []), base = M.fx?.usd;
+  $("home-fc").innerHTML = P.length ? `<h3 style="font-size:16px;margin-bottom:4px">🔮 Төгрөгийн ханшийн таамаг (1 USD)</h3>
+    <div class="kpis" style="margin:6px 0">${P.map(f => `<div class="kpi" data-go="dash"><div class="k">${f.months} сарын дараа</div><div class="v">${n(f.center, 0)} ₮</div>
+      <div class="n">${base ? (f.center > base ? "сулрах " : "чангарах ") + n(Math.abs(f.center / base * 100 - 100), 1) + "%" : ""} · чангарах магадлал ${n(f.p_stronger, 0)}%</div></div>`).join("")}</div>
+    <p class="sub">${P[0].thr.slice(0, 4).map(t => `${P[0].months} сард ${n(t.x, 0)}₮-өөс дээш гарах: <b>${n(t.p_above, 0)}%</b>`).join(" · ")}</p>
+    <p class="sub">Загвар: түүхэн хамаарал (нүүрсний экспорт, нөөц, инфляц, ФЕД) + магадлалын тархалт. Таамаг баталгаа биш — шийдвэрийн хэрэгсэл. <a href="#" data-go="dash">Загварыг дэлгэрэнгүй ↗</a> · <a href="#" data-go="prob">Магадлал ↗</a></p>` : "";
+  $("home-fc").querySelectorAll("[data-go]").forEach(e => e.onclick = ev => { ev.preventDefault(); goTab(e.dataset.go); });
+  if (AN?.advice_top) $("home-top").innerHTML = `<b>🎯 Өнөөдрийн гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><a href="#" class="sub" data-go="adv">Айл өрх, бизнес, хөрөнгө оруулагчдад өгөх зөвлөмж ↗</a>`;
+  $("home-top").querySelectorAll("[data-go]").forEach(e => e.onclick = ev => { ev.preventDefault(); goTab(e.dataset.go); });
+  const H = [["econ", "📈 Эдийн засаг", "Ханш, үнэ, инфляц, мөнгө, зээл, хүн ам, өгөгдөл судлаач", "dash"],
+    ["gov", "🏛 Төр, ил тод", "2027 төсөв, Шилэн данс (51 мянган нийлүүлэгч), УИХ гишүүдийн хөрөнгө, ирц, хар жагсаалт", "state"],
+    ["tnd", "📋 Тендер", "Шинэ тендерүүд, татгалзсан шалтгаан, маягт бөглөгч", "tender"],
+    ["dec", "🧭 Шийдвэр, таамаг", "Зөвлөмж, магадлал, зээлийн хүү, байрны үнэ", "adv"],
+    ["lrn", "🎓 Сурах", "Хичээл, макро ном, нэр томьёо, арга зүй", "learn"],
+    ["mkt", "💹 Зах зээл", "Хөрөнгийн бирж, ХАА, уул уурхайн бирж — удахгүй", "mkt"]];
+  $("home-secs").innerHTML = H.map(([g, t, d, p]) => `<div class="hsec" data-go="${p}"><b>${t}</b><span>${d}</span></div>`).join("");
+  $("home-secs").querySelectorAll("[data-go]").forEach(e => e.onclick = () => goTab(e.dataset.go));
+}
+
 // ===== 21. Сайт даяар: хүснэгтийн толгойг дарж эрэмбэлэх (А–Я / их→бага) =====
 // «1.2 тэрбум₮», «35%», «12,500», «2025» гэх мэт утгыг тоо болгон харьцуулна; текст бол монгол цагаан толгойгоор.
 const UNIT = [[/их наяд/, 1e12], [/тэрбум/, 1e9], [/сая/, 1e6], [/мянга/, 1e3]];
@@ -2017,7 +2123,7 @@ function renderB27() {
     <p class="sub">Эх сурвалж: ${B27.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}. Хуулийн нийлбэрүүд зарим газар хоорондоо таардаггүй (дээр тэмдэглэв) — эх хуультай тулгана уу.</p>`;
 }
 
-renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderSup(); renderOd(); renderB27();
+renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderSup(); renderOd(); renderB27(); renderHome();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
