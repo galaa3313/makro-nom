@@ -1399,7 +1399,7 @@
 },
 "1756:2025:6:117": {
 "ok": false,
-"tries": 2,
+"tries": 3,
 "err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1853:2025:6:117": {
@@ -1452,7 +1452,7 @@
 },
 "1590:2025:7:117": {
 "ok": false,
-"tries": 2,
+"tries": 3,
 "err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1823:2025:7:6": {
@@ -1499,8 +1499,8 @@
 },
 "1590:2025:8:117": {
 "ok": false,
-"tries": 2,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"tries": 3,
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1590:2025:8:6": {
 "ok": true,
@@ -1511,7 +1511,7 @@
 "1756:2025:8:117": {
 "ok": false,
 "tries": 2,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1823:2025:8:117": {
 "ok": true,
@@ -1617,8 +1617,8 @@
 },
 "1590:2025:10:117": {
 "ok": false,
-"tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"tries": 2,
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1823:2025:10:6": {
 "ok": true,
@@ -1657,9 +1657,10 @@
 "at": "2026-12-22"
 },
 "2321:2025:10:6": {
-"ok": false,
-"tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"ok": true,
+"rows": 20204,
+"orgs": 51,
+"at": "2026-12-22"
 },
 "2334:2025:10:6": {
 "ok": true,
@@ -1705,8 +1706,8 @@
 },
 "1590:2025:11:117": {
 "ok": false,
-"tries": 1,
-"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+"tries": 2,
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1756:2025:11:117": {
 "ok": false,
@@ -1754,16 +1755,22 @@
 {
 "file": "shilenbulk_20261222-1058_w2.zip",
 "units": 2,
-"rows": 45421,
-"at": "20261222-1058"
+"rows": 6796,
+"at": "20261222-1015"
+},
+{
+"file": "shilenbulk_20261222-1143_w2.zip",
+"units": 2,
+"rows": 63858,
+"at": "20261222-1143"
 }
 ],
 "summary": {
 "forms": 18,
-"units_total": 722,
-"units_done": 268,
-"rows": 1046043,
-"gave_up": 13,
-"left": 454
+"units_total": 721,
+"units_done": 269,
+"rows": 1066247,
+"gave_up": 16,
+"left": 452
 }
 }
