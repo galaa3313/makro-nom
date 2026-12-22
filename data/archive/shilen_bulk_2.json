@@ -27,7 +27,7 @@
 "1756:2026:1:117": {
 "ok": false,
 "tries": 3,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 "1756:2026:1:6": {
 "ok": true,
@@ -74,7 +74,7 @@
 "1590:2026:2:117": {
 "ok": false,
 "tries": 3,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 "1823:2026:2:117": {
 "ok": true,
@@ -151,7 +151,7 @@
 "1756:2026:3:117": {
 "ok": false,
 "tries": 3,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 "1756:2026:3:6": {
 "ok": true,
@@ -312,7 +312,7 @@
 "1756:2026:5:117": {
 "ok": false,
 "tries": 3,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 "1853:2026:5:117": {
 "ok": true,
@@ -383,7 +383,7 @@
 "1756:2026:6:117": {
 "ok": false,
 "tries": 2,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 "1843:2026:6:117": {
 "ok": true,
@@ -508,7 +508,7 @@
 "1590:2026:8:117": {
 "ok": false,
 "tries": 2,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 "1756:2026:8:6": {
 "ok": true,
@@ -585,7 +585,7 @@
 "1756:2026:9:117": {
 "ok": false,
 "tries": 2,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
 },
 "1823:2026:9:6": {
 "ok": true,
@@ -631,8 +631,8 @@
 },
 "1112:2026:10:117": {
 "ok": true,
-"rows": 17293,
-"orgs": 4024,
+"rows": 17294,
+"orgs": 4025,
 "at": "2026-12-22"
 },
 "1116:2026:10:117": {
@@ -682,6 +682,23 @@
 "rows": 4845,
 "orgs": 57,
 "at": "2026-12-22"
+},
+"1863:2026:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2274:2026:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2321:2026:10:6": {
+"ok": false,
+"tries": 1,
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 }
 },
 "batches": [
@@ -692,24 +709,24 @@
 "at": "20261222-0317"
 },
 {
-"file": "shilenbulk_20261222-0358_w2.zip",
-"units": 40,
-"rows": 103784,
-"at": "20261222-0358"
+"file": "shilenbulk_20261222-0438_w2.zip",
+"units": 41,
+"rows": 152604,
+"at": "20261222-0438"
 },
 {
-"file": "shilenbulk_20261222-0522_w2.zip",
-"units": 11,
-"rows": 70142,
-"at": "20261222-0522"
+"file": "shilenbulk_20261222-0603_w2.zip",
+"units": 18,
+"rows": 58990,
+"at": "20261222-0603"
 }
 ],
 "summary": {
 "forms": 18,
 "units_total": 731,
-"units_done": 108,
-"rows": 457853,
+"units_done": 110,
+"rows": 457854,
 "gave_up": 4,
-"left": 623
+"left": 621
 }
 }
