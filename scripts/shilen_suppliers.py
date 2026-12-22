@@ -19,28 +19,40 @@ y = today.year
 # 1–2-р сард өмнөх бүтэн жил (цөөн долоо хоногийн өгөгдөл төөрөгдүүлэхээс сэргийлнэ)
 fr, to = (f"{y-1}-01-01", f"{y-1}-12-31") if today.strftime("%m-%d") < "03-01" else (f"{y}-01-01", today.isoformat())
 
-def page(n):
-    """Нэг хуудас татах; хоосон шүүлтүүрүүдийг заавал явуулна (үгүй бол 400)."""
-    p = {"page": n, "size": SIZE, "startDate": fr, "endDate": to, "supplierType": "", "ezaType": "", "registerNo": "", "orgName": ""}
+def page(n, size):
+    """Нэг хуудас татах; хоосон шүүлтүүрүүдийг заавал явуулна (үгүй бол 400). Алдаа бол None."""
+    p = {"page": n, "size": size, "startDate": fr, "endDate": to, "supplierType": "", "ezaType": "", "registerNo": "", "orgName": ""}
     for t in range(3):                       # түр алдаанд 3 удаа оролдоно
-        r = requests.get(URL, params=p, headers=H, timeout=180)
+        try:
+            r = requests.get(URL, params=p, headers=H, timeout=180)
+        except requests.RequestException:
+            time.sleep(10 * (t + 1)); continue
         if r.status_code in (403, 429): sys.exit(f"Шилэн данс {r.status_code} — зогсов")
         if r.ok: return r.json()
         time.sleep(10 * (t + 1))
-    r.raise_for_status()
+    return None
 
-rows, n, total = [], 0, None
-while True:
-    d = page(n)
-    total = d.get("totalElements", total)
-    for c in d.get("content") or []:
+# Офсетоор (хэддүгээр мөрөөс) явна: том хуудас алдаа өгвөл тэр хэсгийг жижиг хуудсаар (500→100→20) дахин татна
+rows, off, total, skipped = [], 0, None, 0
+while total is None or off < total:
+    got = None
+    for size in (SIZE, 100, 20):
+        if off % size: continue              # офсет нь хуудасны хэмжээнд хуваагдах ёстой
+        got = page(off // size, size)
+        if got is not None: break
+    if got is None:                          # 20-оор ч болохгүй бол тэр 20 мөрийг алгасаад цааш
+        skipped += 20; off += 20; continue
+    total = got.get("totalElements", total)
+    cont = got.get("content") or []
+    for c in cont:
         rows.append([(c.get("name") or "").strip(), c.get("register") or "", float(c.get("amount") or 0), int(c.get("count") or 0)])
-    if d.get("last") or not d.get("content"): break
-    n += 1; time.sleep(PAUSE)
+    if not cont: break
+    off += len(cont); time.sleep(PAUSE)
+print("алгассан мөр:", skipped)
 
 if len(rows) < 1000: sys.exit(f"Цөөн мөр ({len(rows)}) — хуучныг үлдээв")
 rows.sort(key=lambda r: -r[2])               # их дүнгээс бага руу
-meta = {"updated": today.isoformat(), "from": fr, "to": to, "total": total, "n": len(rows), "sum": round(sum(r[2] for r in rows)),
+meta = {"updated": today.isoformat(), "from": fr, "to": to, "total": total, "n": len(rows), "skipped": skipped, "sum": round(sum(r[2] for r in rows)),
         "cols": ["нэр", "регистр", "дүн ₮", "гүйлгээний тоо"],
         "source": "Шилэн данс (shilendans.gov.mn/supplier) — төрийн сангаас бэлтгэн нийлүүлэгчид хийсэн төлбөр"}
 json.dump({**meta, "rows": rows}, open(os.path.join(ROOT, "data", "shilen_suppliers.json"), "w", encoding="utf-8"),
