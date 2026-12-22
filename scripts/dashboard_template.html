@@ -72,11 +72,16 @@
   th.srt{cursor:pointer;user-select:none;white-space:nowrap} th.srt::after{content:" ⇅";opacity:.35;font-size:11px} th.srt.asc::after{content:" ▲";opacity:1} th.srt.desc::after{content:" ▼";opacity:1}  /* дарж эрэмбэлэх толгой */
   .sortbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13.5px} .sortbar .lbl{color:var(--mut)}  /* эрэмбийн самбар */
   .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer} .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-  .mp{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc,#999);border-radius:12px;margin:8px 0;padding:10px 12px}  /* гишүүний карт */
+  .mp{display:grid;grid-template-columns:30px 48px 1fr;align-items:start;gap:4px 10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc,#999);border-radius:12px;margin:8px 0;padding:10px 12px}  /* гишүүний карт */
   .mp .rk{font:600 18px/1.2 ui-monospace,monospace;color:var(--mut);text-align:right}
   .mp .nm{font-weight:650;font-size:15.5px} .mp .meta{color:var(--mut);font-size:12.5px}
   .mp .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px} .mp .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em} .mp .v{font:600 15px ui-monospace,monospace}
   .mp .bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden} .mp .bar i{display:block;height:100%;background:var(--pc,#2a78d6)}
+  /* Гишүүний дүрс: нэрийн үсэг + намын өнгө (зураг хуулахгүй) */
+  .mp .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 system-ui;color:#fff;background:linear-gradient(135deg,var(--pc,#999),color-mix(in srgb,var(--pc,#999) 55%,#000));box-shadow:0 2px 6px color-mix(in srgb,var(--pc,#999) 35%,transparent);letter-spacing:.02em;text-decoration:none}
+  .mp .av:hover{transform:scale(1.06)} .mp .rk{padding-top:12px}
+  .mp .pl{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin-top:4px;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+  .mp .pl:hover{border-color:var(--acc)}
   .mp details{grid-column:1/-1} .mp summary{cursor:pointer;color:var(--acc);font-size:13px}
   .les,.gl{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 12px}
   .les summary,.gl summary{cursor:pointer} .les summary .s,.gl summary .s{display:block;color:var(--mut);font-size:13.5px;margin-top:3px;font-weight:400}
@@ -1851,11 +1856,15 @@ function renderMps() {
   $("mp-list").innerHTML = `<p class="sub">${L.length} гишүүн харагдаж байна</p>` + L.map((m, i) => {
     const o = odd(m), pc = PCOL[m.party] || "#999";
     const yrs = (m.years || []).map(y => `<tr${y.unit_suspect ? ' style="opacity:.6"' : ""}><td>${y.year}${y.unit_suspect ? " ⚠" : ""}</td><td>${mpAmt(y.assets)}</td><td>${mpAmt((y.income_own || 0) + (y.income_family || 0))}</td><td>${mpAmt(y.loans)}</td></tr>`).join("");
-    return `<div class="mp" style="--pc:${pc}"><div class="rk">${i + 1}</div><div>
+    // Нэрийн үсэг: «Сандаг Бямбацогт» → «СБ» (овог + нэрийн эхний үсэг)
+    const ini = (m.name || "?").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    return `<div class="mp" style="--pc:${pc}"><div class="rk">${i + 1}</div>
+      <a class="av" href="${esc(m.profile)}" target="_blank" rel="noopener" title="parliament.mn дээрх албан ёсны зураг, танилцуулга">${esc(ini)}</a><div>
       <div class="nm">${esc(m.name)}</div>
       <div class="meta">${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) : "намын жагсаалт"}${m.last_year ? " · " + m.last_year + " оны мэдүүлэг" : " · мэдүүлэг олдсонгүй"}${o ? " · ⚠ нэгж шалгах" : ""}</div>
       <div class="nums"><div><div class="k">Хөрөнгө</div><div class="v">${mpAmt(m.assets)}${chg(m.assets_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.assets || 0) / mxA * 100)}%"></i></div></div>
-        <div><div class="k">Орлого (гэр бүлийн хамт)</div><div class="v">${mpAmt(m.income)}${chg(m.income_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.income || 0) / mxI * 100)}%"></i></div></div></div></div>
+        <div><div class="k">Орлого (гэр бүлийн хамт)</div><div class="v">${mpAmt(m.income)}${chg(m.income_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.income || 0) / mxI * 100)}%"></i></div></div></div>
+      <a class="pl" href="${esc(m.profile)}" target="_blank" rel="noopener">👤 Зураг, танилцуулга — parliament.mn ↗</a></div>
       <details><summary>Он бүрээр, эх сурвалж</summary>
         ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
         ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}
