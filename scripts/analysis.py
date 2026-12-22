@@ -348,6 +348,8 @@ if wa:
     for s in wa["series"]:
         if not any(w in x.lower() for x in s["k"] for w in ("total", "both", "national average")):
             continue
+        if any(x.lower() in ("male", "female") for x in s["k"]):           # засвар: эрэгтэй/эмэгтэйн цуваа «Улсын дүн»-г дарж бичдэг байсан
+            continue
         vals = [(t, v) for t, v in zip(wa["times"], s["v"]) if v is not None]
         if vals:
             reg_name = next((x for x in s["k"] if not any(w in x.lower() for w in ("total", "both", "male", "female", "national average"))), "Total")
@@ -389,7 +391,8 @@ for lx in range(0, 10):                                                # хан�
     if coef[1] > 0 and coef[2] > 0 and (bestfit is None or r2 > bestfit["r2"]):
         bestfit = {"lag": lx, "a": float(coef[0]), "bx": float(coef[1]), "bf": float(coef[2]), "r2": float(r2)}
 if bestfit and "fuel" in OUT:
-    fpct = OUT["fuel"]["scenarios"][0]["pct"]
+    # засвар: ХҮИ-д 11-р сарын үнэ (ai92) орсон тул 12 сарын шатахууны өөрчлөлтийг түүнээс тооцно (12-р сарын бууралтыг оруулна)
+    fpct = (OUT["fuel"]["scenarios"][0]["price"] / OUT["fuel"]["ai92"] - 1) * 100
     c_fx, c_fu = bestfit["bx"] * FC, bestfit["bf"] * fpct
     # Загварын тогтмол (a) нь урт хугацааны дундаж; одоогийн инфляцаас 12 сард хагас нь «буцна» гэж үзэв
     model_val = bestfit["a"] + c_fx + c_fu
@@ -439,8 +442,8 @@ sector("🏠", "Өрх гэр бүл", f"Инфляц {pi:.0f}% → {cpi_fc:.0f}
        f"Бодлогын хүү {po['current']:.1f}% → хүлээгдэх {exp_pol:.1f}%, Тейлор {po['taylor']:.0f}%. Зээлийн хүү ≈ бодлогын хүү + {L.get('spread', 5.5):.1f} пп.", "hiih"),
     it("Хадгаламжаа төгрөг/долларт хуваа", "Одоо",
        f"Долларын хадгаламжийн төгрөгөөрх өгөөж ≈ долларын хүү + {FC:.1f}%. Ханш 3,800₮ давах магадлал {p3800:.0f}%. Нэг валютад бүгдийг бүү тавь.", "anhaar"),
-    it("Бензиний зардлаа +5–10%-иар төсөвлө", "2027 он",
-       f"АИ-92 {F.get('ai92', 0):,}₮ → ≈{F['scenarios'][0]['price']:,}₮ (Brent хэвээр), Brent +20% бол ≈{F['scenarios'][1]['price']:,}₮.".replace(",", ","), "anhaar"),
+    it(f"Бензиний зардлаа одоогийн үнээс +{F['scenarios'][0]['pct']:.0f}–{F['scenarios'][1]['pct']:.0f}%-иар төсөвлө", "2027 он",
+       f"АИ-92 одоо {F.get('now') or F.get('ai92', 0):,.0f}₮ → ≈{F['scenarios'][0]['price']:,}₮ (+{F['scenarios'][0]['pct']:.1f}%, Brent хэвээр), Brent +20% бол ≈{F['scenarios'][1]['price']:,}₮ (+{F['scenarios'][1]['pct']:.1f}%).", "anhaar"),
 ])
 sector("🛒", "Жижиглэн худалдаа, хүнсний дэлгүүр", f"Импортын бараа ханшаас {fl} сар хүртэл хоцорч үнэ нэмэгдэнэ → эрт худалдан авалт маржин хамгаална.", [
     it(f"Импортын гурил, будаа, тосны нөөцийг 2–3 сараар нэмэгдүүл", "Ханш 3,650₮ давмагц",
@@ -458,7 +461,7 @@ sector("🏗", "Барилга, барилгын материал", f"Матер
     it(f"Улирлын материалаа (цемент, арматур, дулаалга) {MN_M[cem['low'] - 1]}–3-р сард урьдчилан ав", "1–3-р сар",
        f"Цемент {MN_M[cem['low'] - 1]}д хямд, {MN_M[cem['high'] - 1]}д үнэтэй (зөрүү ≈{cem['amp']:.0f}%). Хаврын барилгын улирал эхлэхэд эрэлт, үнэ өснө.", "hiih"),
     it("Захиалагчтай гэрээнд материалын үнийн индексжүүлэлтийн заалт оруул", "Гэрээ бүрт",
-       f"Ханш +{FC:.1f}%, дизель +{G.get('Diesel', {}).get('yoy', 0):.0f}% жилд. Тогтмол үнийн гэрээ = ашиг алдах эрсдэл.", "hiih"),
+       f"Ханш +{FC:.1f}% хүлээгдэж байна; дизель өнгөрсөн жилд +{G.get('Diesel', {}).get('yoy', 0):.0f}% өссөн (үнэ хэлбэлзэл их). Тогтмол үнийн гэрээ = ашиг алдах эрсдэл.", "hiih"),
     it("Урьдчилгаа төлбөрийг нэмэгдүүлж, урьдчилсан борлуулалт хий", "Одоо",
        f"Шинэ байр 1м² нэрлэсэн {sgnf(h_new['fc_pct'] if h_new else 0)}%, бодитоор {sgnf(h_new['real_fc'] if h_new else 0)}%. Мөнгө хурдан эргэлдүүлэх нь инфляцаас хамгаална.", "hiih"),
     it("Импортын материалыг доллараар үе шаттай худалдан ав (бүгдийг нэг дор биш)", "Сар бүр",
@@ -480,7 +483,7 @@ sector("📦", "Импортлогч", f"Ханшийн эрсдэл {risk}: 12 
 sector("⛏", "Экспортлогч, уул уурхай", "Төгрөг сулрах нь орлогыг төгрөгөөр өсгөнө, гэхдээ дотоод зардал (шатахуун, цалин) ч өснө.", [
     it("Долларын орлогоо бүгдийг нэг дор бүү хөрвүүл, хэрэгцээгээрээ үе шаттай", "Сар бүр",
        f"Ханш +{FC:.1f}% хүлээгдэж байна; хүлээх нь дунджаар ашигтай, гэхдээ чангарах магадлал {p12['p_stronger']:.0f}%.", "anhaar"),
-    it("Дизелийн зардлыг 10–15%-иар өндөр төсөвлө", "2027", f"Дизель жилд {sgnf(G.get('Diesel', {}).get('yoy', 0))}%.", "anhaar"),
+    it("Дизелийн зардлаа одоогийн үнээр төсөвлө, огцом өсөлтөд нөөц үлдээ", "2027", (lambda D: f"Дизель одоо {D.get('now', 0):,.0f}₮; 12 сард төв таамаг ≈{D['central']['price']:,.0f}₮ ({D['central']['pct']:+.0f}%), хямрал үргэлжилбэл ≈{max(x['price'] for x in D['scenarios']):,.0f}₮ ({max(x['pct'] for x in D['scenarios']):+.0f}%). Өнгөрсөн жилд +{D.get('yoy', 0):.0f}% өссөн." if D.get('central') else "")(OUT.get("diesel", {})), "anhaar"),
 ])
 sector("🐑", "Мал аж ахуй, газар тариалан", "Махны үнэ ханшаас бус улирал, экспортоос хамаарна.", [
     it(f"Махаа {MN_M[mut['high'] - 1]} орчим (үнэтэй үед) борлуул, боломжтой бол хөлдөөж хадгал", f"{MN_M[mut['high'] - 1]}",
@@ -637,7 +640,10 @@ FIN["mortgage"] = {"period": mo[-1][0] if mo else None, "total_bn": round(last(m
                    "bank_bn": round(last(mb_) / 1000) if mb_ else None, "prog_bn": round(last(mp) / 1000) if mp else None,
                    "overdue_pct": round(100 * last(md) / last(mo), 2) if md and mo else None,
                    "npl_pct": round(100 * last(mn_) / last(mo), 2) if mn_ and mo else None,
-                   "share_of_loans": round(100 * last(mo) / last(tot), 1) if mo and tot else None}
+                   "share_of_loans": None}
+_mik = sum(last(x) or 0 for x in (ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › ОСИСТТБ Хөтөлбөрийн эх үүсвэр › МИК ТЗК-д шилжсэн зээл"), ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › Бусад эх үүсвэр › МИК-д шилжсэн зээл")) if x)
+if mo and tot:   # засвар: МИК-д шилжсэн зээл банкны 50.8 их наядад ороогүй тул хасаж харьцуулна
+    FIN["mortgage"].update(mik_bn=round(_mik / 1000), onbal_bn=round((last(mo) - _mik) / 1000), share_of_loans=round(100 * (last(mo) - _mik) / last(tot), 1))
 # 10.5 Засгийн газрын өр, гадаад өр (улирлаар)
 gd = {k: ser("gov_debt", k) for k in ("Total", "General government domestic debt", "General government foreign debt1", "Debt securities", "Loans", "Government guarantee")}
 ed = {k: ser("ext_debt", k) for k in ("Total", "General government", "Central Bank", "Deposit-taking corporations, except the Central Bank", "Other sectors", "Direct investment: Intercompany lending")}
