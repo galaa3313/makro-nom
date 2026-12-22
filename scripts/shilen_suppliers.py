@@ -19,7 +19,7 @@ y = today.year
 # 1–2-р сард өмнөх бүтэн жил (цөөн долоо хоногийн өгөгдөл төөрөгдүүлэхээс сэргийлнэ)
 fr, to = (f"{y-1}-01-01", f"{y-1}-12-31") if today.strftime("%m-%d") < "03-01" else (f"{y}-01-01", today.isoformat())
 
-LIMIT = 12000                                # сервер ~12,400-аас цааших мөрийг өгдөггүй → хугацааг хуваана
+LIMIT = 1500                                 # нэг цонхонд үүнээс олон мөр бол хугацааг хуваана → бүгд нэг хуудсанд багтана
 
 def page(n, size, d1, d2):
     """Нэг хуудас татах (d1–d2 хугацаанд); хоосон шүүлтүүрүүдийг заавал явуулна. Алдаа бол None."""
@@ -34,30 +34,24 @@ def page(n, size, d1, d2):
         time.sleep(10 * (t + 1))
     return None
 
+MISS = []                                    # бүрэн авч чадаагүй цонхнууд (лог, json-д бичнэ)
 def window(d1, d2):
-    """Нэг хугацааны бүх мөр. Хэтэрхий олон бол хоёр хуваана (рекурс)."""
-    first = page(0, 20, d1, d2)
-    if first is None: return None
-    tot = first.get("totalElements") or 0
+    """d1–d2 хугацааны бүх мөр. Олон бол хоёр хуваана; дутуу ирвэл 3 удаа дахин оролдоод хуваана."""
     a, b = dt.date.fromisoformat(d1), dt.date.fromisoformat(d2)
-    if tot > LIMIT and a < b:                # хязгаараас их → хугацааг хагаслана
+    def split():
         m = a + (b - a) // 2
-        L, R = window(d1, m.isoformat()), window((m + dt.timedelta(days=1)).isoformat(), d2)
-        return None if L is None or R is None else L + R
-    out, off = [], 0
-    while off < tot:
-        got = None
-        for size in (SIZE, 500, 100):
-            if off % size: continue
-            got = page(off // size, size, d1, d2)
-            if got is not None: break
-        if got is None:
-            print(f"  ⚠ {d1}–{d2}: {len(out)}/{tot} дээр зогсов"); return out
-        cont = got.get("content") or []
-        if not cont: break
-        out += cont; off += len(cont); time.sleep(PAUSE)
-    print(f"  {d1}–{d2}: {len(out)}/{tot}")
-    return out
+        return window(d1, m.isoformat()) + window((m + dt.timedelta(days=1)).isoformat(), d2)
+    best = []
+    for t in range(3):
+        got = page(0, SIZE, d1, d2); time.sleep(PAUSE)
+        if got is None: continue
+        tot, cont = got.get("totalElements") or 0, got.get("content") or []
+        if tot > LIMIT and a < b: return split()
+        if len(cont) >= min(tot, SIZE): return cont      # бүрэн ирсэн
+        if len(cont) > len(best): best = cont
+    if a < b: return split()                 # дутуу хэвээр → жижиг цонхоор
+    MISS.append([d1, len(best)]); print(f"  ⚠ {d1}: {len(best)} мөр (дутуу байж магадгүй)")
+    return best
 
 # Сар бүрээр татаж, регистрээр нэгтгэнэ (нэг байгууллага олон сард гарна → дүн, тоог нэмнэ)
 agg, total, skipped = {}, 0, 0
@@ -65,6 +59,7 @@ a, end = dt.date.fromisoformat(fr), dt.date.fromisoformat(to)
 while a <= end:
     b = min(end, (a.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1))   # сарын сүүлч
     part = window(a.isoformat(), b.isoformat()) or []
+    print(f"  {a}–{b}: {len(part)} мөр")
     for c in part:
         k = c.get("register") or (c.get("name") or "").strip()
         r = agg.setdefault(k, [(c.get("name") or "").strip(), c.get("register") or "", 0.0, 0])
@@ -77,7 +72,7 @@ print("нэгтгэсэн:", len(rows), "/", total)
 
 if len(rows) < 1000: sys.exit(f"Цөөн мөр ({len(rows)}) — хуучныг үлдээв")
 rows.sort(key=lambda r: -r[2])               # их дүнгээс бага руу
-meta = {"updated": today.isoformat(), "from": fr, "to": to, "total": total, "n": len(rows), "skipped": skipped, "sum": round(sum(r[2] for r in rows)),
+meta = {"updated": today.isoformat(), "from": fr, "to": to, "total": total, "n": len(rows), "skipped": skipped, "miss": MISS, "sum": round(sum(r[2] for r in rows)),
         "cols": ["нэр", "регистр", "дүн ₮", "гүйлгээний тоо"],
         "source": "Шилэн данс (shilendans.gov.mn/supplier) — төрийн сангаас бэлтгэн нийлүүлэгчид хийсэн төлбөр"}
 json.dump({**meta, "rows": rows}, open(os.path.join(ROOT, "data", "shilen_suppliers.json"), "w", encoding="utf-8"),
