@@ -1708,8 +1708,8 @@
 },
 "1756:2024:3:117": {
 "ok": false,
-"tries": 2,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"tries": 3,
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1843:2024:3:117": {
 "ok": true,
@@ -1936,7 +1936,7 @@
 "1590:2024:7:117": {
 "ok": false,
 "tries": 2,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1756:2024:7:117": {
 "ok": false,
@@ -2138,6 +2138,185 @@
 "ok": false,
 "tries": 1,
 "err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+},
+"1756:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1823:2024:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1843:2024:10:117": {
+"ok": true,
+"rows": 233,
+"orgs": 202,
+"at": "2026-12-22"
+},
+"1853:2024:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2274:2024:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2321:2024:10:6": {
+"ok": true,
+"rows": 33491,
+"orgs": 59,
+"at": "2026-12-22"
+},
+"2334:2024:10:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2334:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2853:2024:10:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1112:2024:11:117": {
+"ok": true,
+"rows": 13810,
+"orgs": 3721,
+"at": "2026-12-22"
+},
+"1116:2024:11:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1310:2024:11:6": {
+"ok": true,
+"rows": 2251,
+"orgs": 32,
+"at": "2026-12-22"
+},
+"1351:2024:11:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1354:2024:11:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1590:2024:11:117": {
+"ok": false,
+"tries": 1,
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+},
+"1756:2024:11:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1823:2024:11:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1843:2024:11:6": {
+"ok": true,
+"rows": 12,
+"orgs": 5,
+"at": "2026-12-22"
+},
+"1863:2024:11:6": {
+"ok": true,
+"rows": 1814,
+"orgs": 31,
+"at": "2026-12-22"
+},
+"1894:2024:11:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1894:2024:11:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2321:2024:11:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2334:2024:11:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2853:2024:11:117": {
+"ok": true,
+"rows": 3425,
+"orgs": 274,
+"at": "2026-12-22"
+},
+"3553:2024:11:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1116:2024:12:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1310:2024:12:6": {
+"ok": true,
+"rows": 2896,
+"orgs": 33,
+"at": "2026-12-22"
+},
+"1314:2024:12:117": {
+"ok": true,
+"rows": 4341,
+"orgs": 730,
+"at": "2026-12-22"
+},
+"1314:2024:12:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1354:2024:12:117": {
+"ok": true,
+"rows": 23063,
+"orgs": 1654,
+"at": "2026-12-22"
 }
 },
 "batches": [
@@ -2190,18 +2369,24 @@
 "at": "20261222-1305"
 },
 {
-"file": "shilenbulk_20261222-1428_w0.zip",
-"units": 15,
-"rows": 35055,
-"at": "20261222-1428"
+"file": "shilenbulk_20261222-1346_w0.zip",
+"units": 33,
+"rows": 74677,
+"at": "20261222-1346"
+},
+{
+"file": "shilenbulk_20261222-1512_w0.zip",
+"units": 49,
+"rows": 142982,
+"at": "20261222-1512"
 }
 ],
 "summary": {
 "forms": 18,
-"units_total": 678,
-"units_done": 334,
-"rows": 879655,
-"gave_up": 21,
-"left": 344
+"units_total": 674,
+"units_done": 363,
+"rows": 964991,
+"gave_up": 23,
+"left": 311
 }
 }
