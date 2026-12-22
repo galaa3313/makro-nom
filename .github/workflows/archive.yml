@@ -80,7 +80,7 @@ jobs:
   shilen:
     if: (github.event_name == 'schedule' && github.event.schedule == '7 * * * *') || (github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'shilen')
     runs-on: ubuntu-latest
-    timeout-minutes: 100            # том байгууллага (яам) 20–30 мин үргэлжилдэг тул нөөц хугацаа
+    timeout-minutes: 75             # 40 мин татна + удаан хүсэлтэд нөөц
     strategy:
       fail-fast: false
       matrix: { shard: [0, 1, 2] }                 # 3 ажилтан зэрэг (тус бүр секундэд 1 хүсэлт)
@@ -91,7 +91,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install requests
       - name: Шилэн данс архивлах
-        run: python scripts/archive_shilen.py --max-minutes 40 --shard ${{ matrix.shard }} --shards 3
+        # Бөөнөөр: нэг хүсэлтээр бүх байгууллагын нэг маягт/сар/бүлэг (хуучин 1-1-ээр асуудаг аргаас ~100× хурдан)
+        run: python scripts/archive_shilen_bulk.py --max-minutes 40 --shard ${{ matrix.shard }} --shards 3
       - name: Release-д байршуулах
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -106,7 +107,7 @@ jobs:
       - name: Явцыг хадгалах
         run: |
           git config user.name "macro-bot"; git config user.email "macro-bot@users.noreply.github.com"
-          git add data/archive/shilen_state_${{ matrix.shard }}.json data/archive/status.html
+          git add data/archive/shilen_bulk_${{ matrix.shard }}.json data/archive/status.html
           git diff --cached --quiet || git commit -m "Шилэн данс архив: $(date -u +%F-%H%M)"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
 
@@ -137,11 +138,9 @@ jobs:
         run: |
           LEFT=$(python3 - <<'PY'
           import json, glob
-          done, total = {}, 0
-          for f in glob.glob("data/archive/shilen_state_*.json"):
-              s = json.load(open(f)); done.update(s.get("done", {})); total = max(total, len(s.get("orgs", [])) * 5)
-          print(max(0, total - len(done)) if total else 1)
+          fs = glob.glob("data/archive/shilen_bulk_*.json")
+          print(sum(json.load(open(f)).get("summary", {}).get("left", 1) for f in fs) if fs else 1)
           PY
           )
-          echo "Шилэн данс үлдсэн байгууллага-он: $LEFT"
+          echo "Шилэн данс үлдсэн нэгж (маягт×сар×бүлэг): $LEFT"
           if [ "$LEFT" -gt 0 ]; then sleep 60; gh workflow run archive.yml -f source=shilen; else echo "✅ Шилэн данс бүрэн дууссан — гинж зогслоо"; fi
