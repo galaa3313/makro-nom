@@ -50,7 +50,7 @@ _trails = {t for v in r.values() for t in v.get("trail", [])}
 _folder = sum(1 for v in r.values() if not v.get("ok") and v.get("name") in _trails)   # дотроо дэд тайлантай хавтас (өөрөө өгөгдөлгүй — зөв)
 _mtot = (len(r) - _folder) or 1                                     # жинхэнэ тайлангийн тоо
 rows.append(["🏦 Монголбанк (stat.mongolbank.mn)", _mok, _mtot, "тайлан", *rel_size("mb-archive"),
-             f"{_folder} хавтсыг тоолоогүй (дотрох тайлангууд нь архивт бий). Үлдсэн {_mtot - _mok} нь ихэвчлэн «Хүйсээр ангилсан үзүүлэлтүүд» — засаж байна"])
+             f"{_folder} хавтсыг тоолоогүй (дотрох тайлангууд нь архивт бий). Үлдсэн {_mtot - _mok} нь «Хүйсээр ангилсан үзүүлэлтүүд»: Монголбанкны API «тохирох үр дүн олдсонгүй» гэж хариулдаг (6 хувилбараар шалгасан)"])
 # Шилэн данс — шинэ бөөнөөр татах арга (shilen_bulk_*.json): маягт × сар × бүлэг
 _bk = [json.load(open(f, encoding="utf-8")).get("summary", {}) for f in sorted(glob.glob(os.path.join(A, "shilen_bulk_*.json")))]
 if _bk:
