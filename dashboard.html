@@ -1171,16 +1171,8 @@ function renderFin() {
     Ханш ${fmt(D.breakeven_fx, 1)}%-иас их сулрах магадлал ${fmt(D.p_fx_wins, 0)}%.</div>
     <div class="formula"><b>Бодлогын хүү өөрчлөгдвөл:</b> хадгаламжийн хүү ≈ бодлогын хүүгийн өөрчлөлтийн ${fmt(D.beta_policy * 100, 0)}%-ийг дагадаг.
     Хүлээгдэх бодлогын хүүгээр үлдэгдлийн дундаж хүү ${fmt(D.mnt, 2)}% → <b>${fmt(D.exp_mnt, 2)}%</b>.</div>`;
-  // Зээл салбараар
-  if (L) $("fin-loans").innerHTML = `<div class="live" style="margin:8px 0">
-      <div class="it"><div class="l">Нийт зээлийн үлдэгдэл</div><div class="v">${tn(L.total_bn)}</div><div class="s">${mnName(L.period)} · жилд ${sgn(L.yoy)}%</div></div>
-      <div class="it"><div class="l">Иргэд / Хувийн байгууллага</div><div class="v">${tn(L.indiv_bn)}</div><div class="s">байгууллага ${tn(L.private_bn)}</div></div>
-      <div class="it"><div class="l">Чанаргүй зээл</div><div class="v ${L.npl > 8 ? "neg" : ""}">${fmt(L.npl, 1)}%</div><div class="s">иргэд ${fmt(L.npl_indiv, 1)}% · байгууллага ${fmt(L.npl_private, 1)}%</div></div>
-      <div class="it"><div class="l">Шинэ зээлийн хүү (₮)</div><div class="v">${fmt(R.mnt_new, 1)}%</div><div class="s">иргэд ${fmt(R.indiv, 1)}% · байгууллага ${fmt(R.private, 1)}%</div></div></div>
-    <table><tr><th>Салбар</th><th class="n">Үлдэгдэл</th><th class="n">Эзлэх хувь</th><th class="n">Жилд</th></tr>
-    ${L.sectors.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${bn(s.bn)}</td><td class="n"><div class="pbar" style="grid-template-columns:1fr 44px;margin:0"><div class="tr"><i style="width:${Math.min(100, s.share * 3)}%;background:var(--acc)"></i></div><b>${fmt(s.share, 1)}%</b></div></td>
-      <td class="n ${s.yoy > 20 ? "neg" : ""}">${sgn(s.yoy)}%</td></tr>`).join("")}</table>
-    <p class="sub" style="font-size:12.5px">«Бусад» = салбар тодорхойгүй зээл (ихэвчлэн иргэдийн цалин, тэтгэврийн, хэрэглээний зээл).</p>`;
+  // Зээл: эхлээд нийт дүн, дараа нь 2 өөр огтлолоор задлах (renderLoans)
+  if (L) renderLoans(L, M, R);
   // Ипотек
   if (M) $("fin-mort").innerHTML = `<div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Нийт үлдэгдэл</div><div class="v">${tn(M.total_bn)}</div><div class="s">${mnName(M.period)} · жилд ${sgn(M.yoy)}%</div></div>
@@ -2460,6 +2452,47 @@ function renderDebt(X) {
     ${P.map(([n, v, c, w, who]) => `<tr><td><b style="color:${c}">■</b> <b>${n}</b></td><td class="n">${usdT(v)}<div class="sub">${fmt(100 * v / E.Total, 0)}%</div></td><td>${w}</td><td>${who}</td></tr>`).join("")}</table></div>
   <div class="formula">Яагаад чухал вэ? Гадаад өр бүрийг <b>доллараар</b> төлнө → төлөхийн тулд доллар гадагшилна → <b>төгрөг сулрах</b> дарамт үүснэ. Харин компани хоорондын зээлийг ихэвчлэн экспортын орлогоосоо төлдөг тул эрсдэл нь харьцангуй бага.</div>
   <p class="sub">Тэмдэглэл: ①-ийн «гадаад өр» (Сангийн яам, төгрөгөөр) болон ②-ын «Засгийн газар» (Монголбанкны гадаад өрийн статистик, доллараар) нь хамрах хүрээ, ханшийн тооцоо өөр тул яг тэнцүү гарахгүй.</p>`;
+}
+
+// ===== Банкны зээл: ерөнхий зураг → «хэн зээлсэн» → «юунд зарцуулсан» =====
+function renderLoans(L, M, R) {
+  const t = v => fmt(v / 1000, 1) + " их наяд ₮", pc = v => fmt(100 * v / L.total_bn, 0) + "%";
+  const bar = parts => `<div style="display:flex;height:30px;border-radius:8px;overflow:hidden;margin:8px 0 6px">${parts.map(([n, v, c]) => `<div title="${n}: ${pc(v)}" style="flex:${v};background:${c};color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap">${100 * v / L.total_bn >= 8 ? pc(v) : ""}</div>`).join("")}</div>`;
+  const leg = parts => `<div class="legend">${parts.map(([n, v, c]) => `<span><b style="color:${c}">■</b> ${n}: <b>${t(v)}</b> (${pc(v)})</span>`).join("")}</div>`;
+  const oth = Math.max(0, L.total_bn - L.indiv_bn - L.private_bn);            // иргэд, хувийн байгууллагаас бусад (төр г.м.)
+  const mort = M?.total_bn || 0, cons = L.indiv_bn - mort;                    // иргэдийн зээл = ипотек + бусад иргэдийн зээл
+  const W = [["Иргэд: ипотек", mort, "#1d4ed8"], ["Иргэд: бусад зээл", cons, "#60a5fa"], ["Хувийн байгууллага", L.private_bn, "#f59e0b"], ["Бусад", oth, "#94a3b8"]];
+  const nm = n => n === "Бусад" ? "Салбар заагаагүй" : n;                   // «Бусад» = салбар заагаагүй (ихэвчлэн иргэдийн зээл)
+  const S = L.sectors.slice(0, 6), rest = L.total_bn - S.reduce((a, x) => a + x.bn, 0);   // эхний 6 салбар + үлдсэн
+  const COL = ["#64748b", "#dc2626", "#7c3aed", "#f59e0b", "#059669", "#0891b2", "#cbd5e1"];
+  const SP = [...S.map((x, i) => [nm(x.name).split(",")[0], x.bn, COL[i]]), ["Бусад салбарууд", rest, COL[6]]];
+  $("fin-loans").innerHTML = `<p class="sub">${mnName(L.period)} · Монголбанк</p>
+  <div class="box"><b>Эхлээд ерөнхий зураг</b>
+    <div style="font-size:28px;font-weight:750;margin:4px 0">${t(L.total_bn)}</div>
+    <div class="sub">Монголын бүх банкнаас иргэд, байгууллагын авсан, хараахан төлөөгүй байгаа зээлийн нийт дүн · жилд <b>${sgn(L.yoy)}%</b>${AN?.demo?.pop ? ` · хүн бүрт ≈ <b>${fmt(L.total_bn * 1e9 / AN.demo.pop / 1e6, 1)} сая ₮</b>` : ""}</div>
+    <div class="formula" style="margin-top:8px">Энэ ${t(L.total_bn)}-ийг <b>2 өөр өнцгөөс</b> задална: ① <b>хэн</b> зээлсэн бэ, ② <b>юунд</b> зарцуулсан бэ. Хоёулаа нэг л мөнгийг өөрөөр хуваасан тул тоонуудыг хооронд нь <b>нэмж болохгүй</b>.</div></div>
+
+  <h4 style="margin:16px 0 2px">① Хэн зээлсэн бэ?</h4>
+  <div class="formula">Нийт ${t(L.total_bn)} = Иргэд ${t(L.indiv_bn)} + Хувийн байгууллага ${t(L.private_bn)}${oth > 50 ? ` + Бусад ${t(oth)}` : ""}</div>
+  ${mort ? `<div class="formula">Иргэд ${t(L.indiv_bn)} = Ипотек ${t(mort)} + Бусад иргэдийн зээл ${t(cons)}</div>` : ""}
+  ${bar(W)}${leg(W)}
+  <ul style="margin:6px 0 10px;padding-left:18px;font-size:14px">
+    <li><b>Ипотек</b>: орон сууцны зээл. ${M ? `Үүнээс 6%-ийн хөтөлбөрийн (Монголбанкны эх үүсвэр) ${t(M.prog_bn)}, банкны өөрийн эх үүсвэрээс ${t(M.bank_bn)}.` : ""}</li>
+    <li><b>Бусад иргэдийн зээл</b>: цалин, тэтгэврийн барьцаат зээл, хэрэглээний зээл, кредит карт, автомашины зээл г.м.</li>
+    <li><b>Хувийн байгууллага</b>: компани, ААН-ийн бизнесийн зээл.</li>
+    ${oth > 50 ? `<li><b>Бусад</b>: төрийн өмчит байгууллага, санхүүгийн бусад байгууллага г.м.</li>` : ""}</ul>
+
+  <h4 style="margin:16px 0 2px">② Юунд зарцуулсан бэ? (салбараар)</h4>
+  <div class="formula">Нийт ${t(L.total_bn)} = ${SP.map(x => `${x[0]} ${fmt(x[1] / 1000, 1)}`).join(" + ")} (их наяд ₮)</div>
+  ${bar(SP)}${leg(SP)}
+  <div style="overflow-x:auto"><table class="ttb"><tr><th>Салбар</th><th class="n">Үлдэгдэл</th><th class="n">Эзлэх хувь</th><th class="n">Жилд</th></tr>
+    ${L.sectors.map(x => `<tr><td>${esc(nm(x.name))}</td><td class="n">${bn(x.bn)}</td><td class="n">${fmt(x.share, 1)}%</td><td class="n ${x.yoy > 20 ? "neg" : ""}">${sgn(x.yoy)}%</td></tr>`).join("")}
+    <tr><td class="sub">Бусад жижиг салбарууд</td><td class="n">${bn(L.total_bn - L.sectors.reduce((a, x) => a + x.bn, 0))}</td><td></td><td></td></tr></table></div>
+  <p class="sub">«Салбар заагаагүй» = Монголбанкны статистикт «Бусад» гэсэн ангилал, ихэвчлэн иргэдийн цалин, тэтгэврийн, хэрэглээний зээл. Жилд 20%-иас хурдан өсч буй салбарыг улаанаар тэмдэглэв.</p>
+
+  <h4 style="margin:16px 0 2px">③ Зээлийн чанар ба хүү</h4>
+  <div class="formula">Чанаргүй зээл = хугацаандаа төлөгдөхгүй байгаа зээл: нийт <b>${fmt(L.npl, 1)}%</b> ≈ ${t(L.total_bn * L.npl / 100)} (иргэд ${fmt(L.npl_indiv, 1)}%, байгууллага ${fmt(L.npl_private, 1)}%).<br>
+    Шинэ зээлийн дундаж хүү (₮): <b>${fmt(R.mnt_new, 1)}%</b> · иргэд ${fmt(R.indiv, 1)}% · байгууллага ${fmt(R.private, 1)}% · шинэ ипотек ${fmt(R.mortgage_new, 1)}%.</div>`;
 }
 </script>
 </body>
