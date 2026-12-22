@@ -4803,7 +4803,9 @@
 "Industry, service/Telecommunication/REVENUE OF COMMUNICATION SECTOR, by type of operation, region, aimags and the Capital/DT_NSO_1300_015V1_q.px": {
 "ok": false,
 "err": "татаж чадсангүй: 20operation%2C%20region%2C%20aimags%20and%20the%20Capital/DT_NSO_1300_015V1_q.px",
-"title": "REVENUE FOR INFORMATION AND TELECOMMUNICATIONS by activities and quarter"
+"title": "REVENUE FOR INFORMATION AND TELECOMMUNICATIONS by activities and quarter",
+"tries": 2,
+"updated": "2026-11-13T08:30:29"
 },
 "Industry, service/Tourism/DT_NSO_1800_001V501.px": {
 "updated": "2026-12-15T14:15:48",
@@ -12272,7 +12274,9 @@
 "Society, development/Social Insurance and Welfare/DT_NSO_2026_03.px": {
 "ok": false,
 "err": "татаж чадсангүй: SO/Society%2C%20development/Social%20Insurance%20and%20Welfare/DT_NSO_2026_03.px",
-"title": "Beneficiaries of the Mother's Glory Medal Cash Incentive, by type,by aimags and the Capital, and by year by Indicators, "
+"title": "Beneficiaries of the Mother's Glory Medal Cash Incentive, by type,by aimags and the Capital, and by year by Indicators, ",
+"tries": 2,
+"updated": "2026-12-17T11:00:45"
 },
 "Society, development/Social Insurance and Welfare/DT_NSO_2026_04.px": {
 "updated": "2026-12-17T15:20:30",
@@ -12999,13 +13003,19 @@
 {
 "file": "nso_20261222-0138.zip",
 "tables": 0,
-"at": "20261222-0138"
+"at": "20261222-0135"
+},
+{
+"file": "nso_20261222-0140.zip",
+"tables": 0,
+"at": "20261222-0140"
 }
 ],
 "summary": {
 "catalog": 1555,
 "ok": 1553,
 "failed": 2,
+"gave_up": 0,
 "cells": 46953279
 }
 }
