@@ -1617,7 +1617,7 @@
 },
 "1590:2025:10:117": {
 "ok": false,
-"tries": 2,
+"tries": 3,
 "err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1823:2025:10:6": {
@@ -1705,8 +1705,8 @@
 },
 "1590:2025:11:117": {
 "ok": false,
-"tries": 2,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"tries": 3,
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1756:2025:11:117": {
 "ok": false,
@@ -1766,6 +1766,172 @@
 "rows": 0,
 "orgs": 0,
 "at": "2026-12-22"
+},
+"1354:2025:12:117": {
+"ok": true,
+"rows": 27094,
+"orgs": 2063,
+"at": "2026-12-22"
+},
+"1354:2025:12:6": {
+"ok": true,
+"rows": 3066,
+"orgs": 42,
+"at": "2026-12-22"
+},
+"1590:2025:12:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1756:2025:12:117": {
+"ok": false,
+"tries": 1,
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+},
+"1756:2025:12:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1843:2025:12:117": {
+"ok": true,
+"rows": 387,
+"orgs": 329,
+"at": "2026-12-22"
+},
+"1843:2025:12:6": {
+"ok": true,
+"rows": 23,
+"orgs": 10,
+"at": "2026-12-22"
+},
+"2321:2025:12:6": {
+"ok": true,
+"rows": 44841,
+"orgs": 57,
+"at": "2026-12-22"
+},
+"2334:2025:12:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2853:2025:12:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"3553:2025:12:117": {
+"ok": true,
+"rows": 27807,
+"orgs": 2746,
+"at": "2026-12-22"
+},
+"1112:2024:1:6": {
+"ok": true,
+"rows": 1,
+"orgs": 1,
+"at": "2026-12-22"
+},
+"1116:2024:1:117": {
+"ok": true,
+"rows": 7041,
+"orgs": 2202,
+"at": "2026-12-22"
+},
+"1310:2024:1:6": {
+"ok": true,
+"rows": 4779,
+"orgs": 37,
+"at": "2026-12-22"
+},
+"1351:2024:1:117": {
+"ok": true,
+"rows": 14645,
+"orgs": 1857,
+"at": "2026-12-22"
+},
+"1756:2024:1:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2274:2024:1:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2274:2024:1:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2321:2024:1:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2321:2024:1:6": {
+"ok": true,
+"rows": 22271,
+"orgs": 58,
+"at": "2026-12-22"
+},
+"2334:2024:1:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2334:2024:1:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2853:2024:1:117": {
+"ok": true,
+"rows": 1373,
+"orgs": 163,
+"at": "2026-12-22"
+},
+"2853:2024:1:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1310:2024:2:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1314:2024:2:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1354:2024:2:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1756:2024:2:117": {
+"ok": false,
+"tries": 1,
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 }
 },
 "batches": [
@@ -1812,18 +1978,24 @@
 "at": "20261222-1058"
 },
 {
-"file": "shilenbulk_20261222-1227_w2.zip",
-"units": 9,
-"rows": 1164,
-"at": "20261222-1227"
+"file": "shilenbulk_20261222-1143_w2.zip",
+"units": 2,
+"rows": 63858,
+"at": "20261222-1143"
+},
+{
+"file": "shilenbulk_20261222-1307_w2.zip",
+"units": 35,
+"rows": 154492,
+"at": "20261222-1307"
 }
 ],
 "summary": {
 "forms": 18,
-"units_total": 718,
-"units_done": 277,
-"rows": 1047207,
-"gave_up": 17,
-"left": 441
+"units_total": 715,
+"units_done": 304,
+"rows": 1220739,
+"gave_up": 19,
+"left": 411
 }
 }
