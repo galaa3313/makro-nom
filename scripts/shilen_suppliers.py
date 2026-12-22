@@ -42,7 +42,7 @@ while total is None or off < total:
         if got is not None: break
     if got is None:                          # 20-оор ч болохгүй бол тэр 20 мөрийг алгасаад цааш
         skipped += 20; off += 20; continue
-    total = got.get("totalElements", total)
+    total = max(total or 0, got.get("totalElements") or 0) or total   # сервер жижиг хуудсанд буруу нийт тоо өгдөг тул хамгийн ихийг барина
     cont = got.get("content") or []
     for c in cont:
         rows.append([(c.get("name") or "").strip(), c.get("register") or "", float(c.get("amount") or 0), int(c.get("count") or 0)])
