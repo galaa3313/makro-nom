@@ -2430,7 +2430,7 @@
 },
 "1590:2024:10:117": {
 "ok": false,
-"tries": 2,
+"tries": 3,
 "err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1823:2024:10:6": {
@@ -2537,8 +2537,8 @@
 },
 "1590:2024:12:117": {
 "ok": false,
-"tries": 2,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"tries": 3,
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1590:2024:12:6": {
 "ok": true,
@@ -2548,7 +2548,7 @@
 },
 "1756:2024:12:117": {
 "ok": false,
-"tries": 2,
+"tries": 3,
 "err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1823:2024:12:117": {
@@ -2727,7 +2727,7 @@
 },
 "1756:2023:3:117": {
 "ok": false,
-"tries": 1,
+"tries": 2,
 "err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1843:2023:3:6": {
@@ -2755,9 +2755,10 @@
 "at": "2026-12-22"
 },
 "2321:2023:3:6": {
-"ok": false,
-"tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"ok": true,
+"rows": 28843,
+"orgs": 55,
+"at": "2026-12-22"
 },
 "1116:2023:4:117": {
 "ok": true,
@@ -2791,8 +2792,8 @@
 },
 "1590:2023:4:117": {
 "ok": false,
-"tries": 1,
-"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+"tries": 2,
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1590:2023:4:6": {
 "ok": true,
@@ -2838,7 +2839,7 @@
 },
 "2321:2023:4:6": {
 "ok": false,
-"tries": 1,
+"tries": 2,
 "err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "2334:2023:4:117": {
@@ -2891,7 +2892,7 @@
 },
 "1756:2023:5:117": {
 "ok": false,
-"tries": 1,
+"tries": 2,
 "err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1843:2023:5:117": {
@@ -2901,10 +2902,9 @@
 "at": "2026-12-22"
 },
 "1853:2023:5:6": {
-"ok": true,
-"rows": 3419,
-"orgs": 54,
-"at": "2026-12-22"
+"ok": false,
+"tries": 1,
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1863:2023:5:117": {
 "ok": true,
@@ -3011,7 +3011,7 @@
 "1590:2023:6:117": {
 "ok": false,
 "tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
 "1823:2023:6:117": {
 "ok": true,
@@ -3082,7 +3082,7 @@
 "1590:2023:7:117": {
 "ok": false,
 "tries": 1,
-"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1843:2023:7:117": {
 "ok": true,
@@ -3094,6 +3094,35 @@
 "ok": true,
 "rows": 14,
 "orgs": 6,
+"at": "2026-12-22"
+},
+"1853:2023:7:6": {
+"ok": true,
+"rows": 3913,
+"orgs": 54,
+"at": "2026-12-22"
+},
+"1863:2023:7:6": {
+"ok": true,
+"rows": 1264,
+"orgs": 33,
+"at": "2026-12-22"
+},
+"1894:2023:7:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2321:2023:7:6": {
+"ok": false,
+"tries": 1,
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+},
+"2853:2023:7:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
 "at": "2026-12-22"
 }
 },
@@ -3141,18 +3170,24 @@
 "at": "20261222-1139"
 },
 {
-"file": "shilenbulk_20261222-1305_w1.zip",
-"units": 74,
-"rows": 157429,
-"at": "20261222-1305"
+"file": "shilenbulk_20261222-1221_w1.zip",
+"units": 50,
+"rows": 66915,
+"at": "20261222-1221"
+},
+{
+"file": "shilenbulk_20261222-1345_w1.zip",
+"units": 40,
+"rows": 131389,
+"at": "20261222-1345"
 }
 ],
 "summary": {
 "forms": 18,
-"units_total": 718,
-"units_done": 496,
-"rows": 1338789,
-"gave_up": 15,
-"left": 222
+"units_total": 719,
+"units_done": 500,
+"rows": 1369390,
+"gave_up": 17,
+"left": 219
 }
 }
