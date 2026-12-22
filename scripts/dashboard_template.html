@@ -1262,9 +1262,30 @@ $("bell").onclick = () => {                                                // х
 $("al-perm").onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} renderAlerts(); };
 
 
+
+// Шатахууны үнэ: баримт бүр эх сурвалжтай (зөрүүг хэн төлдөг вэ — түүхэн жишээ)
+const FUEL_FACTS = `<details class="box" open><summary><b>📚 Баримт ба эх сурвалж: үнийг өртгөөс доош барихад зөрүүг хэн төлдөг вэ?</b></summary>
+  <ol style="padding-left:18px;margin:8px 0;font-size:13.5px;line-height:1.55">
+    <li><b>Өртгийн бүтэц (албан):</b> АМГТГ-ын тооцоогоор АИ-92-ын өртгийн 75% нь импортын хилийн үнэ, 14% нь татвар, 11% нь бусад зардал. 2022.03-нд нийт өртөг 2,713₮/л, үүнд төмөр зам 12₮, авто тээвэр 3₮, үйл ажиллагаа 252₮, зээлийн хүү 21₮, замын татвар 20₮, гаалийн татвар 103₮, НӨАТ 245₮ байсан. — <a href="https://mrpam.gov.mn/news/ai-92-avtobenzinii-jijiglengiin-borluulaltyn-uniig-zakh-zeeliin-gorimd-aajim-shiljuulekh-mekhanizm-1" target="_blank" rel="noopener">АМГТГ (mrpam.gov.mn)</a></li>
+    <li><b>2021 он — импортлогчид дааж байсан:</b> төр үнийг барьж байх хугацаанд импортлогчид 66.4 тэрбум ₮-ийн алдагдал хүлээсэн; хилийн үнэ $830/т, өртөг ≈2,400₮, зарж байсан үнэ 2,050₮ → литр тутамд ≈346₮ алдагдал (УУХҮЯ-ны дэд сайд О.Батнайрамдал, 2021.11.22). — <a href="https://ikon.mn/n/2e1e" target="_blank" rel="noopener">ikon.mn</a></li>
+    <li><b>2021 он — үнэ чөлөөлсөн:</b> үнийг сүүлийн 6 сарын дунджаар, нэг удаад 100₮-өөс ихгүй өөрчлөх болсон; хилийн үнэ $830 = 1,785₮/л, татвар, зардлын хамт өртөг 2,405₮/л. — <a href="https://www.montsame.mn/mn/read/282506" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
+    <li><b>2021 оны дунд — эцэст нь хэрэглэгч төлсөн:</b> импортлогчид литр тутамд 600₮-ийн алдагдалтай болсон гээд нэг сарын дотор хоёр удаа нийт 600₮ нэмсэн. — <a href="https://www.montsame.mn/mn/read/270661" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
+    <li><b>2022 он — Роснефтьтэй хэлцэл + Монголбанк:</b> АИ-92-ын хилийн үнийг $1,110-аас $840 болгож тохирсон, импортлогчдод Монголбанкнаас арилжааны банкаар дамжуулан санхүүжилт олгосон. — <a href="https://www.montsame.mn/mn/read/296065" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
+    <li><b>2026.08 — татвараас татгалзсан (төсөв төлж байна):</b> импортын шатахууны гаалийн болон онцгой албан татварыг түр хассан. — <a href="https://interfax.com/newsroom/top-stories/118703/" target="_blank" rel="noopener">Interfax</a></li>
+    <li><b>2026.08 — Роснефтийн гэрээт үнэ:</b> К-2 ангиллын АИ-92 тонн нь $851 (7-р сараас +$51); Евро-5-ыг бусад нийлүүлэгч $1,400–1,600-аар санал болгосон. — <a href="https://news.mn/r/2883656/" target="_blank" rel="noopener">News.mn</a></li>
+    <li><b>2026.10 — хилийн үнэ $190 өссөн:</b> аравдугаар сарын нийлүүлэлт өмнөх сараас тонн тутамд $190 өсөж, АИ-92 3,040₮ → 3,600₮ болсон. — <a href="https://gereg.mn/19316" target="_blank" rel="noopener">Gereg.mn</a></li>
+    <li><b>2026.12.07 — 600₮ бууруулсан:</b> Засгийн газрын 12.02-ны шийдвэрээр АИ-92 2,850₮; дизель 12.15-наас 400₮ буурна; энэ сард 90.5 мянган тн АИ-92, 121 мянган тн дизель захиалсан. — <a href="https://montsame.mn/mn/article/ai-92-shatakhuuny-une-litr-tutamdaa-600-tugruguur-buurlaa" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
+    <li><b>Үнийг хэн тогтоодог:</b> Засгийн газар дангаар биш, импортлогчидтой хэлэлцэж, хамтарсан зөвлөлийн (Монголбанк, Сангийн яам, АҮЭБЯ г.м.) саналаар шийддэг. — <a href="https://www.mnb.mn/article/shatakhuuny-uniig-buuruulakh-zuvlumjiig-khamtarsan-zuvluluur-kheleltsen-batallaa-9084" target="_blank" rel="noopener">МҮОНРТ</a></li>
+  </ol>
+  <div class="formula"><b>Дүгнэлт (тооцоолсон, баримт биш):</b> үнийг өртгөөс доош барихад зөрүүг 3 замаар нөхөж ирсэн: ① импортлогч түр дааж, дараа нь үнэ огцом нэмэх (2021), ② Монголбанкны санхүүжилт (2012, 2022), ③ татвараас татгалзах — төсөв төлнө (2022, 2026). 12-р сарын Роснефтийн шинэ гэрээт үнэ нийтлэгдээгүй байгаа тул энэ удаагийн бууралт өртгөөс доош эсэхийг хилийн үнэ гарахад эцэслэн шалгана.</div>
+  <p class="sub">Тайлбар: гаалийн «бензин»-ий дундаж үнэд АИ-92-оос гадна илүү үнэтэй Евро, АИ-95 орно — тиймээс АИ-92-ын бодит алдагдал хүснэгтэд харагдахаас бага байж болно. Импортлогч компаниуд ашиг, бодит зардлаа нийтэлдэггүй тул ашгийг тооцоонд оруулаагүй. Дотоод зардлыг 2026.11-ийн үнийн түвшинд шинэчилсэн тул өмнөх саруудын зардал бага зэрэг өндөр тооцогдсон.</p></details>`;
 // ----- 10.9 Шатахууны бодит өртөг ба импортлогчийн ашиг (тооцоолуур) -----
 const BL = k => { const r = AN?.border?.[k]; return r && r.length ? r[r.length - 1].usd_t : null; };   // хамгийн сүүлийн хилийн үнэ
-const FUELK = {ai92: {n: "АИ-92", L: 1342, b: BL("petrol") || 705, now: AN?.fuel_now?.ai92?.price || 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: BL("diesel") || 1551, now: AN?.fuel_now?.diesel?.price || 5300, old: 5700}};  // L = 1 тонн дахь литр; одоогийн үнэ ҮСХ долоо хоног/шийдвэрээс
+// АМГТГ-ын албан өртгийн тооцоо (2022.03, ₮/литр): төмөр зам 12 + авто тээвэр 3 + үйл ажиллагаа 252 + зээлийн хүү 21 = 288 (ашиг ороогүй), замын татвар 20, нягт 0.760
+// 2022.03 → 2026.11 хүртэл үнийн түвшин ҮСХ-ны ХҮИ-ээр ≈ 1.58 дахин өссөн тул зардлыг 288 × 1.58 ≈ 455 ₮ гэж шинэчилнэ
+const FC_OFF = {rail: 12, road: 3, op: 252, int: 21, roadtax: 20, k: 1.58, src: "https://mrpam.gov.mn/news/ai-92-avtobenzinii-jijiglengiin-borluulaltyn-uniig-zakh-zeeliin-gorimd-aajim-shiljuulekh-mekhanizm-1"};
+const FC_C = Math.round((FC_OFF.rail + FC_OFF.road + FC_OFF.op + FC_OFF.int) * FC_OFF.k);   // ≈ 455 ₮/л (ашиггүй)
+const FUELK = {ai92: {n: "АИ-92", L: 1316, b: BL("petrol") || 705, now: AN?.fuel_now?.ai92?.price || 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: BL("diesel") || 1551, now: AN?.fuel_now?.diesel?.price || 5300, old: 5700}};  // L = 1 тонн дахь литр; одоогийн үнэ ҮСХ долоо хоног/шийдвэрээс
 function fcCalc() {
   const k = $("fc-k").value, F = FUELK[k], fx = +$("fc-fx").value, B = +$("fc-b").value, C = +$("fc-c").value, T = +$("fc-t").value;
   const imp = B * fx / F.L;                                                // импортын өртөг ₮/л = $/т × ханш ÷ литр/т
@@ -1273,30 +1294,31 @@ function fcCalc() {
   const bmax = p => (p / 1.1 - C - T) * F.L / fx;                          // энэ үнэ ямар хилийн үнэд хүрэлцэх вэ
   $("fc-out").innerHTML = `<table><tr><th></th><th class="n">₮/литр</th></tr>
     <tr><td>Импортын өртөг: ${fmt(B)} $ × ${fmt(fx)} ÷ ${fmt(F.L)} л</td><td class="n">${fmt(imp)}</td></tr>
-    <tr><td>+ Тээвэр, хадгалалт, түгээлт, ашиг</td><td class="n">${fmt(C)}</td></tr><tr><td>+ Онцгой, гаалийн татвар</td><td class="n">${fmt(T)}</td></tr>
+    <tr><td>+ Дотоод зардал: тээвэр, агуулах, үйл ажиллагаа, зээлийн хүү (АМГТГ, ашиггүй)</td><td class="n">${fmt(C)}</td></tr><tr><td>+ Татвар (замын; гааль, онцгой 2026.08-аас 0)</td><td class="n">${fmt(T)}</td></tr>
     <tr><td>× 1.1 (НӨАТ) = <b>алдагдалгүй үнэ</b></td><td class="n"><b>${fmt(be)}</b></td></tr></table>
-    <div class="formula">Одоогийн үнэ <b>${fmt(F.now)}₮</b>: илүү/дутуу ${sgn(F.now / 1.1 - imp - T - C, 0)}₮/л → хилийн үнэ <b>${fmt(bmax(F.now))} $/т</b>-оос доош бол импортлогч алдагдалгүй.<br>
+    <div class="formula">Одоогийн үнэ <b>${fmt(F.now)}₮</b>: илүү/дутуу ${sgn(F.now / 1.1 - imp - T - C, 0)}₮/л → хилийн үнэ <b>${fmt(bmax(F.now))} $/т</b>-оос доош бол импортлогч алдагдалгүй (ашиггүй тооцоогоор).<br>
     Өмнөх үнэ <b>${fmt(F.old)}₮</b>: илүү/дутуу ${sgn(F.old / 1.1 - imp - T - C, 0)}₮/л → ${fmt(bmax(F.old))} $/т хүртэлх хилийн үнийг даана.</div>`;
 }
 function renderFuelCost() {
   if (!$("fc-box")) return;
   $("fc-box").innerHTML = `<b>💡 Бодит өртөг: үнэ импортын үнэтэйгээ дүйцэж байна уу?</b>
-    <p class="sub" style="margin:4px 0">Хилийн үнийн анхны утга = ҮСХ-ны гаалийн мэдээний хамгийн сүүлийн сар (автомат). Тээвэр, түгээлт, ашгийн 400₮ нь ойролцоо тоо. Татварыг 8-р сараас түр хассан тул 0.</p>
+    <p class="sub" style="margin:4px 0">Хилийн үнэ = ҮСХ-ны гаалийн мэдээний хамгийн сүүлийн сар (автомат). <b>Дотоод зардал ${FC_C}₮</b> = АМГТГ-ын албан өртгийн тооцооны (2022.03) төмөр зам ${FC_OFF.rail} + авто тээвэр ${FC_OFF.road} + үйл ажиллагаа ${FC_OFF.op} + зээлийн хүү ${FC_OFF.int} = 288₮ × үнийн өсөлт ${FC_OFF.k} (ҮСХ, ХҮИ). <b>Ашиг ороогүй.</b> Татвар = замын албан татвар ${FC_OFF.roadtax}₮ (гаалийн 5%, онцгой татварыг 2026.08-аас түр хассан). АИ-92-ын нягт 0.760 → 1 тонн = 1,316 л (АМГТГ).</p>
     <div class="btns" style="gap:6px;align-items:center;flex-wrap:wrap">
       <select id="fc-k" class="btn"><option value="ai92">АИ-92</option><option value="diesel">Дизель</option></select>
       <label>Хилийн үнэ $/т <input id="fc-b" type="number" value="${FUELK.ai92.b}" style="width:80px"></label>
       <label>Ханш <input id="fc-fx" type="number" value="${Math.round(MODEL.usd_base)}" style="width:70px"></label>
-      <label>Зардал+ашиг ₮/л <input id="fc-c" type="number" value="400" style="width:60px"></label>
-      <label>Татвар ₮/л <input id="fc-t" type="number" value="0" style="width:55px"></label></div>
+      <label>Дотоод зардал ₮/л <input id="fc-c" type="number" value="${FC_C}" style="width:60px"></label>
+      <label>Татвар ₮/л <input id="fc-t" type="number" value="${FC_OFF.roadtax}" style="width:55px"></label></div>
     <div id="fc-out"></div>
     <h4 style="margin:12px 0 4px">📋 Сар бүрийн хилийн үнэ ба импортлогчид үлдэх зөрүү (ҮСХ гааль + ҮСХ үнэ)</h4>
     <div class="btns" style="gap:6px"><button class="btn pri" id="fg-p" onclick="fuelGap('petrol')">Бензин</button><button class="btn" id="fg-d" onclick="fuelGap('diesel')">Дизель</button></div>
     <div style="overflow-x:auto"><table id="fg-tab"></table></div>
-    <p class="sub" style="font-size:12.5px"><b>Томьёо:</b> зөрүү = жижиглэнгийн үнэ ÷ 1.1 − хилийн үнэ × ханш ÷ литр/т − 400₮. <b>Нэмэх</b> = импортлогч ердийн зардал, ашгаас илүү үлдээж байна, <b>хасах</b> = ердийн ашгаасаа бага (алдагдал ч байж болно).<br>
-    ⚠ «Бензин»-ий гаалийн дундаж үнэд АИ-92 болон илүү үнэтэй Евро/АИ-95 хоёулаа орно. Иймээс АИ-92-ын бодит өртөг үүнээс арай бага, ялангуяа Евро импорт нэмэгдсэн 2026 оны 8–11-р сард.</p>`;
+    <p class="sub" style="font-size:12.5px"><b>Томьёо:</b> зөрүү = жижиглэнгийн үнэ ÷ 1.1 − хилийн үнэ × ханш ÷ литр/т − дотоод зардал − татвар (дээрх оролтоос). <b>Нэмэх</b> = импортлогчид ашиг үлдэж байна, <b>хасах</b> = өртгөөс доош зарж байна (алдагдал).<br>
+    ⚠ «Бензин»-ий гаалийн дундаж үнэд АИ-92 болон илүү үнэтэй Евро/АИ-95 хоёулаа орно. Иймээс АИ-92-ын бодит өртөг үүнээс арай бага, ялангуяа Евро импорт нэмэгдсэн 2026 оны 8–11-р сард.</p>
+    ${FUEL_FACTS}`;
   $("fc-k").onchange = () => { $("fc-b").value = FUELK[$("fc-k").value].b; fcCalc(); };
-  ["fc-b", "fc-fx", "fc-c", "fc-t"].forEach(i => $(i).oninput = fcCalc);
-  fcCalc();
+  ["fc-b", "fc-fx", "fc-c", "fc-t"].forEach(i => $(i).oninput = () => { fcCalc(); fuelGap($("fg-d").classList.contains("pri") ? "diesel" : "petrol"); });
+  fcCalc(); fuelGap("petrol");
 }
 
 
@@ -1431,10 +1453,16 @@ function spark(a, w = 90, h = 26) {                                       // ж�
 function fuelGap(k) {                                                      // сар бүрийн хилийн үнэ, өртөг, жижиглэн, зөрүү
   const G = AN?.fuel_gap?.[k]; if (!G) return;
   $("fg-p").classList.toggle("pri", k === "petrol"); $("fg-d").classList.toggle("pri", k === "diesel");
+  const F = FUELK[k === "petrol" ? "ai92" : "diesel"], C = +($("fc-c")?.value || FC_C), T = +($("fc-t")?.value || 0);
+  // Анализын өртөг 1342 л/т-ээр тооцсон тул ханшийг буцааж гаргана: ханш = өртөг × 1342 ÷ хилийн үнэ
+  const R = G.map(r => { const fx = r.cost * (k === "petrol" ? 1342 : 1190) / r.border, imp = r.border * fx / F.L;
+    return {t: r.t, border: r.border, imp, retail: r.retail, gap: r.retail / 1.1 - imp - C - T}; });
+  const last = G.at(-1), fxNow = MACRO?.fx?.usd || MODEL.usd_base, impNow = last.border * fxNow / F.L;   // одоо: шинэ үнэ, сүүлийн хилийн үнэ
+  R.push({t: "Одоо*", border: last.border, imp: impNow, retail: F.now, gap: F.now / 1.1 - impNow - C - T, now: true});
   $("fg-tab").innerHTML = `<tr><th>Сар</th><th class="n">Хилийн үнэ $/т</th><th class="n">Импортын өртөг ₮/л</th><th class="n">Жижиглэн ₮/л</th><th class="n">Зөрүү ₮/л</th></tr>` +
-    G.slice().reverse().map(r => `<tr><td>${r.t}</td><td class="n">${fmt(r.border)}</td><td class="n">${fmt(r.cost)}</td><td class="n">${fmt(r.retail)}</td><td class="n ${r.gap < 0 ? "neg" : "pos"}"><b>${sgn(r.gap, 0)}</b></td></tr>`).join("");
+    R.slice().reverse().map(r => `<tr${r.now ? ' style="background:var(--soft);font-weight:600"' : ""}><td>${r.t}</td><td class="n">${fmt(r.border)}</td><td class="n">${fmt(r.imp)}</td><td class="n">${fmt(r.retail)}</td><td class="n ${r.gap < 0 ? "neg" : "pos"}"><b>${sgn(r.gap, 0)}</b></td></tr>`).join("") +
+    `<tr><td colspan="5" class="sub">* Одоо = одоогийн жижиглэнгийн үнэ (${fmt(F.now)}₮) ба ханш ${fmt(fxNow)}₮, харин хилийн үнэ нь хамгийн сүүлд гарсан ${esc(last.t)}-ийнх (шинэ сарын гаалийн мэдээ гарахаар автоматаар шинэчлэгдэнэ).</td></tr>`;
 }
-
 
 // ----- 10.12 Улсын санхүү -----
 const LC = {green: ["#e3f4ea", "#11743c", "🟢 Хэвийн"], yellow: ["#fff3df", "#9a5b00", "🟡 Анхаар"], red: ["#fde7e7", "#b3261e", "🔴 Эрсдэлтэй"], gray: ["#eee", "#666", "—"]};
