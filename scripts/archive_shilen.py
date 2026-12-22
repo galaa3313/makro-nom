@@ -139,6 +139,8 @@ def main():
                     for grp in rec.get("data") or []:
                         for rf in grp.get("reportFormOrganizationRecurrings") or []:
                             nm = (rf.get("name") or "").lower()
+                            if not rf.get("id") or not rf.get("reportFormId"):   # дутуу бичлэг (id байхгүй) → алгасна
+                                continue
                             if rf["id"] in seen or not any(k in nm for k in TARGET):
                                 continue
                             seen.add(rf["id"])
