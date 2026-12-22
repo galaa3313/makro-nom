@@ -25,6 +25,11 @@ jobs:
         run: |
           set -e
           [ -n "$ARC_TOKEN" ] || { echo "❌ ARCHIVE_TOKEN secret алга"; exit 1; }
+          # Хоосон репод release үүсгэх боломжгүй (422) → эхний README commit хийнэ
+          if ! GH_TOKEN=$ARC_TOKEN gh api "repos/$DST/contents/README.md" >/dev/null 2>&1; then
+            C=$(printf '# makro-archive\n\nХувийн өгөгдлийн архив (ҮСХ, Монголбанк, Шилэн данс). Файлууд Releases хэсэгт.\n' | base64 -w0)
+            GH_TOKEN=$ARC_TOKEN gh api -X PUT "repos/$DST/contents/README.md" -f message="init" -f content="$C" >/dev/null && echo "README үүсгэв"
+          fi
           # Нээлттэй репогийн архивын release-үүд
           TAGS=$(GH_TOKEN=$PUB_TOKEN gh api "repos/$SRC/releases?per_page=100" --jq '.[]|select(.tag_name|test("^(nso|mb|shilendans)-archive"))|.tag_name')
           for T in $TAGS; do
