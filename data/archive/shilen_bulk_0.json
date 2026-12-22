@@ -335,7 +335,7 @@
 "1590:2026:5:117": {
 "ok": false,
 "tries": 3,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "2274:2026:5:117": {
 "ok": true,
@@ -522,10 +522,9 @@
 "at": "2026-12-22"
 },
 "1310:2026:8:6": {
-"ok": true,
-"rows": 1980,
-"orgs": 31,
-"at": "2026-12-22"
+"ok": false,
+"tries": 1,
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
 "1314:2026:8:117": {
 "ok": true,
@@ -555,18 +554,6 @@
 "ok": false,
 "tries": 1,
 "err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
-},
-"1823:2026:8:117": {
-"ok": true,
-"rows": 0,
-"orgs": 0,
-"at": "2026-12-22"
-},
-"1843:2026:8:6": {
-"ok": true,
-"rows": 9,
-"orgs": 5,
-"at": "2026-12-22"
 }
 },
 "batches": [
@@ -577,24 +564,24 @@
 "at": "20261222-0317"
 },
 {
-"file": "shilenbulk_20261222-0400_w0.zip",
-"units": 20,
-"rows": 63282,
-"at": "20261222-0400"
+"file": "shilenbulk_20261222-0440_w0.zip",
+"units": 15,
+"rows": 242876,
+"at": "20261222-0440"
 },
 {
-"file": "shilenbulk_20261222-0524_w0.zip",
-"units": 10,
-"rows": 196660,
-"at": "20261222-0524"
+"file": "shilenbulk_20261222-0604_w0.zip",
+"units": 6,
+"rows": 0,
+"at": "20261222-0604"
 }
 ],
 "summary": {
 "forms": 18,
 "units_total": 696,
-"units_done": 88,
-"rows": 379793,
+"units_done": 85,
+"rows": 377804,
 "gave_up": 6,
-"left": 608
+"left": 611
 }
 }
