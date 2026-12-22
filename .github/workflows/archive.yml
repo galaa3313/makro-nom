@@ -122,7 +122,7 @@ jobs:
       - name: Үлдсэн байвал дараагийн ээлж
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          LEFT=$(python3 -c "import json;s=json.load(open('data/archive/nso_state.json'))['summary'];print(s['catalog']-s['ok'])")
+          LEFT=$(python3 -c "import json;s=json.load(open('data/archive/nso_state.json'))['summary'];print(s['catalog']-s['ok']-s.get('gave_up',0))")
           echo "ҮСХ үлдсэн хүснэгт: $LEFT"
           if [ "$LEFT" -gt 0 ]; then sleep 60; gh workflow run archive.yml -f source=nso; else echo "✅ ҮСХ бүрэн дууссан — гинж зогслоо"; fi
   next-shilen:

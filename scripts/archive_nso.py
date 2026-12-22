@@ -103,7 +103,8 @@ def main():
     T = st["tables"]
     # Татах дараалал: огт татаагүй → ҮСХ шинэчилсэн → өмнө алдаа гарсан
     todo = [c for c in cat if c["path"] not in T or (T[c["path"]].get("updated") != c.get("updated") and T[c["path"]].get("ok"))]
-    todo += [c for c in cat if c["path"] in T and not T[c["path"]].get("ok") and c not in todo]
+    # Алдаатайг дахин оролдоно — гэхдээ 3 удаа бүтэлгүйтсэн бол ҮСХ шинэчлэх хүртэл алгасна (гинж давталтад орохоос сэргийлнэ)
+    todo += [c for c in cat if c["path"] in T and not T[c["path"]].get("ok") and T[c["path"]].get("tries", 1) < 3 and c not in todo]
     print(f"Каталог {len(cat)} · татсан {sum(1 for v in T.values() if v.get('ok'))} · үлдсэн/шинэчлэгдсэн {len(todo)}")
     if not todo:
         print("Бүгд шинэчлэгдсэн байна ✓")
@@ -130,11 +131,13 @@ def main():
                 done += 1
                 print(f"✓ {done:4d} {cells:8d} нүд  {p[-70:]}")
             except Exception as e:
-                T[p] = {**T.get(p, {}), "ok": False, "err": str(e)[:200], "title": c.get("title", "")[:120]}
+                T[p] = {**T.get(p, {}), "ok": False, "err": str(e)[:200], "title": c.get("title", "")[:120],
+                        "tries": T.get(p, {}).get("tries", 1) + 1, "updated": c.get("updated")}   # оролдлогын тоо
                 print(f"✗ {p[-70:]} — {e}", file=sys.stderr)
     st["batches"].append({"file": os.path.basename(zp), "tables": done, "at": stamp})
     st["summary"] = {"catalog": len(cat), "ok": sum(1 for v in T.values() if v.get("ok")),
-                     "failed": sum(1 for v in T.values() if not v.get("ok")), "cells": sum(v.get("cells", 0) for v in T.values() if v.get("ok"))}
+                     "failed": sum(1 for v in T.values() if not v.get("ok")),
+                     "gave_up": sum(1 for v in T.values() if not v.get("ok") and v.get("tries", 1) >= 3), "cells": sum(v.get("cells", 0) for v in T.values() if v.get("ok"))}
     os.makedirs(os.path.dirname(STATE_P), exist_ok=True)
     json.dump(st, open(STATE_P, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("Нийт:", st["summary"], "· энэ удаа:", done, "хүснэгт →", zp, f"{os.path.getsize(zp) / 1e6:.1f} MB")
