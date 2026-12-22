@@ -4443,18 +4443,24 @@
 "at": "20261222-2207"
 },
 {
-"file": "shilenbulk_20261222-2253_w2.zip",
+"file": "shilenbulk_20261222-2242_w2.zip",
+"units": 9,
+"rows": 288,
+"at": "20261222-2242"
+},
+{
+"file": "shilenbulk_20261222-2305_w2.zip",
 "units": 3,
 "rows": 15711,
-"at": "20261222-2253"
+"at": "20261222-2305"
 }
 ],
 "summary": {
 "forms": 18,
-"units_total": 697,
+"units_total": 695,
 "units_done": 695,
 "rows": 1788935,
-"gave_up": 35,
-"left": 2
+"gave_up": 36,
+"left": 0
 }
 }
