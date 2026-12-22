@@ -1,0 +1,39 @@
+# Түр шалгалт: Монголбанкны татагдаагүй 70 тайлан яагаад өгөгдөлгүй вэ (1341, 1380, 1388)
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - shell: python -u {0}
+        run: |
+          import sys, json; sys.path.insert(0, "scripts")
+          import archive_mb as m
+          from datetime import date
+          # «Хүйсээр ангилсан үзүүлэлтүүд» картыг олж, мод бүтцийг (эцэг id-тай) гаргана
+          cards = m.items(m.post("report/main?lang=mn&parentId=10"))
+          card = next(c for c in cards if "Хүйс" in m.nm(c))
+          print("КАРТ", card.get("id"), m.nm(card), json.dumps(card, ensure_ascii=False)[:300])
+          par = {}
+          def rec(pid, d):
+              if d > 5: return
+              for r in m.items(m.post(f"report/list?lang=mn&parentId={pid}")):
+                  par[r["id"]] = pid; rec(r["id"], d + 1)
+          rec(card["id"], 0)
+          print("нийт", len(par))
+          for rid in (1341, 1380, 1388):
+              nodes = m.items(m.post(f"indicator/list?lang=mn&reportId={rid}"))
+              print(f"\n=== {rid} эцэг={par.get(rid)} индикатор={len(nodes)}", json.dumps(nodes[:2], ensure_ascii=False)[:400])
+              ids = [str(n["id"]) for n in nodes if "id" in n]
+              t = date.today()
+              for pid in {card["id"], par.get(rid)}:
+                  for iv in ("3", "2", "4", "5"):
+                      for rc in (1, 0):
+                          body = {"id": rid, "parentId": pid, "rCheck": rc, "cycle_data": {"interval": iv, "year_start": "2015", "mq_start": "1", "day_start": "1", "year_end": str(t.year), "mq_end": str(t.month), "day_end": str(t.day)}, "indicators": ids}
+                          res = m.post("indicator/data?lang=mn", body)
+                          rep = (res.get("result") or {}) if isinstance(res, dict) else {}
+                          rows = rep.get("report") if isinstance(rep, dict) else None
+                          print(f"  parent={pid} iv={iv} rCheck={rc}: success={res.get('success') if isinstance(res, dict) else '?'} мөр={len(rows) if rows else 0}", (json.dumps(rows[0], ensure_ascii=False)[:250] if rows else json.dumps(res, ensure_ascii=False)[:250]))
