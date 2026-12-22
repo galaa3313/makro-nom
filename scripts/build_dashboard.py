@@ -115,6 +115,14 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*FILES*/[]", json.dumps(files, ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")))
 # Нүүр хуудас (index.html) = нэгдсэн апп; dashboard.html = хуучин холбоос ажиллахаар ижил хуулбар
-for name in ("index.html", "dashboard.html"):
-    open(os.path.join(ROOT, name), "w", encoding="utf-8").write(html)
+# Хөнгөн хувилбар (index.html — вэб/артефакт): том өгөгдлийг (гишүүд, Excel, CSV) хуудастай хамт биш, хэрэгтэй үед нь тусад нь татна → хурдан нээгдэнэ
+P[cols].to_csv(os.path.join(ROOT, "data", "makro_panel.csv"), index=False)
+lite = (html.replace("const XLSX_B64 = " + json.dumps(xlsx), "const XLSX_B64 = \"\"")
+            .replace("const CSV_TXT = " + json.dumps(csv_txt, ensure_ascii=False), "const CSV_TXT = \"\""))
+i0 = lite.find("\nlet MPS = {\""); i0 = i0 + 1 if i0 >= 0 else -1; i1 = lite.find("\n", i0)   # жинхэнэ зарлалт (кодын жагсаалт доторх биш)
+if i0 > 0: lite = lite[:i0] + "let MPS = {};                                                    // хөнгөн хувилбар: data/officials.json-оос дараа нь татна" + lite[i1:]
+open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(lite)
+# Бүрэн хувилбар (dashboard.html — нэг файл, интернэтгүй ч ажиллана)
+open(os.path.join(ROOT, "dashboard.html"), "w", encoding="utf-8").write(html)
+print("index.html (хөнгөн):", round(len(lite) / 1024), "KB")
 print("dashboard.html:", round(len(html) / 1024), "KB")

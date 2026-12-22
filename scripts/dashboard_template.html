@@ -221,6 +221,12 @@
   #emap .dtile:not(.big) .v{white-space:normal;font-size:18px;line-height:1.25}
   .mapbar{font-size:12.5px;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .mapbar button{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+  .hero{background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:4px 0 14px}
+  .qq{display:flex;flex-wrap:wrap;gap:8px} .qq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+  .qq button:hover{border-color:var(--acc);color:var(--acc)}
+  abbr.g{text-decoration:none;border-bottom:1px dotted var(--mut);cursor:help}
+  #gpop{position:fixed;z-index:60;max-width:300px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
+  #gpop b{display:block;margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -268,7 +274,18 @@
 <!-- Нүүр: гол үзүүлэлт, ханшийн таамаг, хэсгүүд рүү холбоос -->
 <section class="pane on" id="pane-home">
 <main>
-  <h1>Монголын эдийн засаг — өнөөдөр</h1>
+  <div class="hero">                                                         <!-- шинэ хүнд: энэ сайт юу вэ, юунаас эхлэх вэ -->
+    <h1 style="margin:0 0 6px">Монголын эдийн засаг — өнөөдөр</h1>
+    <p style="margin:0 0 10px;max-width:760px">Ханш, үнэ, зээл, төсөв, улсын өрийг <b>албан эх сурвалжаас</b> (Монголбанк, ҮСХ, Сангийн яам) өдөр бүр автоматаар татаж, <b>энгийн үгээр</b> тайлбарладаг үнэгүй сайт. <span style="border-bottom:1px dotted">Тасархай доогуур зураастай</span> үг дээр дарвал тайлбар гарна.</p>
+    <div class="sub" style="margin-bottom:6px">Юунаас эхлэх вэ?</div>
+    <div class="qq">
+      <button data-q="dash">💱 Доллар хэд болох вэ?</button>
+      <button data-q="fin#fin-dep">💰 Хадгаламжаа төгрөг үү, доллар уу?</button>
+      <button data-q="prices">🛒 Үнэ яагаад өсөөд байна?</button>
+      <button data-q="fin#fin-debt">📉 Улс хэдэн төгрөгийн өртэй вэ?</button>
+      <button data-q="state">🏛 Төсөв хаашаа зарцуулагддаг вэ?</button>
+      <button data-q="map">🗺 Бүх зүйл хэрхэн холбогддог вэ?</button>
+    </div></div>
   <p class="sub" id="home-upd"></p>
   <div id="home-kpi" class="kpis"></div>
   <div class="card" id="home-fc"></div>
@@ -694,8 +711,9 @@ const kpis = [
 $("kpis").innerHTML = kpis.map(([v, l]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
 
 // ===== 4. Татах товчнууд =====
-$("dl-xlsx").onclick = () => download("makro_history.xlsx", b64ToBlob(XLSX_B64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
-$("dl-csv").onclick = () => download("makro_panel.csv", new Blob(["\ufeff" + CSV_TXT], {type: "text/csv"}));   // \ufeff = Excel-д кирилл зөв
+// Татах: бүрэн хувилбарт өгөгдөл дотроо, хөнгөн хувилбарт файлаас нь татна
+$("dl-xlsx").onclick = async () => download("makro_history.xlsx", XLSX_B64 ? b64ToBlob(XLSX_B64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") : await (await fetch("data/makro_history.xlsx")).blob());
+$("dl-csv").onclick = async () => download("makro_panel.csv", new Blob(["\ufeff" + (CSV_TXT || await (await fetch("data/makro_panel.csv")).text())], {type: "text/csv"}));   // \ufeff = Excel-д кирилл зөв харагдана
 $("dl-json").onclick = () => download("model.json", new Blob([JSON.stringify(MODEL, null, 1)], {type: "application/json"}));
 $("gh-xlsx").href = RAW.replace("raw.githubusercontent.com", "github.com").replace("/main/", "/blob/main/") + "data/makro_history.xlsx";
 
@@ -1785,7 +1803,7 @@ const TG = /*TG*/{};
 const TGUIDE = /*TGUIDE*/{};                                                // data/tender_guide.json (гарын авлага)
 const TLATEST = /*TLATEST*/{};
 const BUDHIST = /*BUDHIST*/{};                                            // нэгдсэн төсөв жилээр [орлого, зарлага, тэнцэл] сая ₮ + Ерөнхий сайд
-const MPS = /*MPS*/{};                                                    // data/officials.json (гишүүдийн мэдүүлэг)
+let MPS = /*MPS*/{};                                                    // data/officials.json (гишүүдийн мэдүүлэг)
 const SHTOP = /*SHTOP*/{};
 const SUPTOP = /*SUPTOP*/{};
 const ODS = /*ODS*/{};   // opendata.mn (Засгийн газрын нээлттэй өгөгдөл) — товч дүн   // Шилэн данс: эхний 100 нийлүүлэгч (бүгдийг хайхад data/shilen_suppliers.json-ийг дуудна)
@@ -2660,6 +2678,66 @@ function renderStTiles() {
   el.querySelectorAll("[data-go2]").forEach(t => t.onclick = () => goTab(t.dataset.go2));
 }
 try { renderStTiles(); renderMap(); } catch (e) { console.error(e); }
+
+// Хөнгөн хувилбар: гишүүдийн өгөгдлийг хуудас нээгдсэний дараа ар талд нь татна
+if (!(MPS.members || []).length) setTimeout(() => fetch("data/officials.json").then(r => r.json()).then(d => { MPS = d; try { renderMps(); } catch (e) {} }).catch(() => {}), 800);
+
+// ===== Нэр томьёоны тайлбар (дарахад гарна) — Our World in Data-гийн «details on demand» санаагаар =====
+const TIPS = {
+  "бодлогын хүү": "Монголбанкны банкуудад мөнгө зээлдэх үндсэн хүү. Бүх зээл, хадгаламжийн хүүний «суурь». Өсгөвөл зээл үнэтэй болж инфляц буурдаг.",
+  "инфляц": "Бараа, үйлчилгээний үнэ ерөнхийдөө өсөх. 14% = өнгөрсөн жил 100₮ байсан зүйл одоо дунджаар 114₮.",
+  "ДНБ": "Дотоодын нийт бүтээгдэхүүн — нэг жилд улсад үйлдвэрлэсэн бүх бараа, үйлчилгээний үнэ. Эдийн засгийн «хэмжээ».",
+  "урсгал данс": "Экспорт − импорт − гадагш төлсөн хүү, ногдол ашиг + орж ирсэн шилжүүлэг. Хасах бол гадагшаа илүү доллар гарсан.",
+  "гадаад валютын нөөц": "Монголбанкны доллар, алт. Ханш огцом суларвал үүнээсээ зарж тогтворжуулдаг «дэр».",
+  "чанаргүй зээл": "Хугацаандаа төлөгдөхгүй, эргэн төлөгдөх нь эргэлзээтэй болсон зээл.",
+  "тэнцэл": "Орлого − зарлага. Хасах бол алдагдал (зарлага орлогоос их).",
+  "ипотек": "Орон сууц барьцаалсан урт хугацааны зээл.",
+  "роялти": "Ашигт малтмал олборлосны төлбөр — уул уурхайн компаниас төсөвт төлдөг.",
+  "НӨАТ": "Нэмэгдсэн өртгийн албан татвар — барааны үнэд шингэсэн 10%.",
+  "ханш": "Нэг долларын үнэ төгрөгөөр. Өсвөл төгрөг сулрав гэсэн үг.",
+  "ФЕД": "АНУ-ын төв банк. Хүүгээ өсгөвөл доллар бэхжиж, хөгжиж буй орнуудын валют суларч болдог.",
+  "PMI": "Худалдан авалтын менежерийн индекс. 50-аас дээш = үйлдвэрлэл тэлж байна.",
+  "бонд": "Өрийн бичиг — хөрөнгө оруулагчдаас мөнгө зээлж, хугацаа дуусахад хүүтэй нь буцааж төлнө.",
+  "Ирээдүйн өв сан": "Уул уурхайн орлогын нэг хэсгийг ирээдүй үедээ хадгалах улсын сан.",
+  "тэнцэх цэг": "Хоёр сонголт яг ижил үр дүн өгөх хэмжээ. Жишээ: доллар хэдэн хувиар үнэтэй болбол 2 хадгаламж тэнцэх вэ.",
+  "магадлал": "Ямар нэг зүйл болох боломж, 0–100%. 25% = 4 удаа тутмын 1-д нь.",
+  "ногдол ашиг": "Компанийн ашгаас эзэмшигчдэд нь хуваарилдаг мөнгө (дивиденд).",
+  "хилийн үнэ": "Шатахууныг Монголын хил дээр худалдаж авсан үнэ (тонн тутамд доллараар).",
+  "МИК": "Монголын ипотекийн корпораци — банкуудаас ипотекийн зээлийг худалдаж авдаг.",
+};
+// Сайтын «Нэр томьёо» толь бичгийн (data/glossary.json) үгсийг ч нэмнэ: «ДНБ (Дотоодын...)» → «ДНБ»
+GLOSS.forEach(g => { const k = g.t.split(" (")[0].trim(); if (k && !TIPS[k]) TIPS[k] = g.s + (g.f ? ` <i>${esc(g.f)}</i>` : ""); });
+const GRX = new RegExp("(" + Object.keys(TIPS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "i");
+function glossify(root) {                                                   // текстэн дэх нэр томьёог тасархай зураастай болгоно (нэг хэсэгт 1 удаа)
+  if (!root || root.dataset.gl) return; root.dataset.gl = 1; const seen = new Set();
+  const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest("a,button,abbr,svg,script,style,input,textarea,select,summary,h1,.v,.dr-hd,nav") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (W.nextNode()) nodes.push(W.currentNode);
+  for (const t of nodes) {
+    const m = t.nodeValue.match(GRX); if (!m) continue;
+    const key = Object.keys(TIPS).find(k => k.toLowerCase() === m[1].toLowerCase()); if (!key || seen.has(key)) continue; seen.add(key);
+    const r = t.splitText(m.index); r.splitText(m[1].length);
+    const a = document.createElement("abbr"); a.className = "g"; a.dataset.g = key; a.textContent = r.nodeValue; r.replaceWith(a);
+  }
+}
+document.body.insertAdjacentHTML("beforeend", '<div id="gpop" role="tooltip"></div>');
+document.addEventListener("click", e => {
+  const a = e.target.closest("abbr.g"), P = $("gpop");
+  if (!a) { P.style.display = "none"; return; }
+  e.stopPropagation(); P.innerHTML = `<b>${esc(a.dataset.g)}</b>${TIPS[a.dataset.g]}`; P.style.display = "block";
+  const r = a.getBoundingClientRect(), w = Math.min(300, innerWidth - 20);
+  P.style.left = Math.max(10, Math.min(r.left, innerWidth - w - 10)) + "px"; P.style.top = (r.bottom + 8 + 120 > innerHeight ? r.top - P.offsetHeight - 8 : r.bottom + 8) + "px";
+}, true);
+addEventListener("scroll", () => { const P = $("gpop"); if (P) P.style.display = "none"; }, {passive: true});
+// Нүүрийн «юунаас эхлэх вэ» товчнууд
+document.querySelectorAll(".qq [data-q]").forEach(b => b.onclick = () => {
+  const [p, id] = b.dataset.q.split("#");
+  if (p === "map") { document.getElementById("emap")?.scrollIntoView({behavior: "smooth"}); return; }
+  goTab(p); if (id) setTimeout(() => $(id)?.scrollIntoView({behavior: "smooth", block: "start"}), 250);
+});
+// Харагдаж буй хэсгийн нэр томьёог тодруулна (табыг солих бүрт)
+const glossVisible = () => document.querySelectorAll(".pane.on .card, .pane.on .hero, .pane.on .box, #dr-body").forEach(glossify);
+setTimeout(glossVisible, 600);
+document.addEventListener("click", e => { if (e.target.closest(".tab,.sec,.dr-row,[data-dt]")) setTimeout(() => { document.querySelectorAll("#dr-body").forEach(x => delete x.dataset.gl); glossVisible(); }, 350); });
 </script>
 </body>
 </html>
