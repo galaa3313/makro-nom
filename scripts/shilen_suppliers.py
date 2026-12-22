@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "https://back.shilendans.gov.mn/proxy/gap-integration-service/integrationECopyCredits/getBeltgenNiiluulegch"
 H = {"User-Agent": "makro-nom open-data (+https://galaa3313.github.io/makro-nom/)", "Accept": "application/json",
      "Origin": "https://shilendans.gov.mn", "Referer": "https://shilendans.gov.mn/supplier", "address": "127.0.0.1"}
-SIZE, PAUSE = 2000, 2.0                      # нэг хуудсанд 2000 мөр (сар бүрийн цонхонд гүн хуудаслалт үүсэхгүй)
+SIZE, PAUSE = 1000, 1.5                      # сервер нэг хуудсанд 1000-аас их өгдөггүй (2000 гэвэл 1000 болгодог)
 
 today = (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)).date()     # Улаанбаатарын өнөөдөр
 y = today.year
@@ -34,24 +34,17 @@ def page(n, size, d1, d2):
         time.sleep(10 * (t + 1))
     return None
 
-MISS = []                                    # бүрэн авч чадаагүй цонхнууд (лог, json-д бичнэ)
+MISS = []                                    # бүрэн авч чадаагүй сарууд (лог, json-д бичнэ)
 def window(d1, d2):
-    """d1–d2 хугацааны бүх мөр. Олон бол хоёр хуваана; дутуу ирвэл 3 удаа дахин оролдоод хуваана."""
-    a, b = dt.date.fromisoformat(d1), dt.date.fromisoformat(d2)
-    def split():
-        m = a + (b - a) // 2
-        return window(d1, m.isoformat()) + window((m + dt.timedelta(days=1)).isoformat(), d2)
-    best = []
-    for t in range(3):
-        got = page(0, SIZE, d1, d2); time.sleep(PAUSE)
-        if got is None: continue
-        tot, cont = got.get("totalElements") or 0, got.get("content") or []
-        if tot > LIMIT and a < b: return split()
-        if len(cont) >= min(tot, SIZE): return cont      # бүрэн ирсэн
-        if len(cont) > len(best): best = cont
-    if a < b: return split()                 # дутуу хэвээр → жижиг цонхоор
-    MISS.append([d1, len(best)]); print(f"  ⚠ {d1}: {len(best)} мөр (дутуу байж магадгүй)")
-    return best
+    """Нэг сарын бүх мөр — 1000-аар хуудаслана (огноог сервер сараар л шүүдэг тул сараас жижиглэхгүй)."""
+    out, tot, n = [], None, 0
+    while tot is None or n * SIZE < tot:
+        got = page(n, SIZE, d1, d2); time.sleep(PAUSE)
+        if got is None:
+            MISS.append([d1, len(out), tot]); print(f"  ⚠ {d1}: {len(out)}/{tot} дээр зогсов"); break
+        tot = got.get("totalElements") or 0
+        out += got.get("content") or []; n += 1
+    return out
 
 # Сар бүрээр татаж, регистрээр нэгтгэнэ (нэг байгууллага олон сард гарна → дүн, тоог нэмнэ)
 agg, total, skipped = {}, 0, 0
