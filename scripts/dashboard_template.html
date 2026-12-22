@@ -1166,9 +1166,7 @@ function renderFin() {
     <table><tr><th>Хугацаа</th><th class="n">Төгрөг</th><th class="n">Доллар/валют</th><th class="n">Төгрөг 1 жилийн өмнө</th><th class="n">Үлдэгдлийн дундаж (₮)</th></tr>
     ${D.terms.map(r => `<tr><td>${esc(r.term)}</td><td class="n"><b>${r.new_mnt ? fmt(r.new_mnt, 2) + "%" : "—"}</b></td><td class="n">${r.new_fx ? fmt(r.new_fx, 2) + "%" : "—"}</td>
       <td class="n sub">${r.new_mnt_y ? fmt(r.new_mnt_y, 2) + "%" : "—"}</td><td class="n">${r.out_mnt ? fmt(r.out_mnt, 2) + "%" : "—"}</td></tr>`).join("")}</table>
-    <div class="formula"><b>Төгрөг эсвэл доллар?</b> (1 жил) Төгрөг ${fmt(D.mnt12, 1)}% ⟷ доллар ${fmt(D.fx12, 1)}% + ханшийн өсөлт.<br>
-    Тэнцэх цэг = (1 + ${fmt(D.mnt12, 1)}%) ÷ (1 + ${fmt(D.fx12, 1)}%) − 1 = <b>${fmt(D.breakeven_fx, 1)}%</b>. Таамаг ханш +${fmt(MODEL.forecast_pct, 1)}% → <b>${D.breakeven_fx > MODEL.forecast_pct ? "төгрөг" : "доллар"}</b> ашигтай.
-    Ханш ${fmt(D.breakeven_fx, 1)}%-иас их сулрах магадлал ${fmt(D.p_fx_wins, 0)}%.</div>
+    ${depExplain(D)}
     <div class="formula"><b>Бодлогын хүү өөрчлөгдвөл:</b> хадгаламжийн хүү ≈ бодлогын хүүгийн өөрчлөлтийн ${fmt(D.beta_policy * 100, 0)}%-ийг дагадаг.
     Хүлээгдэх бодлогын хүүгээр үлдэгдлийн дундаж хүү ${fmt(D.mnt, 2)}% → <b>${fmt(D.exp_mnt, 2)}%</b>.</div>`;
   // Зээл: эхлээд нийт дүн, дараа нь 2 өөр огтлолоор задлах (renderLoans)
@@ -2506,6 +2504,25 @@ function renderLoans(L, M, R) {
   <h4 style="margin:16px 0 2px">③ Зээлийн чанар ба хүү</h4>
   <div class="formula">Чанаргүй зээл = хугацаандаа төлөгдөхгүй байгаа зээл: нийт <b>${fmt(L.npl, 1)}%</b> ≈ ${t(L.total_bn * L.npl / 100)} (иргэд ${fmt(L.npl_indiv, 1)}%, байгууллага ${fmt(L.npl_private, 1)}%).<br>
     Шинэ зээлийн дундаж хүү (₮): <b>${fmt(R.mnt_new, 1)}%</b> · иргэд ${fmt(R.indiv, 1)}% · байгууллага ${fmt(R.private, 1)}% · шинэ ипотек ${fmt(R.mortgage_new, 1)}%.</div>`;
+}
+
+// ===== Төгрөг эсвэл доллар? — тэнцэх цэгийг 1 сая төгрөгийн жишээгээр тайлбарлана =====
+function depExplain(D) {
+  const fx = MACRO?.fx?.usd || MODEL.usd_base, m = D.mnt12 / 100, u = D.fx12 / 100;   // одоогийн ханш, хүүг бутархай болгоно (13% → 0.13)
+  const tg = 1e6 * (1 + m), usd0 = 1e6 / fx, usd1 = usd0 * (1 + u), fxBE = tg / usd1;   // 1 сая ₮-ийн 2 замын үр дүн
+  const be = D.breakeven_fx, fc = MODEL.forecast_pct, fxF = fx * (1 + fc / 100);
+  return `<div class="formula"><b>Төгрөг эсвэл доллар? (1 жилийн хадгаламж)</b>
+    <p style="margin:6px 0"><b>Зорилго:</b> 1 жилийн дараа аль нь илүү төгрөг болж ирэх вэ? Долларын хүү бага ч доллар өөрөө үнэтэй болж магадгүй. <b>Тэнцэх цэг</b> = доллар хэдэн хувиар үнэтэй болбол 2 хадгаламж <b>яг ижил</b> мөнгө өгөх вэ гэсэн ханшийн өсөлт.</p>
+    <p style="margin:6px 0"><b>Жишээ: 1,000,000 ₮</b></p>
+    <ol style="margin:0 0 6px;padding-left:20px">
+      <li><b>Төгрөгөөр:</b> 1,000,000 × (1 + ${fmt(D.mnt12, 2)}%) = 1,000,000 × ${fmt(1 + m, 4)} = <b>${fmt(tg)} ₮</b></li>
+      <li><b>Доллараар:</b> 1,000,000 ÷ ${fmt(fx)} ₮ = $${fmt(usd0, 1)} → × ${fmt(1 + u, 4)} = <b>$${fmt(usd1, 1)}</b></li>
+      <li><b>Тэнцэх ханш:</b> $${fmt(usd1, 1)} нь ${fmt(tg)} ₮ болохын тулд 1$ = ${fmt(tg)} ÷ ${fmt(usd1, 1)} = <b>${fmt(fxBE)} ₮</b> байх ёстой</li>
+      <li><b>Хувиар:</b> ${fmt(fxBE)} ÷ ${fmt(fx)} − 1 = <b>${fmt(be, 1)}%</b> ← энэ бол тэнцэх цэг</li></ol>
+    <p style="margin:6px 0"><b>Товч томьёо:</b> (1 + ${fmt(D.mnt12, 2)}%) ÷ (1 + ${fmt(D.fx12, 2)}%) − 1 = ${fmt(1 + m, 4)} ÷ ${fmt(1 + u, 4)} − 1 = ${fmt(be, 1)}%.<br>
+      «1 +» = мөнгө хүүтэйгээ хамт хэд дахин өсөхийг заана (жишээ нь 13% → 1.13 дахин). «− 1» = анхны мөнгөө хасаж, зөвхөн өсөлтийг хувиар үлдээнэ.</p>
+    <p style="margin:6px 0"><b>Дүгнэлт:</b> доллар 1 жилд <b>${fmt(be, 1)}%-иас бага</b> үнэтэй болбол (1$ &lt; ${fmt(fxBE)} ₮) төгрөг ашигтай, <b>их</b> бол доллар ашигтай.
+      Загварын таамгаар ханш +${fmt(fc, 1)}% (≈${fmt(fxF)} ₮) → <b>${be > fc ? "төгрөг" : "доллар"}</b> ашигтай. Ханш ${fmt(be, 1)}%-иас их сулрах магадлал ${fmt(D.p_fx_wins, 0)}%.</p></div>`;
 }
 </script>
 </body>
