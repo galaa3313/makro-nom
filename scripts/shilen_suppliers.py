@@ -24,14 +24,14 @@ LIMIT = 1500                                 # нэг цонхонд үүнээ�
 def page(n, size, d1, d2):
     """Нэг хуудас татах (d1–d2 хугацаанд); хоосон шүүлтүүрүүдийг заавал явуулна. Алдаа бол None."""
     p = {"page": n, "size": size, "startDate": d1, "endDate": d2, "supplierType": "", "ezaType": "", "registerNo": "", "orgName": ""}
-    for t in range(3):
+    for t in range(6):                       # сервер түр унадаг тул 6 удаа, хүлээлтийг уртасгаж оролдоно
         try:
             r = requests.get(URL, params=p, headers=H, timeout=180)
         except requests.RequestException:
-            time.sleep(10 * (t + 1)); continue
+            time.sleep(20 * (t + 1)); continue
         if r.status_code in (403, 429): sys.exit(f"Шилэн данс {r.status_code} — зогсов")
         if r.ok: return r.json()
-        time.sleep(10 * (t + 1))
+        time.sleep(20 * (t + 1))
     return None
 
 MISS = []                                    # бүрэн авч чадаагүй сарууд (лог, json-д бичнэ)
@@ -43,7 +43,9 @@ def window(d1, d2):
         if got is None:
             MISS.append([d1, len(out), tot]); print(f"  ⚠ {d1}: {len(out)}/{tot} дээр зогсов"); break
         tot = got.get("totalElements") or 0
-        out += got.get("content") or []; n += 1
+        cont = got.get("content") or []
+        if not cont: break                    # серверийн totalElements бүлэглэхээс өмнөх тоо → хоосон хуудас = дууссан
+        out += cont; n += 1
     return out
 
 # Сар бүрээр татаж, регистрээр нэгтгэнэ (нэг байгууллага олон сард гарна → дүн, тоог нэмнэ)
@@ -65,7 +67,7 @@ print("нэгтгэсэн:", len(rows), "/", total)
 
 if len(rows) < 1000: sys.exit(f"Цөөн мөр ({len(rows)}) — хуучныг үлдээв")
 rows.sort(key=lambda r: -r[2])               # их дүнгээс бага руу
-meta = {"updated": today.isoformat(), "from": fr, "to": to, "total": total, "n": len(rows), "skipped": skipped, "miss": MISS, "sum": round(sum(r[2] for r in rows)),
+meta = {"updated": today.isoformat(), "from": fr, "to": to, "total_server": total, "n": len(rows), "skipped": skipped, "miss": MISS, "sum": round(sum(r[2] for r in rows)),
         "cols": ["нэр", "регистр", "дүн ₮", "гүйлгээний тоо"],
         "source": "Шилэн данс (shilendans.gov.mn/supplier) — төрийн сангаас бэлтгэн нийлүүлэгчид хийсэн төлбөр"}
 json.dump({**meta, "rows": rows}, open(os.path.join(ROOT, "data", "shilen_suppliers.json"), "w", encoding="utf-8"),
