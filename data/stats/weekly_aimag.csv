@@ -1,4 +1,5 @@
 ﻿time,Products,Region,value
+2026-12-21,"Mutton, kg","Western region",
 2026-12-14,"Mutton, kg","Western region",
 2026-12-07,"Mutton, kg","Western region",
 2026-11-30,"Mutton, kg","Western region",
@@ -148,6 +149,7 @@
 2024-01-15,"Mutton, kg","Western region",
 2024-01-08,"Mutton, kg","Western region",
 2024-01-02,"Mutton, kg","Western region",
+2026-12-21,"Mutton, kg","Bayan-Ulgii",25636.0
 2026-12-14,"Mutton, kg","Bayan-Ulgii",25636.0
 2026-12-07,"Mutton, kg","Bayan-Ulgii",24649.0
 2026-11-30,"Mutton, kg","Bayan-Ulgii",24649.0
@@ -297,6 +299,7 @@
 2024-01-15,"Mutton, kg","Bayan-Ulgii",11000.0
 2024-01-08,"Mutton, kg","Bayan-Ulgii",10667.0
 2024-01-02,"Mutton, kg","Bayan-Ulgii",10667.0
+2026-12-21,"Mutton, kg","Govi-Altai",18832.0
 2026-12-14,"Mutton, kg","Govi-Altai",18500.0
 2026-12-07,"Mutton, kg","Govi-Altai",18332.0
 2026-11-30,"Mutton, kg","Govi-Altai",18500.0
@@ -446,6 +449,7 @@
 2024-01-15,"Mutton, kg","Govi-Altai",8500.0
 2024-01-08,"Mutton, kg","Govi-Altai",8500.0
 2024-01-02,"Mutton, kg","Govi-Altai",8333.0
+2026-12-21,"Mutton, kg","Zavkhan",22000.0
 2026-12-14,"Mutton, kg","Zavkhan",22000.0
 2026-12-07,"Mutton, kg","Zavkhan",20000.0
 2026-11-30,"Mutton, kg","Zavkhan",22000.0
@@ -595,6 +599,7 @@
 2024-01-15,"Mutton, kg","Zavkhan",9000.0
 2024-01-08,"Mutton, kg","Zavkhan",9000.0
 2024-01-02,"Mutton, kg","Zavkhan",9000.0
+2026-12-21,"Mutton, kg","Uvs",23627.0
 2026-12-14,"Mutton, kg","Uvs",22952.0
 2026-12-07,"Mutton, kg","Uvs",22952.0
 2026-11-30,"Mutton, kg","Uvs",22952.0
@@ -744,6 +749,7 @@
 2024-01-15,"Mutton, kg","Uvs",8500.0
 2024-01-08,"Mutton, kg","Uvs",8500.0
 2024-01-02,"Mutton, kg","Uvs",10000.0
+2026-12-21,"Mutton, kg","Khovd",24000.0
 2026-12-14,"Mutton, kg","Khovd",24000.0
 2026-12-07,"Mutton, kg","Khovd",24000.0
 2026-11-30,"Mutton, kg","Khovd",24000.0
@@ -893,6 +899,7 @@
 2024-01-15,"Mutton, kg","Khovd",13000.0
 2024-01-08,"Mutton, kg","Khovd",12000.0
 2024-01-02,"Mutton, kg","Khovd",12000.0
+2026-12-21,"Mutton, kg","Khangai region",
 2026-12-14,"Mutton, kg","Khangai region",
 2026-12-07,"Mutton, kg","Khangai region",
 2026-11-30,"Mutton, kg","Khangai region",
@@ -1042,6 +1049,7 @@
 2024-01-15,"Mutton, kg","Khangai region",
 2024-01-08,"Mutton, kg","Khangai region",
 2024-01-02,"Mutton, kg","Khangai region",
+2026-12-21,"Mutton, kg","Arkhangai",20661.0
 2026-12-14,"Mutton, kg","Arkhangai",20328.0
 2026-12-07,"Mutton, kg","Arkhangai",20000.0
 2026-11-30,"Mutton, kg","Arkhangai",19661.0
@@ -1191,6 +1199,7 @@
 2024-01-15,"Mutton, kg","Arkhangai",9167.0
 2024-01-08,"Mutton, kg","Arkhangai",8500.0
 2024-01-02,"Mutton, kg","Arkhangai",8500.0
+2026-12-21,"Mutton, kg","Bayankhongor",19500.0
 2026-12-14,"Mutton, kg","Bayankhongor",19500.0
 2026-12-07,"Mutton, kg","Bayankhongor",17832.0
 2026-11-30,"Mutton, kg","Bayankhongor",17832.0
@@ -1340,6 +1349,7 @@
 2024-01-15,"Mutton, kg","Bayankhongor",9500.0
 2024-01-08,"Mutton, kg","Bayankhongor",9000.0
 2024-01-02,"Mutton, kg","Bayankhongor",8500.0
+2026-12-21,"Mutton, kg","Bulgan",22000.0
 2026-12-14,"Mutton, kg","Bulgan",22000.0
 2026-12-07,"Mutton, kg","Bulgan",21494.0
 2026-11-30,"Mutton, kg","Bulgan",21494.0
@@ -1489,6 +1499,7 @@
 2024-01-15,"Mutton, kg","Bulgan",10000.0
 2024-01-08,"Mutton, kg","Bulgan",10000.0
 2024-01-02,"Mutton, kg","Bulgan",10000.0
+2026-12-21,"Mutton, kg","Orkhon",23000.0
 2026-12-14,"Mutton, kg","Orkhon",23000.0
 2026-12-07,"Mutton, kg","Orkhon",22662.0
 2026-11-30,"Mutton, kg","Orkhon",22000.0
@@ -1638,6 +1649,7 @@
 2024-01-15,"Mutton, kg","Orkhon",10833.0
 2024-01-08,"Mutton, kg","Orkhon",10833.0
 2024-01-02,"Mutton, kg","Orkhon",10333.0
+2026-12-21,"Mutton, kg","Uvurkhangai",20000.0
 2026-12-14,"Mutton, kg","Uvurkhangai",20000.0
 2026-12-07,"Mutton, kg","Uvurkhangai",20000.0
 2026-11-30,"Mutton, kg","Uvurkhangai",20000.0
@@ -1787,6 +1799,7 @@
 2024-01-15,"Mutton, kg","Uvurkhangai",9333.0
 2024-01-08,"Mutton, kg","Uvurkhangai",9167.0
 2024-01-02,"Mutton, kg","Uvurkhangai",8500.0
+2026-12-21,"Mutton, kg","Khuvsgul",23000.0
 2026-12-14,"Mutton, kg","Khuvsgul",22000.0
 2026-12-07,"Mutton, kg","Khuvsgul",22000.0
 2026-11-30,"Mutton, kg","Khuvsgul",22000.0
@@ -1936,6 +1949,7 @@
 2024-01-15,"Mutton, kg","Khuvsgul",10000.0
 2024-01-08,"Mutton, kg","Khuvsgul",10000.0
 2024-01-02,"Mutton, kg","Khuvsgul",11000.0
+2026-12-21,"Mutton, kg","Central region",
 2026-12-14,"Mutton, kg","Central region",
 2026-12-07,"Mutton, kg","Central region",
 2026-11-30,"Mutton, kg","Central region",
@@ -2085,6 +2099,7 @@
 2024-01-15,"Mutton, kg","Central region",
 2024-01-08,"Mutton, kg","Central region",
 2024-01-02,"Mutton, kg","Central region",
+2026-12-21,"Mutton, kg","Govisumber",20000.0
 2026-12-14,"Mutton, kg","Govisumber",18748.0
 2026-12-07,"Mutton, kg","Govisumber",18748.0
 2026-11-30,"Mutton, kg","Govisumber",18748.0
@@ -2234,6 +2249,7 @@
 2024-01-15,"Mutton, kg","Govisumber",8500.0
 2024-01-08,"Mutton, kg","Govisumber",8500.0
 2024-01-02,"Mutton, kg","Govisumber",9000.0
+2026-12-21,"Mutton, kg","Darkhan-Uul",25329.0
 2026-12-14,"Mutton, kg","Darkhan-Uul",24662.0
 2026-12-07,"Mutton, kg","Darkhan-Uul",24392.0
 2026-11-30,"Mutton, kg","Darkhan-Uul",24000.0
@@ -2383,6 +2399,7 @@
 2024-01-15,"Mutton, kg","Darkhan-Uul",11833.0
 2024-01-08,"Mutton, kg","Darkhan-Uul",11500.0
 2024-01-02,"Mutton, kg","Darkhan-Uul",11000.0
+2026-12-21,"Mutton, kg","Dornogovi",20661.0
 2026-12-14,"Mutton, kg","Dornogovi",20661.0
 2026-12-07,"Mutton, kg","Dornogovi",20328.0
 2026-11-30,"Mutton, kg","Dornogovi",20000.0
@@ -2532,6 +2549,7 @@
 2024-01-15,"Mutton, kg","Dornogovi",9333.0
 2024-01-08,"Mutton, kg","Dornogovi",9167.0
 2024-01-02,"Mutton, kg","Dornogovi",9167.0
+2026-12-21,"Mutton, kg","Dundgovi",22000.0
 2026-12-14,"Mutton, kg","Dundgovi",19736.0
 2026-12-07,"Mutton, kg","Dundgovi",19494.0
 2026-11-30,"Mutton, kg","Dundgovi",19000.0
@@ -2681,6 +2699,7 @@
 2024-01-15,"Mutton, kg","Dundgovi",9500.0
 2024-01-08,"Mutton, kg","Dundgovi",9500.0
 2024-01-02,"Mutton, kg","Dundgovi",8500.0
+2026-12-21,"Mutton, kg","Umnugovi",20000.0
 2026-12-14,"Mutton, kg","Umnugovi",17642.0
 2026-12-07,"Mutton, kg","Umnugovi",18121.0
 2026-11-30,"Mutton, kg","Umnugovi",17495.0
@@ -2830,6 +2849,7 @@
 2024-01-15,"Mutton, kg","Umnugovi",10000.0
 2024-01-08,"Mutton, kg","Umnugovi",9250.0
 2024-01-02,"Mutton, kg","Umnugovi",9250.0
+2026-12-21,"Mutton, kg","Selenge",24000.0
 2026-12-14,"Mutton, kg","Selenge",24000.0
 2026-12-07,"Mutton, kg","Selenge",23000.0
 2026-11-30,"Mutton, kg","Selenge",22500.0
@@ -2979,6 +2999,7 @@
 2024-01-15,"Mutton, kg","Selenge",10500.0
 2024-01-08,"Mutton, kg","Selenge",10000.0
 2024-01-02,"Mutton, kg","Selenge",10000.0
+2026-12-21,"Mutton, kg","Tuv",26000.0
 2026-12-14,"Mutton, kg","Tuv",24592.0
 2026-12-07,"Mutton, kg","Tuv",22000.0
 2026-11-30,"Mutton, kg","Tuv",22000.0
@@ -3128,6 +3149,7 @@
 2024-01-15,"Mutton, kg","Tuv",9500.0
 2024-01-08,"Mutton, kg","Tuv",9500.0
 2024-01-02,"Mutton, kg","Tuv",9500.0
+2026-12-21,"Mutton, kg","Eastern region",
 2026-12-14,"Mutton, kg","Eastern region",
 2026-12-07,"Mutton, kg","Eastern region",
 2026-11-30,"Mutton, kg","Eastern region",
@@ -3277,6 +3299,7 @@
 2024-01-15,"Mutton, kg","Eastern region",
 2024-01-08,"Mutton, kg","Eastern region",
 2024-01-02,"Mutton, kg","Eastern region",
+2026-12-21,"Mutton, kg","Dornod",22000.0
 2026-12-14,"Mutton, kg","Dornod",22000.0
 2026-12-07,"Mutton, kg","Dornod",22000.0
 2026-11-30,"Mutton, kg","Dornod",22000.0
@@ -3426,6 +3449,7 @@
 2024-01-15,"Mutton, kg","Dornod",10000.0
 2024-01-08,"Mutton, kg","Dornod",10000.0
 2024-01-02,"Mutton, kg","Dornod",9655.0
+2026-12-21,"Mutton, kg","Sukhbaatar",23000.0
 2026-12-14,"Mutton, kg","Sukhbaatar",21000.0
 2026-12-07,"Mutton, kg","Sukhbaatar",21000.0
 2026-11-30,"Mutton, kg","Sukhbaatar",21000.0
@@ -3575,6 +3599,7 @@
 2024-01-15,"Mutton, kg","Sukhbaatar",12000.0
 2024-01-08,"Mutton, kg","Sukhbaatar",12000.0
 2024-01-02,"Mutton, kg","Sukhbaatar",12000.0
+2026-12-21,"Mutton, kg","Khentii",22494.0
 2026-12-14,"Mutton, kg","Khentii",21977.0
 2026-12-07,"Mutton, kg","Khentii",21977.0
 2026-11-30,"Mutton, kg","Khentii",20976.0
@@ -3724,6 +3749,7 @@
 2024-01-15,"Mutton, kg","Khentii",9500.0
 2024-01-08,"Mutton, kg","Khentii",9500.0
 2024-01-02,"Mutton, kg","Khentii",9500.0
+2026-12-21,"Beef, kg","Western region",
 2026-12-14,"Beef, kg","Western region",
 2026-12-07,"Beef, kg","Western region",
 2026-11-30,"Beef, kg","Western region",
@@ -3873,6 +3899,7 @@
 2024-01-15,"Beef, kg","Western region",
 2024-01-08,"Beef, kg","Western region",
 2024-01-02,"Beef, kg","Western region",
+2026-12-21,"Beef, kg","Bayan-Ulgii",24329.0
 2026-12-14,"Beef, kg","Bayan-Ulgii",24329.0
 2026-12-07,"Beef, kg","Bayan-Ulgii",24329.0
 2026-11-30,"Beef, kg","Bayan-Ulgii",24329.0
@@ -4022,6 +4049,7 @@
 2024-01-15,"Beef, kg","Bayan-Ulgii",10000.0
 2024-01-08,"Beef, kg","Bayan-Ulgii",9500.0
 2024-01-02,"Beef, kg","Bayan-Ulgii",9500.0
+2026-12-21,"Beef, kg","Govi-Altai",25000.0
 2026-12-14,"Beef, kg","Govi-Altai",25000.0
 2026-12-07,"Beef, kg","Govi-Altai",25000.0
 2026-11-30,"Beef, kg","Govi-Altai",25000.0
@@ -4171,6 +4199,7 @@
 2024-01-15,"Beef, kg","Govi-Altai",12000.0
 2024-01-08,"Beef, kg","Govi-Altai",12000.0
 2024-01-02,"Beef, kg","Govi-Altai",12000.0
+2026-12-21,"Beef, kg","Zavkhan",26000.0
 2026-12-14,"Beef, kg","Zavkhan",26000.0
 2026-12-07,"Beef, kg","Zavkhan",26000.0
 2026-11-30,"Beef, kg","Zavkhan",26000.0
@@ -4320,6 +4349,7 @@
 2024-01-15,"Beef, kg","Zavkhan",12000.0
 2024-01-08,"Beef, kg","Zavkhan",12000.0
 2024-01-02,"Beef, kg","Zavkhan",10000.0
+2026-12-21,"Beef, kg","Uvs",25671.0
 2026-12-14,"Beef, kg","Uvs",25671.0
 2026-12-07,"Beef, kg","Uvs",25671.0
 2026-11-30,"Beef, kg","Uvs",25671.0
@@ -4469,6 +4499,7 @@
 2024-01-15,"Beef, kg","Uvs",10000.0
 2024-01-08,"Beef, kg","Uvs",10000.0
 2024-01-02,"Beef, kg","Uvs",10000.0
+2026-12-21,"Beef, kg","Khovd",27000.0
 2026-12-14,"Beef, kg","Khovd",27000.0
 2026-12-07,"Beef, kg","Khovd",27000.0
 2026-11-30,"Beef, kg","Khovd",27000.0
@@ -4618,6 +4649,7 @@
 2024-01-15,"Beef, kg","Khovd",13000.0
 2024-01-08,"Beef, kg","Khovd",13000.0
 2024-01-02,"Beef, kg","Khovd",13000.0
+2026-12-21,"Beef, kg","Khangai region",
 2026-12-14,"Beef, kg","Khangai region",
 2026-12-07,"Beef, kg","Khangai region",
 2026-11-30,"Beef, kg","Khangai region",
@@ -4767,6 +4799,7 @@
 2024-01-15,"Beef, kg","Khangai region",
 2024-01-08,"Beef, kg","Khangai region",
 2024-01-02,"Beef, kg","Khangai region",
+2026-12-21,"Beef, kg","Arkhangai",24315.0
 2026-12-14,"Beef, kg","Arkhangai",24315.0
 2026-12-07,"Beef, kg","Arkhangai",23648.0
 2026-11-30,"Beef, kg","Arkhangai",23000.0
@@ -4916,6 +4949,7 @@
 2024-01-15,"Beef, kg","Arkhangai",12833.0
 2024-01-08,"Beef, kg","Arkhangai",12833.0
 2024-01-02,"Beef, kg","Arkhangai",12833.0
+2026-12-21,"Beef, kg","Bayankhongor",24329.0
 2026-12-14,"Beef, kg","Bayankhongor",24329.0
 2026-12-07,"Beef, kg","Bayankhongor",24329.0
 2026-11-30,"Beef, kg","Bayankhongor",24329.0
@@ -5065,6 +5099,7 @@
 2024-01-15,"Beef, kg","Bayankhongor",14000.0
 2024-01-08,"Beef, kg","Bayankhongor",14000.0
 2024-01-02,"Beef, kg","Bayankhongor",13500.0
+2026-12-21,"Beef, kg","Bulgan",25000.0
 2026-12-14,"Beef, kg","Bulgan",24000.0
 2026-12-07,"Beef, kg","Bulgan",24739.0
 2026-11-30,"Beef, kg","Bulgan",24739.0
@@ -5214,6 +5249,7 @@
 2024-01-15,"Beef, kg","Bulgan",14000.0
 2024-01-08,"Beef, kg","Bulgan",14000.0
 2024-01-02,"Beef, kg","Bulgan",14000.0
+2026-12-21,"Beef, kg","Orkhon",27832.0
 2026-12-14,"Beef, kg","Orkhon",27666.0
 2026-12-07,"Beef, kg","Orkhon",27332.0
 2026-11-30,"Beef, kg","Orkhon",27000.0
@@ -5363,6 +5399,7 @@
 2024-01-15,"Beef, kg","Orkhon",13833.0
 2024-01-08,"Beef, kg","Orkhon",14100.0
 2024-01-02,"Beef, kg","Orkhon",14000.0
+2026-12-21,"Beef, kg","Uvurkhangai",25000.0
 2026-12-14,"Beef, kg","Uvurkhangai",25000.0
 2026-12-07,"Beef, kg","Uvurkhangai",25000.0
 2026-11-30,"Beef, kg","Uvurkhangai",25000.0
@@ -5512,6 +5549,7 @@
 2024-01-15,"Beef, kg","Uvurkhangai",15000.0
 2024-01-08,"Beef, kg","Uvurkhangai",15000.0
 2024-01-02,"Beef, kg","Uvurkhangai",15000.0
+2026-12-21,"Beef, kg","Khuvsgul",28000.0
 2026-12-14,"Beef, kg","Khuvsgul",25000.0
 2026-12-07,"Beef, kg","Khuvsgul",25000.0
 2026-11-30,"Beef, kg","Khuvsgul",25000.0
@@ -5661,6 +5699,7 @@
 2024-01-15,"Beef, kg","Khuvsgul",14000.0
 2024-01-08,"Beef, kg","Khuvsgul",14000.0
 2024-01-02,"Beef, kg","Khuvsgul",15000.0
+2026-12-21,"Beef, kg","Central region",
 2026-12-14,"Beef, kg","Central region",
 2026-12-07,"Beef, kg","Central region",
 2026-11-30,"Beef, kg","Central region",
@@ -5810,6 +5849,7 @@
 2024-01-15,"Beef, kg","Central region",
 2024-01-08,"Beef, kg","Central region",
 2024-01-02,"Beef, kg","Central region",
+2026-12-21,"Beef, kg","Govisumber",27000.0
 2026-12-14,"Beef, kg","Govisumber",24495.0
 2026-12-07,"Beef, kg","Govisumber",24495.0
 2026-11-30,"Beef, kg","Govisumber",25000.0
@@ -5959,6 +5999,7 @@
 2024-01-15,"Beef, kg","Govisumber",9700.0
 2024-01-08,"Beef, kg","Govisumber",9700.0
 2024-01-02,"Beef, kg","Govisumber",9700.0
+2026-12-21,"Beef, kg","Darkhan-Uul",28651.0
 2026-12-14,"Beef, kg","Darkhan-Uul",27963.0
 2026-12-07,"Beef, kg","Darkhan-Uul",27279.0
 2026-11-30,"Beef, kg","Darkhan-Uul",27317.0
@@ -6108,6 +6149,7 @@
 2024-01-15,"Beef, kg","Darkhan-Uul",13833.0
 2024-01-08,"Beef, kg","Darkhan-Uul",13667.0
 2024-01-02,"Beef, kg","Darkhan-Uul",13000.0
+2026-12-21,"Beef, kg","Dornogovi",26458.0
 2026-12-14,"Beef, kg","Dornogovi",25987.0
 2026-12-07,"Beef, kg","Dornogovi",25650.0
 2026-11-30,"Beef, kg","Dornogovi",26458.0
@@ -6257,6 +6299,7 @@
 2024-01-15,"Beef, kg","Dornogovi",16333.0
 2024-01-08,"Beef, kg","Dornogovi",16333.0
 2024-01-02,"Beef, kg","Dornogovi",16333.0
+2026-12-21,"Beef, kg","Dundgovi",27000.0
 2026-12-14,"Beef, kg","Dundgovi",25000.0
 2026-12-07,"Beef, kg","Dundgovi",25000.0
 2026-11-30,"Beef, kg","Dundgovi",25000.0
@@ -6406,6 +6449,7 @@
 2024-01-15,"Beef, kg","Dundgovi",14000.0
 2024-01-08,"Beef, kg","Dundgovi",14000.0
 2024-01-02,"Beef, kg","Dundgovi",13000.0
+2026-12-21,"Beef, kg","Umnugovi",29933.0
 2026-12-14,"Beef, kg","Umnugovi",29933.0
 2026-12-07,"Beef, kg","Umnugovi",29933.0
 2026-11-30,"Beef, kg","Umnugovi",28000.0
@@ -6555,6 +6599,7 @@
 2024-01-15,"Beef, kg","Umnugovi",15500.0
 2024-01-08,"Beef, kg","Umnugovi",15000.0
 2024-01-02,"Beef, kg","Umnugovi",15000.0
+2026-12-21,"Beef, kg","Selenge",27000.0
 2026-12-14,"Beef, kg","Selenge",27000.0
 2026-12-07,"Beef, kg","Selenge",26000.0
 2026-11-30,"Beef, kg","Selenge",26000.0
@@ -6704,6 +6749,7 @@
 2024-01-15,"Beef, kg","Selenge",12500.0
 2024-01-08,"Beef, kg","Selenge",11500.0
 2024-01-02,"Beef, kg","Selenge",11500.0
+2026-12-21,"Beef, kg","Tuv",27000.0
 2026-12-14,"Beef, kg","Tuv",27000.0
 2026-12-07,"Beef, kg","Tuv",26000.0
 2026-11-30,"Beef, kg","Tuv",26329.0
@@ -6853,6 +6899,7 @@
 2024-01-15,"Beef, kg","Tuv",13000.0
 2024-01-08,"Beef, kg","Tuv",13000.0
 2024-01-02,"Beef, kg","Tuv",13000.0
+2026-12-21,"Beef, kg","Eastern region",
 2026-12-14,"Beef, kg","Eastern region",
 2026-12-07,"Beef, kg","Eastern region",
 2026-11-30,"Beef, kg","Eastern region",
@@ -7002,6 +7049,7 @@
 2024-01-15,"Beef, kg","Eastern region",
 2024-01-08,"Beef, kg","Eastern region",
 2024-01-02,"Beef, kg","Eastern region",
+2026-12-21,"Beef, kg","Dornod",28000.0
 2026-12-14,"Beef, kg","Dornod",28000.0
 2026-12-07,"Beef, kg","Dornod",28000.0
 2026-11-30,"Beef, kg","Dornod",26000.0
@@ -7151,6 +7199,7 @@
 2024-01-15,"Beef, kg","Dornod",14000.0
 2024-01-08,"Beef, kg","Dornod",13165.0
 2024-01-02,"Beef, kg","Dornod",13000.0
+2026-12-21,"Beef, kg","Sukhbaatar",28000.0
 2026-12-14,"Beef, kg","Sukhbaatar",25000.0
 2026-12-07,"Beef, kg","Sukhbaatar",25000.0
 2026-11-30,"Beef, kg","Sukhbaatar",25000.0
@@ -7300,6 +7349,7 @@
 2024-01-15,"Beef, kg","Sukhbaatar",14000.0
 2024-01-08,"Beef, kg","Sukhbaatar",14000.0
 2024-01-02,"Beef, kg","Sukhbaatar",14000.0
+2026-12-21,"Beef, kg","Khentii",28460.0
 2026-12-14,"Beef, kg","Khentii",28460.0
 2026-12-07,"Beef, kg","Khentii",27495.0
 2026-11-30,"Beef, kg","Khentii",26981.0
@@ -7449,6 +7499,7 @@
 2024-01-15,"Beef, kg","Khentii",15000.0
 2024-01-08,"Beef, kg","Khentii",15000.0
 2024-01-02,"Beef, kg","Khentii",15000.0
+2026-12-21,"Goat meat, kg","Western region",
 2026-12-14,"Goat meat, kg","Western region",
 2026-12-07,"Goat meat, kg","Western region",
 2026-11-30,"Goat meat, kg","Western region",
@@ -7598,6 +7649,7 @@
 2024-01-15,"Goat meat, kg","Western region",
 2024-01-08,"Goat meat, kg","Western region",
 2024-01-02,"Goat meat, kg","Western region",
+2026-12-21,"Goat meat, kg","Bayan-Ulgii",20984.0
 2026-12-14,"Goat meat, kg","Bayan-Ulgii",20984.0
 2026-12-07,"Goat meat, kg","Bayan-Ulgii",20984.0
 2026-11-30,"Goat meat, kg","Bayan-Ulgii",20984.0
@@ -7747,6 +7799,7 @@
 2024-01-15,"Goat meat, kg","Bayan-Ulgii",9000.0
 2024-01-08,"Goat meat, kg","Bayan-Ulgii",9000.0
 2024-01-02,"Goat meat, kg","Bayan-Ulgii",9000.0
+2026-12-21,"Goat meat, kg","Govi-Altai",16000.0
 2026-12-14,"Goat meat, kg","Govi-Altai",16000.0
 2026-12-07,"Goat meat, kg","Govi-Altai",16000.0
 2026-11-30,"Goat meat, kg","Govi-Altai",16000.0
@@ -7896,6 +7949,7 @@
 2024-01-15,"Goat meat, kg","Govi-Altai",7167.0
 2024-01-08,"Goat meat, kg","Govi-Altai",7167.0
 2024-01-02,"Goat meat, kg","Govi-Altai",7333.0
+2026-12-21,"Goat meat, kg","Zavkhan",17000.0
 2026-12-14,"Goat meat, kg","Zavkhan",17000.0
 2026-12-07,"Goat meat, kg","Zavkhan",16000.0
 2026-11-30,"Goat meat, kg","Zavkhan",17000.0
@@ -8045,6 +8099,7 @@
 2024-01-15,"Goat meat, kg","Zavkhan",6000.0
 2024-01-08,"Goat meat, kg","Zavkhan",7000.0
 2024-01-02,"Goat meat, kg","Zavkhan",7000.0
+2026-12-21,"Goat meat, kg","Uvs",16492.0
 2026-12-14,"Goat meat, kg","Uvs",
 2026-12-07,"Goat meat, kg","Uvs",18000.0
 2026-11-30,"Goat meat, kg","Uvs",18000.0
@@ -8194,6 +8249,7 @@
 2024-01-15,"Goat meat, kg","Uvs",6000.0
 2024-01-08,"Goat meat, kg","Uvs",6000.0
 2024-01-02,"Goat meat, kg","Uvs",6000.0
+2026-12-21,"Goat meat, kg","Khovd",22000.0
 2026-12-14,"Goat meat, kg","Khovd",22000.0
 2026-12-07,"Goat meat, kg","Khovd",22000.0
 2026-11-30,"Goat meat, kg","Khovd",22000.0
@@ -8343,6 +8399,7 @@
 2024-01-15,"Goat meat, kg","Khovd",10000.0
 2024-01-08,"Goat meat, kg","Khovd",10000.0
 2024-01-02,"Goat meat, kg","Khovd",10000.0
+2026-12-21,"Goat meat, kg","Khangai region",
 2026-12-14,"Goat meat, kg","Khangai region",
 2026-12-07,"Goat meat, kg","Khangai region",
 2026-11-30,"Goat meat, kg","Khangai region",
@@ -8492,6 +8549,7 @@
 2024-01-15,"Goat meat, kg","Khangai region",
 2024-01-08,"Goat meat, kg","Khangai region",
 2024-01-02,"Goat meat, kg","Khangai region",
+2026-12-21,"Goat meat, kg","Arkhangai",
 2026-12-14,"Goat meat, kg","Arkhangai",
 2026-12-07,"Goat meat, kg","Arkhangai",15000.0
 2026-11-30,"Goat meat, kg","Arkhangai",16000.0
@@ -8641,6 +8699,7 @@
 2024-01-15,"Goat meat, kg","Arkhangai",7000.0
 2024-01-08,"Goat meat, kg","Arkhangai",7000.0
 2024-01-02,"Goat meat, kg","Arkhangai",7000.0
+2026-12-21,"Goat meat, kg","Bayankhongor",15979.0
 2026-12-14,"Goat meat, kg","Bayankhongor",15979.0
 2026-12-07,"Goat meat, kg","Bayankhongor",14831.0
 2026-11-30,"Goat meat, kg","Bayankhongor",14831.0
@@ -8790,6 +8849,7 @@
 2024-01-15,"Goat meat, kg","Bayankhongor",7500.0
 2024-01-08,"Goat meat, kg","Bayankhongor",7500.0
 2024-01-02,"Goat meat, kg","Bayankhongor",7500.0
+2026-12-21,"Goat meat, kg","Bulgan",
 2026-12-14,"Goat meat, kg","Bulgan",
 2026-12-07,"Goat meat, kg","Bulgan",
 2026-11-30,"Goat meat, kg","Bulgan",
@@ -8939,6 +8999,7 @@
 2024-01-15,"Goat meat, kg","Bulgan",10500.0
 2024-01-08,"Goat meat, kg","Bulgan",10500.0
 2024-01-02,"Goat meat, kg","Bulgan",10500.0
+2026-12-21,"Goat meat, kg","Orkhon",20000.0
 2026-12-14,"Goat meat, kg","Orkhon",20000.0
 2026-12-07,"Goat meat, kg","Orkhon",20000.0
 2026-11-30,"Goat meat, kg","Orkhon",20000.0
@@ -9088,6 +9149,7 @@
 2024-01-15,"Goat meat, kg","Orkhon",8500.0
 2024-01-08,"Goat meat, kg","Orkhon",8500.0
 2024-01-02,"Goat meat, kg","Orkhon",8500.0
+2026-12-21,"Goat meat, kg","Uvurkhangai",18000.0
 2026-12-14,"Goat meat, kg","Uvurkhangai",17748.0
 2026-12-07,"Goat meat, kg","Uvurkhangai",17748.0
 2026-11-30,"Goat meat, kg","Uvurkhangai",17248.0
@@ -9237,6 +9299,7 @@
 2024-01-15,"Goat meat, kg","Uvurkhangai",7500.0
 2024-01-08,"Goat meat, kg","Uvurkhangai",7000.0
 2024-01-02,"Goat meat, kg","Uvurkhangai",7000.0
+2026-12-21,"Goat meat, kg","Khuvsgul",
 2026-12-14,"Goat meat, kg","Khuvsgul",
 2026-12-07,"Goat meat, kg","Khuvsgul",
 2026-11-30,"Goat meat, kg","Khuvsgul",
@@ -9386,6 +9449,7 @@
 2024-01-15,"Goat meat, kg","Khuvsgul",
 2024-01-08,"Goat meat, kg","Khuvsgul",
 2024-01-02,"Goat meat, kg","Khuvsgul",
+2026-12-21,"Goat meat, kg","Central region",
 2026-12-14,"Goat meat, kg","Central region",
 2026-12-07,"Goat meat, kg","Central region",
 2026-11-30,"Goat meat, kg","Central region",
@@ -9535,6 +9599,7 @@
 2024-01-15,"Goat meat, kg","Central region",
 2024-01-08,"Goat meat, kg","Central region",
 2024-01-02,"Goat meat, kg","Central region",
+2026-12-21,"Goat meat, kg","Govisumber",15969.0
 2026-12-14,"Goat meat, kg","Govisumber",18248.0
 2026-12-07,"Goat meat, kg","Govisumber",18248.0
 2026-11-30,"Goat meat, kg","Govisumber",18000.0
@@ -9684,6 +9749,7 @@
 2024-01-15,"Goat meat, kg","Govisumber",6500.0
 2024-01-08,"Goat meat, kg","Govisumber",6500.0
 2024-01-02,"Goat meat, kg","Govisumber",7000.0
+2026-12-21,"Goat meat, kg","Darkhan-Uul",21263.0
 2026-12-14,"Goat meat, kg","Darkhan-Uul",18878.0
 2026-12-07,"Goat meat, kg","Darkhan-Uul",18878.0
 2026-11-30,"Goat meat, kg","Darkhan-Uul",20490.0
@@ -9833,6 +9899,7 @@
 2024-01-15,"Goat meat, kg","Darkhan-Uul",9250.0
 2024-01-08,"Goat meat, kg","Darkhan-Uul",9000.0
 2024-01-02,"Goat meat, kg","Darkhan-Uul",9000.0
+2026-12-21,"Goat meat, kg","Dornogovi",16812.0
 2026-12-14,"Goat meat, kg","Dornogovi",17000.0
 2026-12-07,"Goat meat, kg","Dornogovi",16327.0
 2026-11-30,"Goat meat, kg","Dornogovi",16492.0
@@ -9982,6 +10049,7 @@
 2024-01-15,"Goat meat, kg","Dornogovi",7500.0
 2024-01-08,"Goat meat, kg","Dornogovi",7500.0
 2024-01-02,"Goat meat, kg","Dornogovi",7500.0
+2026-12-21,"Goat meat, kg","Dundgovi",16000.0
 2026-12-14,"Goat meat, kg","Dundgovi",16492.0
 2026-12-07,"Goat meat, kg","Dundgovi",16492.0
 2026-11-30,"Goat meat, kg","Dundgovi",17000.0
@@ -10131,6 +10199,7 @@
 2024-01-15,"Goat meat, kg","Dundgovi",8000.0
 2024-01-08,"Goat meat, kg","Dundgovi",8000.0
 2024-01-02,"Goat meat, kg","Dundgovi",7500.0
+2026-12-21,"Goat meat, kg","Umnugovi",17000.0
 2026-12-14,"Goat meat, kg","Umnugovi",16248.0
 2026-12-07,"Goat meat, kg","Umnugovi",16248.0
 2026-11-30,"Goat meat, kg","Umnugovi",16165.0
@@ -10280,6 +10349,7 @@
 2024-01-15,"Goat meat, kg","Umnugovi",7500.0
 2024-01-08,"Goat meat, kg","Umnugovi",7250.0
 2024-01-02,"Goat meat, kg","Umnugovi",7250.0
+2026-12-21,"Goat meat, kg","Selenge",21000.0
 2026-12-14,"Goat meat, kg","Selenge",21000.0
 2026-12-07,"Goat meat, kg","Selenge",21000.0
 2026-11-30,"Goat meat, kg","Selenge",21000.0
@@ -10429,6 +10499,7 @@
 2024-01-15,"Goat meat, kg","Selenge",8500.0
 2024-01-08,"Goat meat, kg","Selenge",9000.0
 2024-01-02,"Goat meat, kg","Selenge",9500.0
+2026-12-21,"Goat meat, kg","Tuv",15000.0
 2026-12-14,"Goat meat, kg","Tuv",15000.0
 2026-12-07,"Goat meat, kg","Tuv",15000.0
 2026-11-30,"Goat meat, kg","Tuv",15000.0
@@ -10578,6 +10649,7 @@
 2024-01-15,"Goat meat, kg","Tuv",7500.0
 2024-01-08,"Goat meat, kg","Tuv",7500.0
 2024-01-02,"Goat meat, kg","Tuv",7500.0
+2026-12-21,"Goat meat, kg","Eastern region",
 2026-12-14,"Goat meat, kg","Eastern region",
 2026-12-07,"Goat meat, kg","Eastern region",
 2026-11-30,"Goat meat, kg","Eastern region",
@@ -10727,6 +10799,7 @@
 2024-01-15,"Goat meat, kg","Eastern region",
 2024-01-08,"Goat meat, kg","Eastern region",
 2024-01-02,"Goat meat, kg","Eastern region",
+2026-12-21,"Goat meat, kg","Dornod",21000.0
 2026-12-14,"Goat meat, kg","Dornod",21000.0
 2026-12-07,"Goat meat, kg","Dornod",21000.0
 2026-11-30,"Goat meat, kg","Dornod",21000.0
@@ -10876,6 +10949,7 @@
 2024-01-15,"Goat meat, kg","Dornod",10000.0
 2024-01-08,"Goat meat, kg","Dornod",9000.0
 2024-01-02,"Goat meat, kg","Dornod",9000.0
+2026-12-21,"Goat meat, kg","Sukhbaatar",18000.0
 2026-12-14,"Goat meat, kg","Sukhbaatar",18000.0
 2026-12-07,"Goat meat, kg","Sukhbaatar",18000.0
 2026-11-30,"Goat meat, kg","Sukhbaatar",18000.0
@@ -11025,6 +11099,7 @@
 2024-01-15,"Goat meat, kg","Sukhbaatar",10000.0
 2024-01-08,"Goat meat, kg","Sukhbaatar",10000.0
 2024-01-02,"Goat meat, kg","Sukhbaatar",10000.0
+2026-12-21,"Goat meat, kg","Khentii",18439.0
 2026-12-14,"Goat meat, kg","Khentii",18439.0
 2026-12-07,"Goat meat, kg","Khentii",18439.0
 2026-11-30,"Goat meat, kg","Khentii",18439.0
@@ -11174,6 +11249,7 @@
 2024-01-15,"Goat meat, kg","Khentii",8000.0
 2024-01-08,"Goat meat, kg","Khentii",8000.0
 2024-01-02,"Goat meat, kg","Khentii",8000.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Western region",
 2026-12-14,"Flour, grade 1, prepacked, kg","Western region",
 2026-12-07,"Flour, grade 1, prepacked, kg","Western region",
 2026-11-30,"Flour, grade 1, prepacked, kg","Western region",
@@ -11323,6 +11399,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Western region",
 2024-01-08,"Flour, grade 1, prepacked, kg","Western region",
 2024-01-02,"Flour, grade 1, prepacked, kg","Western region",
+2026-12-21,"Flour, grade 1, prepacked, kg","Bayan-Ulgii",3763.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Bayan-Ulgii",3763.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Bayan-Ulgii",3763.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Bayan-Ulgii",3795.0
@@ -11472,6 +11549,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Bayan-Ulgii",2300.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Bayan-Ulgii",2300.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Bayan-Ulgii",2300.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Govi-Altai",3647.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Govi-Altai",3647.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Govi-Altai",3647.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Govi-Altai",3647.0
@@ -11621,6 +11699,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Govi-Altai",2700.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Govi-Altai",2700.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Govi-Altai",2700.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Zavkhan",3300.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Zavkhan",3300.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Zavkhan",3300.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Zavkhan",3300.0
@@ -11770,6 +11849,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Zavkhan",2500.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Zavkhan",2500.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Zavkhan",2500.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Uvs",4033.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Uvs",4033.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Uvs",4033.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Uvs",4033.0
@@ -11919,6 +11999,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Uvs",2900.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Uvs",2900.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Uvs",2866.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Khovd",3500.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Khovd",3500.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Khovd",3500.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Khovd",3500.0
@@ -12068,6 +12149,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Khovd",2800.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Khovd",2800.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Khovd",2800.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Khangai region",
 2026-12-14,"Flour, grade 1, prepacked, kg","Khangai region",
 2026-12-07,"Flour, grade 1, prepacked, kg","Khangai region",
 2026-11-30,"Flour, grade 1, prepacked, kg","Khangai region",
@@ -12217,6 +12299,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Khangai region",
 2024-01-08,"Flour, grade 1, prepacked, kg","Khangai region",
 2024-01-02,"Flour, grade 1, prepacked, kg","Khangai region",
+2026-12-21,"Flour, grade 1, prepacked, kg","Arkhangai",3176.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Arkhangai",3229.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Arkhangai",3229.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Arkhangai",3229.0
@@ -12366,6 +12449,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Arkhangai",2600.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Arkhangai",2600.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Arkhangai",2600.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Bayankhongor",3314.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Bayankhongor",3314.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Bayankhongor",3314.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Bayankhongor",3314.0
@@ -12515,6 +12599,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Bayankhongor",2700.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Bayankhongor",2700.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Bayankhongor",2700.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Bulgan",3250.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Bulgan",3250.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Bulgan",3250.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Bulgan",3250.0
@@ -12664,6 +12749,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Bulgan",2700.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Bulgan",2700.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Bulgan",2700.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Orkhon",3000.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Orkhon",3000.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Orkhon",3000.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Orkhon",3000.0
@@ -12813,6 +12899,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Orkhon",2367.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Orkhon",2367.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Orkhon",2367.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Uvurkhangai",3309.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Uvurkhangai",3309.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Uvurkhangai",3309.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Uvurkhangai",3309.0
@@ -12962,6 +13049,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Uvurkhangai",2583.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Uvurkhangai",2583.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Uvurkhangai",2583.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Khuvsgul",3541.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Khuvsgul",3541.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Khuvsgul",3541.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Khuvsgul",3541.0
@@ -13111,6 +13199,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Khuvsgul",2640.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Khuvsgul",2640.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Khuvsgul",2640.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Central region",
 2026-12-14,"Flour, grade 1, prepacked, kg","Central region",
 2026-12-07,"Flour, grade 1, prepacked, kg","Central region",
 2026-11-30,"Flour, grade 1, prepacked, kg","Central region",
@@ -13260,6 +13349,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Central region",
 2024-01-08,"Flour, grade 1, prepacked, kg","Central region",
 2024-01-02,"Flour, grade 1, prepacked, kg","Central region",
+2026-12-21,"Flour, grade 1, prepacked, kg","Govisumber",3299.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Govisumber",3231.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Govisumber",3298.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Govisumber",3298.0
@@ -13409,6 +13499,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Govisumber",2720.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Govisumber",2720.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Govisumber",2720.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Darkhan-Uul",3242.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Darkhan-Uul",3242.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Darkhan-Uul",3242.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Darkhan-Uul",3242.0
@@ -13558,6 +13649,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Darkhan-Uul",2450.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Darkhan-Uul",2450.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Darkhan-Uul",2450.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Dornogovi",3350.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Dornogovi",3366.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Dornogovi",3366.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Dornogovi",3366.0
@@ -13707,6 +13799,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Dornogovi",2733.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Dornogovi",2600.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Dornogovi",2600.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Dundgovi",3489.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Dundgovi",3489.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Dundgovi",3392.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Dundgovi",3392.0
@@ -13856,6 +13949,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Dundgovi",2882.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Dundgovi",2882.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Dundgovi",2882.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Umnugovi",3470.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Umnugovi",3470.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Umnugovi",3470.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Umnugovi",3470.0
@@ -14005,6 +14099,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Umnugovi",2730.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Umnugovi",2730.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Umnugovi",2730.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Selenge",3225.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Selenge",3225.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Selenge",3225.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Selenge",3225.0
@@ -14154,6 +14249,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Selenge",2483.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Selenge",2483.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Selenge",2483.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Tuv",3173.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Tuv",3173.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Tuv",3173.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Tuv",3173.0
@@ -14303,6 +14399,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Tuv",2600.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Tuv",2600.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Tuv",2600.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Eastern region",
 2026-12-14,"Flour, grade 1, prepacked, kg","Eastern region",
 2026-12-07,"Flour, grade 1, prepacked, kg","Eastern region",
 2026-11-30,"Flour, grade 1, prepacked, kg","Eastern region",
@@ -14452,6 +14549,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Eastern region",
 2024-01-08,"Flour, grade 1, prepacked, kg","Eastern region",
 2024-01-02,"Flour, grade 1, prepacked, kg","Eastern region",
+2026-12-21,"Flour, grade 1, prepacked, kg","Dornod",3814.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Dornod",3814.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Dornod",3682.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Dornod",3682.0
@@ -14601,6 +14699,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Dornod",2579.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Dornod",2573.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Dornod",2573.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Sukhbaatar",3374.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Sukhbaatar",3374.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Sukhbaatar",3374.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Sukhbaatar",3374.0
@@ -14750,6 +14849,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Sukhbaatar",2583.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Sukhbaatar",2583.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Sukhbaatar",2583.0
+2026-12-21,"Flour, grade 1, prepacked, kg","Khentii",3335.0
 2026-12-14,"Flour, grade 1, prepacked, kg","Khentii",3335.0
 2026-12-07,"Flour, grade 1, prepacked, kg","Khentii",3335.0
 2026-11-30,"Flour, grade 1, prepacked, kg","Khentii",3335.0
@@ -14899,6 +14999,7 @@
 2024-01-15,"Flour, grade 1, prepacked, kg","Khentii",2379.0
 2024-01-08,"Flour, grade 1, prepacked, kg","Khentii",2379.0
 2024-01-02,"Flour, grade 1, prepacked, kg","Khentii",2379.0
+2026-12-21,"Sugar, prepacked, kg, imported","Western region",
 2026-12-14,"Sugar, prepacked, kg, imported","Western region",
 2026-12-07,"Sugar, prepacked, kg, imported","Western region",
 2026-11-30,"Sugar, prepacked, kg, imported","Western region",
@@ -15048,6 +15149,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Western region",
 2024-01-08,"Sugar, prepacked, kg, imported","Western region",
 2024-01-02,"Sugar, prepacked, kg, imported","Western region",
+2026-12-21,"Sugar, prepacked, kg, imported","Bayan-Ulgii",4555.0
 2026-12-14,"Sugar, prepacked, kg, imported","Bayan-Ulgii",4555.0
 2026-12-07,"Sugar, prepacked, kg, imported","Bayan-Ulgii",4555.0
 2026-11-30,"Sugar, prepacked, kg, imported","Bayan-Ulgii",4555.0
@@ -15197,6 +15299,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Bayan-Ulgii",4500.0
 2024-01-08,"Sugar, prepacked, kg, imported","Bayan-Ulgii",4500.0
 2024-01-02,"Sugar, prepacked, kg, imported","Bayan-Ulgii",4250.0
+2026-12-21,"Sugar, prepacked, kg, imported","Govi-Altai",4758.0
 2026-12-14,"Sugar, prepacked, kg, imported","Govi-Altai",4758.0
 2026-12-07,"Sugar, prepacked, kg, imported","Govi-Altai",4758.0
 2026-11-30,"Sugar, prepacked, kg, imported","Govi-Altai",4758.0
@@ -15346,6 +15449,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Govi-Altai",4833.0
 2024-01-08,"Sugar, prepacked, kg, imported","Govi-Altai",4833.0
 2024-01-02,"Sugar, prepacked, kg, imported","Govi-Altai",4833.0
+2026-12-21,"Sugar, prepacked, kg, imported","Zavkhan",4200.0
 2026-12-14,"Sugar, prepacked, kg, imported","Zavkhan",4200.0
 2026-12-07,"Sugar, prepacked, kg, imported","Zavkhan",4200.0
 2026-11-30,"Sugar, prepacked, kg, imported","Zavkhan",4200.0
@@ -15495,6 +15599,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Zavkhan",4500.0
 2024-01-08,"Sugar, prepacked, kg, imported","Zavkhan",4500.0
 2024-01-02,"Sugar, prepacked, kg, imported","Zavkhan",4500.0
+2026-12-21,"Sugar, prepacked, kg, imported","Uvs",5046.0
 2026-12-14,"Sugar, prepacked, kg, imported","Uvs",5046.0
 2026-12-07,"Sugar, prepacked, kg, imported","Uvs",5046.0
 2026-11-30,"Sugar, prepacked, kg, imported","Uvs",5046.0
@@ -15644,6 +15749,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Uvs",4500.0
 2024-01-08,"Sugar, prepacked, kg, imported","Uvs",4500.0
 2024-01-02,"Sugar, prepacked, kg, imported","Uvs",4500.0
+2026-12-21,"Sugar, prepacked, kg, imported","Khovd",4500.0
 2026-12-14,"Sugar, prepacked, kg, imported","Khovd",4500.0
 2026-12-07,"Sugar, prepacked, kg, imported","Khovd",4500.0
 2026-11-30,"Sugar, prepacked, kg, imported","Khovd",4500.0
@@ -15793,6 +15899,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Khovd",5000.0
 2024-01-08,"Sugar, prepacked, kg, imported","Khovd",5000.0
 2024-01-02,"Sugar, prepacked, kg, imported","Khovd",5000.0
+2026-12-21,"Sugar, prepacked, kg, imported","Khangai region",
 2026-12-14,"Sugar, prepacked, kg, imported","Khangai region",
 2026-12-07,"Sugar, prepacked, kg, imported","Khangai region",
 2026-11-30,"Sugar, prepacked, kg, imported","Khangai region",
@@ -15942,6 +16049,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Khangai region",
 2024-01-08,"Sugar, prepacked, kg, imported","Khangai region",
 2024-01-02,"Sugar, prepacked, kg, imported","Khangai region",
+2026-12-21,"Sugar, prepacked, kg, imported","Arkhangai",3930.0
 2026-12-14,"Sugar, prepacked, kg, imported","Arkhangai",3930.0
 2026-12-07,"Sugar, prepacked, kg, imported","Arkhangai",3930.0
 2026-11-30,"Sugar, prepacked, kg, imported","Arkhangai",3930.0
@@ -16091,6 +16199,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Arkhangai",4407.0
 2024-01-08,"Sugar, prepacked, kg, imported","Arkhangai",4407.0
 2024-01-02,"Sugar, prepacked, kg, imported","Arkhangai",4407.0
+2026-12-21,"Sugar, prepacked, kg, imported","Bayankhongor",4327.0
 2026-12-14,"Sugar, prepacked, kg, imported","Bayankhongor",4327.0
 2026-12-07,"Sugar, prepacked, kg, imported","Bayankhongor",4327.0
 2026-11-30,"Sugar, prepacked, kg, imported","Bayankhongor",4327.0
@@ -16240,6 +16349,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Bayankhongor",4900.0
 2024-01-08,"Sugar, prepacked, kg, imported","Bayankhongor",4900.0
 2024-01-02,"Sugar, prepacked, kg, imported","Bayankhongor",4900.0
+2026-12-21,"Sugar, prepacked, kg, imported","Bulgan",4160.0
 2026-12-14,"Sugar, prepacked, kg, imported","Bulgan",4160.0
 2026-12-07,"Sugar, prepacked, kg, imported","Bulgan",4160.0
 2026-11-30,"Sugar, prepacked, kg, imported","Bulgan",4160.0
@@ -16389,6 +16499,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Bulgan",4800.0
 2024-01-08,"Sugar, prepacked, kg, imported","Bulgan",4800.0
 2024-01-02,"Sugar, prepacked, kg, imported","Bulgan",4800.0
+2026-12-21,"Sugar, prepacked, kg, imported","Orkhon",4827.0
 2026-12-14,"Sugar, prepacked, kg, imported","Orkhon",4827.0
 2026-12-07,"Sugar, prepacked, kg, imported","Orkhon",4827.0
 2026-11-30,"Sugar, prepacked, kg, imported","Orkhon",4661.0
@@ -16538,6 +16649,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Orkhon",4833.0
 2024-01-08,"Sugar, prepacked, kg, imported","Orkhon",4833.0
 2024-01-02,"Sugar, prepacked, kg, imported","Orkhon",4833.0
+2026-12-21,"Sugar, prepacked, kg, imported","Uvurkhangai",4327.0
 2026-12-14,"Sugar, prepacked, kg, imported","Uvurkhangai",4327.0
 2026-12-07,"Sugar, prepacked, kg, imported","Uvurkhangai",4327.0
 2026-11-30,"Sugar, prepacked, kg, imported","Uvurkhangai",4327.0
@@ -16687,6 +16799,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Uvurkhangai",4733.0
 2024-01-08,"Sugar, prepacked, kg, imported","Uvurkhangai",4733.0
 2024-01-02,"Sugar, prepacked, kg, imported","Uvurkhangai",4733.0
+2026-12-21,"Sugar, prepacked, kg, imported","Khuvsgul",4227.0
 2026-12-14,"Sugar, prepacked, kg, imported","Khuvsgul",4227.0
 2026-12-07,"Sugar, prepacked, kg, imported","Khuvsgul",4227.0
 2026-11-30,"Sugar, prepacked, kg, imported","Khuvsgul",4227.0
@@ -16836,6 +16949,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Khuvsgul",5000.0
 2024-01-08,"Sugar, prepacked, kg, imported","Khuvsgul",5000.0
 2024-01-02,"Sugar, prepacked, kg, imported","Khuvsgul",5000.0
+2026-12-21,"Sugar, prepacked, kg, imported","Central region",
 2026-12-14,"Sugar, prepacked, kg, imported","Central region",
 2026-12-07,"Sugar, prepacked, kg, imported","Central region",
 2026-11-30,"Sugar, prepacked, kg, imported","Central region",
@@ -16985,6 +17099,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Central region",
 2024-01-08,"Sugar, prepacked, kg, imported","Central region",
 2024-01-02,"Sugar, prepacked, kg, imported","Central region",
+2026-12-21,"Sugar, prepacked, kg, imported","Govisumber",3445.0
 2026-12-14,"Sugar, prepacked, kg, imported","Govisumber",3445.0
 2026-12-07,"Sugar, prepacked, kg, imported","Govisumber",3445.0
 2026-11-30,"Sugar, prepacked, kg, imported","Govisumber",3445.0
@@ -17134,6 +17249,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Govisumber",4450.0
 2024-01-08,"Sugar, prepacked, kg, imported","Govisumber",4450.0
 2024-01-02,"Sugar, prepacked, kg, imported","Govisumber",4450.0
+2026-12-21,"Sugar, prepacked, kg, imported","Darkhan-Uul",4500.0
 2026-12-14,"Sugar, prepacked, kg, imported","Darkhan-Uul",4500.0
 2026-12-07,"Sugar, prepacked, kg, imported","Darkhan-Uul",4500.0
 2026-11-30,"Sugar, prepacked, kg, imported","Darkhan-Uul",4500.0
@@ -17283,6 +17399,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Darkhan-Uul",4333.0
 2024-01-08,"Sugar, prepacked, kg, imported","Darkhan-Uul",4333.0
 2024-01-02,"Sugar, prepacked, kg, imported","Darkhan-Uul",4333.0
+2026-12-21,"Sugar, prepacked, kg, imported","Dornogovi",4253.0
 2026-12-14,"Sugar, prepacked, kg, imported","Dornogovi",4020.0
 2026-12-07,"Sugar, prepacked, kg, imported","Dornogovi",4020.0
 2026-11-30,"Sugar, prepacked, kg, imported","Dornogovi",4020.0
@@ -17432,6 +17549,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Dornogovi",4567.0
 2024-01-08,"Sugar, prepacked, kg, imported","Dornogovi",4567.0
 2024-01-02,"Sugar, prepacked, kg, imported","Dornogovi",4567.0
+2026-12-21,"Sugar, prepacked, kg, imported","Dundgovi",4297.0
 2026-12-14,"Sugar, prepacked, kg, imported","Dundgovi",4297.0
 2026-12-07,"Sugar, prepacked, kg, imported","Dundgovi",4297.0
 2026-11-30,"Sugar, prepacked, kg, imported","Dundgovi",4297.0
@@ -17581,6 +17699,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Dundgovi",4668.0
 2024-01-08,"Sugar, prepacked, kg, imported","Dundgovi",4589.0
 2024-01-02,"Sugar, prepacked, kg, imported","Dundgovi",4589.0
+2026-12-21,"Sugar, prepacked, kg, imported","Umnugovi",4573.0
 2026-12-14,"Sugar, prepacked, kg, imported","Umnugovi",4573.0
 2026-12-07,"Sugar, prepacked, kg, imported","Umnugovi",4573.0
 2026-11-30,"Sugar, prepacked, kg, imported","Umnugovi",4573.0
@@ -17730,6 +17849,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Umnugovi",4890.0
 2024-01-08,"Sugar, prepacked, kg, imported","Umnugovi",4890.0
 2024-01-02,"Sugar, prepacked, kg, imported","Umnugovi",4890.0
+2026-12-21,"Sugar, prepacked, kg, imported","Selenge",3831.0
 2026-12-14,"Sugar, prepacked, kg, imported","Selenge",3831.0
 2026-12-07,"Sugar, prepacked, kg, imported","Selenge",3831.0
 2026-11-30,"Sugar, prepacked, kg, imported","Selenge",3831.0
@@ -17879,6 +17999,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Selenge",
 2024-01-08,"Sugar, prepacked, kg, imported","Selenge",
 2024-01-02,"Sugar, prepacked, kg, imported","Selenge",
+2026-12-21,"Sugar, prepacked, kg, imported","Tuv",4713.0
 2026-12-14,"Sugar, prepacked, kg, imported","Tuv",4713.0
 2026-12-07,"Sugar, prepacked, kg, imported","Tuv",4713.0
 2026-11-30,"Sugar, prepacked, kg, imported","Tuv",4530.0
@@ -18028,6 +18149,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Tuv",4600.0
 2024-01-08,"Sugar, prepacked, kg, imported","Tuv",4600.0
 2024-01-02,"Sugar, prepacked, kg, imported","Tuv",4600.0
+2026-12-21,"Sugar, prepacked, kg, imported","Eastern region",
 2026-12-14,"Sugar, prepacked, kg, imported","Eastern region",
 2026-12-07,"Sugar, prepacked, kg, imported","Eastern region",
 2026-11-30,"Sugar, prepacked, kg, imported","Eastern region",
@@ -18177,6 +18299,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Eastern region",
 2024-01-08,"Sugar, prepacked, kg, imported","Eastern region",
 2024-01-02,"Sugar, prepacked, kg, imported","Eastern region",
+2026-12-21,"Sugar, prepacked, kg, imported","Dornod",4228.0
 2026-12-14,"Sugar, prepacked, kg, imported","Dornod",4228.0
 2026-12-07,"Sugar, prepacked, kg, imported","Dornod",4228.0
 2026-11-30,"Sugar, prepacked, kg, imported","Dornod",4228.0
@@ -18326,6 +18449,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Dornod",5025.0
 2024-01-08,"Sugar, prepacked, kg, imported","Dornod",5025.0
 2024-01-02,"Sugar, prepacked, kg, imported","Dornod",5025.0
+2026-12-21,"Sugar, prepacked, kg, imported","Sukhbaatar",3800.0
 2026-12-14,"Sugar, prepacked, kg, imported","Sukhbaatar",3512.0
 2026-12-07,"Sugar, prepacked, kg, imported","Sukhbaatar",3512.0
 2026-11-30,"Sugar, prepacked, kg, imported","Sukhbaatar",3800.0
@@ -18475,6 +18599,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Sukhbaatar",4667.0
 2024-01-08,"Sugar, prepacked, kg, imported","Sukhbaatar",4667.0
 2024-01-02,"Sugar, prepacked, kg, imported","Sukhbaatar",4667.0
+2026-12-21,"Sugar, prepacked, kg, imported","Khentii",4243.0
 2026-12-14,"Sugar, prepacked, kg, imported","Khentii",4243.0
 2026-12-07,"Sugar, prepacked, kg, imported","Khentii",4243.0
 2026-11-30,"Sugar, prepacked, kg, imported","Khentii",4243.0
@@ -18624,6 +18749,7 @@
 2024-01-15,"Sugar, prepacked, kg, imported","Khentii",4443.0
 2024-01-08,"Sugar, prepacked, kg, imported","Khentii",4443.0
 2024-01-02,"Sugar, prepacked, kg, imported","Khentii",4823.0
+2026-12-21,"Rice, prepacked, kg","Western region",
 2026-12-14,"Rice, prepacked, kg","Western region",
 2026-12-07,"Rice, prepacked, kg","Western region",
 2026-11-30,"Rice, prepacked, kg","Western region",
@@ -18773,6 +18899,7 @@
 2024-01-15,"Rice, prepacked, kg","Western region",
 2024-01-08,"Rice, prepacked, kg","Western region",
 2024-01-02,"Rice, prepacked, kg","Western region",
+2026-12-21,"Rice, prepacked, kg","Bayan-Ulgii",4390.0
 2026-12-14,"Rice, prepacked, kg","Bayan-Ulgii",4390.0
 2026-12-07,"Rice, prepacked, kg","Bayan-Ulgii",4390.0
 2026-11-30,"Rice, prepacked, kg","Bayan-Ulgii",4390.0
@@ -18922,6 +19049,7 @@
 2024-01-15,"Rice, prepacked, kg","Bayan-Ulgii",4650.0
 2024-01-08,"Rice, prepacked, kg","Bayan-Ulgii",4650.0
 2024-01-02,"Rice, prepacked, kg","Bayan-Ulgii",4650.0
+2026-12-21,"Rice, prepacked, kg","Govi-Altai",4920.0
 2026-12-14,"Rice, prepacked, kg","Govi-Altai",4920.0
 2026-12-07,"Rice, prepacked, kg","Govi-Altai",4920.0
 2026-11-30,"Rice, prepacked, kg","Govi-Altai",4920.0
@@ -19071,6 +19199,7 @@
 2024-01-15,"Rice, prepacked, kg","Govi-Altai",4000.0
 2024-01-08,"Rice, prepacked, kg","Govi-Altai",4000.0
 2024-01-02,"Rice, prepacked, kg","Govi-Altai",4000.0
+2026-12-21,"Rice, prepacked, kg","Zavkhan",5800.0
 2026-12-14,"Rice, prepacked, kg","Zavkhan",5800.0
 2026-12-07,"Rice, prepacked, kg","Zavkhan",5800.0
 2026-11-30,"Rice, prepacked, kg","Zavkhan",5800.0
@@ -19220,6 +19349,7 @@
 2024-01-15,"Rice, prepacked, kg","Zavkhan",3900.0
 2024-01-08,"Rice, prepacked, kg","Zavkhan",3900.0
 2024-01-02,"Rice, prepacked, kg","Zavkhan",3900.0
+2026-12-21,"Rice, prepacked, kg","Uvs",4894.0
 2026-12-14,"Rice, prepacked, kg","Uvs",4894.0
 2026-12-07,"Rice, prepacked, kg","Uvs",4894.0
 2026-11-30,"Rice, prepacked, kg","Uvs",4894.0
@@ -19369,6 +19499,7 @@
 2024-01-15,"Rice, prepacked, kg","Uvs",3860.0
 2024-01-08,"Rice, prepacked, kg","Uvs",3866.0
 2024-01-02,"Rice, prepacked, kg","Uvs",3866.0
+2026-12-21,"Rice, prepacked, kg","Khovd",4000.0
 2026-12-14,"Rice, prepacked, kg","Khovd",4000.0
 2026-12-07,"Rice, prepacked, kg","Khovd",4000.0
 2026-11-30,"Rice, prepacked, kg","Khovd",4000.0
@@ -19518,6 +19649,7 @@
 2024-01-15,"Rice, prepacked, kg","Khovd",4000.0
 2024-01-08,"Rice, prepacked, kg","Khovd",4000.0
 2024-01-02,"Rice, prepacked, kg","Khovd",4000.0
+2026-12-21,"Rice, prepacked, kg","Khangai region",
 2026-12-14,"Rice, prepacked, kg","Khangai region",
 2026-12-07,"Rice, prepacked, kg","Khangai region",
 2026-11-30,"Rice, prepacked, kg","Khangai region",
@@ -19667,6 +19799,7 @@
 2024-01-15,"Rice, prepacked, kg","Khangai region",
 2024-01-08,"Rice, prepacked, kg","Khangai region",
 2024-01-02,"Rice, prepacked, kg","Khangai region",
+2026-12-21,"Rice, prepacked, kg","Arkhangai",3862.0
 2026-12-14,"Rice, prepacked, kg","Arkhangai",3862.0
 2026-12-07,"Rice, prepacked, kg","Arkhangai",3862.0
 2026-11-30,"Rice, prepacked, kg","Arkhangai",3862.0
@@ -19816,6 +19949,7 @@
 2024-01-15,"Rice, prepacked, kg","Arkhangai",4233.0
 2024-01-08,"Rice, prepacked, kg","Arkhangai",4233.0
 2024-01-02,"Rice, prepacked, kg","Arkhangai",4233.0
+2026-12-21,"Rice, prepacked, kg","Bayankhongor",4066.0
 2026-12-14,"Rice, prepacked, kg","Bayankhongor",4066.0
 2026-12-07,"Rice, prepacked, kg","Bayankhongor",4066.0
 2026-11-30,"Rice, prepacked, kg","Bayankhongor",4066.0
@@ -19965,6 +20099,7 @@
 2024-01-15,"Rice, prepacked, kg","Bayankhongor",3900.0
 2024-01-08,"Rice, prepacked, kg","Bayankhongor",3900.0
 2024-01-02,"Rice, prepacked, kg","Bayankhongor",3900.0
+2026-12-21,"Rice, prepacked, kg","Bulgan",4066.0
 2026-12-14,"Rice, prepacked, kg","Bulgan",4066.0
 2026-12-07,"Rice, prepacked, kg","Bulgan",4066.0
 2026-11-30,"Rice, prepacked, kg","Bulgan",4066.0
@@ -20114,6 +20249,7 @@
 2024-01-15,"Rice, prepacked, kg","Bulgan",3600.0
 2024-01-08,"Rice, prepacked, kg","Bulgan",3600.0
 2024-01-02,"Rice, prepacked, kg","Bulgan",3600.0
+2026-12-21,"Rice, prepacked, kg","Orkhon",4500.0
 2026-12-14,"Rice, prepacked, kg","Orkhon",4500.0
 2026-12-07,"Rice, prepacked, kg","Orkhon",4500.0
 2026-11-30,"Rice, prepacked, kg","Orkhon",4500.0
@@ -20263,6 +20399,7 @@
 2024-01-15,"Rice, prepacked, kg","Orkhon",3933.0
 2024-01-08,"Rice, prepacked, kg","Orkhon",3933.0
 2024-01-02,"Rice, prepacked, kg","Orkhon",3933.0
+2026-12-21,"Rice, prepacked, kg","Uvurkhangai",4195.0
 2026-12-14,"Rice, prepacked, kg","Uvurkhangai",4195.0
 2026-12-07,"Rice, prepacked, kg","Uvurkhangai",4195.0
 2026-11-30,"Rice, prepacked, kg","Uvurkhangai",4195.0
@@ -20412,6 +20549,7 @@
 2024-01-15,"Rice, prepacked, kg","Uvurkhangai",3933.0
 2024-01-08,"Rice, prepacked, kg","Uvurkhangai",3933.0
 2024-01-02,"Rice, prepacked, kg","Uvurkhangai",3933.0
+2026-12-21,"Rice, prepacked, kg","Khuvsgul",4183.0
 2026-12-14,"Rice, prepacked, kg","Khuvsgul",4183.0
 2026-12-07,"Rice, prepacked, kg","Khuvsgul",4183.0
 2026-11-30,"Rice, prepacked, kg","Khuvsgul",4183.0
@@ -20561,6 +20699,7 @@
 2024-01-15,"Rice, prepacked, kg","Khuvsgul",3800.0
 2024-01-08,"Rice, prepacked, kg","Khuvsgul",3800.0
 2024-01-02,"Rice, prepacked, kg","Khuvsgul",3800.0
+2026-12-21,"Rice, prepacked, kg","Central region",
 2026-12-14,"Rice, prepacked, kg","Central region",
 2026-12-07,"Rice, prepacked, kg","Central region",
 2026-11-30,"Rice, prepacked, kg","Central region",
@@ -20710,6 +20849,7 @@
 2024-01-15,"Rice, prepacked, kg","Central region",
 2024-01-08,"Rice, prepacked, kg","Central region",
 2024-01-02,"Rice, prepacked, kg","Central region",
+2026-12-21,"Rice, prepacked, kg","Govisumber",3583.0
 2026-12-14,"Rice, prepacked, kg","Govisumber",3583.0
 2026-12-07,"Rice, prepacked, kg","Govisumber",3583.0
 2026-11-30,"Rice, prepacked, kg","Govisumber",3583.0
@@ -20859,6 +20999,7 @@
 2024-01-15,"Rice, prepacked, kg","Govisumber",3800.0
 2024-01-08,"Rice, prepacked, kg","Govisumber",3800.0
 2024-01-02,"Rice, prepacked, kg","Govisumber",3800.0
+2026-12-21,"Rice, prepacked, kg","Darkhan-Uul",4500.0
 2026-12-14,"Rice, prepacked, kg","Darkhan-Uul",4500.0
 2026-12-07,"Rice, prepacked, kg","Darkhan-Uul",4500.0
 2026-11-30,"Rice, prepacked, kg","Darkhan-Uul",4160.0
@@ -21008,6 +21149,7 @@
 2024-01-15,"Rice, prepacked, kg","Darkhan-Uul",3633.0
 2024-01-08,"Rice, prepacked, kg","Darkhan-Uul",3633.0
 2024-01-02,"Rice, prepacked, kg","Darkhan-Uul",3800.0
+2026-12-21,"Rice, prepacked, kg","Dornogovi",4366.0
 2026-12-14,"Rice, prepacked, kg","Dornogovi",4432.0
 2026-12-07,"Rice, prepacked, kg","Dornogovi",4226.0
 2026-11-30,"Rice, prepacked, kg","Dornogovi",4226.0
@@ -21157,6 +21299,7 @@
 2024-01-15,"Rice, prepacked, kg","Dornogovi",3700.0
 2024-01-08,"Rice, prepacked, kg","Dornogovi",3700.0
 2024-01-02,"Rice, prepacked, kg","Dornogovi",3667.0
+2026-12-21,"Rice, prepacked, kg","Dundgovi",4076.0
 2026-12-14,"Rice, prepacked, kg","Dundgovi",4076.0
 2026-12-07,"Rice, prepacked, kg","Dundgovi",4076.0
 2026-11-30,"Rice, prepacked, kg","Dundgovi",4076.0
@@ -21306,6 +21449,7 @@
 2024-01-15,"Rice, prepacked, kg","Dundgovi",4080.0
 2024-01-08,"Rice, prepacked, kg","Dundgovi",3953.0
 2024-01-02,"Rice, prepacked, kg","Dundgovi",3953.0
+2026-12-21,"Rice, prepacked, kg","Umnugovi",4200.0
 2026-12-14,"Rice, prepacked, kg","Umnugovi",4200.0
 2026-12-07,"Rice, prepacked, kg","Umnugovi",4200.0
 2026-11-30,"Rice, prepacked, kg","Umnugovi",4200.0
@@ -21455,6 +21599,7 @@
 2024-01-15,"Rice, prepacked, kg","Umnugovi",4350.0
 2024-01-08,"Rice, prepacked, kg","Umnugovi",4350.0
 2024-01-02,"Rice, prepacked, kg","Umnugovi",4350.0
+2026-12-21,"Rice, prepacked, kg","Selenge",3815.0
 2026-12-14,"Rice, prepacked, kg","Selenge",3815.0
 2026-12-07,"Rice, prepacked, kg","Selenge",3815.0
 2026-11-30,"Rice, prepacked, kg","Selenge",3815.0
@@ -21604,6 +21749,7 @@
 2024-01-15,"Rice, prepacked, kg","Selenge",4033.0
 2024-01-08,"Rice, prepacked, kg","Selenge",4066.0
 2024-01-02,"Rice, prepacked, kg","Selenge",4033.0
+2026-12-21,"Rice, prepacked, kg","Tuv",4538.0
 2026-12-14,"Rice, prepacked, kg","Tuv",4538.0
 2026-12-07,"Rice, prepacked, kg","Tuv",4538.0
 2026-11-30,"Rice, prepacked, kg","Tuv",4538.0
@@ -21753,6 +21899,7 @@
 2024-01-15,"Rice, prepacked, kg","Tuv",3900.0
 2024-01-08,"Rice, prepacked, kg","Tuv",3800.0
 2024-01-02,"Rice, prepacked, kg","Tuv",3800.0
+2026-12-21,"Rice, prepacked, kg","Eastern region",
 2026-12-14,"Rice, prepacked, kg","Eastern region",
 2026-12-07,"Rice, prepacked, kg","Eastern region",
 2026-11-30,"Rice, prepacked, kg","Eastern region",
@@ -21902,6 +22049,7 @@
 2024-01-15,"Rice, prepacked, kg","Eastern region",
 2024-01-08,"Rice, prepacked, kg","Eastern region",
 2024-01-02,"Rice, prepacked, kg","Eastern region",
+2026-12-21,"Rice, prepacked, kg","Dornod",3889.0
 2026-12-14,"Rice, prepacked, kg","Dornod",3889.0
 2026-12-07,"Rice, prepacked, kg","Dornod",3889.0
 2026-11-30,"Rice, prepacked, kg","Dornod",3889.0
@@ -22051,6 +22199,7 @@
 2024-01-15,"Rice, prepacked, kg","Dornod",3550.0
 2024-01-08,"Rice, prepacked, kg","Dornod",3550.0
 2024-01-02,"Rice, prepacked, kg","Dornod",3550.0
+2026-12-21,"Rice, prepacked, kg","Sukhbaatar",3716.0
 2026-12-14,"Rice, prepacked, kg","Sukhbaatar",3716.0
 2026-12-07,"Rice, prepacked, kg","Sukhbaatar",3716.0
 2026-11-30,"Rice, prepacked, kg","Sukhbaatar",3716.0
@@ -22200,6 +22349,7 @@
 2024-01-15,"Rice, prepacked, kg","Sukhbaatar",3617.0
 2024-01-08,"Rice, prepacked, kg","Sukhbaatar",3617.0
 2024-01-02,"Rice, prepacked, kg","Sukhbaatar",3617.0
+2026-12-21,"Rice, prepacked, kg","Khentii",4243.0
 2026-12-14,"Rice, prepacked, kg","Khentii",4243.0
 2026-12-07,"Rice, prepacked, kg","Khentii",4243.0
 2026-11-30,"Rice, prepacked, kg","Khentii",4243.0
@@ -22349,6 +22499,7 @@
 2024-01-15,"Rice, prepacked, kg","Khentii",4135.0
 2024-01-08,"Rice, prepacked, kg","Khentii",4135.0
 2024-01-02,"Rice, prepacked, kg","Khentii",4025.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Western region",
 2026-12-14,"Milk, fresh, not pasteurised, l","Western region",
 2026-12-07,"Milk, fresh, not pasteurised, l","Western region",
 2026-11-30,"Milk, fresh, not pasteurised, l","Western region",
@@ -22498,6 +22649,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Western region",
 2024-01-08,"Milk, fresh, not pasteurised, l","Western region",
 2024-01-02,"Milk, fresh, not pasteurised, l","Western region",
+2026-12-21,"Milk, fresh, not pasteurised, l","Bayan-Ulgii",4000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Bayan-Ulgii",4000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Bayan-Ulgii",4000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Bayan-Ulgii",4000.0
@@ -22647,6 +22799,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Bayan-Ulgii",4167.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Bayan-Ulgii",4333.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Bayan-Ulgii",4167.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Govi-Altai",7000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Govi-Altai",7000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Govi-Altai",7000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Govi-Altai",7000.0
@@ -22796,6 +22949,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Govi-Altai",7667.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Govi-Altai",7667.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Govi-Altai",7333.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Zavkhan",6000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Zavkhan",6000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Zavkhan",6000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Zavkhan",6000.0
@@ -22945,6 +23099,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Zavkhan",7000.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Zavkhan",7000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Zavkhan",6500.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Uvs",4500.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Uvs",4500.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Uvs",4500.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Uvs",4500.0
@@ -23094,6 +23249,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Uvs",5666.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Uvs",6000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Uvs",6000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Khovd",5000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Khovd",5000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Khovd",5000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Khovd",5000.0
@@ -23243,6 +23399,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Khovd",5500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Khovd",5500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Khovd",5500.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Khangai region",
 2026-12-14,"Milk, fresh, not pasteurised, l","Khangai region",
 2026-12-07,"Milk, fresh, not pasteurised, l","Khangai region",
 2026-11-30,"Milk, fresh, not pasteurised, l","Khangai region",
@@ -23392,6 +23549,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Khangai region",
 2024-01-08,"Milk, fresh, not pasteurised, l","Khangai region",
 2024-01-02,"Milk, fresh, not pasteurised, l","Khangai region",
+2026-12-21,"Milk, fresh, not pasteurised, l","Arkhangai",6000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Arkhangai",6000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Arkhangai",6000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Arkhangai",6000.0
@@ -23541,6 +23699,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Arkhangai",6500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Arkhangai",6500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Arkhangai",5500.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Bayankhongor",8000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Bayankhongor",8000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Bayankhongor",8000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Bayankhongor",8000.0
@@ -23690,6 +23849,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Bayankhongor",8000.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Bayankhongor",8000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Bayankhongor",8000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Bulgan",5000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Bulgan",5000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Bulgan",5000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Bulgan",4743.0
@@ -23839,6 +23999,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Bulgan",4500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Bulgan",4000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Bulgan",4000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Orkhon",4000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Orkhon",4000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Orkhon",4000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Orkhon",4000.0
@@ -23988,6 +24149,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Orkhon",4500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Orkhon",4500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Orkhon",4500.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Uvurkhangai",6162.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Uvurkhangai",6162.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Uvurkhangai",6162.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Uvurkhangai",6000.0
@@ -24137,6 +24299,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Uvurkhangai",5500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Uvurkhangai",5000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Uvurkhangai",5000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Khuvsgul",5701.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Khuvsgul",5701.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Khuvsgul",5701.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Khuvsgul",5385.0
@@ -24286,6 +24449,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Khuvsgul",6000.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Khuvsgul",6000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Khuvsgul",6000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Central region",
 2026-12-14,"Milk, fresh, not pasteurised, l","Central region",
 2026-12-07,"Milk, fresh, not pasteurised, l","Central region",
 2026-11-30,"Milk, fresh, not pasteurised, l","Central region",
@@ -24435,6 +24599,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Central region",
 2024-01-08,"Milk, fresh, not pasteurised, l","Central region",
 2024-01-02,"Milk, fresh, not pasteurised, l","Central region",
+2026-12-21,"Milk, fresh, not pasteurised, l","Govisumber",4500.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Govisumber",4500.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Govisumber",4500.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Govisumber",4500.0
@@ -24584,6 +24749,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Govisumber",4000.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Govisumber",4000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Govisumber",4000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Darkhan-Uul",4000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Darkhan-Uul",4000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Darkhan-Uul",4000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Darkhan-Uul",3826.0
@@ -24733,6 +24899,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Darkhan-Uul",3767.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Darkhan-Uul",3767.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Darkhan-Uul",3367.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Dornogovi",5000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Dornogovi",5000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Dornogovi",5646.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Dornogovi",5313.0
@@ -24882,6 +25049,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Dornogovi",4500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Dornogovi",4500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Dornogovi",4500.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Dundgovi",6000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Dundgovi",6000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Dundgovi",5328.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Dundgovi",5161.0
@@ -25031,6 +25199,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Dundgovi",6000.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Dundgovi",6000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Dundgovi",6000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Umnugovi",6500.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Umnugovi",6500.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Umnugovi",6500.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Umnugovi",6500.0
@@ -25180,6 +25349,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Umnugovi",5000.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Umnugovi",5000.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Umnugovi",5000.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Selenge",4000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Selenge",4000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Selenge",4000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Selenge",3500.0
@@ -25329,6 +25499,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Selenge",4000.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Selenge",3500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Selenge",3700.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Tuv",4000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Tuv",4000.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Tuv",4000.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Tuv",4000.0
@@ -25478,6 +25649,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Tuv",3900.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Tuv",3500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Tuv",3500.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Eastern region",
 2026-12-14,"Milk, fresh, not pasteurised, l","Eastern region",
 2026-12-07,"Milk, fresh, not pasteurised, l","Eastern region",
 2026-11-30,"Milk, fresh, not pasteurised, l","Eastern region",
@@ -25627,6 +25799,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Eastern region",
 2024-01-08,"Milk, fresh, not pasteurised, l","Eastern region",
 2024-01-02,"Milk, fresh, not pasteurised, l","Eastern region",
+2026-12-21,"Milk, fresh, not pasteurised, l","Dornod",4500.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Dornod",4500.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Dornod",4500.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Dornod",4500.0
@@ -25776,6 +25949,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Dornod",5161.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Dornod",5161.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Dornod",4481.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Sukhbaatar",4700.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Sukhbaatar",4500.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Sukhbaatar",4500.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Sukhbaatar",4500.0
@@ -25925,6 +26099,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Sukhbaatar",4500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Sukhbaatar",4500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Sukhbaatar",4500.0
+2026-12-21,"Milk, fresh, not pasteurised, l","Khentii",5000.0
 2026-12-14,"Milk, fresh, not pasteurised, l","Khentii",4500.0
 2026-12-07,"Milk, fresh, not pasteurised, l","Khentii",4500.0
 2026-11-30,"Milk, fresh, not pasteurised, l","Khentii",4500.0
@@ -26074,6 +26249,7 @@
 2024-01-15,"Milk, fresh, not pasteurised, l","Khentii",5500.0
 2024-01-08,"Milk, fresh, not pasteurised, l","Khentii",5500.0
 2024-01-02,"Milk, fresh, not pasteurised, l","Khentii",5500.0
+2026-12-21,"Petrol, A-92,  l","Western region",
 2026-12-14,"Petrol, A-92,  l","Western region",
 2026-12-07,"Petrol, A-92,  l","Western region",
 2026-11-30,"Petrol, A-92,  l","Western region",
@@ -26223,6 +26399,7 @@
 2024-01-15,"Petrol, A-92,  l","Western region",
 2024-01-08,"Petrol, A-92,  l","Western region",
 2024-01-02,"Petrol, A-92,  l","Western region",
+2026-12-21,"Petrol, A-92,  l","Bayan-Ulgii",3447.0
 2026-12-14,"Petrol, A-92,  l","Bayan-Ulgii",3447.0
 2026-12-07,"Petrol, A-92,  l","Bayan-Ulgii",3447.0
 2026-11-30,"Petrol, A-92,  l","Bayan-Ulgii",4047.0
@@ -26372,6 +26549,7 @@
 2024-01-15,"Petrol, A-92,  l","Bayan-Ulgii",2800.0
 2024-01-08,"Petrol, A-92,  l","Bayan-Ulgii",2800.0
 2024-01-02,"Petrol, A-92,  l","Bayan-Ulgii",2800.0
+2026-12-21,"Petrol, A-92,  l","Govi-Altai",3255.0
 2026-12-14,"Petrol, A-92,  l","Govi-Altai",3255.0
 2026-12-07,"Petrol, A-92,  l","Govi-Altai",3255.0
 2026-11-30,"Petrol, A-92,  l","Govi-Altai",3855.0
@@ -26521,6 +26699,7 @@
 2024-01-15,"Petrol, A-92,  l","Govi-Altai",2798.0
 2024-01-08,"Petrol, A-92,  l","Govi-Altai",2798.0
 2024-01-02,"Petrol, A-92,  l","Govi-Altai",2798.0
+2026-12-21,"Petrol, A-92,  l","Zavkhan",3280.0
 2026-12-14,"Petrol, A-92,  l","Zavkhan",3280.0
 2026-12-07,"Petrol, A-92,  l","Zavkhan",3280.0
 2026-11-30,"Petrol, A-92,  l","Zavkhan",3880.0
@@ -26670,6 +26849,7 @@
 2024-01-15,"Petrol, A-92,  l","Zavkhan",2890.0
 2024-01-08,"Petrol, A-92,  l","Zavkhan",2890.0
 2024-01-02,"Petrol, A-92,  l","Zavkhan",2890.0
+2026-12-21,"Petrol, A-92,  l","Uvs",3367.0
 2026-12-14,"Petrol, A-92,  l","Uvs",3367.0
 2026-12-07,"Petrol, A-92,  l","Uvs",3367.0
 2026-11-30,"Petrol, A-92,  l","Uvs",3967.0
@@ -26819,6 +26999,7 @@
 2024-01-15,"Petrol, A-92,  l","Uvs",2883.0
 2024-01-08,"Petrol, A-92,  l","Uvs",2883.0
 2024-01-02,"Petrol, A-92,  l","Uvs",2883.0
+2026-12-21,"Petrol, A-92,  l","Khovd",3392.0
 2026-12-14,"Petrol, A-92,  l","Khovd",3392.0
 2026-12-07,"Petrol, A-92,  l","Khovd",3392.0
 2026-11-30,"Petrol, A-92,  l","Khovd",4007.0
@@ -26968,6 +27149,7 @@
 2024-01-15,"Petrol, A-92,  l","Khovd",2800.0
 2024-01-08,"Petrol, A-92,  l","Khovd",2800.0
 2024-01-02,"Petrol, A-92,  l","Khovd",2800.0
+2026-12-21,"Petrol, A-92,  l","Khangai region",
 2026-12-14,"Petrol, A-92,  l","Khangai region",
 2026-12-07,"Petrol, A-92,  l","Khangai region",
 2026-11-30,"Petrol, A-92,  l","Khangai region",
@@ -27117,6 +27299,7 @@
 2024-01-15,"Petrol, A-92,  l","Khangai region",
 2024-01-08,"Petrol, A-92,  l","Khangai region",
 2024-01-02,"Petrol, A-92,  l","Khangai region",
+2026-12-21,"Petrol, A-92,  l","Arkhangai",2953.0
 2026-12-14,"Petrol, A-92,  l","Arkhangai",2953.0
 2026-12-07,"Petrol, A-92,  l","Arkhangai",2993.0
 2026-11-30,"Petrol, A-92,  l","Arkhangai",3560.0
@@ -27266,6 +27449,7 @@
 2024-01-15,"Petrol, A-92,  l","Arkhangai",2500.0
 2024-01-08,"Petrol, A-92,  l","Arkhangai",2500.0
 2024-01-02,"Petrol, A-92,  l","Arkhangai",2500.0
+2026-12-21,"Petrol, A-92,  l","Bayankhongor",2995.0
 2026-12-14,"Petrol, A-92,  l","Bayankhongor",2995.0
 2026-12-07,"Petrol, A-92,  l","Bayankhongor",3028.0
 2026-11-30,"Petrol, A-92,  l","Bayankhongor",3595.0
@@ -27415,6 +27599,7 @@
 2024-01-15,"Petrol, A-92,  l","Bayankhongor",2530.0
 2024-01-08,"Petrol, A-92,  l","Bayankhongor",2530.0
 2024-01-02,"Petrol, A-92,  l","Bayankhongor",2530.0
+2026-12-21,"Petrol, A-92,  l","Bulgan",2987.0
 2026-12-14,"Petrol, A-92,  l","Bulgan",2987.0
 2026-12-07,"Petrol, A-92,  l","Bulgan",3020.0
 2026-11-30,"Petrol, A-92,  l","Bulgan",3587.0
@@ -27564,6 +27749,7 @@
 2024-01-15,"Petrol, A-92,  l","Bulgan",2520.0
 2024-01-08,"Petrol, A-92,  l","Bulgan",2520.0
 2024-01-02,"Petrol, A-92,  l","Bulgan",2520.0
+2026-12-21,"Petrol, A-92,  l","Orkhon",2955.0
 2026-12-14,"Petrol, A-92,  l","Orkhon",2955.0
 2026-12-07,"Petrol, A-92,  l","Orkhon",2980.0
 2026-11-30,"Petrol, A-92,  l","Orkhon",3555.0
@@ -27713,6 +27899,7 @@
 2024-01-15,"Petrol, A-92,  l","Orkhon",2490.0
 2024-01-08,"Petrol, A-92,  l","Orkhon",2490.0
 2024-01-02,"Petrol, A-92,  l","Orkhon",2490.0
+2026-12-21,"Petrol, A-92,  l","Uvurkhangai",2937.0
 2026-12-14,"Petrol, A-92,  l","Uvurkhangai",2937.0
 2026-12-07,"Petrol, A-92,  l","Uvurkhangai",2970.0
 2026-11-30,"Petrol, A-92,  l","Uvurkhangai",3537.0
@@ -27862,6 +28049,7 @@
 2024-01-15,"Petrol, A-92,  l","Uvurkhangai",2470.0
 2024-01-08,"Petrol, A-92,  l","Uvurkhangai",2470.0
 2024-01-02,"Petrol, A-92,  l","Uvurkhangai",2470.0
+2026-12-21,"Petrol, A-92,  l","Khuvsgul",3057.0
 2026-12-14,"Petrol, A-92,  l","Khuvsgul",3057.0
 2026-12-07,"Petrol, A-92,  l","Khuvsgul",3057.0
 2026-11-30,"Petrol, A-92,  l","Khuvsgul",3657.0
@@ -28011,6 +28199,7 @@
 2024-01-15,"Petrol, A-92,  l","Khuvsgul",2590.0
 2024-01-08,"Petrol, A-92,  l","Khuvsgul",2590.0
 2024-01-02,"Petrol, A-92,  l","Khuvsgul",2590.0
+2026-12-21,"Petrol, A-92,  l","Central region",
 2026-12-14,"Petrol, A-92,  l","Central region",
 2026-12-07,"Petrol, A-92,  l","Central region",
 2026-11-30,"Petrol, A-92,  l","Central region",
@@ -28160,6 +28349,7 @@
 2024-01-15,"Petrol, A-92,  l","Central region",
 2024-01-08,"Petrol, A-92,  l","Central region",
 2024-01-02,"Petrol, A-92,  l","Central region",
+2026-12-21,"Petrol, A-92,  l","Govisumber",2945.0
 2026-12-14,"Petrol, A-92,  l","Govisumber",2945.0
 2026-12-07,"Petrol, A-92,  l","Govisumber",2978.0
 2026-11-30,"Petrol, A-92,  l","Govisumber",3545.0
@@ -28309,6 +28499,7 @@
 2024-01-15,"Petrol, A-92,  l","Govisumber",2480.0
 2024-01-08,"Petrol, A-92,  l","Govisumber",2480.0
 2024-01-02,"Petrol, A-92,  l","Govisumber",2480.0
+2026-12-21,"Petrol, A-92,  l","Darkhan-Uul",2932.0
 2026-12-14,"Petrol, A-92,  l","Darkhan-Uul",2932.0
 2026-12-07,"Petrol, A-92,  l","Darkhan-Uul",2952.0
 2026-11-30,"Petrol, A-92,  l","Darkhan-Uul",3542.0
@@ -28458,6 +28649,7 @@
 2024-01-15,"Petrol, A-92,  l","Darkhan-Uul",2470.0
 2024-01-08,"Petrol, A-92,  l","Darkhan-Uul",2470.0
 2024-01-02,"Petrol, A-92,  l","Darkhan-Uul",2470.0
+2026-12-21,"Petrol, A-92,  l","Dornogovi",2987.0
 2026-12-14,"Petrol, A-92,  l","Dornogovi",2987.0
 2026-12-07,"Petrol, A-92,  l","Dornogovi",3020.0
 2026-11-30,"Petrol, A-92,  l","Dornogovi",3587.0
@@ -28607,6 +28799,7 @@
 2024-01-15,"Petrol, A-92,  l","Dornogovi",2520.0
 2024-01-08,"Petrol, A-92,  l","Dornogovi",2520.0
 2024-01-02,"Petrol, A-92,  l","Dornogovi",2520.0
+2026-12-21,"Petrol, A-92,  l","Dundgovi",2995.0
 2026-12-14,"Petrol, A-92,  l","Dundgovi",2995.0
 2026-12-07,"Petrol, A-92,  l","Dundgovi",2995.0
 2026-11-30,"Petrol, A-92,  l","Dundgovi",3595.0
@@ -28756,6 +28949,7 @@
 2024-01-15,"Petrol, A-92,  l","Dundgovi",2530.0
 2024-01-08,"Petrol, A-92,  l","Dundgovi",2530.0
 2024-01-02,"Petrol, A-92,  l","Dundgovi",2530.0
+2026-12-21,"Petrol, A-92,  l","Umnugovi",3015.0
 2026-12-14,"Petrol, A-92,  l","Umnugovi",3015.0
 2026-12-07,"Petrol, A-92,  l","Umnugovi",3048.0
 2026-11-30,"Petrol, A-92,  l","Umnugovi",3615.0
@@ -28905,6 +29099,7 @@
 2024-01-15,"Petrol, A-92,  l","Umnugovi",2548.0
 2024-01-08,"Petrol, A-92,  l","Umnugovi",2548.0
 2024-01-02,"Petrol, A-92,  l","Umnugovi",2548.0
+2026-12-21,"Petrol, A-92,  l","Selenge",2965.0
 2026-12-14,"Petrol, A-92,  l","Selenge",2965.0
 2026-12-07,"Petrol, A-92,  l","Selenge",2990.0
 2026-11-30,"Petrol, A-92,  l","Selenge",3565.0
@@ -29054,6 +29249,7 @@
 2024-01-15,"Petrol, A-92,  l","Selenge",2500.0
 2024-01-08,"Petrol, A-92,  l","Selenge",2500.0
 2024-01-02,"Petrol, A-92,  l","Selenge",2500.0
+2026-12-21,"Petrol, A-92,  l","Tuv",2890.0
 2026-12-14,"Petrol, A-92,  l","Tuv",2890.0
 2026-12-07,"Petrol, A-92,  l","Tuv",2890.0
 2026-11-30,"Petrol, A-92,  l","Tuv",3490.0
@@ -29203,6 +29399,7 @@
 2024-01-15,"Petrol, A-92,  l","Tuv",2440.0
 2024-01-08,"Petrol, A-92,  l","Tuv",2440.0
 2024-01-02,"Petrol, A-92,  l","Tuv",2440.0
+2026-12-21,"Petrol, A-92,  l","Eastern region",
 2026-12-14,"Petrol, A-92,  l","Eastern region",
 2026-12-07,"Petrol, A-92,  l","Eastern region",
 2026-11-30,"Petrol, A-92,  l","Eastern region",
@@ -29352,6 +29549,7 @@
 2024-01-15,"Petrol, A-92,  l","Eastern region",
 2024-01-08,"Petrol, A-92,  l","Eastern region",
 2024-01-02,"Petrol, A-92,  l","Eastern region",
+2026-12-21,"Petrol, A-92,  l","Dornod",2997.0
 2026-12-14,"Petrol, A-92,  l","Dornod",2997.0
 2026-12-07,"Petrol, A-92,  l","Dornod",2997.0
 2026-11-30,"Petrol, A-92,  l","Dornod",3600.0
@@ -29501,6 +29699,7 @@
 2024-01-15,"Petrol, A-92,  l","Dornod",2527.0
 2024-01-08,"Petrol, A-92,  l","Dornod",2527.0
 2024-01-02,"Petrol, A-92,  l","Dornod",2527.0
+2026-12-21,"Petrol, A-92,  l","Sukhbaatar",3043.0
 2026-12-14,"Petrol, A-92,  l","Sukhbaatar",3043.0
 2026-12-07,"Petrol, A-92,  l","Sukhbaatar",3040.0
 2026-11-30,"Petrol, A-92,  l","Sukhbaatar",3640.0
@@ -29650,6 +29849,7 @@
 2024-01-15,"Petrol, A-92,  l","Sukhbaatar",2597.0
 2024-01-08,"Petrol, A-92,  l","Sukhbaatar",2597.0
 2024-01-02,"Petrol, A-92,  l","Sukhbaatar",2597.0
+2026-12-21,"Petrol, A-92,  l","Khentii",2987.0
 2026-12-14,"Petrol, A-92,  l","Khentii",2987.0
 2026-12-07,"Petrol, A-92,  l","Khentii",3020.0
 2026-11-30,"Petrol, A-92,  l","Khentii",3587.0
@@ -29799,6 +29999,7 @@
 2024-01-15,"Petrol, A-92,  l","Khentii",2520.0
 2024-01-08,"Petrol, A-92,  l","Khentii",2520.0
 2024-01-02,"Petrol, A-92,  l","Khentii",2520.0
+2026-12-21,"Diesel fuel,  l","Western region",
 2026-12-14,"Diesel fuel,  l","Western region",
 2026-12-07,"Diesel fuel,  l","Western region",
 2026-11-30,"Diesel fuel,  l","Western region",
@@ -29948,6 +30149,7 @@
 2024-01-15,"Diesel fuel,  l","Western region",
 2024-01-08,"Diesel fuel,  l","Western region",
 2024-01-02,"Diesel fuel,  l","Western region",
+2026-12-21,"Diesel fuel,  l","Bayan-Ulgii",5748.0
 2026-12-14,"Diesel fuel,  l","Bayan-Ulgii",6048.0
 2026-12-07,"Diesel fuel,  l","Bayan-Ulgii",6148.0
 2026-11-30,"Diesel fuel,  l","Bayan-Ulgii",6148.0
@@ -30097,6 +30299,7 @@
 2024-01-15,"Diesel fuel,  l","Bayan-Ulgii",3990.0
 2024-01-08,"Diesel fuel,  l","Bayan-Ulgii",3990.0
 2024-01-02,"Diesel fuel,  l","Bayan-Ulgii",3990.0
+2026-12-21,"Diesel fuel,  l","Govi-Altai",5811.0
 2026-12-14,"Diesel fuel,  l","Govi-Altai",6211.0
 2026-12-07,"Diesel fuel,  l","Govi-Altai",6315.0
 2026-11-30,"Diesel fuel,  l","Govi-Altai",6315.0
@@ -30246,6 +30449,7 @@
 2024-01-15,"Diesel fuel,  l","Govi-Altai",4140.0
 2024-01-08,"Diesel fuel,  l","Govi-Altai",4140.0
 2024-01-02,"Diesel fuel,  l","Govi-Altai",4140.0
+2026-12-21,"Diesel fuel,  l","Zavkhan",5923.0
 2026-12-14,"Diesel fuel,  l","Zavkhan",6324.0
 2026-12-07,"Diesel fuel,  l","Zavkhan",6324.0
 2026-11-30,"Diesel fuel,  l","Zavkhan",6324.0
@@ -30395,6 +30599,7 @@
 2024-01-15,"Diesel fuel,  l","Zavkhan",4140.0
 2024-01-08,"Diesel fuel,  l","Zavkhan",4140.0
 2024-01-02,"Diesel fuel,  l","Zavkhan",4140.0
+2026-12-21,"Diesel fuel,  l","Uvs",5824.0
 2026-12-14,"Diesel fuel,  l","Uvs",6224.0
 2026-12-07,"Diesel fuel,  l","Uvs",6324.0
 2026-11-30,"Diesel fuel,  l","Uvs",6324.0
@@ -30544,6 +30749,7 @@
 2024-01-15,"Diesel fuel,  l","Uvs",4053.0
 2024-01-08,"Diesel fuel,  l","Uvs",4053.0
 2024-01-02,"Diesel fuel,  l","Uvs",4053.0
+2026-12-21,"Diesel fuel,  l","Khovd",5773.0
 2026-12-14,"Diesel fuel,  l","Khovd",6173.0
 2026-12-07,"Diesel fuel,  l","Khovd",6250.0
 2026-11-30,"Diesel fuel,  l","Khovd",6250.0
@@ -30693,6 +30899,7 @@
 2024-01-15,"Diesel fuel,  l","Khovd",4040.0
 2024-01-08,"Diesel fuel,  l","Khovd",4040.0
 2024-01-02,"Diesel fuel,  l","Khovd",4040.0
+2026-12-21,"Diesel fuel,  l","Khangai region",
 2026-12-14,"Diesel fuel,  l","Khangai region",
 2026-12-07,"Diesel fuel,  l","Khangai region",
 2026-11-30,"Diesel fuel,  l","Khangai region",
@@ -30842,6 +31049,7 @@
 2024-01-15,"Diesel fuel,  l","Khangai region",
 2024-01-08,"Diesel fuel,  l","Khangai region",
 2024-01-02,"Diesel fuel,  l","Khangai region",
+2026-12-21,"Diesel fuel,  l","Arkhangai",5553.0
 2026-12-14,"Diesel fuel,  l","Arkhangai",5953.0
 2026-12-07,"Diesel fuel,  l","Arkhangai",5953.0
 2026-11-30,"Diesel fuel,  l","Arkhangai",5953.0
@@ -30991,6 +31199,7 @@
 2024-01-15,"Diesel fuel,  l","Arkhangai",4010.0
 2024-01-08,"Diesel fuel,  l","Arkhangai",4010.0
 2024-01-02,"Diesel fuel,  l","Arkhangai",4010.0
+2026-12-21,"Diesel fuel,  l","Bayankhongor",5610.0
 2026-12-14,"Diesel fuel,  l","Bayankhongor",5976.0
 2026-12-07,"Diesel fuel,  l","Bayankhongor",6010.0
 2026-11-30,"Diesel fuel,  l","Bayankhongor",6010.0
@@ -31140,6 +31349,7 @@
 2024-01-15,"Diesel fuel,  l","Bayankhongor",4140.0
 2024-01-08,"Diesel fuel,  l","Bayankhongor",4140.0
 2024-01-02,"Diesel fuel,  l","Bayankhongor",4140.0
+2026-12-21,"Diesel fuel,  l","Bulgan",5570.0
 2026-12-14,"Diesel fuel,  l","Bulgan",5970.0
 2026-12-07,"Diesel fuel,  l","Bulgan",5970.0
 2026-11-30,"Diesel fuel,  l","Bulgan",5970.0
@@ -31289,6 +31499,7 @@
 2024-01-15,"Diesel fuel,  l","Bulgan",3980.0
 2024-01-08,"Diesel fuel,  l","Bulgan",3980.0
 2024-01-02,"Diesel fuel,  l","Bulgan",3980.0
+2026-12-21,"Diesel fuel,  l","Orkhon",5517.0
 2026-12-14,"Diesel fuel,  l","Orkhon",5917.0
 2026-12-07,"Diesel fuel,  l","Orkhon",5935.0
 2026-11-30,"Diesel fuel,  l","Orkhon",5935.0
@@ -31438,6 +31649,7 @@
 2024-01-15,"Diesel fuel,  l","Orkhon",3950.0
 2024-01-08,"Diesel fuel,  l","Orkhon",3950.0
 2024-01-02,"Diesel fuel,  l","Orkhon",3950.0
+2026-12-21,"Diesel fuel,  l","Uvurkhangai",5523.0
 2026-12-14,"Diesel fuel,  l","Uvurkhangai",5923.0
 2026-12-07,"Diesel fuel,  l","Uvurkhangai",5923.0
 2026-11-30,"Diesel fuel,  l","Uvurkhangai",5923.0
@@ -31587,6 +31799,7 @@
 2024-01-15,"Diesel fuel,  l","Uvurkhangai",4060.0
 2024-01-08,"Diesel fuel,  l","Uvurkhangai",4060.0
 2024-01-02,"Diesel fuel,  l","Uvurkhangai",4060.0
+2026-12-21,"Diesel fuel,  l","Khuvsgul",5603.0
 2026-12-14,"Diesel fuel,  l","Khuvsgul",6003.0
 2026-12-07,"Diesel fuel,  l","Khuvsgul",6003.0
 2026-11-30,"Diesel fuel,  l","Khuvsgul",6003.0
@@ -31736,6 +31949,7 @@
 2024-01-15,"Diesel fuel,  l","Khuvsgul",4010.0
 2024-01-08,"Diesel fuel,  l","Khuvsgul",4010.0
 2024-01-02,"Diesel fuel,  l","Khuvsgul",4010.0
+2026-12-21,"Diesel fuel,  l","Central region",
 2026-12-14,"Diesel fuel,  l","Central region",
 2026-12-07,"Diesel fuel,  l","Central region",
 2026-11-30,"Diesel fuel,  l","Central region",
@@ -31885,6 +32099,7 @@
 2024-01-15,"Diesel fuel,  l","Central region",
 2024-01-08,"Diesel fuel,  l","Central region",
 2024-01-02,"Diesel fuel,  l","Central region",
+2026-12-21,"Diesel fuel,  l","Govisumber",5533.0
 2026-12-14,"Diesel fuel,  l","Govisumber",5933.0
 2026-12-07,"Diesel fuel,  l","Govisumber",5933.0
 2026-11-30,"Diesel fuel,  l","Govisumber",5933.0
@@ -32034,6 +32249,7 @@
 2024-01-15,"Diesel fuel,  l","Govisumber",3980.0
 2024-01-08,"Diesel fuel,  l","Govisumber",3980.0
 2024-01-02,"Diesel fuel,  l","Govisumber",3980.0
+2026-12-21,"Diesel fuel,  l","Darkhan-Uul",5427.0
 2026-12-14,"Diesel fuel,  l","Darkhan-Uul",5776.0
 2026-12-07,"Diesel fuel,  l","Darkhan-Uul",5819.0
 2026-11-30,"Diesel fuel,  l","Darkhan-Uul",5819.0
@@ -32183,6 +32399,7 @@
 2024-01-15,"Diesel fuel,  l","Darkhan-Uul",3960.0
 2024-01-08,"Diesel fuel,  l","Darkhan-Uul",3960.0
 2024-01-02,"Diesel fuel,  l","Darkhan-Uul",3960.0
+2026-12-21,"Diesel fuel,  l","Dornogovi",5603.0
 2026-12-14,"Diesel fuel,  l","Dornogovi",6003.0
 2026-12-07,"Diesel fuel,  l","Dornogovi",6003.0
 2026-11-30,"Diesel fuel,  l","Dornogovi",6003.0
@@ -32332,6 +32549,7 @@
 2024-01-15,"Diesel fuel,  l","Dornogovi",4020.0
 2024-01-08,"Diesel fuel,  l","Dornogovi",4020.0
 2024-01-02,"Diesel fuel,  l","Dornogovi",4020.0
+2026-12-21,"Diesel fuel,  l","Dundgovi",5519.0
 2026-12-14,"Diesel fuel,  l","Dundgovi",5919.0
 2026-12-07,"Diesel fuel,  l","Dundgovi",5919.0
 2026-11-30,"Diesel fuel,  l","Dundgovi",5919.0
@@ -32481,6 +32699,7 @@
 2024-01-15,"Diesel fuel,  l","Dundgovi",4000.0
 2024-01-08,"Diesel fuel,  l","Dundgovi",4000.0
 2024-01-02,"Diesel fuel,  l","Dundgovi",4000.0
+2026-12-21,"Diesel fuel,  l","Umnugovi",5583.0
 2026-12-14,"Diesel fuel,  l","Umnugovi",5983.0
 2026-12-07,"Diesel fuel,  l","Umnugovi",5983.0
 2026-11-30,"Diesel fuel,  l","Umnugovi",5983.0
@@ -32630,6 +32849,7 @@
 2024-01-15,"Diesel fuel,  l","Umnugovi",4033.0
 2024-01-08,"Diesel fuel,  l","Umnugovi",4033.0
 2024-01-02,"Diesel fuel,  l","Umnugovi",4033.0
+2026-12-21,"Diesel fuel,  l","Selenge",5535.0
 2026-12-14,"Diesel fuel,  l","Selenge",5935.0
 2026-12-07,"Diesel fuel,  l","Selenge",5935.0
 2026-11-30,"Diesel fuel,  l","Selenge",5935.0
@@ -32779,6 +32999,7 @@
 2024-01-15,"Diesel fuel,  l","Selenge",3980.0
 2024-01-08,"Diesel fuel,  l","Selenge",3980.0
 2024-01-02,"Diesel fuel,  l","Selenge",3980.0
+2026-12-21,"Diesel fuel,  l","Tuv",5314.0
 2026-12-14,"Diesel fuel,  l","Tuv",5662.0
 2026-12-07,"Diesel fuel,  l","Tuv",5662.0
 2026-11-30,"Diesel fuel,  l","Tuv",5662.0
@@ -32928,6 +33149,7 @@
 2024-01-15,"Diesel fuel,  l","Tuv",3940.0
 2024-01-08,"Diesel fuel,  l","Tuv",3940.0
 2024-01-02,"Diesel fuel,  l","Tuv",3940.0
+2026-12-21,"Diesel fuel,  l","Eastern region",
 2026-12-14,"Diesel fuel,  l","Eastern region",
 2026-12-07,"Diesel fuel,  l","Eastern region",
 2026-11-30,"Diesel fuel,  l","Eastern region",
@@ -33077,6 +33299,7 @@
 2024-01-15,"Diesel fuel,  l","Eastern region",
 2024-01-08,"Diesel fuel,  l","Eastern region",
 2024-01-02,"Diesel fuel,  l","Eastern region",
+2026-12-21,"Diesel fuel,  l","Dornod",5500.0
 2026-12-14,"Diesel fuel,  l","Dornod",5900.0
 2026-12-07,"Diesel fuel,  l","Dornod",5900.0
 2026-11-30,"Diesel fuel,  l","Dornod",5900.0
@@ -33226,6 +33449,7 @@
 2024-01-15,"Diesel fuel,  l","Dornod",3996.0
 2024-01-08,"Diesel fuel,  l","Dornod",4052.0
 2024-01-02,"Diesel fuel,  l","Dornod",4052.0
+2026-12-21,"Diesel fuel,  l","Sukhbaatar",5686.0
 2026-12-14,"Diesel fuel,  l","Sukhbaatar",6119.0
 2026-12-07,"Diesel fuel,  l","Sukhbaatar",6119.0
 2026-11-30,"Diesel fuel,  l","Sukhbaatar",6119.0
@@ -33375,6 +33599,7 @@
 2024-01-15,"Diesel fuel,  l","Sukhbaatar",4100.0
 2024-01-08,"Diesel fuel,  l","Sukhbaatar",4167.0
 2024-01-02,"Diesel fuel,  l","Sukhbaatar",4167.0
+2026-12-21,"Diesel fuel,  l","Khentii",5533.0
 2026-12-14,"Diesel fuel,  l","Khentii",5933.0
 2026-12-07,"Diesel fuel,  l","Khentii",5933.0
 2026-11-30,"Diesel fuel,  l","Khentii",5933.0
@@ -33524,6 +33749,7 @@
 2024-01-15,"Diesel fuel,  l","Khentii",4000.0
 2024-01-08,"Diesel fuel,  l","Khentii",4000.0
 2024-01-02,"Diesel fuel,  l","Khentii",4000.0
+2026-12-21,"Евро-92 автобензин, л","Western region",
 2026-12-14,"Евро-92 автобензин, л","Western region",
 2026-12-07,"Евро-92 автобензин, л","Western region",
 2026-11-30,"Евро-92 автобензин, л","Western region",
@@ -33673,6 +33899,7 @@
 2024-01-15,"Евро-92 автобензин, л","Western region",
 2024-01-08,"Евро-92 автобензин, л","Western region",
 2024-01-02,"Евро-92 автобензин, л","Western region",
+2026-12-21,"Евро-92 автобензин, л","Bayan-Ulgii",4689.0
 2026-12-14,"Евро-92 автобензин, л","Bayan-Ulgii",4689.0
 2026-12-07,"Евро-92 автобензин, л","Bayan-Ulgii",4689.0
 2026-11-30,"Евро-92 автобензин, л","Bayan-Ulgii",4689.0
@@ -33822,6 +34049,7 @@
 2024-01-15,"Евро-92 автобензин, л","Bayan-Ulgii",
 2024-01-08,"Евро-92 автобензин, л","Bayan-Ulgii",
 2024-01-02,"Евро-92 автобензин, л","Bayan-Ulgii",
+2026-12-21,"Евро-92 автобензин, л","Govi-Altai",4820.0
 2026-12-14,"Евро-92 автобензин, л","Govi-Altai",4820.0
 2026-12-07,"Евро-92 автобензин, л","Govi-Altai",4820.0
 2026-11-30,"Евро-92 автобензин, л","Govi-Altai",4820.0
@@ -33971,6 +34199,7 @@
 2024-01-15,"Евро-92 автобензин, л","Govi-Altai",
 2024-01-08,"Евро-92 автобензин, л","Govi-Altai",
 2024-01-02,"Евро-92 автобензин, л","Govi-Altai",
+2026-12-21,"Евро-92 автобензин, л","Zavkhan",4890.0
 2026-12-14,"Евро-92 автобензин, л","Zavkhan",4890.0
 2026-12-07,"Евро-92 автобензин, л","Zavkhan",4890.0
 2026-11-30,"Евро-92 автобензин, л","Zavkhan",4890.0
@@ -34120,6 +34349,7 @@
 2024-01-15,"Евро-92 автобензин, л","Zavkhan",
 2024-01-08,"Евро-92 автобензин, л","Zavkhan",
 2024-01-02,"Евро-92 автобензин, л","Zavkhan",
+2026-12-21,"Евро-92 автобензин, л","Uvs",5000.0
 2026-12-14,"Евро-92 автобензин, л","Uvs",5000.0
 2026-12-07,"Евро-92 автобензин, л","Uvs",5000.0
 2026-11-30,"Евро-92 автобензин, л","Uvs",5000.0
@@ -34269,6 +34499,7 @@
 2024-01-15,"Евро-92 автобензин, л","Uvs",
 2024-01-08,"Евро-92 автобензин, л","Uvs",
 2024-01-02,"Евро-92 автобензин, л","Uvs",
+2026-12-21,"Евро-92 автобензин, л","Khovd",4979.0
 2026-12-14,"Евро-92 автобензин, л","Khovd",4979.0
 2026-12-07,"Евро-92 автобензин, л","Khovd",4979.0
 2026-11-30,"Евро-92 автобензин, л","Khovd",4979.0
@@ -34418,6 +34649,7 @@
 2024-01-15,"Евро-92 автобензин, л","Khovd",
 2024-01-08,"Евро-92 автобензин, л","Khovd",
 2024-01-02,"Евро-92 автобензин, л","Khovd",
+2026-12-21,"Евро-92 автобензин, л","Khangai region",
 2026-12-14,"Евро-92 автобензин, л","Khangai region",
 2026-12-07,"Евро-92 автобензин, л","Khangai region",
 2026-11-30,"Евро-92 автобензин, л","Khangai region",
@@ -34567,6 +34799,7 @@
 2024-01-15,"Евро-92 автобензин, л","Khangai region",
 2024-01-08,"Евро-92 автобензин, л","Khangai region",
 2024-01-02,"Евро-92 автобензин, л","Khangai region",
+2026-12-21,"Евро-92 автобензин, л","Arkhangai",4480.0
 2026-12-14,"Евро-92 автобензин, л","Arkhangai",4480.0
 2026-12-07,"Евро-92 автобензин, л","Arkhangai",4480.0
 2026-11-30,"Евро-92 автобензин, л","Arkhangai",4480.0
@@ -34716,6 +34949,7 @@
 2024-01-15,"Евро-92 автобензин, л","Arkhangai",
 2024-01-08,"Евро-92 автобензин, л","Arkhangai",
 2024-01-02,"Евро-92 автобензин, л","Arkhangai",
+2026-12-21,"Евро-92 автобензин, л","Bayankhongor",4510.0
 2026-12-14,"Евро-92 автобензин, л","Bayankhongor",4510.0
 2026-12-07,"Евро-92 автобензин, л","Bayankhongor",4510.0
 2026-11-30,"Евро-92 автобензин, л","Bayankhongor",4510.0
@@ -34865,6 +35099,7 @@
 2024-01-15,"Евро-92 автобензин, л","Bayankhongor",
 2024-01-08,"Евро-92 автобензин, л","Bayankhongor",
 2024-01-02,"Евро-92 автобензин, л","Bayankhongor",
+2026-12-21,"Евро-92 автобензин, л","Bulgan",4400.0
 2026-12-14,"Евро-92 автобензин, л","Bulgan",4400.0
 2026-12-07,"Евро-92 автобензин, л","Bulgan",4400.0
 2026-11-30,"Евро-92 автобензин, л","Bulgan",4400.0
@@ -35014,6 +35249,7 @@
 2024-01-15,"Евро-92 автобензин, л","Bulgan",
 2024-01-08,"Евро-92 автобензин, л","Bulgan",
 2024-01-02,"Евро-92 автобензин, л","Bulgan",
+2026-12-21,"Евро-92 автобензин, л","Orkhon",4462.0
 2026-12-14,"Евро-92 автобензин, л","Orkhon",4462.0
 2026-12-07,"Евро-92 автобензин, л","Orkhon",4462.0
 2026-11-30,"Евро-92 автобензин, л","Orkhon",4397.0
@@ -35163,6 +35399,7 @@
 2024-01-15,"Евро-92 автобензин, л","Orkhon",
 2024-01-08,"Евро-92 автобензин, л","Orkhon",
 2024-01-02,"Евро-92 автобензин, л","Orkhon",
+2026-12-21,"Евро-92 автобензин, л","Uvurkhangai",4450.0
 2026-12-14,"Евро-92 автобензин, л","Uvurkhangai",4450.0
 2026-12-07,"Евро-92 автобензин, л","Uvurkhangai",4450.0
 2026-11-30,"Евро-92 автобензин, л","Uvurkhangai",4450.0
@@ -35312,6 +35549,7 @@
 2024-01-15,"Евро-92 автобензин, л","Uvurkhangai",
 2024-01-08,"Евро-92 автобензин, л","Uvurkhangai",
 2024-01-02,"Евро-92 автобензин, л","Uvurkhangai",
+2026-12-21,"Евро-92 автобензин, л","Khuvsgul",4040.0
 2026-12-14,"Евро-92 автобензин, л","Khuvsgul",4040.0
 2026-12-07,"Евро-92 автобензин, л","Khuvsgul",4040.0
 2026-11-30,"Евро-92 автобензин, л","Khuvsgul",4040.0
@@ -35461,6 +35699,7 @@
 2024-01-15,"Евро-92 автобензин, л","Khuvsgul",
 2024-01-08,"Евро-92 автобензин, л","Khuvsgul",
 2024-01-02,"Евро-92 автобензин, л","Khuvsgul",
+2026-12-21,"Евро-92 автобензин, л","Central region",
 2026-12-14,"Евро-92 автобензин, л","Central region",
 2026-12-07,"Евро-92 автобензин, л","Central region",
 2026-11-30,"Евро-92 автобензин, л","Central region",
@@ -35610,6 +35849,7 @@
 2024-01-15,"Евро-92 автобензин, л","Central region",
 2024-01-08,"Евро-92 автобензин, л","Central region",
 2024-01-02,"Евро-92 автобензин, л","Central region",
+2026-12-21,"Евро-92 автобензин, л","Govisumber",4560.0
 2026-12-14,"Евро-92 автобензин, л","Govisumber",4560.0
 2026-12-07,"Евро-92 автобензин, л","Govisumber",4560.0
 2026-11-30,"Евро-92 автобензин, л","Govisumber",4560.0
@@ -35759,6 +35999,7 @@
 2024-01-15,"Евро-92 автобензин, л","Govisumber",
 2024-01-08,"Евро-92 автобензин, л","Govisumber",
 2024-01-02,"Евро-92 автобензин, л","Govisumber",
+2026-12-21,"Евро-92 автобензин, л","Darkhan-Uul",4422.0
 2026-12-14,"Евро-92 автобензин, л","Darkhan-Uul",4422.0
 2026-12-07,"Евро-92 автобензин, л","Darkhan-Uul",4422.0
 2026-11-30,"Евро-92 автобензин, л","Darkhan-Uul",4422.0
@@ -35908,6 +36149,7 @@
 2024-01-15,"Евро-92 автобензин, л","Darkhan-Uul",
 2024-01-08,"Евро-92 автобензин, л","Darkhan-Uul",
 2024-01-02,"Евро-92 автобензин, л","Darkhan-Uul",
+2026-12-21,"Евро-92 автобензин, л","Dornogovi",4600.0
 2026-12-14,"Евро-92 автобензин, л","Dornogovi",4600.0
 2026-12-07,"Евро-92 автобензин, л","Dornogovi",4490.0
 2026-11-30,"Евро-92 автобензин, л","Dornogovi",4490.0
@@ -36057,6 +36299,7 @@
 2024-01-15,"Евро-92 автобензин, л","Dornogovi",
 2024-01-08,"Евро-92 автобензин, л","Dornogovi",
 2024-01-02,"Евро-92 автобензин, л","Dornogovi",
+2026-12-21,"Евро-92 автобензин, л","Dundgovi",4630.0
 2026-12-14,"Евро-92 автобензин, л","Dundgovi",4630.0
 2026-12-07,"Евро-92 автобензин, л","Dundgovi",4630.0
 2026-11-30,"Евро-92 автобензин, л","Dundgovi",4630.0
@@ -36206,6 +36449,7 @@
 2024-01-15,"Евро-92 автобензин, л","Dundgovi",
 2024-01-08,"Евро-92 автобензин, л","Dundgovi",
 2024-01-02,"Евро-92 автобензин, л","Dundgovi",
+2026-12-21,"Евро-92 автобензин, л","Umnugovi",4362.0
 2026-12-14,"Евро-92 автобензин, л","Umnugovi",4362.0
 2026-12-07,"Евро-92 автобензин, л","Umnugovi",4362.0
 2026-11-30,"Евро-92 автобензин, л","Umnugovi",4362.0
@@ -36355,6 +36599,7 @@
 2024-01-15,"Евро-92 автобензин, л","Umnugovi",
 2024-01-08,"Евро-92 автобензин, л","Umnugovi",
 2024-01-02,"Евро-92 автобензин, л","Umnugovi",
+2026-12-21,"Евро-92 автобензин, л","Selenge",4455.0
 2026-12-14,"Евро-92 автобензин, л","Selenge",4455.0
 2026-12-07,"Евро-92 автобензин, л","Selenge",4455.0
 2026-11-30,"Евро-92 автобензин, л","Selenge",4455.0
@@ -36504,6 +36749,7 @@
 2024-01-15,"Евро-92 автобензин, л","Selenge",
 2024-01-08,"Евро-92 автобензин, л","Selenge",
 2024-01-02,"Евро-92 автобензин, л","Selenge",
+2026-12-21,"Евро-92 автобензин, л","Tuv",3990.0
 2026-12-14,"Евро-92 автобензин, л","Tuv",3990.0
 2026-12-07,"Евро-92 автобензин, л","Tuv",3990.0
 2026-11-30,"Евро-92 автобензин, л","Tuv",3990.0
@@ -36653,6 +36899,7 @@
 2024-01-15,"Евро-92 автобензин, л","Tuv",
 2024-01-08,"Евро-92 автобензин, л","Tuv",
 2024-01-02,"Евро-92 автобензин, л","Tuv",
+2026-12-21,"Евро-92 автобензин, л","Eastern region",
 2026-12-14,"Евро-92 автобензин, л","Eastern region",
 2026-12-07,"Евро-92 автобензин, л","Eastern region",
 2026-11-30,"Евро-92 автобензин, л","Eastern region",
@@ -36802,6 +37049,7 @@
 2024-01-15,"Евро-92 автобензин, л","Eastern region",
 2024-01-08,"Евро-92 автобензин, л","Eastern region",
 2024-01-02,"Евро-92 автобензин, л","Eastern region",
+2026-12-21,"Евро-92 автобензин, л","Dornod",4640.0
 2026-12-14,"Евро-92 автобензин, л","Dornod",4640.0
 2026-12-07,"Евро-92 автобензин, л","Dornod",4640.0
 2026-11-30,"Евро-92 автобензин, л","Dornod",4640.0
@@ -36951,6 +37199,7 @@
 2024-01-15,"Евро-92 автобензин, л","Dornod",
 2024-01-08,"Евро-92 автобензин, л","Dornod",
 2024-01-02,"Евро-92 автобензин, л","Dornod",
+2026-12-21,"Евро-92 автобензин, л","Sukhbaatar",4680.0
 2026-12-14,"Евро-92 автобензин, л","Sukhbaatar",4680.0
 2026-12-07,"Евро-92 автобензин, л","Sukhbaatar",4680.0
 2026-11-30,"Евро-92 автобензин, л","Sukhbaatar",4680.0
@@ -37100,6 +37349,7 @@
 2024-01-15,"Евро-92 автобензин, л","Sukhbaatar",
 2024-01-08,"Евро-92 автобензин, л","Sukhbaatar",
 2024-01-02,"Евро-92 автобензин, л","Sukhbaatar",
+2026-12-21,"Евро-92 автобензин, л","Khentii",4500.0
 2026-12-14,"Евро-92 автобензин, л","Khentii",4500.0
 2026-12-07,"Евро-92 автобензин, л","Khentii",4500.0
 2026-11-30,"Евро-92 автобензин, л","Khentii",4500.0
@@ -37249,6 +37499,7 @@
 2024-01-15,"Евро-92 автобензин, л","Khentii",
 2024-01-08,"Евро-92 автобензин, л","Khentii",
 2024-01-02,"Евро-92 автобензин, л","Khentii",
+2026-12-21,"Petrol, A-80,  l","Western region",
 2026-12-14,"Petrol, A-80,  l","Western region",
 2026-12-07,"Petrol, A-80,  l","Western region",
 2026-11-30,"Petrol, A-80,  l","Western region",
@@ -37398,6 +37649,7 @@
 2024-01-15,"Petrol, A-80,  l","Western region",
 2024-01-08,"Petrol, A-80,  l","Western region",
 2024-01-02,"Petrol, A-80,  l","Western region",
+2026-12-21,"Petrol, A-80,  l","Bayan-Ulgii",
 2026-12-14,"Petrol, A-80,  l","Bayan-Ulgii",
 2026-12-07,"Petrol, A-80,  l","Bayan-Ulgii",
 2026-11-30,"Petrol, A-80,  l","Bayan-Ulgii",
@@ -37547,6 +37799,7 @@
 2024-01-15,"Petrol, A-80,  l","Bayan-Ulgii",2680.0
 2024-01-08,"Petrol, A-80,  l","Bayan-Ulgii",2680.0
 2024-01-02,"Petrol, A-80,  l","Bayan-Ulgii",2680.0
+2026-12-21,"Petrol, A-80,  l","Govi-Altai",
 2026-12-14,"Petrol, A-80,  l","Govi-Altai",
 2026-12-07,"Petrol, A-80,  l","Govi-Altai",
 2026-11-30,"Petrol, A-80,  l","Govi-Altai",
@@ -37696,6 +37949,7 @@
 2024-01-15,"Petrol, A-80,  l","Govi-Altai",2780.0
 2024-01-08,"Petrol, A-80,  l","Govi-Altai",2780.0
 2024-01-02,"Petrol, A-80,  l","Govi-Altai",2780.0
+2026-12-21,"Petrol, A-80,  l","Zavkhan",
 2026-12-14,"Petrol, A-80,  l","Zavkhan",
 2026-12-07,"Petrol, A-80,  l","Zavkhan",
 2026-11-30,"Petrol, A-80,  l","Zavkhan",
@@ -37845,6 +38099,7 @@
 2024-01-15,"Petrol, A-80,  l","Zavkhan",2870.0
 2024-01-08,"Petrol, A-80,  l","Zavkhan",2870.0
 2024-01-02,"Petrol, A-80,  l","Zavkhan",2870.0
+2026-12-21,"Petrol, A-80,  l","Uvs",
 2026-12-14,"Petrol, A-80,  l","Uvs",
 2026-12-07,"Petrol, A-80,  l","Uvs",
 2026-11-30,"Petrol, A-80,  l","Uvs",
@@ -37994,6 +38249,7 @@
 2024-01-15,"Petrol, A-80,  l","Uvs",2833.0
 2024-01-08,"Petrol, A-80,  l","Uvs",2833.0
 2024-01-02,"Petrol, A-80,  l","Uvs",2833.0
+2026-12-21,"Petrol, A-80,  l","Khovd",
 2026-12-14,"Petrol, A-80,  l","Khovd",
 2026-12-07,"Petrol, A-80,  l","Khovd",
 2026-11-30,"Petrol, A-80,  l","Khovd",
@@ -38143,6 +38399,7 @@
 2024-01-15,"Petrol, A-80,  l","Khovd",2800.0
 2024-01-08,"Petrol, A-80,  l","Khovd",2800.0
 2024-01-02,"Petrol, A-80,  l","Khovd",2800.0
+2026-12-21,"Petrol, A-80,  l","Khangai region",
 2026-12-14,"Petrol, A-80,  l","Khangai region",
 2026-12-07,"Petrol, A-80,  l","Khangai region",
 2026-11-30,"Petrol, A-80,  l","Khangai region",
@@ -38292,6 +38549,7 @@
 2024-01-15,"Petrol, A-80,  l","Khangai region",
 2024-01-08,"Petrol, A-80,  l","Khangai region",
 2024-01-02,"Petrol, A-80,  l","Khangai region",
+2026-12-21,"Petrol, A-80,  l","Arkhangai",
 2026-12-14,"Petrol, A-80,  l","Arkhangai",
 2026-12-07,"Petrol, A-80,  l","Arkhangai",
 2026-11-30,"Petrol, A-80,  l","Arkhangai",
@@ -38441,6 +38699,7 @@
 2024-01-15,"Petrol, A-80,  l","Arkhangai",2480.0
 2024-01-08,"Petrol, A-80,  l","Arkhangai",2480.0
 2024-01-02,"Petrol, A-80,  l","Arkhangai",2480.0
+2026-12-21,"Petrol, A-80,  l","Bayankhongor",
 2026-12-14,"Petrol, A-80,  l","Bayankhongor",
 2026-12-07,"Petrol, A-80,  l","Bayankhongor",
 2026-11-30,"Petrol, A-80,  l","Bayankhongor",
@@ -38590,6 +38849,7 @@
 2024-01-15,"Petrol, A-80,  l","Bayankhongor",2503.0
 2024-01-08,"Petrol, A-80,  l","Bayankhongor",2503.0
 2024-01-02,"Petrol, A-80,  l","Bayankhongor",2503.0
+2026-12-21,"Petrol, A-80,  l","Bulgan",
 2026-12-14,"Petrol, A-80,  l","Bulgan",
 2026-12-07,"Petrol, A-80,  l","Bulgan",
 2026-11-30,"Petrol, A-80,  l","Bulgan",
@@ -38739,6 +38999,7 @@
 2024-01-15,"Petrol, A-80,  l","Bulgan",2450.0
 2024-01-08,"Petrol, A-80,  l","Bulgan",2450.0
 2024-01-02,"Petrol, A-80,  l","Bulgan",2450.0
+2026-12-21,"Petrol, A-80,  l","Orkhon",
 2026-12-14,"Petrol, A-80,  l","Orkhon",
 2026-12-07,"Petrol, A-80,  l","Orkhon",
 2026-11-30,"Petrol, A-80,  l","Orkhon",
@@ -38888,6 +39149,7 @@
 2024-01-15,"Petrol, A-80,  l","Orkhon",2446.0
 2024-01-08,"Petrol, A-80,  l","Orkhon",2446.0
 2024-01-02,"Petrol, A-80,  l","Orkhon",2446.0
+2026-12-21,"Petrol, A-80,  l","Uvurkhangai",
 2026-12-14,"Petrol, A-80,  l","Uvurkhangai",
 2026-12-07,"Petrol, A-80,  l","Uvurkhangai",
 2026-11-30,"Petrol, A-80,  l","Uvurkhangai",
@@ -39037,6 +39299,7 @@
 2024-01-15,"Petrol, A-80,  l","Uvurkhangai",2440.0
 2024-01-08,"Petrol, A-80,  l","Uvurkhangai",2440.0
 2024-01-02,"Petrol, A-80,  l","Uvurkhangai",2440.0
+2026-12-21,"Petrol, A-80,  l","Khuvsgul",
 2026-12-14,"Petrol, A-80,  l","Khuvsgul",
 2026-12-07,"Petrol, A-80,  l","Khuvsgul",
 2026-11-30,"Petrol, A-80,  l","Khuvsgul",
@@ -39186,6 +39449,7 @@
 2024-01-15,"Petrol, A-80,  l","Khuvsgul",2570.0
 2024-01-08,"Petrol, A-80,  l","Khuvsgul",2570.0
 2024-01-02,"Petrol, A-80,  l","Khuvsgul",2570.0
+2026-12-21,"Petrol, A-80,  l","Central region",
 2026-12-14,"Petrol, A-80,  l","Central region",
 2026-12-07,"Petrol, A-80,  l","Central region",
 2026-11-30,"Petrol, A-80,  l","Central region",
@@ -39335,6 +39599,7 @@
 2024-01-15,"Petrol, A-80,  l","Central region",
 2024-01-08,"Petrol, A-80,  l","Central region",
 2024-01-02,"Petrol, A-80,  l","Central region",
+2026-12-21,"Petrol, A-80,  l","Govisumber",
 2026-12-14,"Petrol, A-80,  l","Govisumber",
 2026-12-07,"Petrol, A-80,  l","Govisumber",
 2026-11-30,"Petrol, A-80,  l","Govisumber",
@@ -39484,6 +39749,7 @@
 2024-01-15,"Petrol, A-80,  l","Govisumber",2460.0
 2024-01-08,"Petrol, A-80,  l","Govisumber",2460.0
 2024-01-02,"Petrol, A-80,  l","Govisumber",2460.0
+2026-12-21,"Petrol, A-80,  l","Darkhan-Uul",
 2026-12-14,"Petrol, A-80,  l","Darkhan-Uul",
 2026-12-07,"Petrol, A-80,  l","Darkhan-Uul",
 2026-11-30,"Petrol, A-80,  l","Darkhan-Uul",
@@ -39633,6 +39899,7 @@
 2024-01-15,"Petrol, A-80,  l","Darkhan-Uul",2420.0
 2024-01-08,"Petrol, A-80,  l","Darkhan-Uul",2420.0
 2024-01-02,"Petrol, A-80,  l","Darkhan-Uul",2420.0
+2026-12-21,"Petrol, A-80,  l","Dornogovi",
 2026-12-14,"Petrol, A-80,  l","Dornogovi",
 2026-12-07,"Petrol, A-80,  l","Dornogovi",
 2026-11-30,"Petrol, A-80,  l","Dornogovi",
@@ -39782,6 +40049,7 @@
 2024-01-15,"Petrol, A-80,  l","Dornogovi",2485.0
 2024-01-08,"Petrol, A-80,  l","Dornogovi",2490.0
 2024-01-02,"Petrol, A-80,  l","Dornogovi",2490.0
+2026-12-21,"Petrol, A-80,  l","Dundgovi",
 2026-12-14,"Petrol, A-80,  l","Dundgovi",
 2026-12-07,"Petrol, A-80,  l","Dundgovi",
 2026-11-30,"Petrol, A-80,  l","Dundgovi",
@@ -39931,6 +40199,7 @@
 2024-01-15,"Petrol, A-80,  l","Dundgovi",2510.0
 2024-01-08,"Petrol, A-80,  l","Dundgovi",2510.0
 2024-01-02,"Petrol, A-80,  l","Dundgovi",2510.0
+2026-12-21,"Petrol, A-80,  l","Umnugovi",
 2026-12-14,"Petrol, A-80,  l","Umnugovi",
 2026-12-07,"Petrol, A-80,  l","Umnugovi",
 2026-11-30,"Petrol, A-80,  l","Umnugovi",
@@ -40080,6 +40349,7 @@
 2024-01-15,"Petrol, A-80,  l","Umnugovi",2530.0
 2024-01-08,"Petrol, A-80,  l","Umnugovi",2530.0
 2024-01-02,"Petrol, A-80,  l","Umnugovi",2530.0
+2026-12-21,"Petrol, A-80,  l","Selenge",
 2026-12-14,"Petrol, A-80,  l","Selenge",
 2026-12-07,"Petrol, A-80,  l","Selenge",
 2026-11-30,"Petrol, A-80,  l","Selenge",
@@ -40229,6 +40499,7 @@
 2024-01-15,"Petrol, A-80,  l","Selenge",2480.0
 2024-01-08,"Petrol, A-80,  l","Selenge",2480.0
 2024-01-02,"Petrol, A-80,  l","Selenge",2480.0
+2026-12-21,"Petrol, A-80,  l","Tuv",
 2026-12-14,"Petrol, A-80,  l","Tuv",
 2026-12-07,"Petrol, A-80,  l","Tuv",
 2026-11-30,"Petrol, A-80,  l","Tuv",
@@ -40378,6 +40649,7 @@
 2024-01-15,"Petrol, A-80,  l","Tuv",
 2024-01-08,"Petrol, A-80,  l","Tuv",
 2024-01-02,"Petrol, A-80,  l","Tuv",
+2026-12-21,"Petrol, A-80,  l","Eastern region",
 2026-12-14,"Petrol, A-80,  l","Eastern region",
 2026-12-07,"Petrol, A-80,  l","Eastern region",
 2026-11-30,"Petrol, A-80,  l","Eastern region",
@@ -40527,6 +40799,7 @@
 2024-01-15,"Petrol, A-80,  l","Eastern region",
 2024-01-08,"Petrol, A-80,  l","Eastern region",
 2024-01-02,"Petrol, A-80,  l","Eastern region",
+2026-12-21,"Petrol, A-80,  l","Dornod",
 2026-12-14,"Petrol, A-80,  l","Dornod",
 2026-12-07,"Petrol, A-80,  l","Dornod",
 2026-11-30,"Petrol, A-80,  l","Dornod",
@@ -40676,6 +40949,7 @@
 2024-01-15,"Petrol, A-80,  l","Dornod",2500.0
 2024-01-08,"Petrol, A-80,  l","Dornod",2500.0
 2024-01-02,"Petrol, A-80,  l","Dornod",2500.0
+2026-12-21,"Petrol, A-80,  l","Sukhbaatar",
 2026-12-14,"Petrol, A-80,  l","Sukhbaatar",
 2026-12-07,"Petrol, A-80,  l","Sukhbaatar",
 2026-11-30,"Petrol, A-80,  l","Sukhbaatar",
@@ -40825,6 +41099,7 @@
 2024-01-15,"Petrol, A-80,  l","Sukhbaatar",2535.0
 2024-01-08,"Petrol, A-80,  l","Sukhbaatar",2535.0
 2024-01-02,"Petrol, A-80,  l","Sukhbaatar",2535.0
+2026-12-21,"Petrol, A-80,  l","Khentii",
 2026-12-14,"Petrol, A-80,  l","Khentii",
 2026-12-07,"Petrol, A-80,  l","Khentii",
 2026-11-30,"Petrol, A-80,  l","Khentii",
@@ -40974,6 +41249,7 @@
 2024-01-15,"Petrol, A-80,  l","Khentii",2500.0
 2024-01-08,"Petrol, A-80,  l","Khentii",2500.0
 2024-01-02,"Petrol, A-80,  l","Khentii",2500.0
+2026-12-21,"Hay bale","Western region",
 2026-12-14,"Hay bale","Western region",
 2026-12-07,"Hay bale","Western region",
 2026-11-30,"Hay bale","Western region",
@@ -41123,6 +41399,7 @@
 2024-01-15,"Hay bale","Western region",
 2024-01-08,"Hay bale","Western region",
 2024-01-02,"Hay bale","Western region",
+2026-12-21,"Hay bale","Bayan-Ulgii",
 2026-12-14,"Hay bale","Bayan-Ulgii",
 2026-12-07,"Hay bale","Bayan-Ulgii",
 2026-11-30,"Hay bale","Bayan-Ulgii",
@@ -41272,6 +41549,7 @@
 2024-01-15,"Hay bale","Bayan-Ulgii",13500.0
 2024-01-08,"Hay bale","Bayan-Ulgii",13500.0
 2024-01-02,"Hay bale","Bayan-Ulgii",13000.0
+2026-12-21,"Hay bale","Govi-Altai",
 2026-12-14,"Hay bale","Govi-Altai",
 2026-12-07,"Hay bale","Govi-Altai",
 2026-11-30,"Hay bale","Govi-Altai",
@@ -41421,6 +41699,7 @@
 2024-01-15,"Hay bale","Govi-Altai",18333.0
 2024-01-08,"Hay bale","Govi-Altai",18333.0
 2024-01-02,"Hay bale","Govi-Altai",18333.0
+2026-12-21,"Hay bale","Zavkhan",
 2026-12-14,"Hay bale","Zavkhan",
 2026-12-07,"Hay bale","Zavkhan",
 2026-11-30,"Hay bale","Zavkhan",
@@ -41570,6 +41849,7 @@
 2024-01-15,"Hay bale","Zavkhan",22000.0
 2024-01-08,"Hay bale","Zavkhan",20000.0
 2024-01-02,"Hay bale","Zavkhan",20000.0
+2026-12-21,"Hay bale","Uvs",
 2026-12-14,"Hay bale","Uvs",
 2026-12-07,"Hay bale","Uvs",
 2026-11-30,"Hay bale","Uvs",
@@ -41719,6 +41999,7 @@
 2024-01-15,"Hay bale","Uvs",16000.0
 2024-01-08,"Hay bale","Uvs",16000.0
 2024-01-02,"Hay bale","Uvs",16000.0
+2026-12-21,"Hay bale","Khovd",
 2026-12-14,"Hay bale","Khovd",
 2026-12-07,"Hay bale","Khovd",
 2026-11-30,"Hay bale","Khovd",
@@ -41868,6 +42149,7 @@
 2024-01-15,"Hay bale","Khovd",20000.0
 2024-01-08,"Hay bale","Khovd",18000.0
 2024-01-02,"Hay bale","Khovd",18000.0
+2026-12-21,"Hay bale","Khangai region",
 2026-12-14,"Hay bale","Khangai region",
 2026-12-07,"Hay bale","Khangai region",
 2026-11-30,"Hay bale","Khangai region",
@@ -42017,6 +42299,7 @@
 2024-01-15,"Hay bale","Khangai region",
 2024-01-08,"Hay bale","Khangai region",
 2024-01-02,"Hay bale","Khangai region",
+2026-12-21,"Hay bale","Arkhangai",
 2026-12-14,"Hay bale","Arkhangai",
 2026-12-07,"Hay bale","Arkhangai",
 2026-11-30,"Hay bale","Arkhangai",
@@ -42166,6 +42449,7 @@
 2024-01-15,"Hay bale","Arkhangai",18000.0
 2024-01-08,"Hay bale","Arkhangai",18000.0
 2024-01-02,"Hay bale","Arkhangai",18000.0
+2026-12-21,"Hay bale","Bayankhongor",
 2026-12-14,"Hay bale","Bayankhongor",
 2026-12-07,"Hay bale","Bayankhongor",
 2026-11-30,"Hay bale","Bayankhongor",
@@ -42315,6 +42599,7 @@
 2024-01-15,"Hay bale","Bayankhongor",
 2024-01-08,"Hay bale","Bayankhongor",
 2024-01-02,"Hay bale","Bayankhongor",
+2026-12-21,"Hay bale","Bulgan",
 2026-12-14,"Hay bale","Bulgan",
 2026-12-07,"Hay bale","Bulgan",
 2026-11-30,"Hay bale","Bulgan",
@@ -42464,6 +42749,7 @@
 2024-01-15,"Hay bale","Bulgan",
 2024-01-08,"Hay bale","Bulgan",
 2024-01-02,"Hay bale","Bulgan",
+2026-12-21,"Hay bale","Orkhon",
 2026-12-14,"Hay bale","Orkhon",
 2026-12-07,"Hay bale","Orkhon",
 2026-11-30,"Hay bale","Orkhon",
@@ -42613,6 +42899,7 @@
 2024-01-15,"Hay bale","Orkhon",15000.0
 2024-01-08,"Hay bale","Orkhon",15000.0
 2024-01-02,"Hay bale","Orkhon",15000.0
+2026-12-21,"Hay bale","Uvurkhangai",
 2026-12-14,"Hay bale","Uvurkhangai",
 2026-12-07,"Hay bale","Uvurkhangai",
 2026-11-30,"Hay bale","Uvurkhangai",
@@ -42762,6 +43049,7 @@
 2024-01-15,"Hay bale","Uvurkhangai",15333.0
 2024-01-08,"Hay bale","Uvurkhangai",15000.0
 2024-01-02,"Hay bale","Uvurkhangai",15000.0
+2026-12-21,"Hay bale","Khuvsgul",
 2026-12-14,"Hay bale","Khuvsgul",
 2026-12-07,"Hay bale","Khuvsgul",
 2026-11-30,"Hay bale","Khuvsgul",
@@ -42911,6 +43199,7 @@
 2024-01-15,"Hay bale","Khuvsgul",15000.0
 2024-01-08,"Hay bale","Khuvsgul",15000.0
 2024-01-02,"Hay bale","Khuvsgul",15000.0
+2026-12-21,"Hay bale","Central region",
 2026-12-14,"Hay bale","Central region",
 2026-12-07,"Hay bale","Central region",
 2026-11-30,"Hay bale","Central region",
@@ -43060,6 +43349,7 @@
 2024-01-15,"Hay bale","Central region",
 2024-01-08,"Hay bale","Central region",
 2024-01-02,"Hay bale","Central region",
+2026-12-21,"Hay bale","Govisumber",
 2026-12-14,"Hay bale","Govisumber",
 2026-12-07,"Hay bale","Govisumber",
 2026-11-30,"Hay bale","Govisumber",
@@ -43209,6 +43499,7 @@
 2024-01-15,"Hay bale","Govisumber",17000.0
 2024-01-08,"Hay bale","Govisumber",18000.0
 2024-01-02,"Hay bale","Govisumber",18000.0
+2026-12-21,"Hay bale","Darkhan-Uul",
 2026-12-14,"Hay bale","Darkhan-Uul",
 2026-12-07,"Hay bale","Darkhan-Uul",
 2026-11-30,"Hay bale","Darkhan-Uul",
@@ -43358,6 +43649,7 @@
 2024-01-15,"Hay bale","Darkhan-Uul",
 2024-01-08,"Hay bale","Darkhan-Uul",
 2024-01-02,"Hay bale","Darkhan-Uul",
+2026-12-21,"Hay bale","Dornogovi",
 2026-12-14,"Hay bale","Dornogovi",
 2026-12-07,"Hay bale","Dornogovi",
 2026-11-30,"Hay bale","Dornogovi",
@@ -43507,6 +43799,7 @@
 2024-01-15,"Hay bale","Dornogovi",20000.0
 2024-01-08,"Hay bale","Dornogovi",13000.0
 2024-01-02,"Hay bale","Dornogovi",13000.0
+2026-12-21,"Hay bale","Dundgovi",
 2026-12-14,"Hay bale","Dundgovi",
 2026-12-07,"Hay bale","Dundgovi",
 2026-11-30,"Hay bale","Dundgovi",
@@ -43656,6 +43949,7 @@
 2024-01-15,"Hay bale","Dundgovi",22000.0
 2024-01-08,"Hay bale","Dundgovi",22000.0
 2024-01-02,"Hay bale","Dundgovi",20000.0
+2026-12-21,"Hay bale","Umnugovi",
 2026-12-14,"Hay bale","Umnugovi",
 2026-12-07,"Hay bale","Umnugovi",
 2026-11-30,"Hay bale","Umnugovi",
@@ -43805,6 +44099,7 @@
 2024-01-15,"Hay bale","Umnugovi",22000.0
 2024-01-08,"Hay bale","Umnugovi",22000.0
 2024-01-02,"Hay bale","Umnugovi",
+2026-12-21,"Hay bale","Selenge",
 2026-12-14,"Hay bale","Selenge",
 2026-12-07,"Hay bale","Selenge",
 2026-11-30,"Hay bale","Selenge",
@@ -43954,6 +44249,7 @@
 2024-01-15,"Hay bale","Selenge",
 2024-01-08,"Hay bale","Selenge",
 2024-01-02,"Hay bale","Selenge",
+2026-12-21,"Hay bale","Tuv",
 2026-12-14,"Hay bale","Tuv",
 2026-12-07,"Hay bale","Tuv",
 2026-11-30,"Hay bale","Tuv",
@@ -44103,6 +44399,7 @@
 2024-01-15,"Hay bale","Tuv",14000.0
 2024-01-08,"Hay bale","Tuv",14000.0
 2024-01-02,"Hay bale","Tuv",14000.0
+2026-12-21,"Hay bale","Eastern region",
 2026-12-14,"Hay bale","Eastern region",
 2026-12-07,"Hay bale","Eastern region",
 2026-11-30,"Hay bale","Eastern region",
@@ -44252,6 +44549,7 @@
 2024-01-15,"Hay bale","Eastern region",
 2024-01-08,"Hay bale","Eastern region",
 2024-01-02,"Hay bale","Eastern region",
+2026-12-21,"Hay bale","Dornod",
 2026-12-14,"Hay bale","Dornod",
 2026-12-07,"Hay bale","Dornod",
 2026-11-30,"Hay bale","Dornod",
@@ -44401,6 +44699,7 @@
 2024-01-15,"Hay bale","Dornod",12000.0
 2024-01-08,"Hay bale","Dornod",10000.0
 2024-01-02,"Hay bale","Dornod",10000.0
+2026-12-21,"Hay bale","Sukhbaatar",
 2026-12-14,"Hay bale","Sukhbaatar",
 2026-12-07,"Hay bale","Sukhbaatar",
 2026-11-30,"Hay bale","Sukhbaatar",
@@ -44550,6 +44849,7 @@
 2024-01-15,"Hay bale","Sukhbaatar",15000.0
 2024-01-08,"Hay bale","Sukhbaatar",15000.0
 2024-01-02,"Hay bale","Sukhbaatar",15000.0
+2026-12-21,"Hay bale","Khentii",
 2026-12-14,"Hay bale","Khentii",
 2026-12-07,"Hay bale","Khentii",
 2026-11-30,"Hay bale","Khentii",

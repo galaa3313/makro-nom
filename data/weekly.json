@@ -1,11 +1,11 @@
 {
  "times_tail": [
-  "2026-11-09",
   "2026-11-16",
   "2026-11-23",
   "2026-11-30",
   "2026-12-07",
-  "2026-12-14"
+  "2026-12-14",
+  "2026-12-21"
  ],
  "dims": [
   "Products"
@@ -15,270 +15,270 @@
    "k": [
     "Flour, highest grade, prepacked, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 3488.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 3488.0
   },
   {
    "k": [
     "Flour, grade 1, prepacked, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 2565.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 2565.0
   },
   {
    "k": [
     "Flour, grade 2, prepacked, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 1594.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 1594.0
   },
   {
    "k": [
     "Bread, piece"
    ],
-   "date": "2026-12-14",
-   "price": 3326.0,
-   "prev_date": "2026-12-07",
+   "date": "2026-12-21",
+   "price": 3333.0,
+   "prev_date": "2026-12-14",
    "prev": 3326.0
   },
   {
    "k": [
     "Sliced bread, 600 gr, piece"
    ],
-   "date": "2026-12-14",
-   "price": 4655.0,
-   "prev_date": "2026-12-07",
+   "date": "2026-12-21",
+   "price": 4663.0,
+   "prev_date": "2026-12-14",
    "prev": 4655.0
   },
   {
    "k": [
     "Bread, rye, piece"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 3369.0,
-   "prev_date": "2026-12-07",
-   "prev": 3361.0
+   "prev_date": "2026-12-14",
+   "prev": 3369.0
   },
   {
    "k": [
     "Rice, prepacked, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 4925.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 4925.0
   },
   {
    "k": [
     "Mutton, kg"
    ],
-   "date": "2026-12-14",
-   "price": 25740.0,
-   "prev_date": "2026-12-07",
-   "prev": 25227.0
+   "date": "2026-12-21",
+   "price": 25993.0,
+   "prev_date": "2026-12-14",
+   "prev": 25740.0
   },
   {
    "k": [
     "Beef, kg"
    ],
-   "date": "2026-12-14",
-   "price": 31339.0,
-   "prev_date": "2026-12-07",
-   "prev": 31024.0
+   "date": "2026-12-21",
+   "price": 32241.0,
+   "prev_date": "2026-12-14",
+   "prev": 31339.0
   },
   {
    "k": [
     "Beef, without bones, kg"
    ],
-   "date": "2026-12-14",
-   "price": 35746.0,
-   "prev_date": "2026-12-07",
-   "prev": 35214.0
+   "date": "2026-12-21",
+   "price": 36423.0,
+   "prev_date": "2026-12-14",
+   "prev": 35746.0
   },
   {
    "k": [
     "Horse meat, kg"
    ],
-   "date": "2026-12-14",
-   "price": 18345.0,
-   "prev_date": "2026-12-07",
-   "prev": 18279.0
+   "date": "2026-12-21",
+   "price": 18718.0,
+   "prev_date": "2026-12-14",
+   "prev": 18345.0
   },
   {
    "k": [
     "Goat meat, kg"
    ],
-   "date": "2026-12-14",
-   "price": 18198.0,
-   "prev_date": "2026-12-07",
+   "date": "2026-12-21",
+   "price": 18495.0,
+   "prev_date": "2026-12-14",
    "prev": 18198.0
   },
   {
    "k": [
     "Milk, fresh, not pasteurised, l"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 4087.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 4087.0
   },
   {
    "k": [
     "Milk, pasteurised, 500 g"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 2473.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 2473.0
   },
   {
    "k": [
     "Milk, pasteurised, l"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 5358.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 5358.0
   },
   {
    "k": [
     "Yoghurt, Tsutsgiitei, plain, 900 g"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 5284.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 5284.0
   },
   {
    "k": [
     "Butter cream, Sain zuuhii, 450 g"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 10829.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 10829.0
   },
   {
    "k": [
     "Vegetable oil, l, imported"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 12105.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 12105.0
   },
   {
    "k": [
     "Sugar, prepacked, kg, imported"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 5015.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 5015.0
   },
   {
    "k": [
     "Green tea, prepacked, 90 g"
    ],
-   "date": "2026-12-14",
-   "price": 4320.0,
-   "prev_date": "2026-12-07",
-   "prev": 4061.0
+   "date": "2026-12-21",
+   "price": 4335.0,
+   "prev_date": "2026-12-14",
+   "prev": 4320.0
   },
   {
    "k": [
     "Egg, piece, domestic"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 643.0,
-   "prev_date": "2026-12-07",
-   "prev": 639.0
+   "prev_date": "2026-12-14",
+   "prev": 643.0
   },
   {
    "k": [
     "Apple, kg, China"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 8181.0,
-   "prev_date": "2026-12-07",
-   "prev": 8105.0
+   "prev_date": "2026-12-14",
+   "prev": 8181.0
   },
   {
    "k": [
     "Tomato, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 2384.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 2384.0
   },
   {
    "k": [
     "Carrot, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 3558.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 3558.0
   },
   {
    "k": [
     "Cabbage, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 2984.0,
-   "prev_date": "2026-12-07",
-   "prev": 2939.0
+   "prev_date": "2026-12-14",
+   "prev": 2984.0
   },
   {
    "k": [
     "Beet, kg"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 3224.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 3224.0
   },
   {
    "k": [
     "Onion, kg"
    ],
-   "date": "2026-12-14",
-   "price": 3873.0,
-   "prev_date": "2026-12-07",
+   "date": "2026-12-21",
+   "price": 3978.0,
+   "prev_date": "2026-12-14",
    "prev": 3873.0
   },
   {
    "k": [
     "Аи-92, Евро, автобензин, л"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 4356.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 4356.0
   },
   {
    "k": [
     "Petrol, A-92,  l"
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-21",
    "price": 2842.0,
-   "prev_date": "2026-12-07",
+   "prev_date": "2026-12-14",
    "prev": 2842.0
   },
   {
    "k": [
     "Diesel fuel,  l"
    ],
-   "date": "2026-12-14",
-   "price": 5700.0,
-   "prev_date": "2026-12-07",
+   "date": "2026-12-21",
+   "price": 5265.0,
+   "prev_date": "2026-12-14",
    "prev": 5700.0
   },
   {
