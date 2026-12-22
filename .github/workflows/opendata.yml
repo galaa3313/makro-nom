@@ -26,12 +26,16 @@ jobs:
       # 403/429 гарвал зогсоно; багц бүр data/opendata/<id>.json
       - name: Татах
         run: python scripts/opendata_fetch.py
+      - name: Товч дүн + дашбоард
+        run: |
+          python scripts/opendata_summary.py
+          pip install -q -r scripts/requirements.txt && python scripts/build_dashboard.py || echo "дашбоард алгасав"
       - name: Хэмжээ шалгах
         run: du -sh data/opendata/* | sort -h
       - name: Commit
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/opendata
+          git add data/opendata data/opendata_summary.json dashboard.html index.html
           git diff --cached --quiet || git commit -m "opendata.mn: $(date -u +%F)"
           git pull --rebase -q && git push -q
