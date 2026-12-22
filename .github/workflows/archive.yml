@@ -111,6 +111,22 @@ jobs:
           git diff --cached --quiet || git commit -m "Шилэн данс архив: $(date -u +%F-%H%M)"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
 
+  # ---- Зөвхөн явцын хуудсыг шинэчлэх (гараар: source=status) ----
+  status:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'status'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Явцын хуудас
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        run: python scripts/archive_status.py
+      - name: Хадгалах
+        run: |
+          git config user.name "macro-bot"; git config user.email "macro-bot@users.noreply.github.com"
+          git add data/archive/status.html
+          git diff --cached --quiet || git commit -m "Архивын явц шинэчлэв"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
+
   # ---- Тасралтгүй гинж (хэрэглэгчийн зөвшөөрлөөр): GitHub-ийн хуваарь найдваргүй тул ээлж дуусмагц дараагийнхыг эхлүүлнэ ----
   # Зогсох нөхцөл: бүгд татагдсан, эсвэл алдаа/хаалт гарсан. Гараар зогсоох: Actions → archive → Disable workflow
   next-nso:
