@@ -1,0 +1,47 @@
+# Нэг удаагийн ажил: нээлттэй репогийн архивын release-үүдийг private makro-archive руу шилжүүлнэ.
+# 1-р ажиллуулалт (delete_public=no): хуулж, файл бүрийн тоо, хэмжээг тулгана.
+# 2-р ажиллуулалт (delete_public=yes): тулгалт таарсан release-ийг л нээлттэй репогоос устгана.
+name: Архив шилжүүлэх (private)
+on:
+  workflow_dispatch:
+    inputs:
+      delete_public:
+        description: "Хуулбар таарвал нээлттэй репогоос устгах уу? (yes/no)"
+        default: "no"
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Шилжүүлэх
+        env:
+          SRC: ${{ github.repository }}
+          DST: galaa3313/makro-archive
+          PUB_TOKEN: ${{ github.token }}
+          ARC_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+          DEL: ${{ github.event.inputs.delete_public }}
+        run: |
+          set -e
+          [ -n "$ARC_TOKEN" ] || { echo "❌ ARCHIVE_TOKEN secret алга"; exit 1; }
+          # Нээлттэй репогийн архивын release-үүд
+          TAGS=$(GH_TOKEN=$PUB_TOKEN gh api "repos/$SRC/releases?per_page=100" --jq '.[]|select(.tag_name|test("^(nso|mb|shilendans)-archive"))|.tag_name')
+          for T in $TAGS; do
+            echo "=== $T"
+            mkdir -p "dl/$T"
+            GH_TOKEN=$PUB_TOKEN gh release download "$T" -R "$SRC" -D "dl/$T" --clobber
+            TITLE=$(GH_TOKEN=$PUB_TOKEN gh release view "$T" -R "$SRC" --json name --jq .name)
+            GH_TOKEN=$ARC_TOKEN gh release view "$T" -R "$DST" >/dev/null 2>&1 || GH_TOKEN=$ARC_TOKEN gh release create "$T" -R "$DST" --title "$TITLE" --notes "Нээлттэй репогоос шилжүүлсэн хувийн архив"
+            GH_TOKEN=$ARC_TOKEN gh release upload "$T" -R "$DST" dl/$T/* --clobber
+            # Тулгалт: нэр + хэмжээ бүгд таарах ёстой
+            A=$(GH_TOKEN=$PUB_TOKEN gh api "repos/$SRC/releases/tags/$T" --jq '[.assets[]|"\(.name):\(.size)"]|sort|join(",")')
+            B=$(GH_TOKEN=$ARC_TOKEN gh api "repos/$DST/releases/tags/$T" --jq '[.assets[]|"\(.name):\(.size)"]|sort|join(",")')
+            if [ "$A" = "$B" ]; then
+              echo "✅ $T таарлаа ($(echo "$A" | tr ',' '\n' | wc -l) файл)"
+              if [ "$DEL" = "yes" ]; then GH_TOKEN=$PUB_TOKEN gh release delete "$T" -R "$SRC" --cleanup-tag -y && echo "🗑 нээлттэй репогоос устгав: $T"; fi
+            else
+              echo "⚠ $T ТААРСАНГҮЙ — устгахгүй"; echo "src: $A"; echo "dst: $B"
+            fi
+            rm -rf "dl/$T"
+          done

@@ -32,13 +32,13 @@ jobs:
         run: python scripts/archive_nso.py --max-tables "${{ github.event.inputs.max_tables || '120' }}" --max-minutes 50
       # zip-ийг «nso-archive» release-д хавсаргана (репог томруулахгүй)
       - name: Release-д байршуулах
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
         run: |
           ls archive_out/*.zip >/dev/null 2>&1 || { echo "шинэ zip алга"; exit 0; }
-          gh release view nso-archive >/dev/null 2>&1 || gh release create nso-archive --title "ҮСХ архив" --notes "data.1212.mn-ийн бүх хүснэгтийн архив. Хүснэгт бүр: .csv (өгөгдөл) + .meta.json (2 хэлээр нэр, утгууд). Явц: data/archive/nso_state.json"
-          gh release upload nso-archive archive_out/*.zip --clobber
+          gh release view -R "$AREPO" nso-archive >/dev/null 2>&1 || gh release create -R "$AREPO" nso-archive --title "ҮСХ архив" --notes "data.1212.mn-ийн бүх хүснэгтийн архив. Хүснэгт бүр: .csv (өгөгдөл) + .meta.json (2 хэлээр нэр, утгууд). Явц: data/archive/nso_state.json"
+          gh release upload -R "$AREPO" nso-archive archive_out/*.zip --clobber
       - name: Явцын хуудас
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
         run: python scripts/archive_status.py
       - name: Явцыг хадгалах
         run: |
@@ -61,13 +61,13 @@ jobs:
       - name: Монголбанк архивлах
         run: python scripts/archive_mb.py
       - name: Release-д байршуулах
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
         run: |
           ls archive_out/*.zip >/dev/null 2>&1 || { echo "zip алга"; exit 0; }
-          gh release view mb-archive >/dev/null 2>&1 || gh release create mb-archive --title "Монголбанк архив" --notes "stat.mongolbank.mn-ийн бүх тайлан, сар бүр бүтнээр. Тайлан бүр: .csv + .meta.json"
-          gh release upload mb-archive archive_out/*.zip --clobber
+          gh release view -R "$AREPO" mb-archive >/dev/null 2>&1 || gh release create -R "$AREPO" mb-archive --title "Монголбанк архив" --notes "stat.mongolbank.mn-ийн бүх тайлан, сар бүр бүтнээр. Тайлан бүр: .csv + .meta.json"
+          gh release upload -R "$AREPO" mb-archive archive_out/*.zip --clobber
       - name: Явцын хуудас
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
         run: python scripts/archive_status.py
       - name: Явцыг хадгалах
         run: |
@@ -94,15 +94,15 @@ jobs:
         # Бөөнөөр: нэг хүсэлтээр бүх байгууллагын нэг маягт/сар/бүлэг (хуучин 1-1-ээр асуудаг аргаас ~100× хурдан)
         run: python scripts/archive_shilen_bulk.py --max-minutes 40 --shard ${{ matrix.shard }} --shards 3
       - name: Release-д байршуулах
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
         run: |
           ls archive_out/*.zip >/dev/null 2>&1 || { echo "zip алга"; exit 0; }
           # Нэг release-д 1000 хүртэл файл → сар бүр шинэ release (цаг тутам ≤744 zip)
           TAG="shilendans-archive-$(date -u +%Y-%m)"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Шилэн данс архив $(date -u +%Y-%m)" --notes "shilendans.gov.mn — байгууллага бүрийн 5 сая₮+ гүйлгээ, батлагдсан төсөв, худалдан авалт, хандив. Файл бүр: маягт/он/татсан_огноо.csv"
-          gh release upload "$TAG" archive_out/*.zip --clobber
+          gh release view -R "$AREPO" "$TAG" >/dev/null 2>&1 || gh release create -R "$AREPO" "$TAG" --title "Шилэн данс архив $(date -u +%Y-%m)" --notes "shilendans.gov.mn — байгууллага бүрийн 5 сая₮+ гүйлгээ, батлагдсан төсөв, худалдан авалт, хандив. Файл бүр: маягт/он/татсан_огноо.csv"
+          gh release upload -R "$AREPO" "$TAG" archive_out/*.zip --clobber
       - name: Явцын хуудас
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
         run: python scripts/archive_status.py
       - name: Явцыг хадгалах
         run: |
