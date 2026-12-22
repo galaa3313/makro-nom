@@ -522,9 +522,10 @@
 "at": "2026-12-22"
 },
 "1310:2026:8:6": {
-"ok": false,
-"tries": 1,
-"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+"ok": true,
+"rows": 1980,
+"orgs": 31,
+"at": "2026-12-22"
 },
 "1314:2026:8:117": {
 "ok": true,
@@ -553,7 +554,7 @@
 "1756:2026:8:117": {
 "ok": false,
 "tries": 2,
-"err": "504 Server Error: Gateway Time-out for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "1823:2026:8:117": {
 "ok": true,
@@ -630,7 +631,7 @@
 "1590:2026:9:117": {
 "ok": false,
 "tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
 "1756:2026:9:6": {
 "ok": true,
@@ -754,7 +755,7 @@
 "1590:2026:11:117": {
 "ok": false,
 "tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
 "1756:2026:11:6": {
 "ok": true,
@@ -806,8 +807,8 @@
 },
 "1116:2026:12:117": {
 "ok": true,
-"rows": 4134,
-"orgs": 643,
+"rows": 4152,
+"orgs": 646,
 "at": "2026-12-22"
 },
 "1314:2026:12:6": {
@@ -873,7 +874,7 @@
 "2321:2025:1:6": {
 "ok": false,
 "tries": 1,
-"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
 },
 "2334:2025:1:6": {
 "ok": true,
@@ -956,7 +957,7 @@
 "1590:2025:3:117": {
 "ok": false,
 "tries": 1,
-"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+"err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 },
 "1823:2025:3:117": {
 "ok": true,
@@ -1039,6 +1040,64 @@
 "1756:2025:5:117": {
 "ok": false,
 "tries": 1,
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+},
+"1756:2025:5:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1823:2025:5:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1853:2025:5:6": {
+"ok": true,
+"rows": 5069,
+"orgs": 60,
+"at": "2026-12-22"
+},
+"2274:2025:5:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"2321:2025:5:6": {
+"ok": false,
+"tries": 1,
+"err": "500 Server Error: Internal Server Error for url: https://back.shilendans.gov.mn/proxy/gap-report-service/reportFormDatas/openData1"
+},
+"2334:2025:5:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"3553:2025:5:117": {
+"ok": true,
+"rows": 14489,
+"orgs": 2325,
+"at": "2026-12-22"
+},
+"1310:2025:6:117": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1351:2025:6:6": {
+"ok": true,
+"rows": 0,
+"orgs": 0,
+"at": "2026-12-22"
+},
+"1590:2025:6:117": {
+"ok": false,
+"tries": 1,
 "err": "HTTPSConnectionPool(host='back.shilendans.gov.mn', port=443): Read timed out. (read timeout=240)"
 }
 },
@@ -1056,24 +1115,24 @@
 "at": "20261222-0440"
 },
 {
-"file": "shilenbulk_20261222-0524_w0.zip",
-"units": 10,
-"rows": 196660,
-"at": "20261222-0524"
+"file": "shilenbulk_20261222-0604_w0.zip",
+"units": 6,
+"rows": 0,
+"at": "20261222-0604"
 },
 {
-"file": "shilenbulk_20261222-0649_w0.zip",
-"units": 74,
-"rows": 86640,
-"at": "20261222-0649"
+"file": "shilenbulk_20261222-0732_w0.zip",
+"units": 85,
+"rows": 108205,
+"at": "20261222-0732"
 }
 ],
 "summary": {
 "forms": 18,
 "units_total": 690,
-"units_done": 162,
-"rows": 466433,
+"units_done": 170,
+"rows": 486009,
 "gave_up": 7,
-"left": 528
+"left": 520
 }
 }
