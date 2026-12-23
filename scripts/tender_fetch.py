@@ -3,8 +3,8 @@
 Яагаад энэ эх сурвалж вэ:
   tender.gov.mn нь Cloudflare-ээр хамгаалагдсан тул автоматаар уншихгүй (тойрохгүй).
   Төсвийн байгууллага бүр тендерийн үр дүнгээ Шилэн дансанд 1831-р маягтаар сар бүр тайлагнадаг.
-  Порталын өөрийн нүүр хуудас яг энэ хүсэлтийг илгээдэг (openData1). Арга барилыг ИЛ ТОД МЭДЭЭ-ийн
-  нээлттэй кодоос (github.com/iltodmedee-mn/unenmedee, MIT) суралцав.
+  Порталын өөрийн нүүр хуудас яг энэ хүсэлтийг илгээдэг (openData1). Арга барилыг
+  нээлттэй кодын (MIT) аргачлалаас суралцав.
 
 Баганууд: A код · B нэр · C төсөвт өртөг · D гэрээний дүн · E арга · F үнэлгээний үндэслэл ·
           G шалгарсан · H татгалзсан оролцогч · I татгалзсан шалтгаан · J огноо
@@ -88,6 +88,34 @@ def num(v):
     except Exception:
         return None
 
+EXCEL_EPOCH = dt.date(1899, 12, 30)                               # Excel-ийн серийн огнооны эхлэл (1900-ийн системийн алдааг тооцсон)
+
+def iso_date(v):
+    """J баганын огноог ISO (YYYY-MM-DD) болгоно; жинхэнэ огноо гаргах боломжгүй бол None.
+
+    Үндсэн шалтгаан: зарим байгууллага Excel-ийн огнооны нүдэнд зөвхөн онг (жишээ нь 2025) бичдэг.
+    Excel үүнийг 2025 дахь өдөр гэж үзээд 1905-07-17 болгодог, портал тэр хэвээр нь буцаана.
+    Он л мэдэгдэх тул өдрийг зохиохгүй — None буцаана.
+    """
+    if v is None or isinstance(v, bool):                           # хоосон утга
+        return None
+    if isinstance(v, (int, float)) or re.fullmatch(r"\s*\d+(\.\d+)?\s*", str(v)):  # тоон утга (Excel серийн дугаар эсвэл он)
+        n = float(v)                                               # тоо болгоно
+        if 30000 <= n <= 80000:                                    # 1982–2118 оны бодит серийн дугаар
+            return (EXCEL_EPOCH + dt.timedelta(days=int(n))).isoformat()  # серийг огноо болгоно
+        return None                                                # он ганцаараа эсвэл утгагүй тоо — огноо биш
+    s = str(v).strip()                                             # мөр болгоно
+    m = re.match(r"(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})", s)       # 2026.05.19, 2026-05-19, 2026/5/19
+    if not m:
+        return None                                                # танигдахгүй хэлбэр — зохиохгүй
+    try:
+        d = dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))  # бодит огноо эсэхийг шалгана
+    except ValueError:
+        return None                                                # 2026.02.30 гэх мэт буруу огноо
+    if d.year < 1990:                                              # 1905-07-17 зэрэг: Excel онг өдөр гэж хөрвүүлсэн
+        return None                                                # жинхэнэ өдөр мэдэгдэхгүй тул хоосон үлдээнэ
+    return d.isoformat()                                           # ISO хэлбэрээр буцаана
+
 NO_WIN = re.compile(r"ирээгүй|ороогүй|хүчингүй|цуцал|зарлаагүй|зарлагдаагүй|эхлээгүй|байхгүй|шалгараагүй|үнэлээгүй|дахин зарла|^[-–—.\s\d]*$", re.I)
 
 def months_back(n):
@@ -134,7 +162,7 @@ def main():
                     lot.update({k: v for k, v in {
                         "code": code, "name": name[:200], "org": (r.get("name") or "")[:120], "gov": r.get("refTypeName"),
                         "budget": num(r.get("C")), "contract": num(r.get("D")), "method": (r.get("E") or "")[:60],
-                        "winner": win[:120] if win and not NO_WIN.search(win) else None, "date": (r.get("J") or "")[:10] or None,
+                        "winner": win[:120] if win and not NO_WIN.search(win) else None, "date": iso_date(r.get("J")),  # огноог ISO болгоно, Excel-ийн 1905 алдааг None болгоно
                         "kind": kind_of(code, name), "ym": f"{y}-{m:02d}"}.items() if v not in (None, "")})
                     lots[key] = lot
                     cur = (org, lot["kind"])

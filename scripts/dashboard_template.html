@@ -395,6 +395,7 @@
       <button data-q="prices">🛒 Үнэ яагаад өсөөд байна?</button>
       <button data-q="fin#fin-debt">📉 Улс хэдэн төгрөгийн өртэй вэ?</button>
       <button data-q="state">🏛 Төсөв хаашаа зарцуулагддаг вэ?</button>
+      <button data-q="state#tax-card">🧾 Цалингаас хэдэн төгрөг татвар суудаг вэ?</button>   <!-- «Миний татвар» тооцоолуур руу -->
       <button data-q="map">🗺 Бүх зүйл хэрхэн холбогддог вэ?</button>
     </div></div>
   <p class="sub" id="home-upd"></p>
@@ -626,6 +627,15 @@
     <p><b>Орлого − Зарлага = Тэнцэл</b>. Хасах (алдагдал) бол улс зээл авч, бонд гаргаж нөхнө → <b>өр</b> өснө. Өрийг ДНБ-тэй (улсын жилийн «борлуулалт») харьцуулж хэр хүнд байгааг хэмждэг.</p>
     <p><b>Хөрөнгө</b> талд валютын нөөц бий: гадаадаас импорт хийх, өр төлөхөд хэрэглэх «хадгаламж».</p></details>
   <div id="st-checks" class="live" style="margin:10px 0"></div>
+  <!-- «Миний татвар» тооцоолуур: бүх тогтмолыг data/tax_rules.json-оос (JS бөглөнө) -->
+  <div class="card" id="tax-card"><h3 style="font-size:16px">🧾 Миний татвар — цалингаас хэд суудаг вэ?</h3>   <!-- гарчиг -->
+    <p class="sub">Сарын нийт (татвар суухаас өмнөх) цалингаа оруулахад нийгмийн даатгалын шимтгэл (НД, ЭМД), хувь хүний орлогын албан татвар (ХХОАТ), гарт олгох цалинг тооцно.</p>   <!-- богино тайлбар -->
+    <label for="tax-g" class="sub" style="display:block;margin:4px 0 2px">Сарын нийт цалин (₮)</label>   <!-- оролтын шошго -->
+    <input id="tax-g" type="text" inputmode="numeric" placeholder="жишээ: 2 000 000" autocomplete="off" style="width:100%;max-width:320px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px">   <!-- 16px = iPhone-д томруулахгүй -->
+    <div class="btns" id="tax-y" style="margin:8px 0"></div>                 <!-- он сонгох товч (JS бөглөнө) -->
+    <div id="tax-out" aria-live="polite"></div>                              <!-- үр дүн -->
+    <p class="sub" style="font-size:12.5px;margin:8px 0 0">⚖️ Энэ нь ойролцоо тооцоо, хууль зүйн зөвлөгөө биш. Нарийн дүнг ажил олгогч, <a href="https://mta.gov.mn" target="_blank" rel="noopener">Татварын ерөнхий газар</a>-аас тодруулна.</p>   <!-- хариуцлагын тэмдэглэл -->
+  </div>
   <div class="card" id="hh-card"><h3 style="font-size:16px">🏠 Монгол Улс = нэг том өрх</h3>
     <p class="sub">Улсын төсвийг нэг айлын төсөв шиг: мөнгө хаанаас орж, юунд зарцуулагдсаныг он бүрээр, нэг иргэнд ногдохоор харна.</p>
     <div class="btns" id="hh-years" style="margin:6px 0"></div>
@@ -1927,7 +1937,8 @@ function fuelMktRows(g) {
   return ["АИ-95", "АИ-98", "Евро-ДТ"].filter(k => F.now[k]).map(k => {          // зөвхөн ҮСХ-д байхгүй 3 төрөл
     const n = F.now[k], h = (F.hist?.[k] || []);                               // одоогийн үнэ, өдрийн түүх
     const ago = h.filter(p => p[0] <= String(+F.date.slice(0, 4) - 1) + F.date.slice(4)).pop();   // 1 жилийн өмнөх цэг (байвал)
-    const yoy = ago ? (n.mode / ago[1] - 1) * 100 : null;                     // жилийн өөрчлөлт
+    const d13 = new Date(F.date + "T00:00:00Z"); d13.setUTCMonth(d13.getUTCMonth() - 13);   // 13 сарын өмнөх огноо (түүхэнд цоорхой бий)
+    const yoy = ago && ago[0] >= d13.toISOString().slice(0, 10) ? (n.mode / ago[1] - 1) * 100 : null;   // жилийн өөрчлөлт; харьцуулах цэг 13 сараас хуучин бол «—»
     return `<tr><td><b>${esc(n.name)} (1 л)</b> <span class="tag">Шунхлай · жишиг</span></td>
       <td class="n"><b>${fmt(n.mode)}₮</b><div class="sub" style="font-size:11.5px">${esc(F.date)} · УБ-ын ихэнх ШТС${n.min != null && n.max !== n.min ? ` (${fmt(n.min)}–${fmt(n.max)}₮)` : ""} · <a href="${esc(F.url)}" target="_blank" rel="noopener">Шунхлай ХХК</a><br>${h.length > 1 ? `түүх ${esc(F.since)}-наас` : "өдөр бүр хуримтлагдана"}</div></td>
       <td>${h.length > 2 ? spark(h.map(p => p[1])) : ""}</td><td class="n">${yoy == null ? "—" : sgn(yoy) + "%"}</td><td class="n">—</td><td class="n">—</td>
@@ -3995,7 +4006,7 @@ setTimeout(navFade, 500);                                                  // а
 // Улсын санхүү табын хэсгийн чип мөр: дарахад тухайн карт руу гүйлгэнэ
 function stateJump() {
   const M = document.querySelector("#pane-state main"), J = $("st-jump"); if (!M || !J) return;   // таб, чип мөр
-  const L = [["st-tiles", "2025 төсөв"], ["b27", "2027 төсөв"], ["bh", "1990 оноос"], ["sh-top", "Топ 10 авагч"], ["sup", "Бүх нийлүүлэгч"], ["co", "Компани хайх"], ["od", "Нээлттэй өгөгдөл"], ["st-checks", "Эрсдэлийн харьцаа"], ["hh-card", "Нэг том өрх"]];   // [id, нэр]
+  const L = [["st-tiles", "2025 төсөв"], ["b27", "2027 төсөв"], ["bh", "1990 оноос"], ["sh-top", "Топ 10 авагч"], ["sup", "Бүх нийлүүлэгч"], ["co", "Компани хайх"], ["od", "Нээлттэй өгөгдөл"], ["st-checks", "Эрсдэлийн харьцаа"], ["tax-card", "Миний татвар"], ["hh-card", "Нэг том өрх"]];   // [id, нэр] · «Миний татвар» тооцоолуур нэмэв
   const byH = (re, id) => { const c = [...M.children].find(x => re.test((x.querySelector("h3") || {}).textContent || "")); if (c && !c.id) c.id = id; };   // id-гүй картыг гарчгаар нь олно
   byH(/Жил сонгох/, "st-yr-card"); byH(/Аймаг, нийслэлийн төсөв/, "st-aimag-card");                  // он сонгох, аймгийн төсөв
   L.push(["st-yr-card", "Жилээр"], ["st-aimag-card", "Аймгууд"]);                                     // жагсаалтад нэмнэ
@@ -4003,6 +4014,74 @@ function stateJump() {
   J.querySelectorAll("[data-j]").forEach(b => b.onclick = () => $(b.dataset.j).scrollIntoView({behavior: "smooth", block: "start"}));   // дарахад гүйлгэнэ
 }
 setTimeout(stateJump, 700);                                                // бүх карт зурагдсаны дараа
+// ===== 🧾 Миний татвар: бүх тогтмол data/tax_rules.json-оос (тоо зохиохгүй) =====
+let TAXR = /*TAXRULES*/null, TAX_Y = null;                                 // build_dashboard.py шигтгэвэл энд орно; эс бол доор fetch-ээр татна
+const taxPre = v => v === false ? ' <span class="tag" style="background:color-mix(in srgb,#d97706 18%,transparent);color:var(--ink)">⚠ урьдчилсан</span>' : "";   // verified:false → «урьдчилсан» шошго
+const taxSrc = u => u ? ` <a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:12px;white-space:nowrap">эх сурвалж ↗</a>` : "";   // source_url холбоос
+const TAX_ST = {in_force: "мөрдөгдөж буй хууль", announced: "Засгийн газрын мэдэгдэл — хуулиар батлагдаагүй", target: "Засгийн газрын зорилт — батлагдаагүй"};   // оны төлөв монголоор
+const taxYears = T => Object.keys(T?.pit || {}).filter(k => /^\d{4}$/.test(k)).sort();   // json-д байгаа онууд (2026, 2027, …)
+const taxNum = s => { const d = String(s || "").replace(/[^\d]/g, ""); return d ? +d : null; };   // «2 000 000», «2,000,000» → тоо
+const taxRange = (a, b) => b == null ? `${fmt(a)}₮-аас дээш` : `${fmt(a)}–${fmt(b)}₮`;   // шатлалын хил текстээр
+function taxBands(A, list) {                                               // шатлал бүрт ногдох суурь ба татвар
+  return list.filter(b => b.rate_pct != null && b.from != null).map(b => { const hi = b.to == null ? A : Math.min(A, b.to); const base = Math.max(0, hi - b.from); return {...b, base, tax: base * b.rate_pct / 100}; });   // хилгүй (null) шатлалыг тооцохгүй
+}
+function taxCalc(T, y, G) {                                                // нэг он, нэг цалингийн тооцоо
+  const SI = T.social_insurance || {}, P = T.pit[y], R = [], W = [], S = new Set();   // мөрүүд, анхааруулга, эх сурвалж
+  const add = (u) => u && S.add(u);                                        // эх сурвалжийг цуглуулна
+  const mw = T.min_wage_monthly?.[y] || {}, capM = SI.cap?.monthly?.[y];   // доод цалин, НД-ийн сарын дээд хязгаар
+  const niBase = capM != null ? Math.min(G, capM) : G, ni = niBase * SI.ni.rate_pct / 100;   // НД = хувь × min(цалин, хязгаар)
+  add(SI.ni.source_url); if (capM != null) { add(SI.cap.source_url); add(mw.source_url); }   // НД, хязгаар, доод цалингийн эх
+  R.push({t: `${esc(SI.ni.name || "НД")} ${fmt(SI.ni.rate_pct, 1)}%${taxPre(SI.ni.verified)}${taxSrc(SI.ni.source_url)}`,   // НД мөр
+    n: capM != null ? `Дээд хязгаар: сард ${fmt(capM)}₮ (доод цалин ${mw.value != null ? fmt(mw.value) + "₮ " : ""}× ${SI.cap.multiplier_of_min_wage}, ${esc(SI.cap.article || "")})${taxPre(SI.cap.verified && mw.verified !== false)}${G > capM ? " — <b>таны цалин хязгаараас их тул хязгаараар тооцов</b>" : ""}`   // хязгаарын тайлбар
+      : `Дээд хязгаар тодорхойгүй (${y} оны доод цалин батлагдаагүй) — хязгааргүй тооцов${taxPre(false)}`, v: -ni});   // хязгаар олдоогүй бол
+  const H = SI.health || {}, emd = G * H.rate_pct / 100; add(y === "2026" && H.source_url_2026 ? H.source_url_2026 : H.source_url);   // ЭМД = хувь × цалин
+  R.push({t: `${esc(H.name || "ЭМД")} ${fmt(H.rate_pct, 1)}%${taxPre(H.verified_by_year?.[y] ?? false)}${taxSrc(y === "2026" && H.source_url_2026 ? H.source_url_2026 : H.source_url)}`,   // ЭМД мөр
+    n: `Дээд хязгааргүй тооцов${taxPre(SI.health_cap?.verified ?? false)}`, v: -emd});   // ЭМД-ийн хязгаар батлагдаагүй
+  const Tm = G - ni - emd;                                                 // ХХОАТ ногдох сарын орлого (НДШ хассан)
+  let pitM = 0;                                                            // сарын ХХОАТ
+  if (P.period === "annual") {                                             // жилийн шатлал (2026)
+    const A = Tm * 12, B = taxBands(A, P.brackets || []);                  // жилийн орлого, шатлал
+    B.forEach(b => { add(b.source_url); if (b.base > 0 || b.from === 0) R.push({t: `ХХОАТ ${b.rate_pct}%${taxPre(b.verified)}${taxSrc(b.source_url)}`, n: `Жилийн орлогын ${taxRange(b.from, b.to)} хэсэгт`, v: -b.tax / 12}); });   // шатлал бүр (сараар)
+    const taxA = B.reduce((s, b) => s + b.tax, 0), C = P.credits_annual || {};   // жилийн татвар, хөнгөлөлт
+    const band = (C.bands || []).find(x => A >= x.from && (x.to == null || A < x.to)), cr = band ? Math.min(band.credit, taxA) : 0;   // орлогын бүлгийн хөнгөлөлт
+    if (C.bands) { add(C.source_url); R.push({t: `Татварын хөнгөлөлт${taxPre(C.verified)}${taxSrc(C.source_url)}`, n: band ? `Жилийн орлого ${taxRange(band.from, band.to)} бүлэгт жилд ${fmt(band.credit)}₮ (НДШ хассан орлогоор бүлгийг тогтоов)` : "", v: cr / 12}); }   // хөнгөлөлт нэмэх
+    pitM = (taxA - cr) / 12;                                               // сарын ХХОАТ
+  } else {                                                                 // сарын шатлал (2027 мэдэгдэл, 2028 зорилт)
+    let L = P.brackets_monthly || [];                                      // 2028: сарын шатлал шууд
+    if (P.zero_band_monthly) { const z = P.zero_band_monthly, nx = (P.brackets || []).find(b => b.rate_pct != null);   // 2027: 0%-ийн босго + дараагийн хувь
+      L = [{...z, from: 0}].concat(nx ? [{...nx, from: z.to, to: null}] : []); }   // босго хүртэл 0%, дээш нь json-ын дараагийн хувь
+    taxBands(Tm, L).forEach(b => { add(b.source_url); pitM += b.tax; R.push({t: `ХХОАТ ${b.rate_pct}%${taxPre(b.verified)}${taxSrc(b.source_url)}`, n: `Сарын орлогын ${taxRange(b.from, b.to)} хэсэгт${b._тайлбар ? " · " + esc(b._тайлбар) : ""}`, v: -b.tax}); });   // шатлал бүр
+    (P.brackets || []).filter(b => b.from == null && b !== (P.brackets || []).find(x => x.rate_pct != null) && b._тайлбар).forEach(b => W.push(`${b.rate_pct}%: ${esc(b._тайлбар)}`));   // хил нь олдоогүй шатлалуудыг анхааруулна
+    if (P.credits_annual && P.credits_annual.value == null) W.push(`Хөнгөлөлт: ${esc(P.credits_annual._тайлбар || "тодорхойгүй")} — тооцоонд оруулаагүй.`);   // хөнгөлөлт олдоогүй
+  }
+  return {R, W, S, ni, emd, pitM, net: G - ni - emd - pitM, P};            // үр дүн
+}
+function renderTax() {                                                     // картыг зурна
+  const O = $("tax-out"), Y = $("tax-y"); if (!O || !Y) return;           // карт байхгүй бол
+  if (!TAXR) { O.innerHTML = '<p class="sub">Татварын дүрмийг ачаалж байна… (интернэтгүй үед ажиллахгүй)</p>'; return; }   // өгөгдөлгүй үе
+  const YS = taxYears(TAXR); if (!TAX_Y || !YS.includes(TAX_Y)) TAX_Y = YS.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : YS[0];   // анхдагч = энэ он
+  Y.innerHTML = YS.map(y => `<button class="btn${y === TAX_Y ? " on" : ""}" aria-pressed="${y === TAX_Y}" data-y="${y}">${y}${TAXR.pit[y].status === "in_force" ? "" : " ⚠"}</button>`).join("");   // он сонгох товч
+  Y.querySelectorAll("button").forEach(b => b.onclick = () => { TAX_Y = b.dataset.y; renderTax(); });   // он солих
+  const P = TAXR.pit[TAX_Y], G = taxNum($("tax-g").value);                 // сонгосон он, цалин
+  const head = `<div class="box${P.status === "in_force" ? "" : " neg"}" style="font-size:13px;margin:6px 0"><b>${TAX_Y}:</b> ${esc(TAX_ST[P.status] || P.status)}${taxPre(P.status === "in_force" ? P.effective_verified : false)}${P._тайлбар ? `<br><span class="sub">${esc(P._тайлбар)}</span>` : ""}</div>`;   // оны төлөв, тайлбар
+  if (!G) { O.innerHTML = head + '<p class="sub">Дээр сарын цалингаа оруулна уу.</p>'; return; }   // цалин оруулаагүй
+  const r = taxCalc(TAXR, TAX_Y, G), pct = v => fmt(v / G * 100, 1) + "%";   // тооцоо, хувь
+  O.innerHTML = head + `<div class="live" style="margin:8px 0">
+      <div class="kpi"><div class="k">Гарт олгох (сард)</div><div class="v pos">≈${fmt(Math.round(r.net))}₮</div><div class="n">жилд ≈${fmt(Math.round(r.net * 12))}₮</div></div>
+      <div class="kpi"><div class="k">Нийт суутгал (сард)</div><div class="v neg">≈${fmt(Math.round(G - r.net))}₮</div><div class="n">цалингийн ${pct(G - r.net)}</div></div></div>
+    <div class="scroll"><table style="width:100%;font-size:13.5px"><tr><th>Задаргаа</th><th class="n">₮ / сар</th></tr>
+      <tr><td><b>Нийт цалин</b></td><td class="n nw"><b>${fmt(G)}</b></td></tr>
+      ${r.R.map(x => `<tr><td>${x.t}${x.n ? `<div class="sub" style="font-size:12px">${x.n}</div>` : ""}</td><td class="n nw ${x.v < 0 ? "neg" : x.v > 0 ? "pos" : ""}">${x.v ? (x.v < 0 ? "−" : "+") + fmt(Math.round(Math.abs(x.v))) : "0"}</td></tr>`).join("")}
+      <tr><td>НДШ нийт (НД + ЭМД)</td><td class="n nw neg">−${fmt(Math.round(r.ni + r.emd))}</td></tr>
+      <tr><td>ХХОАТ нийт</td><td class="n nw neg">−${fmt(Math.round(r.pitM))}</td></tr>
+      <tr><td><b>Гарт олгох</b></td><td class="n nw"><b>${fmt(Math.round(r.net))}</b></td></tr></table></div>
+    ${r.W.length ? `<div class="box neg" style="font-size:12.5px">⚠ Тодорхойгүй зүйл:<ul style="margin:4px 0 0;padding-left:18px">${r.W.map(w => `<li>${w}</li>`).join("")}</ul></div>` : ""}
+    <details class="box" style="font-size:13px"><summary><b>Яаж тооцов?</b></summary>
+      <p>1) <b>НДШ</b> = НД (тэтгэвэр, тэтгэмж, ажилгүйдэл) + ЭМД, нийт цалингаас. 2) <b>ХХОАТ</b> = (цалин − НДШ)-д шатлалаар. 3) <b>Гарт олгох</b> = цалин − НДШ − ХХОАТ. Ажил олгогчийн төлдөг шимтгэл үүнд орохгүй. Тогтмолууд: <code>data/tax_rules.json</code> (шинэчилсэн ${esc(TAXR.updated || "—")}).</p>
+      <p>Эх сурвалж: ${[...r.S].map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>`).join(" · ")}</p></details>`;   // гол тоо, задаргаа, анхааруулга, аргачлал
+}
+$("tax-g")?.addEventListener("input", renderTax);                          // цалин бичих бүрт дахин тооцно
+if (TAXR) renderTax(); else { renderTax(); fetch("data/tax_rules.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { TAXR = d; renderTax(); }).catch(() => { const O = $("tax-out"); if (O) O.innerHTML = '<p class="sub">Татварын дүрмийг (data/tax_rules.json) ачаалж чадсангүй. Интернэттэй үед дахин оролдоно уу.</p>'; }); }   // шигтгээгүй бол хожуу татна, алдаа гарвал зөөлөн мэдэгдэнэ
 // ===== Графикийн тайлбарууд: анкор id → [юу харуулж байна, яаж унших, томьёо, гарчиг] =====
 // Анкорын (графикийн) яг доор, хэрэв дараа нь .legend байвал түүний доор «ℹ️ яаж унших вэ?» хайрцаг оруулна
 const TOUCH = "Хуруугаар хүрэх / хулганаар заахад тухайн цэгийн тоо гарна.";            // бүх шугаман графикт нийтлэг

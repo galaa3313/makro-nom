@@ -334,6 +334,55 @@ async def worker_tabs(browser, tabs, viewport, theme, tag, store):
         await ctx.close()                                                    # context хаана
 
 
+TAX_FIND_JS = """()=>{                                                        // «Миний татвар» гарчигтай хамгийн жижиг элемент → карт, pane
+  const hs=[...document.querySelectorAll('.pane *')].filter(e=>e.children.length<3&&/Миний татвар/.test(e.textContent||''));  // гарчиг байж болох элементүүд
+  if(!hs.length) return null;                                                // карт алга
+  const h=hs.sort((a,b)=>(a.textContent||'').length-(b.textContent||'').length)[0];  // хамгийн богино тексттэй нь гарчиг
+  const card=h.closest('.card,.tile,section,article,details,[data-dt]')||h.parentElement;  // картын сав
+  const pane=h.closest('.pane'); card.setAttribute('data-qa-tax','1');      // дараагийн алхамд олохоор тэмдэглэнэ
+  return {pane:pane?pane.id.replace(/^pane-/,''):null};                      // аль табд байгааг буцаана
+}"""   # JS төгсгөл
+TAX_POKE_JS = """()=>{                                                        // картын оролтуудад утга оруулж үйл явдал өдөөнө
+  const c=document.querySelector('[data-qa-tax]'); if(!c) return null;       // карт алга
+  let n=0;                                                                   // хөдөлгөсөн оролтын тоо
+  for(const el of c.querySelectorAll('input,select')){                       // оролт бүр
+    if(el.type==='checkbox'||el.type==='radio'){el.click();}                 // сонголтыг дарна
+    else if(el.tagName==='SELECT'){if(el.options.length>1)el.selectedIndex=1;} // 2-р сонголт
+    else {el.value=el.type==='range'?(el.max||'100'):'2500000';}             // цалин шиг тоо (2.5 сая)
+    el.dispatchEvent(new Event('input',{bubbles:true}));                     // input үйл явдал
+    el.dispatchEvent(new Event('change',{bubbles:true})); n++;               // change үйл явдал
+  }   // давталт төгсөв
+  return {n, text:c.innerText};                                              // тоо + картын текст
+}"""   # JS төгсгөл
+
+
+async def tax_card_check(page, tabs, store):
+    """12. «Миний татвар» карт байвал: табыг нээж, оролтод утга оруулаад JS алдаа / NaN гарсан эсэхийг шалгана."""
+    chk = "12.taxcard"                                                       # шалгалтын нэр
+    try:                                                                     # алдаанаас хамгаална
+        info = await page.evaluate(TAX_FIND_JS)                              # картыг хайна (бүх pane DOM-д байна)
+        if not info or not info.get("pane"):                                 # алга → алгасна (PASS мэдээлэл)
+            add("PASS", chk, "«Миний татвар» карт хуудсанд алга — алгасав"); return# карт алга → PASS
+        p = info["pane"]                                                     # картын таб
+        g = next((gg for pp, gg in tabs if pp == p), "")                     # тухайн табын бүлэг
+        await goto_tab(page, p, g)                                           # табыг нээнэ
+        page._cur = f"{p}/Миний татвар"                                      # алдааг картад хамааруулна
+        n0 = len(page._errs)                                                 # өмнөх алдааны тоо
+        await page.evaluate(TAX_FIND_JS)                                     # таб солиход дахин зурагдсан бол дахин тэмдэглэнэ
+        r = await page.evaluate(TAX_POKE_JS) or {}                           # оролтуудыг хөдөлгөнө
+        await page.wait_for_timeout(TAB_WAIT_MS)                             # тооцоо хийгдэхийг хүлээнэ
+        new = page._errs[n0:]                                                # шинээр гарсан алдаа (1.errors FAIL болно)
+        bad = bad_tokens(r.get("text", ""), p)                               # NaN/undefined картад
+        for s in bad:                                                        # муу текст → FAIL
+            add("FAIL", chk, f"{p}: «Миний татвар» оролтын дараа «…{s}…»")   # NaN/undefined → FAIL
+        if new:                                                              # JS алдаа (1.errors-д FAIL гарсан) → энд лавлагаа
+            add("WARN", chk, f"{p}: «Миний татвар» картад {len(new)} JS алдаа — 1.errors-ийг хар: {new[0][2][:120]}")# лавлагаа (FAIL нь 1.errors-д)
+        elif not bad:                                                        # бүгд цэвэр → PASS
+            add("PASS", chk, f"{p}: «Миний татвар» карт — {r.get('n', 0)} оролт хөдөлгөөд JS алдаа 0, NaN 0")# цэвэр → PASS
+    except Exception as e:                                                   # шалгагчийн алдаа → WARN (худал FAIL биш)
+        add("WARN", chk, f"шалгагч алдаа {type(e).__name__}: {str(e)[:120]}")# шалгагчийн алдаа → WARN
+
+
 async def worker_drill(browser, tabs, store):
     """Компьютер дээр: задаргаа бүрийг рекурсив нээж, томьёо шалгана; pane-ийн томьёо, тайлбар толь."""
     ctx, page = await new_page(browser, DESK, "light")                      # тусдаа хуудас
@@ -378,6 +427,7 @@ async def worker_drill(browser, tabs, store):
             except Exception as e:
                 add("FAIL", "script", f"[drill] {p}: {type(e).__name__}: {str(e)[:120]}")
         store["formulas"] = (nform, nbadsum, opens_total)                    # нийт тоо
+        await tax_card_check(page, tabs, store)                              # 12-р шалгалт: «Миний татвар» карт (байвал)
         # --- 5. тайлбар толь ---
         try:
             g = await page.evaluate("""()=>{const a=[...document.querySelectorAll('abbr.g')];
@@ -669,6 +719,63 @@ def sources_check():
         add("PASS", chk, f"Хориотой/албан бус домэйн ({', '.join(SOURCE_RULES)}) HTML болон data/*.json-д алга")
 
 
+# ---------- 11. data/*.json доторх огнооны үнэмшил ----------
+DATE_KEY_RE = re.compile(r"^(date|updated|updated_at|last_updated|as_of|asof)$|_date$", re.I)  # огноо агуулах түлхүүрүүд
+DATE_VAL_RE = re.compile(r"^(\d{4})-(\d{2})(?:-(\d{2}))?(?:[T ][\d:.+\-Z]*)?$")  # YYYY-MM эсвэл YYYY-MM-DD (цагтай ч болно)
+DATE_MIN_YEAR = 1990                                                         # үүнээс өмнөх он = үнэмшилгүй
+DATE_MAX_AHEAD_D = 31                                                        # ирээдүйд зөвшөөрөх хоног
+
+
+def json_dates(obj, key=""):
+    """JSON-оос огнооны түлхүүртэй текст утгуудыг (түлхүүр, утга) хэлбэрээр гаргана."""
+    if isinstance(obj, dict):                                                # объект → түлхүүр бүрээр
+        for k, v in obj.items():                                             # түлхүүр, утга бүр
+            yield from json_dates(v, str(k))                                 # түлхүүрийн нэрийг дамжуулна
+    elif isinstance(obj, list):                                              # жагсаалт → эцгийн түлхүүрээр
+        for v in obj:                                                        # элемент бүр
+            yield from json_dates(v, key)                                    # эцгийн түлхүүрээр доош
+    elif isinstance(obj, str) and DATE_KEY_RE.search(key):                   # огнооны түлхүүртэй текст
+        yield key, obj                                                       # (түлхүүр, огноо) буцаана
+
+
+def dates_check():
+    """data/*.json (дэд хавтасгүй)-ийн огноо: он < 1990 эсвэл 31 хоногоос цааш ирээдүй → WARN (файл + тоо + жишээ)."""
+    import glob                                                              # файлын жагсаалт
+    from datetime import date, timedelta                                     # огнооны төрөл
+    chk = "11.dates"                                                         # шалгалтын нэр
+    limit = date.today() + timedelta(days=DATE_MAX_AHEAD_D)                  # ирээдүйн дээд хязгаар
+    n_all, n_files, warned = 0, 0, False                                     # тоолуурууд
+    for fp in sorted(glob.glob(os.path.join(DATA_DIR, "*.json"))):           # зөвхөн дээд түвшин (archive/history/co алгасна)
+        name = "data/" + os.path.basename(fp)                                # тайланд харагдах нэр
+        try:                                                                 # алдаанаас хамгаална
+            with open(fp, encoding="utf-8") as f:                            # файлыг нээнэ
+                obj = json.load(f)                                           # JSON задлана
+        except Exception:                                                    # эвдэрсэн → 10-р шалгалт мэдээлнэ, энд алгасна
+            continue                                                         # алгасна
+        old, fut, bad = [], [], []                                           # хуучин, ирээдүй, формат буруу
+        for k, s in json_dates(obj):                                         # огноо бүр
+            m = DATE_VAL_RE.match(s.strip())                                 # огнооны хэлбэр мөн эсэх
+            if not m:                                                        # огноо биш текст → алгасна
+                continue                                                     # алгасна
+            n_all += 1                                                       # нийт огноо
+            y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3) or 1)  # он, сар, өдөр (сар л бол 1)
+            try:                                                             # алдаанаас хамгаална
+                dt = date(y, mo, d)                                          # бодит огноо эсэх
+            except ValueError:                                               # 2026-13-01 гэх мэт
+                bad.append(f"{k}={s}"); continue                             # буруу огноо
+            if y < DATE_MIN_YEAR:                                            # хэт хуучин он
+                old.append(f"{k}={s}")                                       # хуучин жагсаалтад
+            elif dt > limit:                                                 # хэт ирээдүй
+                fut.append(f"{k}={s}")                                       # ирээдүйн жагсаалтад
+        n_files += 1                                                         # шалгасан файл
+        for lst, why in ((old, f"он < {DATE_MIN_YEAR}"), (fut, f"{DATE_MAX_AHEAD_D}+ хоног ирээдүйд"), (bad, "байхгүй огноо")):# ангилал бүрээр
+            if lst:                                                          # олдсон бол WARN
+                ex = ", ".join(sorted(set(lst))[:3])                         # давхардалгүй жишээ
+                add("WARN", chk, f"{name}: {len(lst)} огноо {why} — жнь {ex}"); warned = True# файл + тоо + жишээ
+    if not warned:                                                           # бүгд үнэмшилтэй → PASS
+        add("PASS", chk, f"{n_files} файлын {n_all} огноо {DATE_MIN_YEAR}..{limit} хооронд")# PASS дүн
+
+
 # ---------- Гол урсгал ----------
 async def main():
     t0 = time.time()                                                         # эхлэх цаг
@@ -714,6 +821,7 @@ async def main():
     consistency(store)                                                       # 4-р шалгалт
     policy_fresh(store)                                                      # 9-р шалгалт: бодлогын хүү Монголбанктай
     sources_check()                                                          # 10-р шалгалт: хориотой/албан бус эх сурвалж
+    dates_check()                                                            # 11-р шалгалт: data/*.json огнооны үнэмшил
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
         add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")
