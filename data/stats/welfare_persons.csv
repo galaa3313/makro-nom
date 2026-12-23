@@ -1,0 +1,505 @@
+﻿time,Indicators,value
+2025,"Total",2610.4
+2024,"Total",2723.6
+2023,"Total",2682.9
+2022,"Total",2614.3
+2021,"Total",2552.3
+2020,"Total",2630.2
+2019,"Total",2456.7
+2018,"Total",2250.0
+2017,"Total",2357.6
+2016,"Total",1045.4
+2015,"Total",817.4
+2014,"Total",783.1
+2013,"Total",749.3
+2012,"Total",555.6
+2025,"Social welfare pensions and allowances, services",337.7
+2024,"Social welfare pensions and allowances, services",309.8
+2023,"Social welfare pensions and allowances, services",309.6
+2022,"Social welfare pensions and allowances, services",324.0
+2021,"Social welfare pensions and allowances, services",375.6
+2020,"Social welfare pensions and allowances, services",459.0
+2019,"Social welfare pensions and allowances, services",439.8
+2018,"Social welfare pensions and allowances, services",454.5
+2017,"Social welfare pensions and allowances, services",502.2
+2016,"Social welfare pensions and allowances, services",367.6
+2015,"Social welfare pensions and allowances, services",290.3
+2014,"Social welfare pensions and allowances, services",271.8
+2013,"Social welfare pensions and allowances, services",271.6
+2012,"Social welfare pensions and allowances, services",104.5
+2025,"Social welfare pensions",63.5
+2024,"Social welfare pensions",61.0
+2023,"Social welfare pensions",62.6
+2022,"Social welfare pensions",65.6
+2021,"Social welfare pensions",74.6
+2020,"Social welfare pensions",60.4
+2019,"Social welfare pensions",62.6
+2018,"Social welfare pensions",59.4
+2017,"Social welfare pensions",61.8
+2016,"Social welfare pensions",71.3
+2015,"Social welfare pensions",59.6
+2014,"Social welfare pensions",64.4
+2013,"Social welfare pensions",67.9
+2012,"Social welfare pensions",60.6
+2025,"Pensions for the elders",8.0
+2024,"Pensions for the elders",7.4
+2023,"Pensions for the elders",7.2
+2022,"Pensions for the elders",5.8
+2021,"Pensions for the elders",4.6
+2020,"Pensions for the elders",3.9
+2019,"Pensions for the elders",3.6
+2018,"Pensions for the elders",2.5
+2017,"Pensions for the elders",2.4
+2016,"Pensions for the elders",2.3
+2015,"Pensions for the elders",2.1
+2014,"Pensions for the elders",2.4
+2013,"Pensions for the elders",2.7
+2012,"Pensions for the elders",2.0
+2025,"Pensions for the disabled people",38.2
+2024,"Pensions for the disabled people",36.6
+2023,"Pensions for the disabled people",38.7
+2022,"Pensions for the disabled people",43.4
+2021,"Pensions for the disabled people",53.5
+2020,"Pensions for the disabled people",40.6
+2019,"Pensions for the disabled people",42.5
+2018,"Pensions for the disabled people",41.0
+2017,"Pensions for the disabled people",43.2
+2016,"Pensions for the disabled people",50.2
+2015,"Pensions for the disabled people",42.0
+2014,"Pensions for the disabled people",46.7
+2013,"Pensions for the disabled people",49.6
+2012,"Pensions for the disabled people",45.1
+2025,"Pensions for a dwart citizens over 16 year old",0.1
+2024,"Pensions for a dwart citizens over 16 year old",0.1
+2023,"Pensions for a dwart citizens over 16 year old",0.1
+2022,"Pensions for a dwart citizens over 16 year old",0.1
+2021,"Pensions for a dwart citizens over 16 year old",0.1
+2020,"Pensions for a dwart citizens over 16 year old",0.1
+2019,"Pensions for a dwart citizens over 16 year old",0.1
+2018,"Pensions for a dwart citizens over 16 year old",0.1
+2017,"Pensions for a dwart citizens over 16 year old",0.1
+2016,"Pensions for a dwart citizens over 16 year old",0.1
+2015,"Pensions for a dwart citizens over 16 year old",0.1
+2014,"Pensions for a dwart citizens over 16 year old",0.1
+2013,"Pensions for a dwart citizens over 16 year old",0.2
+2012,"Pensions for a dwart citizens over 16 year old",0.1
+2025,"Children under 18 year old and whose caretaker died",17.2
+2024,"Children under 18 year old and whose caretaker died",16.9
+2023,"Children under 18 year old and whose caretaker died",16.5
+2022,"Children under 18 year old and whose caretaker died",16.3
+2021,"Children under 18 year old and whose caretaker died",16.3
+2020,"Children under 18 year old and whose caretaker died",15.8
+2019,"Children under 18 year old and whose caretaker died",16.4
+2018,"Children under 18 year old and whose caretaker died",15.7
+2017,"Children under 18 year old and whose caretaker died",16.0
+2016,"Children under 18 year old and whose caretaker died",18.5
+2015,"Children under 18 year old and whose caretaker died",15.3
+2014,"Children under 18 year old and whose caretaker died",15.0
+2013,"Children under 18 year old and whose caretaker died",15.3
+2012,"Children under 18 year old and whose caretaker died",13.3
+2025,"Pensions for mother and father-headed households",0.0
+2024,"Pensions for mother and father-headed households",0.0
+2023,"Pensions for mother and father-headed households",0.0
+2022,"Pensions for mother and father-headed households",0.0
+2021,"Pensions for mother and father-headed households",0.0
+2020,"Pensions for mother and father-headed households",0.0
+2019,"Pensions for mother and father-headed households",0.0
+2018,"Pensions for mother and father-headed households",0.0
+2017,"Pensions for mother and father-headed households",0.0
+2016,"Pensions for mother and father-headed households",0.1
+2015,"Pensions for mother and father-headed households",0.0
+2014,"Pensions for mother and father-headed households",0.1
+2013,"Pensions for mother and father-headed households",0.1
+2012,"Pensions for mother and father-headed households",0.1
+2025,"Social welfare benefits",160.7
+2024,"Social welfare benefits",149.9
+2023,"Social welfare benefits",134.6
+2022,"Social welfare benefits",125.8
+2021,"Social welfare benefits",124.2
+2020,"Social welfare benefits",122.9
+2019,"Social welfare benefits",119.1
+2018,"Social welfare benefits",112.1
+2017,"Social welfare benefits",110.0
+2016,"Social welfare benefits",118.6
+2015,"Social welfare benefits",85.1
+2014,"Social welfare benefits",75.1
+2013,"Social welfare benefits",78.0
+2012,"Social welfare benefits",26.6
+2025,"Nursing allowances",82.9
+2024,"Nursing allowances",77.8
+2023,"Nursing allowances",70.0
+2022,"Nursing allowances",65.9
+2021,"Nursing allowances",65.2
+2020,"Nursing allowances",64.8
+2019,"Nursing allowances",65.1
+2018,"Nursing allowances",59.1
+2017,"Nursing allowances",58.6
+2016,"Nursing allowances",59.4
+2015,"Nursing allowances",45.3
+2014,"Nursing allowances",39.7
+2013,"Nursing allowances",38.9
+2012,"Nursing allowances",3.0
+2025,"All citizens who take full orphan child care and care for children in risky conditions",2.2
+2024,"All citizens who take full orphan child care and care for children in risky conditions",2.2
+2023,"All citizens who take full orphan child care and care for children in risky conditions",2.1
+2022,"All citizens who take full orphan child care and care for children in risky conditions",2.0
+2021,"All citizens who take full orphan child care and care for children in risky conditions",2.0
+2020,"All citizens who take full orphan child care and care for children in risky conditions",2.0
+2019,"All citizens who take full orphan child care and care for children in risky conditions",2.3
+2018,"All citizens who take full orphan child care and care for children in risky conditions",2.3
+2017,"All citizens who take full orphan child care and care for children in risky conditions",2.4
+2016,"All citizens who take full orphan child care and care for children in risky conditions",2.5
+2015,"All citizens who take full orphan child care and care for children in risky conditions",2.3
+2014,"All citizens who take full orphan child care and care for children in risky conditions",0.0
+2013,"All citizens who take full orphan child care and care for children in risky conditions",2.0
+2012,"All citizens who take full orphan child care and care for children in risky conditions",0.6
+2025,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.2
+2024,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.2
+2023,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.2
+2022,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.3
+2021,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.3
+2020,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.3
+2019,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.3
+2018,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.2
+2017,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.2
+2016,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.5
+2015,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.1
+2014,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.1
+2013,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.4
+2012,"Family members who take care of and care for those who are in need of protection of physical and mental damages due to violence specified in Article 25.5 of the Family Law and Violence",0.6
+2025,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.2
+2024,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.2
+2023,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.2
+2022,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.2
+2021,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.2
+2020,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.2
+2019,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.2
+2018,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.3
+2017,"A citizen who takes care of a single elderly person and single person with disability in his / her family",1.5
+2016,"A citizen who takes care of a single elderly person and single person with disability in his / her family",3.7
+2015,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.3
+2014,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.4
+2013,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.4
+2012,"A citizen who takes care of a single elderly person and single person with disability in his / her family",0.9
+2025,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",80.2
+2024,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",75.3
+2023,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",67.5
+2022,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",63.4
+2021,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",62.7
+2020,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",62.2
+2019,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",62.3
+2018,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",56.3
+2017,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",54.6
+2016,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",52.8
+2015,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",42.5
+2014,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",39.2
+2013,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",36.1
+2012,"A person who cares for the elderly and persons with disabilities who are in the medical supervision",0.9
+2025,"A citizen who takes care of a person with the necessary disability",17.9
+2024,"A citizen who takes care of a person with the necessary disability",17.2
+2023,"A citizen who takes care of a person with the necessary disability",16.0
+2022,"A citizen who takes care of a person with the necessary disability",16.0
+2021,"A citizen who takes care of a person with the necessary disability",16.6
+2020,"A citizen who takes care of a person with the necessary disability",16.6
+2019,"A citizen who takes care of a person with the necessary disability",16.6
+2018,"A citizen who takes care of a person with the necessary disability",15.2
+2017,"A citizen who takes care of a person with the necessary disability",15.2
+2016,"A citizen who takes care of a person with the necessary disability",16.8
+2015,"A citizen who takes care of a person with the necessary disability",12.6
+2014,"A citizen who takes care of a person with the necessary disability",11.9
+2013,"A citizen who takes care of a person with the necessary disability",10.7
+2012,"A citizen who takes care of a person with the necessary disability",0.4
+2025,"Care for caring for disabled children",16.2
+2024,"Care for caring for disabled children",15.1
+2023,"Care for caring for disabled children",13.8
+2022,"Care for caring for disabled children",12.4
+2021,"Care for caring for disabled children",10.8
+2020,"Care for caring for disabled children",11.4
+2019,"Care for caring for disabled children",12.6
+2018,"Care for caring for disabled children",10.5
+2017,"Care for caring for disabled children",10.7
+2016,"Care for caring for disabled children",9.6
+2015,"Care for caring for disabled children",8.3
+2014,"Care for caring for disabled children",7.6
+2013,"Care for caring for disabled children",7.3
+2012,"Care for caring for disabled children",0.5
+2025,"A citizen who cares for the need for permanent caring for elders",46.1
+2024,"A citizen who cares for the need for permanent caring for elders",43.0
+2023,"A citizen who cares for the need for permanent caring for elders",37.7
+2022,"A citizen who cares for the need for permanent caring for elders",35.0
+2021,"A citizen who cares for the need for permanent caring for elders",35.3
+2020,"A citizen who cares for the need for permanent caring for elders",34.1
+2019,"A citizen who cares for the need for permanent caring for elders",33.1
+2018,"A citizen who cares for the need for permanent caring for elders",30.6
+2017,"A citizen who cares for the need for permanent caring for elders",28.6
+2016,"A citizen who cares for the need for permanent caring for elders",26.4
+2015,"A citizen who cares for the need for permanent caring for elders",21.7
+2014,"A citizen who cares for the need for permanent caring for elders",19.8
+2013,"A citizen who cares for the need for permanent caring for elders",18.0
+2012,"A citizen who cares for the need for permanent caring for elders",0.0
+2025,"Emergency and livelihood support cash allowances",77.8
+2024,"Emergency and livelihood support cash allowances",72.1
+2023,"Emergency and livelihood support cash allowances",64.6
+2022,"Emergency and livelihood support cash allowances",59.9
+2021,"Emergency and livelihood support cash allowances",59.0
+2020,"Emergency and livelihood support cash allowances",58.1
+2019,"Emergency and livelihood support cash allowances",54.0
+2018,"Emergency and livelihood support cash allowances",53.0
+2017,"Emergency and livelihood support cash allowances",51.4
+2016,"Emergency and livelihood support cash allowances",59.2
+2015,"Emergency and livelihood support cash allowances",39.9
+2014,"Emergency and livelihood support cash allowances",35.4
+2013,"Emergency and livelihood support cash allowances",39.1
+2012,"Emergency and livelihood support cash allowances",23.6
+2025,"Social welfare services",9.6
+2024,"Social welfare services",9.2
+2023,"Social welfare services",11.8
+2022,"Social welfare services",10.6
+2021,"Social welfare services",9.6
+2020,"Social welfare services",11.4
+2019,"Social welfare services",15.7
+2018,"Social welfare services",19.6
+2017,"Social welfare services",15.5
+2016,"Social welfare services",7.7
+2015,"Social welfare services",7.8
+2014,"Social welfare services",32.4
+2013,"Social welfare services",25.8
+2012,"Social welfare services",17.3
+2025,"Community-based welfare services",9.1
+2024,"Community-based welfare services",8.7
+2023,"Community-based welfare services",11.3
+2022,"Community-based welfare services",10.2
+2021,"Community-based welfare services",9.1
+2020,"Community-based welfare services",10.9
+2019,"Community-based welfare services",15.3
+2018,"Community-based welfare services",19.3
+2017,"Community-based welfare services",15.5
+2016,"Community-based welfare services",7.7
+2015,"Community-based welfare services",7.8
+2014,"Community-based welfare services",32.4
+2013,"Community-based welfare services",25.8
+2012,"Community-based welfare services",17.3
+2025,"Specialized care services",0.5
+2024,"Specialized care services",0.5
+2023,"Specialized care services",0.5
+2022,"Specialized care services",0.5
+2021,"Specialized care services",0.4
+2020,"Specialized care services",0.4
+2019,"Specialized care services",0.4
+2018,"Specialized care services",0.4
+2017,"Specialized care services",
+2016,"Specialized care services",
+2015,"Specialized care services",
+2014,"Specialized care services",
+2013,"Specialized care services",
+2012,"Specialized care services",
+2025,"Social development services",103.9
+2024,"Social development services",89.7
+2023,"Social development services",100.7
+2022,"Social development services",122.0
+2021,"Social development services",167.3
+2020,"Social development services",264.4
+2019,"Social development services",242.3
+2018,"Social development services",263.4
+2017,"Social development services",314.9
+2016,"Social development services",170.0
+2015,"Social development services",137.8
+2014,"Social development services",99.9
+2013,"Social development services",100.0
+2012,"Social development services",
+2025,"Food support services",103.9
+2024,"Food support services",89.7
+2023,"Food support services",100.7
+2022,"Food support services",122.0
+2021,"Food support services",167.3
+2020,"Food support services",264.4
+2019,"Food support services",242.3
+2018,"Food support services",263.4
+2017,"Food support services",314.9
+2016,"Food support services",170.0
+2015,"Food support services",137.8
+2014,"Food support services",99.9
+2013,"Food support services",100.0
+2012,"Food support services",
+2025,"Education support services",0.0
+2024,"Education support services",0.0
+2023,"Education support services",
+2022,"Education support services",
+2021,"Education support services",
+2020,"Education support services",0.0
+2019,"Education support services",
+2018,"Education support services",
+2017,"Education support services",
+2016,"Education support services",
+2015,"Education support services",
+2014,"Education support services",
+2013,"Education support services",
+2012,"Education support services",
+2025,"Allowance for mothers who have the order of Glorious Mother",270.3
+2024,"Allowance for mothers who have the order of Glorious Mother",259.7
+2023,"Allowance for mothers who have the order of Glorious Mother",252.7
+2022,"Allowance for mothers who have the order of Glorious Mother",246.7
+2021,"Allowance for mothers who have the order of Glorious Mother",239.3
+2020,"Allowance for mothers who have the order of Glorious Mother",231.5
+2019,"Allowance for mothers who have the order of Glorious Mother",223.3
+2018,"Allowance for mothers who have the order of Glorious Mother",218.7
+2017,"Allowance for mothers who have the order of Glorious Mother",214.0
+2016,"Allowance for mothers who have the order of Glorious Mother",213.5
+2015,"Allowance for mothers who have the order of Glorious Mother",209.5
+2014,"Allowance for mothers who have the order of Glorious Mother",208.2
+2013,"Allowance for mothers who have the order of Glorious Mother",207.5
+2012,"Allowance for mothers who have the order of Glorious Mother",208.8
+2025,"Cash benefits for children aged below 18",1353.7
+2024,"Cash benefits for children aged below 18",1341.0
+2023,"Cash benefits for children aged below 18",1305.3
+2022,"Cash benefits for children aged below 18",1258.2
+2021,"Cash benefits for children aged below 18",1220.2
+2020,"Cash benefits for children aged below 18",1186.3
+2019,"Cash benefits for children aged below 18",1000.6
+2018,"Cash benefits for children aged below 18",870.9
+2017,"Cash benefits for children aged below 18",1073.6
+2016,"Cash benefits for children aged below 18",911.8
+2015,"Cash benefits for children aged below 18",1029.4
+2014,"Cash benefits for children aged below 18",994.2
+2013,"Cash benefits for children aged below 18",948.6
+2012,"Cash benefits for children aged below 18",896.2
+2025,"Assistances and allowances for the elders",158.5
+2024,"Assistances and allowances for the elders",318.7
+2023,"Assistances and allowances for the elders",311.3
+2022,"Assistances and allowances for the elders",279.5
+2021,"Assistances and allowances for the elders",211.6
+2020,"Assistances and allowances for the elders",261.3
+2019,"Assistances and allowances for the elders",294.1
+2018,"Assistances and allowances for the elders",273.3
+2017,"Assistances and allowances for the elders",238.7
+2016,"Assistances and allowances for the elders",227.1
+2015,"Assistances and allowances for the elders",161.8
+2014,"Assistances and allowances for the elders",143.9
+2013,"Assistances and allowances for the elders",123.4
+2012,"Assistances and allowances for the elders",112.1
+2025,"Benefits for honored elder",4.0
+2024,"Benefits for honored elder",3.6
+2023,"Benefits for honored elder",3.5
+2022,"Benefits for honored elder",3.2
+2021,"Benefits for honored elder",2.5
+2020,"Benefits for honored elder",2.8
+2019,"Benefits for honored elder",5.6
+2018,"Benefits for honored elder",4.9
+2017,"Benefits for honored elder",6.6
+2016,"Benefits for honored elder",4.9
+2015,"Benefits for honored elder",4.8
+2014,"Benefits for honored elder",4.9
+2013,"Benefits for honored elder",4.7
+2012,"Benefits for honored elder",4.1
+2025,"Assistances and allowances for persons with disability",51.4
+2024,"Assistances and allowances for persons with disability",49.5
+2023,"Assistances and allowances for persons with disability",55.5
+2022,"Assistances and allowances for persons with disability",50.8
+2021,"Assistances and allowances for persons with disability",46.1
+2020,"Assistances and allowances for persons with disability",53.9
+2019,"Assistances and allowances for persons with disability",60.8
+2018,"Assistances and allowances for persons with disability",50.6
+2017,"Assistances and allowances for persons with disability",50.6
+2016,"Assistances and allowances for persons with disability",55.5
+2015,"Assistances and allowances for persons with disability",51.4
+2014,"Assistances and allowances for persons with disability",49.5
+2013,"Assistances and allowances for persons with disability",36.7
+2012,"Assistances and allowances for persons with disability",29.8
+2025,"Mother, mother or father-headed households with many children",229.8
+2024,"Mother, mother or father-headed households with many children",248.8
+2023,"Mother, mother or father-headed households with many children",267.8
+2022,"Mother, mother or father-headed households with many children",283.2
+2021,"Mother, mother or father-headed households with many children",298.9
+2020,"Mother, mother or father-headed households with many children",292.3
+2019,"Mother, mother or father-headed households with many children",294.1
+2018,"Mother, mother or father-headed households with many children",245.4
+2017,"Mother, mother or father-headed households with many children",130.4
+2016,"Mother, mother or father-headed households with many children",176.5
+2015,"Mother, mother or father-headed households with many children",94.9
+2014,"Mother, mother or father-headed households with many children",101.3
+2013,"Mother, mother or father-headed households with many children",102.2
+2012,"Mother, mother or father-headed households with many children",93.7
+2025,"Child care allowance up to 0-3 years",158.7
+2024,"Child care allowance up to 0-3 years",172.1
+2023,"Child care allowance up to 0-3 years",184.8
+2022,"Child care allowance up to 0-3 years",196.6
+2021,"Child care allowance up to 0-3 years",206.2
+2020,"Child care allowance up to 0-3 years",199.1
+2019,"Child care allowance up to 0-3 years",204.5
+2018,"Child care allowance up to 0-3 years",153.0
+2017,"Child care allowance up to 0-3 years",
+2016,"Child care allowance up to 0-3 years",
+2015,"Child care allowance up to 0-3 years",
+2014,"Child care allowance up to 0-3 years",
+2013,"Child care allowance up to 0-3 years",
+2012,"Child care allowance up to 0-3 years",
+2025,"Allowances to pregnant mothers",61.4
+2024,"Allowances to pregnant mothers",67.2
+2023,"Allowances to pregnant mothers",73.8
+2022,"Allowances to pregnant mothers",77.6
+2021,"Allowances to pregnant mothers",83.8
+2020,"Allowances to pregnant mothers",84.8
+2019,"Allowances to pregnant mothers",81.6
+2018,"Allowances to pregnant mothers",83.4
+2017,"Allowances to pregnant mothers",128.0
+2016,"Allowances to pregnant mothers",173.9
+2015,"Allowances to pregnant mothers",92.3
+2014,"Allowances to pregnant mothers",98.7
+2013,"Allowances to pregnant mothers",96.0
+2012,"Allowances to pregnant mothers",91.4
+2025,"Allowances to twins",0.6
+2024,"Allowances to twins",0.7
+2023,"Allowances to twins",0.7
+2022,"Allowances to twins",0.7
+2021,"Allowances to twins",0.9
+2020,"Allowances to twins",0.9
+2019,"Allowances to twins",1.0
+2018,"Allowances to twins",0.9
+2017,"Allowances to twins",0.8
+2016,"Allowances to twins",0.8
+2015,"Allowances to twins",1.1
+2014,"Allowances to twins",1.1
+2013,"Allowances to twins",4.3
+2012,"Allowances to twins",1.4
+2025,"Mother and father-headed households with three or more children",9.0
+2024,"Mother and father-headed households with three or more children",8.8
+2023,"Mother and father-headed households with three or more children",8.5
+2022,"Mother and father-headed households with three or more children",8.3
+2021,"Mother and father-headed households with three or more children",8.0
+2020,"Mother and father-headed households with three or more children",7.5
+2019,"Mother and father-headed households with three or more children",7.0
+2018,"Mother and father-headed households with three or more children",8.1
+2017,"Mother and father-headed households with three or more children",1.6
+2016,"Mother and father-headed households with three or more children",1.7
+2015,"Mother and father-headed households with three or more children",1.6
+2014,"Mother and father-headed households with three or more children",1.6
+2013,"Mother and father-headed households with three or more children",1.8
+2012,"Mother and father-headed households with three or more children",0.9
+2025,"Old age allowance",204.8
+2024,"Old age allowance",192.0
+2023,"Old age allowance",176.9
+2022,"Old age allowance",168.2
+2021,"Old age allowance",157.7
+2020,"Old age allowance",142.6
+2019,"Old age allowance",138.1
+2018,"Old age allowance",131.3
+2017,"Old age allowance",141.0
+2016,"Old age allowance",
+2015,"Old age allowance",
+2014,"Old age allowance",
+2013,"Old age allowance",
+2012,"Old age allowance",
+2025,"Reindeer herding families benefits",0.4
+2024,"Reindeer herding families benefits",0.4
+2023,"Reindeer herding families benefits",0.4
+2022,"Reindeer herding families benefits",0.4
+2021,"Reindeer herding families benefits",0.4
+2020,"Reindeer herding families benefits",0.4
+2019,"Reindeer herding families benefits",0.4
+2018,"Reindeer herding families benefits",0.4
+2017,"Reindeer herding families benefits",0.4
+2016,"Reindeer herding families benefits",0.4
+2015,"Reindeer herding families benefits",4.7
+2014,"Reindeer herding families benefits",3.4
+2013,"Reindeer herding families benefits",3.3
+2012,"Reindeer herding families benefits",2.7

@@ -106,16 +106,16 @@
   "МИК 11.5% 2027|90"
  ],
  "news": [],
- "checked": "2026-12-23T11:11+08:00",
+ "checked": "2026-12-23T12:23+08:00",
  "news_init": true,
  "fuel_news": [],
  "fuel_init": true,
  "diag": {
-  "Mongolia bond priced notes": "алдаа: not well-formed (invalid token): line 1, column 252",
-  "Mongolian bank senior notes": "алдаа: not well-formed (invalid token): line 1, column 252",
+  "Mongolia bond priced notes": "HTTP 200, нийт 0 гарчиг",
+  "Mongolian bank senior notes": "HTTP 200, нийт 1 гарчиг",
   "Development Bank of Mongolia notes": "HTTP 200, нийт 1 гарчиг",
-  "Mongolia sovereign bond tender offer": "алдаа: not well-formed (invalid token): line 1, column 252",
-  "Монгол бонд гаргалаа ам.доллар": "алдаа: not well-formed (invalid token): line 1, column 252",
+  "Mongolia sovereign bond tender offer": "HTTP 200, нийт 0 гарчиг",
+  "Монгол бонд гаргалаа ам.доллар": "HTTP 200, нийт 0 гарчиг",
   "олон улсын зах зээлд бонд Монгол банк": "HTTP 200, нийт 0 гарчиг"
  }
 }
