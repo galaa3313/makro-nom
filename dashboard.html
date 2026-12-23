@@ -37,6 +37,7 @@
   .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
   .btn{border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
   .btn.pri{background:var(--acc);color:#fff}
+  .btn.on{background:var(--acc);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}   /* сонгогдсон товч (он, өнцөг) тод харагдана */
   svg{width:100%;height:auto;display:block}
   .axis{stroke:var(--line)} .tick{fill:var(--mut);font-size:11.5px;font-family:inherit;font-variant-numeric:tabular-nums}
   table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -2052,14 +2053,14 @@ function renderHH() {
   if (!HH_Y) HH_Y = H[H.length - 1].year;
   const r = H.find(x => x.year === HH_Y) || H[H.length - 1];
   const per = v => r.pop ? v * 1e6 / r.pop / 12 : null;                  // сая ₮ → нэг иргэнд сард ₮
-  $("hh-years").innerHTML = H.filter(x => +x.year >= 2012).map(x => `<button class="btn${x.year === HH_Y ? " on" : ""}" data-y="${x.year}">${x.year}</button>`).join("");
+  $("hh-years").innerHTML = H.filter(x => +x.year >= 2012).map(x => `<button class="btn${x.year === HH_Y ? " on" : ""}" aria-pressed="${x.year === HH_Y}" data-y="${x.year}">${x.year}</button>`).join("");
   $("hh-years").querySelectorAll("button").forEach(b => b.onclick = () => { HH_Y = b.dataset.y; renderHH(); });
   const bal = (r.rev_eq ?? r.rev) - r.exp;                                  // тэнцэл = (орлого − сан руу хадгалсан) − зарлага
   $("hh-sum").innerHTML = [
-    ["Орлого (жил)", fmt(r.rev / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.rev))}₮`],
-    ["Зарлага (жил)", fmt(r.exp / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.exp))}₮`],
+    [`Орлого (${r.year} он)`, fmt(r.rev / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.rev))}₮`],
+    [`Зарлага (${r.year} он)`, fmt(r.exp / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.exp))}₮`],
     [bal >= 0 ? "Илүүдэл" : "Дутагдал (алдагдал)", (bal >= 0 ? "+" : "") + fmt(bal / 1e6, 2) + " их наяд ₮", r.funds ? `Орлогоос ${fmt(r.funds / 1e6, 2)} их наяд₮-ийг тогтворжуулалтын, Ирээдүйн өв сан руу хадгалсны дараа` : "Орлого − Зарлага"],
-    ["Хүн ам", r.pop ? fmt(r.pop / 1e6, 2) + " сая" : "—", r.hh ? fmt(r.hh) + " өрх" : `${r.year} оны дундаж`],
+    [`Хүн ам (${r.year} он)`, r.pop ? fmt(r.pop / 1e6, 2) + " сая" : "—", r.hh ? fmt(r.hh) + " өрх" : `${r.year} оны дундаж`],
   ].map(([l, v, s]) => `<div class="it"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
   $("hh-view").innerHTML = Object.entries(HH_VIEWS).map(([k, l]) => `<button class="btn${k === HH_V ? " on" : ""}" data-v="${k}">${l}</button>`).join("");
   $("hh-view").querySelectorAll("button").forEach(b => b.onclick = () => { HH_V = b.dataset.v; renderHH(); });
@@ -2546,8 +2547,9 @@ function coRow(r) {                                                         // �
   if (r.t) b.push(`<span class="pill" title="${esc(CO.src.t)}">🏆 ТОП-100: ${Object.entries(r.t).sort().map(([y, k]) => `${y} — #${k}`).join(", ")}</span>`);
   if (r.b) b.push(`<span class="pill" style="background:${r.b[3] ? "rgba(220,38,38,.12);color:var(--bad)" : "var(--bg)"}" title="${esc(r.b[2])}">⛔ Хар жагсаалт ${esc(r.b[0])} – ${esc(r.b[1])}${r.b[3] ? " (идэвхтэй)" : " (дууссан)"}</span>`);
   if (r.m != null) b.push(`<span class="pill" title="${esc(CO.src.m)}">⛏ Ашигт малтмал олборлогч${r.m ? " · " + esc(r.m) : ""}</span>`);
+  const dt = /^\d{7}$/.test(r.r || "") ? `<button class="btn" style="padding:5px 10px;font-size:12.5px" data-co="${esc(r.r)}" data-con="${esc(r.n)}">📊 Төрөөс авсан төлбөрийн задаргаа</button>` : "";   // хуулийн этгээд бол задаргааны товч
   return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${esc(r.n)}</b>${r.r ? ` <span class="sub">· РД ${esc(r.r)}</span>` : ""}${r.sec ? ` <span class="sub">· ${esc(r.sec)}</span>` : ""}
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${b.join("")}</div></div>`;
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${b.join("")}${dt}</div></div>`;
 }
 function coSearch() {
   const q = coKey($("co-q").value), el = $("co-res");
@@ -2555,8 +2557,54 @@ function coSearch() {
   if (!CO) { el.innerHTML = `<p class="sub">Индекс ачаалж байна…</p>`; coLoad().then(coSearch).catch(() => el.innerHTML = `<p class="sub">⚠ Индекс ачаалж чадсангүй.</p>`); return; }
   const hit = CO.rows.filter(r => r.k.includes(q)), top = hit.slice(0, 30);
   el.innerHTML = `<p class="sub">${hit.length.toLocaleString("en")} илэрц${hit.length > 30 ? " — эхний 30-г харуулав, нэрээ нарийвчилна уу" : ""} · нийт ${CO.n.toLocaleString("en")} байгууллага · ${esc(CO.updated)}</p>` + top.map(coRow).join("");
+  el.querySelectorAll("[data-co]").forEach(b => b.onclick = () => coDetail(b.dataset.co, b.dataset.con));   // задаргааны товч → цонх нээнэ
 }
 if ($("co-q")) { let t; $("co-q").oninput = () => { clearTimeout(t); t = setTimeout(coSearch, 200); }; }
+
+// ===== Компанийн төрөөс авсан төлбөрийн задаргаа (Шилэн данс, маягт 1116) =====
+// data/co/<РД-ийн сүүлийн 2 орон>.json-г хэрэгтэй үед л татна: {p: [төлөгчид], c: {РД: {y: {он: [дүн, тоо]}, t: [[огноо, төлөгч#, дүн, утга]], n}}}
+const CO_SH = {};                                                            // татсан хэсгүүдийн сан
+function coShard(reg) { const k = reg.slice(-2); return CO_SH[k] || (CO_SH[k] = fetch(`data/co/${k}.json`).then(r => { if (!r.ok) throw 0; return r.json(); })); }
+let COD = {reg: "", name: "", y: "", lim: 30};                               // нээлттэй задаргааны төлөв (сонгосон он, харуулах мөр)
+function coDetail(reg, name) {
+  COD = {reg, name, y: "", lim: 30};                                         // шинэ компани → бүх он, 30 мөр
+  DR.stack = [{n: name}]; drillOpen.call(null, {n: name, c: []});            // цонхыг нээнэ (доор агуулгыг өөрсдөө бичнэ)
+  $("dr-body").innerHTML = `<p class="sub">Ачаалж байна…</p>`;
+  coShard(reg).then(sh => coDraw(sh)).catch(() => $("dr-body").innerHTML = `<p class="sub">⚠ Задаргааг ачаалж чадсангүй.</p>`);
+}
+function coDraw(sh) {
+  const d = sh.c[COD.reg], body = $("dr-body");
+  $("dr-bc").innerHTML = `<b style="color:var(--ink)">${esc(COD.name)}</b> <span class="sub">· РД ${esc(COD.reg)}</span>`;   // гарчиг
+  if (!d) { body.innerHTML = `<p>Энэ байгууллагад 5 сая₮-өөс дээш төрийн төлбөр Шилэн дансны архивт олдсонгүй.</p>`; return; }
+  const yrs = Object.keys(d.y).sort().reverse();                             // онууд (шинэ нь эхэндээ)
+  const tx = d.t.filter(t => !COD.y || t[0].startsWith(COD.y));               // сонгосон оны гүйлгээ
+  const sum = COD.y ? d.y[COD.y][0] : yrs.reduce((a, y) => a + d.y[y][0], 0);   // нийт дүн (бүх гүйлгээгээр)
+  const cnt = COD.y ? d.y[COD.y][1] : d.n;                                   // нийт гүйлгээний тоо
+  const byP = {}; tx.forEach(t => { const k = sh.p[t[1]]; byP[k] = (byP[k] || 0) + t[2]; });   // төлөгч тус бүрийн дүн
+  const P = Object.entries(byP).sort((a, b) => b[1] - a[1]), pm = P[0]?.[1] || 1;
+  const ym = Math.max(...yrs.map(y => d.y[y][0])) || 1;                       // оны баганын дээд утга
+  const part = d.n > d.t.length ? `<p class="sub">Сүүлийн ${d.t.length} гүйлгээний задаргаа хадгалагдсан (нийт ${d.n}); оны нийлбэр бүх гүйлгээгээр.</p>` : "";
+  body.innerHTML = `
+    <div class="btns" style="margin:0 0 10px">${["", ...yrs].map(y => `<button class="btn${y === COD.y ? " on" : ""}" aria-pressed="${y === COD.y}" data-cy="${y}">${y || "Бүх он"}</button>`).join("")}</div>
+    <div class="dtiles" style="margin-bottom:10px">
+      <div class="dtile big"><div class="k">${COD.y ? COD.y + " онд" : "Бүх онд"} төрөөс авсан</div><div class="v">${mpAmt(sum)}</div><div class="s">${cnt} гүйлгээ · 5 сая₮-өөс дээш</div></div>
+      <div class="dtile"><div class="k">Төлсөн байгууллага</div><div class="v">${P.length}</div><div class="s">${COD.y ? COD.y + " он" : "бүх он"}</div></div>
+      <div class="dtile"><div class="k">Хамгийн том төлөгч</div><div class="v" style="font-size:15px;white-space:normal;line-height:1.25">${esc(P[0]?.[0] || "—")}</div><div class="s">${P[0] ? mpAmt(P[0][1]) : ""}</div></div>
+    </div>
+    <h4 style="margin:12px 0 6px">📅 Он бүрээр</h4>
+    ${yrs.slice().reverse().map(y => `<div class="dr-row go" data-cy="${y}" style="grid-template-columns:44px 1fr auto"><b>${y}</b><div class="dr-bar"><i style="width:${Math.max(1, 100 * d.y[y][0] / ym)}%;background:${y === COD.y ? "var(--acc)" : "#94a3b8"}"></i></div><div style="text-align:right;white-space:nowrap"><b>${mpAmt(d.y[y][0])}</b><div class="sub">${d.y[y][1]} гүйлгээ</div></div></div>`).join("")}
+    <h4 style="margin:14px 0 6px">🏛 Хэн төлсөн</h4>
+    ${P.slice(0, 10).map(([n, v], i) => `<div class="dr-row" style="grid-template-columns:12px 1fr auto"><i style="width:12px;height:12px;border-radius:3px;background:${DRC[i % DRC.length]}"></i><div><div style="font-size:14px">${esc(n)}</div><div class="dr-bar"><i style="width:${Math.max(1, 100 * v / pm)}%;background:${DRC[i % DRC.length]}"></i></div></div><b style="white-space:nowrap">${mpAmt(v)}</b></div>`).join("")}
+    ${P.length > 10 ? `<p class="sub">… бусад ${P.length - 10} байгууллага</p>` : ""}
+    <h4 style="margin:14px 0 6px">🧾 Гүйлгээнүүд</h4>
+    <div class="tscroll"><table><tr><th>Огноо</th><th>Төлсөн</th><th style="text-align:right">Дүн</th><th>Гүйлгээний утга</th></tr>
+      ${tx.slice(0, COD.lim).map(t => `<tr><td style="white-space:nowrap">${t[0]}</td><td>${esc(sh.p[t[1]])}</td><td style="text-align:right;white-space:nowrap">${fmt(t[2])}₮</td><td>${esc(t[3])}</td></tr>`).join("")}</table></div>
+    ${tx.length > COD.lim ? `<button class="btn" id="co-more" style="margin-top:8px">Дахиад ${Math.min(30, tx.length - COD.lim)} гүйлгээ харах</button>` : ""}
+    ${part}
+    <p class="sub" style="margin-top:10px">Эх сурвалж: <a href="https://shilendans.gov.mn" target="_blank" rel="noopener">Шилэн данс</a> — төсвийн байгууллагуудын 5 сая₮-өөс дээш гүйлгээний тайлан (маягт 1116). Зөвхөн хуулийн этгээд харуулна.</p>`;
+  body.querySelectorAll("[data-cy]").forEach(b => b.onclick = () => { COD.y = COD.y === b.dataset.cy && b.tagName !== "BUTTON" ? "" : b.dataset.cy; COD.lim = 30; coDraw(sh); });   // он сонгох (дахин дарвал бүх он)
+  const m = $("co-more"); if (m) m.onclick = () => { COD.lim += 30; coDraw(sh); };   // дахиад 30 мөр
+}
 
 // ===== Урт хүснэгтийг эвхэх =====
 // 12-оос олон мөртэй хүснэгтэд эхний 10 мөрийг л харуулж, «Бүгдийг харах» товч + хүснэгт доторх шүүлтүүр нэмнэ
