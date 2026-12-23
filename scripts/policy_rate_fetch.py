@@ -22,6 +22,7 @@ UA = "makro-nom open-data (+https://galaa3313.github.io/makro-nom/)"       # э�
 HDR = {"User-Agent": UA, "Accept": "application/json, text/plain, */*",    # толгой мэдээлэл
        "Content-Type": "application/json", "Origin": BASE, "Referer": PAGE}
 TIMEOUT = 30                                                               # хүлээх дээд хугацаа, сек
+START = "2000-01-01"                                                       # түүхийн эхлэл (endpoint-д startDate болгон өгнө)
 DATE_RE = re.compile(r"^(\d{4})[-./](\d{1,2})[-./](\d{1,2})")              # огнооны хэв
 
 
@@ -65,14 +66,24 @@ def find_rows(obj):
 
 
 def main():
-    try:
-        r = requests.post(URL, json={}, headers=HDR, timeout=TIMEOUT)      # endpoint-ыг дуудна
-        r.raise_for_status()                                               # HTTP алдааг илрүүлнэ
-        data = r.json()                                                    # JSON задлана
-    except (requests.RequestException, ValueError) as e:                   # сүлжээ/JSON алдаа
-        print(f"АЛДАА: Монголбанкнаас татаж чадсангүй: {e}", file=sys.stderr)  # тайлбар
+    span = {"startDate": START, "endDate": dt.date.today().isoformat()}     # бүх түүхийг хүсэх хугацааны муж (Судлаачийн тэмдэглэлээр)
+    data, raw, last_err = None, [], None                                   # хариу, мөрүүд, сүүлийн алдаа
+    for params in (span, None):                                            # эхлээд мужтай, бүтэлгүйтвэл мужгүйгээр
+        try:
+            r = requests.post(URL, params=params, json={}, headers=HDR, timeout=TIMEOUT)  # endpoint-ыг дуудна
+            r.raise_for_status()                                           # HTTP алдааг илрүүлнэ
+            data = r.json()                                                # JSON задлана
+        except (requests.RequestException, ValueError) as e:               # сүлжээ/JSON алдаа
+            last_err = e                                                   # дараагийн оролдлогод үлдээнэ
+            if isinstance(e, requests.ConnectionError):                    # хост хүрэхгүй бол дахин оролдох утгагүй
+                break
+            continue                                                       # мужгүй хувилбарыг туршина
+        raw = find_rows(data) or []                                        # түүхий мөрүүд
+        if raw:                                                            # мөр олдвол хангалттай
+            break
+    if data is None:                                                       # хоёр оролдлого хоёулаа бүтэлгүй
+        print(f"АЛДАА: Монголбанкнаас татаж чадсангүй: {last_err}", file=sys.stderr)  # тайлбар
         return 1                                                           # хуучин файлд хүрэхгүй
-    raw = find_rows(data) or []                                            # түүхий мөрүүд
     by_date = {}                                                           # огноо → хүү (давхардлыг арилгана)
     for row in raw:                                                        # мөр бүр
         d, v = norm_date(row.get("EFFECTIVE_FROM")), num(row.get("POLICY_RATE"))  # огноо, хүү

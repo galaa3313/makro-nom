@@ -44,6 +44,12 @@ CODE_PANES = {"code", "docs"}                      # "null" үгийг шалг�
 ARGS = set(sys.argv[1:])                           # командын мөрийн тугнууд
 VERBOSE = "-v" in ARGS                             # бүрэн жагсаалт харуулах эсэх
 SHOTS = "--no-shots" not in ARGS                   # зураг авах эсэх
+# 10-р шалгалт: хориотой/албан бус эх сурвалж. Түлхүүр = regex (том/жижиг үсэг хамаарахгүй), утга = түвшин.
+# Шинэ домэйн нэмэхдээ ЗӨВХӨН энд нэм: "FAIL" = огт нэрлэж/холбоос тавьж болохгүй, "WARN" = албан бус, солих хэрэгтэй.
+SOURCE_RULES = {
+    r"iltod[\s._-]?medee": "FAIL",                 # хуулбар сайт — багийн дүрэм 3: хэзээ ч нэрлэхгүй, холбоос тавихгүй
+    r"beehiiv\.com": "WARN",                       # мэдээллийн товхимол (жишээ нь miraeasset) — албан эх сурвалж биш
+}
 
 # ---------- Тайлангийн сав ----------
 RESULTS = []                                       # (түвшин, шалгалт, мессеж) жагсаалт
@@ -598,6 +604,71 @@ def policy_fresh(store):
         add("PASS", chk, f"Бодлогын хүү {rate}% ({latest.get('effective_from')}-ээс) = analysis.json, since={pol.get('since')}, fetched {age} хоногийн өмнө{page}")
 
 
+# ---------- 10. Хориотой / албан бус эх сурвалж ----------
+DATA_DIR = os.environ.get("DATA_DIR", os.path.join(REPO, "data"))           # data/*.json хавтас (тестэд орчноор сольж болно)
+SRC_RES = [(re.compile(p, re.I), p, lvl) for p, lvl in SOURCE_RULES.items()]  # хөрвүүлсэн хэв маяг + түвшин
+
+
+def json_strings(obj, path=""):
+    """JSON-ийн бүх текст утга (болон түлхүүр)-ыг (зам, текст) хэлбэрээр гаргана."""
+    if isinstance(obj, dict):                                                # объект → түлхүүр бүрээр
+        for k, v in obj.items():
+            kp = f"{path}.{k}" if path else str(k)                           # түлхүүрийн зам (a.b.c)
+            yield kp, str(k)                                                 # түлхүүр өөрөө ч шалгагдана
+            yield from json_strings(v, kp)                                   # доош нь
+    elif isinstance(obj, list):                                              # жагсаалт → индексээр
+        for i, v in enumerate(obj):
+            yield from json_strings(v, f"{path}[{i}]")                       # a[3] хэлбэрийн зам
+    elif isinstance(obj, str):                                               # текст утга
+        yield path, obj
+
+
+def sources_check():
+    """SITE_HTML болон data/*.json-оос SOURCE_RULES-ийн домэйнуудыг хайна: FAIL түвшин → FAIL, WARN → тоо + хаана."""
+    import glob                                                              # файлын жагсаалт
+    chk = "10.sources"                                                       # шалгалтын нэр
+    hits = {p: [] for _, p, _ in SRC_RES}                                    # хэв маяг → [(файл, байршил)]
+    if os.path.exists(HTML_PATH):                                            # бүтээсэн HTML
+        with open(HTML_PATH, encoding="utf-8", errors="replace") as f:
+            html = f.read()
+        for rx, p, _ in SRC_RES:                                             # хэв маяг бүрээр
+            for m in rx.finditer(html):                                      # олдсон газар бүр
+                line = html.count("\n", 0, m.start()) + 1                    # мөрийн дугаар
+                hits[p].append((os.path.basename(HTML_PATH), f"мөр {line}"))
+    else:                                                                    # HTML алга → WARN
+        add("WARN", chk, f"SITE_HTML={HTML_PATH} олдсонгүй — зөвхөн data/*.json шалгав")
+    for fp in sorted(glob.glob(os.path.join(DATA_DIR, "*.json"))):           # data/*.json (тогтмол дараалал)
+        name = "data/" + os.path.basename(fp)                                # тайланд харагдах нэр
+        try:
+            with open(fp, encoding="utf-8") as f:
+                raw = f.read()
+        except Exception as e:                                               # уншиж чадсангүй → WARN
+            add("WARN", chk, f"{name} уншиж чадсангүй: {type(e).__name__}"); continue
+        todo = [(rx, p) for rx, p, _ in SRC_RES if rx.search(raw)]           # түүхий текстэд байгаа хэв маяг л (хурдан)
+        if not todo:                                                         # алга бол задлах шаардлагагүй
+            continue
+        try:
+            items = list(json_strings(json.loads(raw)))                      # (түлхүүрийн зам, текст)
+        except ValueError:                                                   # JSON эвдэрсэн → түүхий текстээр
+            items = [("(raw)", raw)]
+        for rx, p in todo:
+            for kp, s in items:                                              # текст бүрт
+                if rx.search(s):                                             # олдвол түлхүүрийг тэмдэглэнэ
+                    hits[p].append((name, kp))
+    lim = 10**6 if VERBOSE else 6                                            # мессеж дэх жишээний тоо
+    for rx, p, lvl in SRC_RES:                                               # түвшин бүрээр дүн
+        h = hits[p]
+        if not h:                                                            # олдоогүй
+            continue
+        files = sorted({fn for fn, _ in h})                                  # аль файлууд
+        where = " | ".join(f"{fn}: {loc}" for fn, loc in h[:lim])            # хаана (файл: түлхүүр/мөр)
+        more = f" … +{len(h) - lim}" if len(h) > lim else ""                 # үлдсэн тоо
+        why = "хориотой сайт (дүрэм 3)" if lvl == "FAIL" else "албан бус эх сурвалж"  # шалтгаан
+        add(lvl, chk, f"«{p}» — {why}: {len(h)} газар, {len(files)} файл ({', '.join(files)}) — {where}{more}")
+    if not any(hits.values()):                                               # юу ч олдоогүй → PASS
+        add("PASS", chk, f"Хориотой/албан бус домэйн ({', '.join(SOURCE_RULES)}) HTML болон data/*.json-д алга")
+
+
 # ---------- Гол урсгал ----------
 async def main():
     t0 = time.time()                                                         # эхлэх цаг
@@ -642,6 +713,7 @@ async def main():
         add("PASS", "6.dark", "Бараан горимд цагаан дэвсгэр олдсонгүй")
     consistency(store)                                                       # 4-р шалгалт
     policy_fresh(store)                                                      # 9-р шалгалт: бодлогын хүү Монголбанктай
+    sources_check()                                                          # 10-р шалгалт: хориотой/албан бус эх сурвалж
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
         add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")

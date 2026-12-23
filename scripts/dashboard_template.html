@@ -325,6 +325,7 @@
   /* Урт бүдэг текстийг 2 мөрөөр хураана (дарж дэлгэнэ) */
   .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .clamp.open{display:block;-webkit-line-clamp:unset} .clamp.c3{-webkit-line-clamp:3} .box.clamp:not(.open){padding-bottom:0;border-bottom:10px solid transparent;margin-bottom:2px} .box+.clampb{margin:0 0 10px}   /* хайрцаг 3 мөр; товч нь хайрцагтаа наалттай */
   .clampb{border:0;background:none;color:var(--acc);font:inherit;font-size:12.5px;font-weight:600;padding:0;margin:2px 0 6px;cursor:pointer}   /* «Дэлгэрэнгүй» товч */
+  .srcf td{vertical-align:top} .srcf td .s{display:block;font-size:11.5px;color:var(--mut);margin-top:2px} .srcf td.d{min-width:78px}   /* эх сурвалж/шинэлэг байдлын хүснэгт: дэвсгэргүй, бараан горимд аюулгүй */
   .srcline{font-size:12px!important;color:var(--mut);border-top:1px dashed var(--line);padding-top:var(--s2);margin-top:var(--s3)!important}   /* картын доорх эх сурвалжийн мөр */
   /* Хавтангийн дэд мөр нэг хэмжээтэй */
   .kpi .n,.dtile .s,.live .s{font-size:12px;line-height:1.4}
@@ -406,6 +407,10 @@
     <div id="emap" class="dtiles"></div></div>
   <div id="home-secs" class="hsecs"></div>
   <p class="sub" style="margin-top:14px">Бүх тоо албан эх сурвалжаас (Монголбанк, ҮСХ, Сангийн яам, Шилэн данс, opendata.mn, УИХ) автоматаар татагдана. Үзүүлэлт бүр дээр эх сурвалж, огноо нь бичигдсэн.</p>
+  <!-- Эх сурвалж ба шинэлэг байдлын хүснэгт: цуваа бүр хаанаас, хэзээнийх, хэзээ шинэчилсэн (JS бөглөнө) -->
+  <details class="box srcf" id="src-fresh"><summary><b>📋 Эх сурвалж ба шинэлэг байдал — өгөгдөл хэзээнийх вэ?</b></summary>   <!-- эвхэгддэг тул нүүр хуудас хөнгөн -->
+    <div class="scroll"><table id="src-tab"></table></div>   <!-- утсан дээр хажуу тийш гүйлгэнэ -->
+    <p class="sub" style="font-size:12px;margin:6px 0 0">«Хугацаа» = эх сурвалжийн нийтэлсэн өгөгдлийн үе (сар, өдөр, он). «Шинэчилсэн» = сайт энэ өгөгдлийг сүүлд татсан/тооцоолсон огноо. Огноо байхгүй бол «—». ⏳ = 6 сараас хуучин үе (ҮСХ зарим үзүүлэлтийг жил, улирлаар хоцроож гаргадаг).</p></details>   <!-- баганын тайлбар -->
 </main>
 </section>
 
@@ -3130,7 +3135,38 @@ function renderB27() {
     <details class="srcd"><summary>📎 Эх сурвалж · ${B27.src.length} албан баримт</summary><ul>${B27.src.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul><p class="fnote">Хуулийн нийлбэрүүд зарим газар хоорондоо таардаггүй (дээр тэмдэглэв) — эх хуультай тулгана уу.</p></details>`;
 }
 
+// ===== Эх сурвалж ба шинэлэг байдлын хүснэгт (нүүр хуудас) — зөвхөн өгөгдөлд байгаа огноог харуулна, зохиохгүй =====
+function renderSrcFresh() {
+  const el = $("src-tab"); if (!el) return;                                                         // хүснэгт байхгүй бол алгасна
+  const M = MACRO || {}, F = AN?.finance || {}, d = v => v == null || v === "" ? "" : String(v);   // огноог текст болгоно (хоосон бол "")
+  const u = t => d(t).slice(0, 10);                                                                // татсан огноо: зөвхөн өдөр (УБ цагаар бичигдсэн тул зөв), утсанд богино
+  const R = [   // [үзүүлэлт, эх сурвалжийн нэр, албан холбоос, өгөгдлийн хугацаа, шинэчилсэн, очих таб]
+    ["Ханш (1 USD)", "Монголбанк", "https://www.mongolbank.mn/mn/currency-rates", d(M.fx?.date), u(M.updated), "dash"],   // өдрийн албан ханш
+    ["Бодлогын хүү", "Монголбанк · ҮСХ", "https://www.mongolbank.mn", AN?.policy?.since ? d(AN.policy.since) + " шийдвэр" : d(M.policy_rate?.period), u(M.updated), "fin"],   // сүүлийн шийдвэрийн огноо
+    ["Инфляц (жилийн)", "ҮСХ (1212.mn)", "https://www.1212.mn", d(M.cpi_yoy?.period), u(M.updated), "prices"],   // ИҮИ сараар
+    ["Шатахуун (АИ-92)", "ҮСХ · долоо хоногийн үнэ", "https://www.1212.mn", AN?.fuel?.now_since ? d(AN.fuel.now_since) + " долоо хоног" : d(AN?.fuel?.period), u(AN?.updated), "prices"],   // ҮСХ долоо хоногийн үнэ
+    ["Валютын нөөц", "Монголбанк", "https://www.mongolbank.mn/mn/international-reserves", d(M.reserves?.period), u(M.updated), "fin"],   // сарын нөөц
+    ["Зээл, хадгаламж", "Монголбанк (stat.mongolbank.mn)", "https://stat.mongolbank.mn", d(F.loans?.period || F.deposit?.period), u(AN?.updated), "fin"],   // банкны статистик
+    ["Төсвийн гүйцэтгэл", "ҮСХ · Сангийн яам", "https://www.1212.mn", F.budget?.period ? d(F.budget.period) + " хүртэл" : "", u(AN?.updated), "state"],   // оны эхнээс өссөн дүн
+    ["2027 оны төсөв", "УИХ (parliament.mn)", "https://www.parliament.mn", B27.approved ? d(B27.approved) + " батлагдсан" : "", d(B27.updated), "state"],   // батлагдсан хууль
+    ["Улсын өр", "Сангийн яам · ҮСХ", "https://mof.gov.mn", d(F.debt?.period), u(AN?.updated), "fin"],   // улирлын өр
+    ["Гадаад бонд", "Сангийн яам · Монголбанк", "https://mof.gov.mn", "", AN?.bonds?.checked ? d(AN.bonds.checked) + " шалгасан" : "", "fin"],   // жагсаалтыг гараар шалгадаг
+    ["Хүн ам", "ҮСХ (1212.mn)", "https://www.1212.mn", AN?.demo?.year ? d(AN.demo.year) + " он" : "", u(AN?.updated), "pop"],   // оны эцсийн хүн ам
+    ["Тендер", "Шилэн данс", "https://shilendans.gov.mn", (TLATEST.months || []).length ? TLATEST.months.join(", ") + " сар" : "", d(TLATEST.updated), "tender"],   // сүүлийн тендерийн тайлан
+    ["Шилэн данс (төлбөр)", "Шилэн данс", "https://shilendans.gov.mn", SHTOP.from && SHTOP.to ? d(SHTOP.from) + " – " + d(SHTOP.to) : "", d(SHTOP.updated), "state"],   // төрийн данснаас хийсэн төлбөр
+    ["УИХ гишүүдийн мэдүүлэг", "parliament.mn · ХАСХОМ (xacxom.iaac.mn)", "https://xacxom.iaac.mn", "", d(MPS.updated), "mps"],   // ашиг сонирхлын мэдүүлэг
+    ["Нээлттэй өгөгдөл", "opendata.mn", "https://opendata.mn", "", d(ODS.updated), "state"],   // Засгийн газрын нээлттэй өгөгдөл
+  ];
+  const tabs = new Set([...document.querySelectorAll(".tab[data-p]")].map(b => b.dataset.p));   // байгаа табууд (байхгүй таб руу холбохгүй)
+  el.innerHTML = `<tr><th>Үзүүлэлт · эх сурвалж</th><th>Хугацаа</th><th>Шинэчилсэн</th></tr>` + R.map(([k, s, u, p, w, t]) => {   // толгой мөр + мөр бүр
+    const last = (p.match(/\d{4}-\d{2}(?:-\d{2})?/g) || []).at(-1) || p;                          // хүрээ бол сүүлийн огноог авна
+    const old = p && staleMonths(last) > 6;                                                        // 6 сараас хуучин үе эсэх
+    return `<tr><td>${tabs.has(t) ? `<a href="#" data-go="${t}"><b>${esc(k)}</b></a>` : `<b>${esc(k)}</b>`}<span class="s"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a></span></td>` +   // нэр (таб руу) + эх сурвалжийн холбоос
+      `<td class="d">${p ? esc(p) : "—"}${old ? " ⏳" : ""}</td><td class="d">${w && w !== "—" ? esc(w) : "—"}</td></tr>`; }).join("");   // огноо байхгүй бол «—»
+  el.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); goTab(a.dataset.go); });   // дарахад тухайн таб руу очно
+}
 renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderSup(); renderOd(); renderB27(); renderHome();
+renderSrcFresh();   // эх сурвалжийн хүснэгтийг бөглөнө
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт:</b> ${esc(AN.advice_top[0])} <a href="#" onclick="goTab('adv');return false" style="white-space:nowrap">Бүх дүгнэлт, зөвлөмж →</a>`;   // давхардуулахгүй: 1 мөр + «Зөвлөмж» руу холбоос
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
@@ -3812,7 +3848,7 @@ function renderStTiles() {
 try { renderStTiles(); renderMap(); } catch (e) { console.error(e); }
 
 // Хөнгөн хувилбар: гишүүдийн өгөгдлийг хуудас нээгдсэний дараа ар талд нь татна
-if (!(MPS.members || []).length) setTimeout(() => fetch("data/officials.json").then(r => r.json()).then(d => { MPS = d; try { renderMps(); } catch (e) {} }).catch(() => {}), 800);
+if (!(MPS.members || []).length) setTimeout(() => fetch("data/officials.json").then(r => r.json()).then(d => { MPS = d; try { renderMps(); } catch (e) {} try { renderSrcFresh(); } catch (e) {} }).catch(() => {}), 800);   // хожуу ачаалсны дараа эх сурвалжийн хүснэгтийн огноог шинэчилнэ
 
 // ===== Нэр томьёоны тайлбар (дарахад гарна) — Our World in Data-гийн «details on demand» санаагаар =====
 const TIPS = {
