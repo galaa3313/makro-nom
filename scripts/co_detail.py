@@ -10,6 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # репо�
 OUT = os.path.join(ROOT, "data", "co")                                 # гаралтын хавтас
 REG7 = re.compile(r"^\d{7}$")                                          # хуулийн этгээдийн регистр = 7 орон
 DAY = re.compile(r"^20[12]\d-[01]\d-[0-3]\d$")                          # зөв огноо (2010–2029)
+PRD = re.compile(r"(?<![А-ЯӨҮЁA-Z])[А-ЯӨҮЁ]{2}\s?\d{8}\b")                # иргэний РД (2 үсэг + 8 орон) — утгаас нууна
+PNM = re.compile(r"(?<![А-ЯӨҮЁа-яөүё])([А-ЯӨҮЁ])\.\s?[А-ЯӨҮЁ][А-ЯӨҮЁа-яөүё]{2,}")   # «Б.Нэр» хэлбэрийн хувь хүний нэр — утгаас нууна
 TODAY = dt.date.today().isoformat()                                    # өнөөдөр (ирээдүйн огноог шүүнэ)
 KEEP = 300                                                             # компани тутамд хадгалах сүүлийн гүйлгээ
 
@@ -40,6 +42,7 @@ def main(dirs):
         if not DAY.match(day) or day > TODAY: continue                   # эвдэрсэн, ирээдүйн огноотой мөрийг алгасна
         payer = (r.get("name") or "").strip()                            # төлсөн төрийн байгууллага
         what = re.sub(r"\s+", " ", (r.get("Гүйлгээний утга") or "")).strip()[:110]            # гүйлгээний утга (богиносгоно)
+        what = PNM.sub(r"\1.***", PRD.sub("[РД]", what))                 # иргэний РД, нэрийг гүйлгээний утгаас нууна (хувийн мэдээлэл)
         key = (reg, day, r.get("registerNo"), amt, what)                 # ижил гүйлгээ олон zip-д давтагдана
         if key in seen: continue
         seen.add(key)

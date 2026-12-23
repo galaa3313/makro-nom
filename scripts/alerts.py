@@ -245,7 +245,7 @@ def tg_send(text):
                               json={"chat_id": chat, "text": text[:4000], "disable_web_page_preview": True}, timeout=30)
             print("Telegram", "OK" if r.ok else f"алдаа {r.status_code}")
         except Exception as e:
-            print("Telegram алдаа:", e, file=sys.stderr)
+            print("Telegram алдаа:", type(e).__name__, file=sys.stderr)  # алдааны текстэд URL доторх токен орж болзошгүй тул зөвхөн төрлийг хэвлэнэ
 
 
 def telegram(lines):

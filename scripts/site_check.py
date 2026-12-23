@@ -406,6 +406,7 @@ async def worker_drill(browser, tabs, store):
           T.wage_ods=q(()=>ODS.wage.national);
           T.wage_q=q(()=>(AN.regions||[]).find(r=>r.region==='Total').wq);   // AN цалингийн хугацаа (жнь 2026-3)
           T.wage_ods_q=q(()=>ODS.wage.q);                                       // ODS цалингийн хугацаа (жнь 2025-2)
+          T.an_rate=q(()=>AN.policy.current);                                  // хуудсанд суусан AN.policy.current (9-р шалгалтад)
           T.debt_gdp=q(()=>{const r=(AN.state.rows||[]).filter(x=>x.debt_gdp!=null);return r.length?r[r.length-1].debt_gdp:null});
           return T}""")
     finally:
@@ -532,6 +533,71 @@ def consistency(store):
             add("WARN", "4.consistency", f"{name}: хуудсан дээр шошго+тоо хэлбэрээр олдсонгүй (regex-ээ шалга)")
 
 
+# ---------- 9. Бодлогын хүү Монголбанкнаас хоцроогүй эсэх ----------
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # репогийн үндэс (scripts/-ийн эцэг)
+POLICY_JSON = os.environ.get("POLICY_JSON", os.path.join(REPO, "data", "policy_rate.json"))   # Монголбанкны хүүний файл (тестэд орчноор сольж болно)
+ANALYSIS_JSON = os.environ.get("ANALYSIS_JSON", os.path.join(REPO, "data", "analysis.json"))  # шинжилгээний файл (тестэд орчноор сольж болно)
+POLICY_MAX_AGE_D = 14                                                        # "fetched" огнооны зөвшөөрөгдөх нас (хоног)
+
+
+def to_date(s):
+    """'YYYY-MM-DD' текстийг date болгоно; буруу бол None."""
+    from datetime import date                                                # огнооны төрөл
+    try:
+        return date.fromisoformat(str(s)[:10])                               # эхний 10 тэмдэгт = огноо
+    except (ValueError, TypeError):                                          # формат буруу
+        return None
+
+
+def policy_fresh(store):
+    """policy_rate.json (Монголбанк)-ийн сүүлийн хүүг analysis.json болон хуудасны тексттэй харьцуулна."""
+    from datetime import date                                                # өнөөдрийн огноо
+    chk = "9.policy"                                                         # шалгалтын нэр
+    if not os.path.exists(POLICY_JSON):                                      # файл алга → WARN (FAIL биш)
+        add("WARN", chk, "Монголбанкны бодлогын хүүний файл алга (ҮСХ-оор)"); return
+    try:
+        with open(POLICY_JSON, encoding="utf-8") as f:                       # Монголбанкны файл
+            pr = json.load(f)
+        with open(ANALYSIS_JSON, encoding="utf-8") as f:                     # шинжилгээний файл
+            pol = (json.load(f) or {}).get("policy") or {}                   # "policy" хэсэг
+    except Exception as e:                                                   # уншиж чадсангүй → FAIL
+        add("FAIL", chk, f"файл уншиж чадсангүй: {type(e).__name__}: {str(e)[:120]}"); return
+    latest = pr.get("latest") or {}                                          # сүүлийн шийдвэр
+    rate, eff = latest.get("rate"), to_date(latest.get("effective_from"))    # хүү, хүчинтэй огноо
+    if rate is None or eff is None:                                          # бүтэц дутуу → FAIL
+        add("FAIL", chk, f"policy_rate.json latest дутуу: {latest}"); return
+    cur, since = pol.get("current"), to_date(pol.get("since"))               # analysis.json-ийн утга, огноо
+    fails = []                                                               # FAIL шалтгаанууд
+    if cur is None or abs(float(cur) - float(rate)) > 1e-9:                  # хүү таарахгүй
+        fails.append(f"analysis.json policy.current={cur} ≠ Монголбанк {rate}% ({latest.get('effective_from')})")
+    if since is None or since < eff:                                         # огноо хуучин
+        fails.append(f"policy.since={pol.get('since')} < Монголбанкны effective_from={latest.get('effective_from')}")
+    an = (store.get("truth") or {}).get("an_rate")                           # хуудсанд суусан AN.policy.current
+    if an is not None and abs(float(an) - float(rate)) > 1e-9:               # бүтээсэн хуудас хуучин өгөгдөлтэй
+        fails.append(f"хуудасны AN.policy.current={an} ≠ Монголбанк {rate}%")
+    shown = []                                                               # хуудсан дээр харагдсан хүүнүүд
+    for p, t in (store.get("text") or {}).items():                           # pane бүрийн текст
+        if p in CODE_PANES:                                                  # код/баримт табыг алгасна
+            continue
+        for m in re.finditer(r"Бодлогын хүү" + SEP + N + r"\s?%", t, re.I):  # «Бодлогын хүү 12.5%» хэлбэр
+            before = t[max(0, m.start() - 25):m.start()].split("\n")[-1].lower()  # шошгын өмнөх текст
+            if re.search(r"хүлээгдэх|таамаг|зохистой|тейлор|өмнөх|хуучин|зорилт", before):  # таамаг/өмнөх → алгасна
+                continue
+            shown.append((p, to_num(m.group("v"))))                          # (таб, утга)
+    off = sorted({f"{p}: {v}%" for p, v in shown if abs(v - float(rate)) > 0.05})  # Монголбанкнаас зөрсөн харагдац (давхардалгүй)
+    if off:                                                                  # хуудсан дээр хуучин хүү
+        fails.append(f"хуудсан дээр өөр хүү: {', '.join(off[:6])}")
+    if fails:                                                                # аль нэг нь зөрсөн → FAIL
+        add("FAIL", chk, "Бодлогын хүү хоцорсон: " + " | ".join(fails)); return
+    fetched = to_date(pr.get("fetched"))                                     # татсан огноо
+    age = (date.today() - fetched).days if fetched else None                 # хэдэн хоногийн өмнө
+    page = f", хуудсан дээр {len(shown)} газар" if shown else ", хуудасны текстээс олдсонгүй"  # хуудасны дүн
+    if age is None or age > POLICY_MAX_AGE_D:                                # хуучирсан/огноогүй → WARN
+        add("WARN", chk, f"policy_rate.json fetched={pr.get('fetched')} — {age} хоног (> {POLICY_MAX_AGE_D}); хүү {rate}% таарч байна{page}")
+    else:                                                                    # бүгд зөв → PASS
+        add("PASS", chk, f"Бодлогын хүү {rate}% ({latest.get('effective_from')}-ээс) = analysis.json, since={pol.get('since')}, fetched {age} хоногийн өмнө{page}")
+
+
 # ---------- Гол урсгал ----------
 async def main():
     t0 = time.time()                                                         # эхлэх цаг
@@ -575,6 +641,7 @@ async def main():
     if not any(c == "6.dark" for _, c, _ in RESULTS):
         add("PASS", "6.dark", "Бараан горимд цагаан дэвсгэр олдсонгүй")
     consistency(store)                                                       # 4-р шалгалт
+    policy_fresh(store)                                                      # 9-р шалгалт: бодлогын хүү Монголбанктай
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
         add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")

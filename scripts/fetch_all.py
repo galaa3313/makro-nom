@@ -416,7 +416,7 @@ def telegram(text):
         requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
                       json={"chat_id": chat, "text": text, "disable_web_page_preview": True}, timeout=30)
     except Exception as e:
-        print("Telegram алдаа:", e, file=sys.stderr)
+        print("Telegram алдаа:", type(e).__name__, file=sys.stderr)  # алдааны текстэд URL доторх токен орж болзошгүй тул зөвхөн төрлийг хэвлэнэ
 
 
 # --------------------------------------------------------------------

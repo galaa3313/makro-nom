@@ -89,6 +89,23 @@ OUT["policy"] = {
     "p_down": round(100 * (cond["d6"] < 0).mean(), 0) if n else None,
     "avg_up": round(float(cond.loc[cond["d6"] > 0, "d6"].mean()), 2) if n and (cond["d6"] > 0).any() else None,
 }
+OUT["policy"]["source"] = "ҮСХ"                                       # анхдагч эх сурвалж: ҮСХ-ийн хүснэгт
+# Монголбанкнаас шууд татсан бодлогын хүү (scripts/policy_rate_fetch.py → data/policy_rate.json) — шинэ бол ҮСХ-ийнхийг орлоно
+_mb_p = os.path.join(D, "policy_rate.json")                           # Монголбанкны файлын зам
+_mb = json.load(open(_mb_p, encoding="utf-8")).get("latest") if os.path.exists(_mb_p) else None   # сүүлийн шийдвэр
+_ev0 = os.path.join(D, "events.json")                                 # ҮСХ-ийн хүүг огноолох үйл явдлууд
+_nso_ev = [e for e in (json.load(open(_ev0, encoding="utf-8"))["events"] if os.path.exists(_ev0) else [])
+           if e.get("cat") == "rate" and f"{pol:g}%" in e.get("title", "")]   # ҮСХ-ийн хүүтэй таарах шийдвэрүүд
+_nso_since = max(e["date"] for e in _nso_ev) if _nso_ev else None     # ҮСХ-д тулгуурласан шийдвэрийн огноо
+_nso_period = str(P["policy_rate"].dropna().index[-1])                # ҮСХ-ийн хүснэгтийн сүүлийн сар
+if _mb and _mb.get("effective_from") and isinstance(_mb.get("rate"), (int, float)):   # файл зөв бүтэцтэй бол
+    _eff = str(_mb["effective_from"])                                 # Монголбанкны хүчин төгөлдөр огноо
+    _newer = (_eff >= _nso_since) if _nso_since else (float(_mb["rate"]) == pol or _eff[:7] >= _nso_period)   # ҮСХ-ээс хоцроогүй эсэх
+    if _newer:                                                        # шинэ буюу ижил бол Монголбанкныхыг авна
+        OUT["policy"]["current"] = float(_mb["rate"])                 # одоогийн бодлогын хүү (Монголбанк)
+        OUT["policy"]["real"] = round(float(_mb["rate"]) - pi, 2)     # бодит хүүг дахин тооцно
+        OUT["policy"]["source"] = "Монголбанк"                        # эх сурвалж
+        OUT["policy"]["effective_from"] = _eff                        # хүчин төгөлдөр болсон огноо
 # Зээлийн хүү (₮ ба валют) — бодлогын хүүтэй зөрүү
 lr = load_ex("loan_rates")
 mnt = ex_series(lr, Indicators="Domestic currency")
@@ -821,6 +838,9 @@ OUT["policy"]["period"] = str(P["policy_rate"].dropna().index[-1])    # ҮСХ-�
 OUT["policy"]["since"] = max(e["date"] for e in _pe) if _pe else None  # шийдвэрийн огноо
 OUT["policy"]["label"] = (f"{OUT['policy']['current']:g}% · {OUT['policy']['since']}-ны шийдвэрээс (ҮСХ {OUT['policy']['period']} хүртэл баталгаажсан)"
                           if _pe else f"{OUT['policy']['current']:g}% · ҮСХ {OUT['policy']['period']}")   # картын шошго
+if OUT["policy"]["source"] == "Монголбанк":                           # Монголбанкнаас шууд авсан бол
+    OUT["policy"]["since"] = OUT["policy"]["effective_from"]          # шийдвэрийн огноо = хүчин төгөлдөр болсон өдөр
+    OUT["policy"]["label"] = f"{OUT['policy']['current']:g}% · {OUT['policy']['since']}-ны шийдвэрээс (Монголбанк)"   # картын шошго (ижил хэлбэр)
 for g in goods:                                                       # бараа бүрт 36 сарын жижиг график
     s = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": g["key"]})
     if s is not None:

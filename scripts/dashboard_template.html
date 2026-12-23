@@ -612,6 +612,7 @@
     <p class="sub">Шилэн данс (улсаас авсан төлбөр), ТОП-100, тендерийн хар жагсаалт, ашигт малтмал олборлогчдын бүртгэлээс нэр эсвэл регистрээр хайна.</p>
     <input id="co-q" type="search" placeholder="Компанийн нэр эсвэл регистр… (жишээ: Таван толгой)" autocomplete="off" style="width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px">
     <div id="co-res" style="margin-top:10px"></div>
+    <div id="co-lic"></div>                                                 <!-- хар жагсаалтын (opendata.mn 168) лицензийн мөр, JS бөглөнө -->
   </div>
   <div class="card" id="od"></div>
   <p class="sub">Улсын орлого, зарлага, өр, хөрөнгийг компанийн санхүүгийн тайлан шиг жил жилээр харна. ҮСХ, Монголбанк, Сангийн яам, УИХ-ын албан тоо · автоматаар шинэчлэгдэнэ.</p>
@@ -2818,10 +2819,10 @@ function mpProfile(id) {
   // 2) Ирц
   if (A) {
     const seg = [["Ирсэн", A[1], "var(--good)"], ["Томилолт", A[2], "var(--acc)"], ["Эмнэлэг", A[3], "#8a5cc2"], ["Чөлөө", A[4], "var(--hl)"], ["Шалтгаан бүртгэгдээгүй", A[5], "var(--bad)"]];
-    h += `<h3>🏛 Нэгдсэн хуралдааны ирц</h3><p class="sub">${esc(ODS.attend.from)} – ${esc(ODS.attend.to)}, ${ses} хуралдаан · эх сурвалж: УИХ-ын Тамгын газар (opendata.mn 226)</p>
+    h += `<h3>🏛 Нэгдсэн хуралдааны ирц${odTo(ODS.attend.to)}</h3><p class="sub">${esc(ODS.attend.from)} – ${esc(ODS.attend.to)}, ${ses} хуралдаан · эх сурвалж: УИХ-ын Тамгын газар (opendata.mn 226)</p>
       <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0">${seg.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("")}</div>
       <div class="legend">${seg.map(([k, v, c]) => `<span><b style="color:${c}">■</b> ${k}: <b>${v}</b></span>`).join("")}</div>
-      <p class="sub">«Шалтгаан бүртгэгдээгүй» гэдэг нь ирсэн цаг ч, томилолт/чөлөөний тэмдэглэл ч өгөгдөлд байхгүй тохиолдол. Тасалсан гэж батлахгүй.</p>`;
+      <p class="sub">«Шалтгаан бүртгэгдээгүй» гэдэг нь ирсэн цаг ч, томилолт/чөлөөний тэмдэглэл ч өгөгдөлд байхгүй тохиолдол. Тасалсан гэж батлахгүй.</p>${odLic("attend")}`;   // гарчигт хугацааны тэмдэг, доор нь лиценз (opendata.mn 226)
   }
   if (!Y.length) { sheet(h + `<p>ХАСХОМ мэдүүлэг олдсонгүй.</p>`); return; }
   // 3) Гол дүн (сүүлийн он)
@@ -2906,12 +2907,22 @@ function loadSupAll() {          // бүх жагсаалтыг (≈3 MB) зөв
 }
 
 // ===== 20в. opendata.mn — хар жагсаалт, тендер, УИХ-ын ирц, ТОП-100, цалин =====
+// opendata.mn-ийн лицензийн жижиг мөр (лиценз, дугаарыг өгөгдлөөс авна)
+function odLic(k) {
+  const s = ODS.src?.[k]; if (!s?.license) return "";                          // эх сурвалжийн мэдээлэл байхгүй бол харуулахгүй
+  const nd = /NC-ND/.test(s.license);                                           // арилжааны бус + өөрчлөхгүй нөхцөлтэй эсэх
+  return `<p class="sub" style="font-size:11.5px;margin:4px 0">⚖️ Лиценз: <b>${esc(s.license)}</b> (<a href="${esc(s.url || "https://opendata.mn")}" target="_blank" rel="noopener">opendata.mn ${esc(s.id)}</a>)${nd ? " — арилжааны бус, өөрчлөхгүй ашиглана" : ""}</p>`;   // мөрийн HTML
+}
+// Өгөгдөл хэдий хүртэлх хугацааных вэ гэдгийг гарчгийн хажууд тэмдэглэнэ: «📅 2025-09 хүртэл»
+function odTo(t) {
+  return t ? ` <span class="oldb" style="font-size:11.5px;vertical-align:middle" title="Одоогийн өгөгдөл биш — эх сурвалж зөвхөн энэ хугацаа хүртэл нийтэлсэн">📅 ${esc(String(t).slice(0, 7))} хүртэл</span>` : "";   // огноо байхгүй бол хоосон
+}
 let OD_T = "black";
 function renderOd() {
   const el = $("od"); if (!el) return;
   if (!ODS.src) { el.hidden = true; return; }
   const S = ODS.src, T = [["black", "⛔ Хар жагсаалт"], ["tender", "🏗 Тендер"], ["attend", "🏛 УИХ-ын ирц"], ["top100", "🏆 ТОП-100 компани"], ["wage", "💼 Цалин"]].filter(([k]) => ODS[k]);
-  const srcLine = k => S[k] ? `<p class="sub">Эх сурвалж: ${esc(S[k].org)} · <a href="https://opendata.mn/apiv1/file/${S[k].id}?fileType=json&section=1" target="_blank" rel="noopener">opendata.mn API ↗</a> · лиценз ${esc(S[k].license)} · татсан ${esc(S[k].updated)}</p>` : "";
+  const srcLine = k => S[k] ? `<p class="sub">Эх сурвалж: ${esc(S[k].org)} · <a href="https://opendata.mn/apiv1/file/${S[k].id}?fileType=json&section=1" target="_blank" rel="noopener">opendata.mn API ↗</a> · татсан ${esc(S[k].updated)}</p>${odLic(k)}` : "";   // лицензийг тусдаа мөрөөр (NC-ND бол нөхцөлтэй нь)
   const tb = (h, rows) => `<div style="overflow-x:auto"><table class="ttb"><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
   let body = "";
   if (OD_T === "black") {
@@ -2939,7 +2950,8 @@ function renderOd() {
     body = `<p>${esc(qLbl(W.q))}: <b>улсын дундаж цалин ${Number(W.national).toLocaleString("en")} мянган ₮</b> <span class="sub">(${esc(W.def || W.wage_def || "салбаруудын сарын дундаж, ҮСХ → opendata.mn")})</span>.</p>${AW?.wage && AW.wq !== W.q ? `<p class="sub">Анхаар: нүүр хуудас, «Хүн ам» табын ${fmt(AW.wage, 1)} мянган ₮ нь өөр хугацааных — ${esc(qLbl(AW.wq))}.</p>` : ""}
       ${tb(["Салбар", "Сарын дундаж цалин (мянган ₮)"], W.sectors.map(([k, v]) => [esc(k), `<b>${Number(v).toLocaleString("en")}</b>`]))}`;
   }
-  el.innerHTML = `<h3 style="font-size:16px">📂 Засгийн газрын нээлттэй өгөгдөл (opendata.mn) — өдөрт 2 удаа шинэчлэгдэнэ</h3>
+  // ирцийн таб дээр гарчгийн хажууд «📅 … хүртэл» тэмдэг (ODS.attend.to-оос)
+  el.innerHTML = `<h3 style="font-size:16px">📂 Засгийн газрын нээлттэй өгөгдөл (opendata.mn) — өдөрт 2 удаа шинэчлэгдэнэ${OD_T === "attend" ? odTo(ODS.attend.to) : ""}</h3>
     <div class="sortbar">${T.map(([k, l]) => `<button class="chip${k === OD_T ? " on" : ""}" data-od="${k}">${l}</button>`).join("")}</div>
     ${body}${srcLine(OD_T)}
     <p class="sub">Мөн татагдаж буй: ашигт малтмал олборлогч ${ODS.mining_orgs?.n ?? "—"}, тусгай зөвшөөрөл ${ODS.licenses?.n ?? "—"}, татан буугдсан байгууллага ${(ODS.liquidated?.n ?? 0).toLocaleString("en")} мөр.</p>`;
@@ -3374,6 +3386,7 @@ function coSearch() {
   el.innerHTML = `<p class="sub">${hit.length.toLocaleString("en")} илэрц${hit.length > 30 ? " — эхний 30-г харуулав, нэрээ нарийвчилна уу" : ""} · нийт ${CO.n.toLocaleString("en")} байгууллага · ${esc(CO.updated)}</p>` + top.map(coRow).join("");
   el.querySelectorAll("[data-co]").forEach(b => b.onclick = () => coDetail(b.dataset.co, b.dataset.con));   // задаргааны товч → цонх нээнэ
 }
+if ($("co-lic")) $("co-lic").innerHTML = odLic("black");                     // хар жагсаалтын өгөгдлийн лиценз (opendata.mn 168)
 if ($("co-q")) { let t; $("co-q").oninput = () => { clearTimeout(t); t = setTimeout(coSearch, 200); }; }
 
 // ===== Компанийн төрөөс авсан төлбөрийн задаргаа (Шилэн данс, маягт 1116) =====
