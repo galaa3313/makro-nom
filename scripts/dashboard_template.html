@@ -642,7 +642,15 @@
   <div class="card"><h3 style="font-size:16px">📈 Хүн ам: өнгөрсөн ба ирээдүй (2050 хүртэл)</h3><div id="dm-line"></div>
     <p class="sub">Хатуу шугам = бодит (ҮСХ), тасархай = ҮСХ-ны албан ёсны төсөөлөл. Ногоон = хотын хүн ам.</p></div>
   <div class="card"><h3 style="font-size:16px">🔺 Насны пирамид (<span id="dm-pyr-y"></span>)</h3><div id="dm-pyr"></div>
-    <details class="box" style="font-size:13px"><summary><b>Пирамидыг хэрхэн унших вэ?</b></summary><p>Зүүн = эрэгтэй, баруун = эмэгтэй, доороос дээш = залуугаас ахмад руу. Доод хэсэг нарийсах = төрөлт буурч байна → 15–20 жилийн дараа ажиллах хүч цөөрнө. Дээд хэсэг өргөсөх = ахмад нэмэгдэнэ → тэтгэврийн зардал өснө.</p></details></div>
+    <details class="box" style="font-size:13px"><summary><b>Пирамидыг хэрхэн унших вэ?</b></summary><p>Мөр бүр = 5 насны бүлэг. Зүүн тал = эрэгтэй, баруун тал = эмэгтэй. Доороос дээш = залуугаас ахмад руу. Баганын урт = тухайн насны хүний тоо.</p><p><b>Томьёо:</b> доод мөр богиносох = сүүлийн жилүүдэд төрөлт буурсан → 15 жилийн дараа ажиллах насанд цөөн хүн орно. Дээд мөрүүд уртсах = ахмад нэмэгдэнэ → тэтгэврийн зардал өснө.</p></details></div>
+  <div class="card" id="dm-out-card"><h3 style="font-size:16px">🔮 Ирээдүй: төрөлт ба ажиллах хүч (2050 хүртэл)</h3>
+    <p class="sub" id="dm-out-sub"></p>
+    <div class="dtiles" id="dm-out-tiles" style="margin:8px 0 12px"></div>
+    <h4 style="margin:6px 0">👶 Жилд төрөх хүүхэд: бодит ба 3 хувилбар</h4><div id="dm-out-births"></div>
+    <div id="dm-out-leg1" class="sub" style="margin:4px 0 12px"></div>
+    <h4 style="margin:6px 0">💼 Ажиллах насны (15–64) хүн ам: 3 хувилбар</h4><div id="dm-out-wa"></div>
+    <div id="dm-out-leg2" class="sub" style="margin:4px 0 8px"></div>
+    <details class="box" style="font-size:13px"><summary><b>Яаж тооцоолсон бэ?</b></summary><p id="dm-out-note"></p></details></div>
   <div class="card"><h3 style="font-size:16px">👛 Дундаж өрхийн төсөв (<span id="dm-hh-y"></span>, сард)</h3><div id="dm-hh"></div>
     <p class="sub">ҮСХ, Өрхийн нийгэм эдийн засгийн судалгаа. Амьжиргааны доод түвшин: <span id="dm-ms"></span></p></div>
   <h2 style="margin-top:16px">🗺 Аймаг, нийслэлээр</h2>
@@ -782,7 +790,7 @@ function lineChart(el, xs, series, opt = {}) {
     const p = e.touches ? e.touches[0] : e, r = svg.getBoundingClientRect();
     const i = Math.round(((p.clientX - r.left) / r.width * W - L) / (W - L - R) * (n - 1));
     if (i < 0 || i >= xs.length) { tip.style.display = "none"; return; }
-    tip.innerHTML = `<b>${xs[i]}</b><br>` + series.map(se => `${se.name}: ${fmt(se.y[i], opt.dec || 0)}`).join("<br>");
+    tip.innerHTML = `<b>${opt.yearly ? String(xs[i]).slice(0, 4) : xs[i]}</b><br>` + series.filter(se => se.y[i] != null).map(se => `${se.name}: ${fmt(se.y[i], opt.dec || 0)}`).join("<br>");   // жилийн графикт зөвхөн он
     tip.style.display = "block"; tip.style.left = Math.min(p.clientX + 12, innerWidth - 150) + "px"; tip.style.top = (p.clientY - 50) + "px";
   };
   svg.addEventListener("mousemove", show); svg.addEventListener("touchstart", show, {passive: true});
@@ -2118,6 +2126,34 @@ function popLine(el, D) {
   el._w = el.clientWidth;                                                    // зурсан өргөнийг санана
 }
 
+// Ирээдүйн хүн ам зүй: төрөлтийн 3 хувилбар → ажиллах насны хүн ам (analysis.py → demo.outlook)
+function demoOutlook(D) {
+  const O = D.outlook; if (!O || !$("dm-out-card")) return;                           // өгөгдөлгүй бол алгасна
+  const g = O.gap, C = {proj: "#94a3b8", flat: "#2a78d6", down: "#dc2626"};             // хувилбарын өнгө
+  const NM = {proj: "ҮСХ-ны албан төсөөлөл", flat: "Одоогийн түвшинд тогтворжвол", down: "Бууралт 2030 хүртэл үргэлжилбэл"};   // хувилбарын нэр
+  $("dm-out-sub").innerHTML = `${g.year} онд <b>${fmt(g.actual)}</b> хүүхэд төрсөн. ҮСХ-ны төсөөлөлд ${fmt(g.proj)} гэж тооцсон байсан → бодит нь <b style="color:var(--bad)">${g.pct}%</b>. Тиймээс албан төсөөлөл ирээдүйн ажиллах хүчийг хэтрүүлж магадгүй.`;
+  const iY = y => O.years.indexOf(y), L = k => O.wa[k][O.years.length - 1];            // оны байрлал, 2050 оны утга
+  $("dm-out-tiles").innerHTML = [
+    ["Төрөлт (" + g.year + ")", fmt(g.actual), `2014 оны оргилоос ${fmt(100 * (g.actual / Math.max(...O.births_hist.map(x => x[1])) - 1), 0)}%`],
+    ["Ажиллах насны оргил", O.peak.down + " он", "бууралт үргэлжилбэл, түүнээс хойш цөөрнө"],
+    ["2050: 15–64 насны хүн", fmt(L("flat") / 1e6, 2) + "–" + fmt(L("proj") / 1e6, 2) + " сая", `бууралтын хувилбарт ${fmt(L("down") / 1e6, 2)} сая`],
+    ["Ахмад (65+) 2025 → 2050", fmt(O.old["2025"] / 1e3, 0) + " → " + fmt(O.old["2050"] / 1e3, 0) + " мянга", `${fmt(O.old["2050"] / O.old["2025"], 1)} дахин өснө (ҮСХ)`],
+  ].map(([k, v, t]) => `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`).join("");
+  // 1) Төрөлт: бодит (1990–) + 3 хувилбар
+  const y0 = O.births_hist[0][0], xs = []; for (let y = y0; y <= 2050; y++) xs.push(y + "-01");   // оны тэнхлэг
+  const ser = (pairs) => xs.map(x => { const p = pairs.find(q => q[0] == +x.slice(0, 4)); return p ? p[1] : null; });   // [он, утга] → цуваа
+  lineChart($("dm-out-births"), xs, [
+    {name: "Бодит", y: ser(O.births_hist), color: "var(--ink)", width: 2.5},
+    ...["proj", "flat", "down"].map(k => ({name: NM[k], y: ser(O.births[k]), color: C[k], dash: "6 4"}))], {yearly: true});
+  $("dm-out-leg1").innerHTML = `<b style="color:var(--ink)">━ Бодит</b> · ` + ["proj", "flat", "down"].map(k => `<b style="color:${C[k]}">┅ ${NM[k]}</b>`).join(" · ");
+  // 2) Ажиллах насны хүн ам
+  const xw = O.years.map(y => y + "-01");
+  lineChart($("dm-out-wa"), xw, ["proj", "flat", "down"].map(k => ({name: NM[k], y: O.wa[k], color: C[k], width: k === "proj" ? 2 : 2.5, dash: k === "proj" ? "6 4" : ""})), {yearly: true});
+  $("dm-out-leg2").innerHTML = ["proj", "flat", "down"].map(k => `<b style="color:${C[k]}">${k === "proj" ? "┅" : "━"} ${NM[k]}</b> (оргил ${O.peak[k]})`).join(" · ") +
+    `<br>Өнөөдөр төрж буй хүүхэд 15 жилийн дараа (≈${g.year + 15} оноос) ажиллах насанд орно — төрөлтийн бууралт ажиллах хүчинд тэр үеэс нөлөөлнө.`;
+  $("dm-out-note").textContent = O.note + " Эх сурвалж: ҮСХ — хүн амын төсөөлөл 2020–2050, төрөлтийн бүртгэл.";
+}
+
 // ===== 17. Хүн ам зүй: картууд, түүх+төсөөлөл, пирамид, өрхийн төсөв =====
 function renderDemo() {
   const D = AN?.demo; if (!D?.pop) return;
@@ -2136,14 +2172,24 @@ function renderDemo() {
   $("dm-ins").innerHTML = (D.insights || []).map(x => `<li>${esc(x)}</li>`).join("");
   // Түүх + төсөөлөл (SVG шугам) — жинхэнэ пикселийн өргөнөөр зурна, үсэг томрохгүй
   popLine($("dm-line"), D);
-  // Насны пирамид
+  // Насны пирамид — насны 3 үе шатаар өнгө ялгаж, дээр нь нийлбэр харуулна
   const P = D.pyr; $("dm-pyr-y").textContent = P.year;
-  const pm = Math.max(...P.rows.flatMap(r => [r[1] || 0, r[2] || 0])) || 1;
-  $("dm-pyr").innerHTML = P.rows.slice().reverse().map(r => `<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:4px;font-size:12px;margin:1px 0">
-    <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px"><span class="sub">${fmt((r[1] || 0) / 1e3, 0)}</span><div style="height:12px;width:${100 * (r[1] || 0) / pm}%;background:#2a78d6;border-radius:3px 0 0 3px"></div></div>
-    <div style="text-align:center">${esc(r[0])}</div>
-    <div style="display:flex;align-items:center;gap:4px"><div style="height:12px;width:${100 * (r[2] || 0) / pm}%;background:#d6589a;border-radius:0 3px 3px 0"></div><span class="sub">${fmt((r[2] || 0) / 1e3, 0)}</span></div></div>`).join("") +
-    `<p class="sub" style="text-align:center">🔵 Эрэгтэй · 🔴 Эмэгтэй (мянган хүн)</p>`;
+  const pm = Math.max(...P.rows.flatMap(r => [r[1] || 0, r[2] || 0])) || 1;           // хамгийн урт багана
+  const a0 = a => parseInt(a) || 0;                                                     // бүлгийн эхний нас
+  const stg = a => a0(a) < 15 ? 0 : a0(a) < 65 ? 1 : 2;                                 // 0 = хүүхэд, 1 = ажиллах нас, 2 = ахмад
+  const STG = [["👶 Хүүхэд", "0–14", .55], ["💼 Ажиллах нас", "15–64", 1], ["👴 Ахмад", "65+", .75]];   // нэр, нас, өнгөний тод байдал
+  const tot = [0, 0, 0]; P.rows.forEach(r => tot[stg(r[0])] += (r[1] || 0) + (r[2] || 0));   // үе шат бүрийн нийт
+  const all = tot[0] + tot[1] + tot[2] || 1;
+  const big = P.rows.reduce((b, r) => ((r[1] || 0) + (r[2] || 0)) > ((b[1] || 0) + (b[2] || 0)) ? r : b, P.rows[0]);   // хамгийн олон хүнтэй бүлэг
+  $("dm-pyr").innerHTML = `<div class="dtiles" style="margin:4px 0 10px">${STG.map((x, k) => `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${x[0]} · ${x[1]}</div><div class="v">${fmt(tot[k] / 1e6, 2)} сая</div><div class="s">${fmt(100 * tot[k] / all, 0)}% нь</div></div>`).join("")}</div>
+    <div style="display:grid;grid-template-columns:1fr 54px 1fr;gap:4px;font-size:12px;font-weight:700;margin-bottom:4px"><div style="text-align:right;color:#2a78d6">👨 Эрэгтэй (мянга)</div><div style="text-align:center">Нас</div><div style="color:#d6589a">👩 Эмэгтэй (мянга)</div></div>` +
+    P.rows.slice().reverse().map(r => { const o = STG[stg(r[0])][2], hl = r === big;   // өнгөний тод байдал, хамгийн олон бүлгийг тодруулна
+      return `<div title="${esc(r[0])} нас: эрэгтэй ${fmt(r[1] || 0)}, эмэгтэй ${fmt(r[2] || 0)}" style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:4px;font-size:12px;margin:1px 0;${stg(r[0]) !== stg((P.rows[P.rows.indexOf(r) + 1] || r)[0]) ? "border-top:1px dashed var(--line);padding-top:3px;margin-top:3px" : ""}">
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px"><span class="sub">${fmt((r[1] || 0) / 1e3, 0)}</span><div style="height:13px;width:${100 * (r[1] || 0) / pm}%;background:#2a78d6;opacity:${o};border-radius:3px 0 0 3px"></div></div>
+    <div style="text-align:center;font-weight:${hl ? 800 : 500}">${esc(r[0])}${hl ? " ★" : ""}</div>
+    <div style="display:flex;align-items:center;gap:4px"><div style="height:13px;width:${100 * (r[2] || 0) / pm}%;background:#d6589a;opacity:${o};border-radius:0 3px 3px 0"></div><span class="sub">${fmt((r[2] || 0) / 1e3, 0)}</span></div></div>`; }).join("") +
+    `<p class="sub" style="margin-top:8px">★ Хамгийн олон хүнтэй бүлэг: <b>${esc(big[0])} нас</b> (${fmt(((big[1] || 0) + (big[2] || 0)) / 1e3, 0)} мянга). Цайвар = хүүхэд, тод = ажиллах нас, дунд = ахмад. Тасархай зураас = үе шатын хил.</p>`;
+  demoOutlook(D);                                                                       // ирээдүйн хувилбарын карт
   // Өрхийн төсөв
   const B = D.hh_budget; $("dm-hh-y").textContent = B.year;
   const IN = [["Wages and salaries", "Цалин"], ["Pensions and allowances", "Тэтгэвэр, тэтгэмж"], ["Income from household businesses", "Өрхийн бизнес, мал аж ахуй"], ["Other", "Бусад мөнгөн орлого"], ["Food consumption from own farming", "Өөрийн аж ахуйн хүнс"], ["Received from others free of charge", "Бусдаас үнэгүй авсан"]];
@@ -2675,7 +2721,7 @@ function renderBudHist() {
     </tbody></table></div>
     <h4 style="margin:12px 0 6px">Нэгдсэн төсвийн орлого, зарлага, тэнцэл, тухайн оны Ерөнхий сайд</h4>
     <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Он</th><th>Ерөнхий сайд (нам)</th><th class="n">Орлого</th><th class="n">Зарлага</th><th class="n">Тэнцэл</th><th class="n">ДНБ өсөлт</th><th class="n">Инфляц</th><th>Онцлох үйл явдал</th></tr></thead><tbody>
-    ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y], g = BUDHIST.growth?.[y], f = BUDHIST.infl?.[y], ev = BUDHIST.events?.years?.[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amt(b)}</td>
+    ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y], g = BUDHIST.growth?.[y], f = BUDHIST.infl?.[y], ev = BUDHIST.events?.years?.[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}${(PM.auto || []).includes(y) ? ` <span class="sub" title="Шинэ он — Ерөнхий сайдын мэдээллийг баг шалгаж баталгаажуулна">⏳ шалгагдаж байна</span>` : ""}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amt(b)}</td>
       <td class="n" style="color:${g < 0 ? "var(--bad)" : "inherit"}">${g == null ? "—" : (g > 0 ? "+" : "") + fmt(g, 1) + "%"}</td>
       <td class="n" style="color:${f >= 10 ? "var(--bad)" : "inherit"};font-weight:${f >= 10 ? 600 : 400}">${f == null ? "—" : fmt(f, 1) + "%"}</td>
       <td class="sub" style="min-width:220px">${ev ? esc(ev) : ""}</td></tr>`; }).join("")}

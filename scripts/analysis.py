@@ -1170,6 +1170,34 @@ if PL:
     if hb["inc"].get("Total income") and hb["exp"].get("Total expenditure"):
         ins.append(f"Дундаж өрх {hb['year']} онд сард {hb['inc']['Total income']:,.0f}₮ олж, {hb['exp']['Total expenditure']:,.0f}₮ зарцуулсан — орлого {'зарлагаас бага' if hb['inc']['Total income'] < hb['exp']['Total expenditure'] else 'зарлагаас их'}.")
     DEMO["insights"] = ins
+    # ── Ирээдүйн хүн ам зүй: төрөлтийн хувилбар → ажиллах насны хүн ам (тооцоолсон, дүгнэлт биш) ──
+    PJA = {k[1]: v for k, v in PJ.items() if k[0] == "Total"}                       # ҮСХ төсөөлөл: нас → {он: хүн}
+    def _band(lo, hi, y):                                                            # тухайн насны бүлгийн нийлбэр
+        return sum((v.get(str(y)) or 0) for a, v in PJA.items() if re.fullmatch(r"\d+", a) and lo <= int(a) <= hi)
+    BH = {int(y): v for y, v in (BR.get(("Total",)) or {}).items() if v}            # бодит төрөлт
+    P0 = {int(y): v for y, v in (PJA.get("0") or {}).items() if v}                   # төсөөлсөн 0 настай ≈ төрөлт
+    if P0 and BH:
+        by0 = max(BH)                                                                # сүүлийн бодит он
+        def _sc(kind):                                                               # төрөлтийн хувилбар
+            s_ = {c: BH[c] for c in BH if c >= 2021}
+            for c in range(by0 + 1, 2051):
+                s_[c] = s_[c - 1] if kind == "flat" else (s_[c - 1] * 0.95 if c <= 2030 else s_[c - 1])   # −5%/жил 2030 хүртэл, дараа нь тогтвортой
+            return s_
+        SC = {"proj": {c: P0[c] for c in P0}, "flat": _sc("flat"), "down": _sc("down")}
+        def _wa(kind, y):                                                            # 15–64 нас: ҮСХ − (төсөөлсөн − хувилбарын) төрөлтийн зөрүү (15 жилийн дараа)
+            base = _band(15, 64, y)
+            if kind == "proj": return base
+            return base - sum(P0[c] - SC[kind][c] for c in range(2021, y - 14) if c in P0 and c in SC[kind])
+        yrs = list(range(2025, 2051))
+        WA = {k: [round(_wa(k, y)) for y in yrs] for k in SC}
+        pk = {k: yrs[max(range(len(yrs)), key=lambda i: WA[k][i])] for k in WA}     # оргил он
+        DEMO["outlook"] = {
+            "years": yrs, "wa": WA, "peak": pk,
+            "births_hist": [[c, BH[c]] for c in sorted(BH) if c >= 1990],
+            "births": {k: [[c, round(v)] for c, v in sorted(SC[k].items()) if c >= by0] for k in SC},
+            "gap": {"year": by0, "actual": BH[by0], "proj": P0.get(by0), "pct": round(100 * (BH[by0] / P0[by0] - 1), 1) if P0.get(by0) else None},
+            "kids": {y: round(_band(0, 14, y)) for y in (2025, 2035, 2050)}, "old": {y: round(_band(65, 120, y)) for y in (2025, 2035, 2050)},
+            "note": "Хувилбар: «flat» = төрөлт сүүлийн жилийн түвшинд тогтворжино; «down» = 2030 хүртэл жилд −5%, дараа нь тогтвортой. Шилжилт хөдөлгөөн, нас баралтыг ҮСХ-ны төсөөллөөр авав. Тооцоолсон хувилбар — таамаг биш."}
 OUT["demo"] = DEMO
 print("15. Хүн ам зүй:", DEMO.get("pop"), DEMO.get("year"))
 

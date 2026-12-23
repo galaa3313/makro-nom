@@ -88,6 +88,13 @@ try:
                "growth": GROW, "infl": INFL,
                "events": json.load(open("data/budget_events.json", encoding="utf-8")),
                "pm": json.load(open("data/pm_list.json", encoding="utf-8"))}
+    # Шинэ он нэмэгдэхэд Ерөнхий сайдын мэдээлэл хараахан ороогүй бол сүүлийн Ерөнхий сайдыг түр тавьж, «шалгах» гэж тэмдэглэнэ
+    _pm = BUDHIST["pm"].setdefault("years", {}); _auto = []
+    for _y in BUDHIST["years"]:
+        if _y not in _pm and _pm:
+            _prev = max(k for k in _pm if k < _y) if any(k < _y for k in _pm) else None   # өмнөх хамгийн ойрын он
+            if _prev: _pm[_y] = [_pm[_prev][-1]]; _auto.append(_y)                          # тухайн оны сүүлийн Ерөнхий сайд
+    BUDHIST["pm"]["auto"] = _auto                                                          # автоматаар нөхсөн онууд
 except Exception as e:
     print("төсвийн түүх алгасав:", e); BUDHIST = {}
 html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
