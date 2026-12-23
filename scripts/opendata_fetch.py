@@ -52,6 +52,8 @@ for i, name, src, lic, mx in SETS:
         rows += part; time.sleep(1)
     if not rows:
         print("алгасав", i, name); continue
+    # Хувийн мэдээллийн хууль 4.1.12: үндэс, угсаа нь эмзэг мэдээлэл тул нийтэд гаргахгүй хасна
+    rows = [{k: v for k, v in r.items() if k != "Үндэс, угсаа"} if isinstance(r, dict) else r for r in rows]
     json.dump({"id": i, "name": name, "source": src, "license": lic, "updated": today, "n": len(rows),
                "url": f"https://opendata.mn/apiv1/file/{i}?fileType=json&section=1", "rows": rows},
               open(os.path.join(OUT, f"{i}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

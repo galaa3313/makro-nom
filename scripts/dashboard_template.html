@@ -87,7 +87,7 @@
   .mp .rk{font:600 18px/1.2 "Inter Variable",Inter,system-ui,sans-serif;color:var(--mut);text-align:right}
   .mp .nm{font-weight:650;font-size:15.5px} .mp .meta{color:var(--mut);font-size:12.5px}
   .mp .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px} .mp .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em} .mp .v{font:600 15px "Inter Variable",Inter,system-ui,sans-serif}
-  .mp .bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden} .mp .bar i{display:block;height:100%;background:var(--pc,#2a78d6)}
+  .mp .bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden} .mp .bar i{display:block;height:100%;background:var(--acc);opacity:.7}  /* хөрөнгийн зураас: намын өнгө биш, саармаг цэнхэр */
   /* Гишүүний дүрс: нэрийн үсэг + намын өнгө (зураг хуулахгүй) */
   .mp .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 system-ui;color:#fff;background:linear-gradient(135deg,var(--pc,#999),color-mix(in srgb,var(--pc,#999) 55%,#000));box-shadow:0 2px 6px color-mix(in srgb,var(--pc,#999) 35%,transparent);letter-spacing:.02em;text-decoration:none}
   .mp .av:hover{transform:scale(1.06)} .mp .rk{padding-top:12px}
@@ -134,7 +134,7 @@
   #bell b{position:absolute;top:-4px;right:-4px;background:var(--hl);color:#fff;font-size:12px;border-radius:99px;padding:2px 7px}
   #apanel{position:fixed;right:10px;bottom:80px;z-index:21;width:min(420px,calc(100vw - 20px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px;display:none}
   #apanel.on{display:block}
-  .al{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px} .al .t{font-weight:700} .al.up .t{color:var(--bad)} .al.down .t{color:var(--good)} .al.new{background:#fff8e6;border-radius:8px;padding:8px}
+  .al{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px} .al .t{font-weight:700} .al.up .t{color:var(--bad)} .al.down .t{color:var(--good)} .al.new{background:color-mix(in srgb,var(--hl) 14%,var(--card));border-radius:8px;padding:8px}  /* шинэ мэдэгдэл: бараан горимд ч уншигдана */
   .al .d{color:var(--mut);font-size:12px}
 
   /* ===== Дизайны систем v2 — Tremor (нээлттэй эх, Apache-2.0) санхүүгийн самбарын хэв маягаар ===== */
@@ -219,7 +219,7 @@
   .dtile .s{font-size:12.5px;color:var(--mut)} .dtile .go{position:absolute;right:12px;bottom:10px;color:var(--acc);font-size:12px} .dtile{padding-bottom:28px}
   .dtile.big .v{font-size:30px} .dtile.big{grid-column:1/-1;background:linear-gradient(135deg,var(--navy),#1e3a8a);color:#fff;border:0} .dtile.big .k,.dtile.big .s{color:rgba(255,255,255,.75)} .dtile.big .go{color:#fff}
   #emap .dtile:not(.big) .v{white-space:normal;font-size:18px;line-height:1.25}
-  .mapbar{font-size:12.5px;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mapbar{font-size:12.5px;color:var(--mut);margin:0 auto 10px;max-width:1100px;padding:8px 16px 0;box-sizing:border-box;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .mapbar button{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
   .hero{background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:4px 0 14px}
   .qq{display:flex;flex-wrap:wrap;gap:8px} @media(max-width:600px){.qq{display:grid;grid-template-columns:1fr 1fr}.qq button{font-size:13px;padding:8px 10px;text-align:left}} .qq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
@@ -232,11 +232,19 @@
   pre,code{white-space:pre-wrap;word-break:break-word}
   @media(max-width:600px){
     #an tr,#an td{display:block;width:auto!important} #an tr{border-top:1px solid var(--line);padding:8px 0} #an th{display:none} #an td{padding:2px 0;border:0}
-    .mapbar{padding:0 2px}
+    .mapbar{padding:8px 14px 0}                                          /* замын мөр карттай ижил зайтай */
     #pane-prices table td,#pane-prices table th{font-size:12.5px}
   }
   #bell{opacity:.88} main{padding-bottom:70px}
   #pane-book .bookcta{padding:24px 16px;text-align:center}
+  .mspk{display:block;width:100%;height:22px;margin:2px 0 3px;opacity:.85}  /* KPI хавтангийн жижиг чиг */
+  .kpi.stale .v{color:var(--mut)} .oldb{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}  /* хуучин өгөгдлийн тэмдэг */
+  @media(max-width:600px){#kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px} #kpis .card{margin:0;padding:12px} #kpis .v{font-size:20px}}   /* таамгийн 4 хавтан утсан дээр 2×2 */
+  @media(max-width:700px){#st-years,#adv-filter{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px} #st-years>*,#adv-filter>*{flex:0 0 auto}}   /* он, салбарын товчнууд утсан дээр нэг мөрөөр гүйнэ */
+  .jump{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px;padding-bottom:4px} .jump button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}  /* хэсгийн гарчгийн чип мөр */
+  #pane-state main > *{scroll-margin-top:110px}                           /* наалттай цэсний доор харагдахаар гүйлгэнэ */
+  /* Хажуу тийш гүйдэг цэс: баруун захад бүдгэрэлт → «цааш нь бий» гэдгийг харуулна */
+  .secs.more,.tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
 </style>
 </head>
 <body>
@@ -335,7 +343,7 @@
   <div class="card" style="margin-top:12px">
     <h2><span class="dot" id="live-dot"></span>Өнөөдрийн өгөгдөл</h2>
     <div class="sub" id="live-sub"></div>
-    <div class="btns"><button class="btn" id="live-btn">↻ Шинэчлэх</button><a class="btn" id="live-link" target="_blank" rel="noopener">Шууд хувилбар (GitHub Pages)</a></div>
+    <div class="btns"><button class="btn" id="live-btn">↻ Шинэчлэх</button><a class="btn" id="live-link" target="_blank" rel="noopener" hidden>Шууд хувилбар</a><!-- шинэ хүнд ойлгомжгүй тул нуусан --></div>
     <div class="live" id="live"></div>
   </div>
 
@@ -495,6 +503,8 @@
 </main></section>
 <section class="pane" id="pane-state"><main>
   <h2>🇲🇳 Монгол Улсын санхүү: «улсыг компани гэж үзвэл»</h2>
+  <p class="sub" style="margin:2px 0 0">Энэ юу вэ? Улсын орлого, зарлага, өр, хэнд мөнгө төлснийг нэг дор. Доорх чипээр хэсэг рүү шууд оч.</p>
+  <div class="jump" id="st-jump"></div>                                     <!-- хэсгийн жагсаалт (JS бөглөнө) -->
   <div class="card" style="border-left:4px solid #2e9e5b;font-size:14px">📖 2027 оны төсвийн тоо бүгд <b>УИХ-ын батлагдсан «Эцсийн найруулга»</b> албан файлаас (<a href="https://lawforum.parliament.mn/files/18773/?d=1" target="_blank" rel="noopener">хуулийн эх ↓</a>), <a href="https://d.parliament.mn/tusul/e2ce7745-9966-414d-bd53-e9df85b4e2d2" target="_blank" rel="noopener">УИХ-ын төслийн хуудас</a>. Аудитын дүгнэлтийг <a href="https://audit.mn" target="_blank" rel="noopener">Үндэсний аудитын газар</a>-аас.</div>
   <div class="card" id="st-tiles"></div>                                     <!-- төсөв: дарж задлах хавтан -->
   <div class="card" id="bh"></div>                                          <!-- нэгдсэн төсөв 1990 оноос -->
@@ -613,7 +623,7 @@
 <section class="pane" id="pane-house"><main>
   <h1>Орон сууцны үнэ: дүүрэг бүрээр таамаг</h1>
   <div class="box" id="hs-sum"></div>
-  <div class="card"><div class="scroll"><table id="hs-tab"></table></div>
+  <div class="card"><p class="sub" id="hs-per" style="margin:0 0 6px"></p><div class="scroll"><table id="hs-tab"></table></div>
   <details style="margin-top:8px"><summary><b>Хэрхэн тооцсон бэ?</b></summary><div class="box" style="font-size:13.5px">
     <b>12 сарын таамаг = (2022 оноос хойшх жилийн дундаж өсөлт + сүүлийн 12 сарын өсөлт) ÷ 2</b><br>
     • ҮСХ-ны дүүргийн цуврал 2022 оноос эхэлдэг тул урт хугацааны регресс хийх боломжгүй. Иймээс 2 чигийг дундажлав.<br>
@@ -932,7 +942,7 @@ const IND = [
   up: "Үнэ хурдан өсөж байна → Монголбанк хүү өсгөх дарамт → зээл үнэтэй. Төгрөгийн худалдан авах чадвар суларна (урт хугацаанд төгрөгт сөрөг).",
   down: "Үнийн өсөлт удааширч байна → хүү буурах орон зай → зээл хямдрах боломж.", factor: null},
  {k: "rate", name: "Бодлогын хүү", impact: 3, unit: "%", dec: 2, upGood: true, series: "policy_rate", seriesName: "Бодлогын хүү, %",
-  cur: m => m.policy_rate?.value, curL: m => mnName(m.policy_rate?.period),
+  cur: m => m.policy_rate?.value, curL: m => polSince() ? polSince() + "-ны шийдвэрээс" : mnName(m.policy_rate?.period),   // шийдвэрийн огноо
   prev: m => m.policy_rate?.prev, prevL: m => "өмнөх сар",
   src: "Монголбанк (ҮСХ-ээр) · МБХ жилд ~4–8 хурал", book: "3-бодлогын-хүү",
   what: "Монголбанкны банкуудад мөнгө зээлдэг үндсэн хүү. Бүх зээл, хадгаламжийн хүү үүнээс эхэлдэг.",
@@ -1017,7 +1027,7 @@ function renderLive() {
     // Хасах утгын хувь утгагүй → зөрүүгээр; оны эхнээсх нийлбэрт сарын өсөлт биш, жилийн өсөлт
     const neg = (c < 0 || (p != null && p < 0)), ytd = d.k === "imp";
     const yp = m.imports_cum?.yoy_pct;
-    const chTxt = ytd ? `<span class="${(yp || 0) > 0 ? "neg" : "pos"}">өмнөх оны мөн үеэс ${(yp > 0 ? "+" : "") + fmt(yp, 1)}%</span>` : v.ch == null ? "" : `<span class="${v.cls}">${v.ch > 0 ? "▲" : v.ch < 0 ? "▼" : "■"} ${d.unit === "%" ? fmt(Math.abs(v.ch), 2) + " пп" : neg ? fmt(Math.abs(c - p), d.dec) + d.unit + (c > p ? "-оор сайжирсан" : "-оор муудсан") : fmt(Math.abs(v.pct ?? 0), 1) + "%"}</span>`;   // хувьт үзүүлэлтэд пунктээр
+    const chTxt = ytd ? `<span class="${(yp || 0) > 0 ? "neg" : "pos"}">өмнөх оны мөн үеэс ${(yp > 0 ? "+" : "") + fmt(yp, 1)}%</span>` : v.ch == null ? "" : `<span class="${v.cls}">${v.ch > 0 ? "▲" : v.ch < 0 ? "▼" : "■"} ${d.unit === "%" ? fmt(Math.abs(v.ch), 2) + " пп" : d.k === "pmi" ? fmt(Math.abs(v.ch), 1) + " нэгж" : neg ? fmt(Math.abs(c - p), d.dec) + d.unit + (c > p ? "-оор сайжирсан" : "-оор муудсан") : fmt(Math.abs(v.pct ?? 0), 1) + "%"}</span>`;   // хувьт үзүүлэлтэд пунктээр
     return `<button class="it ind" data-i="${i}">
       <div class="l">${impTag(d.impact)}${esc(d.name)}</div>
       <div class="v">${fmt(c, d.dec)}${d.unit}</div>
@@ -1027,7 +1037,7 @@ function renderLive() {
   document.querySelectorAll(".ind").forEach(b => b.onclick = () => openInd(+b.dataset.i));
   const age = (Date.now() - new Date(m.updated)) / 864e5;                // хэдэн өдрийн өмнө
   $("live-dot").classList.toggle("old", age > 3);
-  $("live-sub").textContent = `Сүүлд татсан: ${fmtUpd(m.updated)} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
+  $("live-sub").textContent = `Сүүлд татсан: ${fmtUpd(m.updated)} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна · ■ өнгө = ханшид нөлөөлөх хүч (улаан — их, улбар — дунд, шар — бага)` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
 }
 
 // ----- Дэлгэрэнгүй цонх (sheet) -----
@@ -1117,11 +1127,14 @@ function openForecast() {
 }
 document.querySelectorAll("#kpis .kpi").forEach(k => { k.classList.add("click"); k.onclick = openForecast; });
 
+function polSince() { try { return AN?.policy?.since || null; } catch (e) { return null; } }   // AN хараахан зарлагдаагүй бол (TDZ) null
 async function refreshLive() {                                            // Pages/компьютер дээр файлыг дахин унших
   if (!/^https?:/.test(location.protocol) || /claude|claudeusercontent/.test(location.hostname)) return false;
   try {
     const r = await fetch("data/macro.json?t=" + Date.now(), {cache: "no-store"});
-    if (!r.ok) return false; MACRO = await r.json(); renderLive(); return true;
+    if (!r.ok) return false; const d = await r.json();                     // файлаас шинэ өгөгдөл
+    if (MACRO?.updated && new Date(d.updated) <= new Date(MACRO.updated)) return true;   // хуучин файлаар шинийг дарж бичихгүй
+    MACRO = d; renderLive(); return true;
   } catch (e) { return false; }
 }
 $("live-link").href = PAGES;
@@ -1172,6 +1185,7 @@ $("code-dl").onclick = () => { const f = FILES[$("code-pick").value]; download(f
 // ===== 10. ШИНЭ ТАБУУД: үнэ, магадлал, байр, хүн ам, өгөгдөл судлаач =====
 // ======================================================================
 const AN = /*ANALYSIS*/null;                                              // data/analysis.json (Python тооцоолсон)
+renderLive();                                                              // AN бэлэн болсны дараа шууд картуудыг дахин зурна (бодлогын хүүний огноо)
 const sgn = (v, d = 1) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d);  // тэмдэгтэй тоо
 // Аймаг, бүсийн монгол нэр
 const AIM = {"Total": "Улсын дүн", "Ulaanbaatar": "Улаанбаатар", "(5) Ulaanbaatar": "Улаанбаатар (бүс)", "Western region": "Баруун бүс", "Khangai region": "Хангайн бүс", "Central region": "Төвийн бүс", "Eastern region": "Зүүн бүс",
@@ -1226,10 +1240,10 @@ function renderFin() {
   $("fin-sum").innerHTML = [
     D && `Хадгаламж: төгрөг 12 сар <b>${fmt(D.mnt12, 1)}%</b> vs доллар ${fmt(D.fx12, 1)}% + ханш. Ханш <b>${fmt(D.breakeven_fx, 1)}%</b>-иас бага сулрах бол төгрөг ашигтай (доллар ашигтай болох магадлал ${fmt(D.p_fx_wins, 0)}%).`,
     D && `Бодит хүү = хадгаламж ${fmt(D.mnt, 1)}% − инфляц ${fmt(AN.policy.cpi, 1)}% = <b class="neg">${sgn(D.real, 1)}%</b> → мөнгө хадгаламжинд байхад ч худалдан авах чадвар буурч байна.`,
-    L && `Банкны нийт зээл <b>${tn(L.total_bn)}</b> (жилд ${sgn(L.yoy)}%), үүний ${fmt(100 * L.indiv_bn / L.total_bn, 0)}% нь иргэдийнх. Чанаргүй зээл ${fmt(L.npl, 1)}%.`,
+    L && `Банкны нийт зээл <b>${tn(L.total_bn)}</b> (жилд ${sgn(L.yoy)}%), үүний ${fmt(L.indiv_share ?? 100 * L.indiv_bn / L.total_bn, 0)}% нь иргэдийнх. Чанаргүй зээл ${fmt(L.npl, 1)}%.`,
     M && `Ипотек <b>${tn(M.total_bn)}</b> (жилд ${sgn(M.yoy)}%), үүнээс ${tn(M.mik_bn)} нь МИК-д шилжсэн; банкны балансад үлдсэн ${tn(M.onbal_bn)} = нийт банкны зээлийн ${fmt(M.share_of_loans, 1)}%. Шинэ ипотекийн дундаж хүү ${fmt(R.mortgage_new, 1)}%, 6%-ийн хөтөлбөрийн хэсэг ${tn(M.prog_bn)}.`,
     X && `Засгийн газрын өр <b>${tn(X.gov.Total)}</b> (${esc(X.period)}), нийт гадаад өр <b>$${fmt(X.ext.Total / 1000, 1)} тэрбум</b>.`,
-    B && `Төсөв (${mnName(B.period)} хүртэл): орлого ${tn(B.rev_bn)} (${sgn(B.rev_yoy)}%), зарлага ${tn(B.exp_bn)} (${sgn(B.exp_yoy)}%), тэнцвэржүүлсэн тэнцэл <b class="${B.bal_bn < 0 ? "neg" : "pos"}">${bn(B.bal_bn)}</b>.`
+    B && `Төсөв (${mnName(B.period)} хүртэл): нийт орлого ${tn(B.rev_bn)}${B.rev_eq_bn != null ? ` (үүнээс тэнцвэржүүлсэн ${tn(B.rev_eq_bn)})` : ""}, зарлага ${tn(B.exp_bn)} (${sgn(B.exp_yoy)}%), тэнцэл (тэнцвэржүүлсэн орлого − зарлага) <b class="${B.bal_bn < 0 ? "neg" : "pos"}">${bn(B.bal_bn)}</b>.`
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
   // Хадгаламжийн хүү хугацаагаар
   if (D) $("fin-dep").innerHTML = `<p class="sub">${mnName(D.period)} · шинээр татсан хадгаламж, иргэд · Монголбанк</p>
@@ -1366,7 +1380,7 @@ function renderFuelCost() {
     <div class="btns" style="gap:6px;align-items:center;flex-wrap:wrap">
       <select id="fc-k" class="btn"><option value="ai92">АИ-92</option><option value="diesel">Дизель</option></select>
       <label>Хилийн үнэ $/т <input id="fc-b" type="number" value="${FUELK.ai92.b}" style="width:80px"></label>
-      <label>Ханш <input id="fc-fx" type="number" value="${Math.round(MODEL.usd_base)}" style="width:70px"></label>
+      <label>Ханш <input id="fc-fx" type="number" value="${Math.round(MACRO?.fx?.usd || MODEL.usd_base)}" style="width:70px"></label>
       <label>Дотоод зардал ₮/л <input id="fc-c" type="number" value="${FC_C}" style="width:60px"></label>
       <label>Татвар ₮/л <input id="fc-t" type="number" value="${FC_OFF.roadtax}" style="width:55px"></label></div>
     <div id="fc-out"></div>
@@ -1412,6 +1426,19 @@ function cssv(c) {                                                        // var
 }
 const CH = {};                                                             // график бүрийн төлөв (хоцрогдол, хугацаа)
 // series: [{name, y, color, axis, dash}], cats: үйл явдлын төрөл, opt: {lagIdx, lag, lagText}
+// X тэнхлэгийн тэмдгийг өргөнд тааруулж сийрэгжүүлэх: [[индекс, текст], ...] буцаана
+function xTickIdx(xs, plotW) {
+  const lab = xs.map(t => String(t ?? ""));                                // бүх тэмдгийг текст болгоно
+  const mon = lab.filter(t => /^\d{4}-\d{2}$/.test(t)).length;              // сарын (YYYY-MM) тэмдэг хэд байна
+  if (mon >= 24) {                                                         // 2+ жилийн сарын өгөгдөл → зөвхөн он
+    const yi = []; lab.forEach((t, i) => { if (/^\d{4}-\d{2}$/.test(t) && (t.endsWith("-01") || !yi.length)) yi.push([i, t.slice(0, 4)]); });  // он бүрийн эхний сар
+    const ys = Math.max(1, Math.ceil(yi.length * 40 / Math.max(1, plotW)));  // нэг он ≈40px зай эзэлнэ
+    return yi.filter((_, k) => (yi.length - 1 - k) % ys === 0);            // сүүлийн оноос тоолж сийрэгжүүлнэ
+  }
+  const lw = 6.6 * Math.max(4, ...lab.map(t => Math.min(t.length, 10))) + 12;   // нэг тэмдгийн өргөн (px)
+  const st = Math.max(1, Math.ceil(lab.length * lw / Math.max(1, plotW)));       // хэдэн цэг алгасах
+  return lab.map((t, i) => [i, t.slice(0, 10)]).filter(([i]) => (lab.length - 1 - i) % st === 0);   // сүүлийн цэг заавал гарна
+}
 function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt = {}) {
   const el = $(elId); if (!el) return;
   const st = CH[elId] = CH[elId] || {shift: false};
@@ -1432,15 +1459,20 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
     s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${cssv("var(--line)")}"/><text x="${L - 4}" y="${y + 4}" text-anchor="end" font-size="11" fill="${cssv("var(--mut)")}">${fmt(v, Math.abs(l1) < 100 ? 1 : 0)}</text>`;
     if (R > 12) { const vr = r0 + (r1 - r0) * k / 4; s += `<text x="${W - R + 4}" y="${y + 4}" font-size="11" fill="${cssv("var(--mut)")}">${fmt(vr, 0)}</text>`; }
   }
-  const step = Math.max(1, Math.ceil(T.length / 7));
-  T.forEach((t, i) => { if (i % step === 0) s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${cssv("var(--mut)")}">${t.slice(0, 7)}</text>`; });
+  xTickIdx(T, W - L - R).forEach(([i, t]) => { s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${cssv("var(--mut)")}">${t}</text>`; });   // давхцахгүй тэмдэг
   const evs = (AN.events || []).filter(e => cats.includes(e.cat) && e.date.slice(0, 7) >= T[0] && e.date.slice(0, 7) <= T[T.length - 1]);
+  const grp = [];                                                          // ойрхон тэмдгүүдийг нэг бүлэг болгоно
   evs.forEach((e, n) => { const i = T.indexOf(e.date.slice(0, 7)); if (i < 0) return; const x = X(i), c = EVC[e.cat];
-    s += `<line x1="${x}" x2="${x}" y1="${TP - 4}" y2="${H - B}" stroke="${c}" stroke-dasharray="3 3" opacity=".6"/>
-      <circle cx="${x}" cy="${TP - 13}" r="8" fill="${c}"/><text x="${x}" y="${TP - 9}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">${n + 1}</text>`; });
+    s += `<line x1="${x}" x2="${x}" y1="${TP - 4}" y2="${H - B}" stroke="${c}" stroke-dasharray="3 3" opacity=".6"/>`;   // босоо тасархай шугам
+    grp.push({x0: x, x1: x, a: n + 1, b: n + 1, c}); });                  // эхлээд тэмдэг бүр тусдаа бүлэг
+  const lay = g => { g.t = g.a === g.b ? String(g.a) : g.a + "–" + g.b; g.w = Math.max(16, g.t.length * 6.5 + 8); g.cx = Math.min(W - R - g.w / 2, Math.max(L + g.w / 2, (g.x0 + g.x1) / 2)); return g; };   // шошгын текст, өргөн, төв
+  const G2 = []; grp.forEach(g => { lay(g); const p = G2.at(-1);           // өмнөх шошготой давхцвал нийлүүлнэ
+    if (p && g.cx - g.w / 2 < p.cx + p.w / 2 + 3) { p.b = g.b; p.x1 = g.x1; p.c = p.c === g.c ? p.c : "#64748b"; lay(p); } else G2.push(g); });
+  G2.forEach(g => { const t = g.t, w = g.w, cx = g.cx;                    // нэгтгэсэн шошгуудыг зурна
+    s += `<rect x="${cx - w / 2}" y="${TP - 21}" width="${w}" height="16" rx="8" fill="${g.c}"/><text x="${cx}" y="${TP - 9}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">${t}</text>`; });   // дугуй шошго (№ эсвэл «3–5»)
   S.forEach(se => { let d = "", pen = false; se.y.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v, se.axis || "l").toFixed(1); pen = true; });
     s += `<path d="${d}" fill="none" stroke="${cssv(se.color)}" stroke-width="2.2" ${se.dash ? `stroke-dasharray="${se.dash}"` : ""}/>`; });
-  s += `<g class="xh" style="display:none"><line y1="${TP}" y2="${H - B}" stroke="#111" stroke-width="1"/></g></svg>`;
+  s += `<g class="xh" style="display:none"><line y1="${TP}" y2="${H - B}" stroke="${cssv("var(--ink)")}" stroke-width="1"/></g></svg>`;
   // Толгойн хэрэгслүүд: хоцрогдлоор зэрэгцүүлэх, PNG, CSV
   const tools = `<div class="btns" style="margin:6px 0;gap:6px">
      ${opt.lagIdx != null ? `<label class="btn" style="cursor:pointer"><input type="checkbox" ${st.shift ? "checked" : ""} onchange="CH['${elId}'].shift=this.checked;eventChart(...CH['${elId}'].args)"> ⏱ Хоцрогдлоор зэрэгцүүлэх (${opt.lag} сар)</label>` : ""}
@@ -1514,14 +1546,14 @@ function fuelGap(k) {                                                      // с
   const G = AN?.fuel_gap?.[k]; if (!G) return;
   $("fg-p").classList.toggle("pri", k === "petrol"); $("fg-d").classList.toggle("pri", k === "diesel");
   const F = FUELK[k === "petrol" ? "ai92" : "diesel"], C = +($("fc-c")?.value || FC_C), T = +($("fc-t")?.value || 0);
-  // Анализын өртөг 1342 л/т-ээр тооцсон тул ханшийг буцааж гаргана: ханш = өртөг × 1342 ÷ хилийн үнэ
-  const R = G.map(r => { const fx = r.cost * (k === "petrol" ? 1342 : 1190) / r.border, imp = r.border * fx / F.L;
-    return {t: r.t, border: r.border, imp, retail: r.retail, gap: r.retail / 1.1 - imp - C - T}; });
+  const R = G.map(r => { const fx = r.fx || r.cost * (r.lt || F.L) / r.border, imp = r.border * fx / F.L;   // ханшийг анализаас шууд авна
+    const Cm = r.dom != null ? C * r.dom / FC_C : C, Tm = r.tax != null ? T + (r.tax - 20) : T;   // тухайн сарын дотоод зардал, гаалийн татвар
+    return {t: r.t, border: r.border, imp, retail: r.retail, gap: r.retail / 1.1 - imp - Cm - Tm}; });
   const last = G.at(-1), fxNow = MACRO?.fx?.usd || MODEL.usd_base, impNow = last.border * fxNow / F.L;   // одоо: шинэ үнэ, сүүлийн хилийн үнэ
   R.push({t: "Одоо*", border: last.border, imp: impNow, retail: F.now, gap: F.now / 1.1 - impNow - C - T, now: true});
   $("fg-tab").innerHTML = `<tr><th>Сар</th><th class="n">Хилийн үнэ $/т</th><th class="n">Импортын өртөг ₮/л</th><th class="n">Жижиглэн ₮/л</th><th class="n">Зөрүү ₮/л</th></tr>` +
     R.slice().reverse().map(r => `<tr${r.now ? ' style="background:var(--soft);font-weight:600"' : ""}><td>${r.t}</td><td class="n">${fmt(r.border)}</td><td class="n">${fmt(r.imp)}</td><td class="n">${fmt(r.retail)}</td><td class="n ${r.gap < 0 ? "neg" : "pos"}"><b>${sgn(r.gap, 0)}</b></td></tr>`).join("") +
-    `<tr><td colspan="5" class="sub">* Одоо = одоогийн жижиглэнгийн үнэ (${fmt(F.now)}₮) ба ханш ${fmt(fxNow)}₮, харин хилийн үнэ нь хамгийн сүүлд гарсан ${esc(last.t)}-ийнх (шинэ сарын гаалийн мэдээ гарахаар автоматаар шинэчлэгдэнэ).</td></tr>`;
+    `<tr><td colspan="5" class="sub">* Одоо = одоогийн жижиглэнгийн үнэ (${fmt(F.now)}₮) ба ханш ${fmt(fxNow)}₮, харин хилийн үнэ нь хамгийн сүүлд гарсан ${esc(last.t)}-ийнх (шинэ сарын гаалийн мэдээ гарахаар автоматаар шинэчлэгдэнэ). 2026-08-аас өмнөх саруудад гаалийн 5% татвар орсон, онцгой татвар ороогүй; дотоод зардлыг тухайн сарын үнийн түвшнээр (ХҮИ) бууруулсан.</td></tr>`;
 }
 
 // ----- 10.12 Улсын санхүү -----
@@ -1611,7 +1643,7 @@ function renderFuel() {
     <div class="btns" id="fuel-rng"></div><div id="fuel-chart"></div>
     <details class="box" style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд: юу болж, үнэ яаж өөрчлөгдсөн бэ?</b></summary><div id="fuel-ev"></div></details>
     <div class="live" style="margin:8px 0">
-      <div class="it"><div class="l">АИ-92 (УБ)</div><div class="v">${fmt(f.now || f.ai92)}₮</div><div class="s">${f.now ? `${esc(f.now_since)}-наас (Засгийн газрын шийдвэр) · ҮСХ ${mnName(f.period)}: ${fmt(f.ai92)}₮` : mnName(f.period) + " · ҮСХ"}</div></div>
+      <div class="it"><div class="l">АИ-92 (УБ)</div><div class="v">${fmt(f.now || f.ai92)}₮</div><div class="s">${f.now ? `${esc(f.now_label || f.now_since)} · ҮСХ ${mnName(f.period)}: ${fmt(f.ai92)}₮` : mnName(f.period) + " · ҮСХ"}</div></div>
       <div class="it"><div class="l">Brent газрын тос</div><div class="v">$${fmt(f.brent, 1)}</div><div class="s">${esc(f.brent_period)} · жилээр ${sgn(f.brent_yoy)}% · Дэлхийн банк</div></div>
       <div class="it"><div class="l">Дамжих нөлөө</div><div class="v">${fmt(f.beta, 2)}</div><div class="s">Brent×ханш 10% өсөхөд АИ-92 ≈ ${fmt(f.beta * 10, 1)}%, ${f.lag} сарын дараа (R² ${fmt(f.r2, 2)})</div></div>
       ${f.cpi_per_10 != null ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(f.cpi_per_10, 1)} пп</div><div class="s">бензин 10% өсөхөд ~3 сарын дараа инфляц (тээвэр, хүргэлтээр дамжина)</div></div>` : ""}
@@ -1638,12 +1670,13 @@ function renderProb(h = 12) {
 }
 function renderPolicy() {
   const p = AN?.policy; if (!p) return;
+  const PR3 = roundTo([p.p_up, p.p_hold, p.p_down], 100, 0);                 // 3 магадлалын нийлбэр яг 100% байхаар бөөрөнхийлнө
   $("pol-body").innerHTML = `
     <h3 style="font-size:15px;margin:6px 0">📈 Бодлогын хүү, инфляц, долларын ханш: он цагаар</h3>
     <div class="btns" id="mac-rng"></div><div id="mac-chart"></div>
     <details class="box" style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд</b></summary><div id="mac-ev"></div></details>
     <div class="live" style="margin:8px 0">
-      <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div></div>
+      <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div>${p.since ? `<div class="s">${esc(p.since)}-ны шийдвэрээс</div>` : ""}</div>
       <div class="it"><div class="l">Инфляц</div><div class="v">${fmt(p.cpi, 1)}%</div><div class="s">зорилт 6 ±2%</div></div>
       <div class="it"><div class="l">Бодит хүү</div><div class="v neg">${sgn(p.real, 1)}%</div></div>
       <div class="it"><div class="l">Тейлорын дүрмээр «байх ёстой»</div><div class="v">${fmt(p.taylor, 1)}%</div></div>
@@ -1652,15 +1685,15 @@ function renderPolicy() {
     → одоогийн ${fmt(p.current, 1)}%-иас <b>${fmt(p.taylor - p.current, 1)} пп</b> өндөр. Хүүг өсгөх дарамт их байна.<br><span class="sub">Тэмдэглэл: энэ бол сурах бичгийн онолын жишиг — Монголбанк үүнийг шууд дагадаггүй (ханш, санхүүгийн тогтвортой байдлыг ч харгалздаг).</span></div>
     ${p.p_up != null ? `<h3 style="font-size:15px">Түүхэн магадлал (дараагийн 6 сард)</h3>
     <p class="sub">2010 оноос хойш одоогийнхтой төстэй нөхцөл (инфляц &gt; 10%, бодит хүү &lt; 0) <b>${p.similar_months} сар</b> тохиолдсон. Тэдгээрийн дараах 6 сард:</p>
-    <div class="pbar"><span>▲ Өсгөсөн</span><div class="tr"><i style="width:${p.p_up}%;background:var(--bad)"></i></div><b>${fmt(p.p_up, 0)}%</b></div>
-    <div class="pbar"><span>■ Хэвээр</span><div class="tr"><i style="width:${p.p_hold}%;background:var(--mut)"></i></div><b>${fmt(p.p_hold, 0)}%</b></div>
-    <div class="pbar"><span>▼ Бууруулсан</span><div class="tr"><i style="width:${p.p_down}%;background:var(--good)"></i></div><b>${fmt(p.p_down, 0)}%</b></div>
+    <div class="pbar"><span>▲ Өсгөсөн</span><div class="tr"><i style="width:${p.p_up}%;background:var(--bad)"></i></div><b>${fmt(PR3[0], 0)}%</b></div>
+    <div class="pbar"><span>■ Хэвээр</span><div class="tr"><i style="width:${p.p_hold}%;background:var(--mut)"></i></div><b>${fmt(PR3[1], 0)}%</b></div>
+    <div class="pbar"><span>▼ Бууруулсан</span><div class="tr"><i style="width:${p.p_down}%;background:var(--good)"></i></div><b>${fmt(PR3[2], 0)}%</b></div>
     <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> Хамгийн магадлалтай нь хүүг <b>өсгөх</b> (${fmt(p.p_up, 0)}%). Өссөн тохиолдолд дунджаар <b>+${fmt(p.avg_up, 1)} пп</b>
       → ${fmt(p.current + (p.avg_up || 0), 1)}% орчим. Ханш огцом сулрах (&gt;4,000₮) үед өсгөх магадлал улам нэмэгдэнэ.</div>` : ""}`;
   const L = AN.loan_rates;
   $("rate-body").innerHTML = L ? `
     <div class="live" style="margin:8px 0">
-      <div class="it"><div class="l">Төгрөгийн зээлийн дундаж хүү</div><div class="v">${fmt(L.mnt, 1)}%</div><div class="s">${mnName(L.mnt_period)} · ҮСХ/Монголбанк</div></div>
+      <div class="it"><div class="l">Төгрөгийн зээлийн дундаж хүү</div><div class="v">${fmt(AN.finance?.loan_rate?.mnt_new ?? L.mnt, 1)}%</div><div class="s">${AN.finance?.loan_rate ? mnName(AN.finance.loan_rate.period) + " · Монголбанк, шинэ зээл" : mnName(L.mnt_period) + " · ҮСХ/Монголбанк"}</div></div>
       <div class="it"><div class="l">Валютын (долларын) зээлийн хүү</div><div class="v">${fmt(L.fx, 1)}%</div><div class="s">${mnName(L.mnt_period)}</div></div>
       <div class="it"><div class="l">Бодлогын хүүнээс зөрүү</div><div class="v">+${fmt(L.spread, 1)} пп</div><div class="s">сүүлийн 2 жилийн дундаж</div></div>
     </div>
@@ -1676,9 +1709,12 @@ function renderPolicy() {
 function renderHouse() {
   const H = AN?.house; if (!H?.length) return;
   const rows = [...H].sort((a, b) => a.type.localeCompare(b.type) || b.fc_pct - a.fc_pct);
-  $("hs-tab").innerHTML = `<tr><th>Дүүрэг</th><th>Төрөл</th><th class="n">1 м² одоо</th><th>3 жил</th><th class="n">Жилд</th><th class="n">2022 оноос/жил</th><th class="n">12 сарын дараа</th><th class="n">Бодит (−инфляцын таамаг)</th></tr>` +
-    rows.map(x => `<tr${x.district === "Average" ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${DIST[x.district] || esc(x.district)}</td><td>${x.type}</td><td class="n">${fmt(x.last, 2)} сая</td><td>${spark(x.spark, 70)}</td>
-      <td class="n">${sgn(x.yoy)}%</td><td class="n">${sgn(x.cagr)}%</td><td class="n"><b>≈${fmt(x.fc, 2)} сая</b> (${sgn(x.fc_pct)}%)</td><td class="n ${x.real_fc < 0 ? "neg" : "pos"}">${sgn(x.real_fc)}%</td></tr>`).join("");
+  // Утсан дээр хамгийн чухал баганууд эхэнд: дүүрэг · одоо · 12 сарын дараа (бусад нь баруун тийш гүйлгэж харна)
+  $("hs-tab").innerHTML = `<tr><th>Дүүрэг</th><th class="n">1 м² одоо</th><th class="n">12 сарын дараа</th><th class="n">Жилд</th><th class="n">Бодит (−инфляцын таамаг)</th><th>3 жил</th><th class="n">2022 оноос/жил</th></tr>` +
+    rows.map(x => `<tr${x.district === "Average" ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${DIST[x.district] || esc(x.district)}<div class="sub">${x.type}</div></td><td class="n">${fmt(x.last, 2)} сая</td>
+      <td class="n"><b>≈${fmt(x.fc, 2)} сая</b><div class="sub">${sgn(x.fc_pct)}%</div></td><td class="n">${sgn(x.yoy)}%</td><td class="n ${x.real_fc < 0 ? "neg" : "pos"}">${sgn(x.real_fc)}%</td><td>${spark(x.spark, 70)}</td><td class="n">${sgn(x.cagr)}%</td></tr>`).join("");
+  const hp = H.find(x => x.period)?.period;                                 // өгөгдлийн сар
+  if (hp && $("hs-per")) $("hs-per").textContent = `${mnName(hp)} · ҮСХ · 1 м²-ийн дундаж үнэ, сая ₮ · бүтэн хүснэгтийг хажуу тийш гүйлгэж харна`;   // хугацаа, эх сурвалж
   const av = H.find(x => x.district === "Average" && x.type === "Хуучин"), nw = H.find(x => x.district === "Average" && x.type === "Шинэ");
   const best = [...H].filter(x => x.district !== "Average").sort((a, b) => b.fc_pct - a.fc_pct)[0];
   $("hs-sum").innerHTML = `<b>Дүгнэлт:</b> УБ-ын дундаж 1 м² үнэ шинэ байранд ${fmt(nw?.last, 2)} сая (таамаг ${sgn(nw?.fc_pct)}%), хуучин байранд ${fmt(av?.last, 2)} сая (${sgn(av?.fc_pct)}%).
@@ -1693,7 +1729,7 @@ function renderPop() {
   const q = ($("pop-q").value || "").toLowerCase();
   const rows = R.filter(r => r.region !== "(5) Ulaanbaatar").filter(r => !q || (r.region + " " + (AIM[r.region] || "")).toLowerCase().includes(q)).sort((a, b) => ((a[popSort[0]] ?? -1e18) - (b[popSort[0]] ?? -1e18)) * popSort[1]);
   const th = (k, l) => `<th class="n sort" onclick="popSort=['${k}',popSort[0]==='${k}'?-popSort[1]:-1];renderPop()">${l}${popSort[0] === k ? (popSort[1] < 0 ? " ▼" : " ▲") : ""}</th>`;
-  $("pop-tab").innerHTML = `<tr><th>Аймаг / бүс</th>${th("pop", "Хүн ам")}${th("pop_chg", "5 жилд")}${th("hh", "Өрх")}${th("urban_pct", "Хот %")}${th("net_mig", "Шилжилт (цэвэр)")}${th("births", "Төрөлт")}${th("life", "Наслалт")}${th("unemp", "Ажилгүйдэл %")}${th("wage", "Дундаж цалин")}${th("wage_yoy", "Цалин жилд")}</tr>` +
+  $("pop-tab").innerHTML = `<tr><th>Аймаг / бүс</th>${th("pop", "Хүн ам (оны эцэс)")}${th("pop_chg", "5 жилд")}${th("hh", "Өрх")}${th("urban_pct", "Хот %")}${th("net_mig", "Шилжилт (цэвэр)")}${th("births", "Төрөлт")}${th("life", "Наслалт")}${th("unemp", "Ажилгүйдэл %")}${th("wage", "Дундаж цалин")}${th("wage_yoy", "Цалин жилд")}</tr>` +
     rows.map(r => `<tr><td>${esc(AIM[r.region] || r.region)}</td><td class="n">${r.pop != null ? fmt(r.pop) : "—"}</td><td class="n ${r.pop_chg < 0 ? "neg" : "pos"}">${sgn(r.pop_chg)}%</td>
       <td class="n">${fmt(r.hh)}</td><td class="n">${r.urban_pct != null ? fmt(r.urban_pct, 0) + "%" : "—"}</td>
       <td class="n ${r.net_mig < 0 ? "neg" : "pos"}">${r.net_mig != null ? (r.net_mig > 0 ? "+" : "") + fmt(r.net_mig) : "—"}</td><td class="n">${fmt(r.births)}</td>
@@ -1719,6 +1755,92 @@ const EXDS = [["prices", "Гол барааны үнэ (аймаг, сараар
   ["hh_income", "👛 Өрхийн орлого"], ["hh_expend", "👛 Өрхийн зарлага"], ["min_subsist", "👛 Амьжиргааны доод түвшин"],
   ["budget_rev_year", "🏛 Төсвийн орлого (жилээр, ангиллаар)"], ["budget_exp_year", "🏛 Төсвийн зарлага (жилээр, ангиллаар)"], ["local_rev", "🏛 Аймгийн төсвийн орлого"], ["local_exp", "🏛 Аймгийн төсвийн зарлага"],
   ["budget_rev", "🏛 Төсвийн орлого"], ["budget_exp", "🏛 Төсвийн зарлага"], ["budget_bal", "🏛 Төсвийн тэнцэл"], ["budget_func", "🏛 Зарлага чиг үүргээр"]];
+// ----- Судлаачийн англи шошгыг монгол болгох толь (ҮСХ-ийн PxWeb англи нэрс) -----
+const EXMN = {                                                             // англи нэр → монгол нэр
+  // хэмжигдэхүүн (dimension) нэрс
+  "Region": "Бүс, аймаг", "Indicator": "Үзүүлэлт", "Indicators": "Үзүүлэлт", "Sex": "Хүйс", "Gender": "Хүйс", "Total": "Нийт", "Statistical indicator": "Үзүүлэлт",
+  "Age group": "Насны бүлэг", "Age Group": "Насны бүлэг", "Products": "Бараа", "Aimag": "Аймаг", "District": "Дүүрэг", "Classification": "Ангилал",
+  "Main commodities": "Гол бараа", "Main indicators of foreign trade": "Гадаад худалдаа", "Type of expenditure": "Зарлагын төрөл", "Sector": "Салбар", "Sectors": "Салбар",
+  "Location": "Байршил", "Economic activity": "Эдийн засгийн салбар", "Types of income": "Орлогын төрөл", "Types of expenditure": "Зарлагын төрөл",
+  "Goods and services": "Бараа, үйлчилгээ", "Loan classification": "Зээлийн ангилал", "Reference year": "Суурь он", "Group": "Бүлэг", "Aimag/Capital": "Аймаг, нийслэл",
+  // нийтлэг утгууд
+  "Male": "Эрэгтэй", "Female": "Эмэгтэй", "National average": "Улсын дундаж", "Average": "Дундаж", "Urban": "Хот", "Rural": "Хөдөө", "Other": "Бусад", "Others": "Бусад",
+  "Ulaanbaatar city": "Улаанбаатар хот", "Darkhan-uul": "Дархан-Уул", "Govi region": "Говийн бүс", "Gobi region": "Говийн бүс", "North region": "Хойд бүс", "Northern region": "Хойд бүс",
+  "Balance": "Тэнцэл", "Revenue": "Орлого", "Expenditure": "Зарлага", "Exports": "Экспорт", "Imports": "Импорт", "Total turnover": "Нийт эргэлт", "Month": "Тухайн сар", "Reporting period": "Оны эхнээс",
+  "Child": "Хүүхэд", "Elders": "Ахмад настан", "In-migration": "Шилжин ирсэн", "Out-migration": "Шилжин явсан", "CBR": "Төрөлт (1000 хүнд)", "CDR": "Нас баралт (1000 хүнд)", "Natural increase": "Цэвэр өсөлт",
+  "Value(USD.thous)": "Үнийн дүн (мянган $)", "Volume": "Тоо хэмжээ",
+  // байр, түрээс
+  "Average price of new apartment": "Шинэ байрны дундаж үнэ", "Average price of old apartment": "Хуучин байрны дундаж үнэ", "One-room": "1 өрөө", "Two-room": "2 өрөө", "Three-room": "3 өрөө",
+  // гол барааны үнэ (сараар)
+  "Apples, yellow, kg, imported": "Алим, шар, кг (импорт)", "Beef, with bones, kg": "Үхрийн мах, ястай, кг", "Beef, without bones, kg": "Үхрийн мах, ясгүй, кг", "Beer, 0.5 litre, bottled": "Пиво, 0.5 л (шил)",
+  "Bread, sliced, pieces": "Талх, зүсмэл, ш", "Cabbage, kg, imported": "Байцаа, кг (импорт)", "Canteen food": "Гуанзны хоол", "Carrots, kg, imported": "Лууван, кг (импорт)", "Cement, 1 bag": "Цемент, 1 уут",
+  "Chicken, thigh, kg, imported": "Тахианы гуя, кг (импорт)", "Cigarettes, domestic": "Тамхи (дотоод)", "Cigarettes, imported": "Тамхи (импорт)", "Diesel fuel, 1 litre": "Дизель түлш, 1 л",
+  "Dishwashing Liquid, 500 ml": "Аяга угаагч, 500 мл", "Dried grapes, kg, imported": "Үзэм, кг (импорт)", "Egg, pieces, дотоодын": "Өндөг, ш (дотоод)", "Flour, first grade, packaged, kg, domestic": "Гурил, 1-р зэрэг, кг (дотоод)",
+  "Flour, second grade, packaged, kg, domestic": "Гурил, 2-р зэрэг, кг (дотоод)", "Fuelwood, one sack": "Түлээ, 1 шуудай", "Garlic, 1 bulb, imported": "Сармис, 1 ш (импорт)", "Gasoline, AI-92, 1 litre": "Бензин АИ-92, 1 л",
+  "Goat meat, with bones, kg": "Ямааны мах, ястай, кг", "Horse meat, with bones, kg": "Адууны мах, ястай, кг", "Laundry soap": "Угаалгын саван", "Matches, 10 box, ОХУ": "Шүдэнз, 10 хайрцаг (ОХУ)",
+  "Mens haircuts": "Эрэгтэй үсчин", "Milk, cows, plain, litre": "Үнээний сүү, 1 л", "Milk, packed, carton box ,1 litre, domestic": "Савласан сүү, 1 л (дотоод)", "Millet, plain, kg, imported": "Шар будаа, кг (импорт)",
+  "Mutton, with bones, kg": "Хонины мах, ястай, кг", "Onion, kg, imported": "Сонгино, кг (импорт)", "Orange, kg, imported": "Жүрж, кг (импорт)", "Potato, domestic, kg": "Төмс, кг (дотоод)", "Rice, kg": "Будаа (цагаан), кг",
+  "Soap": "Саван", "Sugar, plain, kg, imported": "Элсэн чихэр, кг (импорт)", "Sweet pepper, kg, imported": "Чинжүү, кг (импорт)", "Tomatoes, kg, imported": "Улаан лооль, кг (импорт)",
+  "Vegetable oil, 1 litre, imported": "Ургамлын тос, 1 л (импорт)", "Vodka, 0.75 litre": "Архи, 0.75 л", "Washing powder, 800 g": "Угаалгын нунтаг, 800 г", "Womens haircuts, simple cuts": "Эмэгтэй үсчин (энгийн)", "Yogurt, plain, 1 litre": "Тараг, 1 л",
+  // долоо хоногийн үнэ
+  "Apple, kg, China": "Алим, кг (Хятад)", "Beef, kg": "Үхрийн мах, кг", "Beet, kg": "Манжин, кг", "Bread, piece": "Талх, ш", "Bread, rye, piece": "Хар талх, ш", "Butter cream, Sain zuuhii, 450 g": "Цөцгийн тос «Сайн зуухай», 450 г",
+  "Cabbage, kg": "Байцаа, кг", "Carrot, kg": "Лууван, кг", "Diesel fuel,  l": "Дизель түлш, л", "Egg, piece, domestic": "Өндөг, ш (дотоод)", "Flour, grade 1, prepacked, kg": "Гурил, 1-р зэрэг, кг", "Flour, grade 2, prepacked, kg": "Гурил, 2-р зэрэг, кг",
+  "Flour, highest grade, prepacked, kg": "Гурил, дээд зэрэг, кг", "Goat meat, kg": "Ямааны мах, кг", "Green tea, prepacked, 90 g": "Ногоон цай, 90 г", "Horse meat, kg": "Адууны мах, кг", "Milk, fresh, not pasteurised, l": "Сүү, түүхий, л",
+  "Milk, pasteurised, 500 g": "Сүү, савласан, 500 г", "Milk, pasteurised, l": "Сүү, савласан, л", "Mutton, kg": "Хонины мах, кг", "Onion, kg": "Сонгино, кг", "Petrol, A-80,  l": "Бензин А-80, л", "Petrol, A-92,  l": "Бензин А-92, л",
+  "Rice, prepacked, kg": "Будаа (цагаан), кг", "Sliced bread, 600 gr, piece": "Зүсмэл талх, 600 г", "Sugar, prepacked, kg, imported": "Элсэн чихэр, кг (импорт)", "Tomato, kg": "Улаан лооль, кг", "Vegetable oil, l, imported": "Ургамлын тос, л (импорт)",
+  "Yoghurt, Tsutsgiitei, plain, 900 g": "Тараг «Цөцгийтэй», 900 г", "Hay bale": "Боодол өвс",
+  // газар тариалан
+  "Green feed": "Ногоон тэжээл", "Hay": "Өвс", "Oat": "Овъёос", "Wheat": "Улаан буудай", "Wheat bran, 25kg": "Хивэг, 25 кг", "Wheat bran, 50kg": "Хивэг, 50 кг", "Wheat seed": "Улаан буудайн үр",
+  // инфляцын бүлэг
+  "Alcoholic beverages and tobacco": "Согтууруулах ундаа, тамхи", "Clothing, footwear and cloth": "Хувцас, гутал, даавуу", "Communication": "Холбоо", "Education services": "Боловсрол",
+  "Food and non-alcaholic beverages": "Хүнс, ундаа", "Furnishings, household equipment and tools": "Тавилга, гэр ахуйн бараа", "Health, medical care and services": "Эрүүл мэнд",
+  "Housing, water, electricity and fuels": "Орон сууц, ус, цахилгаан, түлш", "Insurance and financial services": "Даатгал, санхүү", "Miscellaneous goods and services": "Бусад бараа, үйлчилгээ",
+  "Overall index": "Ерөнхий индекс", "Recreation and culture": "Амралт, соёл", "Restaurants and hotels": "Хоол, зочид буудал", "Transport": "Тээвэр",
+  // ажиллах хүч
+  "Employed": "Ажиллагчид", "Unemployed": "Ажилгүй", "Unemployment rate,%": "Ажилгүйдлийн түвшин, %", "Labour fource": "Ажиллах хүч", "Labour force participation rate,%": "Ажиллах хүчний оролцоо, %",
+  "Employment-to-population ratio,%": "Хөдөлмөр эрхлэлтийн түвшин, %", "Persons outside the labour force": "Ажиллах хүчнээс гадуурх", "Other outside the labour force": "Бусад (ажиллах хүчнээс гадуур)",
+  "Potential labour force": "Боломжит ажиллах хүч", "Time-related underemployment": "Дутуу ажил эрхлэлт",
+  // зээл, өр
+  "Loans outstanding": "Зээлийн үлдэгдэл", "Non-performing loans": "Чанаргүй зээл", "Principal in arrears": "Хугацаа хэтэрсэн", "Standard loans": "Хэвийн зээл",
+  "Individuals": "Иргэд", "Private sector": "Хувийн хэвшил", "Public sector": "Төрийн сектор", "Other financial corporations": "Бусад санхүүгийн байгууллага", "Private": "Хувийн хэвшил", "Public": "Төрийн",
+  "Domestic currency": "Төгрөг", "Foreign currency": "Гадаад валют", "Policy rate": "Бодлогын хүү", "Card loan": "Картын зээл", "Salary loan": "Цалингийн зээл", "Pension loan": "Тэтгэврийн зээл",
+  "Herder loan": "Малчны зээл", "Household loan": "Өрхийн зээл", "Automobile purchase loan": "Автомашины зээл", "Deposit backed loan": "Хадгаламж барьцаалсан зээл",
+  "Weighted interest rate of total issued loan in reporting month": "Тухайн сард олгосон нийт зээлийн дундаж хүү",
+  "Central Bank": "Төв банк", "Deposit-taking corporations, except the Central Bank": "Арилжааны банкууд", "Direct investment: Intercompany lending": "Шууд хөрөнгө оруулалт (компани хоорондын зээл)",
+  "General government": "Засгийн газар", "Other sectors": "Бусад салбар", "Concession": "Концесс", "Debt securities": "Бонд, үнэт цаас", "General government domestic debt": "Дотоод өр",
+  "General government foreign debt1": "Гадаад өр", "Government guarantee": "Засгийн газрын баталгаа", "Loans": "Зээл", "Interest payment": "Хүүгийн төлбөр", "Principal payment": "Үндсэн төлбөр",
+  // өрхийн орлого, зарлага
+  "1. Monetary expenditure": "1. Мөнгөн зарлага", "2. Received from others free of charge": "2. Бусдаас үнэгүй авсан", "3. Food consumption from own farming": "3. Өөрийн аж ахуйн хүнс",
+  "Food expenses": "Хүнсний зарлага", "Gifts and benefits provided to others": "Бусдад өгсөн бэлэг", "Non-food expenses and services": "Хүнсний бус зарлага", "Total expenditure": "Нийт зарлага",
+  "1. Monetary income": "1. Мөнгөн орлого", "Income from household businesses": "Өрхийн бизнесийн орлого", "Pensions and allowances": "Тэтгэвэр, тэтгэмж", "Total income": "Нийт орлого", "Wages and salaries": "Цалин хөлс",
+  // салбарууд
+  "Agriculture, forestry, fishing and hunting": "Хөдөө аж ахуй", "Mining and quarrying": "Уул уурхай", "Manufacturing": "Боловсруулах үйлдвэр", "Construction": "Барилга", "Education": "Боловсрол",
+  "Electricity, gas, steam and air conditioning supply": "Цахилгаан, дулаан", "Electricity, gas, steam, air conditioning supply": "Цахилгаан, дулаан", "Financial and insurance activities": "Санхүү, даатгал",
+  "Human health and social work activities": "Эрүүл мэнд, нийгмийн халамж", "Information and communication": "Мэдээлэл, холбоо", "Information and Communication": "Мэдээлэл, холбоо", "Real estate activities": "Үл хөдлөх хөрөнгө",
+  "Transportation and storage": "Тээвэр, агуулах", "Other service activities": "Бусад үйлчилгээ", "Professional, scientific and technical activities": "Мэргэжлийн, шинжлэх ухааны үйл ажиллагаа",
+  "Administrative and support service activities": "Удирдлагын болон дэмжлэг үйлчилгээ", "Arts, entertainment and recreation": "Урлаг, үзвэр", "Accommodation and food services activities": "Зочид буудал, хоол",
+  "Accomodation and food service activities": "Зочид буудал, хоол", "Accommodation and food service activities": "Зочид буудал, хоол", "Public administration and defense; compulsory social security": "Төрийн удирдлага, батлан хамгаалах",
+  "Public administration and defence; compulsory social insurance": "Төрийн удирдлага, батлан хамгаалах", "Wholesale and retail trade; repair of motor vehicles and motorcycles": "Бөөний болон жижиглэн худалдаа",
+  "Water supply; sewerage, waste management and remediation activities": "Ус хангамж, хог хаягдал", "Water supply, sewerage, waste management and remedation activities": "Ус хангамж, хог хаягдал",
+  "Activities of extraterritorial organizations and bodies": "Олон улсын байгууллага", "Taxes less subsidies on products": "Бүтээгдэхүүний цэвэр татвар", "Education activities": "Боловсрол",
+  // ДНБ
+  "Annual changes, by percent": "Жилийн өөрчлөлт, %", "GDP, at current prices": "ДНБ, тухайн үеийн үнээр", "GDP, at current price, thousand US dollars": "ДНБ, мянган $",
+  "GDP, at 2015 constant prices": "ДНБ, 2015 оны зэрэгцүүлэх үнээр", "GDP, at 2010 constant prices": "ДНБ, 2010 оны зэрэгцүүлэх үнээр", "GDP, at 2005 constant prices": "ДНБ, 2005 оны зэрэгцүүлэх үнээр",
+  "Contribution of sectors to changes in GDP, percentage points": "Салбарын нөлөө ДНБ-ий өсөлтөд, нэгж хувь",
+  // төсөв (гол мөрүүд)
+  "Total revenue and grants": "Нийт орлого ба тусламж", "Total equilibrated revenue and grants": "Тэнцвэржүүлсэн орлого ба тусламж", "Tax revenue": "Татварын орлого", "Non-tax revenue": "Татварын бус орлого",
+  "Income tax": "Орлогын албан татвар", "Corporate income tax": "ААН-ийн орлогын татвар", "Personal income tax": "Хувь хүний орлогын татвар", "Individuals income tax": "Хувь хүний орлогын татвар",
+  "Corporations and other enterprises income tax": "ААН-ийн орлогын татвар", "Value added tax": "НӨАТ", "Excise taxes": "Онцгой албан татвар", "Social security contributions": "Нийгмийн даатгалын шимтгэл",
+  "Taxes on foreign trade": "Гадаад худалдааны татвар", "Exports duties": "Экспортын татвар", "Royalty": "Ашигт малтмалын нөөц ашигласны төлбөр", "Dividends": "Ногдол ашиг", "Property taxes": "Өмчийн татвар",
+  "Other taxes": "Бусад татвар", "Stabilization fund": "Тогтворжуулалтын сан", "Future heritage fund": "Ирээдүйн өв сан", "Grants and transfers": "Тусламж", "Capital revenue": "Хөрөнгийн орлого", "CAPITAL REVENUE": "Хөрөнгийн орлого",
+  "CURRENT REVENUE": "Урсгал орлого", "Total expenditure and net lending": "Нийт зарлага ба цэвэр зээл", "TOTAL EXPENDITURE AND NET LENDING": "Нийт зарлага ба цэвэр зээл", "Current expenditure": "Урсгал зарлага",
+  "CURRENT EXPENDITURE": "Урсгал зарлага", "Capital expenditure": "Хөрөнгийн зарлага", "Interest payments": "Хүүгийн төлбөр", "Subsidies and transfers": "Татаас, шилжүүлэг", "Goods and services ": "Бараа, үйлчилгээ",
+  "Debt service": "Өрийн үйлчилгээ", "Health activities": "Эрүүл мэнд", "Defence and compulsory social security": "Батлан хамгаалах", "Social welfare contributions": "Нийгмийн халамж", "NET LENDING": "Цэвэр зээл"
+};
+for (const [k, v] of Object.entries(AIM)) if (!EXMN[k]) EXMN[k] = v;      // аймгийн нэрсийг нэмнэ
+for (const [k, v] of Object.entries(DIST)) if (!EXMN[k]) EXMN[k] = v;     // дүүргийн нэрсийг нэмнэ
+EXMN["Total"] = "Нийт";                                                    // «Total» → «Нийт» (бүх өгөгдөлд тохирно)
+function exT(s) { const k = String(s); return EXMN[k] || EXMN[k.trim()] || k; }   // орчуулга байвал монголоор, үгүй бол эх нэрээр
 async function exLoad(name) {                                             // JSON-ыг ачаалж кэшлэнэ
   if (EX.cache[name]) return EX.cache[name];
   $("ex-status").textContent = "Ачаалж байна…";
@@ -1728,7 +1850,7 @@ async function exLoad(name) {                                             // JSO
 $("ex-ds").innerHTML = EXDS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("");
 async function exPick(name) {
   const d = await exLoad(name); if (!d) return; EX.ds = d;
-  $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(dm)}<select data-i="${i}">${d.dimValues[i].map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></label>`).join("");
+  $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(exT(dm))}<select data-i="${i}">${d.dimValues[i].map(v => `<option value="${esc(v)}">${esc(exT(v))}</option>`).join("")}</select></label>`).join("");
   // Анхны сонголт: Улаанбаатар + бензин гэх мэт ухаалаг утга
   $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|Gasoline|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
 }
@@ -1740,7 +1862,8 @@ $("ex-add").onclick = () => {
   const s = d.series.find(x => x.k.every((v, i) => v === k[i]));
   if (!s) { $("ex-status").textContent = "Энэ хослолд өгөгдөл алга. Өөр сонголт хийнэ үү."; return; }
   if (EX.sel.length >= 5) EX.sel.shift();
-  EX.sel.push({name: d.title.split(" (")[0] + ": " + k.join(" · "), unit: d.unit, times: d.times, v: s.v, src: d.source});
+  EX.sel.push({name: d.title.split(" (")[0] + ": " + k.map(exT).join(" · "),   // шошгыг монголоор
+    unit: d.unit, times: d.times, v: s.v, src: d.source});
   exDraw();
 };
 $("ex-clear").onclick = () => { EX.sel = []; exDraw(); };
@@ -1789,14 +1912,13 @@ function exDraw() {
   }).join("");
 }
 function exChart(el, xs, series, band) {                                  // олон цуваатай SVG график
-  const W = el.clientWidth || 800, H = 340, L = 64, R = 12, T = 12, B = 30;
+  const W = el.clientWidth || 800, H = Math.round(Math.min(340, Math.max(230, W * .62))), L = 64, R = 12, T = 12, B = 30;   // өндрийг өргөнд тааруулна
   const vals = series.flatMap(s => s.y).concat(band ? band.lo.concat(band.hi) : []).filter(v => v != null);
-  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .06 || 1; lo -= pad; hi += pad;
+  const TK = niceTicks(Math.min(...vals), Math.max(...vals)), lo = TK[0], hi = TK.at(-1);   // тэнхлэгийн «гоё» тоонууд (1 000, 2 000…)
   const n = xs.length, X = i => L + (W - L - R) * i / Math.max(1, n - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
-  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, Math.abs(hi) < 100 ? 1 : 0)}</text>`; }
-  const every = Math.max(1, Math.ceil(n / 8));
-  xs.forEach((t, i) => { if (i % every === 0) s += `<text class="tick" x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(String(t).slice(0, 7))}</text>`; });
+  for (const v of TK) { s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, Math.abs(hi) < 100 ? 1 : 0)}</text>`; }   // хэвтээ шугам + тэмдэг
+  xTickIdx(xs, W - L - R).forEach(([i, t]) => { s += `<text class="tick" x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(t)}</text>`; });   // өргөнд тааруулсан тэмдэг
   if (band) { const idx = band.lo.map((v, i) => v == null ? null : i).filter(i => i != null);
     if (idx.length) s += `<polygon fill="var(--band)" points="${idx.map(i => X(i) + "," + Y(band.hi[i])).join(" ")} ${idx.reverse().map(i => X(i) + "," + Y(band.lo[i])).join(" ")}"/>`; }
   series.forEach(se => { let d = "", pen = false; se.y.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
@@ -1810,7 +1932,9 @@ $("ex-dl").onclick = () => {                                              // с�
   download("ogogdol.csv", new Blob(["\ufeff" + lines.join("\n")], {type: "text/csv"}));
 };
 async function openExplorer(name) {                                       // бусад табаас судлаач руу шилжих
-  document.querySelector('.tab[data-p="ex"]').click(); EX.sel = []; $("ex-ds").value = name;   // өмнөх цуваануудыг цэвэрлээд шинийг нэмнэ await exPick(name); $("ex-add").click();
+  exInit = true;                                                          // анхны «үнэ» ачаалалт давхцахгүй байх
+  document.querySelector('.tab[data-p="ex"]').click(); EX.sel = []; $("ex-ds").value = name;   // өмнөх цуваануудыг цэвэрлээд шинийг нэмнэ
+  await exPick(name); $("ex-add").click();                                  // сонгосон өгөгдлийг ачаалж графикт нэмнэ
 }
 let exInit = false;
 document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
@@ -1832,7 +1956,7 @@ const B27 = /*B27*/{};                                                    // dat
 const TABN = Object.fromEntries([...document.querySelectorAll(".tab[data-p]")].map(b => [b.dataset.p, b.textContent.trim()]));  // табын нэрийг цэснээс шууд авна → нэр хаа сайгүй ижил
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
 const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
-const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span>`;               // түвшний шошго
+const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span> `;              // түвшний шошго (ард нь зай → дэлгэц уншигчид нийлэхгүй)
 // Хичээлүүд: тоонууд AN (шинэ өгөгдөл)-өөс шууд авна → сайт шинэчлэгдэхэд хичээл ч шинэчлэгдэнэ
 function lessons() {
   const F = AN?.fuel || {}, Dz = AN?.diesel || {}, S = AN?.state || {}, P = AN?.policy || {};
@@ -1848,22 +1972,22 @@ function lessons() {
      b: `<p>Хадгаламжийн хүү инфляцаас бага бол мөнгө тань бодитоор хорогдоно. Тиймээс хүмүүс инфляц өндөр үед байр, алт, валют зэрэг «үнэ цэнээ хадгалах» хөрөнгө рүү шилждэг.</p><p>Аль бараа хамгийн хурдан үнэтэй болж байгааг «🛒 Үнэ» табаас харна.</p>`, go: "prices"},
     {l: 1, t: "Улсын төсөв = том гэр бүлийн төсөв", s: "Орлогоосоо их зарцуулбал зээл авна, зээл нь өр болно.",
      f: "Орлого − Зарлага = Тэнцэл → Алдагдал = Шинэ өр",
-     b: `<p>${S.fy || ""} онд улс <b>${fmt(r25.revenue / 1e6, 1)} их наяд</b>₮ олж, <b>${fmt(r25.expenditure / 1e6, 1)} их наяд</b>₮ зарцуулсан. Засгийн газрын өр ДНБ-ий <b>${fmt(rat.debt_gdp, 1)}%</b> (хуулийн хязгаар 50%).</p><p>Өрийн хүүнд орлогынхоо <b>${fmt(rat.int_rev, 1)}%</b>-ийг зарцуулж байна — энэ мөнгө сургууль, эмнэлэгт очих боломжгүй.</p>`, go: "state"},
+     b: `<p>${S.fy || ""} онд улс <b>${fmt(r25.revenue / 1e6, 1)} их наяд</b>₮ олж, <b>${fmt(r25.expenditure / 1e6, 1)} их наяд</b>₮ зарцуулсан. Засгийн газрын өр ${S.fy || ""} оны эцэст ДНБ-ий <b>${fmt(rat.debt_gdp, 1)}%</b> (хуулийн хязгаар 50%).</p><p>Өрийн хүүнд орлогынхоо <b>${fmt(rat.int_rev, 1)}%</b>-ийг зарцуулж байна — энэ мөнгө сургууль, эмнэлэгт очих боломжгүй.</p>`, go: "state"},
     {l: 2, t: "Бензиний үнэ хэрхэн тогтдог вэ?", s: "Хилийн үнэ + тээвэр + татвар + ашиг = колонкийн үнэ.",
      f: "Жижиглэн ₮/л = (Хилийн үнэ $/т × Ханш ÷ л/т + Тээвэр, ашиг + Онцгой албан татвар) × 1.1 (НӨАТ)",
-     b: `<p>1 тонн бензин ≈ 1,342 л, дизель ≈ 1,190 л. Хилийн үнийг гаалийн импортын мэдээгээр тооцдог (импортын $ ÷ тонн).</p>
+     b: `<p>1 тонн бензин ≈ 1,316 л (нягт 0.760, АМГТГ), дизель ≈ 1,190 л. Хилийн үнийг гаалийн импортын мэдээгээр тооцдог (импортын $ ÷ тонн).</p>
          <p>Одоо АИ-92: <b>${fmt(F.now)}₮</b> (${esc(F.now_since || "")}), дизель: <b>${fmt(Dz.now)}₮</b>. Дизелийн хилийн үнэ ${esc(Dz.border_last_t || "")}: <b>${fmt(Dz.border_last)} $/т</b> (хэвийн үеийн нэмэгдэл ${fmt(Dz.prem_norm)} $/т, одоо ${fmt(Dz.prem_crisis)} $/т).</p>
          <p>Засгийн газар татвараа бууруулж, эсвэл импортлогчидтой тохиролцож үнийг барьж болно — гэхдээ хилийн үнэ өндөр хэвээр бол импортлогч алдагдалд орж нийлүүлэлт тасрах эрсдэлтэй.</p>`, go: "prices"},
     {l: 2, t: "Дэлхийн үнэ Монголд хэдэн сарын дараа мэдрэгддэг вэ?", s: `Brent өөрчлөгдөхөд АИ-92 ~${F.lag ?? "—"} сар, дизель ~${Dz.reg?.lag ?? "—"} сарын дараа хөдөлдөг.`,
      f: `АИ-92 % ≈ ${fmt(F.beta, 2)} × Brent % (${F.lag ?? "—"} сарын дараа) · Дизель % ≈ ${fmt(Dz.reg?.beta, 2)} × Brent % (${Dz.reg?.lag ?? "—"} сар)`,
      b: `<p>Яагаад шууд биш вэ? Гэрээний үнэ сар бүр тохирогддог, агуулахад хуучин үнээр авсан нөөц байдаг, тээвэрт 2–4 долоо хоног ордог, засгийн газар үнийг барьдаг.</p>
-         <p>Brent 10% өсөхөд инфляц ойролцоогоор <b>+${fmt(F.cpi_per_10, 1)}</b> нэгж өснө (шатахуун тээвэр, хүнсний үнээр дамжина). Графикийн «хоцрогдлоор шилжүүлэх» товчийг дарж өөрөө шалгаарай.</p>`, go: "prices"},
+         <p>Бензин 10% өсөхөд инфляц ≈<b>+${fmt(F.cpi_per_10, 1)} пп</b>; Brent 10% өсөхөд ≈<b>+${fmt(F.cpi_per_brent10, 1)} пп</b> (шатахуун тээвэр, хүнсний үнээр дамжина). Графикийн «хоцрогдлоор шилжүүлэх» товчийг дарж өөрөө шалгаарай.</p>`, go: "prices"},
     {l: 2, t: "Бодлогын хүү яагаад өсдөг/буурдаг вэ?", s: "Инфляц зорилтоос дээш бол Монголбанк хүүгээ өсгөнө.",
      f: "Тейлорын дүрэм: Хүү = 2 + Инфляц + 0.5 × (Инфляц − 6)",
      b: `<p>Монголбанкны инфляцын зорилт 6% (±2). Одоогийн бодлогын хүү <b>${fmt(P.current, 1)}%</b>, Тейлорын дүрмээр «байх ёстой» хүү <b>${fmt(P.taylor, 1)}%</b>.</p><p>Хүү өсөх нь зээлдэгчдэд муу, хадгаламж эзэмшигчдэд сайн. Хэрэв та зээл авах гэж байгаа бол хүүгийн чиглэлийг «🎲 Магадлал, хүү» табаас хараарай.</p>`, go: "prob"},
     {l: 3, t: "Таамаг ба магадлалыг унших", s: "Таамаг = нэг тоо биш, боломжит хүрээ.",
      f: "Хүрээ ≈ Таамаг × (1 ± 2 × RMSE) → 95% магадлал",
-     b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (backtest): дундаж алдаа (RMSE) ~6%. Тиймээс «ханш 3,838₮ болно» гэхээс илүү «3,400–4,300₮-ийн хооронд байх магадлал 95%» гэж унших нь зөв.</p><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
+     b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (backtest): дундаж алдаа (RMSE) ~${fmt(MODEL.rmse_pct, 0)}%. Тиймээс «ханш ${fmt(MODEL.forecast_usd)}₮ болно» гэхээс илүү «${fmt(Math.round(MODEL.forecast_usd * (1 - 2 * MODEL.rmse_pct / 100) / 100) * 100)}–${fmt(Math.round(MODEL.forecast_usd * (1 + 2 * MODEL.rmse_pct / 100) / 100) * 100)}₮-ийн хооронд байх магадлал 95%» гэж унших нь зөв.</p><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
     {l: 3, t: "Регресс, β, R², хоцрогдлыг унших", s: "β = хэр хүчтэй нөлөөлөх, R² = хэр найдвартай, lag = хэзээ.",
      f: "Y(t) = α + β × X(t − lag) + алдаа",
      b: `<p>Жишээ: АИ-92 β ${fmt(F.beta, 2)}, R² ${fmt(F.r2, 2)}. Brent-ийн нөлөө бодитой ч үнийн хэлбэлзлийн ${fmt((F.r2 || 0) * 100)}%-ийг л тайлбарлана — үлдсэн нь ханш, засгийн газрын шийдвэр, нийлүүлэлт.</p><p>R² бага загварт хэт итгэж болохгүй: чиглэлийг харуулна, яг тоог биш.</p>`, go: "docs"},
@@ -1989,7 +2113,7 @@ function renderDemo() {
   const path = a => a.map((p, i) => `${i ? "L" : "M"}${X(+p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
   let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;font:12px Inter Variable,Inter,system-ui,sans-serif">`;
   [0, 1, 2, 3, 4, 5].forEach(m => { const v = m * 1e6; if (v > vmax) return; s += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end" fill="currentColor" opacity=".6">${m} сая</text>`; });
-  for (let y = Math.ceil(y0 / 10) * 10; y <= y1; y += 10) s += `<text x="${X(y)}" y="${H - 4}" text-anchor="middle" fill="currentColor" opacity=".6">${y}</text>`;
+  for (let y = Math.ceil(y0 / 10) * 10; y <= y1; y += 10) s += `<text x="${X(y)}" y="${H - 4}" text-anchor="${X(y) > W - 30 ? "end" : X(y) < L + 20 ? "start" : "middle"}" fill="currentColor" opacity=".6">${y}</text>`;   // захын онуудыг дотогш нь зэрэгцүүлж тасрахгүй болгоно
   s += `<path d="${path(D.urban_hist)}" fill="none" stroke="#2e9e5b" stroke-width="2"/><path d="${path(D.hist)}" fill="none" stroke="#2a78d6" stroke-width="2.5"/>`;
   s += `<path d="${path(D.proj)}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-dasharray="5 4"/>`;
   const pe = D.proj[D.proj.length - 1]; if (pe) s += `<text x="${X(+pe[0]) - 4}" y="${Y(pe[1]) - 6}" text-anchor="end" fill="#2a78d6" font-weight="700">${pe[0]}: ${fmt(pe[1] / 1e6, 2)} сая</text>`;
@@ -1998,9 +2122,9 @@ function renderDemo() {
   const P = D.pyr; $("dm-pyr-y").textContent = P.year;
   const pm = Math.max(...P.rows.flatMap(r => [r[1] || 0, r[2] || 0])) || 1;
   $("dm-pyr").innerHTML = P.rows.slice().reverse().map(r => `<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:4px;font-size:12px;margin:1px 0">
-    <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px"><span class="sub">${fmt((r[1] || 0) / 1e3, 0)}k</span><div style="height:12px;width:${100 * (r[1] || 0) / pm}%;background:#2a78d6;border-radius:3px 0 0 3px"></div></div>
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px"><span class="sub">${fmt((r[1] || 0) / 1e3, 0)}</span><div style="height:12px;width:${100 * (r[1] || 0) / pm}%;background:#2a78d6;border-radius:3px 0 0 3px"></div></div>
     <div style="text-align:center">${esc(r[0])}</div>
-    <div style="display:flex;align-items:center;gap:4px"><div style="height:12px;width:${100 * (r[2] || 0) / pm}%;background:#d6589a;border-radius:0 3px 3px 0"></div><span class="sub">${fmt((r[2] || 0) / 1e3, 0)}k</span></div></div>`).join("") +
+    <div style="display:flex;align-items:center;gap:4px"><div style="height:12px;width:${100 * (r[2] || 0) / pm}%;background:#d6589a;border-radius:0 3px 3px 0"></div><span class="sub">${fmt((r[2] || 0) / 1e3, 0)}</span></div></div>`).join("") +
     `<p class="sub" style="text-align:center">🔵 Эрэгтэй · 🔴 Эмэгтэй (мянган хүн)</p>`;
   // Өрхийн төсөв
   const B = D.hh_budget; $("dm-hh-y").textContent = B.year;
@@ -2034,7 +2158,7 @@ function renderTender() {
   $("td-cats").innerHTML = `<div class="btns" style="margin:6px 0">${Object.entries(TCAT).map(([k, n]) => `<button class="btn${k === TK ? " pri" : ""}" data-tk="${k}">${n} (${S[k]?.lots || 0})</button>`).join("")}</div>
     <div class="card"><b>${TCAT[TK]}:</b> ${st.lots || 0} тендер · төсөвт өртөг нийт ~${fmt((st.budget || 0) / 1e9, 0)} тэрбум₮ (байгууллагуудын тайлагнасан дүнгээр) · шалгарсан нь тайлагнагдсан ${st.awarded || 0}
       <h4 style="margin:10px 0 4px">❌ Яагаад хасагдсан бэ? (${st.rejections || 0} тохиолдол, албан тайлбараар)</h4>
-      ${(st.reasons || []).map(([c, n, ex]) => `<details style="margin:4px 0"><summary><b>${esc(c)}</b> — ${n} ${bar(n, rmax)}</summary>${ex.map(e => `<p class="sub" style="margin:4px 0 4px 12px">«${esc(e)}»</p>`).join("")}</details>`).join("") || `<p class="sub">Энэ салбарт татгалзсан тайлбар ирээгүй.</p>`}
+      ${(st.reasons || []).map(([c, n, ex]) => `<details style="margin:4px 0"><summary><b>${esc(c)}</b> — ${n}<span style="display:block;margin:3px 0 0 14px">${bar(n, rmax)}</span></summary>${ex.map(e => `<p class="sub" style="margin:4px 0 4px 12px">«${esc(e)}»</p>`).join("")}</details>`).join("") || `<p class="sub">Энэ салбарт татгалзсан тайлбар ирээгүй.</p>`}
       <p class="sub">Хасагдсан компани, хүний нэрийг нууцалсан. Зорилго: ижил алдаа давтахгүй байх.</p></div>
     <div class="card"><b>🆕 Сүүлийн тендерүүд</b><div class="sortbar"><span class="lbl">Эрэмбэ:</span>${Object.entries(TSORT).map(([k, [l]]) => `<button class="chip${k === TS ? " on" : ""}" data-ts="${k}">${l}</button>`).join("")}</div><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? "🟡" : "🟢"} ${esc(t.name)}<br><span class="sub">${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span><br><button class="btn" style="padding:3px 9px;font-size:12.5px;margin-top:3px" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>
       <p class="sub">🟡 шалгарсан нь хараахан тайлагнагдаагүй · 🟢 шалгарсан. Товч дарахад код хуулагдаж tender.gov.mn нээгдэнэ — хайлтын талбарт буулгана. Шалгарсан компанийн нэр нь захиалагчийн Шилэн дансанд тайлагнасан албан мэдээлэл.</p></div>`;
@@ -2054,7 +2178,7 @@ function renderTGuide() {                                                       
 }
 
 // ===== 19. УИХ гишүүд: ХАСХОМ мэдүүлэг (буруутгалгүй, зөвхөн тоо) =====
-let MP_P = "", MP_S = "assets", MP_D = -1;                                        // нам, эрэмбийн талбар, чиглэл (-1 = ихээс бага)
+let MP_P = "", MP_S = "assets", MP_D = -1, MP_N = 20;   // MP_N = хэдэн гишүүн харуулах (утсан дээр урт болохгүй)                                        // нам, эрэмбийн талбар, чиглэл (-1 = ихээс бага)
 const PCOL = {"Монгол Ардын нам": "#d64545", "Ардчилсан нам": "#2a78d6", "Хүн нам": "#8a5cc2", "Иргэний зориг ногоон нам": "#2e9e5b", "Үндэсний эвсэл": "#c79a1c"};   // намын өнгө
 const mpAmt = v => { if (v == null) return "—"; if (v === 0) return "0 ₮"; const a = Math.abs(v), sg = v < 0 ? "−" : "";   // ₮ → уншигдах (хасах тоонд ч)
   return sg + (a >= 1e12 ? fmt(a / 1e12, 2) + " их наяд ₮" : a >= 1e9 ? fmt(a / 1e9, 2) + " тэрбум ₮" : a >= 1e6 ? fmt(a / 1e6, 1) + " сая ₮" : fmt(a, 0) + " ₮"); };
@@ -2082,7 +2206,8 @@ function renderMps() {
       return MP_D < 0 ? vb - va : va - vb;
     });
   const mxA = Math.max(...M.filter(m => !odd(m)).map(m => m.assets || 0)) || 1, mxI = Math.max(...M.filter(m => !odd(m)).map(m => m.income || 0)) || 1;
-  $("mp-list").innerHTML = `<p class="sub">${L.length} гишүүн харагдаж байна</p>` + L.map((m, i) => {
+  const LS = L.slice(0, MP_N);                                                      // эхний MP_N гишүүнийг л зурна
+  $("mp-list").innerHTML = `<p class="sub">${L.length} гишүүнээс ${LS.length}-г харуулж байна</p>` + LS.map((m, i) => {
     const o = odd(m), pc = PCOL[m.party] || "#999";
     const yrs = (m.years || []).map(y => `<tr${y.unit_suspect ? ' style="opacity:.6"' : ""}><td>${y.year}${y.unit_suspect ? " ⚠" : ""}</td><td>${mpAmt(y.assets)}</td><td>${mpAmt((y.income_own || 0) + (y.income_family || 0))}</td><td>${mpAmt(y.loans)}</td></tr>`).join("");
     // Нэрийн үсэг: «Сандаг Бямбацогт» → «СБ» (овог + нэрийн эхний үсэг)
@@ -2098,9 +2223,10 @@ function renderMps() {
         ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
         ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}
         <p>${m.xacxom ? `<a class="btn" href="${esc(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${esc(m.profile)}" target="_blank" rel="noopener">parliament.mn ↗</a></p></details></div>`;
-  }).join("") || `<p class="sub">Олдсонгүй.</p>`;
-  $("mp-party").querySelectorAll("[data-mp]").forEach(b => b.onclick = () => { MP_P = b.dataset.mp; renderMps(); });
-  $("mp-sort").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { MP_S = b.dataset.ms; MP_D = -1; renderMps(); });   // шинэ талбар → ихээс бага (нэр бол А–Я)
+  }).join("") + (L.length > LS.length ? `<button class="btn" id="mp-more" type="button" style="width:100%;margin:10px 0">Дахиад ${Math.min(20, L.length - LS.length)} гишүүн харах (үлдсэн ${L.length - LS.length})</button>` : "") || `<p class="sub">Олдсонгүй.</p>`;   // «Дахиад» товч
+  if ($("mp-more")) $("mp-more").onclick = () => { MP_N += 20; renderMps(); };   // дахиад 20-г нэмж харуулна
+  $("mp-party").querySelectorAll("[data-mp]").forEach(b => b.onclick = () => { MP_P = b.dataset.mp; MP_N = 20; renderMps(); });   // нам солиход эхнээс нь 20
+  $("mp-sort").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { MP_S = b.dataset.ms; MP_D = -1; MP_N = 20; renderMps(); });   // шинэ талбар → ихээс бага (нэр бол А–Я)
   $("mp-dir").onclick = () => { MP_D = -MP_D; renderMps(); };
   $("mp-list").querySelectorAll("[data-mpd]").forEach(b => b.onclick = e => { e.preventDefault(); mpProfile(+b.dataset.mpd); });   // дэлгэрэнгүй профайл
 }
@@ -2163,7 +2289,7 @@ function mpProfile(id) {
     });
   }).catch(() => {});
 }
-$("mp-q").oninput = renderMps;
+$("mp-q").oninput = () => { MP_N = 20; renderMps(); };   // хайлт өөрчлөгдөхөд эхний 20-оор
 // ===== 20. Шилэн данс: хамгийн их төлбөр авсан 10 байгууллага (Улсын санхүү таб) =====
 function renderShTop() {
   const el = $("sh-top"); if (!el) return;
@@ -2247,6 +2373,21 @@ function renderOd() {
 }
 
 // ===== 0. НҮҮР: гол үзүүлэлтийн мөр + ханшийн таамаг + хэсгүүд =====
+// Текст доторх огнооноос («2025 он», «2026-3 улирал», «2026-11») хэдэн сар өнгөрснийг тооцно
+// Жижиг чиг шугам (KPI хавтанд): өнгө нь саармаг — сайн/муу гэж дүгнэхгүй, зөвхөн хэлбэр
+function miniSpark(a) {
+  if (!a || a.length < 3) return "";                                         // цэг цөөн бол зурахгүй
+  const w = 120, h = 22, lo = Math.min(...a), hi = Math.max(...a), r = hi - lo || 1;   // хэмжээ, мужийн хүрээ
+  const pts = a.map((v, i) => `${(i * w / (a.length - 1)).toFixed(1)},${(h - 2 - (v - lo) / r * (h - 4)).toFixed(1)}`).join(" ");   // цэгүүд
+  return `<svg class="mspk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="сүүлийн 24 сарын чиг"><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;   // SVG
+}
+function staleMonths(t) {
+  const now = new Date(), nm = now.getFullYear() * 12 + now.getMonth() + 1, x = String(t || "");   // одоогийн сар (тоогоор)
+  let m = x.match(/(\d{4})-(\d)\s*улирал/); if (m) return nm - (+m[1] * 12 + +m[2] * 3);   // улирлын сүүлийн сар
+  m = x.match(/(\d{4})-(\d{2})(?!\d)/); if (m) return nm - (+m[1] * 12 + +m[2]);            // сар
+  m = x.match(/(\d{4})\s*он/); if (m) return nm - (+m[1] * 12 + 12);                         // жил → 12-р сар
+  return 0;                                                                                  // огноо олдсонгүй
+}
 function renderHome() {
   const M = MACRO || {}, OM = ODS.macro || {}, n = (v, d = 1) => v == null ? "—" : Number(v).toLocaleString("en", {maximumFractionDigits: d});
   const arrow = (v, good) => v == null ? "" : `<span class="${(v > 0) === good ? "dn" : "up"}">${v > 0 ? "▲" : "▼"} ${n(Math.abs(v), 1)}%</span>`;
@@ -2254,7 +2395,7 @@ function renderHome() {
   const K = [   // [нэр, утга, тайлбар, дарахад очих таб]
     ["1 USD (Монголбанк)", M.fx ? n(M.fx.usd, 2) + " ₮" : "—", M.fx ? `${esc(M.fx.date)} · 1 CNY = ${n(M.fx.cny, 2)} ₮` : "", "dash"],
     ["Инфляц (жилийн)", M.cpi_yoy ? n(M.cpi_yoy.value) + "%" : "—", M.cpi_yoy ? `${esc(M.cpi_yoy.period)} · зорилт 6% (±2)` : "", "prices"],
-    ["Бодлогын хүү", M.policy_rate ? n(M.policy_rate.value, 2) + "%" : "—", M.policy_rate ? `Монголбанк · ${esc(M.policy_rate.period)}` : "", "fin"],
+    ["Бодлогын хүү", M.policy_rate ? n(M.policy_rate.value, 2) + "%" : "—", M.policy_rate ? `Монголбанк · ${AN?.policy?.since ? esc(AN.policy.since) + "-ны шийдвэрээс" : esc(M.policy_rate.period)}` : "", "fin"],
     ["Гадаад валютын нөөц", M.reserves ? n(M.reserves.value / 1000, 2) + " тэрбум $" : "—", M.reserves ? `${esc(M.reserves.period)} · ${arrow(M.reserves.mom_pct, true)} сард` : "", "fin"],
     ["Нүүрсний экспорт (сар)", M.coal_month ? n(M.coal_month.value / 1000, 2) + " сая тн" : "—", M.coal_month ? `${esc(M.coal_month.period)} · ${arrow(M.coal_month.yoy_pct, true)} жилд` : "", "dash"],
     ["Импорт (оны эхнээс)", M.imports_cum ? n(M.imports_cum.value / 1000, 2) + " тэрбум $" : "—", M.imports_cum ? `${esc(M.imports_cum.period)} · ${arrow(M.imports_cum.yoy_pct, false)} жилд` : "", "dash"],
@@ -2269,7 +2410,11 @@ function renderHome() {
     ["АНУ-ын ФЕД-ийн хүү", M.fed ? n(M.fed.value, 2) + "%" : "—", M.fed ? `${esc(String(M.fed.period).slice(0, 10))} · АНУ-ын төв банк` : "", "dash"],
     ["Хятадын үйлдвэрлэл (PMI)", M.china_pmi ? n(M.china_pmi.value, 1) : "—", M.china_pmi ? `${esc(normP(M.china_pmi.period))} · ${M.china_pmi.value >= 50 ? "50-аас дээш = тэлж" : "50-аас доош = агшиж"} байна` : "", "dash"],
   ];
-  $("home-kpi").innerHTML = K.map(([k, v, t, p]) => `<div class="kpi" data-go="${p}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${t}</div></div>`).join("");
+  const SPK = {"1 USD": "usd", "Инфляц": "cpi", "Бодлогын": "rate", "Гадаад валютын": "res", "Нүүрсний": "coal", "Урсгал": "ca", "Зэсийн": "metal", "АНУ": "fed"};   // карт → цувааны түлхүүр
+  const spk = k => { const key = Object.entries(SPK).find(([a]) => k.startsWith(a))?.[1], d = key && IND.find(x => x.k === key);   // тухайн картын цуваа
+    if (!d?.series || !COLS.includes(d.series)) return ""; const a = col(d.series).filter(v => v != null).slice(-24); return miniSpark(a); };   // сүүлийн 24 сар
+  $("home-kpi").innerHTML = K.map(([k, v, t, p]) => { const old = staleMonths(t) > 6;   // 6 сараас хуучин өгөгдөл үү
+    return `<div class="kpi${old ? " stale" : ""}" data-go="${p}"><div class="k">${k}</div><div class="v">${v}</div>${spk(k)}<div class="n">${t}${old ? ` <span class="oldb" title="ҮСХ энэ үзүүлэлтийг улирал/жилээр, хоцроож гаргадаг">⏳ хуучин</span>` : ""}</div></div>`; }).join("");   // хуучин бол тэмдэглэнэ
   $("home-kpi").querySelectorAll("[data-go]").forEach(e => e.onclick = () => goTab(e.dataset.go));
   $("home-upd").textContent = `Шинэчилсэн: ${fmtUpd(M.updated)} · картыг дарж дэлгэрэнгүйг харна`;
   // Ханшийн таамаг: загварын төв утга + магадлал
@@ -2283,7 +2428,7 @@ function renderHome() {
   if (AN?.advice_top) $("home-top").innerHTML = `<b>🎯 Өнөөдрийн гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><a href="#" class="sub" data-go="adv">Айл өрх, бизнес, хөрөнгө оруулагчдад өгөх зөвлөмж ↗</a>`;
   $("home-top").querySelectorAll("[data-go]").forEach(e => e.onclick = ev => { ev.preventDefault(); goTab(e.dataset.go); });
   const H = [["econ", "📈 Эдийн засаг", "Ханш, үнэ, инфляц, мөнгө, зээл, хүн ам, өгөгдөл судлаач", "dash"],
-    ["gov", "🏛 Төр, ил тод", "2027 төсөв, Шилэн данс (51 мянган нийлүүлэгч), УИХ гишүүдийн хөрөнгө, ирц, хар жагсаалт", "state"],
+    ["gov", "🏛 Төр, ил тод", `2027 төсөв, Шилэн данс (2026 онд ${fmt(SUPTOP?.n || 12386)} нийлүүлэгч төлбөр авсан), УИХ гишүүдийн хөрөнгө, ирц, хар жагсаалт`, "state"],
     ["tnd", "📋 Тендер", "Шинэ тендерүүд, татгалзсан шалтгаан, маягт бөглөгч", "tender"],
     ["dec", "🧭 Шийдвэр, таамаг", "Зөвлөмж, магадлал, зээлийн хүү, байрны үнэ", "adv"],
     ["lrn", "🎓 Сурах", "Хичээл, макро ном, нэр томьёо, арга зүй", "learn"],
@@ -2309,7 +2454,7 @@ document.addEventListener("click", e => {
   if (table.querySelector("th[onclick], th.sort")) return;                         // өөрийн эрэмбэтэй хүснэгт (аймаг, хүн ам) — хөндөхгүй
   const col = [...tr.children].indexOf(th);
   const rows = [...table.rows].slice(1).filter(r => r.children.length > col && !r.querySelector("th"));
-  if (rows.length < 2) return;
+  if (rows.length < 2 || !th.classList.contains("srt")) return;                   // ⇅ тэмдэггүй (богино) хүснэгтийг эрэмбэлэхгүй
   const dir = th.classList.contains("desc") ? 1 : -1;                             // 1-р дарахад их→бага (тоо) / А→Я (текст)
   [...tr.children].forEach(x => x.classList.remove("asc", "desc"));
   const vals = rows.map(r => [r, cellVal(r.children[col])]);
@@ -2320,9 +2465,9 @@ document.addEventListener("click", e => {
 });
 // Толгой бүрт «⇅» тэмдэг (эрэмбэлэх боломжтойг харуулна) — хүснэгт шинээр зурагдах бүрт
 new MutationObserver(() => document.querySelectorAll("table:not(.doc table) tr:first-child > th:not(.srt)").forEach(th => {
-  const tb = th.closest("table"); if (tb.rows.length > 2 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt");
+  const tb = th.closest("table"); if (tb.rows.length > 9 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt");   // ⇅ зөвхөн 8-аас олон мөртэй хүснэгтэд
 })).observe(document.body, {childList: true, subtree: true});
-document.querySelectorAll("table tr:first-child > th").forEach(th => { const tb = th.closest("table"); if (tb.rows.length > 2 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt"); });
+document.querySelectorAll("table tr:first-child > th").forEach(th => { const tb = th.closest("table"); if (tb.rows.length > 9 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt"); });   // ⇅ зөвхөн 8-аас олон мөртэй хүснэгтэд
 
 // ===== 22. 2027 оны батлагдсан төсөв (Улсын санхүү таб) =====
 function renderB27() {
@@ -2351,7 +2496,7 @@ function renderB27() {
 
 renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderSup(); renderOd(); renderB27(); renderHome();
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
-if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><span class="sub">Салбар бүрийн зөвлөмж → 💡 Зөвлөмж</span>`;   // нүүрний товч дүгнэлт
+if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт:</b> ${esc(AN.advice_top[0])} <a href="#" onclick="goTab('adv');return false" style="white-space:nowrap">Бүх дүгнэлт, зөвлөмж →</a>`;   // давхардуулахгүй: 1 мөр + «Зөвлөмж» руу холбоос
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
@@ -2405,11 +2550,11 @@ function collapseLong(root = document) {
     t.dataset.cx = 1; t.classList.add("cx");
     const host = t.parentElement.style.overflowX || t.parentElement.classList.contains("tw") ? t.parentElement : t;   // гүйлгэх хайрцаг байвал түүний дараа
     const bar = document.createElement("div"); bar.className = "cxbar";
-    bar.innerHTML = `<button type="button" class="chip">▼ Бүгдийг харах (${rows.length.toLocaleString("en")} мөр)</button><input type="search" placeholder="Энэ хүснэгтээс шүүх…">`;
+    bar.innerHTML = `<button type="button" class="chip">▼ Бүгдийг харах (${rows.length.toLocaleString("en")} мөр)</button>${rows.length > 15 ? `<input type="search" placeholder="Энэ хүснэгтээс шүүх…">` : ""}`;   // шүүлтүүр зөвхөн 15-аас олон мөрөнд
     host.after(bar);
     const [btn, inp] = bar.children;
     btn.onclick = () => { const open = t.classList.toggle("cx"); btn.textContent = open ? `▼ Бүгдийг харах (${rows.length.toLocaleString("en")} мөр)` : "▲ Хураах"; };
-    inp.oninput = () => {                                                              // бичсэн үгтэй мөрийг л үлдээнэ
+    if (inp) inp.oninput = () => {                                                     // бичсэн үгтэй мөрийг л үлдээнэ
       const q = inp.value.trim().toLowerCase(); t.classList.toggle("cx", !q && btn.textContent.startsWith("▼"));
       [...t.querySelectorAll("tr")].forEach(r => { if (!r.querySelector("th")) r.style.display = !q || r.textContent.toLowerCase().includes(q) ? "" : "none"; });
     };
@@ -2432,7 +2577,7 @@ function barSvg(el, xs, series, opt = {}) {                                 // �
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block">`;
   TK.forEach(v => { s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${lab(v)}</text>`; });
   s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
-  const step = Math.max(1, Math.ceil(n * 40 / (W - L - R)));                // онуудын тэмдэг давхцахгүй
+  const step = Math.max(1, Math.ceil(n * (6.6 * Math.max(4, ...xs.map(x => String(x).length)) + 10) / (W - L - R)));   // тэмдгийн уртаар алхам тооцно → давхцахгүй
   xs.forEach((x, i) => {
     const gw = bw * .8 / series.length, x0 = L + bw * i + bw * .1;
     series.forEach((se, j) => { const v = se.y[i]; if (v == null) return; const c = typeof se.color === "function" ? se.color(v) : se.color;
@@ -2486,6 +2631,7 @@ function renderDebt(X) {
   const G = X.gov, E = X.ext, pop = AN?.demo?.pop || null, usd = MACRO?.fx?.usd || MODEL.usd_base;
   const st = (AN?.state?.rows || []).find(r => r.year === AN?.state?.cy && r.gdp) || (AN?.state?.rows || []).filter(r => r.gdp && r.kind === "actual").at(-1);   // «Улсын санхүү»-тэй ижил: тухайн оны (тооцоот) ДНБ
   const trF = v => fmt(v / 1000, 2) + " их наяд ₮", usdF = v => "$" + fmt(v / 1000, 2) + " тэрбум";
+  trF.rd = [1000, 2]; usdF.rd = [1000, 2];                                 // задлах цонхонд 0.01 их наяд / тэрбумаар бөөрөнхийлнө
   const gov = {n: "Засгийн газрын өр", v: G.Total, yoy: X.gov_yoy, note: "Улсын төсвөөс — татвараар төлөх өр.", c: [
     {n: "Гадаад өр", v: G["General government foreign debt1"], note: "Гадаадаас доллар, иен, юаниар зээлсэн. Төгрөг сулрахад төгрөгөөр тооцсон дүн нь өснө.", c: [
       {n: "Бонд", v: G["Debt securities"], note: "«Чингис», «Гэрэгэ», «Номад» г.м. — дэлхийн хөрөнгө оруулагчдад зарсан өрийн бичиг. Хүү өндөр, хугацаа дуусахад нэг дор төлнө."},
@@ -2611,7 +2757,8 @@ function drillRender() {
   $("dr-bc").innerHTML = DR.stack.map((x, i) => i < DR.stack.length - 1 ? `<a data-i="${i}">${esc(x.n)}</a>` : `<b style="color:var(--ink)">${esc(x.n)}</b>`).join(" › ");
   const num = n.v != null && (n.c || []).length && n.c.every(c => c.v != null);       // тоон задаргаа уу, ойлголтын бүтэц үү
   const K = num ? (n.c || []).slice().sort((a, b) => b.v - a.v) : (n.c || []);
-  const rv = num ? roundTo(K.map(c => c.v), n.v) : K.map(c => c.v);                   // нийлбэр яг тэнцэх бөөрөнхийлөл
+  const rd = F && F.rd || [1, 1];                                                      // харуулах нарийвчлал: [хуваагч, оронгийн тоо]
+  const rv = num ? roundTo(K.map(c => c.v / rd[0]), n.v / rd[0], rd[1]).map(x => x * rd[0]) : K.map(c => c.v);   // дэлгэц дээрх оронгоор нийлбэр яг тэнцэнэ
   const kk = K.map((c, i) => ({...c, F: c.F || (num ? F : null), vr: rv[i], col: DRC[i % DRC.length], sh: num ? 100 * c.v / n.v : null}));
   const valTxt = c => c.val || (c.vr != null && c.F ? c.F(c.vr) : "");
   const goBtn = n.go ? `<button class="btn" data-go="${n.go}" style="margin-top:10px">→ «${esc(n.goName || "хэсэг")}» рүү очих</button>` : "";
@@ -2669,7 +2816,7 @@ function econMap() {
             X && {n: "Улсын нийт гадаад өр", icon: "🌍", val: "$" + fmt(X.ext.Total / 1000, 2) + " тэрбум", note: "Төр + банк + компаниуд гадаадад өртэй нийт дүн.", link: "Үүний ~21% нь Засгийн газрынх (дээрх «Төр › Засгийн газрын өр»-ийн гадаад хэсэг).", go: "fin", goName: "Мөнгө, зээл, өр"}].filter(Boolean)},
       {n: "Үнэ (инфляц)", icon: "🛒", val: M.cpi_yoy ? n1(M.cpi_yoy.value) + "% жилд" : "", when: M.cpi_yoy?.period, note: "Бараа, үйлчилгээний үнэ жилд хэдэн хувиар өссөн бэ.", go: "prices", goName: "Үнэ, инфляц",
         link: "Ханш (импортын үнэ), шатахууны үнэ, зээлийн өсөлтөөс хамаарна. Монголбанкны зорилт 6% (±2).",
-        c: [{n: "Шатахууны үнэ", icon: "⛽", val: AN?.fuel_now?.ai92 ? fmt(AN.fuel_now.ai92) + " ₮/л" : "", note: "Бараг бүх барааны тээврийн зардалд нөлөөлнө.", link: "Хилийн үнэ × ханш → өртөг.", go: "prices", goName: "Үнэ, инфляц"},
+        c: [{n: "Шатахууны үнэ", icon: "⛽", val: AN?.fuel_now?.ai92 ? fmt(AN.fuel_now.ai92.price ?? AN.fuel_now.ai92) + " ₮/л" : "", note: "Бараг бүх барааны тээврийн зардалд нөлөөлнө.", link: "Хилийн үнэ × ханш → өртөг.", go: "prices", goName: "Үнэ, инфляц"},
             {n: "Байрны үнэ", icon: "🏠", note: "Ипотекийн зээл, барилгын материалын үнэ, ханшаас хамаарна.", go: "house", goName: "Байр"}]},
       {n: "Хүмүүс (ажил, орлого)", icon: "👥", val: uy ? "ажилгүйдэл " + n1(U[uy]) + "%" : "", note: "Ажил эрхлэлт, цалин, хүн ам.", go: "pop", goName: "Хүн ам, амьжиргаа",
         c: [uy && {n: "Ажилгүйдлийн түвшин", icon: "🧑‍💼", val: n1(U[uy]) + "%", when: uy, note: "Ажил хайж байгаа боловч олоогүй хүмүүсийн хувь (ҮСХ).", go: "pop", goName: "Хүн ам"},
@@ -2789,6 +2936,25 @@ Object.assign(TIPS, {
   "DCA": "Тогтмол хугацаанд тогтмол дүнгээр хуваан худалдаж авах арга (зах зээлийн хэлбэлзлийг тэгшлэнэ).", "PPP": "Худалдан авах чадварын паритет — үнийн түвшинг улс хооронд харьцуулах ханш.",
 });
 GRX = new RegExp("(?<![А-Яа-яЁёӨөҮүA-Za-z])(" + Object.keys(TIPS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![А-Яа-яЁёӨөҮүA-Za-z])", "i");   // шинэ үгсийг оруулж дахин бүтээнэ; үгийн дунд таарахгүй
+// Цэсийн мөрүүд: баруун тийш үргэлжлэл байвал бүдгэрүүлж, сонгосон товчийг голд нь гүйлгэнэ
+function navFade() { document.querySelectorAll(".secs,.tabs").forEach(n => n.classList.toggle("more", n.scrollLeft + n.clientWidth < n.scrollWidth - 4)); }   // төгсгөлд хүрээгүй бол «more»
+function navCenter(el) { const p = el && el.parentElement; if (!p || p.scrollWidth <= p.clientWidth) return; p.scrollTo({left: el.offsetLeft - (p.clientWidth - el.offsetWidth) / 2, behavior: "smooth"}); }   // товчийг мөрийн голд
+document.querySelectorAll(".secs,.tabs").forEach(n => n.addEventListener("scroll", navFade, {passive: true}));   // гүйлгэх бүрт бүдгэрэлтийг шинэчилнэ
+addEventListener("resize", navFade);                                       // дэлгэцийн өргөн өөрчлөгдөхөд
+document.addEventListener("click", e => { const b = e.target.closest(".sec,.tab"); if (!b) return;   // цэсийн товч дарагдвал
+  setTimeout(() => { navCenter(document.querySelector(".sec.on")); navCenter(document.querySelector(".tab.on:not([hidden])")); navFade(); }, 60); });   // идэвхтэйг голд гаргана
+setTimeout(navFade, 500);                                                  // ачаалсны дараа нэг удаа
+// Улсын санхүү табын хэсгийн чип мөр: дарахад тухайн карт руу гүйлгэнэ
+function stateJump() {
+  const M = document.querySelector("#pane-state main"), J = $("st-jump"); if (!M || !J) return;   // таб, чип мөр
+  const L = [["st-tiles", "2025 төсөв"], ["b27", "2027 төсөв"], ["bh", "1990 оноос"], ["sh-top", "Топ 10 авагч"], ["sup", "Бүх нийлүүлэгч"], ["co", "Компани хайх"], ["od", "Нээлттэй өгөгдөл"], ["st-checks", "Эрсдэлийн харьцаа"], ["hh-card", "Нэг том өрх"]];   // [id, нэр]
+  const byH = (re, id) => { const c = [...M.children].find(x => re.test((x.querySelector("h3") || {}).textContent || "")); if (c && !c.id) c.id = id; };   // id-гүй картыг гарчгаар нь олно
+  byH(/Жил сонгох/, "st-yr-card"); byH(/Аймаг, нийслэлийн төсөв/, "st-aimag-card");                  // он сонгох, аймгийн төсөв
+  L.push(["st-yr-card", "Жилээр"], ["st-aimag-card", "Аймгууд"]);                                     // жагсаалтад нэмнэ
+  J.innerHTML = L.filter(([id]) => $(id) && !$(id).hidden).map(([id, t]) => `<button type="button" data-j="${id}">${t}</button>`).join("");   // байгаа хэсгүүдээр л
+  J.querySelectorAll("[data-j]").forEach(b => b.onclick = () => $(b.dataset.j).scrollIntoView({behavior: "smooth", block: "start"}));   // дарахад гүйлгэнэ
+}
+setTimeout(stateJump, 700);                                                // бүх карт зурагдсаны дараа
 </script>
 </body>
 </html>

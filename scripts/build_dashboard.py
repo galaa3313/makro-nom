@@ -112,8 +112,9 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*B27*/{}", json.dumps(_j("budget2027.json", {}), ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*ALERTS*/null", json.dumps(ALERTS, ensure_ascii=False).replace("</", "<\\/"))
             # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
-            .replace("/*FILES*/[]", json.dumps(files, ensure_ascii=False).replace("</", "<\\/"))
-            .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")))
+            # Аюулгүй байдал: нийтэд гарах хувилбарт эх код, баримт бичгийг оруулахгүй (PUBLIC_SRC=1 бол л оруулна)
+            .replace("/*FILES*/[]", json.dumps(files if os.environ.get("PUBLIC_SRC") == "1" else [], ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*DOCS*/\"\"", json.dumps(docs if os.environ.get("PUBLIC_SRC") == "1" else "", ensure_ascii=False).replace("</", "<\\/")))
 # Нүүр хуудас (index.html) = нэгдсэн апп; dashboard.html = хуучин холбоос ажиллахаар ижил хуулбар
 # Хөнгөн хувилбар (index.html — вэб/артефакт): том өгөгдлийг (гишүүд, Excel, CSV) хуудастай хамт биш, хэрэгтэй үед нь тусад нь татна → хурдан нээгдэнэ
 P[cols].to_csv(os.path.join(ROOT, "data", "makro_panel.csv"), index=False)

@@ -1,0 +1,545 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# =====================================================================
+# site_check.py — Макро шинжээч самбарын АВТОМАТ шалгагч (regression checker)
+#
+# Зорилго: "бүгдийг шалга" гэхэд гараар үзэхийн оронд ~1 минутад
+#          бүх таб, бүх задаргаа (drill), томьёо, бараан горим, утасны
+#          өргөнийг зэрэг (параллель) шалгаж PASS / WARN / FAIL тайлан гаргана.
+#
+# Ажиллуулах:
+#   cd /home/claude/app && (pgrep -f "http.server 8765" >/dev/null || nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
+#   python3 /home/claude/makro-nom/scripts/site_check.py            # бүх шалгалт
+#   python3 /home/claude/makro-nom/scripts/site_check.py --no-shots # зураггүй (арай хурдан)
+#   python3 /home/claude/makro-nom/scripts/site_check.py -v         # WARN-ийг бүрэн жагсаана
+#
+# Гарах код: аль нэг FAIL байвал 1, үгүй бол 0.
+# Дүрэм:  FAIL = эвдрэл (алдаа, NaN, хэтэрсэн өргөн, томьёоны нийлбэр буруу)
+#         WARN = анхаарах зүйл (зөрүүтэй тоо, бараан горимд цагаан дэвсгэр, удаан ачаалал)
+# =====================================================================
+
+import asyncio                      # олон хуудсыг зэрэг ажиллуулах
+import json                         # тайланг JSON-оор хадгалах
+import os                           # файлын хэмжээ, хавтас
+import re                           # текстээс тоо, үг хайх
+import sys                          # гарах код, аргумент
+import time                         # хугацаа хэмжих
+from playwright.async_api import async_playwright   # хөтөч удирдах сан
+
+# ---------- Тохиргоо ----------
+URL = os.environ.get("SITE_URL", "http://localhost:8765/index.html")       # шалгах хуудасны хаяг (орчноор сольж болно)
+HTML_PATH = os.environ.get("SITE_HTML", "/home/claude/app/index.html")     # бүтээгдсэн файл (хэмжээг нь шалгана)
+SHOT_DIR = "/tmp/sc"                               # дэлгэцийн зургийн хавтас
+PHONE = {"width": 390, "height": 844}              # утасны дэлгэцийн хэмжээ
+DESK = {"width": 1300, "height": 950}              # компьютерийн дэлгэцийн хэмжээ
+TAB_WAIT_MS = 250                                  # таб солиход зурагдах хүлээлт (мс)
+STEP_TIMEOUT_MS = 15000                            # нэг алхмын дээд хугацаа (мс)
+MAX_DRILL_OPENS = 300                              # задаргааны нийт нээлтийн дээд хязгаар (DOM дотор хурдан тул 300)
+MAX_DRILL_DEPTH = 4                                # задаргааны гүний хязгаар
+PER_TILE = 60                                      # нэг хавтангийн нээлтийн хязгаар (нэг хавтан бүгдийг идэхгүй)
+MAX_NAV = 6                                        # нэг табд шалгах "↗ хэсэг рүү очих" мөрийн тоо
+REL_TOL_BIG = 0.01                                 # $ / их наяд дүнтэй томьёоны харьцангуй зөвшөөрөл (1%)
+MIN_GLOSSARY = 20                                  # тайлбар толь (abbr.g)-ийн доод тоо
+CODE_PANES = {"code", "docs"}                      # "null" үгийг шалгахгүй табууд (код агуулдаг)
+ARGS = set(sys.argv[1:])                           # командын мөрийн тугнууд
+VERBOSE = "-v" in ARGS                             # бүрэн жагсаалт харуулах эсэх
+SHOTS = "--no-shots" not in ARGS                   # зураг авах эсэх
+
+# ---------- Тайлангийн сав ----------
+RESULTS = []                                       # (түвшин, шалгалт, мессеж) жагсаалт
+
+
+def add(level, check, msg):
+    """Тайланд нэг мөр нэмнэ: level = PASS / WARN / FAIL."""
+    RESULTS.append((level, check, msg))           # жагсаалтад хадгална
+
+
+def ignorable(text):
+    """Энэ орчинд хаагдсан фонтын (cdn.jsdelivr.net) хүсэлтийн алдааг үл тооно."""
+    t = text or ""                                 # хоосон бол хоосон мөр
+    return ("jsdelivr" in t) or ("Failed to load resource" in t and "net::ERR" in t)  # сүлжээний фонтын алдаа
+
+
+# ---------- Хуудас бэлдэх ----------
+async def new_page(browser, viewport, theme):
+    """Шинэ context + хуудас нээж, сэдэв (theme) тохируулж, алдаа барих сонсогч залгана."""
+    ctx = await browser.new_context(viewport=viewport,                       # дэлгэцийн хэмжээ
+                                    color_scheme="dark" if theme == "dark" else "light",  # системийн горим
+                                    is_mobile=viewport["width"] < 500,       # утас бол mobile горим
+                                    has_touch=viewport["width"] < 500)       # утас бол хүрэлттэй
+    await ctx.add_init_script(f"try{{localStorage.setItem('theme','{theme}')}}catch(e){{}}")  # сэдвийг урьдчилан хадгална
+    await ctx.route("**/cdn.jsdelivr.net/**", lambda r: r.abort())           # фонтын CDN-г шууд хаана (хурдан)
+    page = await ctx.new_page()                                              # шинэ таб
+    page.set_default_timeout(STEP_TIMEOUT_MS)                                # алхам бүрийн хугацааны хязгаар
+    page._errs = []                                                          # энэ хуудасны алдааны жагсаалт
+    page._cur = "load"                                                       # одоо аль таб дээр байгааг тэмдэглэнэ
+    page.on("pageerror", lambda e: page._errs.append((page._cur, "pageerror", str(e)[:200])))   # JS алдаа
+    page.on("console", lambda m: (m.type == "error" and not ignorable(m.text + str(m.location)))
+            and page._errs.append((page._cur, "console", (m.text[:160] + (" ← " + m.location.get("url", "")[-70:] if "Failed to load" in m.text else "")))))  # консолын алдаа (+ ямар файл)
+    await page.goto(URL, wait_until="load")                                  # хуудсыг ачаална
+    return ctx, page                                                         # буцаана
+
+
+async def tab_list(page):
+    """Хуудаснаас бүх табын (data-p, data-g) жагсаалтыг уншина."""
+    return await page.evaluate(
+        "()=>[...document.querySelectorAll('.tab[data-p]')].map(t=>[t.dataset.p,t.dataset.g])")  # [таб, бүлэг]
+
+
+async def goto_tab(page, p, g):
+    """Дээд бүлгийн товч, дараа нь доод табыг дарж, тухайн pane-г нээнэ."""
+    page._cur = p                                                            # алдааг энэ табд хамааруулна
+    await page.evaluate("""([p,g])=>{
+        const s=document.querySelector('.sec[data-g="'+g+'"]'); if(s) s.click();   // бүлгийн товч
+        const t=document.querySelector('.tab[data-p="'+p+'"][data-g="'+g+'"]')||document.querySelector('.tab[data-p="'+p+'"]');
+        if(t) t.click(); window.scrollTo(0,0);                                       // табын товч, дээш гүйлгэнэ
+    }""", [p, g])
+    await page.wait_for_timeout(TAB_WAIT_MS)                                 # график зурагдахыг хүлээнэ
+    return await page.evaluate("p=>{const e=document.getElementById('pane-'+p);return !!(e&&e.classList.contains('on'))}", p)  # нээгдсэн эсэх
+
+
+# ---------- Текстийн муу тэмдэгт ----------
+BAD_RE = re.compile(r"\bNaN\b|\bundefined\b|\bInfinity\b|\[object")        # хэзээ ч харагдах ёсгүй үгс
+NULL_RE = re.compile(r"(?<![\w.\"'])null(?![\w\"'])")                       # бие даасан "null" үг
+
+
+def bad_tokens(text, pane):
+    """Текстэд байх ёсгүй үгсийг (контексттой нь) олж буцаана."""
+    out = []                                                                 # олдсон жагсаалт
+    regs = [BAD_RE] + ([] if pane in CODE_PANES else [NULL_RE])              # код табд null-г алгасна
+    for rg in regs:                                                          # хэв маяг бүрээр
+        for m in rg.finditer(text):                                          # тохирол бүрээр
+            s = re.sub(r"\s+", " ", text[max(0, m.start() - 30):m.end() + 20])  # эргэн тойрны текст (зай нэгтгэсэн)
+            out.append(s)                                                    # нэмнэ
+    return out[:5]                                                           # хамгийн ихдээ 5-г
+
+
+# ---------- Томьёо задлах (A = B + C) ----------
+NUM = r"[+\-−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+\-−]?\d+(?:\.\d+)?"          # 1,234.5 / -3.1 / +0.8 хэлбэрийн тоо
+NUM_RE = re.compile(NUM)                                                     # хөрвүүлсэн хэв маяг
+TERM_SPLIT = re.compile(r"\s+([+−\-])\s+")                                   # " + " эсвэл " − " -ээр хуваана
+SKIP_CHARS = set("×÷*/^Φ√≈<>≥≤")                                            # үржих, хуваах, ойролцоо → нийлбэр биш
+
+
+def to_num(s):
+    """'1,234.5' / '−3.1' текстийг float болгоно."""
+    return float(s.replace(",", "").replace("−", "-").replace("+", ""))     # таслал, тэмдгийг цэвэрлэнэ
+
+
+def decimals(s):
+    """Тоо хэдэн аравтын оронтойг тоолно (дэлгэцийн бөөрөнхийлөлт)."""
+    return len(s.split(".")[1]) if "." in s else 0                           # цэгийн дараах цифр
+
+
+def seg_terms(seg):
+    """Нэг хэсгийг (='-ийн хоорондох) нэр+тоо гишүүдэд хувааж [(тэмдэг, тоо_текст)] буцаана; боломжгүй бол None."""
+    seg = re.sub(r"\([^()]*\)", " ", seg)                                    # хаалтан доторх (хувь г.м.) тайлбарыг хасна
+    seg = re.sub(r"/[^/\d]{1,20}/", " ", seg)                                 # "/төгрөг/" маягийн тэмдэглэгээг хасна
+    if any(c in SKIP_CHARS for c in seg):                                    # үржих/хуваах бол нийлбэр биш
+        return None
+    if "%" in seg and "пп" not in seg and seg.count("%") > 1:               # олон хувь нэмэх нь ихэвчлэн утгагүй
+        return None
+    parts = TERM_SPLIT.split(seg)                                            # [гишүүн, тэмдэг, гишүүн, ...]
+    terms, sign = [], "+"                                                    # эхний гишүүн нэмэх тэмдэгтэй
+    for i, p in enumerate(parts):                                            # хэсэг бүрээр
+        if i % 2 == 1:                                                       # сондгой индекс = тэмдэг
+            sign = p                                                         # дараагийн гишүүний тэмдэг
+            continue
+        nums = NUM_RE.findall(p)                                             # гишүүн доторх тоонууд
+        if not nums:                                                         # тоогүй гишүүн → тайлбар
+            return None
+        terms.append((sign, nums[-1]))                                       # сүүлийн тоо = утга
+    return terms                                                             # жагсаалт
+
+
+def check_formula(text):
+    """Нэг томьёоны мөрийг шалгана. Буцаах: None (шалгах боломжгүй) эсвэл (ok, total, sum, tol, мөр)."""
+    for line in re.split(r"\n|→|;|\.\s", text):                              # мөр, сум, өгүүлбэрээр хуваана
+        if "=" not in line:                                                  # тэнцүүгүй мөр алгасна
+            continue
+        segs = line.split("=")                                               # тэнцүүгээр хэсэглэнэ
+        if len(segs) > 2 and segs[0].strip() and not NUM_RE.search(segs[0]):  # "Нэр = A − B = C" → нэрийг хасна
+            segs = segs[1:]
+        parsed = [seg_terms(s) for s in segs]                                # хэсэг бүрийг задлана
+        for a, b in zip(parsed, parsed[1:]):                                 # хөрш хос хэсгүүд
+            if not a or not b:                                               # задлагдаагүй бол алгасна
+                continue
+            one, many = (a, b) if len(a) == 1 and len(b) >= 2 else (b, a) if len(b) == 1 and len(a) >= 2 else (None, None)
+            if not one:                                                      # "1 = олон" хэлбэр биш
+                continue
+            total = to_num(one[0][1]) * (-1 if one[0][0] in "−-" else 1)      # нийт дүн
+            s = sum(to_num(n) * (-1 if sg in "−-" else 1) for sg, n in many)  # гишүүдийн нийлбэр
+            dec = min(decimals(n) for _, n in one + many)                    # хамгийн бага аравтын орон
+            tol = 0.6 * (10 ** -dec) * len(many)                             # бөөрөнхийлөлтийн зөвшөөрөл (0.06 × тоо)
+            if "$" in line or "трлн" in line or "их наяд" in line:          # $ / их наяд → харьцангуй зөвшөөрөл
+                tol = max(tol, REL_TOL_BIG * abs(total))
+            return (abs(total - s) <= tol + 1e-9, total, s, tol, line.strip()[:160])  # үр дүн
+    return None                                                              # шалгах зүйлгүй
+
+
+# ---------- Задаргаа (drill) хайх JS — хуудсан дотор хурдан ажиллана ----------
+# Алгоритм: хавтан бүрийг нээж, ".dr-row.go" мөр бүрийг дарж гүн рүү (≤ maxDepth) орно, "←"-ээр буцна.
+#   Ижил түвшинг (breadcrumb ижил) 2 дахь удаа задлахгүй. "↗ хэсэг рүү очих" мөрийг тусад нь шалгана:
+#   дарахад цонх хаагдаж өөр таб нээгдэх ёстой, дараа нь анхны таб руу буцна.
+DRILL_JS = r"""
+async ([pid, gid, budget, maxDepth, perTile, maxNav]) => {
+  const pane = document.getElementById('pane-' + pid);             // шалгах pane
+  const tiles = [...pane.querySelectorAll('[data-dt]')];          // задаргааны хавтангууд
+  const items = [], errs = [], navs = [], seen = new Set();        // үр дүн, алдаа, шилжих мөр, давхцал
+  let opens = 0;                                                   // нийт нээлт
+  const tick = () => new Promise(r => setTimeout(r, 0));           // DOM шинэчлэгдэх завсар
+  const $ = id => document.getElementById(id);
+  const rows = () => [...$('dr-body').querySelectorAll('.dr-row.go')];   // дарж болох мөрүүд
+  const bc = () => ($('dr-bc').innerText || '').trim();            // зам (breadcrumb)
+  const isNav = r => /↗/.test(r.innerText) && !/задлах/.test(r.innerText);  // өөр таб руу шилжих мөр
+  const close = async () => { const x = $('dr-x'); if (x) x.click(); await tick(); };
+  const backToTab = async () => {                                  // анхны таб руу буцах
+    const s = document.querySelector('.sec[data-g="' + gid + '"]'); if (s) s.click();
+    const t = document.querySelector('.tab[data-p="' + pid + '"]'); if (t) t.click(); await tick(); };
+  const open = async (ti, kp) => {                                 // хавтан + замаар дахин нээх
+    tiles[ti].click(); await tick();
+    for (const k of kp) { const r = rows()[k]; if (!r) return false; r.click(); await tick(); }
+    return $('drill').classList.contains('on'); };
+  let tileOpens = 0;
+  const visit = async (ti, kp, depth) => {                         // рекурсив зочлол
+    const key = bc(); if (seen.has(key)) return; seen.add(key);   // давхардсан түвшин
+    const b = $('dr-body');
+    items.push({path: key.replace(/\s+/g, ' '), formulas: [...b.querySelectorAll('.formula')].map(f => f.innerText), text: b.innerText});
+    opens++; tileOpens++;
+    if (depth >= maxDepth || opens >= budget || tileOpens >= perTile) return;
+    const n = rows().length;
+    for (let k = 0; k < n && opens < budget && tileOpens < perTile; k++) {
+      const r = rows()[k]; if (!r) break;
+      if (isNav(r)) { navs.push([ti, kp.slice(), k, (r.innerText || '').split('\n')[0].trim()]); continue; }  // дараа шалгана
+      r.click(); await tick();
+      await visit(ti, kp.concat(k), depth + 1);
+      const back = $('dr-back'); if (back) { back.click(); await tick(); }
+    }
+  };
+  for (let ti = 0; ti < tiles.length && opens < budget; ti++) {    // хавтан бүрээр
+    try {
+      tileOpens = 0;
+      if (!(await open(ti, []))) { errs.push('нээгдсэнгүй: data-dt=' + tiles[ti].dataset.dt); continue; }
+      await visit(ti, [], 1);
+    } catch (e) { errs.push('data-dt=' + tiles[ti].dataset.dt + ': ' + e); }
+    await close();
+  }
+  let navOk = 0;                                                   // шилжих мөрүүдийг шалгах
+  for (const [ti, kp, k, label] of navs.slice(0, maxNav)) {
+    try {
+      if (!(await open(ti, kp))) { errs.push('↗ замаар дахин нээж чадсангүй: ' + label); await close(); continue; }
+      const r = rows()[k]; if (!r) { errs.push('↗ мөр олдсонгүй: ' + label); await close(); continue; }
+      r.click(); await tick(); await tick();
+      const on = document.querySelector('.pane.on');
+      if ($('drill').classList.contains('on')) errs.push('↗ дарахад цонх хаагдсангүй: ' + label);
+      else if (!on) errs.push('↗ дарахад ямар ч таб нээгдсэнгүй: ' + label);
+      else navOk++;
+    } catch (e) { errs.push('↗ ' + label + ': ' + e); }
+    await close(); await backToTab();
+  }
+  return {opens, tiles: tiles.length, items, errs, navTotal: navs.length, navOk};
+}
+"""
+
+# ---------- Бараан горимд цагаан дэвсгэр хайх JS ----------
+WHITE_JS = r"""
+() => {
+  const pane = document.querySelector('.pane.on'); if (!pane) return [];
+  const out = [], seen = new Set();
+  const path = el => { const a = []; let e = el;                   // сонгогчийн зам (4 түвшин)
+    while (e && e !== pane && a.length < 4) {
+      let s = e.tagName.toLowerCase();
+      if (e.id) s += '#' + e.id; else if (e.classList.length) s += '.' + [...e.classList].slice(0,2).join('.');
+      a.unshift(s); e = e.parentElement; }
+    return '#' + pane.id + ' ' + a.join('>'); };
+  for (const el of pane.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    const m = cs.backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+    if (!m) continue; const al = m[4] === undefined ? 1 : +m[4];
+    if (al < 0.5) continue;                                        // тунгалаг бол алгасна
+    const lin = c => { c /= 255; return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+    const L = 0.2126*lin(+m[1]) + 0.7152*lin(+m[2]) + 0.0722*lin(+m[3]);   // гэрлийн хүч
+    if (L <= 0.9) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 20 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const p = path(el); if (seen.has(p)) continue; seen.add(p);
+    out.push(p + ' (' + Math.round(r.width) + '×' + Math.round(r.height) + ', ' + cs.backgroundColor + ')');
+  }
+  return out.slice(0, 8);
+}
+"""
+
+
+# ---------- Ажилчид (worker): context бүр нэг ажилчин ----------
+async def worker_tabs(browser, tabs, viewport, theme, tag, store):
+    """Тухайн дэлгэц+сэдвээр бүх табыг шалгана: алдаа, муу текст, өргөн, цагаан дэвсгэр, зураг."""
+    ctx, page = await new_page(browser, viewport, theme)                    # хуудас нээнэ
+    phone = viewport["width"] < 500                                          # утас эсэх
+    try:
+        for p, g in tabs:                                                    # таб бүрээр
+            try:
+                ok = await goto_tab(page, p, g)                              # табыг нээнэ
+                if not ok:                                                   # нээгдээгүй бол FAIL
+                    add("FAIL", "1.tab", f"[{tag}] {p}: pane-{p} нээгдсэнгүй"); continue
+                text = await page.evaluate("()=>document.querySelector('.pane.on').innerText")  # харагдах текст
+                if theme == "light" and not phone:                           # компьютер+цайвар → дараагийн шалгалтад хадгална
+                    store.setdefault("text", {})[p] = text
+                for s in bad_tokens(text, p):                                # муу үгс
+                    add("FAIL", "1.text", f"[{tag}] {p}: «…{s}…»")
+                if phone:                                                    # утасны өргөн
+                    sw = await page.evaluate("()=>document.documentElement.scrollWidth")
+                    if sw > PHONE["width"] + 2:
+                        wide = await page.evaluate("""()=>{const W=390,o=[];             // хэтэрсэн элементүүд (утасны 390px-ээс)
+                          for(const e of document.querySelectorAll('.pane.on *')){const r=e.getBoundingClientRect();
+                            if(r.right>W+2&&r.width>0){o.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:e.className&&typeof e.className=='string'?'.'+e.className.split(' ')[0]:'')+'→'+Math.round(r.right));if(o.length>3)break}}return o}""")
+                        add("FAIL", "2.phone", f"{p}: scrollWidth={sw}px > 392 ({', '.join(wide)})")
+                    else:
+                        store.setdefault("phone_ok", []).append(p)
+                if theme == "dark":                                          # бараан горимд цагаан дэвсгэр
+                    for w in await page.evaluate(WHITE_JS):
+                        add("WARN", "6.dark", f"[{tag}] {w}")
+                if SHOTS and theme == "light":                               # дэлгэцийн зураг (цайвар)
+                    await page.screenshot(path=f"{SHOT_DIR}/{p}_{'m' if phone else 'd'}.png", timeout=STEP_TIMEOUT_MS)
+            except Exception as e:                                           # нэг табын алдаа бусдыг зогсоохгүй
+                add("FAIL", "script", f"[{tag}] {p}: шалгагч алдаа {type(e).__name__}: {str(e)[:120]}")
+        if not phone and theme == "light":                                   # гүйцэтгэл (зөвхөн нэг удаа)
+            store["perf"] = await page.evaluate("""()=>{const n=performance.getEntriesByType('navigation')[0];
+               return n?{load:n.loadEventEnd-n.startTime,dcl:n.domContentLoadedEventEnd-n.startTime}:null}""")
+    finally:
+        for where, kind, msg in page._errs:                                  # цуглуулсан JS алдаанууд
+            add("FAIL", "1.errors", f"[{tag}] {where}: {kind}: {msg}")
+        await ctx.close()                                                    # context хаана
+
+
+async def worker_drill(browser, tabs, store):
+    """Компьютер дээр: задаргаа бүрийг рекурсив нээж, томьёо шалгана; pane-ийн томьёо, тайлбар толь."""
+    ctx, page = await new_page(browser, DESK, "light")                      # тусдаа хуудас
+    opens_total, nform, nbadsum = 0, 0, 0                                    # тоолуурууд
+    try:
+        for p, g in tabs:                                                    # таб бүрээр
+            try:
+                if not await goto_tab(page, p, g):                           # нээгдээгүй бол алгасна (1-р шалгалт мэдээлнэ)
+                    continue
+                # --- pane доторх томьёо ---
+                for f in await page.evaluate("()=>[...document.querySelectorAll('.pane.on .formula')].map(f=>f.innerText)"):
+                    r = check_formula(f)                                     # шалгана
+                    if r:
+                        nform += 1
+                        if not r[0]:
+                            nbadsum += 1
+                            add("FAIL", "3.formula", f"{p}: нийт {r[1]:,.2f} ≠ нийлбэр {r[2]:,.2f} (зөвшөөрөл ±{r[3]:.2f}) «{r[4]}»")
+                # --- задаргаа ---
+                budget = MAX_DRILL_OPENS - opens_total                       # үлдсэн нээлтийн тоо
+                if budget <= 0 or not await page.evaluate("()=>!!document.querySelector('.pane.on [data-dt]')"):
+                    continue
+                res = await asyncio.wait_for(page.evaluate(DRILL_JS, [p, g, budget, MAX_DRILL_DEPTH, PER_TILE, MAX_NAV]), 40)
+                opens_total += res["opens"]                                  # нийт нээлт
+                store.setdefault("drill", []).append(f"{p}:{res['tiles']}хавтан/{res['opens']}нээлт/↗{res['navOk']}of{res['navTotal']}")
+                await goto_tab(page, p, g)                                   # ↗ шалгасны дараа таб зөв байгаа эсэхийг баталгаажуулна
+                for e in res["errs"]:
+                    add("FAIL", "3.drill", f"{p}: {e}")
+                seen_bad = {}                                                # ижил алдааг нэг л удаа (хэдэн газар гэдгийг тоолно)
+                for it in res["items"]:                                      # түвшин бүрийн мэдээлэл
+                    for s in bad_tokens(it["text"], p):
+                        seen_bad.setdefault(s, [it["path"], 0])[1] += 1
+                for s, (path, cnt) in seen_bad.items():
+                    add("FAIL", "3.drill-text", f"{p}: «…{s}…» — {cnt} түвшинд, жишээ: {path[:90]}")
+                for it in res["items"]:                                      # задаргааны томьёонууд
+                    for f in it["formulas"]:
+                        r = check_formula(f)
+                        if r:
+                            nform += 1
+                            if not r[0]:
+                                nbadsum += 1
+                                add("FAIL", "3.formula", f"{p} {it['path']}: нийт {r[1]:,.2f} ≠ нийлбэр {r[2]:,.2f} (±{r[3]:.2f}) «{r[4]}»")
+            except Exception as e:
+                add("FAIL", "script", f"[drill] {p}: {type(e).__name__}: {str(e)[:120]}")
+        store["formulas"] = (nform, nbadsum, opens_total)                    # нийт тоо
+        # --- 5. тайлбар толь ---
+        try:
+            g = await page.evaluate("""()=>{const a=[...document.querySelectorAll('abbr.g')];
+               const terms=[...new Set(a.map(x=>x.dataset.g))];
+               const miss=typeof TIPS==='undefined'?['TIPS байхгүй']:terms.filter(t=>!TIPS[t]);
+               return {n:a.length, terms:terms.length, miss}}""")            # бүх тайлбартай үг, TIPS-д байгаа эсэх
+            vis = page.locator(".pane.on abbr.g").first                     # идэвхтэй pane-ийн эхний үг
+            if await vis.count() == 0:                                       # байхгүй бол дурын табаас олно
+                for p, gg in tabs:
+                    await goto_tab(page, p, gg)
+                    if await page.locator(".pane.on abbr.g").count():
+                        vis = page.locator(".pane.on abbr.g").first; break
+            await vis.scroll_into_view_if_needed(timeout=5000)
+            await vis.click(timeout=5000)                                    # дарна
+            pop = await page.evaluate("()=>{const P=document.getElementById('gpop');return P?{d:getComputedStyle(P).display,t:P.innerText.trim()}:null}")
+            if g["n"] < MIN_GLOSSARY:
+                add("FAIL", "5.glossary", f"abbr.g зөвхөн {g['n']} (< {MIN_GLOSSARY})")
+            if g["miss"]:
+                add("FAIL", "5.glossary", f"TIPS-д тайлбаргүй үг: {', '.join(g['miss'][:10])}")
+            if not pop or pop["d"] == "none" or len(pop["t"]) < 5 or "undefined" in pop["t"]:
+                add("FAIL", "5.glossary", f"#gpop гарсангүй/хоосон: {pop}")
+            else:
+                add("PASS", "5.glossary", f"{g['n']} abbr.g, {g['terms']} өвөрмөц үг, popup OK")
+        except Exception as e:
+            add("FAIL", "5.glossary", f"шалгагч алдаа: {type(e).__name__}: {str(e)[:120]}")
+        # --- үнэн утгууд (embedded globals) ---
+        store["truth"] = await page.evaluate("""()=>{const T={};const q=f=>{try{return f()}catch(e){return null}};
+          T.usd=q(()=>MACRO.fx.usd); T.fc=q(()=>MODEL.forecast_usd); T.cpi=q(()=>MACRO.cpi_yoy.value);
+          T.rate=q(()=>MACRO.policy_rate.value); T.loans=q(()=>AN.finance.loan_tree.tree.v);
+          T.debt=q(()=>AN.finance.debt.gov.Total); T.pop=q(()=>AN.demo.pop);
+          T.wage=q(()=>(AN.regions||[]).find(r=>r.region==='Total').wage);
+          T.wage_ods=q(()=>ODS.wage.national);
+          T.debt_gdp=q(()=>{const r=(AN.state.rows||[]).filter(x=>x.debt_gdp!=null);return r.length?r[r.length-1].debt_gdp:null});
+          return T}""")
+    finally:
+        for where, kind, msg in page._errs:
+            add("FAIL", "1.errors", f"[drill] {where}: {kind}: {msg}")
+        await ctx.close()
+
+
+# ---------- 4. Табуудын хоорондын тоон уялдаа ----------
+N = r"(?P<v>[+\-−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+\-−]?\d+(?:\.\d+)?)"      # нэрлэсэн бүлэгтэй тоо
+SEP = r"[ \t:=—\-]{0,3}\n?[ \t≈~]*"                                         # шошго ба тоон хоорондох зай (дараагийн мөр ч болно)
+UNIT_MULT = {"их наяд": 1000, "тэрбум": 1, "сая": 1e6, "мянган": 1}        # нэгжийн үржүүлэгч (үнэн утгын нэгжид)
+
+
+def rounding_match(vtxt, mult, truth, rel=0.002):
+    """Дэлгэц дээрх тоо (бөөрөнхийлсөн) үнэн утгатай таарч байгаа эсэх: бөөрөнхийлөлт + 0.2% зөрүү зөвшөөрнө."""
+    v = to_num(vtxt) * mult                                                  # үнэн утгын нэгж рүү
+    tol = 0.5 * 10 ** -decimals(vtxt) * mult + rel * abs(truth) + 1e-9       # зөвшөөрөл
+    return abs(v - truth) <= tol, v                                          # (таарсан эсэх, утга)
+
+
+def consistency(store):
+    """Түлхүүр үзүүлэлт бүрийг pane-уудын текстээс (шошго+тоо+нэгж зэрэгцсэн газарт л) хайж үнэн утгатай харьцуулна → WARN."""
+    T, texts = store.get("truth") or {}, store.get("text") or {}             # үнэн утга, текстүүд
+    # (нэр, [regex...], үнэн утга(ууд), нэгжгүй үед үржүүлэгч, хүрээ) — тоо нь шошгын ЯГ дараа, нэгжтэйгээ байх ёстой (дуу чимээ бага)
+    specs = [
+        ("USD/MNT өнөөдөр", [r"(?:1 USD[^\n\d]{0,20}|USD/MNT ханш|Долларын ханш|өнөөдрийн)" + SEP + N + r"\s?₮"], [T.get("usd")], 1, (2500, 6000)),
+        ("12 сарын ханшийн таамаг", [r"12 сарын (?:дараа|таамаг)" + SEP + N + r"\s?₮"], [T.get("fc")], 1, (2500, 6000)),
+        ("Инфляц (жилийн)", [r"(?<!\w)Инфляц(?: \(жилийн\))?" + SEP + N + r"\s?%"], [T.get("cpi")], 1, (0.1, 80)),
+        ("Бодлогын хүү", [r"Бодлогын хүү" + SEP + N + r"\s?%"], [T.get("rate")], 1, (0.5, 40)),
+        ("Нийт банкны зээл (тэрбум ₮)", [r"нийт (?:банкны )?зээл(?:ийн үлдэгдэл)?" + SEP + N + r"\s?(?P<u>их наяд|тэрбум)"], [T.get("loans")], 1, (1000, 500000)),
+        ("Засгийн газрын өр (тэрбум ₮)", [r"Засгийн газрын (?:нийт )?өр" + SEP + N + r"\s?(?P<u>их наяд|тэрбум)"], [T.get("debt")], 1, (1000, 500000)),
+        ("Хүн ам", [N + r"\s?(?P<u>сая) хүн(?!\w)", r"(?:нийт )?хүн ам(?!\w)" + SEP + N + r"\s?(?P<u>сая)"], [T.get("pop")], 1, (1e6, 6e6)),
+        ("Дундаж цалин (мянган ₮)", [r"дундаж цалин" + SEP + N + r"\s?(?P<u>мянган|сая)"], [T.get("wage"), T.get("wage_ods")], 1, (300, 20000)),
+        ("Өр / ДНБ % (дотоод зөвшилцөл)", [r"өр\s?/\s?ДНБ" + SEP + N + r"\s?%", r"өр[^\n]{0,60}ДНБ-ий \(тооцоо\)\s" + N + r"%"], None, 1, (5, 300)),
+    ]
+    if T.get("wage") and T.get("wage_ods") and abs(T["wage"] - T["wage_ods"]) / T["wage"] > 0.01:  # 2 эх сурвалж зөрөх эсэх
+        add("WARN", "4.consistency", f"Дундаж цалин: AN.regions(Total)={T['wage']} ≠ ODS.wage.national={T['wage_ods']} — хаана алийг нь харуулж байгааг шалга")
+    for name, regs, truths, _, (lo, hi) in specs:                            # үзүүлэлт бүрээр
+        found = []                                                           # (pane, текст, утга, таарсан)
+        for p, t in texts.items():
+            if p in CODE_PANES:                                              # код/баримт табыг алгасна
+                continue
+            for rg in regs:
+                for m in re.finditer(rg, t, re.I):                           # том жижиг үсэг хамаагүй
+                    u = (m.groupdict().get("u") or "").lower()               # нэгж
+                    mult = UNIT_MULT.get(u, 1)                               # үржүүлэгч
+                    v = to_num(m.group("v")) * mult                          # утга
+                    before = t[max(0, m.start() - 25):m.start()].split("\n")[-1].lower()  # шошгын өмнөх текст (зөвхөн тэр мөрөнд)
+                    if re.search(r"хүлээгдэх|таамаг|зохистой|тейлор|өмнөх|хуучин|зорилт", before):  # ирээдүй/өмнөх утга → алгасна
+                        continue
+                    if not (lo <= abs(v) <= hi):                             # хүрээнээс гадуур → өөр зүйл
+                        continue
+                    ok = any(tr is not None and rounding_match(m.group("v"), mult, tr)[0] for tr in (truths or []))
+                    found.append((p, m.group(0).replace("\n", "⏎")[:70], v, ok))
+        if truths is None:                                                   # үнэн утгагүй → бие биетэйгээ харьцуулна
+            vals = sorted({round(f[2], 1) for f in found})
+            if len(vals) > 1 and vals[-1] - vals[0] > 1.0:
+                add("WARN", "4.consistency", f"{name}: өөр өөр утга {vals} — " + " | ".join(f"{f[0]}: «{f[1]}»" for f in found[:6]))
+            else:
+                add("PASS", "4.consistency", f"{name}: {len(found)} газар, утга {vals}")
+            continue
+        if all(tr is None for tr in truths):
+            add("WARN", "4.consistency", f"{name}: үнэн утга global-д олдсонгүй"); continue
+        bad = [f for f in found if not f[3]]                                 # зөрсөн газрууд
+        nok = len(found) - len(bad)                                          # таарсан тоо
+        tv = " / ".join(str(t) for t in truths if t is not None)             # үнэн утга(ууд)
+        if bad:
+            add("WARN", "4.consistency", f"{name} (үнэн={tv}): {len(bad)} зөрүү, {nok} тохирол — " + " | ".join(f"{f[0]}: «{f[1]}»" for f in bad[: (20 if VERBOSE else 4)]))
+        elif found:
+            add("PASS", "4.consistency", f"{name} = {tv}: {nok} газар тохирсон ({', '.join(sorted({f[0] for f in found}))})")
+        else:
+            add("WARN", "4.consistency", f"{name}: хуудсан дээр шошго+тоо хэлбэрээр олдсонгүй (regex-ээ шалга)")
+
+
+# ---------- Гол урсгал ----------
+async def main():
+    t0 = time.time()                                                         # эхлэх цаг
+    mt0 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын өмнөх файлын огноо
+    os.makedirs(SHOT_DIR, exist_ok=True)                                     # зургийн хавтас
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(args=["--disable-gpu"])           # нэг хөтөч, олон context
+        _, probe = await new_page(browser, DESK, "light")                   # табын жагсаалт авах түр хуудас
+        tabs = await tab_list(probe)                                         # бүх таб
+        await probe.context.close()
+        if not tabs:
+            add("FAIL", "1.tab", "Нэг ч таб олдсонгүй (.tab[data-p])")
+        store = {}                                                           # ажилчдын хуваалцах сав
+        half = (len(tabs) + 1) // 2                                          # том ажлыг 2 хувааж хурдасгана
+        jobs = [                                                             # зэрэг ажиллах ажилчид
+            worker_tabs(browser, tabs[:half], DESK, "light", "desk-light", store),
+            worker_tabs(browser, tabs[half:], DESK, "light", "desk-light", store),
+            worker_tabs(browser, tabs[:half], PHONE, "light", "phone-light", store),
+            worker_tabs(browser, tabs[half:], PHONE, "light", "phone-light", store),
+            worker_tabs(browser, tabs, DESK, "dark", "desk-dark", store),
+            worker_tabs(browser, tabs, PHONE, "dark", "phone-dark", store),
+            worker_drill(browser, tabs, store),
+        ]
+        rs = await asyncio.gather(*[asyncio.wait_for(j, 100) for j in jobs], return_exceptions=True)  # бүгдийг зэрэг
+        for r in rs:                                                         # ажилчин бүхэлдээ унасан бол
+            if isinstance(r, Exception):
+                add("FAIL", "script", f"ажилчин унасан: {type(r).__name__}: {str(r)[:150]}")
+        await browser.close()
+    # ---- нэгтгэсэн шалгалтууд ----
+    n_tabs = len(tabs)
+    if not any(c in ("1.errors",) for _, c, _ in RESULTS):
+        add("PASS", "1.errors", f"{n_tabs} таб × 6 горимд JS/консол алдаа 0")
+    if not any(c in ("1.text", "3.drill-text") for _, c, _ in RESULTS):
+        add("PASS", "1.text", "NaN/undefined/Infinity/[object/null харагдсангүй")
+    po = store.get("phone_ok", [])
+    if not any(c == "2.phone" for _, c, _ in RESULTS):
+        add("PASS", "2.phone", f"390px дээр {len(set(po))} таб хэтрэлтгүй")
+    nf, nb, no = store.get("formulas", (0, 0, 0))
+    if nb == 0:
+        add("PASS", "3.formula", f"{nf} томьёо шалгав, бүгд нийлбэр таарсан; задаргааны нээлт {no} ({'; '.join(store.get('drill', []))})")
+    if not any(c == "6.dark" for _, c, _ in RESULTS):
+        add("PASS", "6.dark", "Бараан горимд цагаан дэвсгэр олдсонгүй")
+    consistency(store)                                                       # 4-р шалгалт
+    mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
+    if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
+        add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")
+    with open("/tmp/site_texts.json", "w") as f:                             # pane-уудын текст (regex тааруулахад)
+        json.dump(store.get("text", {}), f, ensure_ascii=False)
+    size = os.path.getsize(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # 7. файлын хэмжээ
+    perf = store.get("perf") or {}
+    lt = perf.get("load") or 0
+    msg = f"index.html {size/1024:.0f} KB, ачаалал {lt/1000:.2f} с (DOMContentLoaded {perf.get('dcl', 0)/1000:.2f} с)"
+    add("WARN" if (size > 900 * 1024 or lt > 1500) else "PASS", "7.perf", msg)
+    if SHOTS:
+        add("PASS", "8.shots", f"{len([f for f in os.listdir(SHOT_DIR) if f.endswith('.png')])} зураг → {SHOT_DIR}/<pane>_m.png, _d.png")
+    # ---- тайлан хэвлэх ----
+    merged = {}                                                              # ижил мессежийг горимуудаар нэгтгэнэ
+    for lvl, chk, m in RESULTS:
+        mm = re.match(r"^\[([^\]]+)\] (.*)$", m, re.S)                       # "[desk-light] ..." хэлбэр
+        tag, rest = (mm.group(1), mm.group(2)) if mm else ("", m)
+        merged.setdefault((lvl, chk, rest), set()).add(tag)
+    RESULTS[:] = [(l, c, r + (f"  [{', '.join(sorted(t - {''}))}]" if t - {""} else "")) for (l, c, r), t in merged.items()]
+    order = {"FAIL": 0, "WARN": 1, "PASS": 2}                               # FAIL эхэнд
+    RESULTS.sort(key=lambda r: (order[r[0]], r[1]))
+    cnt = {k: sum(1 for r in RESULTS if r[0] == k) for k in order}           # тоо
+    shown = {}                                                               # нэг шалгалтаас хэт олон мөр гаргахгүй
+    for lvl, chk, m in RESULTS:
+        shown[(lvl, chk)] = shown.get((lvl, chk), 0) + 1
+        lim = 10**6 if VERBOSE else (20 if lvl == "FAIL" else 8)
+        if shown[(lvl, chk)] <= lim:
+            print(f"{lvl:4} {chk:14} {m}")
+        elif shown[(lvl, chk)] == lim + 1:
+            print(f"{lvl:4} {chk:14} … (бусдыг -v-ээр эсвэл JSON тайлангаас харна)")
+    with open("/tmp/site_check_report.json", "w") as f:                      # бүрэн тайланг JSON-оор
+        json.dump(RESULTS, f, ensure_ascii=False, indent=1)
+    print(f"\nДҮН: FAIL {cnt['FAIL']} · WARN {cnt['WARN']} · PASS {cnt['PASS']} · {time.time()-t0:.1f} с · бүрэн тайлан /tmp/site_check_report.json")
+    return 1 if cnt["FAIL"] else 0                                           # гарах код
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))                                            # эхлүүлнэ

@@ -170,7 +170,9 @@ if ai is not None:
                    "brent": round(float(brent.iloc[-1]), 1), "brent_period": str(brent.index[-1]),
                    "brent_yoy": round((float(brent.iloc[-1]) / float(brent.iloc[-13]) - 1) * 100, 1),
                    "beta": round(best["b"], 2), "lag": best["lag"], "r2": round(best["r2"], 2),
-                   "cpi_per_10": None if k_cpi is None else round(k_cpi * 10, 2), "scenarios": scen}
+                   "cpi_per_10": None if k_cpi is None else round(k_cpi * 10, 2), "scenarios": scen,
+                   # P2-11: Brent 10% өсөхөд ХҮИ хэдэн пп вэ = (АИ-92-ын мэдрэмж β × 10%) × (бензин 10% → ХҮИ) ÷ 10
+                   "cpi_per_brent10": None if k_cpi is None else round(best["b"] * k_cpi * 10, 2)}
     for g in goods:                                                   # АИ-92-ын таамгийг Brent загвараар солино
         if g["key"].startswith("Gasoline"):
             g["fc_pct"], g["fc_price"], g["fuel_model"] = scen[0]["pct"], scen[0]["price"], True
@@ -205,7 +207,10 @@ if FN:
             g.update(now=n["price"], now_since=n["since"], now_src=n["src"], now_note=n.get("note", ""))
             g["fc_price"] = round(n["price"] * (1 + g["fc_pct"] / 100))      # таамгийг шинэ суурь үнээс
     if "fuel" in OUT and "ai92" in FN and FN["ai92"]["since"][:7] > OUT["fuel"]["period"]:
-        OUT["fuel"].update(now=FN["ai92"]["price"], now_since=FN["ai92"]["since"], now_src=FN["ai92"]["src"])
+        OUT["fuel"].update(now=FN["ai92"]["price"], now_since=FN["ai92"]["since"], now_src=FN["ai92"]["src"],
+                           now_note=FN["ai92"].get("note", ""), now_auto=bool(FN["ai92"].get("auto")),     # P2-7: үнийн эх үүсвэр (ҮСХ автомат эсэх)
+                           now_label=(f"ҮСХ долоо хоногийн үнэ, {FN['ai92']['since'][5:]}" if FN["ai92"].get("auto")   # P2-7: картын шошго
+                                      else f"{FN['ai92']['since']}-наас · Засгийн газрын шийдвэр"))
         for s in OUT["fuel"]["scenarios"]:
             s["price"] = round(FN["ai92"]["price"] * (1 + s["pct"] / 100))
 
@@ -239,9 +244,26 @@ if im:
 
 # ---------------------------------------------------------------- 11в. Сар бүрийн өртөг ба жижиглэнгийн үнийн зөрүү
 # Томьёо: илүү/дутуу ₮/л = жижиглэнгийн үнэ ÷ 1.1 − хилийн үнэ × ханш ÷ литр/т − 400₮ (тээвэр, түгээлт, ердийн ашиг) − татвар
+# P2-9: дотоод зардлыг сар бүрийн үнийн түвшнээр (ХҮИ), 2026-08-аас өмнө гаалийн 5% татвартай тооцно
+FG_C, FG_TAX, FG_CUT = 455, 20, "2026-08"                              # дотоод зардал ₮/л (2026-11 түвшин, АМГТГ 288×1.58), замын татвар ₮/л, гааль/онцгой хассан сар
+# ҮСХ-д ХҮИ-ийн түвшин (индекс) алга, зөвхөн жилийн өсөлт (%) байгаа тул сар бүрийн түвшинг ойролцоолно:
+# 12 сар тутам яг: түвшин(T−12) ÷ түвшин(T) = 1 ÷ (1 + инфляц_T); завсрын саруудад геометр жигд хуваарилна
+_cy = P["cpi_yoy"].dropna()                                            # жилийн инфляц, %
+_T = _cy.index[-1]; _cv = {}                                           # сүүлийн сар, үр дүн
+for n in range(0, 37):                                                 # 3 жил хүртэл ухарна
+    k_, r_ = divmod(n, 12)                                             # бүтэн жил, үлдэгдэл сар
+    lv = 1.0
+    for j in range(k_):                                                # бүтэн жил бүрийн яг харьцаа
+        a_ = _T - 12 * j
+        lv /= 1 + float(_cy.get(a_, _cy.iloc[-1])) / 100
+    a_ = _T - 12 * k_                                                  # үлдэгдэл саруудыг тухайн жилийн инфляцаар
+    lv /= (1 + float(_cy.get(a_, _cy.iloc[-1])) / 100) ** (r_ / 12)
+    _cv[_T - n] = lv                                                   # түвшин(T−n) ÷ түвшин(T)
+_cpi = pd.Series(_cv)                                                  # сүүлийн сар = 1 гэсэн харьцангуй түвшин
 if BORDER:
     gap = {}
-    for key, gk, LT in (("petrol", "Gasoline, AI-92", 1342), ("diesel", "Diesel", 1190)):
+    # P2-10: АИ-92-ын нягт 0.760 (АМГТГ) → 1 тонн = 1,316 л (template-тэй ижил), дизель 1,190 л
+    for key, gk, LT in (("petrol", "Gasoline, AI-92", 1316), ("diesel", "Diesel", 1190)):
         rs = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": gk})
         rs = rs[~rs.index.duplicated()] if rs is not None else None
         out = []
@@ -249,9 +271,15 @@ if BORDER:
             pp = pd.Period(r["t"], "M")
             if rs is None or pp not in rs.index or pp not in usd.index:
                 continue
-            cost = r["usd_t"] * float(usd[pp]) / LT
+            cost = r["usd_t"] * float(usd[pp]) / LT                              # импортын өртөг ₮/л (тухайн сарын ханшаар)
+            ck = float(_cpi[pp]) if pp in _cpi.index else 1.0                   # P2-9: тухайн сарын үнийн түвшин ÷ сүүлийн сар (ойролцоо)
+            dom = FG_C * ck                                                       # P2-9: тухайн сарын дотоод зардал ₮/л
+            duty = 0.05 * cost if r["t"] < FG_CUT else 0.0                       # P2-9: 2026-08-аас өмнө гаалийн 5% (онцгой татварын дүн repo-д байхгүй)
             out.append({"t": r["t"], "border": r["usd_t"], "cost": round(cost), "retail": round(float(rs[pp])),
-                        "gap": round(float(rs[pp]) / 1.1 - cost - 400)})
+                        "fx": round(float(usd[pp]), 2), "lt": LT,                 # P2-8/P2-10: хэрэглэсэн ханш, литр/тонн (template буцааж тооцохгүй)
+                        "dom": round(dom), "cpi_k": round(ck, 3), "duty": round(duty), "tax": round(FG_TAX + duty),   # P2-9: сарын зардал, татвар
+                        "excise_excl": r["t"] < FG_CUT,                           # P2-9: онцгой татвар байсан ч тооцоонд ороогүй гэсэн тэмдэг
+                        "gap": round(float(rs[pp]) / 1.1 - cost - dom - FG_TAX - duty)})   # зөрүү = жижиглэн÷1.1 − өртөг − зардал − татвар
         gap[key] = out
     OUT["fuel_gap"] = gap
 # ---------------------------------------------------------------- 12. Дизелийн тусдаа загвар
@@ -343,6 +371,17 @@ if pa:
         if len(vals) >= 2:
             reg.append({"region": s["k"][-1], "pop": vals[-1][1], "year": vals[-1][0],
                         "pop_chg": round((vals[-1][1] / vals[-6][1] - 1) * 100, 1) if len(vals) > 5 else None})
+# P2-16: хүснэгтийн хүн амыг картуудтай ижил «оны эцсийн» (pop_location) тоогоор; жилийн дунджийг pop_avg-д үлдээнэ
+pl_ = load_ex("pop_location")
+if pl_:
+    PLm = {s["k"][-1]: [(t, v) for t, v in zip(pl_["times"], s["v"]) if v is not None] for s in pl_["series"] if s["k"][0] == "Total"}   # бүс → (он, оны эцсийн хүн ам)
+    for r in reg:
+        v_ = PLm.get(r["region"]) or PLm.get(re.sub(r"^\(\d+\)\s*", "", r["region"]))   # «(5) Ulaanbaatar» → «Ulaanbaatar»
+        if v_ and v_[-1][0] == r["year"]:                                   # ижил оных бол л солино
+            r["pop_avg"], r["pop"], r["pop_def"] = r["pop"], v_[-1][1], "оны эцсийн хүн ам (ҮСХ)"   # дундаж → pop_avg, оны эцэс → pop
+            r["pop_chg"] = round((v_[-1][1] / v_[-6][1] - 1) * 100, 1) if len(v_) > 5 else r.get("pop_chg")   # 5 жилийн өөрчлөлт (оны эцсээр)
+        else:
+            r["pop_def"] = "жилийн дундаж хүн ам (ҮСХ)"                      # оны эцсийнх олдоогүй
 if wa:
     wmap = {}
     for s in wa["series"]:
@@ -417,7 +456,10 @@ cpi_fc = INF.get("fc", pi)
 def nm(k): return G[k]["name"].split(" (")[0] if k in G else k
 def lag(k): return G[k]["lag"] if k in G and G[k]["fx_used"] else None
 def seas(k): return G.get(k, {}).get("season")
-fl, rc = lag("Flour, first grade") or 7, lag("Rice") or 1
+# P2-12: хоцрогдол 0 (шууд) бол 1 болгож солихгүй — зөвхөн тооцоогүй (None) үед анхны утга
+fl = lag("Flour, first grade") if lag("Flour, first grade") is not None else 7     # гурил: сар
+rc = lag("Rice") if lag("Rice") is not None else 1                                 # будаа: сар
+def lagtxt(n): return "шууд (тухайн сардаа)" if n == 0 else f"~{n} сарын дараа"     # P2-12: хоцрогдлыг үгээр
 mut = seas("Mutton, with bones") or {"low": 11, "high": 4, "amp": 0}
 beef = seas("Beef, with bones") or mut
 cem = seas("Cement") or {"low": 1, "high": 6, "amp": 0}
@@ -435,7 +477,7 @@ def it(do, when, why, level="anhaar"):
 
 sector("🏠", "Өрх гэр бүл", f"Инфляц {pi:.0f}% → {cpi_fc:.0f}% орчим, хүү өсөх магадлал {po['p_up']:.0f}%. Бэлэн мөнгийг бүү хадгал, тогтмол хүүтэй зээл, нөөцлөлт ашигтай.", [
     it(f"Гурил, будааг 2–3 сарын нөөцтэй байлга", f"Одоо–{MN_M[(datetime.now(UB).month + 1) % 12]}",
-       f"Ханш сулралт гурилд ~{fl} сар, будаанд ~{rc} сарын дараа дамжина. Ханш +{FC:.1f}% → гурил ≈{sgnf(G['Flour, first grade']['fc_pct'])}% жилд.", "hiih"),
+       f"Ханш сулралт гурилд {lagtxt(fl)}, будаанд {lagtxt(rc)} дамжина. Гурилын 12 сарын таамаг ≈{sgnf(G['Flour, first grade']['fc_pct'])}% (чиг хандлага + ханш +{FC:.1f}%-ийн нөлөө).", "hiih"),
     it(f"Идэшний махаа {MN_M[mut['low'] - 1]}д ав", f"Жил бүр {MN_M[mut['low'] - 1]}",
        f"Хонины мах {MN_M[mut['low'] - 1]}д хамгийн хямд, {MN_M[mut['high'] - 1]}д хамгийн үнэтэй, зөрүү ≈{mut['amp']:.0f}%. Махны үнэ жилд {sgnf(G['Mutton, with bones']['yoy'])}% өссөн.", "hiih"),
     it("Хувьсах хүүтэй зээлээ эрт төл, шинэ зээлийг тогтмол хүүгээр ав", "Ойрын 6 сард",
@@ -499,14 +541,14 @@ sector("🏘", "Үл хөдлөх хөрөнгө (зарах / авах)", f"Н�
 ])
 sector("💼", "Ажил олгогч, цалин", "Цалинг бодит утгаар хадгалах дарамт өндөр.", [
     it("Цалингийн нэмэгдлийг инфляцаас бага бол бусад урамшуулал (хоол, унаа) нэм", "2027 төсөвт",
-       f"Улсын дундаж цалин жилд {sgnf(next((r.get('wage_yoy') for r in reg if r['region'] == 'Total'), 0))}%, инфляц {pi:.0f}%.", "anhaar"),
+       f"Улсын дундаж цалин жилд {sgnf(next((r.get('wage_yoy') for r in reg if r['region'] == 'Total'), 0))}% ({next((r.get('wq') for r in reg if r['region'] == 'Total'), '')} улирал, ҮСХ), инфляц {pi:.0f}%.", "anhaar"),
 ])
 OUT["advice"] = ADV
 OUT["advice_top"] = [  # 5 гол дүгнэлт
     f"Ханш 12 сарын дараа ≈{p12['center']:,}₮ (+{FC:.1f}%); 4,000₮ давах магадлал {p4000:.0f}%.",
     f"Бодлогын хүү өсөх магадлал {po['p_up']:.0f}% → хүлээгдэх {exp_pol:.1f}%; тогтмол хүүтэй зээл одоо ашигтай.",
     f"Инфляц {pi:.0f}% → {cpi_fc:.0f}% орчим; үүний {INF.get('fx_part', 0):.1f} пп ханш, {INF.get('fuel_part', 0):.1f} пп шатахуунаас.",
-    f"Гурил, будаа ханшаас {rc}–{fl} сар хоцорч өснө → 2–3 сарын нөөц ашигтай. Мах {MN_M[mut['low'] - 1]}д хамгийн хямд.",
+    f"Ханш сулрахад будаа {lagtxt(rc)}, гурил {lagtxt(fl)} үнэ нэмэгдэнэ → 2–3 сарын нөөц ашигтай. Мах {MN_M[mut['low'] - 1]}д хамгийн хямд.",
     f"Байрны бодит үнэ буурах төлөвтэй (хуучин {sgnf(h_old['real_fc'] if h_old else 0)}%) → зарах бол хүлээх нь ашиггүй.",
 ]
 
@@ -565,7 +607,8 @@ def lr_find(word):
         if k.startswith(LR + " › ") and k.count("›") == 1 and word in k:
             v = [x for x in s["v"] if x is not None]
             return v[-1] if v else None
-FIN["loan_rate"] = {"mnt_new": last(lr_all), "indiv": lr_find("иргэд"), "private": lr_find("хувийн"),
+lr_period = lr_all[-1][0] if lr_all else None                         # P2-14: шинэ зээлийн хүүгийн сар
+FIN["loan_rate"] = {"mnt_new": last(lr_all), "period": lr_period, "indiv": lr_find("иргэд"), "private": lr_find("хувийн"),
                     "mortgage_new": last(ser("mb_mortgage_rate", "Шинээр олгосон зээлийн жигнэсэн дундаж хүү /сараар/")),
                     "mortgage_stock": last(ser("mb_mortgage_rate", "Нийт зээлийн үлдэгдлийн жигнэсэн дундаж хүү"))}
 # 10.3 Зээлийн үлдэгдэл салбараар
@@ -629,6 +672,9 @@ if T_all and T_ind and T_pri:
     T_all = {"n": T_all["n"], "v": T_all["v"], "yoy": T_all["yoy"], "src": "Монголбанк — зээлийн үлдэгдэл (салбар, иргэд, хувийн байгууллагаар)",
              "c": [T_ind, T_pri, {"n": "Төр, санхүүгийн байгууллага, бусад", "v": round(rest, 4), "yoy": None, "c": [], "rest": True}],
              "sectors": T_all["c"]}                                   # салбараар огтлол (2 дахь өнцөг)
+if T_all and T_all.get("c"):                                           # P2-17: иргэдийн хувийг нэг эх үүсвэрээс (Монголбанк ÷ Монголбанк)
+    FIN["loans"]["indiv_mb_bn"] = round(T_all["c"][0]["v"])             # иргэдийн зээл, тэрбум ₮ (Монголбанк)
+    FIN["loans"]["indiv_share"] = round(100 * T_all["c"][0]["v"] / T_all["v"], 1)   # нийт банкны зээлд эзлэх хувь
 FIN["loan_tree"] = {"period": (load_ex("mb_loans_out") or {}).get("times", [None])[-1], "tree": T_all, "mortgage": T_mor}
 # 10.4 Ипотек
 mo = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл")
@@ -656,14 +702,27 @@ FIN["debt"] = {"period": gd["Total"][-1][0] if gd["Total"] else None,
 rv = ser("budget_rev", "Reporting period · Total revenue and grants")
 ex_ = ser("budget_exp", "Reporting period · Total expenditure and net lending")
 bl = ser("budget_bal", "Balance")
+rv_eq = ser("budget_rev", "Reporting period · Total equilibrated revenue and grants")   # P2-2: тэнцвэржүүлсэн орлого (сангуудад хуваарилсны дараах)
+_same = bool(rv_eq and ex_ and rv_eq[-1][0] == ex_[-1][0])        # P2-2: орлого, зарлага нэг сарынх эсэх
 FIN["budget"] = {"period": rv[-1][0] if rv else None, "rev_bn": round(last(rv) / 1000) if rv else None, "rev_yoy": pct(last(rv), ago(rv, 12)),
+                 "rev_eq_bn": round(last(rv_eq) / 1000) if rv_eq else None,   # P2-2: тэнцвэржүүлсэн орлого, тэрбум ₮
                  "exp_bn": round(last(ex_) / 1000) if ex_ else None, "exp_yoy": pct(last(ex_), ago(ex_, 12)),
-                 "bal_bn": round(last(bl) / 1000) if bl else None, "bal_period": bl[-1][0] if bl else None,
+                 # P2-2: тэнцэл = тэнцвэржүүлсэн орлого − зарлага (ижил сар, ижил тодорхойлолт); боломжгүй бол budget_bal-ийн сүүлийн утга
+                 "bal_bn": round((last(rv_eq) - last(ex_)) / 1000) if _same else (round(last(bl) / 1000) if bl else None),
+                 "bal_period": ex_[-1][0] if _same else (bl[-1][0] if bl else None),
+                 "bal_def": "тэнцвэржүүлсэн орлого − нийт зарлага" if _same else "budget_bal (ҮСХ)",   # P2-2: тэнцлийн тодорхойлолт
                  "interest_bn": round(last(ser("budget_exp", "Reporting period · Interest payments")) / 1000) if ser("budget_exp", "Reporting period · Interest payments") else None,
                  "wages_bn": round(last(ser("budget_exp", "Reporting period · Wages and salaries")) / 1000) if ser("budget_exp", "Reporting period · Wages and salaries") else None,
                  "royalty_bn": round(last(ser("budget_rev", "Reporting period · Royalty")) / 1000) if ser("budget_rev", "Reporting period · Royalty") else None}
 OUT["finance"] = FIN
 
+# P2-14: Жижиглэнгийн зөвлөмжийн зээлийн хүүг Монголбанкны шинээр олгосон зээлийн хүүгээр (fin табтай ижил), хугацааг нь бичнэ
+if FIN.get("loan_rate", {}).get("mnt_new") is not None:
+    for s_ in ADV:
+        for x in s_["items"]:
+            if x["why"].startswith("Төгрөгийн зээлийн хүү"):                 # Жижиглэн худалдааны 5-р зөвлөмж
+                x["why"] = (f"Шинээр олгосон төгрөгийн зээлийн дундаж хүү {FIN['loan_rate']['mnt_new']:.1f}% (Монголбанк, {lr_period}); "
+                            f"хүү өсөх магадлал {po['p_up']:.0f}%.")                # хүү + хугацаа + эх үүсвэр
 # Хадгаламжийн зөвлөмжийг бодит тоогоор шинэчилнэ (Өрх салбарын 4-р зөвлөмж)
 if "deposit" in FIN:
     D_ = FIN["deposit"]
@@ -729,6 +788,12 @@ if FN:                                                                # хамг
 OUT["hist"] = hist
 ev_p = os.path.join(D, "events.json")
 OUT["events"] = json.load(open(ev_p, encoding="utf-8"))["events"] if os.path.exists(ev_p) else []
+# P2-15: бодлогын хүү ямар шийдвэрээс хойш үйлчилж байна вэ (events.json-ийн хамгийн сүүлийн «rate» үйл явдал, түвшин нь таарвал)
+_pe = [e for e in OUT["events"] if e.get("cat") == "rate" and f"{OUT['policy']['current']:g}%" in e.get("title", "")]   # одоогийн хүүтэй таарах шийдвэрүүд
+OUT["policy"]["period"] = str(P["policy_rate"].dropna().index[-1])    # ҮСХ-ийн хүснэгтийн сүүлийн сар (1 сар хоцордог)
+OUT["policy"]["since"] = max(e["date"] for e in _pe) if _pe else None  # шийдвэрийн огноо
+OUT["policy"]["label"] = (f"{OUT['policy']['current']:g}% · {OUT['policy']['since']}-ны шийдвэрээс (ҮСХ {OUT['policy']['period']} хүртэл баталгаажсан)"
+                          if _pe else f"{OUT['policy']['current']:g}% · ҮСХ {OUT['policy']['period']}")   # картын шошго
 for g in goods:                                                       # бараа бүрт 36 сарын жижиг график
     s = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": g["key"]})
     if s is not None:
@@ -789,6 +854,15 @@ def ytd(ds, name):
         if " · ".join(s_["k"]) == name:
             return {tt: vv for tt, vv in zip(d_["times"], s_["v"]) if vv is not None}
     return {}
+def _imp12():
+    """P2-3: сүүлийн 12 сарын импорт = энэ оны өссөн дүн + (өмнөх оны жилийн дүн − өмнөх оны ижил сарын өссөн дүн), сая $."""
+    tc = pd.read_csv(os.path.join(D, "history", "trade_cum.csv"))            # ҮСХ, гадаад худалдааны өссөн дүн
+    tc = tc[tc.iloc[:, 2] == "Imports"].drop_duplicates("time").set_index("time")["value"]   # зөвхөн импорт
+    t_ = max(tc.index); y_, m_ = t_.split("-")                               # хамгийн сүүлийн сар
+    prev_cum = tc.get(f"{int(y_) - 1}-{m_}"); prev_y = IMPO.get(str(int(y_) - 1))   # өмнөх оны ижил сар, өмнөх оны жил
+    if prev_cum is None or prev_y is None or m_ == "12":
+        return None                                                            # тооцох өгөгдөл дутуу бол хоосон
+    return float(tc[t_]) + float(prev_y) - float(prev_cum)                     # 12 сарын нийлбэр
 rv_m, ex_m = ytd("budget_rev", "Reporting period · Total equilibrated revenue and grants"), ytd("budget_exp", "Reporting period · Total expenditure and net lending")
 cy = str(datetime.now(UB).year)
 lastm = max((tt for tt in rv_m if tt.startswith(cy)), default=None)
@@ -803,7 +877,9 @@ if lastm:
     rows.append({"year": cy, "kind": "estimate", "ytd_month": lastm, "revenue": r26, "expenditure": e26, "balance": r26 - e26,
                  "gdp": g_prev * nom_g if g_prev else None, "gov_debt": gd_last[1] * 1000 if gd_last else None, "gov_debt_t": gd_last[0] if gd_last else None,
                  "ext_debt_usd": ed_last[1] if ed_last else None, "reserves_usd": float(rvr.sort_values("time")["v"].iloc[-1]),
-                 "interest": (INT_.get(py) or 0) * k_e if False else None})
+                 "interest": (INT_.get(py) or 0) * k_e if False else None,
+                 "reserves_t": str(rvr.sort_values("time")["time"].iloc[-1]),   # P2-3: нөөцийн сүүлийн сар
+                 "imports_usd": _imp12()})                                       # P2-3: сүүлийн 12 сарын импорт (сая $)
 # 2027: УИХ-аар батлагдсан төсөв
 bl_p = os.path.join(D, "budget_law.json")
 BL = json.load(open(bl_p, encoding="utf-8")) if os.path.exists(bl_p) else {"years": {}, "rules": {}}
@@ -903,16 +979,26 @@ RU = BL.get("rules", {})
 def light(v, good, warn, higher_bad=True):
     if v is None: return "gray"
     return ("green" if v <= good else "yellow" if v <= warn else "red") if higher_bad else ("green" if v >= good else "yellow" if v >= warn else "red")
+# P2-3: шалгуур бүр аль оны өгөгдөл вэ гэдгийг нэр дээр нь бичнэ
+def _qlbl(t):
+    """«2026-3» → «2026 III улирлын» (улирлын өгөгдлийг сар гэж андуурахгүйн тулд)."""
+    try:
+        y_, q_ = str(t).split("-"); return f"{y_} {['I', 'II', 'III', 'IV'][int(q_) - 1]} улирлын"   # улирлыг ром тоогоор
+    except Exception:
+        return str(t)                                                    # таарахгүй бол байгаагаар нь
+_rs = est if est.get("res_months") else last_a                        # нөөц: хамгийн сүүлийн сар (байхгүй бол өмнөх оны эцэс)
+_rs_lbl = (f"{_rs.get('reserves_t', '')} нөөц ÷ сүүлийн 12 сарын импорт" if _rs is est else f"{last_a['year']} оны эцэс")   # нөөцийн тайлбар
+_ab = apr or est                                                      # батлагдсан төсөв (байхгүй бол тооцоо)
 checks = [
-    {"name": "Засгийн газрын өр / ДНБ", "v": est.get("debt_gdp"), "unit": "%", "limit": f"хуулийн дээд хязгаар {RU.get('debt_gdp_max', 50)}%", "light": light(est.get("debt_gdp"), 40, RU.get("debt_gdp_max", 50)),
+    {"name": f"Засгийн газрын өр / ДНБ · {_qlbl(est.get('gov_debt_t', est['year']))} өр ÷ {est['year']} оны ДНБ (тооцоо)", "year": est["year"], "v": est.get("debt_gdp"), "unit": "%", "limit": f"хуулийн дээд хязгаар {RU.get('debt_gdp_max', 50)}%", "light": light(est.get("debt_gdp"), 40, RU.get("debt_gdp_max", 50)),
      "why": "Улсын нийт өрийг жилийн нийт бүтээгдэхүүнтэй харьцуулна. Өндөр бол өрийн хүүд их мөнгө явж, хямралд эмзэг болно."},
-    {"name": "Төсвийн тэнцэл / ДНБ", "v": (apr or est).get("bal_gdp"), "unit": "%", "limit": f"алдагдал ДНБ-ий {RU.get('deficit_gdp_max', 2)}%-иас ихгүй", "light": light(-((apr or est).get("bal_gdp") or 0), 1, RU.get("deficit_gdp_max", 2)),
+    {"name": f"Төсвийн тэнцэл / ДНБ · {_ab['year']} ({'батлагдсан төсөв' if apr else 'тооцоо'})", "year": _ab["year"], "v": (apr or est).get("bal_gdp"), "unit": "%", "limit": f"алдагдал ДНБ-ий {RU.get('deficit_gdp_max', 2)}%-иас ихгүй", "light": light(-((apr or est).get("bal_gdp") or 0), 1, RU.get("deficit_gdp_max", 2)),
      "why": "Хасах бол улс орлогоосоо их зарцуулж, зөрүүг өрөөр нөхнө."},
-    {"name": "Өрийн хүү / орлого", "v": last_a.get("int_rev"), "unit": "%", "limit": "10%-иас дээш бол анхаарах", "light": light(last_a.get("int_rev"), 5, 10),
+    {"name": f"Өрийн хүү / орлого · {last_a['year']} он (гүйцэтгэл)", "year": last_a["year"], "v": last_a.get("int_rev"), "unit": "%", "limit": "10%-иас дээш бол анхаарах", "light": light(last_a.get("int_rev"), 5, 10),
      "why": "Татвараас орсон 100₮ тутмаас хэдийг нь өрийн хүүнд төлж байна вэ."},
-    {"name": "Валютын нөөц (импортын сараар)", "v": last_a.get("res_months"), "unit": "сар", "limit": "3 сараас доош бол эрсдэлтэй", "light": light(last_a.get("res_months"), 5, 3, higher_bad=False),
+    {"name": f"Валютын нөөц (импортын сараар) · {_rs_lbl}", "year": _rs["year"], "v": _rs.get("res_months"), "unit": "сар", "limit": "3 сараас доош бол эрсдэлтэй", "light": light(_rs.get("res_months"), 5, 3, higher_bad=False),
      "why": "Экспорт зогсвол нөөцөөрөө хэдэн сарын импортыг төлж чадах вэ."},
-    {"name": "Төсвийн зарлага / ДНБ", "v": (apr or est).get("exp_gdp"), "unit": "%", "limit": "35%-иас дээш бол төрийн оролцоо өндөр", "light": light((apr or est).get("exp_gdp"), 30, 35),
+    {"name": f"Төсвийн зарлага / ДНБ · {_ab['year']} ({'батлагдсан төсөв' if apr else 'тооцоо'})", "year": _ab["year"], "v": (apr or est).get("exp_gdp"), "unit": "%", "limit": "35%-иас дээш бол төрийн оролцоо өндөр", "light": light((apr or est).get("exp_gdp"), 30, 35),
      "why": "Эдийн засаг дахь төрийн хэмжээ. Хэт өндөр бол хувийн хэвшлийн орон зайг шахна."},
 ]
 recs = []
@@ -931,6 +1017,16 @@ dep_hi = sorted([l for l in loc if l["region"] not in ("Total", "Ulaanbaatar") a
 if dep_hi:
     recs.append("Хамгийн их төвөөс хамааралтай аймгууд: " + ", ".join(f"{AIM_MN.get(l['region'], l['region'])} ({l['dep']:.0f}%)" for l in dep_hi) + " — зарлагынхаа энэ хувийг төвийн төсвийн дэмжлэгээр санхүүжүүлдэг. Орон нутгийн өөрийн орлогын бааз (татвар, бизнес) сул.")
 OUT_STATE["checks"], OUT_STATE["recs"] = checks, recs
+# P2-4: 2027 оны KPI-ийн тоог нэг эх үүсвэрээс (budget_law.json + сайтын ДНБ-ий тооцоо) гаргана — budget2027.json-ийн текст үүнтэй таарах ёстой
+if apr and est.get("expenditure"):
+    OUT_STATE["b27"] = {"year": apr["year"], "exp_trn": round(apr["expenditure"] / 1e6, 3), "rev_trn": round(apr["revenue"] / 1e6, 3),   # их наяд ₮
+                        "bal_trn": round(apr["balance"] / 1e6, 2), "gdp_trn": round(apr["gdp"] / 1e6, 1) if apr.get("gdp") else None,   # тэнцэл, ДНБ (тооцоо)
+                        "rev_gdp": round(100 * apr["revenue"] / apr["gdp"], 1) if apr.get("gdp") else None,            # орлого / ДНБ, %
+                        "bal_gdp": apr.get("bal_gdp"), "exp_gdp": apr.get("exp_gdp"),                                  # тэнцэл, зарлага / ДНБ, %
+                        "exp_vs_est": round((apr["expenditure"] / est["expenditure"] - 1) * 100, 1),                   # 2026 оны тооцоолсон гүйцэтгэлээс өсөлт, %
+                        "base": f"{est['year']} оны тооцоолсон гүйцэтгэл ({est['expenditure'] / 1e6:.1f} их наяд ₮)",   # өсөлтийн суурь
+                        "debt_trn": round(apr["gov_debt"] / 1e6, 1) if apr.get("gov_debt") else None,                 # 2027 оны эцсийн өр (тооцоо), их наяд
+                        "debt_gdp": apr.get("debt_gdp")}
 # «Бараа, үйлчилгээ» дотор цалин багтдаг тул давхар тооцохгүйн тулд хасна
 _w = next((x["v"] for x in OUT_STATE["exp_struct"] if x["name"] == "Цалин"), 0)
 for x in OUT_STATE["exp_struct"]:
