@@ -2669,6 +2669,18 @@ function subsSoe() {                                                       // Ү
   Object.keys(FT).sort().forEach(k => { const f = (nd) => nd.n.includes("Төрийн өмчит компанид") ? nd : (nd.c || []).map(f).find(Boolean); const x = f(FT[k].exp); if (x) out.push([FT[k].full ? k.slice(0, 4) : k.slice(0, 4) + " (1–" + +k.slice(5) + ")", x.v]); });   // мод дотроос хайна
   return out;
 }
+// Төрийн мэдээлэлд дутуу хэсгүүд (Galaa: «дутуу гэдгээ хэлээд тайлбарлаад цааш яв»)
+function subsGaps(y, Y, R) {
+  const g = [], T = Y.total;                                                 // [{v: дүн|null, t: тайлбар}]
+  if (T == null) g.push({v: null, t: "Нийт татаасын дүн албан тайланд хараахан гараагүй (он дуусаагүй эсвэл гүйцэтгэлийн тайлан нийтлэгдээгүй). Доорх мөрүүд зөвхөн Шилэн дансны гүйлгээнээс."});   // нийтгүй
+  if (T != null && Y.state == null) g.push({v: T, t: "Төрийн өмчит / хувийн хэвшлийн хуваарь болон хүлээн авагчаар задаргаа албан тайланд олдоогүй — зөвхөн нийт дүн бий."});   // хуваарьгүй
+  if (Y.unitemized_state > 0.05) g.push({v: Y.unitemized_state, t: "Төрийн өмчит байгууллагад олгосон татаасын энэ хэсгийг тайланд хүлээн авагчаар нэрлээгүй."});   // задлаагүй төр
+  if (Y.unitemized_private > 0.05) g.push({v: Y.unitemized_private, t: "Хувийн хэвшилд олгосон татаасын энэ хэсгийг тайланд хүлээн авагчаар нэрлээгүй."});   // задлаагүй хувь
+  if (Y.note) g.push({v: null, t: Y.note});                                  // судлаачийн тайлбар (шалгалт, зөрүү)
+  const m = R.missing?.[y]; if (m) g.push({v: null, t: m});                   // олдоогүй шалтгаан
+  if ((Y.items || []).some(x => /Шилэн/.test(x.note || x.src || "")) || Y.local?.items?.length) g.push({v: null, t: "Шилэн данс зөвхөн 5 сая ₮-өөс дээш гүйлгээг нийтэлдэг тул жижиг татаас жагсаалтад орохгүй; 2025-04 сар архивт алга."});   // босго
+  return g;
+}
 function renderSubs(y) {
   const el = $("st-subs"), R = AN?.state?.subs_rcp; if (!el || !R) return;
   const ys = Object.keys(R.years).sort().reverse(); SUBY = y || SUBY || ys.find(k => R.years[k].total != null) || ys[0];   // анхдагч = нийт дүнтэй сүүлийн он
@@ -2689,6 +2701,12 @@ function renderSubs(y) {
       <div class="kpi"><div class="sub">Төрийн өмчит байгууллагад</div><b>${bnF(Y.state)}</b><div class="sub">${Y.state != null && T ? why(pc(Y.state), {t: "Төрийн өмчитэд очсон хувь", k: "share", cur: Y.state, tot: T, base: "нийт татаас " + SUBY, F: bnF, src: Y.src}) : "задаргаа олдоогүй"}</div></div>
       <div class="kpi"><div class="sub">Хувийн хэвшилд</div><b>${bnF(Y.private)}</b><div class="sub">${Y.private != null && T ? why(pc(Y.private), {t: "Хувийн хэвшилд очсон хувь", k: "share", cur: Y.private, tot: T, base: "нийт татаас " + SUBY, F: bnF, src: Y.src}) : "задаргаа олдоогүй"}</div></div>
       ${L?.total != null ? `<div class="kpi"><div class="sub">Орон нутгийн төсвийн татаас</div><b>${bnF(L.total)}</b><div class="sub">аймаг, нийслэл (тусад нь)</div></div>` : ""}</div>
+    ${(() => { const G = subsGaps(SUBY, Y, R), un0 = G.filter(x => x.v != null).reduce((a, x) => a + x.v, 0);   // энэ оны дутуу хэсэг
+      return G.length ? `<div style="border:1px solid var(--warn,#d97706);border-left-width:4px;border-radius:10px;padding:10px 12px;margin:6px 0 10px;background:color-mix(in srgb,var(--warn,#d97706) 7%,transparent)">
+        <b>⚠ Төрийн мэдээлэлд дутуу (${SUBY})</b>${un0 && T ? ` — <b>${bnF(un0)}</b> буюу нийтийн ${fmt(100 * un0 / T, 1)}% нь хэнд очсон нь тодорхойгүй` : ""}
+        <ul style="margin:6px 0 4px 18px;padding:0">${G.map(x => `<li style="margin:3px 0">${x.v != null ? `<b>${bnF(x.v)}</b> — ` : ""}${esc(x.t)}</li>`).join("")}</ul>
+        <div class="sub" style="font-size:12px">Тодорхойгүй хэсгийг зохиож нөхөөгүй. Мэдэгдэж буй хэсгийг доор үргэлжлүүлэн харуулав.</div></div>`
+        : `<div class="sub" style="margin:6px 0 10px">✓ ${SUBY} онд улсын төсвийн татаас хүлээн авагчаар бүрэн задарсан.</div>`; })()}
     <div class="st-per">${[["all", "Бүгд"], ["state", "Төрийн өмчит"], ["private", "Хувийн хэвшил"]].map(([k, l]) => `<button class="btn ${k === SUBT ? "pri" : ""}" aria-pressed="${k === SUBT}" data-subt="${k}">${l}</button>`).join("")}</div>
     <h4 style="margin:10px 0 4px">Улсын төсвөөс — хүлээн авагчаар</h4>
     ${it.length || un ? `<div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч / зориулалт</th><th>Төрөл</th><th class="n">Дүн</th><th class="n">Хувь</th></tr>
@@ -2697,6 +2715,10 @@ function renderSubs(y) {
     <p class="sub" style="font-size:12px">Эх сурвалж: ${esc(Y.src || "")}${Y.note ? " · " + esc(Y.note) : ""}${Y.scope ? " · " + esc(Y.scope) : ""}</p>
     ${li.length ? `<details class="les"><summary>🚌 Орон нутгийн төсвөөс (аймаг, нийслэл) — ${li.length} хүлээн авагч</summary><div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч</th><th>Төрөл</th><th class="n">Дүн</th><th></th></tr>${li.map((x, i) => row(x, i, "L")).join("")}</table></div><p class="sub" style="font-size:12px">${esc(L.items_note || "")} · ${esc(L.src || "")}</p></details>` : ""}
     ${miss ? `<details class="les"><summary>⚠ Мэдээлэл дутуу онууд</summary><p class="sub">${miss}</p></details>` : ""}
+    <details class="les"><summary>📋 Бүх он: татаасын хэдэн хувь нь хэнд очсон нь тодорхой вэ?</summary><div class="tscroll"><table class="ttb"><tr><th>Он</th><th class="n">Нийт</th><th class="n">Тодорхой</th><th class="n">Тодорхойгүй</th><th>Шалтгаан</th></tr>
+      ${["2013", "2014", "2015", "2016"].filter(k => !R.years[k]).map(k => `<tr><td>${k}</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="sub" style="font-size:12px">${esc(R.missing?.[k] || "Албан задаргаа олдоогүй")}</td></tr>`).join("")}
+      ${Object.keys(R.years).sort().map(k => { const V = R.years[k], u = V.state == null && V.total != null ? V.total : (V.unitemized_state || 0) + (V.unitemized_private || 0);   // тодорхойгүй дүн
+        return `<tr><td><a href="#" data-suby2="${k}">${k}</a></td><td class="n">${bnF(V.total)}</td><td class="n">${V.total == null ? "—" : bnF(V.total - u)}</td><td class="n ${u > 0.05 ? "neg" : ""}">${V.total == null ? "—" : u > 0.05 ? bnF(u) + ` (${fmt(100 * u / V.total, 0)}%)` : "✓ 0"}</td><td class="sub" style="font-size:12px">${esc(V.total == null ? "Он дуусаагүй / тайлан гараагүй" : V.state == null ? "Хуваарь, задаргаа олдоогүй" : u > 0.05 ? "Тайланд хүлээн авагчаар задлаагүй" : "Бүрэн задарсан")}</td></tr>`; }).join("")}</table></div></details>
     <details class="les"><summary>🔥 Дулааны станц, цахилгаан түгээх компаниуд — төсвийн байгууллагуудын төлбөр (Шилэн данс)</summary>
       <p class="sub">${esc(R.heat_note)} Нэр дээр дарахад тухайн байгууллагын жил бүрийн задаргаа нээгдэнэ.</p>
       <div class="tscroll"><table class="ttb"><tr><th>Байгууллага</th>${["2022", "2023", "2024", "2025", "2026"].map(y => `<th class="n">${y}</th>`).join("")}<th class="n">Нийт</th></tr>
@@ -2705,6 +2727,7 @@ function renderSubs(y) {
   if (soe.length) barSvg($("st-subs-soe"), soe.map(x => x[0]), [{name: "Төрийн өмчит компанид олгох татаас", y: soe.map(x => x[1]), color: "var(--bad)"}], {h: 190, unit: " тэрбум ₮", dec: 0});   // он бүрийн багана
   el.querySelectorAll("[data-suby]").forEach(b => b.onclick = () => renderSubs(b.dataset.suby));   // он солих
   el.querySelectorAll("[data-subt]").forEach(b => b.onclick = () => { SUBT = b.dataset.subt; renderSubs(); });   // төр/хувь шүүх
+  el.querySelectorAll("[data-suby2]").forEach(a => a.onclick = e => { e.preventDefault(); renderSubs(a.dataset.suby2); $("st-subs").scrollIntoView({behavior: "smooth"}); });   // хүснэгтээс он сонгох
   el.querySelectorAll("[data-subrow]").forEach(r => r.onclick = e => { if (e.target.closest("a")) return;   // холбоос бол алгасна
     const x = el.querySelector(`[data-subx="${r.dataset.subrow}"]`); if (x) x.style.display = x.style.display === "none" ? "" : "none"; });   // дэд жагсаалт нээх/хаах
   el.querySelectorAll("[data-coreg]").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); coDetail(a.dataset.coreg, a.dataset.conm); });   // Шилэн дансны задаргаа
