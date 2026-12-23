@@ -487,7 +487,11 @@
   <div class="card" style="border-left:4px solid #2a78d6"><b>🧾 Тендер бөглөгч (онлайн, үнэгүй)</b><br><span class="sub">Компанийн мэдээллээ нэг удаа оруулна → тендерийн ТӨХ-ийн шаардлагыг оруулна → шалгуурт хүрэх эсэхийг автоматаар шалгаж, Маягт 1–7-г Word/PDF болгон татна. Ажил, бараа, зөвлөх, үйлчилгээ — бүх төрөлд.</span><br><a class="btn" href="tender.html" target="_blank" rel="noopener" style="margin-top:8px;display:inline-block">Нээх →</a></div>
   <h3 style="font-size:16px;margin:14px 0 4px">📊 Салбар бүрийн сүүлийн тендер ба хасагдсан шалтгаан</h3>
   <p class="sub" id="td-upd"></p>
-  <div class="tcat" id="td-cats"></div>
+  <div class="card" id="td-map-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b>🗺 Тендерийн газрын зураг — хаана, ямар салбарт хэдэн төгрөгийн тендер</b><div class="btns" id="td-map-m" style="margin:0"></div></div>
+    <p class="sub" style="margin:4px 0 8px">Хайрцагны хэмжээ = төсөв (эсвэл тендерийн тоо). Өнгө = шалгарсан нь тайлагнагдсан хувь. Дээр нь очвол тоо, дарвал том тендерүүд.</p>
+    <div id="td-map" style="position:relative;width:100%"></div>
+    <div id="td-map-leg" class="sub" style="margin-top:6px"></div></div>
+  <div id="td-cats"></div>
   <h3 style="font-size:16px;margin:18px 0 4px">📘 Бүрдүүлэлтийн гарын авлага (ажил)</h3>
   <div id="td-guide"></div>
   <p class="sub" id="td-src"></p>
@@ -2261,6 +2265,59 @@ function renderDemo() {
   const M = D.min_subsist; $("dm-ms").textContent = `${M.year} он: ` + Object.entries(M.v).filter(([, v]) => v).map(([k, v]) => `${AIM[k] || {"Central region": "Төвийн бүс", "Eastern region": "Зүүн бүс", "Western region": "Баруун бүс", "Khangai region": "Хангайн бүс"}[k] || k} ${fmt(v)}₮`).join(" · ") + " (нэг хүнд сард)";
 }
 
+// ===== Treemap (finviz маягийн): squarified алгоритмаар тэгш өнцөгтүүдийг хуваана =====
+function squarify(items, x, y, w, h) {                                           // items: [{v, ...}] → [{...,x,y,w,h}]
+  const out = [], tot = items.reduce((a, b) => a + b.v, 0); if (!tot || w <= 0 || h <= 0) return out;
+  let rest = items.filter(i => i.v > 0).map(i => ({...i, a: i.v / tot * w * h}));    // талбайд хөрвүүлнэ
+  const worst = (row, len) => { const s = row.reduce((a, b) => a + b.a, 0), mx = Math.max(...row.map(r => r.a)), mn = Math.min(...row.map(r => r.a)); return Math.max(len * len * mx / (s * s), s * s / (len * len * mn)); };
+  while (rest.length) {
+    const len = Math.min(w, h); let row = [rest[0]], i = 1;
+    while (i < rest.length && worst([...row, rest[i]], len) <= worst(row, len)) row.push(rest[i++]);   // харьцаа муудах хүртэл мөрөнд нэмнэ
+    const s = row.reduce((a, b) => a + b.a, 0), th = s / len;                    // мөрийн зузаан
+    let o = 0; row.forEach(r => { const l = r.a / th;
+      out.push(w >= h ? {...r, x: x, y: y + o, w: th, h: l} : {...r, x: x + o, y: y, w: l, h: th}); o += l; });
+    if (w >= h) { x += th; w -= th; } else { y += th; h -= th; }                  // үлдсэн талбай
+    rest = rest.slice(row.length);
+  }
+  return out;
+}
+let TD_M = "budget";                                                             // treemap-ийн хэмжээ: "budget" | "lots"
+function tdMap() {
+  const el = $("td-map"); if (!el) return;
+  if (!el._lc) { el._lc = 1; LCH.push(el); } el._draw = tdMap; el._w = el.clientWidth;   // таб нээгдэх/хэмжээ өөрчлөгдөхөд дахин зурна
+  const S = TLATEST.stats || {}, C = TLATEST.cats || {}, W = el.clientWidth || 900, H = W < 600 ? 640 : 480;   // утсан дээр өндөр
+  $("td-map-m").innerHTML = [["budget", "Төсвөөр"], ["lots", "Тоогоор"]].map(([k, l]) => `<button class="btn${k === TD_M ? " on" : ""}" aria-pressed="${k === TD_M}" data-m="${k}">${l}</button>`).join("");
+  $("td-map-m").querySelectorAll("button").forEach(b => b.onclick = () => { TD_M = b.dataset.m; tdMap(); });
+  const val = r => TD_M === "budget" ? (r.budget || 0) : (r.lots || 0);        // хайрцагны хэмжээ
+  const col = p => p == null ? "#475569" : p < .5 ? `hsl(${28 + p * 2 * 20},70%,${38 + p * 8}%)` : `hsl(${48 + (p - .5) * 2 * 92},55%,${34 + (1 - p) * 8}%)`;   // 0% улбар → 100% ногоон
+  const sh = g => String(g || "").replace(/ аймаг| аймгийн| яам$|Засаг даргын тамгын газар/g, "").trim();   // нэрийг богиносгоно
+  const cats = Object.keys(TCAT).filter(k => S[k]?.lots).map(k => ({k, v: val(S[k]), n: TCAT[k], st: S[k]}));
+  const boxes = squarify(cats.sort((a, b) => b.v - a.v), 0, 0, W, H);
+  let html = "", NODE = {};
+  boxes.forEach(b => {
+    const HD = 20, kids = (b.st.by_gov || (C[b.k] || []).map(t => ({g: t.name, lots: 1, budget: t.budget, awarded: t.winner ? 1 : 0, top: [t]}))).map(g => ({...g, v: val(g)})).filter(g => g.v > 0);
+    html += `<div style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border:1px solid var(--card);box-sizing:border-box;background:#1e293b">
+      <div data-tk="${b.k}" style="height:${HD}px;line-height:${HD}px;padding:0 6px;font-size:11.5px;font-weight:700;color:#fff;background:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="Доорх жагсаалтыг энэ салбараар">${b.n} · ${TD_M === "budget" ? mpAmt(b.st.budget) : fmt(b.st.lots) + " тендер"}</div></div>`;
+    squarify(kids, b.x + 1, b.y + HD, b.w - 2, b.h - HD - 1).forEach((c, i) => {   // салбар доторх аймаг/яамууд
+      const p = c.lots ? c.awarded / c.lots : null, id = b.k + "_" + i, big = c.w > 70 && c.h > 34;
+      NODE[id] = {c, k: b.k};
+      html += `<div data-tm="${id}" style="position:absolute;left:${c.x}px;top:${c.y}px;width:${Math.max(0, c.w - 1)}px;height:${Math.max(0, c.h - 1)}px;background:${col(p)};color:#fff;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:${Math.max(9, Math.min(15, Math.sqrt(c.w * c.h) / 7))}px;line-height:1.15;padding:2px;box-sizing:border-box">
+        ${c.w > 34 && c.h > 16 ? `<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">${esc(sh(c.g))}</b>` : ""}${big ? `<span style="opacity:.9;font-size:.85em">${TD_M === "budget" ? mpAmt(c.budget) : c.lots + " тендер"}</span>` : ""}</div>`;
+    });
+  });
+  el.style.height = H + "px"; el.innerHTML = html;
+  $("td-map-leg").innerHTML = `Өнгө: <span style="background:${col(0)};color:#fff;padding:1px 6px;border-radius:4px">0%</span> <span style="background:${col(.5)};color:#fff;padding:1px 6px;border-radius:4px">50%</span> <span style="background:${col(1)};color:#fff;padding:1px 6px;border-radius:4px">100%</span> шалгарсан нь тайлагнагдсан · ${TLATEST.by_gov === undefined && !Object.values(S).some(x => x.by_gov) ? "аймгийн нэгтгэл дараагийн шинэчлэлээр гарна" : "захиалагч аймаг, яамаар"}`;
+  const tip = $("tip");
+  el.querySelectorAll("[data-tm]").forEach(d => { const {c, k} = NODE[d.dataset.tm];
+    const txt = `<b>${esc(c.g)}</b><br>${TCAT[k]}<br>Төсөв: <b>${mpAmt(c.budget)}</b><br>${c.lots} тендер · шалгарсан ${c.awarded}${c.lots ? ` (${fmt(100 * c.awarded / c.lots, 0)}%)` : ""}<br><span style="opacity:.7">👆 дарж том тендерүүдийг харах</span>`;
+    d.onmousemove = e => { tip.innerHTML = txt; tip.style.display = "block"; tip.style.maxWidth = "260px"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 270) + "px"; tip.style.top = (e.clientY - 70) + "px"; };
+    d.onmouseleave = () => tip.style.display = "none";
+    d.onclick = () => { tip.style.display = "none"; drillOpen({n: `${c.g} — ${TCAT[k]}`, icon: "📋", val: mpAmt(c.budget), note: `${c.lots} тендер · шалгарсан нь тайлагнагдсан ${c.awarded}. Төсвөөрөө том тендерүүд:`,
+      c: (c.top || []).map(t => ({n: t.name, val: mpAmt(t.budget), note: `${esc(t.org || "")}${t.winner ? " · 🟢 шалгарсан: " + esc(t.winner) : " · 🟡 шалгарсан нь тайлагнагдаагүй"}${t.code ? " · код " + esc(t.code) : ""}`}))}); };
+  });
+  el.querySelectorAll("[data-tk]").forEach(d => d.onclick = () => { TK = d.dataset.tk; renderTender(); $("td-cats").scrollIntoView({behavior: "smooth", block: "start"}); });
+}
+
 // ===== 18. Тендер таб: салбар бүрийн сүүлийн тендер (Шилэн данс 1831) + хасагдсан шалтгаан + гарын авлага =====
 const TCAT = {works: "🏗 Ажил", goods: "📦 Бараа", consult: "🧠 Зөвлөх үйлчилгээ", service: "🛠 Бусад үйлчилгээ"};   // салбарын нэр
 let TK = "works", TS = "new";                                                     // сонгосон салбар, эрэмбэ
@@ -2276,7 +2333,8 @@ function renderTender() {
   const st = S[TK] || {}, L = [...new Map((C[TK] || []).map(t => [t.code || t.name, t])).values()].sort(TSORT[TS][1]);   // ижил кодтой давхардлыг хасна                                       // сонгосон салбарын тоо, жагсаалт
   const bar = (n, max) => `<span style="display:inline-block;height:8px;border-radius:4px;background:#c23b3b;width:${Math.max(4, n / max * 100)}%"></span>`;
   const rmax = Math.max(1, ...(st.reasons || []).map(r => r[1]));
-  $("td-cats").innerHTML = `<div class="btns" style="margin:6px 0">${Object.entries(TCAT).map(([k, n]) => `<button class="btn${k === TK ? " pri" : ""}" data-tk="${k}">${n} (${S[k]?.lots || 0})</button>`).join("")}</div>
+  tdMap();                                                                       // дээрх treemap
+  $("td-cats").innerHTML = `<div class="btns" style="margin:10px 0 6px;align-items:flex-start">${Object.entries(TCAT).map(([k, n]) => `<button class="btn${k === TK ? " on" : ""}" aria-pressed="${k === TK}" data-tk="${k}">${n} (${S[k]?.lots || 0})</button>`).join("")}</div>
     <div class="card"><b>${TCAT[TK]}:</b> ${st.lots || 0} тендер · төсөвт өртөг нийт ~${fmt((st.budget || 0) / 1e9, 0)} тэрбум₮ (байгууллагуудын тайлагнасан дүнгээр) · шалгарсан нь тайлагнагдсан ${st.awarded || 0}
       <h4 style="margin:10px 0 4px">❌ Яагаад хасагдсан бэ? (${st.rejections || 0} тохиолдол, албан тайлбараар)</h4>
       ${(st.reasons || []).map(([c, n, ex]) => `<details style="margin:4px 0"><summary><b>${esc(c)}</b> — ${n}<span style="display:block;margin:3px 0 0 14px">${bar(n, rmax)}</span></summary>${ex.map(e => `<p class="sub" style="margin:4px 0 4px 12px">«${esc(e)}»</p>`).join("")}</details>`).join("") || `<p class="sub">Энэ салбарт татгалзсан тайлбар ирээгүй.</p>`}
