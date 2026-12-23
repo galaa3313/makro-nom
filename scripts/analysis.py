@@ -1334,6 +1334,25 @@ try:
     FC.update({"imp_period": tz, "imp_dz": vz, "imp_ai": va, "imp_share": round(100 * vz / (vz + va), 1),
                "dz_yoy": round(Dy[max(Dy)], 1), "ai_yoy": round(Ay[max(Ay)], 1), "fx_yoy": round(FXy[max(FXy)], 1), "yoy_period": max(Dy),
                "note": "Олон хүчин зүйлийн шугаман регресс (2013 оноос, сар бүр): ИҮИ_жилийн % = a + b₁·дизель_жилийн % + b₂·АИ-92_жилийн % + b₃·ханш_жилийн % (хоцрогдол L сар). Хэсэг = b × одоогийн өөрчлөлт. Энэ бол статистик хамаарал — шалтгааныг батлахгүй, хувьсагчид хоорондоо хамааралтай тул тоо ойролцоо."})
+    # Шатахууны нийт импорт төрлөөр (ҮСХ: бензин = бүх марк 80/92/95/98 нийлсэн, дизель, онгоцны түлш, мазут), жил бүрийн 12-р сарын хуримтлал
+    TY = [("dz", "Diesel /thous.t/", "Дизель"), ("pt", "Petrol /thous.t/", "Бензин (А-80, АИ-92/95/98 нийт)"), ("jet", "Jet fuel /thous.t/", "Онгоцны түлш"), ("maz", "Mazut /thous.t/", "Мазут")]
+    def _cum(c, ind):                                                               # {сар: хуримтлагдсан утга}
+        return {x["time"]: float(x["value"]) for x in _im if x["Main commodities"] == c and (x["Statistical indicator"] == "Volume") == (ind == "v") and x["value"]}
+    last_t = max(_cum("Diesel /thous.t/", "v"))                                     # сүүлийн сар (2026-11 г.м.)
+    yrs = sorted({t[:4] for t in _cum("Diesel /thous.t/", "v")})
+    IMP = {"types": [[k, n] for k, _, n in TY], "years": [], "last": last_t}
+    for y_ in yrs:
+        t_ = f"{y_}-12" if y_ != last_t[:4] else last_t                             # бүтэн жил эсвэл оны эхнээс
+        row = {"y": y_ + ("" if t_.endswith("-12") else f" (1–{int(t_[5:])} сар)")}
+        for k, c, _ in TY:
+            v_, u_ = _cum(c, "v").get(t_), _cum(c, "u").get(t_)
+            row[k] = round(v_, 1) if v_ is not None else None                       # мянган тонн
+            row[k + "_usd"] = round(u_ / v_) if v_ and u_ else None                 # $/тонн = мянган $ ÷ мянган тонн
+        IMP["years"].append(row)
+    # Сар бүрийн дизель ба хүнсний инфляцын жилийн өөрчлөлт (харьцуулах график)
+    fd = _grp("Food and non-alcaholic beverages")
+    IMP["monthly"] = [[t, round(Dy[t], 1), fd.get(t)] for t in sorted(Dy) if t >= "2019-01"]
+    FC["imp"] = IMP
     OUT["fuel_cpi"] = FC
     print("17. Дизель/инфляц:", {k: (v["part_dz"], v["part_ai"]) for k, v in FC["groups"].items() if v}, "импорт дизель", FC["imp_share"], "%")
 except Exception as _e:

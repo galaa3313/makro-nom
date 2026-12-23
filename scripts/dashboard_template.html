@@ -1737,6 +1737,25 @@ function fsGeo(rg, S) {
     <br><span class="sub">Шалтгаан нь ихэвчлэн тээвэрлэлтийн зай, зардал, борлуулалтын хэмжээ бага байдагтай холбоотой. Нэг компанийн (Шунхлай) ШТС-ын медиан үнэ — бусад компанид өөр байж болно.</span>`;
   if (!el._lc) { el._lc = 1; LCH.push(el); } el._draw = () => fsGeo(rg, S); el._w = el.clientWidth;   // таб нээгдэхэд/хэмжээ өөрчлөгдөхөд дахин зурна
 }
+// Шатахууны нийт импорт төрлөөр (жил бүр) + импортын $/тонн + дизель ба хүнсний инфляцын график
+function fuelImp(F) {
+  const I = F.imp, el = $("fuel-imp"); if (!I || !el) return;
+  const C = {dz: "#b45309", pt: "#2a78d6", jet: "#0d9488", maz: "#64748b"};      // төрөл бүрийн өнгө
+  const Y = I.years.slice(-12), mx = Math.max(...Y.map(r => (r.dz || 0) + (r.pt || 0) + (r.jet || 0) + (r.maz || 0)));   // сүүлийн 12 жил
+  const L = Y[Y.length - 1], P = Y[Y.length - 2], ch = (a, b) => a && b ? sgn(100 * (a / b - 1), 0) + "%" : "—";   // сүүлийн ба өмнөх жил
+  el.innerHTML = `<h4 style="margin:14px 0 4px">🛢 Шатахууны нийт импорт төрлөөр (мянган тонн)</h4>
+    ${Y.map(r => { const t = (r.dz || 0) + (r.pt || 0) + (r.jet || 0) + (r.maz || 0);
+      return `<div style="display:grid;grid-template-columns:${innerWidth < 600 ? "70px" : "120px"} 1fr 64px;gap:6px;align-items:center;font-size:12px;margin:2px 0" title="${esc(r.y)}: дизель ${fmt(r.dz, 0)}, бензин ${fmt(r.pt, 0)}, онгоцны түлш ${fmt(r.jet, 0)}, мазут ${fmt(r.maz, 1)} мян.т">
+        <div style="text-align:right">${esc(innerWidth < 600 ? r.y.replace(" (1–", "*(").replace(" сар)", ")") : r.y)}</div>
+        <div style="display:flex;height:16px;width:${100 * t / mx}%;border-radius:4px;overflow:hidden">${["dz", "pt", "jet", "maz"].map(k => r[k] ? `<div style="width:${100 * r[k] / t}%;background:${C[k]}"></div>` : "").join("")}</div>
+        <div><b>${fmt(t, 0)}</b></div></div>`; }).join("")}
+    <div class="legend" style="margin:4px 0"><span><b style="color:${C.dz}">■</b> Дизель</span><span><b style="color:${C.pt}">■</b> Бензин (А-80, АИ-92, АИ-95, АИ-98 нийт)</span><span><b style="color:${C.jet}">■</b> Онгоцны түлш</span><span><b style="color:${C.maz}">■</b> Мазут</span></div>
+    <div class="tscroll"><table style="margin-top:6px"><tr><th>Төрөл</th><th class="n">${esc(P.y)}</th><th class="n">${esc(L.y)}</th><th class="n">Импортын үнэ ${esc(P.y.slice(0, 4))}</th><th class="n">Импортын үнэ ${esc(L.y.slice(0, 4))}</th><th class="n">Үнийн өөрчлөлт</th></tr>
+      ${I.types.map(([k, n]) => `<tr><td><b style="color:${C[k]}">■</b> ${esc(n)}</td><td class="n">${fmt(P[k], 0)} мян.т</td><td class="n">${fmt(L[k], 0)} мян.т</td><td class="n">$${fmt(P[k + "_usd"])}/т</td><td class="n"><b>$${fmt(L[k + "_usd"])}/т</b></td><td class="n ${L[k + "_usd"] > P[k + "_usd"] ? "neg" : "pos"}">${ch(L[k + "_usd"], P[k + "_usd"])}</td></tr>`).join("")}</table></div>
+    <p class="sub">Импортын үнэ = импортын дүн (мянган $) ÷ хэмжээ (мянган тонн), хил дээрх дундаж. ҮСХ бензиний маркийг (80/92/95/98) тусад нь гаргадаггүй — нийтээр нь өгдөг. АҮЭБЯ-ны 12-р сарын захиалгаар АИ-92 90,500 т, АИ-95 2,000 т буюу АИ-95 бензиний ≈2% (<a href="https://montsame.mn/mn/article/m_-rcxEDOja8lV0kTvYoL" target="_blank" rel="noopener">МОНЦАМЭ, 2026-12-02</a>).</p>`;
+  const M = I.monthly || [];                                                       // [сар, дизель %, хүнс %]
+  if (M.length) lineChart($("fuel-dzfood"), M.map(r => r[0]), [{name: "Дизель (жилээр)", y: M.map(r => r[1]), color: "#b45309", width: 2.5}, {name: "Хүнсний инфляц", y: M.map(r => r[2] ?? null), color: "#16a34a", width: 2.5}], {dec: 1});
+}
 // Дизель ба бензин: инфляцад аль нь илүү нөлөөлдөг вэ? (analysis.py → fuel_cpi)
 function renderFuelCpi() {
   const F = AN?.fuel_cpi, el = $("fuel-cpi"); if (!F || !el) return;             // өгөгдөлгүй бол алгасна
@@ -1748,10 +1767,14 @@ function renderFuelCpi() {
       <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:3px">${parts.map(([k, l, v]) => v > 0 ? `<div title="${l}: ${fmt(v, 1)} нэгж" style="width:${100 * v / tot}%;background:${C[k]};color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${v / tot > .12 ? fmt(v, 1) : ""}</div>` : "").join("")}</div></div>`; };
   el.innerHTML = `<h3 style="font-size:15px;margin:14px 0 6px">🚛 Дизель ба бензин: үнийн өсөлтөд аль нь илүү нөлөөлж байна вэ?</h3>
     <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:8px">
-      <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">Импортын ${fmt(F.imp_share, 0)}% нь дизель</div><div class="v">${fmt(F.imp_dz, 0)} мян.т</div><div class="s">АИ-92 бензин ${fmt(F.imp_ai, 0)} мян.т · ${esc(F.imp_period.slice(0, 4))} оны 1–${+F.imp_period.slice(5)} сар (ҮСХ)</div></div>
+      <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">Импортын ${fmt(F.imp_share, 0)}% нь дизель</div><div class="v">${fmt(F.imp_dz, 0)} мян.т</div><div class="s">бензин (бүх марк) ${fmt(F.imp_ai, 0)} мян.т · ${esc(F.imp_period.slice(0, 4))} оны 1–${+F.imp_period.slice(5)} сар (ҮСХ)</div></div>
       <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">Жилийн үнийн өсөлт (${esc(F.yoy_period)})</div><div class="v" style="color:var(--bad)">Дизель +${fmt(F.dz_yoy, 0)}%</div><div class="s">АИ-92 +${fmt(F.ai_yoy, 0)}% · УБ, ҮСХ</div></div>
       <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">Хүнсний инфляц ${fmt(G["Хүнс"]?.now, 1)}%</div><div class="v">≈${fmt(G["Хүнс"]?.part_dz, 0)} нэгж нь дизелээс</div><div class="s">бензинээс ≈${fmt(G["Хүнс"]?.part_ai, 0)} нэгж (тооцоолсон)</div></div>
     </div>
+    <div id="fuel-imp"></div>
+    <h4 style="margin:14px 0 4px">📉 Дизелийн үнийн өсөлт ба хүнсний инфляц (жилээр, %)</h4><div id="fuel-dzfood"></div>
+    <div class="legend" style="margin:2px 0 8px"><span><b style="color:#b45309">━</b> Дизелийн үнэ (УБ), жилийн өөрчлөлт</span><span><b style="color:#16a34a">━</b> Хүнсний инфляц</span></div>
+    <h4 style="margin:12px 0 4px">🧩 Инфляцыг юу үүсгэж байна вэ?</h4>
     ${bar("Нийт инфляц", G["Нийт инфляц"])}${bar("🍞 Хүнс", G["Хүнс"])}${bar("🚌 Тээвэр", G["Тээвэр"])}
     <div class="legend" style="margin:4px 0"><span><b style="color:${C.dz}">■</b> Дизель</span><span><b style="color:${C.ai}">■</b> АИ-92</span><span><b style="color:${C.fx}">■</b> Ханш</span><span><b style="color:${C.ot}">■</b> Бусад хүчин зүйл</span></div>
     <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> Ачаа тээвэр, уул уурхай, хөдөө аж ахуй дизелээр явдаг тул <b>хүнсний үнэ дизельтэй илүү нягт холбоотой</b> (хүнсэнд дизелийн коэффициент ${fmt(G["Хүнс"]?.b_dz, 2)}, бензиных ${fmt(G["Хүнс"]?.b_ai, 2)}). Харин «Тээвэр» бүлэгт хувийн машины бензин илүү нөлөөтэй.
@@ -1759,6 +1782,7 @@ function renderFuelCpi() {
     ${typeof how === "function" ? how("Бүлэг бүрийн (нийт, хүнс, тээвэр) жилийн инфляцыг дизель, АИ-92, ханшийн өөрчлөлтөөр задалсан тооцоо. ҮСХ-ны сарын үнэ, ИҮИ, импортын өгөгдөл, 2013 оноос.",
       "Баганын урт = тухайн бүлгийн инфляц (%). Өнгө бүр = тэр хүчин зүйлээс ирсэн хэсэг (нэгж). Саарал = загвар тайлбарлаагүй бусад шалтгаан.",
       `ИҮИ = a + b₁·дизель + b₂·АИ-92 + b₃·ханш (хоцрогдол: нийт ${G["Нийт инфляц"]?.lag} сар, хүнс ${G["Хүнс"]?.lag}, тээвэр ${G["Тээвэр"]?.lag}). R²: нийт ${fmt(G["Нийт инфляц"]?.r2, 2)}, хүнс ${fmt(G["Хүнс"]?.r2, 2)}, тээвэр ${fmt(G["Тээвэр"]?.r2, 2)}. Статистик хамаарал — шалтгааныг 100% батлахгүй.`) : ""}`;
+  fuelImp(F);                                                                      // нийт импорт төрлөөр + дизель/хүнсний график
 }
 function renderFuelSt() {
   const F = AN?.fuel_st, el = $("fuel-st"); if (!F || !el) return;               // өгөгдөлгүй бол алгасна
