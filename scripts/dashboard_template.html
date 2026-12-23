@@ -70,7 +70,7 @@
   .tab{border:0;background:transparent;color:var(--mut);font:inherit;font-size:14.5px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
   .tab.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
   .pane{display:none} .pane.on{display:block}
-  #pane-book iframe{width:100%;height:calc(100vh - 54px);border:0;display:block;background:#fff}
+  #pane-book iframe{width:100%;height:calc(100vh - 54px);border:0;display:block;background:var(--bg)}  /* номын iframe-ийн дэвсгэр горимоо дагана */
   .doc h1,.doc h2,.doc h3{line-height:1.3} .doc h1{font-size:20px} .doc h2{font-size:17px;margin-top:22px} .doc h3{font-size:15px}
   .doc table{margin:8px 0} .doc code{background:var(--bg);padding:1px 4px;border-radius:4px;font-size:13px}
   pre{background:#0f1720;color:#e6edf3;padding:12px;border-radius:10px;overflow:auto;font-size:12.5px;line-height:1.45;max-height:70vh}
@@ -738,6 +738,10 @@ function how(what, read, formula, key, title) {                           // wha
     (formula ? `<p class="hf"><b>Томьёо:</b> ${formula}</p>` : "") +       // 3) хатуу томьёо
     `</details>`;                                                          // хаана
 }
+const qLbl = q => { const m = String(q || "").match(/^(\d{4})-([1-4])$/); return m ? `${m[1]} оны ${["I", "II", "III", "IV"][m[2] - 1]} улирал` : String(q || ""); };   // «2026-3» → «2026 оны III улирал»
+const AN_TOT = () => (AN?.regions || []).find(r => r.region === "Total") || null;   // ҮСХ-ны улсын нийт мөр (оны эцсийн хүн ам, цалин)
+const popEnd = () => { const T = AN_TOT(); return T?.pop ? {v: T.pop, y: T.year, def: T.pop_def || "оны эцсийн хүн ам (ҮСХ)"} : AN?.demo?.pop ? {v: AN.demo.pop, y: AN.demo.year, def: "оны эцсийн хүн ам (ҮСХ)"} : null; };   // оны эцсийн хүн ам + он
+const wageNat = () => { const T = AN_TOT(); return T?.wage ? {v: T.wage, q: T.wq, yoy: T.wage_yoy, def: T.wage_def || "сарын дундаж цалин, нийт ажилтнаар (ҮСХ)"} : ODS.wage?.national ? {v: ODS.wage.national, q: ODS.wage.q, def: ODS.wage.def || ODS.wage.wage_def || "салбаруудын сарын дундаж цалин (ҮСХ, opendata.mn)"} : null; };   // улсын дундаж цалин + улирал (ҮСХ-ны мөр эхэнд, эс бол opendata)
 const months = col("month");                                              // сарууд
 
 // Файл татуулах: Claude дээр → downloads чадамж; GitHub/компьютер дээр → энгийн blob линк
@@ -1205,7 +1209,7 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   if (b.dataset.p === "book" && !$("pane-book").firstChild) {           // номыг анх нээхэд л ачаална
     if (innerWidth < 700) {                                                 // утсан дээр: номыг бүтэн дэлгэцээр нээнэ (хуудас дотор давхар гүйлгэхгүй)
       $("pane-book").innerHTML = `<main><div class="card bookcta"><div style="font-size:40px">📘</div><h2>Макро ном</h2><p class="sub">Монголын эдийн засгийг эхнээс нь ойлгох ном — бүлэг бүр жишээ, томьёотой.</p><a class="btn" href="${BOOK}" target="_blank" rel="noopener">Номыг бүтэн дэлгэцээр нээх ↗</a></div></main>`;
-    } else { const f = document.createElement("iframe"); f.src = BOOK; f.title = "Макро ном"; $("pane-book").appendChild(f); }
+    } else { const f = document.createElement("iframe"); f.src = BOOK; f.title = "Макро ном"; f.addEventListener("load", bookTheme); $("pane-book").appendChild(f); bookTheme(); }   // ачаалагдахад бараан горимыг оруулна
   }
   // Нуугдмал байхад зурсан графикийг жинхэнэ өргөнөөр нь дахин зурна
   setTimeout(redrawLC, 0); setTimeout(collapseLong, 50); setTimeout(() => { const e = $("bh"); if (e?._draw && e.offsetParent) e._draw(); }, 0);                                                // шугаман графикуудыг жинхэнэ өргөнөөр дахин зурна
@@ -1774,7 +1778,7 @@ function renderPop() {
       <td class="n">${fmt(r.hh)}</td><td class="n">${r.urban_pct != null ? fmt(r.urban_pct, 0) + "%" : "—"}</td>
       <td class="n ${r.net_mig < 0 ? "neg" : "pos"}">${r.net_mig != null ? (r.net_mig > 0 ? "+" : "") + fmt(r.net_mig) : "—"}</td><td class="n">${fmt(r.births)}</td>
       <td class="n">${fmt(r.life, 1)}</td><td class="n">${fmt(r.unemp, 1)}</td>
-      <td class="n">${r.wage != null ? fmt(r.wage * 1000) + "₮" : "—"}<div class="sub">${esc(r.wq || "")}</div></td><td class="n">${sgn(r.wage_yoy)}%</td></tr>`).join("");
+      <td class="n">${r.wage != null ? fmt(r.wage * 1000) + "₮" : "—"}<div class="sub">${esc(qLbl(r.wq))}</div></td><td class="n">${sgn(r.wage_yoy)}%</td></tr>`).join("");
 }
 $("pop-q").oninput = renderPop;
 
@@ -2099,7 +2103,10 @@ function renderHH() {
     [`Орлого (${r.year} он)`, fmt(r.rev / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.rev))}₮`],
     [`Зарлага (${r.year} он)`, fmt(r.exp / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.exp))}₮`],
     [bal >= 0 ? "Илүүдэл" : "Дутагдал (алдагдал)", (bal >= 0 ? "+" : "") + fmt(bal / 1e6, 2) + " их наяд ₮", r.funds ? `Орлогоос ${fmt(r.funds / 1e6, 2)} их наяд₮-ийг тогтворжуулалтын, Ирээдүйн өв сан руу хадгалсны дараа` : "Орлого − Зарлага"],
-    [`Хүн ам (${r.year} он)`, r.pop ? fmt(r.pop / 1e6, 2) + " сая" : "—", r.hh ? fmt(r.hh) + " өрх" : `${r.year} оны дундаж`],
+    (() => { const P = popEnd(); return P && String(P.y) === String(r.year)                 // тухайн он ҮСХ-ны оны эцсийн тоотой таарвал түүнийг харуулна
+      ? ["Хүн ам", fmt(P.v / 1e6, 2) + " сая", `${P.y} оны эцэс, ҮСХ${r.pop ? ` · нэг иргэнд тооцоход жилийн дундаж ${fmt(r.pop / 1e6, 2)} сая` : ""}`]   // оны эцэс + тооцоонд дундаж
+      : [`Жилийн дундаж хүн ам (${r.year})`, r.pop ? fmt(r.pop / 1e6, 2) + " сая" : "—", r.hh ? fmt(r.hh) + " өрх · нэг иргэнд тооцоход ашиглана" : "нэг иргэнд тооцоход ашиглана"]; })(),   // бусад онд дундажийг нэрээр нь
+
   ].map(([l, v, s]) => `<div class="it"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
   $("hh-view").innerHTML = Object.entries(HH_VIEWS).map(([k, l]) => `<button class="btn${k === HH_V ? " on" : ""}" data-v="${k}">${l}</button>`).join("");
   $("hh-view").querySelectorAll("button").forEach(b => b.onclick = () => { HH_V = b.dataset.v; renderHH(); });
@@ -2256,7 +2263,7 @@ function renderDemo() {
   $("dm-sub").textContent = `ҮСХ · ${D.year} он · жил бүр автоматаар шинэчлэгдэнэ. Аймаг бүрийн дэлгэрэнгүйг доорх хүснэгтээс.`;
   const c = (l, v, s) => `<div class="it"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s || ""}</div></div>`;
   $("dm-cards").innerHTML = [
-    c("Нийт хүн ам", fmt(D.pop / 1e6, 3) + " сая", `Эм ${fmt(D.female)} · Эр ${fmt(D.male)}`),
+    c("Нийт хүн ам", fmt(D.pop / 1e6, 2) + " сая", `${D.year} оны эцэс, ҮСХ · Эм ${fmt(D.female)} · Эр ${fmt(D.male)}`),   // сайтын бусад газартай ижил: 2 орон, оны эцэс
     c("Улаанбаатарт", fmt(D.ub / 1e6, 2) + " сая", `${fmt(100 * D.ub / D.pop, 0)}% нь нийслэлд`),
     c("Хотод амьдардаг", fmt(D.urban_pct, 1) + "%", `Нягтрал ${fmt(D.density, 1)} хүн/км²`),
     c("Өрх", fmt(D.households), `Дунджаар ${fmt(D.pop / D.households, 1)} хүн/өрх`),
@@ -2580,7 +2587,8 @@ function renderOd() {
       ${tb(["#", "Компани", "Салбар", "Борлуулалт", "Ашиг", "Татвар"], P.rows.map(r => [r[0], esc(r[1]), `<span class="sub">${esc(r[2])}</span>`, r[3], r[4], r[5]]))}`;
   } else if (OD_T === "wage") {
     const W = ODS.wage;
-    body = `<p>${esc(W.q)} улирал: <b>улсын дундаж цалин ${Number(W.national).toLocaleString("en")} мянган ₮</b>.</p>
+    const AW = AN_TOT();                                                     // ҮСХ-ны өөр улирлын цалин (хүснэгт, нүүрэнд харагддаг)
+    body = `<p>${esc(qLbl(W.q))}: <b>улсын дундаж цалин ${Number(W.national).toLocaleString("en")} мянган ₮</b> <span class="sub">(${esc(W.def || W.wage_def || "салбаруудын сарын дундаж, ҮСХ → opendata.mn")})</span>.</p>${AW?.wage && AW.wq !== W.q ? `<p class="sub">Анхаар: нүүр хуудас, «Хүн ам» табын ${fmt(AW.wage, 1)} мянган ₮ нь өөр хугацааных — ${esc(qLbl(AW.wq))}.</p>` : ""}
       ${tb(["Салбар", "Сарын дундаж цалин (мянган ₮)"], W.sectors.map(([k, v]) => [esc(k), `<b>${Number(v).toLocaleString("en")}</b>`]))}`;
   }
   el.innerHTML = `<h3 style="font-size:16px">📂 Засгийн газрын нээлттэй өгөгдөл (opendata.mn) — өдөрт 2 удаа шинэчлэгдэнэ</h3>
@@ -2603,6 +2611,7 @@ function miniSpark(a) {
 function staleMonths(t) {
   const now = new Date(), nm = now.getFullYear() * 12 + now.getMonth() + 1, x = String(t || "");   // одоогийн сар (тоогоор)
   let m = x.match(/(\d{4})-(\d)\s*улирал/); if (m) return nm - (+m[1] * 12 + +m[2] * 3);   // улирлын сүүлийн сар
+  m = x.match(/(\d{4}) оны (IV|III|II|I) улирал/); if (m) return nm - (+m[1] * 12 + ["I", "II", "III", "IV"].indexOf(m[2]) * 3 + 3);   // «2026 оны III улирал» хэлбэр
   m = x.match(/(\d{4})-(\d{2})(?!\d)/); if (m) return nm - (+m[1] * 12 + +m[2]);            // сар
   m = x.match(/(\d{4})\s*он/); if (m) return nm - (+m[1] * 12 + 12);                         // жил → 12-р сар
   return 0;                                                                                  // огноо олдсонгүй
@@ -2623,8 +2632,9 @@ function renderHome() {
     (() => { const U = BUDHIST.unemp || {}, y = Object.keys(U).sort().at(-1);                // ажилгүйдэл: ҮСХ-ны жилийн албан тоо
       return ["Ажилгүйдэл", y ? n(U[y], 1) + "%" : "—", y ? `${y} он · ҮСХ (ажиллах хүчний судалгаа)` : "", "pop"]; })(),
     (() => { const W = (AN?.regions || []).find(r => r.region === "Total" && r.wage);                 // ҮСХ-ны улсын дундаж (хүйсийн нийт)
-      return W ? ["Дундаж цалин", n(W.wage, 0) + " мянган ₮", `${esc(W.wq)} улирал · жилд ${W.wage_yoy > 0 ? "+" : ""}${n(W.wage_yoy, 1)}% · ҮСХ`, "pop"]
-               : ["Дундаж цалин", ODS.wage ? n(ODS.wage.national, 0) + " мянган ₮" : "—", ODS.wage ? `${esc(ODS.wage.q)} улирал · ҮСХ` : "", "pop"]; })(),
+      const V = wageNat();                                                                                 // улирлыг үгээр бичнэ
+      return W ? ["Дундаж цалин", n(W.wage, 0) + " мянган ₮", `${esc(qLbl(W.wq))} · жилд ${W.wage_yoy > 0 ? "+" : ""}${n(W.wage_yoy, 1)}% · ҮСХ`, "pop"]
+               : ["Дундаж цалин", V ? n(V.v, 0) + " мянган ₮" : "—", V ? `${esc(qLbl(V.q))} · ҮСХ` : "", "pop"]; })(),
     ["Чанаргүй зээл", AN?.finance?.loans?.npl != null ? n(AN.finance.loans.npl, 1) + "%" : "—", AN?.finance?.loans ? `${esc(AN.finance.loan_tree?.period || AN.finance.loans.period || "")} · нийт зээлийн · Монголбанк` : "", "fin"],
     ["АНУ-ын ФЕД-ийн хүү", M.fed ? n(M.fed.value, 2) + "%" : "—", M.fed ? `${esc(String(M.fed.period).slice(0, 10))} · АНУ-ын төв банк` : "", "dash"],
     ["Хятадын үйлдвэрлэл (PMI)", M.china_pmi ? n(M.china_pmi.value, 1) : "—", M.china_pmi ? `${esc(normP(M.china_pmi.period))} · ${M.china_pmi.value >= 50 ? "50-аас дээш = тэлж" : "50-аас доош = агшиж"} байна` : "", "dash"],
@@ -2733,9 +2743,30 @@ $("docs-view").insertAdjacentHTML("beforeend", DOCS);  // арга зүйг та
     setTimeout(() => { LCH.forEach(e => e._w = 0); redrawLC();                          // графикийн өнгийг шинэчилнэ
       if (typeof CH !== "undefined") Object.keys(CH).forEach(id => { const e = $(id); if (e && e.closest(".pane.on")) eventChart(...CH[id].args); }); }, 0);
   };
-  $("theme").onclick = () => { m = ORD[(ORD.indexOf(m) + 1) % 3]; try { localStorage.setItem("theme", m); } catch (e) {} apply(); };
+  $("theme").onclick = () => { m = ORD[(ORD.indexOf(m) + 1) % 3]; try { localStorage.setItem("theme", m); } catch (e) {} apply(); bookTheme(); };   // горим солиход номыг ч шинэчилнэ
   apply();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", bookTheme);   // авто горимд утасны тохиргоо өөрчлөгдвөл
 })();
+
+// ===== Номын iframe-ийн бараан горим (book.html-ийг өөрчлөхгүй, гаднаас style оруулна) =====
+const BOOK_DARK = `:root{color-scheme:dark;--ink:#e2e8f0;--ink-2:#cbd5e1;--quiet:#94a3b8;--line:#1f2a3d;--line-2:#2c3a52;--paper:#0b1220;--surface:#111a2b;--soft:#162033;--navy:#2f5f99;--accent:#60a5fa;--accent-soft:#162a4a;--gold:#e0b25a;--good:#34d399;--bad:#f87171;--warn:#fbbf24}
+header{background:rgba(11,18,32,.88)!important}
+article blockquote{background:#13213a!important;border-color:#24406b!important}
+article th{background:#162033!important} article tbody tr:nth-child(even) td,table.grid tbody tr:hover td,.chk:hover{background:#0f1828!important} article tbody tr:hover td{background:#14223a!important}
+.tag.good{background:#0f3324!important} .tag.high,#note{background:#3a2c0f!important;border-color:#5a4416!important} .tag.bad{background:#3a1616!important} .chk .g{background:#2e2410!important}
+.tab.on{color:#e2e8f0!important} article img,figure img{filter:brightness(.92)}`;   // номын өнгөний хувьсагчийг бараан болгоно
+const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };   // одоо бараан уу
+function bookTheme() {
+  const f = $("pane-book")?.querySelector("iframe"); if (!f) return;            // ном нээгдээгүй бол юу ч хийхгүй
+  const dark = isDark();                                                        // бараан эсэх
+  try {
+    const d = f.contentDocument; if (!d || !d.head) throw new Error("no doc");  // өөр домэйн бол энд алдаа гарна
+    let st = d.getElementById("mk-dark");                                       // өмнө оруулсан style
+    if (!st) { st = d.createElement("style"); st.id = "mk-dark"; d.head.appendChild(st); }   // анх удаа бол үүсгэнэ
+    st.textContent = dark ? BOOK_DARK : "";                                     // цайвар горимд хоосолно
+    f.style.filter = "";                                                        // шүүлтүүр хэрэггүй
+  } catch (e) { f.style.filter = dark ? "invert(.92) hue-rotate(180deg)" : ""; }   // хандаж чадахгүй бол өнгийг урвуулна
+}
 
 // ===== Компанийн нэгдсэн хайлт =====
 // Анх бичихэд data/companies_index.json-г нэг удаа татна; дараа нь хөтөч дотроо шууд хайна
@@ -3117,7 +3148,7 @@ function econMap() {
             {n: "Байрны үнэ", icon: "🏠", note: "Ипотекийн зээл, барилгын материалын үнэ, ханшаас хамаарна.", go: "house", goName: "Байр"}]},
       {n: "Хүмүүс (ажил, орлого)", icon: "👥", val: uy ? "ажилгүйдэл " + n1(U[uy]) + "%" : "", note: "Ажил эрхлэлт, цалин, хүн ам.", go: "pop", goName: "Хүн ам, амьжиргаа",
         c: [uy && {n: "Ажилгүйдлийн түвшин", icon: "🧑‍💼", val: n1(U[uy]) + "%", when: uy, note: "Ажил хайж байгаа боловч олоогүй хүмүүсийн хувь (ҮСХ).", go: "pop", goName: "Хүн ам"},
-            (() => { const W = (AN?.regions || []).find(r => r.region === "Total" && r.wage); return W ? {wage: W.wage, q: W.wq} : ODS.wage ? {wage: ODS.wage.national, q: ODS.wage.q} : null; })() && {n: "Дундаж цалин", icon: "💵", val: fmt((AN?.regions || []).find(r => r.region === "Total" && r.wage)?.wage ?? ODS.wage?.national, 0) + " мянган ₮", when: (AN?.regions || []).find(r => r.region === "Total" && r.wage)?.wq ?? ODS.wage?.q, note: "Сарын дундаж цалин (ҮСХ).", link: "Инфляц цалингаас хурдан өсвөл бодит орлого буурна.", go: "pop", goName: "Хүн ам"}].filter(Boolean)}]};
+            wageNat() && {n: "Дундаж цалин", icon: "💵", val: fmt(wageNat().v, 0) + " мянган ₮", when: qLbl(wageNat().q), note: "Сарын дундаж цалин (ҮСХ) — " + qLbl(wageNat().q) + "-ын тоо.", link: "Инфляц цалингаас хурдан өсвөл бодит орлого буурна.", go: "pop", goName: "Хүн ам"}].filter(Boolean)}]};   // цалин + улирал
 }
 // Таб бүрийн дээр «энэ хэсэг бүтцийн хаана вэ» мөр
 const PANE_MAP = {dash: [1, 1], prices: [3], fin: [1], pop: [4], state: [0], mps: [0], prob: [1, 0], house: [3, 1]};   // таб → бүтцийн мод дахь байр

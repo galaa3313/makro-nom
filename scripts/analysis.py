@@ -393,6 +393,7 @@ if wa:
         if vals:
             reg_name = next((x for x in s["k"] if not any(w in x.lower() for w in ("total", "both", "male", "female", "national average"))), "Total")
             wmap[reg_name] = {"wage": vals[-1][1], "wq": vals[-1][0], "wage_yoy": round((vals[-1][1] / vals[-5][1] - 1) * 100, 1) if len(vals) > 4 else None}
+            wmap[reg_name]["wage_def"] = "сарын дундаж нэрлэсэн цалин, мянган ₮ (ҮСХ, 1212.mn)"   # тодорхойлолт: аль цалин, ямар нэгж, эх сурвалж
     for r in reg:
         r.update(wmap.get(r["region"], {}))
     for k, v in wmap.items():

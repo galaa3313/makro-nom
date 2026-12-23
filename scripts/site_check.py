@@ -252,9 +252,22 @@ WHITE_JS = r"""
       if (e.id) s += '#' + e.id; else if (e.classList.length) s += '.' + [...e.classList].slice(0,2).join('.');
       a.unshift(s); e = e.parentElement; }
     return '#' + pane.id + ' ' + a.join('>'); };
+  const frameBg = f => { try {                                      // iframe-ийн ДОТООД хуудасны дэвсгэр (эцэг хуудаснаас загварчилсан ч)
+      const d = f.contentDocument, w = f.contentWindow;            // ижил эх (same-origin) бол л хандана
+      if (!d || !w) return null;                                     // хандах боломжгүй → iframe-ийн өөрийн өнгө
+      for (const n of [d.body, d.documentElement]) {                 // эхлээд body, дараа нь html
+        if (!n) continue;                                            // ачаалагдаагүй бол алгасна
+        const b = w.getComputedStyle(n).backgroundColor;             // дотоод цонхны тооцоолсон өнгө
+        const mm = b.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+        if (mm && (mm[4] === undefined || +mm[4] >= 0.5)) return b;  // тунгалаг биш эхний өнгийг авна
+      }
+      return null;                                                   // бүгд тунгалаг → iframe-ийн өөрийн өнгө
+    } catch (e) { return null; } };                                  // cross-origin/алдаа → унахгүй
   for (const el of pane.querySelectorAll('*')) {
     const cs = getComputedStyle(el);
-    const m = cs.backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+    let bg = cs.backgroundColor, inner = '';                         // шалгах өнгө, iframe-ийн тэмдэглэгээ
+    if (el.tagName === 'IFRAME') { const ib = frameBg(el); if (ib) { bg = ib; inner = ' [iframe дотор]'; } }  // харагдах нь дотоод хуудас
+    const m = bg.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
     if (!m) continue; const al = m[4] === undefined ? 1 : +m[4];
     if (al < 0.5) continue;                                        // тунгалаг бол алгасна
     const lin = c => { c /= 255; return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
@@ -263,7 +276,7 @@ WHITE_JS = r"""
     const r = el.getBoundingClientRect();
     if (r.width < 40 || r.height < 20 || cs.visibility === 'hidden' || cs.display === 'none') continue;
     const p = path(el); if (seen.has(p)) continue; seen.add(p);
-    out.push(p + ' (' + Math.round(r.width) + '×' + Math.round(r.height) + ', ' + cs.backgroundColor + ')');
+    out.push(p + inner + ' (' + Math.round(r.width) + '×' + Math.round(r.height) + ', ' + bg + ')');   // зам + бодит харагдах өнгө
   }
   return out.slice(0, 8);
 }
@@ -296,7 +309,11 @@ async def worker_tabs(browser, tabs, viewport, theme, tag, store):
                     else:
                         store.setdefault("phone_ok", []).append(p)
                 if theme == "dark":                                          # бараан горимд цагаан дэвсгэр
-                    for w in await page.evaluate(WHITE_JS):
+                    try:                                                     # iframe/DOM өөрчлөлтөөс болж унахгүй
+                        whites = await page.evaluate(WHITE_JS)               # цагаан дэвсгэртэй элементүүд
+                    except Exception as e:                                   # алдаа → WARN (худал FAIL биш)
+                        whites = [f"шалгагч алдаа {type(e).__name__}: {str(e)[:100]}"]
+                    for w in whites:
                         add("WARN", "6.dark", f"[{tag}] {w}")
                 if SHOTS and theme == "light":                               # дэлгэцийн зураг (цайвар)
                     await page.screenshot(path=f"{SHOT_DIR}/{p}_{'m' if phone else 'd'}.png", timeout=STEP_TIMEOUT_MS)
@@ -387,6 +404,8 @@ async def worker_drill(browser, tabs, store):
           T.debt=q(()=>AN.finance.debt.gov.Total); T.pop=q(()=>AN.demo.pop);
           T.wage=q(()=>(AN.regions||[]).find(r=>r.region==='Total').wage);
           T.wage_ods=q(()=>ODS.wage.national);
+          T.wage_q=q(()=>(AN.regions||[]).find(r=>r.region==='Total').wq);   // AN цалингийн хугацаа (жнь 2026-3)
+          T.wage_ods_q=q(()=>ODS.wage.q);                                       // ODS цалингийн хугацаа (жнь 2025-2)
           T.debt_gdp=q(()=>{const r=(AN.state.rows||[]).filter(x=>x.debt_gdp!=null);return r.length?r[r.length-1].debt_gdp:null});
           return T}""")
     finally:
@@ -408,6 +427,58 @@ def rounding_match(vtxt, mult, truth, rel=0.002):
     return abs(v - truth) <= tol, v                                          # (таарсан эсэх, утга)
 
 
+WAGE_N = r"(?P<v>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(?P<u>мянган ₮|сая ₮|₮)"  # цалингийн тоо + нэгж
+WAGE_MULT = {"мянган ₮": 1, "сая ₮": 1000, "₮": 0.001}                    # мянган ₮ руу хөрвүүлэх үржүүлэгч
+
+
+def wage_periods(T, texts):
+    """Хоёр цалингийн эх сурвалжийг ижил хугацаатай үед л харьцуулна; хугацаа өөр бол дэлгэц дээрх цалин бүр хугацааны шошготой эсэхийг шалгана."""
+    w, wo = T.get("wage"), T.get("wage_ods")                                 # AN ба ODS утга
+    qa, qo = T.get("wage_q"), T.get("wage_ods_q")                            # тэдгээрийн хугацаа
+    if not (w and wo):                                                       # аль нэг нь байхгүй → харьцуулах зүйлгүй
+        return
+    norm = lambda q: re.sub(r"[^\d]+", "-", str(q or "")).strip("-")        # "2026-3", "2026 Q3" → "2026-3"
+    differ = abs(w - wo) / w > 0.01                                          # 1%-иас их зөрүү эсэх
+    if not (qa and qo):                                                      # хугацаа мэдэгдэхгүй → хуучин шиг
+        if differ:
+            add("WARN", "4.consistency", f"Дундаж цалин: AN.regions(Total)={w} ≠ ODS.wage.national={wo} (хугацаа тодорхойгүй: {qa}/{qo}) — хаана алийг нь харуулж байгааг шалга")
+        return
+    if norm(qa) == norm(qo):                                                 # ижил хугацаа → утга таарах ёстой
+        if differ:
+            add("WARN", "4.consistency", f"Дундаж цалин ({qa}): AN.regions(Total)={w} ≠ ODS.wage.national={wo} — ижил хугацаа, өөр утга")
+        else:
+            add("PASS", "4.consistency", f"Дундаж цалин ({qa}): AN={w} ≈ ODS={wo}")
+        return
+    add("PASS", "4.consistency", f"Дундаж цалин: AN={w} ({qa}), ODS={wo} ({qo}) — өөр хугацаа, хоёулаа хугацаатайгаа харагдах ёстой")  # өөр хугацаа → зөрүү хэвийн
+    truths = [(w, qa), (wo, qo)]                                             # (утга, хугацаа) хос
+    shown, unlabeled = [], []                                                # шошготой / шошгогүй газрууд
+    for p, t in texts.items():                                               # pane бүрийн текст
+        if p in CODE_PANES:                                                  # код/баримт табыг алгасна
+            continue
+        for m in re.finditer(WAGE_N, t):                                     # тоо+нэгж бүр
+            mult = WAGE_MULT[m.group("u")]                                   # мянган ₮ руу
+            hit = next((q for tv, q in truths if rounding_match(m.group("v"), mult, tv)[0]), None)  # аль цалинтай таарсан
+            if hit is None:                                                  # цалин биш
+                continue
+            if "цалин" not in t[max(0, m.start() - 300):m.start()].lower():  # ойролцоо "цалин" гэж байхгүй бол өөр тоо
+                continue
+            pre = "\n".join(t[max(0, m.start() - 60):m.start()].split("\n")[-2:])  # өмнөх ≤60 тэмдэгт, ≤1 мөр дээш (хөрш хавтан биш)
+            post = "\n".join(t[m.end():m.end() + 60].split("\n")[:2])     # дараах ≤60 тэмдэгт, ≤1 мөр доош
+            near = pre + m.group(0) + post                                   # тухайн тооны ойр орчин
+            year = norm(hit).split("-")[0]                                   # тухайн хугацааны он
+            snip = m.group(0).replace("\n", " ")                            # тайланд харуулах хэсэг
+            if year and year in near:                                        # зөв он ойролцоо байна → шошготой
+                shown.append(f"{p}: {snip} ({hit})")
+            else:                                                            # он/улирал алга → шошгогүй
+                unlabeled.append(f"{p}: «{snip}» ({hit} гэж харагдах ёстой{', улирал гэж бий ч он алга' if 'улирал' in near.lower() else ''})")
+    if unlabeled:                                                            # шошгогүй тоо байвал WARN
+        add("WARN", "4.consistency", f"цалингийн тоо хугацаагүй харагдаж байна: {len(unlabeled)} газар — " + " | ".join(unlabeled[:6]))
+    elif shown:                                                              # бүгд шошготой
+        add("PASS", "4.consistency", f"Цалингийн хугацааны шошго: {len(shown)} газар OK ({'; '.join(shown[:4])})")
+    else:                                                                    # нэг ч олдоогүй
+        add("WARN", "4.consistency", "Цалингийн тоо хуудсанд олдсонгүй (хугацааны шошгыг шалгаж чадсангүй)")
+
+
 def consistency(store):
     """Түлхүүр үзүүлэлт бүрийг pane-уудын текстээс (шошго+тоо+нэгж зэрэгцсэн газарт л) хайж үнэн утгатай харьцуулна → WARN."""
     T, texts = store.get("truth") or {}, store.get("text") or {}             # үнэн утга, текстүүд
@@ -423,8 +494,7 @@ def consistency(store):
         ("Дундаж цалин (мянган ₮)", [r"дундаж цалин" + SEP + N + r"\s?(?P<u>мянган|сая)"], [T.get("wage"), T.get("wage_ods")], 1, (300, 20000)),
         ("Өр / ДНБ % (дотоод зөвшилцөл)", [r"өр\s?/\s?ДНБ" + SEP + N + r"\s?%", r"өр[^\n]{0,60}ДНБ-ий \(тооцоо\)\s" + N + r"%"], None, 1, (5, 300)),
     ]
-    if T.get("wage") and T.get("wage_ods") and abs(T["wage"] - T["wage_ods"]) / T["wage"] > 0.01:  # 2 эх сурвалж зөрөх эсэх
-        add("WARN", "4.consistency", f"Дундаж цалин: AN.regions(Total)={T['wage']} ≠ ODS.wage.national={T['wage_ods']} — хаана алийг нь харуулж байгааг шалга")
+    wage_periods(T, texts)                                                   # цалин: хугацаанд суурилсан харьцуулалт + шошго
     for name, regs, truths, _, (lo, hi) in specs:                            # үзүүлэлт бүрээр
         found = []                                                           # (pane, текст, утга, таарсан)
         for p, t in texts.items():
