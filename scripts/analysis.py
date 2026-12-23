@@ -1310,7 +1310,7 @@ try:
         while m_ < 1: m_ += 12; y_ -= 1
         return f"{y_}-{m_:02d}"
     GR = {"Нийт инфляц": "Overall index", "Хүнс": "Food and non-alcaholic beverages", "Тээвэр": "Transport"}
-    FC = {"groups": {}}
+    FCI = {"groups": {}}
     for nm, en in GR.items():
         cs = _grp(en); best = None
         for L in range(0, 7):                                                       # 0–6 сарын хоцрогдлоос хамгийн сайныг сонгоно
@@ -1325,13 +1325,13 @@ try:
                 best = {"lag": L, "r2": round(float(r2), 2), "n": len(ts), "b_dz": round(float(b_[1]), 3), "b_ai": round(float(b_[2]), 3), "b_fx": round(float(b_[3]), 3),
                         "now": cs[max(cs)], "period": max(cs),
                         "part_dz": round(float(b_[1] * Dy[last]), 1), "part_ai": round(float(b_[2] * Ay[last]), 1), "part_fx": round(float(b_[3] * FXy[last]), 1)}
-        FC["groups"][nm] = best
+        FCI["groups"][nm] = best
     _im = list(_csv.DictReader(open(os.path.join(D, "stats", "imports_main.csv"), encoding="utf-8-sig")))
     def _vol(c):                                                                    # оны эхнээс хуримтлагдсан импорт (мянган тонн)
         v_ = {x["time"]: float(x["value"]) for x in _im if x["Main commodities"] == c and x["Statistical indicator"] == "Volume" and x["value"]}
         t_ = max(v_); return t_, v_[t_]
     tz, vz = _vol("Diesel /thous.t/"); ta, va = _vol("Petrol /thous.t/")
-    FC.update({"imp_period": tz, "imp_dz": vz, "imp_ai": va, "imp_share": round(100 * vz / (vz + va), 1),
+    FCI.update({"imp_period": tz, "imp_dz": vz, "imp_ai": va, "imp_share": round(100 * vz / (vz + va), 1),
                "dz_yoy": round(Dy[max(Dy)], 1), "ai_yoy": round(Ay[max(Ay)], 1), "fx_yoy": round(FXy[max(FXy)], 1), "yoy_period": max(Dy),
                "note": "Олон хүчин зүйлийн шугаман регресс (2013 оноос, сар бүр): ИҮИ_жилийн % = a + b₁·дизель_жилийн % + b₂·АИ-92_жилийн % + b₃·ханш_жилийн % (хоцрогдол L сар). Хэсэг = b × одоогийн өөрчлөлт. Энэ бол статистик хамаарал — шалтгааныг батлахгүй, хувьсагчид хоорондоо хамааралтай тул тоо ойролцоо."})
     # Шатахууны нийт импорт төрлөөр (ҮСХ: бензин = бүх марк 80/92/95/98 нийлсэн, дизель, онгоцны түлш, мазут), жил бүрийн 12-р сарын хуримтлал
@@ -1352,11 +1352,193 @@ try:
     # Сар бүрийн дизель ба хүнсний инфляцын жилийн өөрчлөлт (харьцуулах график)
     fd = _grp("Food and non-alcaholic beverages")
     IMP["monthly"] = [[t, round(Dy[t], 1), fd.get(t)] for t in sorted(Dy) if t >= "2019-01"]
-    FC["imp"] = IMP
-    OUT["fuel_cpi"] = FC
-    print("17. Дизель/инфляц:", {k: (v["part_dz"], v["part_ai"]) for k, v in FC["groups"].items() if v}, "импорт дизель", FC["imp_share"], "%")
+    FCI["imp"] = IMP
+    OUT["fuel_cpi"] = FCI
+    print("17. Дизель/инфляц:", {k: (v["part_dz"], v["part_ai"]) for k, v in FCI["groups"].items() if v}, "импорт дизель", FCI["imp_share"], "%")
 except Exception as _e:
     print("17. Дизель/инфляц алгасав:", _e)
+# ── 18. Шатахууны үнэ → бараа, ИҮИ бүлэг, салбар руу дамжих нөлөө (хоцрогдолтой) — симулятор «шатахуун X ₮ болбол юу хэзээ хэдэн % өсөх вэ» ──
+try:
+    import csv as _csv18                                                            # CSV унших
+    _P18 = json.load(open(os.path.join(D, "explorer", "prices.json"), encoding="utf-8"))   # ҮСХ сарын дундаж үнэ (бүс × бараа)
+    _ri, _gi = _P18["dims"].index("Region"), _P18["dims"].index("Goods and services")    # хэмжигдэхүүний байрлал
+    _UBS = {s_["k"][_gi]: {t: v for t, v in zip(_P18["times"], s_["v"]) if v} for s_ in _P18["series"] if s_["k"][_ri] == "Ulaanbaatar city"}   # УБ-ын бараа бүрийн цуваа
+    def _yy18(S):                                                                   # жилийн өөрчлөлт % (өмнөх оны мөн сартай)
+        return {t: 100 * (v / S[f"{int(t[:4]) - 1}{t[4:]}"] - 1) for t, v in S.items() if S.get(f"{int(t[:4]) - 1}{t[4:]}")}
+    def _sh18(t, L):                                                                # L сарын өмнөх сар
+        y_, m_ = int(t[:4]), int(t[5:]) - L                                         # он, сар
+        while m_ < 1: m_ += 12; y_ -= 1                                             # оны заагийг давна
+        return f"{y_}-{m_:02d}"                                                     # «YYYY-MM»
+    _kdz = next(k for k in _UBS if k.startswith("Diesel"))                          # дизелийн түлхүүр
+    _kai = next(k for k in _UBS if k.startswith("Gasoline, AI-92"))                 # АИ-92-ын түлхүүр
+    DZ18, AI18 = _yy18(_UBS[_kdz]), _yy18(_UBS[_kai])                               # шатахууны жилийн өөрчлөлт
+    _fx18 = {}                                                                      # ам.долларын сарын ханш
+    for row in _csv18.reader(open(os.path.join(D, "history", "fx_month.csv"), encoding="utf-8")):
+        try:
+            if row[2] == "USD": _fx18[row[0]] = float(row[1])                      # зөвхөн USD
+        except (ValueError, IndexError): pass                                       # толгой мөр, хоосон утгыг алгасна
+    FX18 = _yy18(_fx18)                                                             # ханшийн жилийн өөрчлөлт
+
+    MIXW = 0.71                                                                     # шатахууны индекс дэх дизелийн жин = импортын эзлэх хувь (71%)
+    MIX18 = {t: MIXW * DZ18[t] + (1 - MIXW) * AI18[t] for t in DZ18 if t in AI18}   # нэгдсэн шатахууны индекс (жилийн %)
+    def _fitmix18(Y):
+        """Y_t = a + b·ШатахуунИндекс_{t−L} + c·Ханш_{t−L}: дизель, бензин хоорондоо хамааралтай тул нэг индексээр тогтвортой тооцно."""
+        best = None                                                                 # хамгийн сайн
+        for L in range(0, 13):                                                      # 0–12 сарын хоцрогдол
+            ts = sorted(t for t in Y if t >= "2013-01" and _sh18(t, L) in MIX18 and _sh18(t, L) in FX18)   # өгөгдөлтэй сарууд
+            if len(ts) < 40: continue                                               # хангалтгүй
+            y_ = np.array([Y[t] for t in ts]); X = np.array([[1.0, MIX18[_sh18(t, L)], FX18[_sh18(t, L)]] for t in ts])   # загварын матриц
+            b_, *_ = np.linalg.lstsq(X, y_, rcond=None); res = y_ - X @ b_           # коэффициент, үлдэгдэл
+            sst = ((y_ - y_.mean()) ** 2).sum()                                     # нийт хэлбэлзэл
+            if sst <= 0: continue                                                   # хэлбэлзэлгүй
+            r2 = 1 - (res ** 2).sum() / sst; n_ = len(ts); ar2 = 1 - (1 - r2) * (n_ - 1) / (n_ - 3)   # R², засварласан R²
+            if best is None or ar2 > best[0]:                                       # сайжирвал хадгална
+                se = np.sqrt(np.diag((res ** 2).sum() / (n_ - 3) * np.linalg.pinv(X.T @ X)))   # стандарт алдаа
+                best = (ar2, {"beta_mix": round(float(b_[1]), 3), "beta_fx_mix": round(float(b_[2]), 3), "lag_mix": L, "r2_mix": round(float(r2), 2),
+                              "t_mix": round(float(b_[1] / se[1]) if se[1] > 0 else 0.0, 1)})   # үр дүн
+        if best is None: return None                                                # загваргүй
+        m_ = best[1]; m_["weak_mix"] = bool(m_["r2_mix"] < 0.15 or abs(m_["t_mix"]) < 2)   # сул эсэх
+        return m_                                                                   # буцаана
+    def _fit18(Y):
+        """Y_t = a + b_dz·Дизель_{t−L} + b_ai·АИ92_{t−L} + b_fx·Ханш_{t−L}; L=0..12-оос засварласан R² хамгийн өндрийг сонгоно."""
+        best = None                                                                 # хамгийн сайн загвар
+        for L in range(0, 13):                                                      # 0–12 сарын хоцрогдол
+            ts = sorted(t for t in Y if t >= "2013-01" and all(_sh18(t, L) in S_ for S_ in (DZ18, AI18, FX18)))   # бүх хувьсагчтай сарууд
+            if len(ts) < 40: continue                                               # 40-өөс цөөн ажиглалттай бол итгэлгүй
+            y_ = np.array([Y[t] for t in ts])                                       # хамааран хувьсагч
+            X = np.array([[1.0, DZ18[_sh18(t, L)], AI18[_sh18(t, L)], FX18[_sh18(t, L)]] for t in ts])   # тогтмол + дизель + бензин + ханш
+            b_, *_ = np.linalg.lstsq(X, y_, rcond=None)                             # хамгийн бага квадратын арга
+            res = y_ - X @ b_                                                       # үлдэгдэл
+            n_, k_ = len(ts), X.shape[1]                                            # ажиглалт, параметрийн тоо
+            sst = ((y_ - y_.mean()) ** 2).sum()                                     # нийт хэлбэлзэл
+            if sst <= 0: continue                                                   # хэлбэлзэлгүй цуваа
+            r2 = 1 - (res ** 2).sum() / sst                                         # R²
+            ar2 = 1 - (1 - r2) * (n_ - 1) / (n_ - k_)                               # засварласан R²
+            if best is None or ar2 > best[0]:                                       # сайжирвал хадгална
+                s2 = (res ** 2).sum() / (n_ - k_)                                   # үлдэгдлийн дисперс
+                se = np.sqrt(np.diag(s2 * np.linalg.pinv(X.T @ X)))                 # коэффициентын стандарт алдаа
+                tt = [float(b_[i] / se[i]) if se[i] > 0 else 0.0 for i in range(k_)]   # t-статистик
+                best = (ar2, {"beta_dz": round(float(b_[1]), 3), "beta_ai": round(float(b_[2]), 3), "beta_fx": round(float(b_[3]), 3),
+                              "lag": L, "r2": round(float(r2), 2), "adj_r2": round(float(ar2), 2), "n": n_,
+                              "t_dz": round(tt[1], 1), "t_ai": round(tt[2], 1), "t_fx": round(tt[3], 1)})   # үр дүн
+        if best is None: return None                                                # загвар гараагүй
+        r = best[1]                                                                 # сонгосон загвар
+        m_ = _fitmix18(Y)                                                           # нэгдсэн шатахууны индексийн тогтвортой загвар
+        if m_: r.update(m_)                                                         # beta_mix, lag_mix, r2_mix, t_mix, beta_fx_mix
+        r["beta_fuel"] = round(r["beta_dz"] + r["beta_ai"], 3)                     # дизель, бензин хоёулаа ижил % өсвөл нийт нөлөө
+        r["weak"] = bool(r["r2"] < 0.15 or max(abs(r["t_dz"]), abs(r["t_ai"])) < 2 or max(abs(r["beta_dz"]), abs(r["beta_ai"])) > 3)   # сул/хэт том бол тэмдэглэнэ
+        return r                                                                    # буцаана
+
+    # Барааны монгол нэр, бүлэг (OUT["goods"]-ийн нэрийг давуу ашиглана)
+    _NM18 = {"Apples": ("Алим, шар, импорт (кг)", "food"), "Beef, with bones": ("Үхрийн мах, ястай (кг)", "food"), "Beef, without bones": ("Үхрийн мах, цул (кг)", "food"),
+             "Beer": ("Шар айраг, 0.5 л", "nonfood"), "Bread": ("Талх (ширхэг)", "food"), "Cabbage": ("Байцаа, импорт (кг)", "food"),
+             "Canteen food": ("Гуанзны хоол", "service"), "Carrots": ("Лууван, импорт (кг)", "food"), "Cement": ("Цемент (уут)", "material"),
+             "Chicken": ("Тахианы гуя, импорт (кг)", "food"), "Cigarettes, domestic": ("Тамхи, дотоод", "nonfood"), "Cigarettes, imported": ("Тамхи, импорт", "nonfood"),
+             "Dishwashing": ("Аяга угаагч шингэн, 500 мл", "nonfood"), "Dried grapes": ("Үзэм, импорт (кг)", "food"), "Egg": ("Өндөг (ширхэг)", "food"),
+             "Flour, first grade": ("Гурил, 1-р гурил (кг)", "food"), "Flour, second grade": ("Гурил, 2-р гурил (кг)", "food"), "Fuelwood": ("Түлээ (шуудай)", "material"),
+             "Garlic": ("Сармис, импорт (ширхэг)", "food"), "Goat meat": ("Ямааны мах (кг)", "food"), "Horse meat": ("Адууны мах (кг)", "food"),
+             "Laundry soap": ("Угаалгын саван", "nonfood"), "Matches": ("Шүдэнз, 10 хайрцаг", "nonfood"), "Mens haircuts": ("Эрэгтэй үсчин", "service"),
+             "Milk, cows": ("Үнээний сүү (л)", "food"), "Milk, packed": ("Савласан сүү, 1 л", "food"), "Millet": ("Шар будаа, импорт (кг)", "food"),
+             "Mutton": ("Хонины мах, ястай (кг)", "food"), "Onion": ("Сонгино, импорт (кг)", "food"), "Orange": ("Жүрж, импорт (кг)", "food"),
+             "Potato": ("Төмс (кг)", "food"), "Rice": ("Будаа, цагаан будаа (кг)", "food"), "Soap": ("Гоо сайхны саван", "nonfood"),
+             "Sugar": ("Элсэн чихэр (кг)", "food"), "Sweet pepper": ("Чинжүү, импорт (кг)", "food"), "Tomatoes": ("Улаан лооль, импорт (кг)", "food"),
+             "Vegetable oil": ("Ургамлын тос (1 л)", "food"), "Vodka": ("Архи, 0.75 л", "nonfood"), "Washing powder": ("Угаалгын нунтаг, 800 г", "nonfood"),
+             "Womens haircuts": ("Эмэгтэй үсчин, энгийн", "service"), "Yogurt": ("Тараг, 1 л", "food")}
+    _OG18 = {g["key"]: g["name"] for g in OUT.get("goods", []) if g.get("group") != "fuel"}   # 3-р хэсгийн монгол нэрс
+    def _unit18(en):                                                                # англи нэрээс нэгж
+        e_ = en.lower()                                                             # жижиг үсэг
+        for w_, u_ in (("0.5 litre", "₮/0.5 л"), ("0.75 litre", "₮/0.75 л"), ("kg", "₮/кг"), ("litre", "₮/л"), ("pieces", "₮/ширхэг"), ("bag", "₮/уут"), ("sack", "₮/шуудай"), ("500 ml", "₮/500 мл"), ("800 g", "₮/800 г"), ("bulb", "₮/ширхэг"), ("box", "₮/багц")):
+            if w_ in e_: return u_                                                  # таарсан нэгж
+        return "₮"                                                                  # тодорхойгүй бол зөвхөн ₮
+    FP = {"goods": [], "groups": [], "sectors": []}                                 # гаралт
+    for en, S in sorted(_UBS.items()):                                              # УБ-ын бараа бүрээр
+        if en in (_kdz, _kai) or len(S) < 30: continue                              # шатахууныг өөрийг нь болон богино цувааг алгасна
+        pk = max((p_ for p_ in _NM18 if en.startswith(p_)), key=len, default=None)  # хамгийн урт таарах угтвар
+        if pk is None: continue                                                     # нэр мэдэгдэхгүй бол алгасна
+        mn = next((v_ for k_, v_ in _OG18.items() if en.startswith(k_)), _NM18[pk][0])   # монгол нэр
+        r = _fit18(_yy18(S))                                                        # регресс
+        if r is None: continue                                                      # загвар гараагүй
+        tl = max(S)                                                                 # сүүлийн сар
+        FP["goods"].append({"key": en, "name": mn, "group": _NM18[pk][1], **r, "last": round(S[tl]), "period": tl, "unit": _unit18(en)})   # нэмнэ
+    _cg18 = list(_csv18.DictReader(open(os.path.join(D, "stats", "cpi_groups.csv"), encoding="utf-8-sig")))   # ИҮИ бүлгүүд
+    def _grp18(n):                                                                  # бүлгийн жилийн инфляц (шинэ суурь давамгайлна)
+        o = {}                                                                      # {сар: %}
+        for b in ("2015=100", "2020=100", "2023=100"):                              # хуучнаас шинэ рүү давхарлана
+            for x in _cg18:
+                if x["Group"] == n and x["Reference year"] == b and x["value"]: o[x["time"]] = float(x["value"])   # утгатай мөр
+        return o                                                                    # буцаана
+    GMN18 = {"Overall index": "Нийт инфляц", "Food and non-alcaholic beverages": "Хүнс, ундаа", "Alcoholic beverages and tobacco": "Согтууруулах ундаа, тамхи",
+             "Clothing, footwear and cloth": "Хувцас, гутал, бөс", "Housing, water, electricity and fuels": "Орон сууц, ус, цахилгаан, түлш",
+             "Furnishings, household equipment and tools": "Тавилга, гэр ахуйн бараа", "Health, medical care and services": "Эрүүл мэнд",
+             "Transport": "Тээвэр", "Communication": "Холбоо", "Recreation and culture": "Амралт, соёл", "Education services": "Боловсрол",
+             "Restaurants and hotels": "Ресторан, зочид буудал", "Insurance and financial services": "Даатгал, санхүүгийн үйлчилгээ",
+             "Miscellaneous goods and services": "Бусад бараа, үйлчилгээ"}               # ИҮИ бүлгийн монгол нэр
+    for en, mn in GMN18.items():                                                    # бүлэг бүрээр
+        cs = _grp18(en)                                                             # цуваа
+        r = _fit18(cs) if cs else None                                              # регресс
+        if r is None: continue                                                      # өгөгдөлгүй
+        tl = max(cs)                                                                # сүүлийн сар
+        FP["groups"].append({"key": en, "name": mn, "group": "cpi", **r, "last": round(cs[tl], 1), "period": tl, "unit": "% (жилийн)"})   # «last» = одоогийн жилийн инфляц
+    # ҮҮИ (үйлдвэрлэгчийн үнэ) — файл байвал дэд салбар бүрийг «салбар» болгоно
+    for fn18, lbl18 in (("ppi_industry", "Аж үйлдвэр"), ("ppi_transport", "Тээвэр")):
+        p_ = os.path.join(D, "stats", fn18 + ".csv")                                # файлын зам
+        if not os.path.exists(p_): continue                                         # байхгүй бол алгасна
+        rows = [x for x in _csv18.DictReader(open(p_, encoding="utf-8-sig")) if x.get("value") not in (None, "")]   # утгатай мөрүүд
+        if not rows: continue                                                       # хоосон файл
+        dims = [c for c in rows[0] if c not in ("time", "value")]                   # хэмжигдэхүүний баганууд
+        base_d = next((c for c in dims if any(re.search(r"same period|previous year|өмнөх оны мөн", x[c], re.I) for x in rows)), None)   # харьцуулах үеийн багана
+        if base_d:                                                                  # өмнөх оны мөн үетэй харьцуулсныг сонгоно
+            bv = next(v_ for v_ in sorted({x[base_d] for x in rows}) if re.search(r"same period|previous year|өмнөх оны мөн", v_, re.I))   # тэр утга
+            rows = [x for x in rows if x[base_d] == bv]                             # шүүнэ
+        mom = base_d is None and any(re.search(r"previous month|өмнөх сар", x[c], re.I) for c in dims for x in rows[:200])   # зөвхөн сарын өөрчлөлт эсэх
+        sub_d = max((c for c in dims if c != base_d), key=lambda c: len({x[c] for x in rows}), default=None)   # дэд салбарын багана (олон утгатай)
+        if sub_d and len({x[sub_d] for x in rows}) < 2: sub_d = None                # ганц утгатай бол дэд салбаргүй гэж үзнэ
+        other = [c for c in dims if c not in (base_d, sub_d)]                       # бусад багана
+        for c in other:                                                             # бусад баганыг хамгийн түгээмэл утгаар нь тогтооно
+            top = max({x[c] for x in rows}, key=lambda v_: sum(1 for x in rows if x[c] == v_))   # түгээмэл утга
+            rows = [x for x in rows if x[c] == top]                                 # шүүнэ
+        for sv in sorted({x[sub_d] for x in rows}) if sub_d else [None]:            # дэд салбар бүрээр
+            ser = {x["time"][:7]: float(x["value"]) for x in rows if (sub_d is None or x[sub_d] == sv)}   # {сар: утга}
+            if len(ser) < 40: continue                                              # богино цуваа
+            if np.median(list(ser.values())) > 50: ser = {t: v - 100 for t, v in ser.items()}   # индекс (100 = суурь) бол % өөрчлөлт болгоно
+            if mom:                                                                 # сарын өөрчлөлтийг 12 сараар нийлүүлж жилийн % болгоно
+                ser = {t: 100 * (np.prod([1 + ser[_sh18(t, i)] / 100 for i in range(12)]) - 1) for t in ser if all(_sh18(t, i) in ser for i in range(12))}
+            r = _fit18(ser)                                                         # регресс
+            if r is None: continue                                                  # загвар гараагүй
+            tl = max(ser)                                                           # сүүлийн сар
+            FP["sectors"].append({"key": f"{fn18}:{sv}", "name": f"{lbl18}: {sv}" if sv else lbl18, "group": "ppi", **r,
+                                  "last": round(float(ser[tl]), 1), "period": tl, "unit": "% (жилийн)"})   # «last» = одоогийн ҮҮИ өөрчлөлт
+    _fn = OUT.get("fuel_now", {})                                                   # одоогийн (долоо хоногийн) шатахууны үнэ
+    _ta, _td = max(_UBS[_kai]), max(_UBS[_kdz])                                     # сарын сүүлийн утгын сар
+    FP["base"] = {"ai92": _fn.get("ai92", {}).get("price") or round(_UBS[_kai][_ta]),   # АИ-92 одоогийн үнэ
+                  "dt": _fn.get("diesel", {}).get("price") or round(_UBS[_kdz][_td]),   # дизель одоогийн үнэ
+                  "date": _fn.get("ai92", {}).get("since") or f"{_ta}-15",            # огноо
+                  "src": _fn.get("ai92", {}).get("src") or "ҮСХ, сарын дундаж үнэ (УБ)",   # эх сурвалж
+                  "ai92_month": round(_UBS[_kai][_ta]), "dt_month": round(_UBS[_kdz][_td]), "month": _ta}   # харьцуулах сарын дундаж
+    _ok = [g for g in FP["goods"] if g["r2"] >= 0.15]                               # хангалттай тайлбарлах чадвартай бараа
+    FP["top_dz"] = [{"key": g["key"], "name": g["name"], "beta_dz": g["beta_dz"], "beta_mix": g.get("beta_mix"), "lag": g.get("lag_mix", g["lag"]), "r2": g.get("r2_mix", g["r2"])}
+                    for g in sorted([g for g in FP["goods"] if not g.get("weak_mix", True)], key=lambda g: -g.get("beta_mix", 0))[:10]]   # нэгдсэн шатахууны индексээр хамгийн мэдрэг 10 бараа
+    FP["mix_w"] = MIXW                                                              # индекс дэх дизелийн жин
+    _t0 = [t for t in sorted(DZ18) if t >= "2015-01"]                               # графикийн сарууд
+    _cpi, _food = _grp18("Overall index"), _grp18("Food and non-alcaholic beverages")   # нийт ба хүнсний инфляц
+    _r1 = lambda v: None if v is None else round(v, 1)                              # 1 оронтой бөөрөнхийлөх
+    _top8 = [g["key"] for g in sorted([g for g in _ok if not g["weak"]] or _ok, key=lambda g: -abs(g["beta_fuel"]))[:8]]   # шатахуунд хамгийн мэдрэг 8 бараа
+    FP["series"] = {"times": _t0, "dz_yoy": [_r1(DZ18.get(t)) for t in _t0], "ai_yoy": [_r1(AI18.get(t)) for t in _t0],
+                    "cpi": [_r1(_cpi.get(t)) for t in _t0], "food": [_r1(_food.get(t)) for t in _t0],
+                    "goods": {k: [_r1(_yy18(_UBS[k]).get(t)) for t in _t0] for k in _top8}}   # харьцуулах цуваанууд
+    FP["method"] = ("Арга: 2013 оноос хойш сар бүрийн өгөгдлөөр олон хүчин зүйлийн шугаман регресс — "
+                    "бараа (эсвэл ИҮИ бүлэг)-ны үнийн жилийн өөрчлөлт % = a + b_дизель × дизелийн жилийн өөрчлөлт % + b_бензин × АИ-92-ын жилийн өөрчлөлт % + b_ханш × ам.долларын ханшийн жилийн өөрчлөлт %, "
+                    "шатахуун ба ханшийг L сарын өмнөхөөр (L = 0–12) авч, засварласан R² хамгийн өндөр L-ийг сонгоно (дор хаяж 40 сар). "
+                    "Унших дүрэм: дизель +10% өсвөл тухайн бараа ≈ b_дизель × 10 % өөрчлөгдөнө, L сарын дараа (бусад нь өөрчлөгдөхгүй гэж үзвэл). "
+                    "Анхаар: (1) энэ бол түүхэн статистик хамаарал, шалтгааныг батлахгүй; (2) дизель, бензин хамт өөрчлөгддөг тул тус бүрийн b тогтворгүй, заримдаа эсрэг тэмдэгтэй гарна — хоёулаа өсөх үед b_дизель + b_бензин (beta_fuel)-ийг харах нь найдвартай; "
+                    "(3) R² < 0.15, t-статистик бага, эсвэл |b| > 3 бол «сул» (weak) гэж тэмдэглэсэн; (4) үнэ ҮСХ-ны УБ-ын сарын дундаж, ИҮИ бүлэг ҮСХ; (5) мах, ногоо улирал, ургац, малын тооноос ихээхэн хамаарна.")
+    FP["method"] += (" Симулятор: дизель, бензин хоорондоо хүчтэй хамааралтай тул тус бүрийн b тогтворгүй. Иймээс симулятор нэгдсэн шатахууны индексийг ашиглана: "
+                     f"индексийн өөрчлөлт = {MIXW:.2f} × дизелийн % + {1 - MIXW:.2f} × бензиний % (жин = импортын хувь), бараа ≈ b_индекс × индексийн өөрчлөлт + b_ханш × ханшийн %, L_индекс сарын дараа.")   # симуляторын арга
+    FP["updated"] = max(DZ18)                                                       # сүүлийн өгөгдлийн сар
+    OUT["fuel_pass"] = FP                                                           # гаралтад нэмнэ
+    print("18. Шатахууны дамжих нөлөө:", len(FP["goods"]), "бараа,", len(FP["groups"]), "бүлэг,", len(FP["sectors"]), "салбар; дизель top:", [(g["key"][:14], g["beta_dz"], g["lag"]) for g in FP["top_dz"][:3]])   # нэг мөр хураангуй
+except Exception as _e:
+    print("18. Шатахууны дамжих нөлөө алгасав:", _e)                              # алдаа гарвал бусад хэсгийг зогсоохгүй
 print("16. Халамж:", {k: (v.get("year") if isinstance(v, dict) else "") for k, v in SOC.items()})
 print("15. Хүн ам зүй:", DEMO.get("pop"), DEMO.get("year"))
 

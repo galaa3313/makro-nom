@@ -62,6 +62,24 @@ def _j(name, default):
 
 html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="utf-8").read()
 
+# Ханш зурах хэрэгсэл (scripts/fxdraw.js) ба өдрийн ханшийг загварт шууд суулгана (бусад орлуулалтаас ӨМНӨ, нэг л удаа)
+_fxp = os.path.join(ROOT, "scripts", "fxdraw.js")                                     # зурах модулийн зам
+if os.path.exists(_fxp):                                                                # файл байвал
+    html = html.replace("/*FXDRAW_JS*/", open(_fxp, encoding="utf-8").read().replace("</", "<\\/"), 1)   # </script>-ээс хамгаална
+_fxd = _j("fx_daily.json", None)                                                        # Монголбанкны өдрийн ханш
+if not (_fxd and _fxd.get("series", {}).get("USD")):                                    # байхгүй бол сарын ханшаар орлуулна
+    try:
+        import csv as _csv                                                              # CSV уншигч
+        _s = {}                                                                         # валют → [[сар, ханш]]
+        for _r in _csv.DictReader(open(os.path.join(ROOT, "data", "history", "fx_month.csv"), encoding="utf-8-sig")):
+            if _r["Үзүүлэлт"] in ("USD", "CNY", "RUB", "EUR") and _r["value"] and _r["time"] >= "2010":   # 2010 оноос
+                _s.setdefault(_r["Үзүүлэлт"], []).append([_r["time"][:7], float(_r["value"])])          # сар, ханш
+        _fxd = {"updated": None, "src": "Монголбанкны албан ханш, сарын дундаж (ҮСХ DT_NSO_0700_008V1)", "freq": "M",
+                "series": {k: sorted(v) for k, v in _s.items()}}                        # сарын цуваа
+    except Exception as _e:
+        print("ханшийн цуваа алгасав:", _e); _fxd = None                                # алдаа гарвал хоосон
+html = html.replace("/*FXDAILY*/null", json.dumps(_fxd, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"), 1)   # хөнгөн ба бүрэн хувилбарт адил (≈60 KB)
+
 # Нэгдсэн төсөв 1990 оноос (ҮСХ DT_NSO_0800_001V1, сая ₮) + тухайн оны Ерөнхий сайд
 BUDHIST = {}
 try:

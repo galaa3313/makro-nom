@@ -1,0 +1,42 @@
+# Монголбанкны өдөр тутмын албан ханш (USD, CNY, RUB, EUR) → data/fx_daily.json (ханш зурах хэрэгсэлд)
+name: Өдрийн ханш
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/fx_daily_fetch.py"]   # татагч өөрчлөгдөхөд шууд ажиллана
+  schedule:
+    - cron: "43 9 * * *"         # өдөр бүр 17:43 (УБ цаг) — Монголбанк албан ханшаа өдөр бүр зарласны дараа
+  workflow_dispatch:             # гараар ажиллуулах
+
+permissions:
+  contents: write                # үр дүнгээ commit хийх эрх
+
+concurrency:
+  group: makro-fx-daily          # давхар ажиллахгүй
+  cancel-in-progress: false
+
+jobs:
+  fx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4 (SHA-аар бэхэлсэн)
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5 (SHA-аар бэхэлсэн)
+        with:
+          python-version: "3.12"
+      # 1. Сан суулгана (JSON endpoint ажиллахгүй бол хөтчөөр татна)
+      - name: Сан суулгах
+        run: |
+          pip install -q requests playwright              # HTTP ба хөтөч
+          python -m playwright install --with-deps chromium || echo "хөтөч суусангүй"   # толгойгүй Chrome
+      # 2. Ханш татна (бүтэлгүйтвэл хуучин файл хэвээр)
+      - name: Өдрийн ханш татах
+        run: python scripts/fx_daily_fetch.py || echo "алгасав"
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/fx_daily.json 2>/dev/null || true             # өдрийн ханшийн файл
+          git diff --cached --quiet || git commit -q -m "өдрийн ханш: $(date -u +%F)"
+          git pull --rebase -q && git push -q

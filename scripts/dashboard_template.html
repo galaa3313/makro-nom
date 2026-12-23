@@ -252,6 +252,14 @@
   #pane-state main > *{scroll-margin-top:110px}                           /* наалттай цэсний доор харагдахаар гүйлгэнэ */
   /* Хажуу тийш гүйдэг цэс: баруун захад бүдгэрэлт → «цааш нь бий» гэдгийг харуулна */
   .secs.more,.tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+  /* Шатахуун → үнэ таб: оролтын тор (утсан дээр 2 багана, том дэлгэцэд 4) */
+  .simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+  .simg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+  .simg input,.simg select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box;min-width:0}
+  .simg .d{font-size:12px;font-weight:600}                                /* суурьтай харьцуулсан Δ% */
+  .simrng{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0} .simrng input[type=range]{flex:1 1 180px;min-width:0}   /* хоцрогдлын гулсуур */
+  .cf{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;white-space:nowrap} .cf.h{background:rgba(30,138,90,.14);color:var(--good)} .cf.m{background:rgba(234,150,0,.16);color:#b26b00} .cf.l{background:var(--bg);color:var(--mut)}   /* итгэлийн тэмдэг */
+  #pane-sim td{vertical-align:top} @media(max-width:600px){#pane-sim table td,#pane-sim table th{font-size:12.5px;padding:6px 5px}}   /* утсан дээр жижиг үсэг */
 </style>
 </head>
 <body>
@@ -288,6 +296,7 @@
   <button class="tab" data-p="adv" data-g="dec">💡 Зөвлөмж</button>
   <button class="tab" data-p="prob" data-g="dec">🎲 Магадлал, хүү</button>
   <button class="tab" data-p="house" data-g="dec">🏠 Байр</button>
+  <button class="tab" data-p="sim" data-g="dec">🔮 Шатахуун → үнэ</button>
   <button class="tab" data-p="learn" data-g="lrn">🎓 Хичээл</button>
   <button class="tab" data-p="book" data-g="lrn">📘 Макро ном</button>
   <button class="tab" data-p="docs" data-g="lrn">📄 Арга зүй</button>
@@ -645,6 +654,23 @@
   </div></details></div>
 </main></section>
 
+<!-- ============ 7б. Шатахуун → үнийн таамаг (сар, АИ-92, дизель оруулж аль бараа хэзээ хэдэн % өсөхийг харна) ============ -->
+<section class="pane" id="pane-sim"><main>
+  <h1>🔮 Шатахуун → үнэ: юу, хэзээ, хэдэн хувиар өсөх вэ?</h1>
+  <p class="sub" id="sim-sub">Сар, АИ-92 ба дизелийн үнийг оруулбал өнгөрсөн жилүүдийн статистик хамаарлаар бараа, инфляцын бүлэг, материал, салбар бүрт гарах нөлөө ба хугацааг тооцно.</p>
+  <div class="card" id="sim-in"></div>
+  <div class="card" id="sim-res"></div>
+  <div class="card" id="sim-lag"></div>
+  <div class="card" id="sim-fx-card"><h2>✏️ Ханшийн таамгаа зурах (TradingView шиг)</h2>
+    <p class="sub">Ханшийн таамаг шатахууны импортын өртөгт нөлөөлнө. Энд зурсан таамаг дээрх «Ханш» талбарт автоматаар орж, тооцоо шинэчлэгдэнэ.</p>
+    <div class="ud" style="margin:6px 0 10px">
+      <div class="box" style="margin:0"><b>① Шууд зурах</b><br><span class="sub">Тренд, хэвтээ түвшин, Фибоначчи зурж, «〰 Ирээдүйн зам»-аар ханшаа ирээдүй рүү зурна (эсвэл тренд шугам) → 12 сарын дараах цэгийн ханш таамаг болно.</span></div>
+      <div class="box" style="margin:0"><b>② 📷 Зургаас таамаг</b><br><span class="sub">TradingView дээр зурсан зургаа (Screenshot / Snip) оруулж, тэнхлэгийн 2 цэгийг тааруулбал зурсан шугамаас ханшийг уншина.</span></div></div>
+    <div id="fx-draw"></div>
+    <p class="sub">🔒 Зураг, зурсан шугам бүгд зөвхөн таны хөтөч дотор үлдэнэ — хаашаа ч илгээгдэхгүй.</p></div>
+  <div class="card" id="sim-hub"></div>
+</main></section>
+
 <!-- ============ 8. Хүн ам, цалин ============ -->
 <section class="pane" id="pane-pop"><main>
   <h1>👥 Монголын хүн ам: хэдэн иргэн, хаана, хэрхэн амьдарч байна</h1>
@@ -709,6 +735,8 @@
 <div id="drill" role="dialog" aria-modal="true"><div class="dr-in"><div class="dr-hd"><button id="dr-back" aria-label="Буцах">←</button><div class="dr-bc" id="dr-bc"></div><button id="dr-x" aria-label="Хаах">✕</button></div><div class="dr-body" id="dr-body"></div></div></div>
 <div id="sheet" role="dialog" aria-modal="true"><div class="sheet-in"><button id="sheet-x" aria-label="Хаах">✕</button><div id="sheet-body"></div></div></div>
 <div class="tip" id="tip"></div>
+<!-- Ханш зурах хэрэгсэл (window.FXDraw) — build скрипт энд кодыг оруулна; оруулаагүй бол хоосон тайлбар үлдэнэ -->
+<script>/*FXDRAW_JS*/</script>
 
 <script>
 // ===== 1. Суулгасан өгөгдөл (scripts/build_dashboard.py бөглөнө) =====
@@ -2124,6 +2152,7 @@ const SHTOP = /*SHTOP*/{};
 const SUPTOP = /*SUPTOP*/{};
 const ODS = /*ODS*/{};   // opendata.mn (Засгийн газрын нээлттэй өгөгдөл) — товч дүн   // Шилэн данс: эхний 100 нийлүүлэгч (бүгдийг хайхад data/shilen_suppliers.json-ийг дуудна)
 const FUELMKT = /*FUELMKT*/{};                                            // data/fuel_market.json (Шунхлайн ШТС-ын үнэ — зах зээлийн жишиг)
+const FXDAILY = /*FXDAILY*/null;                                          // өдрийн ханш (build оруулна; байхгүй бол сарын ханшийг ашиглана)
 const B27 = /*B27*/{};                                                    // data/budget2027.json (2027 оны батлагдсан төсөв)                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
 const TABN = Object.fromEntries([...document.querySelectorAll(".tab[data-p]")].map(b => [b.dataset.p, b.textContent.trim()]));  // табын нэрийг цэснээс шууд авна → нэр хаа сайгүй ижил
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
@@ -2856,6 +2885,219 @@ renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); rende
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт:</b> ${esc(AN.advice_top[0])} <a href="#" onclick="goTab('adv');return false" style="white-space:nowrap">Бүх дүгнэлт, зөвлөмж →</a>`;   // давхардуулахгүй: 1 мөр + «Зөвлөмж» руу холбоос
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
 
+// ======================================================================
+// ===== 10.20 Шатахуун → үнийн таамаг (sim таб) =====
+// Томьёо: барааны өөрчлөлт % ≈ β_дизель × Δдизель% + β_АИ92 × ΔАИ92% (+ β_ханш × Δханш%), шатахууны үнэ өөрчлөгдсөнөөс L сарын дараа ирнэ
+// ======================================================================
+const SIM = {init: false, fx: null, fxSrc: "", shift: null, good: "", weak: false, cat: ""};   // табын төлөв: ханшийн таамаг, гулсуур, сонгосон бараа, сул мөр, ангилал
+const SIM_CAT = {food: "Хүнс", nonfood: "Хүнсний бус бараа", material: "Материал", service: "Үйлчилгээ"};   // барааны ангиллын монгол нэр
+const lagT = L => (L || 0) >= 12 ? "12+ сарын дараа" : (L || 0) === 0 ? "тэр сардаа" : `${L} сарын дараа`;   // 12 = «12-оос дээш сар», 0 = «тэр сардаа»
+const FP = () => { const F = AN?.fuel_pass || null; if (F && !F._norm) { F._norm = 1;   // нэг удаа хөрвүүлнэ
+    [...(F.goods || []), ...(F.groups || []), ...(F.sectors || [])].forEach(x => { if (x.beta_mix == null) return;   // нэгдсэн индексийн загвартай мөр
+      x.lag = x.lag_mix; x.r2 = x.r2_mix; x.weak = !!x.weak_mix; x.mix = true; }); }   // симулятор нэгдсэн шатахууны индексийн тогтвортой загварыг ашиглана
+  return F; };                                                             // өгөгдлийн гэрээ (analysis.py → fuel_pass)
+const ymAdd = (ym, k) => { const [y, m] = String(ym).split("-").map(Number), t = y * 12 + m - 1 + k; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };   // «2026-12» + k сар
+const ymNext = () => { const d = new Date(); return ymAdd(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, 1); };   // дараа сар (анхдагч)
+function simBase() {                                                       // суурь үнэ: fuel_pass.base → эс бол ҮСХ-ны долоо хоногийн үнэ (fuel_now)
+  const B = FP()?.base || {}, N = AN?.fuel_now || {};                      // хоёр эх үүсвэр
+  return {ai: B.ai92 ?? N.ai92?.price ?? null, dz: B.dt ?? B.diesel ?? N.diesel?.price ?? null, date: B.date || N.ai92?.since || "", src: B.src || N.ai92?.src || ""};   // АИ-92, дизель, огноо, эх сурвалж
+}
+function simGroups() {                                                     // ИҮИ-ийн бүлгүүд: fuel_pass.groups → эс бол fuel_cpi.groups
+  const G = FP()?.groups; if (G && G.length) return G;                     // шинэ гэрээ байвал түүнийг
+  return Object.entries(AN?.fuel_cpi?.groups || {}).map(([k, g]) => ({key: k, name: k, group: "cpi", beta_dz: g.b_dz, beta_ai: g.b_ai, beta_fx: g.b_fx, lag: g.lag, r2: g.r2, n: g.n, last: g.now, period: g.period, unit: "% (жилийн)"}));   // хуучин бүтцийг хөрвүүлнэ
+}
+const simConf = x => { const r = x?.r2; if (x?.weak || r == null || r < 0.15) return `<span class="cf l" title="R² ${fmt(r, 2)}">сул</span>`; return r >= 0.4 ? `<span class="cf h" title="R² ${fmt(r, 2)}">өндөр</span>` : `<span class="cf m" title="R² ${fmt(r, 2)}">дунд</span>`; };   // итгэлийн тэмдэг R²-оор
+const simEff = (x, d) => { if (x.mix) { const w = FP()?.mix_w ?? 0.71;    // индекс дэх дизелийн жин (импортын хувь)
+    return x.beta_mix * (w * d.dz + (1 - w) * d.ai) + (x.beta_fx_mix || 0) * (d.fx || 0); }   // нэгдсэн шатахууны индекс × b + ханш × b
+  return (x.beta_dz || 0) * d.dz + (x.beta_ai || 0) * d.ai + (x.beta_fx || 0) * (d.fx || 0); };   // хуучин загвар (индексгүй үед)
+const simCol = v => v > 0.05 ? "var(--bad)" : v < -0.05 ? "var(--good)" : "var(--mut)";   // өсөлт = улаан, бууралт = ногоон
+const simPick = re => simGroups().find(g => re.test(`${g.key} ${g.name}`));   // нэрээр бүлэг хайх
+const RE_TOT = /нийт|overall|total/i, RE_FOOD = /хүнс|food/i, RE_TR = /тээвэр|transport/i;   // гол 3 бүлгийн хэв
+function simD() {                                                          // оролтоос Δ%-ийг уншина
+  const B = simBase(), ai = +$("sim-ai").value, dz = +$("sim-dz").value, fx = parseFloat($("sim-fx").value);   // оруулсан утгууд
+  return {m: $("sim-m").value || ymNext(), ai: B.ai && ai ? 100 * (ai / B.ai - 1) : 0, dz: B.dz && dz ? 100 * (dz / B.dz - 1) : 0, fx: isFinite(fx) ? fx : 0};   // сар, Δ АИ-92, Δ дизель, Δ ханш
+}
+function renderSim() {                                                     // табыг анх нээхэд нэг удаа зурна
+  if (SIM.init) return; SIM.init = true;                                   // давхар зурахгүй
+  const B = simBase(), P = FP(), PB = P?.base || {};                       // суурь, өгөгдөл
+  $("sim-sub").innerHTML = `Сар, АИ-92 ба дизелийн үнийг оруулбал өнгөрсөн жилүүдийн <b>статистик хамаарлаар</b> (ҮСХ-ны сарын үнэ, ИҮИ, 2013 оноос) бараа, инфляцын бүлэг, материал бүрт гарах нөлөө ба <b>хэзээ</b> ирэхийг тооцно.${P?.updated ? " Өгөгдөл " + esc(P.updated) + " хүртэл." : ""}`;
+  if (B.ai == null || B.dz == null) { $("sim-in").innerHTML = `<p class="sub">Шатахууны суурь үнийн өгөгдөл хараахан бэлэн болоогүй байна.</p>`; return; }   // өгөгдөлгүй бол
+  const fx0 = MODEL?.forecast_pct;                                         // загварын 12 сарын ханшийн таамаг (%)
+  $("sim-in").innerHTML = `<h2>⛽ 1. Шатахууны үнээ оруулна уу</h2>
+    <p class="sub">Суурь (одоогийн) үнэ: <b>АИ-92 ${fmt(B.ai)}₮</b>, <b>дизель ${fmt(B.dz)}₮</b>${B.date ? " · " + esc(B.date) : ""} · ҮСХ-ны долоо хоногийн үнэ${PB.ai92_month ? ` (харьцуулахад ${esc(PB.month || "")} сарын дундаж: АИ-92 ${fmt(PB.ai92_month)}₮, дизель ${fmt(PB.dt_month)}₮)` : ""}. Δ% = таны оруулсан үнэ ÷ суурь үнэ − 1.</p>
+    <div class="simg">
+      <label><span>Хэзээнээс (он, сар)</span><input type="month" id="sim-m" value="${ymNext()}"></label>
+      <label><span>АИ-92, ₮/литр</span><input type="number" id="sim-ai" inputmode="numeric" step="10" min="0" value="${Math.round(B.ai)}"><span class="d" id="sim-dai"></span></label>
+      <label><span>Дизель, ₮/литр</span><input type="number" id="sim-dz" inputmode="numeric" step="10" min="0" value="${Math.round(B.dz)}"><span class="d" id="sim-ddz"></span></label>
+      <label><span>Ханшийн нэмэлт өөрчлөлт % (USD)</span><input type="number" id="sim-fx" inputmode="decimal" step="0.1" value="0"><span class="d" id="sim-dfx"></span></label></div>
+    <div class="btns" id="sim-pre" style="gap:6px;flex-wrap:wrap">
+      <button class="chip" data-pre="dz:-10">Дизель −10%</button><button class="chip" data-pre="dz:10">Дизель +10%</button><button class="chip" data-pre="both:10">Хоёулаа +10%</button>
+      <button class="chip" data-pre="both:20">Хоёулаа +20%</button><button class="chip" data-pre="ai:300t">Бензин +300₮</button><button class="chip" data-pre="dz:-400t">Дизель −400₮</button><button class="chip" data-pre="reset">↺ Одоогийн үнэ</button></div>
+    <p class="sub" id="sim-fxsrc" style="margin:4px 0 0"></p>`;
+  SIM.fxSrc = `0 = зөвхөн шатахууны нөлөө${fx0 != null ? ` (ханшийн загварын таамаг ${sgn(fx0)}% — нэмэх бол бичнэ эсвэл доор зурна)` : ""}`;   // анхдагчаар ханшийг тусгаарлана (шатахууны үнэ ханшийг аль хэдийн агуулдаг)
+  $("sim-pre").querySelectorAll("[data-pre]").forEach(b => b.onclick = () => {   // бэлэн хувилбарууд
+    const [k, v] = b.dataset.pre.split(":"), n = parseFloat(v), abs = /t$/.test(v || "");   // төрөл, хэмжээ, ₮ эсэх
+    const set = (id, base) => { $(id).value = Math.round(abs ? base + n : base * (1 + n / 100)); };   // шинэ утга
+    $("sim-ai").value = Math.round(B.ai); $("sim-dz").value = Math.round(B.dz);   // эхлээд суурь руу буцаана
+    if (k === "ai" || k === "both") set("sim-ai", B.ai);                   // бензин
+    if (k === "dz" || k === "both") set("sim-dz", B.dz);                   // дизель
+    simCalc();                                                             // дахин тооцно
+  });
+  ["sim-m", "sim-ai", "sim-dz"].forEach(i => $(i).oninput = simCalc);      // оролт өөрчлөгдөхөд
+  $("sim-fx").oninput = () => { SIM.fxSrc = "гараар оруулсан"; simCalc(); };   // ханшийг гараар
+  simLagInit(); simFxMount(); simHub(); simCalc();                         // бусад хэсэг
+}
+function simRows(list, d, kind) {                                          // хүснэгтийн мөрүүд (бараа / бүлэг / салбар)
+  const goods = kind === "goods";                                          // бараа бол үнэтэй
+  const R = list.filter(x => (SIM.weak || !x.weak) && (!goods || !SIM.cat || x.group === SIM.cat)).map(x => ({x, e: simEff(x, d)})).filter(r => isFinite(r.e)).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));   // шүүж, нөлөөгөөр эрэмбэлнэ
+  if (!R.length) return `<p class="sub">Энэ шүүлтүүрт тохирох мөр алга.</p>`;   // хоосон бол
+  return `<div class="tscroll"><table><tr><th>${goods ? "Бараа" : kind === "groups" ? "ИҮИ-ийн бүлэг" : "Салбар, материал"}</th>${goods ? `<th class="n">Одоо</th><th class="n">Таамаг үнэ</th>` : `<th class="n">Одоо</th>`}<th class="n">Өөрчлөлт</th><th>Хэзээ</th><th>Итгэл</th></tr>
+    ${R.map(({x, e}) => `<tr${x.weak ? ' style="opacity:.55" title="Сул хамаарал"' : ""}><td>${esc(x.name || x.key)}${x.group && goods ? `<br><span class="sub">${esc(SIM_CAT[x.group] || x.group)}</span>` : ""}</td>
+      ${goods ? `<td class="n">${x.last != null ? fmt(x.last) + "₮" : "—"}</td><td class="n"><b>${x.last != null ? fmt(x.last * (1 + e / 100)) + "₮" : "—"}</b></td>` : `<td class="n">${x.last != null ? fmt(x.last, 1) + "%" : "—"}</td>`}
+      <td class="n" style="color:${simCol(e)};white-space:nowrap"><b>${sgn(e, 1)}${goods ? "%" : " пп"}</b></td><td style="white-space:nowrap">${ymAdd(d.m, x.lag || 0)}${(x.lag || 0) >= 12 ? "+" : ""}<br><span class="sub">${lagT(x.lag)}</span></td><td>${simConf(x)}</td></tr>`).join("")}</table></div>`;
+}
+function simCalc() {                                                       // үр дүнг дахин тооцож зурна
+  const d = simD(), P = FP(), G = simGroups(), goods = P?.goods || [], sec = P?.sectors || [];   // оролт, өгөгдөл
+  const dl = (id, v) => { const e = $(id); if (e) { e.textContent = `суурьтай харьцуулахад ${sgn(v, 1)}%`; e.style.color = simCol(v); } };   // Δ% тэмдэглэгээ
+  dl("sim-dai", d.ai); dl("sim-ddz", d.dz); dl("sim-dfx", d.fx);           // гурван оролтын доор
+  if ($("sim-fxsrc")) $("sim-fxsrc").innerHTML = SIM.fxSrc ? `Ханшийн өөрчлөлтийн эх үүсвэр: <b>${esc(SIM.fxSrc)}</b>. Доорх «✏️ Ханшийн таамгаа зурах» хэсэгт зурвал энд автоматаар орно.` : "";
+  const tile = (re, lbl) => { const g = simPick(re); if (!g) return ""; const e = simEff(g, d);   // гол хавтан
+    return `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${lbl}</div><div class="v" style="color:${simCol(e)}">${sgn(e, 1)} пп</div><div class="s">жилийн инфляцад · <b>${ymAdd(d.m, g.lag || 0)}</b>-аас (${lagT(g.lag)}) ${simConf(g)}${g.last != null ? `<br>одоо ${fmt(g.last, 1)}% → ≈${fmt(g.last + e, 1)}%` : ""}</div></div>`; };
+  const tops = goods.filter(x => !x.weak).map(x => ({x, e: simEff(x, d)})).filter(r => isFinite(r.e)).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));   // хамгийн их нөлөөтэй бараа
+  const tg = tops[0], nw = goods.filter(x => x.weak).length + G.filter(x => x.weak).length;   // №1 бараа, сул мөрийн тоо
+  $("sim-res").innerHTML = `<h2>📊 2. Юу, хэзээ, хэдэн хувиар өөрчлөгдөх вэ?</h2>
+    <p class="sub">Оролт: ${esc(d.m)}-аас АИ-92 <b>${sgn(d.ai, 1)}%</b>, дизель <b>${sgn(d.dz, 1)}%</b>, ханш <b>${sgn(d.fx, 1)}%</b>. «пп» = нэгж хувь (жишээ: жилийн өсөлт 12%-иас 13% болбол +1 пп).</p>
+    <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${tile(RE_TOT, "📈 Нийт инфляц")}${tile(RE_FOOD, "🍞 Хүнсний инфляц")}${tile(RE_TR, "🚌 Тээврийн үнэ")}
+      ${tg ? `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">🛒 Хамгийн их нөлөөтэй бараа</div><div class="v" style="color:${simCol(tg.e)}">${sgn(tg.e, 1)}%</div><div class="s">${esc(tg.x.name || tg.x.key)} · ${ymAdd(d.m, tg.x.lag || 0)} ${simConf(tg.x)}</div></div>` : ""}</div>
+    <h3 style="font-size:15px;margin:12px 0 4px">⏱ Нөлөө хэзээ ирэх вэ? (сонгосон сараас хойш)</h3><div id="sim-tl"></div><div class="legend" id="sim-tl-leg"></div>
+    ${goods.length ? `<h4 style="margin:10px 0 2px;font-size:13.5px">Сар бүр нөлөө нь ирж эхлэх барааны тоо</h4>` : ""}<div id="sim-tlb"></div>
+    ${how("Сонгосон сараас хойш сар бүрт инфляцын гол бүлгүүдэд шатахууны өөрчлөлтийн нөлөө хэд хүрэхийг (пп) харуулна. Бүлэг бүр өөрийн хоцрогдолтой (L сар).",
+      "Хэвтээ = сар, босоо = жилийн инфляцад нэмэгдэх нэгж хувь. Шугам 0-ээс дээш гарсан сар = нөлөө ирж эхэлсэн. Доорх багана = тэр сард нөлөө нь ирэх барааны тоо (сул хамааралтайг тоолоогүй). " + TOUCH,
+      "Сар k-д: нөлөө ≈ β_дизель × Δдизель% + β_АИ92 × ΔАИ92% + β_ханш × Δханш% (k ≥ L бол), эс бол 0. Энгийн шатлал — бодит дамжилт аажмаар байж болно.", "sim-tl")}
+    ${goods.length ? `<h3 style="font-size:15px;margin:14px 0 4px">🛒 Өргөн хэрэглээний бараа, материал (нөлөөгөөр эрэмбэлсэн)</h3>
+      <div class="btns" style="gap:6px;flex-wrap:wrap">${[["", "Бүгд"]].concat(Object.entries(SIM_CAT).filter(([k]) => goods.some(x => x.group === k))).map(([k, n]) => `<button class="chip${SIM.cat === k ? " on" : ""}" data-cat="${k}">${n}</button>`).join("")}
+        ${nw ? `<button class="chip${SIM.weak ? " on" : ""}" id="sim-weak">${SIM.weak ? "✓ " : ""}Сул хамаарал (${nw})</button>` : ""}</div>
+      ${simRows(goods, d, "goods")}
+      ${how("ҮСХ-ны сар бүрийн үнэтэй бараа бүрийн таамаг үнэ: дизель, АИ-92 (ба ханш) өөрчлөгдөхөд тэр бараа хэдэн % өөрчлөгдөж, хэзээ ирэх вэ.",
+        "«Одоо» = ҮСХ-ны сүүлийн сарын дундаж үнэ (УБ). «Таамаг үнэ» = нөлөө бүрэн ирсэн үеийн үнэ (бусад зүйл өөрчлөгдөхгүй гэж үзвэл). «Хэзээ» = сонгосон сар + хоцрогдол (12+ = 12 ба түүнээс олон сар). «Итгэл»: өндөр = R² ≥ 0.4, дунд = 0.15–0.4, сул = R² бага, t-статистик бага эсвэл коэффициент хэт том — анхдагчаар нуусан, «Сул хамаарал» товчоор бүдгэрүүлж харуулна.",
+        "Таамаг үнэ ≈ одоогийн үнэ × (1 + өөрчлөлт% ÷ 100); өөрчлөлт% ≈ β_дизель × Δдизель% + β_АИ92 × ΔАИ92% + β_ханш × Δханш%", "sim-goods", "ℹ️ Энэ хүснэгтийг яаж унших вэ?")}` :
+      `<div class="box" style="font-size:13.5px">🛒 Бараа тус бүрийн коэффициентийг (ҮСХ-ны сарын үнээр) тооцож байна — удахгүй энд гарна. Одоогоор доорх ИҮИ-ийн бүлгүүдээр харна уу.</div>`}
+    ${G.length ? `<h3 style="font-size:15px;margin:14px 0 4px">🧺 Инфляцын (ИҮИ) бүлгүүд</h3>${simRows(G, d, "groups")}
+      ${how("Хэрэглээний үнийн индексийн (ИҮИ) бүлэг бүрийн жилийн инфляцад шатахууны өөрчлөлт хэдэн нэгж хувь (пп) нэмэх/хасах вэ.", "«Одоо» = тухайн бүлгийн сүүлийн жилийн инфляц (%). «Өөрчлөлт» = нэмэгдэх пп. Нэмэх = инфляц өснө.",
+        "Шинэ инфляц ≈ одоогийн инфляц + β_дизель × Δдизель% + β_АИ92 × ΔАИ92% + β_ханш × Δханш%", "sim-grp", "ℹ️ Энэ хүснэгтийг яаж унших вэ?")}` : ""}
+    ${sec.length ? `<h3 style="font-size:15px;margin:14px 0 4px">🏗 Салбар (үйлдвэрлэгчийн үнэ, тээвэр)</h3>${simRows(sec, d, "sectors")}
+      ${how("Барилга, тээвэр, үйлдвэрлэлийн салбарын үнийн индексүүд шатахуунд хэр мэдрэмтгий вэ.", "Мөр бүр = нэг салбар. Өөрчлөлт = тухайн индексийн жилийн өсөлтөд нэмэгдэх пп.", "Нөлөө ≈ β_дизель × Δдизель% + β_АИ92 × ΔАИ92%", "sim-sec", "ℹ️ Энэ хүснэгтийг яаж унших вэ?")}` :
+      `<div class="box" style="font-size:13.5px">🏗 <b>Салбарын үйлдвэрлэгчийн үнэ</b> (барилга, ачаа тээвэр, үйлдвэрлэл) — ҮСХ-ны өгөгдлийг нэмж байна, <b>удахгүй</b>. Одоогоор материалыг (цемент, түлээ г.м.) дээрх хүснэгтийн «Материал» шүүлтүүрээр харна уу.</div>`}
+    <div class="box" style="font-size:13.5px"><b>⚠ Анхааруулга:</b> энэ бол өнгөрсөн жилүүдийн <b>статистик хамаарал</b> — баталгаа биш. Үнэд ургац, цалин, эрэлт, Засгийн газрын шийдвэр, нийлүүлэлт зэрэг өөр олон зүйл нөлөөлнө. Дизель, бензин ихэвчлэн хамт хөдөлдөг тул зөвхөн нэгийг нь өөрчлөхөд гарах тоо хоёуланг нь өөрчлөхөөс тогтворгүй.${P?.method ? `<details style="margin-top:6px"><summary><b>Арга зүй</b></summary><p>${esc(P.method)}</p></details>` : ""}${!P ? `<br>Одоогоор зөвхөн ИҮИ-ийн 3 бүлгийн загвар (Үнэ, инфляц таб) ашиглаж байна.` : ""}</div>`;
+  $("sim-res").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { SIM.cat = b.dataset.cat; simCalc(); });   // ангилал сонгох
+  if ($("sim-weak")) $("sim-weak").onclick = () => { SIM.weak = !SIM.weak; simCalc(); };   // сул мөрийг асаах/унтраах
+  simTimeline(d, goods);                                                   // хугацааны график
+  setTimeout(() => collapseLong($("sim-res")), 0);                         // урт хүснэгтийг эвхэнэ
+}
+function simTimeline(d, goods) {                                           // сонгосон сараас хойших нөлөө
+  const sel = [[RE_TOT, "Нийт инфляц", "#dc2626"], [RE_FOOD, "Хүнс", "#16a34a"], [RE_TR, "Тээвэр", "#2563eb"]].map(([re, n, c]) => ({g: simPick(re), n, c})).filter(s => s.g);   // гол 3 бүлэг
+  if (!sel.length) { $("sim-tl").innerHTML = ""; $("sim-tl-leg").innerHTML = ""; return; }   // бүлэггүй бол
+  const K = 14, xs = Array.from({length: K + 1}, (_, k) => ymAdd(d.m, k));   // 15 сарын шошго
+  lineChart($("sim-tl"), xs, sel.map(s => ({name: s.n, y: xs.map((_, k) => k >= (s.g.lag || 0) ? +simEff(s.g, d).toFixed(2) : 0), color: s.c, width: 2.5})), {dec: 1, zero: true, xl: xs.map(x => x.slice(2))});   // шатлалтай шугам
+  $("sim-tl-leg").innerHTML = sel.map(s => `<span style="--c:${s.c}">${s.n} (${(s.g.lag || 0) >= 12 ? "12+" : s.g.lag || 0} сар)</span>`).join("");   // тайлбар
+  const ok = goods.filter(x => !x.weak);                                   // найдвартай бараа
+  if (ok.length) barSvg($("sim-tlb"), xs.map(x => x.slice(2)), [{name: "Нөлөө нь ирэх бараа", y: xs.map((_, k) => ok.filter(x => Math.min(12, x.lag || 0) === k).length), color: "var(--acc)"}], {h: 150, unit: " бараа"});   // сар бүр хэдэн барааны нөлөө ирэх вэ
+  else $("sim-tlb").innerHTML = "";                                         // бараагүй бол хоосон
+}
+// ----- Хоцрогдлын харьцуулалт: шатахууныг N сараар урагшлуулж инфляцтай зэрэгцүүлнэ -----
+function simSeries() {                                                     // цуваа: fuel_pass.series → эс бол fuel_cpi.imp.monthly (дизель, хүнс)
+  const S = FP()?.series; if (S?.times?.length) return S;                  // шинэ гэрээ
+  const M = AN?.fuel_cpi?.imp?.monthly || []; if (!M.length) return null;  // хуучин: [сар, дизель %, хүнс %]
+  return {times: M.map(r => r[0]), dz_yoy: M.map(r => r[1]), food: M.map(r => r[2] ?? null), goods: {}};   // хөрвүүлсэн
+}
+function simCorr(a, b, N) {                                                // a-г N сараар урагшлуулсны дараах Пирсоны r
+  const p = []; for (let i = N; i < b.length; i++) { const x = a[i - N], y = b[i]; if (x != null && y != null) p.push([x, y]); }   // давхцах хос
+  if (p.length < 12) return null;                                          // хэт цөөн бол
+  const mx = p.reduce((s, q) => s + q[0], 0) / p.length, my = p.reduce((s, q) => s + q[1], 0) / p.length;   // дундаж
+  let sxy = 0, sx = 0, sy = 0; p.forEach(([x, y]) => { sxy += (x - mx) * (y - my); sx += (x - mx) ** 2; sy += (y - my) ** 2; });   // хазайлтууд
+  return sx && sy ? sxy / Math.sqrt(sx * sy) : null;                       // корреляц
+}
+const simBest = (a, b) => { let best = null; if (!a || !b) return null; for (let N = 0; N <= 12; N++) { const r = simCorr(a, b, N); if (r != null && (!best || r > best.r)) best = {N, r}; } return best; };   // хамгийн нягт хоцрогдол 0–12
+function simLagInit() {                                                    // хоцрогдлын картыг бэлдэнэ
+  const S = simSeries(), el = $("sim-lag"); if (!S) { el.innerHTML = `<h2>⏱ 3. Шатахуун ба инфляц: хэдэн сарын хоцрогдолтой вэ?</h2><p class="sub">Цувааны өгөгдөл хараахан бэлэн болоогүй байна.</p>`; return; }   // өгөгдөлгүй бол
+  if (SIM.shift == null) SIM.shift = simBest(S.dz_yoy, S.cpi || S.food)?.N ?? 3;   // анхдагч = цувааны хамгийн нягт хоцрогдол
+  const gk = Object.keys(S.goods || {}), GN = Object.fromEntries((AN?.goods || []).concat(FP()?.goods || []).map(g => [g.key, g.name]));   // бараа сонгох жагсаалт
+  el.innerHTML = `<h2>⏱ 3. Шатахуун ба инфляц: хэдэн сарын хоцрогдолтой вэ?</h2>
+    <p class="sub">Дизель, АИ-92-ын үнийн жилийн өсөлтийг инфляц, хүнсний үнийн өсөлттэй нэг график дээр. Гулсуураар шатахууны шугамыг баруун тийш (ирээдүй рүү) шилжүүлж, хэдэн сарын дараа инфляц дагадгийг нүдээр шалгаарай.</p>
+    <div class="simrng"><label for="sim-sh"><b>Шатахууныг <span id="sim-shv">${SIM.shift}</span> сараар урагшлуулах</b></label><input type="range" id="sim-sh" min="0" max="12" step="1" value="${SIM.shift}">
+      ${gk.length ? `<select id="sim-gd" class="btn" style="max-width:100%"><option value="">+ Бараа нэмэх…</option>${gk.map(k => `<option value="${esc(k)}">${esc(GN[k] || k)}</option>`).join("")}</select>` : ""}</div>
+    <div id="sim-lc"></div><div class="legend" id="sim-lc-leg"></div>
+    ${how("Дизель, АИ-92-ын үнэ ба инфляц, хүнсний үнэ өмнөх оны мөн үеэс хэдэн хувиар өөрчлөгдсөнийг сар бүрээр (ҮСХ). Шатахууны шугамыг гулсуураар N сараар урагшлуулж харуулна.",
+      "Шатахууны (тасархай) шугамын оргил, уналт инфляцын (хатуу) шугамынхтай давхцах N = хоцрогдол. Доорх «r» = хоёр шугам хэр зэрэг хамт хөдөлж байгаа (1 = яг хамт, 0 = хамааралгүй). " + TOUCH,
+      "r(N) = корреляц(шатахуун[t − N], инфляц[t]); хамгийн их r өгөх N = хамгийн нягт хоцрогдол. Корреляц шалтгааныг батлахгүй.", "sim-lc")}
+    <div class="box" id="sim-lagtxt" style="font-size:13.5px"></div>`;
+  $("sim-sh").oninput = () => { SIM.shift = +$("sim-sh").value; $("sim-shv").textContent = SIM.shift; simLagDraw(); };   // гулсуур
+  if ($("sim-gd")) $("sim-gd").onchange = () => { SIM.good = $("sim-gd").value; simLagDraw(); };   // бараа сонгох
+  simLagDraw();                                                            // анх зурна
+}
+function simLagDraw() {                                                    // хоцрогдлын графикийг зурна
+  const S = simSeries(), N = SIM.shift || 0, T = S.times, xs = T.concat(Array.from({length: N}, (_, k) => ymAdd(T[T.length - 1], k + 1)));   // ирээдүйн N сар нэмнэ
+  const sh = a => a ? Array(N).fill(null).concat(a) : null, pad = a => a ? a.concat(Array(N).fill(null)) : null;   // шатахуун урагшилна, бусад нь хоосоор дүүрнэ
+  const gName = $("sim-gd")?.selectedOptions[0]?.textContent || SIM.good;  // сонгосон барааны нэр
+  const ser = [[sh(S.dz_yoy), `Дизель (+${N} сар)`, "#b45309", "6 3"], [sh(S.ai_yoy), `АИ-92 (+${N} сар)`, "#2a78d6", "6 3"], [pad(S.cpi), "Нийт инфляц", "#dc2626", ""], [pad(S.food), "Хүнсний инфляц", "#16a34a", ""]]   // 4 үндсэн шугам
+    .concat(SIM.good && S.goods?.[SIM.good] ? [[pad(S.goods[SIM.good]), gName, "#7c3aed", ""]] : [])   // сонгосон бараа
+    .filter(s => s[0] && s[0].some(v => v != null));                     // хоосон цувааг хасна
+  lineChart($("sim-lc"), xs, ser.map(([y, name, color, dash]) => ({y, name, color, dash, width: dash ? 2 : 2.5})), {dec: 0, zero: true});   // график
+  $("sim-lc-leg").innerHTML = ser.map(s => `<span style="--c:${s[2]}">${esc(s[1])}</span>`).join("");   // тайлбар
+  const line = (a, an, b, bn) => { if (!a || !b) return ""; const r = simCorr(a, b, N), bs = simBest(a, b); return r == null ? "" : `<li>${an} → ${bn}: ${N} сарын шилжилтэд <b>r = ${fmt(r, 2)}</b>${bs ? ` · хамгийн нягт нь <b>${bs.N} сар</b> (r = ${fmt(bs.r, 2)})` : ""}</li>`; };   // нэг мөр
+  const G = simGroups(), gl = G.filter(g => g.lag != null && !g.weak).map(g => `${esc(g.name || g.key)} ${(g.lag || 0) >= 12 ? "12+" : g.lag} сар`).join(", ");   // загварын хоцрогдлууд
+  const TD = FP()?.top_dz || [];                                           // дизельд хамгийн мэдрэмтгий бараа
+  $("sim-lagtxt").innerHTML = `<b>Хоцрогдол (энэ цувааны корреляц):</b><ul style="margin:4px 0;padding-left:18px">${line(S.dz_yoy, "Дизель", S.cpi, "нийт инфляц")}${line(S.ai_yoy, "АИ-92", S.cpi, "нийт инфляц")}${line(S.dz_yoy, "Дизель", S.food, "хүнс")}${line(S.ai_yoy, "АИ-92", S.food, "хүнс")}${SIM.good && S.goods?.[SIM.good] ? line(S.dz_yoy, "Дизель", S.goods[SIM.good], esc(gName)) : ""}</ul>
+    ${gl ? `<b>Загварын хоцрогдол (регресс, сул бүлгийг хассан):</b> ${gl}.` : ""}${TD.length ? `<br><b>Шатахуунд хамгийн мэдрэмтгий бараа (нэгдсэн индексээр):</b> ${TD.slice(0, 6).map(t => `${esc(t.name || t.key)} (β ${fmt(t.beta_mix ?? t.beta_dz, 2)}, ${(t.lag || 0) >= 12 ? "12+" : t.lag || 0} сар)`).join(", ")}.` : ""}
+    <br><span class="sub">Тэмдэглэл: дизель 2026 онд огцом өссөн тул сүүлийн саруудын шугам хэт томорч харагдана. Хоцрогдол цаг хугацааны туршид өөрчлөгдөж болно.</span>`;
+}
+// ----- Ханш зурах хэрэгсэл (window.FXDraw) -----
+function simFxSeries() {                                                   // FXDraw-д өгөх цуваа: {USD: [{t, v}], ...}
+  if (FXDAILY && typeof FXDAILY === "object" && Object.keys(FXDAILY).length) return FXDAILY;   // өдрийн ханш (build оруулсан)
+  const out = {};                                                          // эс бол сарын дундаж ханш (Монголбанк, хуудсанд байгаа)
+  [["USD", "usd"], ["CNY", "cny"], ["EUR", "eur"], ["RUB", "rub"]].forEach(([c, k]) => { if (!COLS.includes(k)) return; const v = col(k); out[c] = months.map((m, i) => ({t: m, v: v[i] == null || v[i] === "" ? null : +v[i]})).filter(p => p.v != null); });   // валют бүр
+  return out;                                                              // буцаана
+}
+function simFxMount() {                                                    // зурах хэрэгслийг суулгана
+  const el = $("fx-draw"); if (!el) return;                                // байршил
+  if (!window.FXDraw || typeof window.FXDraw.mount !== "function") { el.innerHTML = `<div class="box" style="font-size:13.5px">✏️ Ханш зурах хэрэгсэл <b>удахгүй</b> нэмэгдэнэ. Одоогоор дээрх «Ханш» талбарт ханшийн загварын таамаг (${sgn(MODEL?.forecast_pct)}%) орсон — хүсвэл гараар өөрчилнө үү.</div>`; return; }   // хэрэгсэл алга бол
+  try {
+    window.FXDraw.mount(el, {series: simFxSeries(), defaultCur: "USD", onForecast: r => {   // зурсан таамаг ирэхэд
+      const onCur = el.querySelector("[data-cur].on")?.dataset.cur;         // одоо идэвхтэй валют (товчны төлөвөөс)
+      if (!r && onCur === "USD" && /^зурсан/.test(SIM.fxSrc)) {            // долларын зурлагаа арилгасан бол (өмнө нь зурсан таамаг орсон байсан)
+        const f0 = MODEL?.forecast_pct;                                    // ханшийн загварын 12 сарын таамаг
+        SIM.fx = null; SIM.fxSrc = f0 != null ? `ханшийн загварын 12 сарын таамаг (${sgn(f0)}%)` : "";   // анхдагч эх үүсвэр рүү буцна
+        if ($("sim-fx")) { $("sim-fx").value = f0 != null ? (+f0).toFixed(1) : 0; simCalc(); }   // талбарыг сэргээж дахин тооцно
+        return;                                                            // цааш үргэлжлүүлэхгүй
+      }
+      if (!r || (r.cur && r.cur !== "USD")) return;                        // зөвхөн долларын таамаг
+      const pct = r.pct ?? (r.value && r.base ? 100 * (r.value / r.base - 1) : null); if (pct == null || !isFinite(pct)) return;   // хувь руу хөрвүүлнэ
+      SIM.fx = pct; SIM.fxSrc = `зурсан таамаг${r.date ? " (" + r.date + ")" : ""}${r.value ? ": " + fmt(r.value) + "₮" : ""}`;   // хадгална
+      if ($("sim-fx")) { $("sim-fx").value = (+pct).toFixed(1); simCalc(); } }});   // талбарт бөглөж дахин тооцно
+    if (!document.querySelector('.how[data-how="fx-draw"]')) el.insertAdjacentHTML("afterend", how("Монголбанкны албан ханшийн түүх (тод хатуу шугам) ба таны зурсан шугамууд. Баруун талын шаргал хэсэг = ирээдүйн 18 сар.",   // графикийн тайлбар (нэг удаа)
+      "Хэвтээ = огноо, босоо = 1 ам.доллар хэдэн ₮. Улбар шар шугам = таны «Ирээдүйн зам», нил ягаан = тренд, ногоон = хэвтээ түвшин. Доорх картууд = зурсан шугамаас уншсан +1, +3, +6, +12 сарын ханш. +12 сарын хувь дээрх «Ханш» талбарт орно.",   // яаж унших
+      "Таамаг % = (зурсан шугамын 12 сарын дараах утга ÷ сүүлийн албан ханш − 1) × 100. Энэ бол таны өөрийн таамаг — загвар биш.", "fx-draw"));   // томьёо
+
+  } catch (e) { console.error(e); el.innerHTML = `<p class="sub">Зурах хэрэгслийг ачаалж чадсангүй.</p>`; }   // алдаа гарвал
+}
+// ----- Холбоотой хэсгүүд: өмнө хийсэн шатахууны бүх ажил нэг дор -----
+function simHub() {
+  const f = AN?.fuel, z = AN?.diesel, c = AN?.fuel_cpi;                    // өгөгдөл
+  const row = (t, s, id) => `<div class="dtile" data-sid="${id}" style="padding-bottom:12px"><div class="k">${t}</div><div class="s" style="margin-top:4px">${s} <b>↗</b></div></div>`;   // нэг хавтан
+  $("sim-hub").innerHTML = `<h2>🔗 4. Шатахууны бусад тооцоо (нэг дор)</h2><p class="sub">Хавтан дээр дарж «🛒 Үнэ, инфляц» табын тухайн хэсэг рүү очно.</p>
+    <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      ${f ? row("🛢 Brent → АИ-92 дамжих нөлөө", `Brent×ханш 10% өсөхөд АИ-92 ≈ <b>${fmt(f.beta * 10, 1)}%</b>, ${f.lag} сарын дараа (R² ${fmt(f.r2, 2)}). Brent $${fmt(f.brent, 1)} (${esc(f.brent_period)}).`, "fuel-card") : ""}
+      ${f?.scenarios?.length ? row("⛽ АИ-92: 12 сарын хувилбар", f.scenarios.map(s => `${esc(s.name)}: ≈${fmt(s.price)}₮`).join(" · "), "fuel-card") : ""}
+      ${z?.scenarios?.length ? row("🚛 Дизелийн тусдаа загвар", `${z.scenarios.map(s => `${esc(s.name)}: ≈${fmt(s.price)}₮`).join(" · ")}. Одоогийн үнэ даах хилийн үнэ ${fmt(z.breakeven_border)} $/т.`, "diesel-card") : ""}
+      ${row("💡 Бодит өртгийн тооцоолуур", "Хилийн үнэ × ханш ÷ литр + зардал + татвар → алдагдалгүй үнэ, сар бүрийн импортлогчийн зөрүү.", "fc-box")}
+      ${c ? row("🧩 Инфляцыг юу үүсгэж байна", `Импортын ${fmt(c.imp_share, 0)}% нь дизель. Жилийн өсөлт: дизель ${sgn(c.dz_yoy, 0)}%, АИ-92 ${sgn(c.ai_yoy, 0)}% (${esc(c.yoy_period)}).`, "fuel-cpi") : ""}
+      ${f?.cpi_per_10 != null || z?.cpi_per_10 != null ? row("📈 Инфляцад үзүүлэх нөлөө", `${f?.cpi_per_10 != null ? `Бензин 10% → ${sgn(f.cpi_per_10, 1)} пп` : ""}${f?.cpi_per_10 != null && z?.cpi_per_10 != null ? " · " : ""}${z?.cpi_per_10 != null ? `дизель 10% → ${sgn(z.cpi_per_10, 1)} пп` : ""} (~3 сарын дараа).`, "fuel-card") : ""}
+    </div>
+    ${typeof FUEL_FACTS === "string" ? FUEL_FACTS : ""}`;
+  $("sim-hub").querySelectorAll("[data-sid]").forEach(t => t.onclick = () => { goTab("prices"); setTimeout(() => $(t.dataset.sid)?.scrollIntoView({behavior: "smooth", block: "start"}), 300); });   // таб руу очиж гүйлгэнэ
+}
+document.querySelector('.tab[data-p="sim"]')?.addEventListener("click", () => { try { renderSim(); } catch (e) { console.error(e); } });   // табыг анх нээхэд л зурна
+
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").insertAdjacentHTML("beforeend", DOCS);  // арга зүйг танилцуулгын (ℹ️) доор нэмнэ, дарж арилгахгүй
 
@@ -3279,7 +3521,7 @@ function econMap() {
             wageNat() && {n: "Дундаж цалин", icon: "💵", val: fmt(wageNat().v, 0) + " мянган ₮", when: qLbl(wageNat().q), note: "Сарын дундаж цалин (ҮСХ) — " + qLbl(wageNat().q) + "-ын тоо.", link: "Инфляц цалингаас хурдан өсвөл бодит орлого буурна.", go: "pop", goName: "Хүн ам"}].filter(Boolean)}]};   // цалин + улирал
 }
 // Таб бүрийн дээр «энэ хэсэг бүтцийн хаана вэ» мөр
-const PANE_MAP = {dash: [1, 1], prices: [3], fin: [1], pop: [4], state: [0], mps: [0], prob: [1, 0], house: [3, 1]};   // таб → бүтцийн мод дахь байр
+const PANE_MAP = {dash: [1, 1], prices: [3], fin: [1], pop: [4], state: [0], mps: [0], prob: [1, 0], house: [3, 1], sim: [3, 0]};   // таб → бүтцийн мод дахь байр
 function mapPath(path) { let n = econMap(), st = [n]; for (const i of path) { n = n.c?.[i]; if (!n) break; st.push(n); } return st; }
 function renderMap() {
   const R = econMap();
