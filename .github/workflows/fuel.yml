@@ -32,6 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/fuel_stations.json data/probe/shunkhlai.html 2>/dev/null || true
+          git add data/fuel_stations.json 2>/dev/null || true          # үнийн файл
+          git add data/probe/shunkhlai.html 2>/dev/null || true       # (байвал) бүтцийн дээж
           git diff --cached --quiet || git commit -q -m "шатахуун ШТС: $(date -u +%F)"
           git pull --rebase -q && git push -q
