@@ -1694,19 +1694,65 @@ document.querySelectorAll("#pr-filter .btn").forEach(b => b.onclick = () => {
   document.querySelectorAll("#pr-filter .btn").forEach(x => x.classList.toggle("pri", x === b)); renderPrices(b.dataset.g);
 });
 // ШТС дээрх үнэ төрлөөр: УБ ба орон нутгийн медиан, хамгийн бага–их (analysis.py → fuel_st)
+// Аймгийн төвийн ойролцоо байрлал [уртраг, өргөрөг] — зөвхөн схемийн зураг зурахад
+const AIM_XY = {"Улаанбаатар": [106.9, 47.9], "Төв": [105.6, 47.0], "Архангай": [101.5, 47.6], "Баян-Өлгий": [89.9, 48.8], "Баянхонгор": [100.2, 45.6], "Булган": [103.5, 48.8],
+  "Говь-Алтай": [96.0, 45.7], "Говьсүмбэр": [108.4, 46.4], "Дархан-Уул": [106.0, 49.4], "Дорноговь": [110.1, 44.6], "Дорнод": [115.0, 47.9], "Дундговь": [106.3, 45.7],
+  "Завхан": [96.3, 48.0], "Орхон": [104.1, 49.0], "Өвөрхангай": [102.8, 46.0], "Өмнөговь": [104.0, 43.4], "Сүхбаатар": [113.3, 46.4], "Сэлэнгэ": [106.8, 50.0],
+  "Увс": [92.4, 49.9], "Ховд": [91.9, 47.2], "Хөвсгөл": [99.5, 50.0], "Хэнтий": [110.5, 47.6]};
+let FS_K = "ai92";                                                                 // сонгосон төрөл
+function fsGeo(rg, S) {
+  const el = $("fs-map"); if (!el) return;
+  const NM = {ai92: "АИ-92", ai95: "АИ-95", dt: "Дизель"};
+  $("fs-pick").innerHTML = Object.entries(NM).map(([k, n]) => `<button class="btn${k === FS_K ? " on" : ""}" aria-pressed="${k === FS_K}" data-k="${k}">${n}</button>`).join("");
+  $("fs-pick").querySelectorAll("button").forEach(b => b.onclick = () => { FS_K = b.dataset.k; fsGeo(rg, S); });   // төрөл солих
+  const ub = rg["Улаанбаатар"]?.[FS_K] || S[FS_K]?.ub_median;                     // УБ-ын үнэ = суурь
+  const P = Object.entries(rg).map(([g, v]) => [g.replace(" аймаг", ""), v[FS_K]]).filter(([g, v]) => v && AIM_XY[g]);   // [аймаг, үнэ]
+  const km = g => { const [a, b] = AIM_XY[g], [c, d] = AIM_XY["Улаанбаатар"], r = Math.PI / 180;   // УБ хүртэлх шулуун зай (км)
+    return 6371 * 2 * Math.asin(Math.sqrt(Math.sin((b - d) * r / 2) ** 2 + Math.cos(b * r) * Math.cos(d * r) * Math.sin((a - c) * r / 2) ** 2)); };
+  // 1) Схем газрын зураг: тойрог = аймгийн төв, өнгө = УБ-аас хэдэн %-иар үнэтэй
+  const W = Math.max(300, el.clientWidth || 700), H = Math.round(W < 500 ? W * 0.8 : Math.min(W * 0.42, 360)),   // утсан дээр өндөр, компьютер дээр намхан
+    X = lo => 14 + (lo - 88) / (121 - 88) * (W - 28), Y = la => 10 + (52.5 - la) / (52.5 - 41.5) * (H - 20);
+  const pr = v => 100 * (v / ub - 1), mx = Math.max(...P.map(([, v]) => pr(v)), 1);   // хувийн зөрүү
+  const col = p => p <= 0.5 ? "#16a34a" : `hsl(${Math.max(0, 45 - 45 * p / mx)},85%,${50 - 10 * p / mx}%)`;   // ногоон → шар → улаан
+  el.innerHTML = `<svg width="${W}" height="${H}" style="display:block;background:var(--bg);border-radius:12px">
+    ${P.map(([g, v]) => { const x = X(AIM_XY[g][0]), y = Y(AIM_XY[g][1]), p = pr(v), r = (W < 500 ? 7 : 11) + (W < 500 ? 8 : 12) * Math.max(0, p) / mx;   // тойргийн хэмжээ = үнийн зөрүү
+      return `<g><title>${g}: ${fmt(v)}₮ (УБ-аас ${p >= 0 ? "+" : ""}${fmt(p, 0)}%) · УБ-аас ≈${fmt(km(g), 0)} км</title><circle cx="${x}" cy="${y}" r="${r}" fill="${col(p)}" opacity=".9" stroke="var(--card)" stroke-width="1.5"/>
+        ${W >= 500 || p > mx * .5 || g === "Улаанбаатар" ? `<text x="${x}" y="${y + r + 11}" text-anchor="middle" font-size="${W < 500 ? 9 : 11}" fill="currentColor">${g === "Улаанбаатар" ? "УБ" : g}</text>` : ""}
+        ${W >= 500 || p > mx * .5 ? `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${W < 500 ? 8.5 : 10}" font-weight="700" fill="#fff">${g === "Улаанбаатар" ? "УБ" : "+" + fmt(p, 0) + "%"}</text>` : ""}</g>`; }).join("")}
+    <text x="${W - 10}" y="${H - 8}" text-anchor="end" font-size="10.5" fill="currentColor" opacity=".6">Схем · аймгийн төвийн ойролцоо байрлал</text></svg>`;
+  // 2) Баганууд: УБ-аас хэдэн төгрөгөөр үнэтэй, эрэмбээр
+  const L = P.filter(([g]) => g !== "Улаанбаатар").sort((a, b) => b[1] - a[1]), dm = Math.max(...L.map(([, v]) => v - ub), 1);
+  const nar = W < 500;                                                             // нарийн дэлгэц
+  $("fs-bars").innerHTML = L.map(([g, v]) => `<div style="display:grid;grid-template-columns:${nar ? "88px 1fr 96px" : "110px 1fr 200px"};gap:8px;align-items:center;font-size:12.5px;margin:1px 0">
+      <div style="text-align:right">${esc(g)}</div><div style="background:var(--bg);border-radius:4px"><div style="height:12px;border-radius:4px;width:${Math.max(1, 100 * (v - ub) / dm)}%;background:${col(pr(v))}"></div></div>
+      <div style="white-space:nowrap"><b>${fmt(v)}₮</b> <span class="sub">+${fmt(v - ub)}₮${nar ? "" : ` · ${fmt(km(g), 0)} км`}</span></div></div>`).join("") +
+    `<p class="sub" style="margin-top:4px">Баганын урт = УБ-ын ${fmt(ub)}₮-өөс хэдэн төгрөгөөр үнэтэй. Км = УБ-аас аймгийн төв хүртэлх шулуун зай (ойролцоо).</p>`;
+  // 3) Бизнест: 100 км тутам үнэ хэр өсөх (энгийн регресс) + 1000 л-ийн зөрүү
+  const pts = L.map(([g, v]) => [km(g), v - ub]), n = pts.length, sx = pts.reduce((a, p) => a + p[0], 0), sy = pts.reduce((a, p) => a + p[1], 0);
+  const b = n > 2 ? (n * pts.reduce((a, p) => a + p[0] * p[1], 0) - sx * sy) / (n * pts.reduce((a, p) => a + p[0] * p[0], 0) - sx * sx) : 0;   // км тутмын өсөлт (₮/л)
+  const top = L[0], low = L[L.length - 1];
+  $("fs-biz").innerHTML = `<b>💼 Бизнес эрхлэгчдэд:</b> ${NM[FS_K]} УБ-аас холдох тусам үнэтэй болно — дунджаар <b>100 км тутамд ≈+${fmt(b * 100, 0)}₮/л</b> (аймгуудын үнэ ба зайн шугаман хамаарал, тооцоолсон).
+    <br><b>Хамгийн үнэтэй:</b> ${esc(top[0])} ${fmt(top[1])}₮ = УБ-аас +${fmt(top[1] - ub)}₮ (+${fmt(pr(top[1]), 0)}%). <b>Хамгийн ойр:</b> ${esc(low[0])} +${fmt(low[1] - ub)}₮.
+    <br><b>Томьёо:</b> нэмэлт зардал = (аймгийн үнэ − УБ-ын үнэ) × литр. Жишээ: ${esc(top[0])}-д 1,000 л ${NM[FS_K]} авбал УБ-аас <b>${fmt((top[1] - ub) * 1000)}₮</b> илүү.
+    <br><span class="sub">Шалтгаан нь ихэвчлэн тээвэрлэлтийн зай, зардал, борлуулалтын хэмжээ бага байдагтай холбоотой. Нэг компанийн (Шунхлай) ШТС-ын медиан үнэ — бусад компанид өөр байж болно.</span>`;
+  if (!el._lc) { el._lc = 1; LCH.push(el); } el._draw = () => fsGeo(rg, S); el._w = el.clientWidth;   // таб нээгдэхэд/хэмжээ өөрчлөгдөхөд дахин зурна
+}
 function renderFuelSt() {
   const F = AN?.fuel_st, el = $("fuel-st"); if (!F || !el) return;               // өгөгдөлгүй бол алгасна
   const S = F.summary || {}, ORD = ["ai92", "euro92", "ai95", "ai98", "dt", "eurodt"];   // харуулах дараалал
   const base = S.ai92?.ub_median;                                                  // АИ-92-той харьцуулах суурь
   const rg = S._by_region || {}, R = Object.entries(rg).filter(([g]) => g !== "Бусад").sort((a, b) => (b[1].ai92 || 0) - (a[1].ai92 || 0));   // аймгууд АИ-92-оор эрэмбэлсэн
   el.innerHTML = `<h3 style="font-size:15px;margin:6px 0">⛽ Өнөөдөр ШТС дээр: төрөл бүрийн үнэ</h3>
-    <div class="dtiles" style="margin:6px 0 8px">${ORD.filter(k => S[k]).map(k => { const x = S[k];
+    <div class="dtiles" style="margin:6px 0 8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${ORD.filter(k => S[k]).map(k => { const x = S[k];
       return `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${esc(x.name)}</div><div class="v">${fmt(x.ub_median ?? x.rural_median)}₮</div>
         <div class="s">${x.ub_median != null ? "УБ" : "орон нутаг"}${x.rural_median != null && x.ub_median != null ? ` · орон нутагт ${fmt(x.rural_median)}₮` : ""}${base && k !== "ai92" && x.ub_median ? ` · АИ-92-оос ${sgn(100 * (x.ub_median / base - 1), 0)}%` : ""}</div></div>`; }).join("")}</div>
-    <details class="box" style="font-size:13px"><summary><b>🗺 Аймгаар (медиан үнэ) — хамгийн үнэтэй нь дээрээ</b></summary>
+    <div class="card" style="margin:6px 0 10px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b>🗺 Хаашаа явах тусам үнэтэй вэ?</b><div class="btns" id="fs-pick" style="margin:0"></div></div>
+      <div id="fs-map" style="margin-top:6px"></div><div id="fs-bars" style="margin-top:8px"></div><div class="box" id="fs-biz" style="font-size:13.5px;margin-top:8px"></div></div>
+    <details class="box" style="font-size:13px"><summary><b>📋 Аймгаар (медиан үнэ) — хүснэгт</b></summary>
       <div class="tscroll"><table><tr><th>Аймаг</th><th class="n">АИ-92</th><th class="n">АИ-95</th><th class="n">Дизель</th></tr>
       ${R.map(([g, v]) => `<tr><td>${esc(g)}</td><td class="n">${v.ai92 ? fmt(v.ai92) + "₮" : "—"}</td><td class="n">${v.ai95 ? fmt(v.ai95) + "₮" : "—"}</td><td class="n">${v.dt ? fmt(v.dt) + "₮" : "—"}</td></tr>`).join("")}</table></div></details>
     <p class="sub" style="margin:4px 0 12px">Эх сурвалж: <a href="${esc(F.url)}" target="_blank" rel="noopener">${esc(F.source)}</a> · ${fmt(F.n_stations)} ШТС · ${esc(F.updated)}-нд татсан, өдөр бүр шинэчлэгдэнэ. Нэг компанийн үнэ тул бусад ШТС-д бага зэрэг өөр байж болно. АИ-92, Евро-92, дизелийн албан дунджийг ҮСХ долоо хоног бүр нийтэлдэг (доорх хүснэгт).</p>`;
+  fsGeo(rg, S);                                                                    // газрын зураг + баганууд + бизнесийн тооцоо
 }
 function renderFuel() {
   const f = AN?.fuel; if (!f) { $("fuel-card").style.display = "none"; return; }
