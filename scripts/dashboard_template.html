@@ -1662,6 +1662,19 @@ function renderLocal() {
 $("st-q").oninput = renderLocal;
 
 // ----- 10.1 Үнэ -----
+// Шунхлайн ШТС-ын үнэ (data/fuel_market.json): ҮСХ гаргадаггүй төрлүүдийг «зах зээлийн жишиг» гэж тусад нь харуулна
+function fuelMktRows(g) {
+  const F = FUELMKT; if (!F?.now || !(g === "all" || g === "fuel")) return "";   // өгөгдөлгүй эсвэл өөр бүлэг бол хоосон
+  return ["АИ-95", "АИ-98", "Евро-ДТ"].filter(k => F.now[k]).map(k => {          // зөвхөн ҮСХ-д байхгүй 3 төрөл
+    const n = F.now[k], h = (F.hist?.[k] || []);                               // одоогийн үнэ, өдрийн түүх
+    const ago = h.filter(p => p[0] <= String(+F.date.slice(0, 4) - 1) + F.date.slice(4)).pop();   // 1 жилийн өмнөх цэг (байвал)
+    const yoy = ago ? (n.mode / ago[1] - 1) * 100 : null;                     // жилийн өөрчлөлт
+    return `<tr><td><b>${esc(n.name)} (1 л)</b> <span class="tag">Шунхлай · жишиг</span></td>
+      <td class="n"><b>${fmt(n.mode)}₮</b><div class="sub" style="font-size:11.5px">${esc(F.date)} · УБ-ын ихэнх ШТС${n.min != null && n.max !== n.min ? ` (${fmt(n.min)}–${fmt(n.max)}₮)` : ""} · <a href="${esc(F.url)}" target="_blank" rel="noopener">Шунхлай ХХК</a><br>${h.length > 1 ? `түүх ${esc(F.since)}-наас` : "өдөр бүр хуримтлагдана"}</div></td>
+      <td>${h.length > 2 ? spark(h.map(p => p[1])) : ""}</td><td class="n">${yoy == null ? "—" : sgn(yoy) + "%"}</td><td class="n">—</td><td class="n">—</td>
+      <td class="sub" style="font-size:12.5px">Компанийн зарласан үнэ — албан статистик биш</td></tr>`;   // таамаггүй, эх сурвалжийг тод бичнэ
+  }).join("");
+}
 function renderPrices(g = "all") {
   if (!AN?.goods) return;
   const rows = AN.goods.filter(x => g === "all" || x.group === g);
@@ -1670,7 +1683,7 @@ function renderPrices(g = "all") {
     rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n">${!x.now && x.week ? `<b>${fmt(x.week)}₮</b><div class="sub" style="font-size:11.5px">${esc(x.week_date.slice(5))} долоо хоног (ҮСХ)${x.week_prev && x.week_prev !== x.week ? ` · өмнөх 7 хоногоос ${sgn((x.week / x.week_prev - 1) * 100)}%` : ""}${x.weekly_only ? `<br>ҮСХ: ${esc((x.since_first || "").slice(0, 7))}-оос эхэлсэн цуваа` : `<br>сарын дундаж ${fmt(x.last)}₮`}</div>` : x.now ? `<b>${fmt(x.now)}₮</b><div class="sub" style="font-size:11.5px">${esc(x.now_since.slice(5))}${(x.now_note || "").includes("автомат") ? " долоо хоног (ҮСХ)" : "-наас · шийдвэр"} · <a href="${esc(x.now_src.startsWith("http") ? x.now_src.split(" ")[0] : "#")}" target="_blank" rel="noopener">эх сурвалж</a><br>ҮСХ ${mnName(x.period)}: ${fmt(x.last)}₮</div>` : fmt(x.last) + "₮"}</td>
       <td>${spark(x.spark)}</td><td class="n ${x.yoy > 10 ? "neg" : x.yoy < 0 ? "pos" : ""}">${x.yoy == null ? "—" : sgn(x.yoy) + "%"}</td><td class="n">${x.fc_price == null ? "—" : `<b>≈${fmt(x.fc_price)}₮</b>`}</td>
       <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${x.fc_pct == null ? "—" : sgn(x.fc_pct) + "%"}</td>
-      <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag} сарын дараа дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : x.weekly_only ? "Цуваа богино — таамаг хийгээгүй" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("");   // хоосон утгыг «—», Евро мөрөнд таамаггүй гэж бичнэ
+      <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag} сарын дараа дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : x.weekly_only ? "Цуваа богино — таамаг хийгээгүй" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("").replace(/$|(?<=<b>Дизель түлш[^]*?<\/tr>)/, () => fuelMktRows(g));   // ҮСХ-д байхгүй шатахууныг (АИ-95, АИ-98, Евро дизель) дизелийн дараа (эс бол төгсгөлд) Шунхлайн үнээр нэмнэ   // хоосон утгыг «—», Евро мөрөнд таамаггүй гэж бичнэ
   const fx = AN.goods.filter(x => x.fx_used).map(x => x.name.split(" (")[0]);
   const top = [...AN.goods].filter(x => x.yoy != null).sort((a, b) => b.yoy - a.yoy).slice(0, 3).map(x => `${x.name.split(" (")[0]} ${sgn(x.yoy)}%`);   // жилийн өөрчлөлтгүй (Евро) мөрийг дүгнэлтээс хасна
   $("pr-sum").innerHTML = `<b>Дүгнэлт:</b> Сүүлийн 1 жилд хамгийн их өссөн нь: <b>${top.join(", ")}</b>.
@@ -1996,6 +2009,7 @@ let MPS = /*MPS*/{};                                                    // data/
 const SHTOP = /*SHTOP*/{};
 const SUPTOP = /*SUPTOP*/{};
 const ODS = /*ODS*/{};   // opendata.mn (Засгийн газрын нээлттэй өгөгдөл) — товч дүн   // Шилэн данс: эхний 100 нийлүүлэгч (бүгдийг хайхад data/shilen_suppliers.json-ийг дуудна)
+const FUELMKT = /*FUELMKT*/{};                                            // data/fuel_market.json (Шунхлайн ШТС-ын үнэ — зах зээлийн жишиг)
 const B27 = /*B27*/{};                                                    // data/budget2027.json (2027 оны батлагдсан төсөв)                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
 const TABN = Object.fromEntries([...document.querySelectorAll(".tab[data-p]")].map(b => [b.dataset.p, b.textContent.trim()]));  // табын нэрийг цэснээс шууд авна → нэр хаа сайгүй ижил
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих

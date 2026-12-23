@@ -50,6 +50,11 @@ jobs:
       - name: Долоо хоногийн үнэ
         run: python scripts/weekly_fetch.py || echo "долоо хоногийн үнэ алдаатай"
 
+      # 4-2. Шунхлайн ШТС-ын үнэ (АИ-95, АИ-98, Евро дизель — зах зээлийн жишиг) → data/fuel_shunkhlai.csv, fuel_market.json
+      #      Архивын түүх (web.archive.org) байхгүй бол нэг удаа нөхнө
+      - name: Шатахууны жишиг үнэ (Шунхлай)
+        run: python scripts/fuel_company_fetch.py $(grep -q "web.archive.org" data/fuel_shunkhlai.csv 2>/dev/null || echo --wayback) || echo "Шунхлайн үнэ алдаатай"
+
       # 4а. Дохио: ханш, нөөц, хүү өөрчлөгдвөл ба бондын хугацаа/мэдээ → Telegram + data/alerts.json
       - name: Дохио
         env:

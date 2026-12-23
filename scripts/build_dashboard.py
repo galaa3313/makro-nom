@@ -116,6 +116,7 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*ODS*/{}", json.dumps(_j("opendata_summary.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
             .replace("/*SUPTOP*/{}", json.dumps(_j("shilen_suppliers_top.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
             .replace("/*SHTOP*/{}", json.dumps(_j("shilen_top.json", {}), ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*FUELMKT*/{}", json.dumps(_j("fuel_market.json", {}), ensure_ascii=False).replace("</", "<\\/"))   # Шунхлайн шатахууны жишиг үнэ
             .replace("/*B27*/{}", json.dumps(_j("budget2027.json", {}), ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*ALERTS*/null", json.dumps(ALERTS, ensure_ascii=False).replace("</", "<\\/"))
             # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
