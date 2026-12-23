@@ -192,6 +192,25 @@ for g in goods:                                                       # бара
     w = WK.get(WMAP.get(g["key"], ""))
     if w:
         g.update(week=w["price"], week_date=w["date"], week_prev=w["prev"])
+# Евро АИ-92: ҮСХ зөвхөн долоо хоногоор (2026-04-өөс) өгдөг тул сарын загваргүй, тусдаа мөр болгоно
+_wub = os.path.join(D, "explorer", "weekly_ub.json")                 # ҮСХ-ны УБ долоо хоногийн хүснэгт
+if os.path.exists(_wub):
+    _d = json.load(open(_wub, encoding="utf-8"))                      # бүх долоо хоногийн цуваа
+    for _s in _d["series"]:
+        if _s["k"][0] != "Аи-92, Евро, автобензин, л":               # зөвхөн Евро АИ-92
+            continue
+        _pts = [(t, v) for t, v in zip(_d["times"], _s["v"]) if v is not None]   # хоосон долоо хоногийг хасна
+        if len(_pts) < 2:                                             # хангалттай өгөгдөлгүй бол алгасна
+            break
+        _t0 = _pts[-1][0]                                             # сүүлийн долоо хоног
+        _ya = [v for t, v in _pts if t <= str(int(_t0[:4]) - 1) + _t0[4:]]   # 1 жилийн өмнөх үнэ (байвал)
+        _i = next((i for i, g in enumerate(goods) if g["key"] == "Gasoline, AI-92"), -1) + 1   # АИ-92-ын дараа байрлуулна
+        goods.insert(_i, {"key": "Euro AI-92", "name": "Бензин Евро АИ-92 (1 л)", "group": "fuel", "weekly_only": True,   # долоо хоногийн мөр
+                          "last": round(_pts[-1][1]), "period": _t0[:7], "yoy": round((_pts[-1][1] / _ya[-1] - 1) * 100, 1) if _ya else None,   # жилийн өөрчлөлт (1 жил хүрээгүй бол None)
+                          "trend": None, "beta": None, "lag": None, "r2": None, "fx_used": False, "fc_pct": None, "fc_price": None,   # таамаг хийхгүй (цуваа богино)
+                          "week": _pts[-1][1], "week_date": _t0, "week_prev": _pts[-2][1], "since_first": _pts[0][0],   # сүүлийн 2 долоо хоног, цувааны эхлэл
+                          "spark": [v for _, v in _pts[-156:]]})                # жижиг график: долоо хоногийн үнэ
+        break
 FN = json.load(open(fn_p, encoding="utf-8")) if os.path.exists(fn_p) else {}
 for k, gk in (("ai92", "Petrol, A-92,  l"), ("diesel", "Diesel fuel,  l")):
     w = WK.get(gk)
@@ -405,6 +424,8 @@ OUT["regions"] = reg
 # ---------------------------------------------------------------- 7. Улирлын хэлбэлзэл (аль сард хямд, аль сард үнэтэй)
 MN_M = ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"]
 for g in goods:
+    if g.get("weekly_only"):                                          # долоо хоногийн мөрөнд сарын улирлын тооцоо хийхгүй
+        continue
     s = ex_series(pr, Region="Ulaanbaatar city", **{"Goods and services": g["key"]})
     s = s[~s.index.duplicated()]
     s = s[s.index >= s.index[-1] - 96]                                 # сүүлийн 8 жил
