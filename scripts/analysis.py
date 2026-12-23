@@ -1199,6 +1199,61 @@ if PL:
             "kids": {y: round(_band(0, 14, y)) for y in (2025, 2035, 2050)}, "old": {y: round(_band(65, 120, y)) for y in (2025, 2035, 2050)},
             "note": "Хувилбар: «flat» = төрөлт сүүлийн жилийн түвшинд тогтворжино; «down» = 2030 хүртэл жилд −5%, дараа нь тогтвортой. Шилжилт хөдөлгөөн, нас баралтыг ҮСХ-ны төсөөллөөр авав. Тооцоолсон хувилбар — таамаг биш."}
 OUT["demo"] = DEMO
+# ── 16. Нийгмийн халамж, хүүхдийн мөнгө, ажилгүйдэл (ҮСХ) ──
+CB, _ = _tab("child_benefit_aimag"); WP, _ = _tab("welfare_pension_aimag"); WN, _ = _tab("welfare_persons"); WA_, _ = _tab("welfare_amount")
+UB_, _ = _tab("unemp_benefit_aimag"); UE, _ = _tab("unemployed_aimag"); BM, _ = _tab("births_month"); PN, _ = _tab("pensioners_aimag")
+SOC = {}
+def _ser(m, k):                                                                     # {он: утга} → [[он, утга]] эрэмбэтэй
+    return [[y, v] for y, v in sorted((m.get(k) or {}).items()) if v is not None]
+def _aim(m, key_fn, y):                                                             # аймаг бүрийн утга + 1000 хүнд ногдох
+    out = []
+    for g_ in AIM_MN:
+        v_ = (m.get(key_fn(g_)) or {}).get(y)
+        p_ = (PL.get(("Total", g_)) or {}).get(y) or _last(PL, ("Total", g_))[0]
+        if v_ is not None: out.append([AIM_MN[g_], v_, round(1000 * v_ / p_, 1) if p_ else None])
+    return sorted(out, key=lambda r: -(r[2] or 0))
+if CB:
+    cy = _last(CB, ("Total",))[1]
+    amt_c = (WA_.get(("Cash benefits for children aged below 18",)) or {}).get(cy)  # сая ₮
+    n_c = _last(CB, ("Total",))[0]
+    SOC["child"] = {"year": cy, "n": n_c, "amt_mn": amt_c, "per_month": round(amt_c * 1e6 / n_c / 12) if amt_c and n_c else None,
+                    "hist": _ser(CB, ("Total",)), "amt_hist": _ser(WA_, ("Cash benefits for children aged below 18",)),
+                    "aimag": _aim(CB, lambda g: (g,), cy)}
+if WA_:
+    wy = _last(WA_, ("Total",))[1]
+    T_ = {"Cash benefits for children aged below 18": "Хүүхдийн мөнгө", "Social welfare pensions": "Халамжийн тэтгэвэр (ахмад, хөгжлийн бэрхшээлтэй, өнчин)",
+          "Nursing allowances": "Асаргааны тэтгэмж", "Mother, mother or father-headed households with many children": "Олон хүүхэдтэй эх, өрх толгойлсон эцэг/эх",
+          "Emergency and livelihood support cash allowances": "Яаралтай болон амьжиргааны дэмжлэг",
+          "Allowance for mothers who have the order of Glorious Mother": "Алдарт эхийн одонтой эхчүүд", "Assistances and allowances for the elders": "Ахмад настанд үзүүлэх тусламж",
+          "Old age allowance": "Насны хишиг", "Assistances and allowances for persons with disability": "Хөгжлийн бэрхшээлтэй хүнд үзүүлэх тусламж",
+          "Food support services": "Хүнсний эрхийн бичиг"}   # 0–3 нас, жирэмсний тэтгэмж нь «олон хүүхэдтэй эх» дотор багтдаг тул давхар тоолохгүй
+    SOC["welfare"] = {"year": wy, "amt_mn": _last(WA_, ("Total",))[0], "hist": _ser(WA_, ("Total",)),
+                      "progs": sorted([[mn, (WA_.get((en,)) or {}).get(wy), (WN.get((en,)) or {}).get(wy)] for en, mn in T_.items() if (WA_.get((en,)) or {}).get(wy)], key=lambda r: -r[1]),
+                      "pension_n": _last(WP, ("Total",))[0], "pension_aimag": _aim(WP, lambda g: (g,), _last(WP, ("Total",))[1])}
+if UE:
+    uy = max(y for v in UE.values() for y, x in v.items() if x is not None)
+    AG = ["15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70+"]
+    SOC["unemp"] = {"year": uy, "n": (UE.get(("Total", "Total", "Total")) or {}).get(uy),
+                    "hist": _ser(UE, ("Total", "Total", "Total")),
+                    "age": [[a, (UE.get(("Total", a, "Total")) or {}).get(uy)] for a in AG],
+                    "sex": {"m": (UE.get(("Total", "Total", "Male")) or {}).get(uy), "f": (UE.get(("Total", "Total", "Female")) or {}).get(uy)},
+                    "aimag": sorted([[AIM_MN[g], (UE.get((g, "Total", "Total")) or {}).get(uy), _last(UA, (g, "Total", "Total"))[0]] for g in AIM_MN
+                                     if (UE.get((g, "Total", "Total")) or {}).get(uy) is not None], key=lambda r: -(r[2] or 0)),
+                    "rate": DEMO.get("unemp"), "benefit_n": _last(UB_, ("Total",))[0], "benefit_year": _last(UB_, ("Total",))[1]}
+if PN:
+    SOC["pension"] = {"n": _last(PN, ("Total",))[0], "year": _last(PN, ("Total",))[1], "hist": _ser(PN, ("Total",))}
+if BM:
+    bmT = BM.get(("Total",)) or {}
+    lm = max(k for k, v in bmT.items() if v is not None)                            # сүүлийн сар (YYYY-MM)
+    cy_, mm = lm[:4], lm[5:]
+    ytd = lambda y: sum(v for k, v in bmT.items() if v and k[:4] == y and k[5:] <= mm)   # оны эхнээс тухайн сар хүртэл
+    a_, b_ = ytd(cy_), ytd(str(int(cy_) - 1))
+    full = (BR.get(("Total",)) or {}).get(str(int(cy_) - 1))                        # өмнөх оны бүтэн төрөлт
+    SOC["births_now"] = {"year": cy_, "month": mm, "ytd": a_, "ytd_prev": b_, "pct": round(100 * (a_ / b_ - 1), 1) if b_ else None,
+                         "est_full": round(full * a_ / b_) if full and b_ else None,
+                         "monthly": [[k, v] for k, v in sorted(bmT.items()) if v is not None and k >= str(int(cy_) - 4)]}
+OUT["social"] = SOC
+print("16. Халамж:", {k: (v.get("year") if isinstance(v, dict) else "") for k, v in SOC.items()})
 print("15. Хүн ам зүй:", DEMO.get("pop"), DEMO.get("year"))
 
 
