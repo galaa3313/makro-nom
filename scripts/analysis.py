@@ -218,6 +218,11 @@ for k, gk in (("ai92", "Petrol, A-92,  l"), ("diesel", "Diesel fuel,  l")):
         FN[k] = {"price": w["price"], "since": w["date"], "src": "https://data.1212.mn (ҮСХ, долоо хоногийн үнэ DT_NSO_0600_001V4)",
                  "note": "ҮСХ-ны албан долоо хоногийн үнэ (автомат)", "auto": True}
 OUT["fuel_now"] = FN
+# ШТС-ын төрлөөрх үнэ (АИ-92/95/98, Евро-92, дизель) — компанийн албан үнийн жагсаалт (scripts/fuel_station_fetch.py)
+_fs = os.path.join(D, "fuel_stations.json")
+if os.path.exists(_fs):
+    _F = json.load(open(_fs, encoding="utf-8"))
+    OUT["fuel_st"] = {k: _F.get(k) for k in ("updated", "source", "url", "n_stations", "summary")}   # станц бүрийн жагсаалтгүйгээр (хөнгөн)
 if FN:
     for g in goods:
         k = "ai92" if g["key"].startswith("Gasoline") else "diesel" if g["key"] == "Diesel" else None

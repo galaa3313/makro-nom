@@ -1693,10 +1693,26 @@ function renderPrices(g = "all") {
 document.querySelectorAll("#pr-filter .btn").forEach(b => b.onclick = () => {
   document.querySelectorAll("#pr-filter .btn").forEach(x => x.classList.toggle("pri", x === b)); renderPrices(b.dataset.g);
 });
+// ШТС дээрх үнэ төрлөөр: УБ ба орон нутгийн медиан, хамгийн бага–их (analysis.py → fuel_st)
+function renderFuelSt() {
+  const F = AN?.fuel_st, el = $("fuel-st"); if (!F || !el) return;               // өгөгдөлгүй бол алгасна
+  const S = F.summary || {}, ORD = ["ai92", "euro92", "ai95", "ai98", "dt", "eurodt"];   // харуулах дараалал
+  const base = S.ai92?.ub_median;                                                  // АИ-92-той харьцуулах суурь
+  const rg = S._by_region || {}, R = Object.entries(rg).filter(([g]) => g !== "Бусад").sort((a, b) => (b[1].ai92 || 0) - (a[1].ai92 || 0));   // аймгууд АИ-92-оор эрэмбэлсэн
+  el.innerHTML = `<h3 style="font-size:15px;margin:6px 0">⛽ Өнөөдөр ШТС дээр: төрөл бүрийн үнэ</h3>
+    <div class="dtiles" style="margin:6px 0 8px">${ORD.filter(k => S[k]).map(k => { const x = S[k];
+      return `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${esc(x.name)}</div><div class="v">${fmt(x.ub_median ?? x.rural_median)}₮</div>
+        <div class="s">${x.ub_median != null ? "УБ" : "орон нутаг"}${x.rural_median != null && x.ub_median != null ? ` · орон нутагт ${fmt(x.rural_median)}₮` : ""}${base && k !== "ai92" && x.ub_median ? ` · АИ-92-оос ${sgn(100 * (x.ub_median / base - 1), 0)}%` : ""}</div></div>`; }).join("")}</div>
+    <details class="box" style="font-size:13px"><summary><b>🗺 Аймгаар (медиан үнэ) — хамгийн үнэтэй нь дээрээ</b></summary>
+      <div class="tscroll"><table><tr><th>Аймаг</th><th class="n">АИ-92</th><th class="n">АИ-95</th><th class="n">Дизель</th></tr>
+      ${R.map(([g, v]) => `<tr><td>${esc(g)}</td><td class="n">${v.ai92 ? fmt(v.ai92) + "₮" : "—"}</td><td class="n">${v.ai95 ? fmt(v.ai95) + "₮" : "—"}</td><td class="n">${v.dt ? fmt(v.dt) + "₮" : "—"}</td></tr>`).join("")}</table></div></details>
+    <p class="sub" style="margin:4px 0 12px">Эх сурвалж: <a href="${esc(F.url)}" target="_blank" rel="noopener">${esc(F.source)}</a> · ${fmt(F.n_stations)} ШТС · ${esc(F.updated)}-нд татсан, өдөр бүр шинэчлэгдэнэ. Нэг компанийн үнэ тул бусад ШТС-д бага зэрэг өөр байж болно. АИ-92, Евро-92, дизелийн албан дунджийг ҮСХ долоо хоног бүр нийтэлдэг (доорх хүснэгт).</p>`;
+}
 function renderFuel() {
   const f = AN?.fuel; if (!f) { $("fuel-card").style.display = "none"; return; }
   $("fuel-body").innerHTML = `
     <h3 style="font-size:15px;margin:6px 0">📈 Шатахууны үнэ ба Brent: он цагийн дарааллаар, гол үйл явдлуудтай</h3>
+    <div id="fuel-st"></div>
     <div class="btns" id="fuel-rng"></div><div id="fuel-chart"></div>
     <details class="box" style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд: юу болж, үнэ яаж өөрчлөгдсөн бэ?</b></summary><div id="fuel-ev"></div></details>
     <div class="live" style="margin:8px 0">
@@ -1714,6 +1730,7 @@ function renderFuel() {
       <p><b>АИ-92</b> = Засгийн газар ОХУ-ын «Роснефть»-тэй хилийн үнийг гэрээгээр тохиролцож (жишээ нь 705 $/т), импортлогчдод үнээ барихыг шаарддаг → иргэдийн машин, таксины зардал, инфляцад шууд нөлөөлдөг тул улс төрийн хувьд хамгийн мэдрэмтгий.</p>
       <p><b>Дизель</b> = голчлон уул уурхай, ачаа тээвэр, хөдөө аж ахуйн компаниуд хэрэглэдэг. Үнийг өртгөөс доош барьвал (1) импортлогч алдагдал хүлээж оруулах сонирхолгүй болж <b>хомсдол</b> үүсэх эрсдэлтэй (2026 оны 8–9-р сард эрэлт 2–3 дахин өсөж, вагоны эргэлт удааширч дараалал үүссэн), (2) том уул уурхайн компанийг улсын мөнгөөр татаас өгсөнтэй адил болно. Тиймээс дизель хилийн үнийг дагаж хөдөлж, Засгийн газар зөвхөн татвар (онцгой, гааль) түр хасах, ОХУ-тай хэлэлцэх, хил үнэ буурахад үнийг бууруулахыг шаардах замаар зохицуулдаг.</p>
       <p><b>Томьёо:</b> Үнэ барих зардал = (өртгийн үнэ − барьсан үнэ) × борлуулсан литр → энэ алдагдлыг импортлогч эсвэл төсөв (татвар хасах) үүрнэ.</p></details>`;
+  renderFuelSt();                                                                  // ШТС-ын төрлөөрх үнэ
 }
 
 // ----- 10.2 Магадлал ба хүү -----
