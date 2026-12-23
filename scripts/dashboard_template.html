@@ -275,6 +275,67 @@
   .simrng{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0} .simrng input[type=range]{flex:1 1 180px;min-width:0}   /* хоцрогдлын гулсуур */
   .cf{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;white-space:nowrap} .cf.h{background:rgba(30,138,90,.14);color:var(--good)} .cf.m{background:rgba(234,150,0,.16);color:#b26b00} .cf.l{background:var(--bg);color:var(--mut)}   /* итгэлийн тэмдэг */
   #pane-sim td{vertical-align:top} @media(max-width:600px){#pane-sim table td,#pane-sim table th{font-size:12.5px;padding:6px 5px}}   /* утсан дээр жижиг үсэг */
+
+  /* ===== Дизайны систем v3 — тайван, цэгцтэй: нэг карт, нэг хавтан, нэг хүснэгтийн хэв ===== */
+  :root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--r:14px;--r-sm:10px;--zebra:color-mix(in srgb,var(--soft) 60%,transparent)}   /* зай, булангийн радиус, судал */
+  .card{margin:var(--s3) 0;padding:var(--s4) 18px} .card>h3:first-child,.card>h2:first-child{margin-top:0}   /* картын зай нэг хэмжээтэй */
+  .card>h3+.sub,.card>h2+.sub{margin:-2px 0 var(--s3);font-size:12.5px}                 /* гарчгийн доорх 1 мөр */
+  /* Картын толгой: дүрс + гарчиг + 1 мөр, баруун талд эх сурвалж/хугацааны чип */
+  .ch{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px var(--s3);margin:0 0 var(--s3)} .ch-t{flex:1 1 240px;min-width:0}
+  .ch h3{margin:0;font-size:17px;font-weight:700;line-height:1.3} .ch-s{margin:3px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}
+  .mchip{flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--mut);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}   /* эх сурвалж/огнооны чип */
+  /* Мэдээллийн хавтан: шошго → том тоо → 1 богино мөр; ⓘ = дарвал тайлбар */
+  .ktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:0 0 var(--s3)}
+  @media(max-width:700px){.ktiles{grid-template-columns:1fr 1fr}}                       /* утсан дээр 2 багана */
+  button.kt.pct-why{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:10px 12px 11px;cursor:pointer;white-space:normal;min-width:0;transition:border-color .15s,background .15s}
+  button.kt.pct-why:hover,button.kt.pct-why:focus-visible{border-color:var(--acc);background:var(--card);outline:none}   /* дарж болохыг харуулна */
+  .kt-k{font-size:11.5px;font-weight:600;color:var(--mut);line-height:1.3;padding-right:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}   /* шошго: 2 мөр хүртэл, тоонууд нэг түвшинд */
+  .kt-v{font-size:20px;font-weight:750;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums} .kt-v.neg{color:var(--bad)}   /* гол тоо */
+  .kt-s{font-size:12px;color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* богино мөр (2 мөрөөс хэтрэхгүй) */
+  .kt-i{position:absolute;top:8px;right:10px;font-style:normal;font-size:12px;color:var(--acc);opacity:.75}   /* ⓘ тэмдэг */
+  .kt-u{font-size:12.5px;font-weight:600;margin-left:4px;letter-spacing:0;opacity:.75;white-space:nowrap}   /* нэгж: жижиг, тооноос салахгүй */
+  @media(max-width:520px){.kt-v{font-size:18px}}
+  /* Эвхэгддэг хэсэг (details.les): гарчиг + баруун талд сум, доор нь 1 бүдэг мөр */
+  .les{border-radius:12px;padding:0 14px;margin:var(--s2) 0}
+  .les>summary{display:grid;grid-template-columns:1fr auto;column-gap:var(--s2);align-items:center;padding:12px 0;list-style:none}
+  .les>summary::-webkit-details-marker{display:none} .les>summary::after{content:"▾";grid-column:2;grid-row:1;color:var(--mut);transition:transform .15s} .les[open]>summary::after{transform:rotate(180deg)}   /* сум */
+  .les>summary>b{grid-column:1;font-weight:650} .les>summary .s{grid-column:1;font-size:12.5px;margin-top:2px}   /* гарчиг, дэд мөр */
+  .les[open]{padding-bottom:var(--s3)}
+  .fnote{font-size:12.5px;color:var(--mut);line-height:1.5;margin:var(--s2) 0 0}         /* хэсгийн доорх жижиг тайлбар */
+  /* «Танд хамаатай» бүлгийн картууд */
+  .ygrid{columns:3 280px;column-gap:var(--s2)}                                          /* өндөр нь өөр картуудыг цоорхойгүй өрнө */
+  .yg{break-inside:avoid;margin:0 0 var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+  .yg h4{margin:0 0 4px;font-size:14px;font-weight:650;display:flex;align-items:center;gap:6px} .yg .cnt{font-size:11px;font-weight:600;color:var(--mut);background:var(--soft);border-radius:99px;padding:0 7px}
+  .yg ul{list-style:none;margin:0;padding:0} .yi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)} .yi:first-child{border-top:0}
+  .yi-t{font-size:13.5px;line-height:1.4} .yi-d{display:block;font-size:12px;color:var(--mut);margin-top:1px}   /* гол өгүүлбэр + хаалтан доторх тайлбар */
+  .yi-m{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}
+  .dchip,.achip{font-size:11.5px;border-radius:99px;padding:1px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .dchip{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:600} .achip{background:var(--soft);color:var(--mut)}   /* огноо = цэнхэр, хэнд = саарал */
+  .okb{font-size:11px;font-weight:700;color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent);border-radius:99px;padding:0 7px;margin-top:2px;white-space:nowrap} .okb.no{color:var(--mut);background:var(--soft);font-weight:500}   /* ✓ тэмдэг */
+  .sbar{margin:8px 0} .sbar>div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px} .sbar span{color:var(--mut);white-space:nowrap} .sbar i{display:block;height:7px;border-radius:4px;background:var(--acc);margin-top:4px}   /* бүтцийн зураас */
+  .clist{margin:4px 0 0;padding-left:18px} .clist li{margin:4px 0;font-size:13.5px}
+  .srcd{margin-top:var(--s3);font-size:12.5px;color:var(--mut)} .srcd summary{list-style:none;font-weight:600} .srcd summary::-webkit-details-marker{display:none} .srcd ul{margin:6px 0 0;padding-left:18px} .srcd li{margin:3px 0}   /* эх сурвалжийн жагсаалт */
+  /* Хүснэгт: хэвтээ зураас, судал, тоо баруун тийш */
+  .ttb th,.ttb td{border:0;border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top} .ttb th{background:var(--soft)}   /* торон хүрээг хасна */
+  table tr:nth-child(even):not(:has(th))>td{background:var(--zebra)} table tr:hover>td{background:var(--soft)}   /* тод биш судал */
+  td.n,th.n{text-align:right} td.nw,th.n{white-space:nowrap}                            /* тоон багана: богино тоо нэг мөрөнд */
+  th{font-size:11.5px;font-weight:650;color:var(--mut)}
+  .dt td{font-size:13px}
+  @media(max-width:600px){table{font-size:12.5px} th,td{padding:6px 5px}}
+  /* Урт бүдэг текстийг 2 мөрөөр хураана (дарж дэлгэнэ) */
+  .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .clamp.open{display:block;-webkit-line-clamp:unset} .clamp.c3{-webkit-line-clamp:3} .box.clamp:not(.open){padding-bottom:0;border-bottom:10px solid transparent;margin-bottom:2px} .box+.clampb{margin:0 0 10px}   /* хайрцаг 3 мөр; товч нь хайрцагтаа наалттай */
+  .clampb{border:0;background:none;color:var(--acc);font:inherit;font-size:12.5px;font-weight:600;padding:0;margin:2px 0 6px;cursor:pointer}   /* «Дэлгэрэнгүй» товч */
+  .srcline{font-size:12px!important;color:var(--mut);border-top:1px dashed var(--line);padding-top:var(--s2);margin-top:var(--s3)!important}   /* картын доорх эх сурвалжийн мөр */
+  /* Хавтангийн дэд мөр нэг хэмжээтэй */
+  .kpi .n,.dtile .s,.live .s{font-size:12px;line-height:1.4}
+  .kpi .v,.dtile .v,.live .v{font-variant-numeric:tabular-nums}
+  .v .u{font-size:.62em;font-weight:600;opacity:.7;letter-spacing:0;white-space:nowrap}   /* нэгж (тэрбум ₮, сая ₮): жижиг, тооноос тусдаа мөрөнд шилжиж болно */
+  .dtile .v{overflow-wrap:normal}                                                         /* тоог дундуур нь таслахгүй */
+  .live .it{background:var(--card);border:1px solid var(--line);border-radius:12px} .card .live .it{background:var(--soft);border-color:transparent}   /* хавтан: картын гадна хүрээтэй, дотор нь зөөлөн саарал */
+  @media(max-width:600px){.dtiles{grid-template-columns:1fr 1fr!important;gap:var(--s2)} .dtile{padding:10px 12px 24px} .dtile .v{font-size:18px} .dtile.big .v{font-size:24px}}   /* утсан дээр хавтан 2 баганаар */
+  @media(max-width:600px){.dtiles>.dtile:last-child:nth-child(odd):not(:first-child),#home-kpi>.kpi:last-child:nth-child(odd){grid-column:1/-1}}   /* сондгой тоотой бол сүүлчийнх нь бүтэн өргөнөөр (өнчин хавтангүй) */
+  .how{border-left-width:3px;background:transparent} .how summary{font-size:12.5px}       /* «яаж унших» хайрцаг бүдгэрэв */
+  .intro{border-left-color:var(--acc)} .intro summary b{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -576,6 +637,7 @@
   <div class="card"><h3 style="font-size:16px">📅 Жил сонгох</h3><div class="btns" id="st-years"></div><div id="st-year"></div></div>
   <div class="card"><h3 style="font-size:16px">📈 Орлого, зарлага ба өр (2012 оноос)</h3><div id="st-chart"></div><div id="st-ev"></div></div>
   <div class="card"><h3 style="font-size:16px">🧩 Мөнгө хаанаас орж, хаашаа явж байна вэ? (<span id="st-fy"></span>)</h3><div id="st-struct" class="ud"></div></div>
+  <div class="card"><h3 style="font-size:16px">💰 Татаас: хэнд, хэд вэ?</h3><p class="sub">Төрийн өмчит болон хувийн хэвшлийн байгууллагад олгосон татаас — он бүрээр, байгууллага бүрээр. Мөр дээр дарж задлана.</p><div id="st-subs"></div></div>
   <div class="card"><h3 style="font-size:16px">🧭 Дүгнэлт ба зөвлөмж</h3><ol id="st-recs" class="top5"></ol></div>
   <div class="card"><h3 style="font-size:16px">🗺 Аймаг, нийслэлийн төсөв (шилэн задаргаа)</h3>
     <p class="sub" id="st-loc-sub"></p><input id="st-q" placeholder="Аймаг хайх…" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
@@ -1719,7 +1781,8 @@ function renderState(sel) {
     {name: "Өр / ДНБ %", y: R.map(x => x.debt_gdp), color: "var(--acc)", axis: "r", dash: "5 4"}], [], "2012", "их наяд ₮", "%");
   // Бүтэц
   $("st-fy").textContent = S.fy;
-  renderStruct();                                                          // бүтцийн карт (дарж задална)
+  renderStruct(); try { renderSubs(); } catch (e) { console.error(e); }   // татаас хүлээн авагчид
+                                                          // бүтцийн карт (дарж задална)
   $("st-recs").innerHTML = S.recs.map(x => `<li>${esc(x)}</li>`).join("");
   renderLocal();
 }
@@ -1760,6 +1823,46 @@ function renderStruct(per) {
   el.querySelectorAll(".st-row").forEach(r => { const go = () => { const it = STRUCT_ROWS[r.dataset.side][+r.dataset.i];   // мөр дээр дарахад
       DR.stack = it.path.map(n => ({...n, F: bnF})); DR.fmtV = bnF; drillRender(); $("drill").classList.add("on"); document.body.style.overflow = "hidden"; };   // замаар нь нээнэ (← буцах боломжтой)
     r.onclick = go; r.onkeydown = e => { if (e.key === "Enter") go(); }; });
+}
+
+// ----- Татаас: хэнд очсон бэ? (Galaa: «бүх татаас авагчийг дүн, төр/хувиар, бүх оноор») -----
+var SUBY = null, SUBT = "all";                                             // сонгосон он, шүүлтүүр
+function subsSoe() {                                                       // ҮСХ-ны «Төрийн өмчит компанид олгох татаас» он бүрээр
+  const FT = AN?.state?.ftree || {}, out = [];
+  Object.keys(FT).sort().forEach(k => { const f = (nd) => nd.n.includes("Төрийн өмчит компанид") ? nd : (nd.c || []).map(f).find(Boolean); const x = f(FT[k].exp); if (x) out.push([FT[k].full ? k.slice(0, 4) : k.slice(0, 4) + " (1–" + +k.slice(5) + ")", x.v]); });   // мод дотроос хайна
+  return out;
+}
+function renderSubs(y) {
+  const el = $("st-subs"), R = AN?.state?.subs_rcp; if (!el || !R) return;
+  const ys = Object.keys(R.years).sort().reverse(); SUBY = y || SUBY || ys[0];   // анхдагч = сүүлийн он
+  const Y = R.years[SUBY], soe = subsSoe(), bnF = v => fmt(v, 1) + " тэрбум ₮";
+  const it = (Y.items || []).filter(x => SUBT === "all" || x.type === SUBT).sort((a, b) => b.v - a.v);   // шүүсэн, их → бага
+  const typ = t => t === "state" ? '<span class="tag" style="background:var(--acc-soft,#e8f0ff);white-space:nowrap">төрийн өмчит</span>' : t === "private" ? '<span class="tag" style="white-space:nowrap">хувийн хэвшил</span>' : `<span class="tag">${esc(t || "сан")}</span>`;   // төрлийн шошго
+  const un = (SUBT !== "private" ? Y.unitemized_state || 0 : 0) + (SUBT !== "state" ? Y.unitemized_private || 0 : 0);   // задлаагүй үлдэгдэл
+  const miss = Object.entries(R.missing || {}).map(([k, v]) => `${k}: ${esc(v)}`).join(" · ");   // олдоогүй онууд
+  el.innerHTML = `<div class="sub" style="margin:2px 0 4px"><b>Төрийн өмчит компанид олгосон татаас — он бүрээр</b> (ҮСХ, нэгдсэн төсөв, тэрбум ₮)</div><div id="st-subs-soe" style="height:190px"></div>
+    <div class="st-per" style="margin-top:10px">${ys.map(k => `<button class="btn ${k === SUBY ? "pri" : ""}" aria-pressed="${k === SUBY}" data-suby="${k}">${k}</button>`).join("")}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">
+      <div class="kpi"><div class="sub">Нийт татаас ${SUBY}</div><b>${bnF(Y.total)}</b>${Y.plan ? `<div class="sub">төлөвлөгөө ${fmt(Y.plan, 1)} · ${why(fmt(100 * Y.total / Y.plan, 1) + "%", {t: "Татаасын гүйцэтгэл", k: "share", cur: Y.total, tot: Y.plan, base: "төлөвлөгөө", F: bnF, src: Y.src})}</div>` : ""}</div>
+      <div class="kpi"><div class="sub">Төрийн өмчит байгууллагад</div><b>${bnF(Y.state)}</b><div class="sub">${why(fmt(100 * Y.state / Y.total, 1) + "%", {t: "Төрийн өмчитэд очсон хувь", k: "share", cur: Y.state, tot: Y.total, base: "нийт татаас " + SUBY, F: bnF, src: Y.src})}</div></div>
+      <div class="kpi"><div class="sub">Хувийн хэвшилд</div><b>${bnF(Y.private)}</b><div class="sub">${why(fmt(100 * Y.private / Y.total, 1) + "%", {t: "Хувийн хэвшилд очсон хувь", k: "share", cur: Y.private, tot: Y.total, base: "нийт татаас " + SUBY, F: bnF, src: Y.src})}</div></div></div>
+    <div class="st-per">${[["all", "Бүгд"], ["state", "Төрийн өмчит"], ["private", "Хувийн хэвшил"]].map(([k, l]) => `<button class="btn ${k === SUBT ? "pri" : ""}" aria-pressed="${k === SUBT}" data-subt="${k}">${l}</button>`).join("")}</div>
+    <div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч / зориулалт</th><th>Төрөл</th><th class="n">Дүн</th><th class="n">Хувь</th></tr>
+    ${it.map((x, i) => `<tr data-subi="${i}" style="cursor:${x.sub || x.reg ? "pointer" : "default"}"><td><b>${esc(x.n)}</b>${x.ministry ? `<div class="sub" style="font-size:11.5px">${esc(x.ministry)}</div>` : ""}${x.sub ? ' <span class="gox">задлах ›</span>' : ""}${x.reg ? ' <span class="gox">байгууллага ›</span>' : ""}</td><td>${typ(x.type)}</td><td class="n">${bnF(x.v)}</td><td class="n">${fmt(100 * x.v / Y.total, 1)}%</td></tr>`).join("")}
+    ${un > 0 ? `<tr><td><b>Тайланд хүлээн авагчаар задлаагүй</b><div class="sub" style="font-size:11.5px">Албан тайланд байгууллагын нэр, дүн байхгүй — зохиож нөхөөгүй</div></td><td><span class="tag">⚠ задлаагүй</span></td><td class="n">${bnF(un)}</td><td class="n">${fmt(100 * un / Y.total, 1)}%</td></tr>` : ""}</table></div>
+    <p class="sub" style="font-size:12px">Эх сурвалж: ${esc(Y.src || "")}. ${esc(Y.scope || "")}${miss ? `<br>⚠ Албан мэдээлэл олдоогүй онууд: ${miss}` : ""}</p>
+    <details class="les"><summary>🔥 Дулааны станц, цахилгаан түгээх компаниуд — төсвийн байгууллагуудын төлбөр (Шилэн данс)</summary>
+      <p class="sub">${esc(R.heat_note)} Нэр дээр дарахад тухайн байгууллагын жил бүрийн задаргаа нээгдэнэ.</p>
+      <div class="tscroll"><table class="ttb"><tr><th>Байгууллага</th>${["2022", "2023", "2024", "2025", "2026"].map(y => `<th class="n">${y}</th>`).join("")}<th class="n">Нийт</th></tr>
+      ${(R.heat || []).map(h => `<tr><td><a href="#" data-coreg="${esc(h.r)}" data-conm="${esc(h.n)}">${esc(h.n)}</a></td>${["2022", "2023", "2024", "2025", "2026"].map(y => `<td class="n">${h.y?.[y] != null ? fmt(h.y[y], 1) : "—"}</td>`).join("")}<td class="n"><b>${fmt(h.v, 1)}</b></td></tr>`).join("")}</table></div>
+      <p class="sub" style="font-size:12px">тэрбум ₮ · Шилэн данс, маягт 1116 (5 сая ₮-өөс дээш гүйлгээ)</p></details>`;
+  if (soe.length) barSvg($("st-subs-soe"), soe.map(x => x[0]), [{name: "Төрийн өмчит компанид олгох татаас", y: soe.map(x => x[1]), color: "var(--bad)"}], {h: 190, unit: " тэрбум ₮", dec: 0});   // он бүрийн багана
+  el.querySelectorAll("[data-suby]").forEach(b => b.onclick = () => renderSubs(b.dataset.suby));   // он солих
+  el.querySelectorAll("[data-subt]").forEach(b => b.onclick = () => { SUBT = b.dataset.subt; renderSubs(); });   // төр/хувь шүүх
+  el.querySelectorAll("[data-subi]").forEach(r => r.onclick = () => { const x = it[+r.dataset.subi];   // мөр дээр дарахад
+    if (x.reg) return coDetail(x.reg, x.n);                                // байгууллагын задаргаа
+    if (x.sub) drillOpen({n: x.n, v: x.v, c: x.sub, F: bnF}, bnF); });     // дэд задаргаа
+  el.querySelectorAll("[data-coreg]").forEach(a => a.onclick = e => { e.preventDefault(); coDetail(a.dataset.coreg, a.dataset.conm); });   // Шилэн данс
 }
 var STRUCT_ROWS = {};                                                      // картын мөрүүд (задлахад)
 let locSort = ["exp", -1];
@@ -2944,28 +3047,44 @@ new MutationObserver(() => document.querySelectorAll("table:not(.doc table) tr:f
 document.querySelectorAll("table tr:first-child > th").forEach(th => { const tb = th.closest("table"); if (tb.rows.length > 9 && !tb.querySelector("th[onclick], th.sort")) th.classList.add("srt"); });   // ⇅ зөвхөн 8-аас олон мөртэй хүснэгтэд
 
 // ===== 22. 2027 оны батлагдсан төсөв (Улсын санхүү таб) =====
+// Дизайн: толгой (гарчиг + 1 мөр + огнооны чип) → 6 хавтан (шошго, том тоо, 1 богино мөр; ⓘ дарвал бүрэн тооцоо) → «Танд хамаатай» бүлгийн картууд → бусад нь эвхэгдсэн хэсгүүд
 function renderB27() {
   const el = $("b27"); if (!el) return;
   if (!B27.kpi) { el.hidden = true; return; }
-  const tb = (head, rows) => `<div style="overflow-x:auto"><table class="ttb"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>`;   // хүснэгт
-  const tr = v => v == null ? "—" : v >= 1000 ? fmt(v / 1000, 2) + " их наяд" : fmt(v, 1) + " тэрбум";   // тэрбум → уншигдах
-  el.innerHTML = `<h3 style="font-size:17px;margin:0 0 4px">🏛 ${esc(B27.title)} <span class="sub">· УИХ ${esc(B27.approved)}-нд баталсан · төлөвлөгөө, гүйцэтгэл биш</span></h3>
-    <div class="nums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${B27.kpi.map(([k, v, n]) => `<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><div class="sub">${esc(k)}</div><div style="font:700 18px "Inter Variable",Inter,system-ui,sans-serif">${esc(v)}</div><div class="sub" style="font-size:11.5px">${esc(n)}</div></div>`).join("")}</div>
-    <details class="les" open><summary><b>👤 Танд хамаатай: юу, хэзээ, хэнд</b><span class="s">✔ = ${esc(B27.you_src || "албан эх сурвалжаар шалгасан")}</span></summary>
-      ${tb(["Юу өөрчлөгдөх вэ", "Хэзээ", "Хэнд / хэд", ""], B27.you.map(([a, b, c, ok]) => [esc(a), `<b>${esc(b)}</b>`, esc(c), ok ? "✔" : "<span class='sub'>шалгаагүй</span>"]))}</details>
+  const tb = (head, rows, nc = []) => `<div class="tscroll"><table class="ttb dt"><tr>${head.map((h, i) => `<th${nc.includes(i) ? ' class="n"' : ""}>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td${nc.includes(i) ? ' class="n nw"' : ""}>${c ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>`;   // хүснэгт: nc = тоон баганын дугаар (баруун тийш тэгшилнэ)
+  const tr = v => v == null ? "—" : v >= 1000 ? fmt(v / 1000, 2) + "\u00a0их наяд" : fmt(v, 1) + "\u00a0тэрбум";   // тэрбум → уншигдах (тоо нэгжээсээ салахгүй)
+  const tile = ([k, v, n]) => {                                                 // нэг KPI хавтан
+    const parts = String(n || "").split(" · ").filter(Boolean);                 // тайлбарыг « · »-ээр хэсэглэнэ
+    const sh = parts.map(x => x.replace(/\s*\([^)]*\)/g, "")).find(x => x.length <= 34) || parts.map(x => x.replace(/\s*\([^)]*\)/g, "")).sort((a, b) => a.length - b.length)[0] || "";   // харагдах 1 мөр: 34 тэмдэгтээс богино эхний хэсэг (хаалтыг ⓘ-д үлдээнэ)
+    const w = why(" ", {t: `${k}: ${v}`, k: "rel", note: parts.map(x => "• " + esc(x)).join("<br>"), src: "УИХ-ын «Эцсийн найруулга», Засгийн газрын танилцуулга; «сайтын тооцоо» гэснийг энэ сайт бодсон"});   // бүрэн тайлбар → #gpop цонх
+    const id = (w.match(/data-w="(\d+)"/) || [])[1];                            // бүртгэлийн дугаар
+    const neg = /^[−-]/.test(String(v));                                        // хасах утга (алдагдал) → улаан
+    const vm = String(v).match(/^([−\-≈~+]?[\d.,]+)\s+(.+)$/);                   // тоо ба нэгжийг салгана
+    const vh = vm ? `${esc(vm[1])}<span class="kt-u">${esc(vm[2])}</span>` : esc(v);   // нэгж жижиг, бүдэг
+    return `<button type="button" class="kt pct-why" data-w="${id}" title="Яаж бодсон бэ?"><span class="kt-k">${esc(k)}</span><span class="kt-v${neg ? " neg" : ""}">${vh}</span><span class="kt-s">${esc(sh)}</span><i class="kt-i" aria-hidden="true">ⓘ</i></button>`;   // шошго → тоо → 1 мөр → ⓘ
+  };
+  const GR = [["💸", "Татвар", /татвар/i], ["💊", "Эрүүл мэнд", /эм үнэгүй|ЭМД|эрүүл/i], ["👵", "Тэтгэвэр, халамж", /тэтгэвэр|тэтгэмж|халамж/i], ["💼", "Цалин", /цалин/i], ["🏘", "Орон сууц, орон нутаг", /./]];   // бүлэг: эхний таарсан нь
+  const grp = GR.map(g => ({g, it: B27.you.filter(x => GR.find(h => h[2].test(x[0])) === g)})).filter(x => x.it.length);   // бүлэг бүрийн мөрүүд
+  const item = ([a, b, c, ok]) => { const m = String(a).match(/^(.*?)\s*\((.*)\)$/);   // хаалтан доторхыг 2-р мөр болгоно
+    return `<li class="yi"><div><div class="yi-t">${esc(m ? m[1] : a)}${m ? `<span class="yi-d">${esc(m[2])}</span>` : ""}</div><div class="yi-m"><span class="dchip">📅 ${esc(b)}</span>${c ? `<span class="achip">👥 ${esc(c)}</span>` : ""}</div></div>${ok ? `<span class="okb" title="Албан эх сурвалжаар шалгасан">✓</span>` : `<span class="okb no">шалгаагүй</span>`}</li>`; };   // нэг өөрчлөлт: юу → хэзээ, хэнд, ✓
+  el.innerHTML = `<div class="ch"><div class="ch-t"><h3>🏛 ${esc(B27.title)}</h3><p class="ch-s">Төлөвлөгөө, гүйцэтгэл биш · хавтан дээр дарж тооцоог харна</p></div><span class="mchip">УИХ · ${esc(B27.approved)}</span></div>
+    <div class="ktiles">${B27.kpi.map(tile).join("")}</div>
+    <details class="les b27you" open><summary><b>👤 Танд хамаатай: юу, хэзээ, хэнд</b><span class="s">${B27.you.length} өөрчлөлт · ${grp.length} бүлэг</span></summary>
+      <div class="ygrid">${grp.map(({g, it}) => `<section class="yg"><h4>${g[0]} ${g[1]} <span class="cnt">${it.length}</span></h4><ul>${it.map(item).join("")}</ul></section>`).join("")}</div>
+      <p class="fnote">✓ = ${esc(B27.you_src || "албан эх сурвалжаар шалгасан")}</p></details>
     <details class="les"><summary><b>🧱 Зарлагын бүтэц: урсгал ба хөрөнгийн</b><span class="s">${B27.struct.map(x => x[2] + "%").join(" / ")}</span></summary>
-      ${B27.struct.map(([k, v, p]) => `<div style="margin:6px 0"><b>${esc(k)}</b> — ${v} их наяд ₮ · ${p}%<span style="display:block;height:7px;border-radius:4px;background:#2a78d6;width:${p}%"></span></div>`).join("")}<p class="sub">${esc(B27.struct_note)}</p></details>
+      ${B27.struct.map(([k, v, p]) => `<div class="sbar"><div><b>${esc(k)}</b><span>${v}\u00a0их наяд ₮ · ${p}%</span></div><i style="width:${p}%"></i></div>`).join("")}<p class="fnote">${esc(B27.struct_note)}</p></details>
     <details class="les"><summary><b>⭐ Онцлох зардал, хөнгөлөлт</b><span class="s">${B27.spend.length} чиглэл</span></summary>
-      ${tb(["Чиглэл", "Агуулга", "Дүн", "Нийтээс %"], B27.spend.map(([a, b, v, p]) => [esc(a), esc(b), tr(v) + " ₮", p + "%"]))}<p class="sub">${esc(B27.spend_note || "")}</p><p class="sub">${esc(B27.ot)}</p></details>
+      ${tb(["Чиглэл", "Агуулга", "Дүн", "Нийтээс"], B27.spend.map(([a, b, v, p]) => [esc(a), esc(b), tr(v) + "\u00a0₮", p + "%"]), [2, 3])}<p class="fnote">${esc(B27.spend_note || "")}</p><p class="fnote">${esc(B27.ot)}</p></details>
     <details class="les"><summary><b>🏢 Мөнгө хаашаа явах вэ: яамаар (хуулиар)</b><span class="s">эхний 8 яам · 36-аас</span></summary>
-      ${tb(["Яам", "Урсгал", "Хөрөнгө", "Нийт", "%"], B27.min.map(([a, u, h, t, p]) => [esc(a), tr(u), tr(h), "<b>" + tr(t) + "</b>", p + "%"]))}<p class="sub">${esc(B27.min_note)}</p></details>
+      ${tb(["Яам", "Урсгал", "Хөрөнгө", "Нийт", "%"], B27.min.map(([a, u, h, t, p]) => [esc(a), tr(u), tr(h), "<b>" + tr(t) + "</b>", p + "%"]), [1, 2, 3, 4])}<p class="fnote">${esc(B27.min_note)}</p></details>
     <details class="les"><summary><b>🗺 Аймаг, хот бүр (хуулийн 14, 15, 16-р зүйл)</b><span class="s">${B27.aimag.length} аймаг, хот</span></summary>
-      ${tb(["Аймаг, хот", "Улсаас авах", "Улсад өгөх", "ОНХС"], B27.aimag.map(([a, g, o, f]) => [esc(a), g ?? "—", o ?? "—", f]))}<p class="sub">${esc(B27.aimag_note)}</p></details>
+      ${tb(["Аймаг, хот", "Улсаас авах", "Улсад өгөх", "ОНХС"], B27.aimag.map(([a, g, o, f]) => [esc(a), g ?? "—", o ?? "—", f]), [1, 2, 3])}<p class="fnote">${esc(B27.aimag_note)}</p></details>
     <details class="les"><summary><b>💳 Өр, зээл, сан</b><span class="s">өрийн үндсэн төлбөр ${esc(B27.debt[0][1])}</span></summary>
-      ${tb(["Үзүүлэлт", "Дүн"], B27.debt.map(([a, b]) => [esc(a), esc(b)]))}<p class="sub">${esc(B27.debt_note)}</p></details>
+      ${tb(["Үзүүлэлт", "Дүн"], B27.debt.map(([a, b]) => [esc(a), esc(b)]), [1])}<p class="fnote">${esc(B27.debt_note)}</p></details>
     <details class="les"><summary><b>⚖️ Төсвийн тогтвортой байдлын зөвлөлийн дүгнэлт</b><span class="s">3 гол санаа</span></summary>
-      <ul>${B27.council.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>
-    <p class="sub">Эх сурвалж: ${B27.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}. Хуулийн нийлбэрүүд зарим газар хоорондоо таардаггүй (дээр тэмдэглэв) — эх хуультай тулгана уу.</p>`;
+      <ul class="clist">${B27.council.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>
+    <details class="srcd"><summary>📎 Эх сурвалж · ${B27.src.length} албан баримт</summary><ul>${B27.src.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul><p class="fnote">Хуулийн нийлбэрүүд зарим газар хоорондоо таардаггүй (дээр тэмдэглэв) — эх хуультай тулгана уу.</p></details>`;
 }
 
 renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderSup(); renderOd(); renderB27(); renderHome();
@@ -3834,6 +3953,52 @@ function howAll() {                                                          // 
 let HOW_T = 0;                                                               // давхар дуудахаас сэргийлэх таймер
 new MutationObserver(() => { if (!HOW_T) HOW_T = setTimeout(() => { HOW_T = 0; howAll(); }, 150); }).observe(document.body, {childList: true, subtree: true});   // шинээр зурагдахад тайлбарыг сэргээнэ
 howAll();                                                                    // анх ачаалахад
+
+// ===== Дизайны нэгдсэн засвар (polish): хүснэгтийн тоо баруун тийш, урт бүдэг текст хураах, тоо-нэгж салахгүй =====
+const NUMRX = /^[−\-+≈~]?\s?[\d][\d,.\u00a0 ]*(\s?(%|₮|\$|пп|их наяд|тэрбум|сая|мянга|мянган|тн|км|₮\/л|хүн))*\s?[₮$%]?\s?[✔✓]?$/;   // «1,234.5 тэрбум ₮» маягийн нүд
+function polish(root = document) {
+  root.querySelectorAll(".pane.on td:not(:first-child):not(.n):not([data-pl])").forEach(td => {           // зурагдсан нүд бүрийг нэг л удаа шалгана
+    td.dataset.pl = 1; const t = td.textContent.trim();                                   // шалгасан гэж тэмдэглэнэ
+    if (t && t.length < 26 && NUMRX.test(t) && !td.querySelector("button,input,select")) td.classList.add("n", "nw");   // тоо бол баруун тийш, нэг мөрөнд
+  });
+  root.querySelectorAll(".pane.on .card .sub:not([data-pl]), .pane.on main > p.sub:not([data-pl])").forEach(p => {   // урт бүдэг догол мөр
+    if (!p.textContent.trim()) return; p.dataset.pl = 1;                                  // хоосон бол дараа дахин шалгана; эс бол нэг л удаа
+    if (p.closest("button,summary,.kpi,.dtile,.how,#drill,.hero,label,.it,.kt,.st-row")) return;   // хавтан, товч доторх бол хөндөхгүй
+    const t = p.textContent.trim();                                                       // текст
+    if (/^(Эх сурвалж|Эх үүсвэр|Сурвалж)/.test(t)) p.classList.add("srcline");          // эх сурвалжийн мөр → жижиг хөл
+    if (t.length > 230 && !p.querySelector("input,select,button,svg")) {                  // 2-оос олон мөр → хураана
+      p.classList.add("clamp");                                                           // 2 мөр л харагдана
+      const b = document.createElement("button"); b.type = "button"; b.className = "clampb"; b.textContent = "Дэлгэрэнгүй ▾";   // дэлгэх товч
+      b.onclick = () => { const o = p.classList.toggle("open"); b.textContent = o ? "Хураах ▴" : "Дэлгэрэнгүй ▾"; };   // дарвал бүтнээр нь
+      p.after(b);                                                                         // догол мөрийн доор
+      if (p.scrollHeight <= p.clientHeight + 2) { p.classList.remove("clamp"); b.remove(); }   // бүтнээрээ багтаж байвал товч хэрэггүй
+    }
+  });
+  root.querySelectorAll(".pane.on .box:not([data-pl])").forEach(x => {                 // урт «Дүгнэлт» хайрцаг
+    if (!x.textContent.trim()) return; x.dataset.pl = 1;                                  // хоосон бол дараа дахин шалгана; эс бол нэг л удаа
+    if (x.textContent.trim().length < 300 || x.querySelector("div,table,ul,ol,p,details,svg,canvas,input,select,button,.formula") || x.closest("#drill,#apanel")) return;   // богино эсвэл бүтэцтэй бол хөндөхгүй
+    x.classList.add("clamp", "c3");                                                       // 3 мөр л харагдана
+    const b = document.createElement("button"); b.type = "button"; b.className = "clampb"; b.textContent = "Дэлгэрэнгүй ▾";   // дэлгэх товч
+    b.onclick = () => { const o = x.classList.toggle("open"); b.textContent = o ? "Хураах ▴" : "Дэлгэрэнгүй ▾"; };   // дарвал бүтнээр нь
+    x.after(b);                                                                           // хайрцагны доор
+    if (x.scrollHeight <= x.clientHeight + 2) { x.classList.remove("clamp", "c3"); b.remove(); }   // бүтнээрээ багтаж байвал товч хэрэггүй
+  });
+  root.querySelectorAll(".pane.on .kpi .v:not([data-pl]), .pane.on .dtile .v:not([data-pl]), .pane.on .live .v:not([data-pl])").forEach(v => {   // хавтангийн гол тоо
+    v.dataset.pl = 1;                                                                     // нэг л удаа
+    const W = document.createTreeWalker(v, NodeFilter.SHOW_TEXT); let n;                  // текст зангилаа бүрээр
+    const ns = []; while ((n = W.nextNode())) ns.push(n);                                // текст зангилаануудыг цуглуулна
+    ns.forEach(n => {
+      const m = n.nodeValue.match(/^(.*\d)[\s\u00a0]+((?:их наяд|тэрбум|сая|мянган?)(?:[\s\u00a0]*[₮$])?|тн)(\s*)$/);   // төгсгөлийн нэгж үг
+      if (!m) return;                                                                     // нэгжгүй бол хөндөхгүй
+      const u = document.createElement("span"); u.className = "u"; u.textContent = m[2].replace(/\s+/g, " ");   // нэгжийг жижиг бүдэг болгоно (энгийн зай; таслахгүйг CSS nowrap хариуцна)
+      n.nodeValue = m[1] + " "; n.after(u);                                               // тоо → зай → нэгж
+    });
+  });
+}
+let PL_T = 0;                                                                // давхар дуудахаас сэргийлэх таймер
+new MutationObserver(() => { if (!PL_T) PL_T = setTimeout(() => { PL_T = 0; polish(); }, 200); }).observe(document.body, {childList: true, subtree: true});   // шинэ агуулга зурагдахад
+document.addEventListener("click", e => { if (e.target.closest(".tab,.sec")) setTimeout(polish, 120); });   // таб солиход
+polish();                                                                     // анх ачаалахад
 </script>
 </body>
 </html>
