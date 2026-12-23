@@ -1501,7 +1501,10 @@ _SRM = {}
 if os.path.exists(_srp):
     _sj = json.load(open(_srp, encoding="utf-8")); _SRM = _sj.get("missing", {})  # он бүрээр
     for y_, v_ in (_sj.get("years") or {}).items():
-        if v_.get("items"): _SRY[y_] = v_                                          # албан жагсаалтаар солино
+        for i_ in v_.get("items") or []:
+            if i_.get("recipients"): i_["sub"] = [{"n": r_.get("n"), "v": r_.get("v"), "reg": r_.get("reg")} for r_ in i_["recipients"]]   # дэд хүлээн авагчид → задаргаа
+            i_.pop("recipients", None)                                           # давхар өгөгдлийг хасна
+        if v_.get("items") or v_.get("total") is not None or y_ not in _SRY: _SRY[y_] = v_   # албан жагсаалт / нийт дүнгээр солино
 OUT_STATE["subs_rcp"] = {"years": _SRY, "missing": _SRM, "heat": _heat[:40],
     "heat_note": "Шилэн данс (маягт 1116, 5 сая ₮-өөс дээш гүйлгээ): сургууль, эмнэлэг зэрэг төсвийн байгууллагууд эдгээр станц, сүлжээнд төлсөн дулаан, цахилгааны төлбөр. Энэ нь улсын төсвийн татаас биш."}
 def _card(tree, paths):

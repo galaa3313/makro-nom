@@ -1835,35 +1835,43 @@ function subsSoe() {                                                       // Ү
 }
 function renderSubs(y) {
   const el = $("st-subs"), R = AN?.state?.subs_rcp; if (!el || !R) return;
-  const ys = Object.keys(R.years).sort().reverse(); SUBY = y || SUBY || ys[0];   // анхдагч = сүүлийн он
-  const Y = R.years[SUBY], soe = subsSoe(), bnF = v => fmt(v, 1) + " тэрбум ₮";
-  const it = (Y.items || []).filter(x => SUBT === "all" || x.type === SUBT).sort((a, b) => b.v - a.v);   // шүүсэн, их → бага
-  const typ = t => t === "state" ? '<span class="tag" style="background:var(--acc-soft,#e8f0ff);white-space:nowrap">төрийн өмчит</span>' : t === "private" ? '<span class="tag" style="white-space:nowrap">хувийн хэвшил</span>' : `<span class="tag">${esc(t || "сан")}</span>`;   // төрлийн шошго
+  const ys = Object.keys(R.years).sort().reverse(); SUBY = y || SUBY || ys.find(k => R.years[k].total != null) || ys[0];   // анхдагч = нийт дүнтэй сүүлийн он
+  const Y = R.years[SUBY], soe = subsSoe(), bnF = v => v == null ? "—" : fmt(v, 1) + " тэрбум ₮", T = Y.total;   // нэгж
+  const pc = v => T ? fmt(100 * v / T, 1) + "%" : "—";                     // нийтэд эзлэх хувь
+  const typ = t => `<span class="tag" style="white-space:nowrap${t === "state" ? ";background:var(--acc-soft,#e8f0ff)" : ""}">${{state: "төрийн өмчит", private: "хувийн хэвшил", fund: "сан (тэтгэвэр)"}[t] || esc(t || "—")}</span>`;   // төрлийн шошго
+  const it = (Y.items || []).filter(x => SUBT === "all" || x.type === SUBT || (SUBT === "state" && x.type === "fund")).sort((a, b) => b.v - a.v);   // шүүсэн, их → бага
   const un = (SUBT !== "private" ? Y.unitemized_state || 0 : 0) + (SUBT !== "state" ? Y.unitemized_private || 0 : 0);   // задлаагүй үлдэгдэл
-  const miss = Object.entries(R.missing || {}).map(([k, v]) => `${k}: ${esc(v)}`).join(" · ");   // олдоогүй онууд
+  const coLink = (n, r) => r && /^\d{7}$/.test(r) && !r.startsWith("9") ? `<a href="#" data-coreg="${esc(r)}" data-conm="${esc(n)}">${esc(n)}</a>` : esc(n);   // регистртэй бол Шилэн данс руу
+  const row = (x, i, pre) => `<tr data-subrow="${pre}${i}" style="cursor:${x.sub?.length ? "pointer" : "default"}"><td><b>${coLink(x.n, x.reg)}</b>${x.ministry || x.payer ? `<div class="sub" style="font-size:11.5px">${esc(x.ministry || x.payer)}</div>` : ""}${x.sub?.length ? ` <span class="gox">${x.sub.length} хүлээн авагч ▾</span>` : ""}</td><td>${typ(x.type)}</td><td class="n">${bnF(x.v)}</td><td class="n">${pre ? "" : pc(x.v)}</td></tr>` +
+    (x.sub?.length ? `<tr class="subx" data-subx="${pre}${i}" style="display:none"><td colspan="4"><div style="padding:4px 0 4px 14px">${x.sub.slice().sort((a, b) => b.v - a.v).map(r => `<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0"><span>${coLink(r.n, r.reg)}</span><span class="n">${bnF(r.v)}</span></div>`).join("")}<div class="sub" style="font-size:11.5px">Шилэн данс (маягт 1116, 5 сая ₮+) — нэр дээр дарж байгууллагын задаргааг харна</div></div></td></tr>` : "");   // мөр + нуугдсан дэд жагсаалт
+  const L = Y.local, li = (L?.items || []).filter(x => SUBT === "all" || x.type === SUBT).sort((a, b) => b.v - a.v);   // орон нутгийн татаас
+  const miss = Object.entries(R.missing || {}).filter(([k]) => /^\d{4}$/.test(k)).map(([k, v]) => `<b>${k}</b>: ${esc(v)}`).join("<br>");   // олдоогүй онууд
   el.innerHTML = `<div class="sub" style="margin:2px 0 4px"><b>Төрийн өмчит компанид олгосон татаас — он бүрээр</b> (ҮСХ, нэгдсэн төсөв, тэрбум ₮)</div><div id="st-subs-soe" style="height:190px"></div>
     <div class="st-per" style="margin-top:10px">${ys.map(k => `<button class="btn ${k === SUBY ? "pri" : ""}" aria-pressed="${k === SUBY}" data-suby="${k}">${k}</button>`).join("")}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">
-      <div class="kpi"><div class="sub">Нийт татаас ${SUBY}</div><b>${bnF(Y.total)}</b>${Y.plan ? `<div class="sub">төлөвлөгөө ${fmt(Y.plan, 1)} · ${why(fmt(100 * Y.total / Y.plan, 1) + "%", {t: "Татаасын гүйцэтгэл", k: "share", cur: Y.total, tot: Y.plan, base: "төлөвлөгөө", F: bnF, src: Y.src})}</div>` : ""}</div>
-      <div class="kpi"><div class="sub">Төрийн өмчит байгууллагад</div><b>${bnF(Y.state)}</b><div class="sub">${why(fmt(100 * Y.state / Y.total, 1) + "%", {t: "Төрийн өмчитэд очсон хувь", k: "share", cur: Y.state, tot: Y.total, base: "нийт татаас " + SUBY, F: bnF, src: Y.src})}</div></div>
-      <div class="kpi"><div class="sub">Хувийн хэвшилд</div><b>${bnF(Y.private)}</b><div class="sub">${why(fmt(100 * Y.private / Y.total, 1) + "%", {t: "Хувийн хэвшилд очсон хувь", k: "share", cur: Y.private, tot: Y.total, base: "нийт татаас " + SUBY, F: bnF, src: Y.src})}</div></div></div>
+      <div class="kpi"><div class="sub">Улсын төсвийн татаас ${SUBY}</div><b>${bnF(T)}</b>${Y.plan && T ? `<div class="sub">төлөвлөгөө ${fmt(Y.plan, 1)} · ${why(fmt(100 * T / Y.plan, 1) + "%", {t: "Татаасын гүйцэтгэл", k: "share", cur: T, tot: Y.plan, base: "төлөвлөгөө", F: bnF, src: Y.src})}</div>` : ""}</div>
+      <div class="kpi"><div class="sub">Төрийн өмчит байгууллагад</div><b>${bnF(Y.state)}</b><div class="sub">${Y.state != null && T ? why(pc(Y.state), {t: "Төрийн өмчитэд очсон хувь", k: "share", cur: Y.state, tot: T, base: "нийт татаас " + SUBY, F: bnF, src: Y.src}) : "задаргаа олдоогүй"}</div></div>
+      <div class="kpi"><div class="sub">Хувийн хэвшилд</div><b>${bnF(Y.private)}</b><div class="sub">${Y.private != null && T ? why(pc(Y.private), {t: "Хувийн хэвшилд очсон хувь", k: "share", cur: Y.private, tot: T, base: "нийт татаас " + SUBY, F: bnF, src: Y.src}) : "задаргаа олдоогүй"}</div></div>
+      ${L?.total != null ? `<div class="kpi"><div class="sub">Орон нутгийн төсвийн татаас</div><b>${bnF(L.total)}</b><div class="sub">аймаг, нийслэл (тусад нь)</div></div>` : ""}</div>
     <div class="st-per">${[["all", "Бүгд"], ["state", "Төрийн өмчит"], ["private", "Хувийн хэвшил"]].map(([k, l]) => `<button class="btn ${k === SUBT ? "pri" : ""}" aria-pressed="${k === SUBT}" data-subt="${k}">${l}</button>`).join("")}</div>
-    <div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч / зориулалт</th><th>Төрөл</th><th class="n">Дүн</th><th class="n">Хувь</th></tr>
-    ${it.map((x, i) => `<tr data-subi="${i}" style="cursor:${x.sub || x.reg ? "pointer" : "default"}"><td><b>${esc(x.n)}</b>${x.ministry ? `<div class="sub" style="font-size:11.5px">${esc(x.ministry)}</div>` : ""}${x.sub ? ' <span class="gox">задлах ›</span>' : ""}${x.reg ? ' <span class="gox">байгууллага ›</span>' : ""}</td><td>${typ(x.type)}</td><td class="n">${bnF(x.v)}</td><td class="n">${fmt(100 * x.v / Y.total, 1)}%</td></tr>`).join("")}
-    ${un > 0 ? `<tr><td><b>Тайланд хүлээн авагчаар задлаагүй</b><div class="sub" style="font-size:11.5px">Албан тайланд байгууллагын нэр, дүн байхгүй — зохиож нөхөөгүй</div></td><td><span class="tag">⚠ задлаагүй</span></td><td class="n">${bnF(un)}</td><td class="n">${fmt(100 * un / Y.total, 1)}%</td></tr>` : ""}</table></div>
-    <p class="sub" style="font-size:12px">Эх сурвалж: ${esc(Y.src || "")}. ${esc(Y.scope || "")}${miss ? `<br>⚠ Албан мэдээлэл олдоогүй онууд: ${miss}` : ""}</p>
+    <h4 style="margin:10px 0 4px">Улсын төсвөөс — хүлээн авагчаар</h4>
+    ${it.length || un ? `<div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч / зориулалт</th><th>Төрөл</th><th class="n">Дүн</th><th class="n">Хувь</th></tr>
+    ${it.map((x, i) => row(x, i, "")).join("")}
+    ${un > 0 ? `<tr><td><b>Тайланд хүлээн авагчаар задлаагүй</b><div class="sub" style="font-size:11.5px">Албан тайланд байгууллагын нэр, дүн байхгүй — зохиож нөхөөгүй</div></td><td><span class="tag">⚠ задлаагүй</span></td><td class="n">${bnF(un)}</td><td class="n">${pc(un)}</td></tr>` : ""}</table></div>` : `<p class="sub">⚠ ${SUBY} онд хүлээн авагчаар задаргаа албан эх сурвалжид олдоогүй.</p>`}
+    <p class="sub" style="font-size:12px">Эх сурвалж: ${esc(Y.src || "")}${Y.note ? " · " + esc(Y.note) : ""}${Y.scope ? " · " + esc(Y.scope) : ""}</p>
+    ${li.length ? `<details class="les"><summary>🚌 Орон нутгийн төсвөөс (аймаг, нийслэл) — ${li.length} хүлээн авагч</summary><div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч</th><th>Төрөл</th><th class="n">Дүн</th><th></th></tr>${li.map((x, i) => row(x, i, "L")).join("")}</table></div><p class="sub" style="font-size:12px">${esc(L.items_note || "")} · ${esc(L.src || "")}</p></details>` : ""}
+    ${miss ? `<details class="les"><summary>⚠ Мэдээлэл дутуу онууд</summary><p class="sub">${miss}</p></details>` : ""}
     <details class="les"><summary>🔥 Дулааны станц, цахилгаан түгээх компаниуд — төсвийн байгууллагуудын төлбөр (Шилэн данс)</summary>
       <p class="sub">${esc(R.heat_note)} Нэр дээр дарахад тухайн байгууллагын жил бүрийн задаргаа нээгдэнэ.</p>
       <div class="tscroll"><table class="ttb"><tr><th>Байгууллага</th>${["2022", "2023", "2024", "2025", "2026"].map(y => `<th class="n">${y}</th>`).join("")}<th class="n">Нийт</th></tr>
-      ${(R.heat || []).map(h => `<tr><td><a href="#" data-coreg="${esc(h.r)}" data-conm="${esc(h.n)}">${esc(h.n)}</a></td>${["2022", "2023", "2024", "2025", "2026"].map(y => `<td class="n">${h.y?.[y] != null ? fmt(h.y[y], 1) : "—"}</td>`).join("")}<td class="n"><b>${fmt(h.v, 1)}</b></td></tr>`).join("")}</table></div>
+      ${(R.heat || []).map(h => `<tr><td>${coLink(h.n, h.r)}</td>${["2022", "2023", "2024", "2025", "2026"].map(y => `<td class="n">${h.y?.[y] != null ? fmt(h.y[y], 1) : "—"}</td>`).join("")}<td class="n"><b>${fmt(h.v, 1)}</b></td></tr>`).join("")}</table></div>
       <p class="sub" style="font-size:12px">тэрбум ₮ · Шилэн данс, маягт 1116 (5 сая ₮-өөс дээш гүйлгээ)</p></details>`;
   if (soe.length) barSvg($("st-subs-soe"), soe.map(x => x[0]), [{name: "Төрийн өмчит компанид олгох татаас", y: soe.map(x => x[1]), color: "var(--bad)"}], {h: 190, unit: " тэрбум ₮", dec: 0});   // он бүрийн багана
   el.querySelectorAll("[data-suby]").forEach(b => b.onclick = () => renderSubs(b.dataset.suby));   // он солих
   el.querySelectorAll("[data-subt]").forEach(b => b.onclick = () => { SUBT = b.dataset.subt; renderSubs(); });   // төр/хувь шүүх
-  el.querySelectorAll("[data-subi]").forEach(r => r.onclick = () => { const x = it[+r.dataset.subi];   // мөр дээр дарахад
-    if (x.reg) return coDetail(x.reg, x.n);                                // байгууллагын задаргаа
-    if (x.sub) drillOpen({n: x.n, v: x.v, c: x.sub, F: bnF}, bnF); });     // дэд задаргаа
-  el.querySelectorAll("[data-coreg]").forEach(a => a.onclick = e => { e.preventDefault(); coDetail(a.dataset.coreg, a.dataset.conm); });   // Шилэн данс
+  el.querySelectorAll("[data-subrow]").forEach(r => r.onclick = e => { if (e.target.closest("a")) return;   // холбоос бол алгасна
+    const x = el.querySelector(`[data-subx="${r.dataset.subrow}"]`); if (x) x.style.display = x.style.display === "none" ? "" : "none"; });   // дэд жагсаалт нээх/хаах
+  el.querySelectorAll("[data-coreg]").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); coDetail(a.dataset.coreg, a.dataset.conm); });   // Шилэн дансны задаргаа
 }
 var STRUCT_ROWS = {};                                                      // картын мөрүүд (задлахад)
 let locSort = ["exp", -1];
