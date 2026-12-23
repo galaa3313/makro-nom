@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4 (SHA-аар бэхэлсэн)
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5 (SHA-аар бэхэлсэн)
         with: { python-version: "3.12" }
       - run: pip install requests
       # Каталогийг 7 хоногт нэг шинэчилнэ (шинэ хүснэгт, шинэчилсэн огноо)
@@ -29,16 +29,20 @@ jobs:
         run: |
           if [ -z "$(find data/catalog.json -mtime -7 2>/dev/null)" ]; then python scripts/catalog.py; else echo "каталог шинэ"; fi
       - name: Архивлах
-        run: python scripts/archive_nso.py --max-tables "${{ github.event.inputs.max_tables || '120' }}" --max-minutes 50
+        env: { MAXT: "${{ github.event.inputs.max_tables || '120' }}" }  # оролтыг орчны хувьсагчаар
+        run: |
+          case "$MAXT" in (*[!0-9]*|"") echo "max_tables зөвхөн тоо"; exit 1;; esac  # зөвхөн тоо зөвшөөрнө
+          python scripts/archive_nso.py --max-tables "$MAXT" --max-minutes 50
       # zip-ийг «nso-archive» release-д хавсаргана (репог томруулахгүй)
       - name: Release-д байршуулах
-        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN }}", AREPO: "galaa3313/makro-archive" }  # зөвхөн хаалттай архив (токенгүй бол зогсоно)
         run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::ARCHIVE_TOKEN алга — нээлттэй репо руу хадгалахгүй, зогсов"; exit 1; }  # fail-closed
           ls archive_out/*.zip >/dev/null 2>&1 || { echo "шинэ zip алга"; exit 0; }
           gh release view -R "$AREPO" nso-archive >/dev/null 2>&1 || gh release create -R "$AREPO" nso-archive --title "ҮСХ архив" --notes "data.1212.mn-ийн бүх хүснэгтийн архив. Хүснэгт бүр: .csv (өгөгдөл) + .meta.json (2 хэлээр нэр, утгууд). Явц: data/archive/nso_state.json"
           gh release upload -R "$AREPO" nso-archive archive_out/*.zip --clobber
       - name: Явцын хуудас
-        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN }}", AREPO: "galaa3313/makro-archive" }  # зөвхөн хаалттай архив (токенгүй бол зогсоно)
         run: python scripts/archive_status.py
       - name: Явцыг хадгалах
         run: |
@@ -54,20 +58,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4 (SHA-аар бэхэлсэн)
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5 (SHA-аар бэхэлсэн)
         with: { python-version: "3.12" }
       - run: pip install requests
       - name: Монголбанк архивлах
         run: python scripts/archive_mb.py
       - name: Release-д байршуулах
-        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN }}", AREPO: "galaa3313/makro-archive" }  # зөвхөн хаалттай архив (токенгүй бол зогсоно)
         run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::ARCHIVE_TOKEN алга — нээлттэй репо руу хадгалахгүй, зогсов"; exit 1; }  # fail-closed
           ls archive_out/*.zip >/dev/null 2>&1 || { echo "zip алга"; exit 0; }
           gh release view -R "$AREPO" mb-archive >/dev/null 2>&1 || gh release create -R "$AREPO" mb-archive --title "Монголбанк архив" --notes "stat.mongolbank.mn-ийн бүх тайлан, сар бүр бүтнээр. Тайлан бүр: .csv + .meta.json"
           gh release upload -R "$AREPO" mb-archive archive_out/*.zip --clobber
       - name: Явцын хуудас
-        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN }}", AREPO: "galaa3313/makro-archive" }  # зөвхөн хаалттай архив (токенгүй бол зогсоно)
         run: python scripts/archive_status.py
       - name: Явцыг хадгалах
         run: |
@@ -86,23 +91,24 @@ jobs:
       matrix: { shard: [0, 1, 2] }                 # 3 ажилтан зэрэг (тус бүр секундэд 1 хүсэлт)
     concurrency: { group: "shilen-${{ matrix.shard }}", cancel-in-progress: false }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4 (SHA-аар бэхэлсэн)
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5 (SHA-аар бэхэлсэн)
         with: { python-version: "3.12" }
       - run: pip install requests
       - name: Шилэн данс архивлах
         # Бөөнөөр: нэг хүсэлтээр бүх байгууллагын нэг маягт/сар/бүлэг (хуучин 1-1-ээр асуудаг аргаас ~100× хурдан)
         run: python scripts/archive_shilen_bulk.py --max-minutes 40 --shard ${{ matrix.shard }} --shards 3
       - name: Release-д байршуулах
-        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN }}", AREPO: "galaa3313/makro-archive" }  # зөвхөн хаалттай архив (токенгүй бол зогсоно)
         run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::ARCHIVE_TOKEN алга — нээлттэй репо руу хадгалахгүй, зогсов"; exit 1; }  # fail-closed
           ls archive_out/*.zip >/dev/null 2>&1 || { echo "zip алга"; exit 0; }
           # Нэг release-д 1000 хүртэл файл → сар бүр шинэ release (цаг тутам ≤744 zip)
           TAG="shilendans-archive-$(date -u +%Y-%m)"
           gh release view -R "$AREPO" "$TAG" >/dev/null 2>&1 || gh release create -R "$AREPO" "$TAG" --title "Шилэн данс архив $(date -u +%Y-%m)" --notes "shilendans.gov.mn — байгууллага бүрийн 5 сая₮+ гүйлгээ, батлагдсан төсөв, худалдан авалт, хандив. Файл бүр: маягт/он/татсан_огноо.csv"
           gh release upload -R "$AREPO" "$TAG" archive_out/*.zip --clobber
       - name: Явцын хуудас
-        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN }}", AREPO: "galaa3313/makro-archive" }  # зөвхөн хаалттай архив (токенгүй бол зогсоно)
         run: python scripts/archive_status.py
       - name: Явцыг хадгалах
         run: |
@@ -116,9 +122,9 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.source == 'status'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4 (SHA-аар бэхэлсэн)
       - name: Явцын хуудас
-        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN || github.token }}", AREPO: "${{ secrets.ARCHIVE_TOKEN != '' && 'galaa3313/makro-archive' || github.repository }}" }
+        env: { GH_TOKEN: "${{ secrets.ARCHIVE_TOKEN }}", AREPO: "galaa3313/makro-archive" }  # зөвхөн хаалттай архив (токенгүй бол зогсоно)
         run: python scripts/archive_status.py
       - name: Хадгалах
         run: |
@@ -134,7 +140,7 @@ jobs:
     if: needs.nso.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4 (SHA-аар бэхэлсэн)
         with: { ref: main }
       - name: Үлдсэн байвал дараагийн ээлж
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -147,7 +153,7 @@ jobs:
     if: needs.shilen.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4 (SHA-аар бэхэлсэн)
         with: { ref: main }
       - name: Үлдсэн байвал дараагийн ээлж
         env: { GH_TOKEN: "${{ github.token }}" }

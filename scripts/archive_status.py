@@ -20,7 +20,7 @@ def load(n):
 def rel_size(prefix):
     """Нэр нь prefix-ээр эхэлсэн бүх release-ийн нийт хэмжээ (MB) ба файлын тоо."""
     try:
-        repo = os.environ.get("AREPO") or "galaa3313/makro-nom"                    # архивын репо (private бол makro-archive)
+        repo = os.environ.get("AREPO") or "galaa3313/makro-archive"                    # архивын репо (private бол makro-archive)
         out = subprocess.run(["gh", "api", f"repos/{repo}/releases?per_page=100", "--jq",
                               f'[.[]|select(.tag_name|startswith("{prefix}"))|.assets[]|.size]|[add, length]'],
                              capture_output=True, text=True, timeout=60).stdout
