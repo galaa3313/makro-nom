@@ -638,7 +638,7 @@
   <div class="sub" id="dm-sub"></div>
   <div id="dm-cards" class="live" style="margin:10px 0"></div>
   <div class="card"><h3 style="font-size:16px">🧭 Гол дүгнэлт</h3><ol id="dm-ins" class="top5"></ol></div>
-  <div class="card"><h3 style="font-size:16px">📈 Хүн ам: өнгөрсөн ба ирээдүй (2050 хүртэл)</h3><div id="dm-line" style="overflow-x:auto"></div>
+  <div class="card"><h3 style="font-size:16px">📈 Хүн ам: өнгөрсөн ба ирээдүй (2050 хүртэл)</h3><div id="dm-line"></div>
     <p class="sub">Хатуу шугам = бодит (ҮСХ), тасархай = ҮСХ-ны албан ёсны төсөөлөл. Ногоон = хотын хүн ам.</p></div>
   <div class="card"><h3 style="font-size:16px">🔺 Насны пирамид (<span id="dm-pyr-y"></span>)</h3><div id="dm-pyr"></div>
     <details class="box" style="font-size:13px"><summary><b>Пирамидыг хэрхэн унших вэ?</b></summary><p>Зүүн = эрэгтэй, баруун = эмэгтэй, доороос дээш = залуугаас ахмад руу. Доод хэсэг нарийсах = төрөлт буурч байна → 15–20 жилийн дараа ажиллах хүч цөөрнө. Дээд хэсэг өргөсөх = ахмад нэмэгдэнэ → тэтгэврийн зардал өснө.</p></details></div>
@@ -1142,7 +1142,7 @@ $("live-btn").onclick = async () => { $("live-btn").textContent = "…"; const o
 renderLive(); refreshLive();
 
 // Харагдаж буй шугаман графикуудыг дахин зурна (өргөн өөрчлөгдсөн бол л)
-function redrawLC() { LCH.forEach(e => { if (e.offsetParent && e.clientWidth && Math.abs(e.clientWidth - (e._w || 0)) > 4) { e._w = e.clientWidth; lineChart(e, ...e._args); } }); }
+function redrawLC() { LCH.forEach(e => { if (e.offsetParent && e.clientWidth && Math.abs(e.clientWidth - (e._w || 0)) > 4) { e._w = e.clientWidth; e._draw ? e._draw() : lineChart(e, ...e._args); } }); }   // _draw байвал тусгай графикийг дахин зурна
 let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(redrawLC, 150); });   // цонхны хэмжээ өөрчлөгдөхөд
 // ===== 7. Табууд =====
 // Хэсэг (дээд мөр): тухайн хэсгийн дэд табуудыг л харуулна; хэсэг дээр дарахад сүүлд нээсэн дэд таб нээгдэнэ
@@ -2090,6 +2090,33 @@ function renderHH() {
   $("hh-leg").innerHTML = cats.map((k, ci) => `<span style="display:inline-block;margin:2px 8px 2px 0"><i style="display:inline-block;width:10px;height:10px;background:${PAL[ci % PAL.length]};border-radius:2px"></i> ${esc(k)}</span>`).join("");
 }
 
+// Хүн амын түүх+төсөөллийн графикийг контейнерийн жинхэнэ өргөнөөр зурна
+function popLine(el, D) {
+  if (!el._lc) { el._lc = 1; LCH.push(el); }                                 // дахин зурах жагсаалтад бүртгэнэ
+  el._draw = () => popLine(el, D);                                           // хэмжээ өөрчлөгдөхөд дахин зурах функц
+  const all = [...D.hist, ...D.proj].map(x => [+x[0], x[1]]);               // бүх цэг (бодит + төсөөлөл)
+  const y0 = Math.min(...all.map(x => x[0])), y1 = Math.max(...all.map(x => x[0]));   // эхний ба сүүлийн он
+  const W = Math.max(300, el.clientWidth || 700);                            // пикселийн өргөн
+  const H = Math.round(Math.min(320, Math.max(220, W * 0.34)));              // өндөр өргөнөөс хамаарна
+  const L = 50, R = 14, T = 26, B = 24;                                      // захын зай
+  const vmax = Math.max(...all.map(x => x[1])) * 1.08;                       // дээд утга (бага зай үлдээнэ)
+  const X = y => L + (W - L - R) * (y - y0) / (y1 - y0);                     // он → x пиксел
+  const Y = v => H - B - (H - T - B) * v / vmax;                             // хүн ам → y пиксел
+  const path = a => a.map((p, i) => `${i ? "L" : "M"}${X(+p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");   // шугамын зам
+  let s = `<svg width="${W}" height="${H}" style="display:block;font:12px Inter Variable,Inter,system-ui,sans-serif">`;   // хэмжээг тогтмол пикселээр
+  [0, 1, 2, 3, 4, 5, 6].forEach(m => { const v = m * 1e6; if (v > vmax) return;   // сая тутамд хэвтээ шугам
+    s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="currentColor" opacity=".6">${m} сая</text>`; });
+  const step = W < 420 ? 20 : 10;                                             // нарийн дэлгэцэнд 20 жил тутам
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step)              // оны шошго
+    s += `<text x="${X(y)}" y="${H - 6}" text-anchor="${X(y) > W - 30 ? "end" : X(y) < L + 20 ? "start" : "middle"}" fill="currentColor" opacity=".6">${y}</text>`;
+  s += `<path d="${path(D.urban_hist)}" fill="none" stroke="#2e9e5b" stroke-width="2"/><path d="${path(D.hist)}" fill="none" stroke="#2a78d6" stroke-width="2.5"/>`;   // хот (ногоон), бодит (цэнхэр)
+  s += `<path d="${path(D.proj)}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-dasharray="5 4"/>`;   // төсөөлөл (тасархай)
+  const pe = D.proj[D.proj.length - 1];                                      // сүүлийн төсөөллийн цэг
+  if (pe) s += `<text x="${X(+pe[0]) - 4}" y="${Y(pe[1]) - 8}" text-anchor="end" fill="#2a78d6" font-weight="700" font-size="13">${pe[0]}: ${fmt(pe[1] / 1e6, 2)} сая</text>`;   // 2050 оны шошго
+  el.innerHTML = s + "</svg>";                                               // зурна
+  el._w = el.clientWidth;                                                    // зурсан өргөнийг санана
+}
+
 // ===== 17. Хүн ам зүй: картууд, түүх+төсөөлөл, пирамид, өрхийн төсөв =====
 function renderDemo() {
   const D = AN?.demo; if (!D?.pop) return;
@@ -2106,18 +2133,8 @@ function renderDemo() {
     c("Хараат байдал", fmt(D.dep, 0), `100 ажиллах насны хүнд (хүүхэд ${fmt(D.dep_child, 0)}, ахмад ${fmt(D.dep_old, 0)})`),
   ].join("");
   $("dm-ins").innerHTML = (D.insights || []).map(x => `<li>${esc(x)}</li>`).join("");
-  // Түүх + төсөөлөл (SVG шугам)
-  const all = [...D.hist, ...D.proj].map(x => [+x[0], x[1]]), y0 = Math.min(...all.map(x => x[0])), y1 = Math.max(...all.map(x => x[0]));
-  const vmax = Math.max(...all.map(x => x[1])) * 1.05, W = 440, H = 230, L = 46;
-  const X = y => L + (W - L - 10) * (y - y0) / (y1 - y0), Y = v => H - 20 - (H - 40) * v / vmax;
-  const path = a => a.map((p, i) => `${i ? "L" : "M"}${X(+p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
-  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;font:12px Inter Variable,Inter,system-ui,sans-serif">`;
-  [0, 1, 2, 3, 4, 5].forEach(m => { const v = m * 1e6; if (v > vmax) return; s += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end" fill="currentColor" opacity=".6">${m} сая</text>`; });
-  for (let y = Math.ceil(y0 / 10) * 10; y <= y1; y += 10) s += `<text x="${X(y)}" y="${H - 4}" text-anchor="${X(y) > W - 30 ? "end" : X(y) < L + 20 ? "start" : "middle"}" fill="currentColor" opacity=".6">${y}</text>`;   // захын онуудыг дотогш нь зэрэгцүүлж тасрахгүй болгоно
-  s += `<path d="${path(D.urban_hist)}" fill="none" stroke="#2e9e5b" stroke-width="2"/><path d="${path(D.hist)}" fill="none" stroke="#2a78d6" stroke-width="2.5"/>`;
-  s += `<path d="${path(D.proj)}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-dasharray="5 4"/>`;
-  const pe = D.proj[D.proj.length - 1]; if (pe) s += `<text x="${X(+pe[0]) - 4}" y="${Y(pe[1]) - 6}" text-anchor="end" fill="#2a78d6" font-weight="700">${pe[0]}: ${fmt(pe[1] / 1e6, 2)} сая</text>`;
-  $("dm-line").innerHTML = s + "</svg>";
+  // Түүх + төсөөлөл (SVG шугам) — жинхэнэ пикселийн өргөнөөр зурна, үсэг томрохгүй
+  popLine($("dm-line"), D);
   // Насны пирамид
   const P = D.pyr; $("dm-pyr-y").textContent = P.year;
   const pm = Math.max(...P.rows.flatMap(r => [r[1] || 0, r[2] || 0])) || 1;
