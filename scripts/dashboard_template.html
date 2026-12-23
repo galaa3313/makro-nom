@@ -710,7 +710,8 @@ function b64ToBlob(b64, type) {                                           // bas
 }
 
 // ===== 3. Толгой ба KPI =====
-$("upd").textContent = `Шинэчилсэн: ${MODEL.updated.replace("T", " ")} · өгөгдөл ${MODEL.as_of} хүртэл`;
+const fmtUpd = t => { const x = String(t || ""); return x ? x.replace("T", " ").slice(0, 16) + (/\+08:?00$/.test(x) ? " (УБ цаг)" : "") : "—"; };  // огноо-цагийг «2026-12-23 10:57 (УБ цаг)» хэлбэрт
+$("upd").textContent = `Загвар тооцсон: ${fmtUpd(MODEL.updated)} · өгөгдөл ${MODEL.as_of} хүртэл`;
 const mrow = MODEL.backtest.find(b => b["арга"].startsWith("4")) || {};
 const drow = MODEL.backtest.find(b => b["арга"].startsWith("5")) || {};
 const kpis = [
@@ -1026,7 +1027,7 @@ function renderLive() {
   document.querySelectorAll(".ind").forEach(b => b.onclick = () => openInd(+b.dataset.i));
   const age = (Date.now() - new Date(m.updated)) / 864e5;                // хэдэн өдрийн өмнө
   $("live-dot").classList.toggle("old", age > 3);
-  $("live-sub").textContent = `Сүүлд татсан: ${m.updated.replace("T", " ")} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
+  $("live-sub").textContent = `Сүүлд татсан: ${fmtUpd(m.updated)} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
 }
 
 // ----- Дэлгэрэнгүй цонх (sheet) -----
@@ -1185,7 +1186,7 @@ const LV = {hiih: "✅ Хийх", anhaar: "⚠ Анхаар", bitgii: "⛔ Бү�
 const MNM = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 function renderAdvice(f = "all") {
   if (!AN?.advice) return;
-  $("adv-sub").textContent = `Шинэчилсэн: ${AN.updated.replace("T", " ")} · бүх тоо өгөгдөл шинэчлэгдэх бүрт автоматаар дахин тооцогдоно`;
+  $("adv-sub").textContent = `Дүгнэлт тооцсон: ${fmtUpd(AN.updated)} · өгөгдөл ${MODEL.as_of} хүртэл · бүх тоо өгөгдөл шинэчлэгдэх бүрт автоматаар дахин тооцогдоно`;
   $("adv-top").innerHTML = AN.advice_top.map(x => `<li>${esc(x)}</li>`).join("");
   // Салбарын шүүлтүүр товчнууд
   $("adv-filter").innerHTML = `<button class="btn ${f === "all" ? "pri" : ""}" onclick="renderAdvice('all')">Бүх салбар</button>` +
@@ -1828,7 +1829,7 @@ const SHTOP = /*SHTOP*/{};
 const SUPTOP = /*SUPTOP*/{};
 const ODS = /*ODS*/{};   // opendata.mn (Засгийн газрын нээлттэй өгөгдөл) — товч дүн   // Шилэн данс: эхний 100 нийлүүлэгч (бүгдийг хайхад data/shilen_suppliers.json-ийг дуудна)
 const B27 = /*B27*/{};                                                    // data/budget2027.json (2027 оны батлагдсан төсөв)                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
-const TABN = {dash: "📊 Дашбоард", adv: "💡 Зөвлөмж", state: "🇲🇳 Улсын санхүү", tender: "📋 Тендер", mps: "🏛 УИХ гишүүд", prices: "🛒 Үнэ", prob: "🎲 Магадлал, хүү", fin: "🏦 Зээл, өр, төсөв", house: "🏠 Байр", pop: "👥 Хүн ам, цалин", ex: "📈 Өгөгдөл судлаач", docs: "📄 Арга зүй"};
+const TABN = Object.fromEntries([...document.querySelectorAll(".tab[data-p]")].map(b => [b.dataset.p, b.textContent.trim()]));  // табын нэрийг цэснээс шууд авна → нэр хаа сайгүй ижил
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
 const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
 const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span>`;               // түвшний шошго
@@ -1904,6 +1905,10 @@ const INTRO = {
   house: ["Орон сууцны үнэ дүүргээр, бодит (инфляцыг хассан) өсөлт.", "Нэрлэсэн өсөлт инфляцаас бага бол байр бодитоор хямдарч байна гэсэн үг. Ипотекийн хүүтэй харьцуулж авах/зарах шийдвэрээ үнэл."],
   pop: ["Монголд хэдэн хүн, хаана амьдарч, хэрхэн өөрчлөгдөж байна — цалин, өрхийн орлоготой нь.", "Бодит цалин = цалингийн өсөлт − инфляц. Аймгийн хүн амын шилжилт нь байр, ажлын байрны эрэлтийг тодорхойлно."],
   tender: ["Төрийн тендерт оролцох бүрдүүлэлт алхам алхмаар + салбар бүрийн сүүлийн зарлал.", "Шалгах хуудсыг тендер бүрт ашиглана. Тоо, хувь нь Сангийн яамны жишиг загвараас; тухайн тендерийн ТӨХ-ийг эцсийн эх сурвалж гэж үзнэ. Энэ нь хуулийн зөвлөгөө биш."],
+  state: ["Улсын төсөв: орлого хаанаас орж, зарлага хаашаа гардаг, өр хэд вэ.", "Мөр бүрийг дарж дэд хэсэг рүү задална. Тоо бүр Сангийн яам, ҮСХ, УИХ-ын батлагдсан хуулийн албан файлаас. «Төлөвлөгөө» ба «гүйцэтгэл»-ийг ялгаж уншаарай."],  // Улсын санхүү табын тайлбар
+  mps: ["УИХ-ын гишүүд өөрсдөө мэдүүлсэн хөрөнгө, орлого — нэг дор, харьцуулж болохоор.", "Мэдээлэл бүгд гишүүний ХАСХОМ-д гаргасан албан мэдүүлэг ба parliament.mn-ээс. Мэдүүлэг бол буруутгал биш; өөрчлөлтийн шалтгааныг эх мэдүүлгээс шалгана уу."],  // УИХ гишүүд табын тайлбар
+  docs: ["Таамаг, магадлалыг хэрхэн тооцдог вэ — томьёо ба түүхэн шалгалт.", "Загвар бүрийг зөвхөн тухайн үед мэдэгдэж байсан өгөгдлөөр өнгөрсөнд туршиж, алдааг (RMSE) энгийн аргуудтай харьцуулсан. Алдаа бага байх тусам загвар найдвартай."],  // Арга зүй табын тайлбар
+  code: ["Сайтын өгөгдөл татах, тооцоолох кодыг нээлттэй харах, хуулж ашиглах.", "Файлаа сонгоход код гарч ирнэ. Бүх өгөгдлийг албан эх сурвалжаас (Монголбанк, ҮСХ, Сангийн яам г.м.) автоматаар татдаг."],  // Код ба API табын тайлбар
   ex: ["ҮСХ, Монголбанкны 50 гаруй хүснэгтийг өөрөө шүүж, график зурж, таамаг гаргах.", "Хүснэгтээ сонгоод хэмжээс (бараа, аймаг)-ээ шүүнэ. CSV/PNG татаж болно. Өгөгдөл ажлын өдөр бүр автоматаар шинэчлэгдэнэ."],
 };
 Object.entries(INTRO).forEach(([p, [s, m]]) => {
@@ -2266,7 +2271,7 @@ function renderHome() {
   ];
   $("home-kpi").innerHTML = K.map(([k, v, t, p]) => `<div class="kpi" data-go="${p}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${t}</div></div>`).join("");
   $("home-kpi").querySelectorAll("[data-go]").forEach(e => e.onclick = () => goTab(e.dataset.go));
-  $("home-upd").textContent = `Шинэчилсэн: ${(M.updated || "").replace("T", " ").slice(0, 16)} · картыг дарж дэлгэрэнгүйг харна`;
+  $("home-upd").textContent = `Шинэчилсэн: ${fmtUpd(M.updated)} · картыг дарж дэлгэрэнгүйг харна`;
   // Ханшийн таамаг: загварын төв утга + магадлал
   const P = (AN?.fx_prob || []), base = M.fx?.usd;
   $("home-fc").innerHTML = P.length ? `<h3 style="font-size:16px;margin-bottom:4px">🔮 Төгрөгийн ханшийн таамаг (1 USD)</h3>
@@ -2350,7 +2355,7 @@ if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт</b>
  renderFuel(); drawFuelChart(); renderFuelCost(); fuelGap('petrol'); renderDiesel(); renderProb(12); renderPolicy(); drawMacroChart(); renderHouse(); renderPop();
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
-$("docs-view").innerHTML = DOCS;
+$("docs-view").insertAdjacentHTML("beforeend", DOCS);  // арга зүйг танилцуулгын (ℹ️) доор нэмнэ, дарж арилгахгүй
 
 // ===== Цайвар / бараан горим =====
 // Дарах бүрт: Авто → Цайвар → Бараан → Авто. Сонголтыг хөтөчид хадгална.
