@@ -821,7 +821,8 @@ function lineChart(el, xs, series, opt = {}) {
   const W = Math.max(300, el.clientWidth || 900);                         // жинхэнэ пикселийн өргөн → үсэг томрохгүй
   const H = Math.round(Math.min(340, Math.max(220, W * 0.36)));           // өндөр: өргөнөөс хамаарна
   const all = series.flatMap(s => s.y).concat(opt.extra || []).filter(v => v != null);
-  const TK = niceTicks(Math.min(...all), Math.max(...all)); let lo = TK[0], hi = TK.at(-1);   // тэнхлэгийн «гоё» тоонууд
+  let mn0 = Math.min(...all), mx0 = Math.max(...all); if (!(mx0 > mn0)) { mn0 -= 1; mx0 += 1; }   // бүх утга ижил (жишээ нь 0) бол хүрээг тэлнэ — NaN-аас сэргийлнэ
+  const TK = niceTicks(mn0, mx0); let lo = TK[0], hi = TK.at(-1);         // тэнхлэгийн «гоё» тоонууд
   const lab = v => fmt(v, opt.dec || 0);                                  // тэнхлэгийн тэмдэг
   const L = 14 + 7.2 * Math.max(...TK.map(v => lab(v).length)), R = 14, T = 10, B = 26;  // зүүн зай = хамгийн урт тоо
   const n = xs.length + (opt.extraX || 0);
