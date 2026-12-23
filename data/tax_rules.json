@@ -1,0 +1,240 @@
+{
+ "_тайлбар": "«Миний татвар» тооцоолуурын тогтмолууд. Мөнгөн дүн ₮. verified=true зөвхөн судлаачийн тэмдэглэлд ✅ гэсэн утгад. verified=false бол UI-д «⚠ урьдчилсан» гэж харуулна. null = албан эх сурвалжаас олдоогүй (тоо зохиоогүй).",
+ "note": "Татварын дүрмийг албан эх сурвалжаас (МТА, УИХ, Засгийн газар, ХНХЯ, ЭМДЕГ) авсан. 2027 оны 0%-ийн босгыг Засгийн газрын мэдэгдлээр оруулсан, хуулийн зүйл заалтыг шалгаж байна. 2028 оны 1% нь Засгийн газрын зорилт бөгөөд батлагдаагүй. legalinfo.mn-ийн хуулийн эх текстийг хүн шалгаж батлах хүртэл урьдчилсан.",
+ "updated": "2026-12-24",
+ "sources_doc": [
+  "docs/research/2026-12-23-cycle3.md",
+  "docs/research/2026-12-23-sources.md"
+ ],
+ "pit": {
+  "_тайлбар": "ХХОАТ — жилийн, НДШ хассан цалингийн орлогын шатлал. to=null бол дээд хязгааргүй.",
+  "law_amendment_passed": {
+   "date": "2026-06-26",
+   "verified": true,
+   "source_url": "https://parliament.mn/uploads/richtext/pdfs/25fdbc3b7a7d459d9b35a31afa17f548.pdf",
+   "_тайлбар": "УИХ ХХОАТ-ын нэмэлт, өөрчлөлтийг эцэслэн баталсан (86-аас 74)."
+  },
+  "2026": {
+   "status": "in_force",
+   "period": "annual",
+   "effective_verified": false,
+   "_тайлбар": "Хуулийн 21.1 (2023-оос мөрдөж буй). Нэмэлт өөрчлөлт 2027-оос хэрэгжих тул 2026 онд хэвээр бололтой — хүчин төгөлдөр болох огноог хуулийн текстээр батлаагүй.",
+   "brackets": [
+    {
+     "from": 0,
+     "to": 120000000,
+     "rate_pct": 10,
+     "verified": true,
+     "source_url": "https://mta.gov.mn/files/pdf/lhzoonk45qs//67b30afbbf86de42cc0553c7.pdf",
+     "base_tax": 0
+    },
+    {
+     "from": 120000000,
+     "to": 180000000,
+     "rate_pct": 15,
+     "verified": true,
+     "source_url": "https://mta.gov.mn/files/pdf/lhzoonk45qs//67b30afbbf86de42cc0553c7.pdf",
+     "base_tax": 12000000
+    },
+    {
+     "from": 180000000,
+     "to": null,
+     "rate_pct": 20,
+     "verified": true,
+     "source_url": "https://mta.gov.mn/files/pdf/lhzoonk45qs//67b30afbbf86de42cc0553c7.pdf",
+     "base_tax": 21000000
+    }
+   ],
+   "credits_annual": {
+    "_тайлбар": "Хуулийн 23.1 — жилийн татварын хөнгөлөлт, жилийн орлогын бүлгээр.",
+    "verified": true,
+    "source_url": "https://mta.gov.mn/files/pdf/lhzoonk45qs//67b30afbbf86de42cc0553c7.pdf",
+    "bands": [
+     {
+      "from": 0,
+      "to": 6000000,
+      "credit": 240000
+     },
+     {
+      "from": 6000000,
+      "to": 12000000,
+      "credit": 216000
+     },
+     {
+      "from": 12000000,
+      "to": 18000000,
+      "credit": 192000
+     },
+     {
+      "from": 18000000,
+      "to": 24000000,
+      "credit": 168000
+     },
+     {
+      "from": 24000000,
+      "to": 30000000,
+      "credit": 144000
+     },
+     {
+      "from": 30000000,
+      "to": 36000000,
+      "credit": 120000
+     },
+     {
+      "from": 36000000,
+      "to": null,
+      "credit": 0
+     }
+    ]
+   }
+  },
+  "2027": {
+   "status": "announced",
+   "period": "monthly_zero_band",
+   "_тайлбар": "Засгийн газрын мэдэгдэл (2026-11-16): сарын цалингийн 792 000 ₮ хүртэлх хэсэгт 0%. Хуулийн зүйл заалт, «2027-01-01-ээс» огноог хуулиар батлаагүй. Дээд шатлалын хил (120/180 сая) өөрчлөгдөх эсэх, хөнгөлөлт цуцлагдах эсэх тодорхойгүй.",
+   "zero_band_monthly": {
+    "to": 792000,
+    "rate_pct": 0,
+    "verified": false,
+    "source_url": "https://mongolia.gov.mn/news/view/27903"
+   },
+   "brackets": [
+    {
+     "from": null,
+     "to": null,
+     "rate_pct": 10,
+     "verified": false,
+     "source_url": null,
+     "_тайлбар": "0%-ийн босгоос дээш 10% (sources.md ⚠). Хил олдоогүй."
+    },
+    {
+     "from": null,
+     "to": null,
+     "rate_pct": 15,
+     "verified": false,
+     "source_url": null,
+     "_тайлбар": "Хил (120 сая?) 2027-оос өөрчлөгдөх эсэх батлагдаагүй."
+    },
+    {
+     "from": null,
+     "to": null,
+     "rate_pct": 20,
+     "verified": false,
+     "source_url": null,
+     "_тайлбар": "Хил (180 сая?) 2027-оос өөрчлөгдөх эсэх батлагдаагүй."
+    }
+   ],
+   "credits_annual": {
+    "value": null,
+    "verified": false,
+    "source_url": null,
+    "_тайлбар": "2027-оос 23.1-ийн хөнгөлөлт цуцлагдах эсэх батлагдаагүй."
+   }
+  },
+  "2028": {
+   "status": "target",
+   "period": "monthly",
+   "_тайлбар": "Засгийн газрын ЗОРИЛТ («2028 оноос 2 сая ₮ хүртэлх цалинд 1%»), хуульд орсон эсэх тодорхойгүй. Батлагдаагүй.",
+   "brackets_monthly": [
+    {
+     "from": 0,
+     "to": 792000,
+     "rate_pct": 0,
+     "verified": false,
+     "source_url": "https://mongolia.gov.mn/news/view/27903"
+    },
+    {
+     "from": 792000,
+     "to": 2000000,
+     "rate_pct": 1,
+     "verified": false,
+     "source_url": "https://mongolia.gov.mn/news/view/27903",
+     "_тайлбар": "Засгийн газрын зорилт, батлагдаагүй."
+    },
+    {
+     "from": 2000000,
+     "to": null,
+     "rate_pct": 10,
+     "verified": false,
+     "source_url": null,
+     "_тайлбар": "Дараагийн шатлал 10%/15%/20% (sources.md ⚠); хил олдоогүй."
+    }
+   ],
+   "credits_annual": {
+    "value": null,
+    "verified": false,
+    "source_url": null,
+    "_тайлбар": "Олдоогүй."
+   }
+  }
+ },
+ "social_insurance": {
+  "_тайлбар": "Даатгуулагчийн (ажилтны) шимтгэл. Нийт 11.5% = НД 9.5% + ЭМД 2% — тооцоолуурт 2 тусдаа мөр.",
+  "total_employee_pct": 11.5,
+  "ni": {
+   "name": "Нийгмийн даатгалын шимтгэл (НД)",
+   "rate_pct": 9.5,
+   "components_pct": {
+    "тэтгэвэр": 8.5,
+    "тэтгэмж": 0.8,
+    "ажилгүйдэл": 0.2
+   },
+   "article": "НДЕХ 2023, 18.1",
+   "verified": true,
+   "source_url": "https://mlsp.gov.mn/uploads/files/niigmiin%20daatgaliin%20bagts%20huuli_useg%2010.pdf"
+  },
+  "health": {
+   "name": "Эрүүл мэндийн даатгалын шимтгэл (ЭМД)",
+   "rate_pct": 2,
+   "employer_rate_pct": 2,
+   "source_url": "https://emd.gov.mn/news/474",
+   "source_url_2026": "https://emd.gov.mn/storage/%D0%A1%D0%B0%D0%BD%D0%B0%D0%BB%20%D0%B0%D0%B2%D0%B0%D1%85/%D0%AD%D0%9C%D0%94%D0%A1%D0%B0%D0%BD%D0%B3%D0%B8%D0%B9%D0%BD_2026_%D0%BE%D0%BD%D1%8B_%D1%82%D3%A9%D1%81%D0%B2%D0%B8%D0%B9%D0%BD_%D1%82%D3%A9%D1%81%D0%BB%D0%B8%D0%B9%D0%BD_%D1%82%D0%B0%D0%BD%D0%B8%D0%BB%D1%86%D1%83%D1%83%D0%BB%D0%B3%D0%B0.pdf",
+   "verified_by_year": {
+    "2026": true,
+    "2027": false,
+    "2028": false
+   },
+   "_тайлбар": "2% (ЗГ 2023-12-27, 2024-өөс); 2026 онд ЭМДС-ийн төсвийн төсөлд 2%-иар тооцсон. 2027 онд батлагдаагүй."
+  },
+  "cap": {
+   "_тайлбар": "НД-ийн дээд хязгаар = сарын хөдөлмөрийн хөлсний доод хэмжээ × 10 (албан журмын даатгуулагч).",
+   "multiplier_of_min_wage": 10,
+   "applies_to": "ni",
+   "article": "НДЕХ 19.4",
+   "verified": true,
+   "source_url": "https://mlsp.gov.mn/uploads/files/niigmiin%20daatgaliin%20bagts%20huuli_useg%2010.pdf",
+   "monthly": {
+    "2026": 7920000,
+    "2027": 10000000,
+    "2028": null
+   }
+  },
+  "health_cap": {
+   "value": null,
+   "verified": false,
+   "source_url": null,
+   "_тайлбар": "НД-ийн 10× хязгаар ЭМД-д хамаарах эсэх батлагдаагүй — ЭМД-г хязгааргүй, урьдчилсан гэж тооцно."
+  }
+ },
+ "min_wage_monthly": {
+  "2026": {
+   "value": 792000,
+   "verified": true,
+   "source_url": "https://mlsp.gov.mn/content/detail/3455",
+   "_тайлбар": "Гурван талт ҮХ 2024-10-07; 2025-04-01 – 2026-12-31."
+  },
+  "2027": {
+   "value": 1000000,
+   "hourly": 5952.3,
+   "verified": true,
+   "source_url": "https://www.gov.mn/foreigner/news/n/8429",
+   "_тайлбар": "Гурван талт ҮХ 2026-08-17; 2027-01-01-ээс (+26.3%)."
+  },
+  "2028": {
+   "value": null,
+   "verified": false,
+   "source_url": null,
+   "_тайлбар": "Шийдвэр олдоогүй."
+  }
+ }
+}
