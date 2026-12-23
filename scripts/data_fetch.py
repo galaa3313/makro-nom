@@ -73,6 +73,15 @@ DATASETS = [
     ("hh_expend", "Өрхийн сарын дундаж зарлага (бүс, төрлөөр)", "₮", "Regional development/Population livelihood/DT_NSO_1900_002V3.px"),
     ("min_subsist", "Амьжиргааны доод түвшин (нэг хүнд, сард)", "₮", "Society, development/Poverty, inequality and minimum subsistence level/MINIMUM SUBSISTENCE LEVEL OF POPULATION, per capita per month, by region/DT_NSO_1900_010V1.px"),
     ("cpi_groups", "Инфляц барааны бүлгээр (жилээр %)", "%", "Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px"),
+    # Нийгмийн халамж, хүүхдийн мөнгө, ажилгүйдэл, төрөлт (2026-12-23 нэмэв)
+    ("child_benefit_aimag", "Хүүхдийн мөнгө авсан хүүхэд (аймаг, нийслэл)", "хүүхэд", "Society, development/Social Insurance and Welfare/DT_NSO_2026_2.px"),
+    ("welfare_pension_aimag", "Нийгмийн халамжийн тэтгэвэр авагч (аймаг, нийслэл)", "хүн", "Society, development/Social Insurance and Welfare/DT_NSO_2026_1.px"),
+    ("welfare_persons", "Нийгмийн халамжид хамрагдсан хүн (төрлөөр, жилээр)", "хүн", "Society, development/Social Insurance and Welfare/PERSONS INVOLVED SOCIAL WELFARE ACTIVITIES, by type/DT_NSO_2200_016V1_1.px"),
+    ("welfare_amount", "Нийгмийн халамжийн тэтгэвэр, тэтгэмж, үйлчилгээний дүн (төрлөөр)", "сая ₮", "Society, development/Social Insurance and Welfare/TOTAL AMOUNT OF GRANTED PENSIONS AND BENEFITS, SERVICES IN SOCIAL WELFARE ACTIVITES, by type/DT_NSO_2200_010V4_1.px"),
+    ("unemp_benefit_aimag", "Ажилгүйдлийн тэтгэмж авагч (аймаг, нийслэл)", "хүн", "Society, development/Social Insurance and Welfare/DT_NSO_2025_18.px"),
+    ("unemployed_aimag", "Ажилгүй хүн (нас, хүйс, аймгаар, жилээр)", "мянган хүн", "Regional development/Labour and business/DT_NSO_0400_036V0_10.px"),
+    ("births_month", "Амьд төрөлт (аймаг, сараар)", "хүүхэд", "Education, health/Births, deaths/DT_NSO_2100_018V5.px"),
+    ("pensioners_aimag", "Нийгмийн даатгалын тэтгэвэр авагч (аймаг, нийслэл)", "хүн", "Society, development/Social Insurance and Welfare/DT_NSO_2025_04.px"),
 ]
 MAX_CELLS = 90000                                                     # нэг хүсэлтийн дээд хэмжээ (аюулгүй)
 ERR = []                                                              # алдаанууд
