@@ -572,7 +572,7 @@ sector("💼", "Ажил олгогч, цалин", "Цалинг бодит у�
 ])
 OUT["advice"] = ADV
 OUT["advice_top"] = [  # 5 гол дүгнэлт
-    f"Ханш 12 сарын дараа ≈{p12['center']:,}₮ (+{FC:.1f}%); 4,000₮ давах магадлал {p4000:.0f}%.",
+    f"Ханш 12 сарын дараа ≈{p12['center']:,}₮ ({model.get('base_period') or 'суурь'} сарын дундаж {BASE:,.0f}₮-өөс {FC:+.1f}%); 4,000₮ давах магадлал {p4000:.0f}%.",   # өсөлтийн суурийг заана (өнөөдрийн ханшаас биш)
     f"Бодлогын хүү өсөх магадлал {po['p_up']:.0f}% → хүлээгдэх {exp_pol:.1f}%; тогтмол хүүтэй зээл одоо ашигтай.",
     f"Инфляц {pi:.0f}% → {cpi_fc:.0f}% орчим; үүний {INF.get('fx_part', 0):.1f} пп ханш, {INF.get('fuel_part', 0):.1f} пп шатахуунаас.",
     f"Ханш сулрахад будаа {lagtxt(rc)}, гурил {lagtxt(fl)} үнэ нэмэгдэнэ → 2–3 сарын нөөц ашигтай. Мах {MN_M[mut['low'] - 1]}д хамгийн хямд.",
@@ -1054,11 +1054,8 @@ if apr and est.get("expenditure"):
                         "base": f"{est['year']} оны тооцоолсон гүйцэтгэл ({est['expenditure'] / 1e6:.1f} их наяд ₮)",   # өсөлтийн суурь
                         "debt_trn": round(apr["gov_debt"] / 1e6, 1) if apr.get("gov_debt") else None,                 # 2027 оны эцсийн өр (тооцоо), их наяд
                         "debt_gdp": apr.get("debt_gdp")}
-# «Бараа, үйлчилгээ» дотор цалин багтдаг тул давхар тооцохгүйн тулд хасна
-_w = next((x["v"] for x in OUT_STATE["exp_struct"] if x["name"] == "Цалин"), 0)
-for x in OUT_STATE["exp_struct"]:
-    if x["name"].startswith("Бараа, үйлчилгээ"):
-        x["v"] -= _w
+# Засвар (2026-12): «Other income» нь аль хэдийн цалингаас бусад хэсэг тул цалинг дахин хасдаг байсныг устгав
+# (өмнө нь −2.3 их наяд болж картын зарлага 27.4 гэж буруу гарч байсан; зөв нийлбэр = 31.33 их наяд)
 
 # ---------- 14б. «Монгол Улс = нэг өрх»: орлого хаанаас, зарлага юунд (он бүрээр) ----------
 def _yr(name):
@@ -1280,6 +1277,180 @@ if BM:
                          "est_full": round(full * a_ / b_) if full and b_ else None,
                          "monthly": [[k, v] for k, v in sorted(bmT.items()) if v is not None and k >= str(int(cy_) - 4)]}
 OUT["social"] = SOC
+# ── 16б. Төсвийн бүрэн мод (ҮСХ сарын өссөн дүн «Reporting period» + жилийн хүснэгт) — шат бүрийн нийлбэр эцэгтэйгээ яг тэнцэнэ ──
+def _ftab(name):
+    """«Reporting period» цувааг {ангилал: {YYYY-MM: утга}} болгоно (сая ₮)."""
+    d_ = load_ex(name)                                                              # ҮСХ-ны сарын хүснэгт
+    if not d_:
+        return {}                                                                   # байхгүй бол хоосон
+    T_ = [str(x)[:7] for x in d_["times"]]                                         # хугацаа YYYY-MM
+    return {s_["k"][1]: dict(zip(T_, s_["v"])) for s_ in d_["series"] if s_["k"][0] == "Reporting period"}   # зөвхөн өссөн дүн
+_FM = {"exp": _ftab("budget_exp"), "rev": _ftab("budget_rev")}                    # сарын өссөн дүн
+_FA = {"exp": _E, "rev": _R}                                                        # жилийн хүснэгт (14б-д уншсан)
+def _fval(kind, m, a, per):
+    """Нэг ангиллын дүн (тэрбум ₮): 12-р сар бол жилийн хүснэгтийг түрүүлж, үгүй бол сарын өссөн дүн."""
+    y_, mm_ = per[:4], per[5:7]                                                     # он, сар
+    if mm_ == "12" and a and _FA[kind].get(a, {}).get(y_) is not None:
+        return _FA[kind][a][y_] / 1000                                              # жилийн гүйцэтгэл
+    v_ = _FM[kind].get(m, {}).get(per) if m else None                               # сарын өссөн дүн
+    return v_ / 1000 if v_ is not None else None                                    # сая → тэрбум
+def _fnode(kind, sp, per, pper, depth=0):
+    """Тодорхойлолтоос (m, a, нэр, тайлбар, хүүхдүүд) зангилаа үүсгэнэ; дутуу хэсгийг «Бусад»-аар нөхнө."""
+    m, a, lab, note, kids = (list(sp) + [None, None])[:5]                          # талбаруудыг задлана
+    cs = [x for x in (_fnode(kind, k_, per, pper, depth + 1) for k_ in (kids or [])) if x and abs(x["v"]) >= 0.0005]   # утгатай хүүхдүүд
+    v = _fval(kind, m, a, per) if (m or a) else None                                # өөрийн дүн
+    pv = _fval(kind, m, a, pper) if (m or a) and pper else None                    # өмнөх оны ижил үеийн дүн
+    if v is None and cs:
+        v = sum(x["v"] for x in cs)                                                 # эх сурвалжид нийт нь байхгүй бол хүүхдүүдийн нийлбэр
+        pv = sum(x["pv"] for x in cs if x.get("pv") is not None) if all(x.get("pv") is not None for x in cs) else None   # өмнөх оных ч мөн адил
+    if v is None:
+        return None                                                                 # дүнгүй бол алгасна
+    if cs:
+        rest = v - sum(x["v"] for x in cs)                                          # эцэг − хүүхдүүдийн нийлбэр
+        if abs(rest) > max(0.05, abs(v) * 0.001):                                   # мэдэгдэхүйц зөрүү бол «Бусад» мөр
+            prest = (pv - sum(x["pv"] for x in cs if x.get("pv") is not None)) if pv is not None and all(x.get("pv") is not None for x in cs) else None   # өмнөх оны үлдэгдэл
+            cs.append({"n": "Бусад (ҮСХ дэд ангилалд задлаагүй)" if rest > 0 else "Зөрүү (дэд дүнгүүдийн нийлбэр эцгээсээ их)", "v": round(rest, 4),
+                       "pv": round(prest, 4) if prest is not None else None, "note": "Үлдэгдэл = эцэг дүн − харуулсан дэд дүнгүүдийн нийлбэр (тооцоолсон).", "res": 1})   # үлдэгдэл зангилаа
+    nd = {"n": lab, "v": round(v, 4), "key": m or a}                                # зангилаа
+    if pv:
+        nd["pv"] = round(pv, 4); nd["yoy"] = round((v / pv - 1) * 100, 1) if pv > 0 and v > 0 else None   # жилийн өсөлт %
+    if note:
+        nd["note"] = note                                                           # тайлбар
+    if cs:
+        nd["c"] = cs                                                                # хүүхдүүд
+    return nd
+def _pct_tot(nd, tot):
+    """Зангилаа бүрт нийт дүнд эзлэх хувийг (pt) бичнэ."""
+    nd["pt"] = round(100 * nd["v"] / tot, 2) if tot else None                       # нийтэд эзлэх %
+    for c_ in nd.get("c", []):
+        _pct_tot(c_, tot)                                                           # доош рекурсив
+_OI = [("Electricity", "Цахилгаан"), ("Heating", "Дулаан"), ("Fuel and transportation", "Шатахуун, тээвэр"), ("Communication and post service", "Холбоо, шуудан"),
+       ("Water", "Ус"), ("Training expenditure", "Сургалт"), ("Purchase of stationery, effects", "Бичиг хэрэг, эд хогшил"), ("Purchase of uniforms and special clothes", "Албан хувцас, тусгай хувцас"),
+       ("Food", "Хоол хүнс"), ("Medicine", "Эм"), ("Repair", "Урсгал засвар"), ("Rent", "Түрээс"), ("Other", "Бусад бараа, үйлчилгээ (ангилагдаагүй)")]   # бусад бараа, үйлчилгээний задаргаа
+EXP_SPEC = ("Total expenditure and net lending", "Total expenditure and net lending", "Нэгдсэн төсвийн нийт зарлага", "Төрийн нэг жилд зарцуулсан бүх мөнгө (ҮСХ, нэгдсэн төсөв, зээл олголтыг оруулаад).", [
+    ("CURRENT EXPENDITURE", "Current expenditure", "Урсгал зарлага", "Жил бүр давтагддаг зардал.", [
+        ("Subsidies and transfers", "Subsidies and transfers", "Татаас, шилжүүлэг (тэтгэвэр, тэтгэмж)", "Иргэд, сангууд, орон нутаг, төрийн өмчит компанид өгсөн мөнгө.", [
+            ("Current transfer", None, "Урсгал шилжүүлэг", "Сангууд болон орон нутгийн төсөв рүү шилжүүлсэн.", [
+                ("Social security fund", None, "Нийгмийн даатгалын сан руу (тэтгэвэр, тэтгэмж)", "Нийгмийн даатгалын сангаар дамжих зарлага (ҮСХ ангилал: Social security fund)."),
+                ("Social assistance fund", None, "Нийгмийн халамжийн сан руу (хүүхдийн мөнгө г.м.)", "Халамжийн сангаар дамжих зарлага (ҮСХ ангилал: Social assistance fund)."),
+                ("Government", None, "Орон нутгийн төсөв рүү шилжүүлэг", "Засгийн газраас аймаг, нийслэлийн төсөвт (ҮСХ ангилал: Government)."),
+                ("Other current transfers", None, "Бусад урсгал шилжүүлэг"), ("Repression reimbursement", None, "Хэлмэгдэгсдийн нөхөн олговор"),
+                ("Reimbursement", None, "Нөхөн олговор"), ("To international organizations", None, "Олон улсын байгууллагад")]),
+            ("Subsidies to public enterprises", None, "Төрийн өмчит компанид олгох татаас", "Үнийг барихын тулд (жишээ нь эрчим хүч, тээвэр) олгодог татаас.")]),
+        ("Goods and services", "Goods and services", "Бараа, үйлчилгээ", "Төрийн байгууллагуудын үйл ажиллагааны зардал.", [
+            ("Wages and salaries", "Wages and salaries", "Цалин", "Төрийн албан хаагч, багш, эмчийн цалин."),
+            ("Social security contributions", "Social security contributions", "Ажил олгогчийн НДШ"),
+            ("Other income", "Other income", "Цалингаас бусад бараа, үйлчилгээ", "Дулаан, цахилгаан, хоол, эм, засвар, түрээс г.м.", [(k_, None, v_) for k_, v_ in _OI])]),
+        ("Interest payments", "Interest payments", "Өрийн хүү", "Засгийн газрын өрөнд төлсөн хүү.", [
+            ("External", None, "Гадаад өрийн хүү"), ("Domestic", None, "Дотоод өрийн хүү"), ("Bank restructuring bonds", None, "Банкны бүтцийн өөрчлөлтийн бонд")])]),
+    ("Capital expenditure", "Capital expenditure", "Хөрөнгийн зарлага (хөрөнгө оруулалт)", "Зам, сургууль, эмнэлэг барих, их засвар.", [
+        ("Domestic investment", "Domestic investment", "Дотоодын хөрөнгө оруулалт"), ("Capital repairs", "Capital repairs", "Их засвар"),
+        ("Commodity stocks", "Commodity stocks", "Барааны нөөц"), ("Foreign financed", "Foreign financed", "Гадаадын санхүүжилттэй")]),
+    ("NET LENDING", "Other lending minus repayments", "Зээл олголт (цэвэр)", "Олгосон зээл − буцааж төлөгдсөн.", [
+        ("On-lent foreign project loans", None, "Гадаадын төслийн зээлийг дамжуулан олгосон"), ("On-lent foreign Cash loans", None, "Гадаадын бэлэн зээлийг дамжуулан олгосон"),
+        ("Other lending minus repayments", None, "Бусад зээл − эргэн төлөлт (хасах = буцаж орсон нь их)")])])
+REV_SPEC = ("Total revenue and grants", "Total revenue and grants", "Нэгдсэн төсвийн нийт орлого (сангууд орно)", "Төрийн нэг жилд олсон бүх мөнгө — хуулиар сангуудад хадгалах хэсгийг оруулаад.", [
+    ("Total equilibrated revenue and grants", "Total equilibrated revenue and grants", "Тэнцвэржүүлсэн орлого (зарцуулж болох)", "Төсвийн хуулиар зарлагад ашиглаж болох хэсэг; тэнцлийг үүгээр тооцно.", [
+        ("Tax revenue", "Tax revenue", "Татварын орлого", "Иргэд, компаниас авдаг татвар.", [
+            ("Income tax", "Income tax", "Орлогын албан татвар", None, [("Corporations and other enterprises income tax", "Corporate income tax", "ААН-ийн орлогын албан татвар", "Компанийн ашгаас."),
+                                                                           ("Individuals income tax", "Personal income tax", "Хувь хүний орлогын албан татвар", "Цалин, орлогоос.")]),
+            ("Value added tax", "Value added tax", "НӨАТ", "Бараа, үйлчилгээний үнэд шингэсэн татвар.", [("on domestic goods & services", "on domestic goods & services", "Дотоодын бараа, үйлчилгээнээс"),
+                                                                       ("On imported goods", "On imported goods", "Импортын бараанаас"), ("Repayment of VAT", "Repayment of VAT", "НӨАТ-ын буцаан олголт (хасах)")]),
+            ("Social security contributions", "Social security contributions", "Нийгмийн даатгалын шимтгэл", "Тэтгэвэр, эрүүл мэндийн даатгалд."),
+            (None, "Other taxes", "Бусад татвар, төлбөр (роялти г.м.)", "Ашигт малтмалын нөөц ашигласны төлбөр (роялти) голлоно.", [
+                ("Royalty", None, "Роялти (ашигт малтмалын нөөц ашигласны төлбөр)"), ("Land payment", None, "Газрын төлбөр"), ("Stamp fees", None, "Улсын тэмдэгтийн хураамж"),
+                ("Payment for air pollution", None, "Агаарын бохирдлын төлбөр"), ("Fee on usage of timber", None, "Мод ашигласны төлбөр"), ("Hunting fee", None, "Ан агнуурын төлбөр"),
+                ("Fee for exploration and mining special permit of the mineral resources", None, "Ашигт малтмалын тусгай зөвшөөрлийн төлбөр"), ("Other taxes", None, "Бусад татвар")]),
+            (None, "Taxes on foreign trade", "Гадаад худалдааны (гаалийн) татвар", "Импортын гаалийн татвар."),
+            ("Excise taxes", "Excise taxes", "Онцгой албан татвар", "Архи, тамхи, шатахуун, машин.", [
+                ("on domestic alcoholic drinks", "On domestic alcoholic drinks", "Дотоодын архи"), ("On imported alcoholic drinks and tobacco", "On imported alcoholic, beer and tobacco", "Импортын архи, тамхи"),
+                (None, "Tax on vehicles", "Тээврийн хэрэгслийн татвар"), ("On domestic beer", "On domestic beer", "Дотоодын пиво"), ("On imported beer", "On imported beer", "Импортын пиво"),
+                ("On domestic tobacco", "On domestic tobacco", "Дотоодын тамхи"), ("On fuel and gasoline", "On fuel and gasoline", "Шатахуун")]),
+            ("Taxes on property", "Property taxes", "Өмчийн татвар", "Үл хөдлөх, газар."),
+            ("Income of special purposes", "Income of special purposes", "Тусгай зориулалтын орлого (шатахууны татвар)")]),
+        ("Non-tax revenue", "Non-tax revenue", "Татварын бус орлого", "Ногдол ашиг, хүү, төлбөр, хураамж."),
+        ("Grants and transfers", "Grants and transfers", "Гадаадын тусламж"), ("Capital revenue", "CAPITAL REVENUE", "Хөрөнгийн орлого")]),
+    ("Future heritage fund", "Future heritage fund", "Ирээдүйн өв сан руу", "Уул уурхайн орлогын нэг хэсгийг ирээдүйд хадгална."),
+    ("Stabilization fund", "Stabilization fund", "Тогтворжуулалтын сан руу", "Үнэ унах үед ашиглах нөөц."),
+    ("Accumulation fund", "Accumulation fund", "Хуримтлалын сан руу")])
+def _find(nd, key):
+    """Модноос ангиллын түлхүүрээр зангилаа хайна."""
+    if nd.get("key") == key:
+        return nd                                                                   # олдлоо
+    for c_ in nd.get("c", []):
+        r_ = _find(c_, key)
+        if r_:
+            return r_                                                               # хүүхдээс олдлоо
+    return None
+def _welfare_into(tree, y_):
+    """Халамжийн сангийн зангилааг ҮСХ-ны халамжийн хөтөлбөрөөр (сая ₮ → тэрбум) задална; зөрүүг «Бусад»-д."""
+    W_ = SOC.get("welfare") or {}; nd = _find(tree, "Social assistance fund")      # халамжийн өгөгдөл, зангилаа
+    if not nd or W_.get("year") != y_ or not W_.get("progs"):
+        return                                                                      # он таарахгүй бол задлахгүй
+    _ws = f"ҮСХ (1212.mn) — нийгмийн халамжийн хөтөлбөрийн зарцуулалт, {y_}, сая ₮ → тэрбум ₮"   # хөтөлбөрийн эх сурвалж
+    cs = [{"n": p_[0], "v": round(p_[1] / 1000, 4), "src": _ws, "note": f"{p_[2]:,.1f} мянган хүн хүлээн авсан (ҮСХ, {y_})" if p_[2] else None} for p_ in W_["progs"]]   # хөтөлбөр бүр
+    ch_ = SOC.get("child") or {}
+    if cs and ch_.get("year") == y_ and ch_.get("per_month"):
+        cs[0]["note"] = f"{ch_['n']:,.0f} хүүхэд · нэг хүүхдэд сард дунджаар {ch_['per_month']:,.0f} ₮ (= {ch_['amt_mn']:,.1f} сая ₮ ÷ {ch_['n']:,.0f} ÷ 12, ҮСХ {y_})"   # хүүхдийн мөнгө
+    rest = nd["v"] - sum(x["v"] for x in cs)                                        # сангийн шилжүүлэг − хөтөлбөрүүдийн нийлбэр
+    cs.append({"n": "Бусад хөтөлбөр / зөрүү", "v": round(rest, 4), "res": 1,
+               "note": f"Халамжийн сангийн шилжүүлэг (Сангийн яам/ҮСХ төсвийн гүйцэтгэл) − ҮСХ-ны халамжийн хөтөлбөрүүдийн нийлбэр. ҮСХ-ны халамжийн нийт дүн {W_['amt_mn'] / 1000:,.1f} тэрбум ₮."})   # үлдэгдэл
+    nd["c"] = cs                                                                    # хүүхдүүдийг онооно
+    nd["note"] = (nd.get("note") or "") + f" Доорх задаргаа = ҮСХ-ны нийгмийн халамжийн хөтөлбөрийн зарцуулалт ({y_}); сангийн шилжүүлэгтэй яг тэнцэхгүй байж болох тул зөрүүг «Бусад хөтөлбөр / зөрүү»-д харуулав."
+def _pension_note(tree, y_):
+    """Нийгмийн даатгалын сангийн зангилаанд тэтгэвэр авагчийн тоог тэмдэглэнэ."""
+    nd = _find(tree, "Social security fund"); P_ = SOC.get("pension") or {}
+    if nd and P_.get("n") and P_.get("year") == y_:
+        nd["note"] = (nd.get("note") or "") + f" Тэтгэвэр авагч {P_['n']:,.0f} хүн ({y_}, ҮСХ)."   # тэмдэглэл
+_lm = max((t_ for t_ in _FM["exp"].get("Total expenditure and net lending", {}) if _FM["exp"]["Total expenditure and net lending"][t_] is not None), default=None)   # сүүлийн сар
+FTREE = {}
+for _per, _lbl in ([(f"{fy}-12", f"{fy} он (бүтэн жил)"), (f"{int(fy) - 1}-12", f"{int(fy) - 1} он (бүтэн жил)")] if fy else []) + ([(_lm, f"{_lm[:4]} он (1–{int(_lm[5:])} сар)")] if _lm and _lm[5:] != "12" and _lm[:4] > (fy or "") else []):
+    _pp = f"{int(_per[:4]) - 1}-{_per[5:]}"                                         # өмнөх оны ижил сар
+    _e, _r = _fnode("exp", EXP_SPEC, _per, _pp), _fnode("rev", REV_SPEC, _per, _pp)   # зарлага, орлогын мод
+    if not _e or not _r:
+        continue                                                                    # өгөгдөл дутуу бол алгасна
+    _welfare_into(_e, _per[:4]); _pension_note(_e, _per[:4])                        # халамж, тэтгэвэр
+    _pct_tot(_e, _e["v"]); _pct_tot(_r, _r["v"])                                   # нийтэд эзлэх %
+    FTREE[_per] = {"label": _lbl, "per": _per, "pper": _pp, "full": _per.endswith("-12"), "exp": _e, "rev": _r,
+                   "src": "ҮСХ (1212.mn) — Сангийн яамны төсвийн гүйцэтгэлийн тайлан, «Нэгдсэн төсвийн орлого/зарлага», өссөн дүн, сая ₮ → тэрбум ₮"}   # эх сурвалж
+OUT_STATE["ftree"] = FTREE
+def _card(tree, paths):
+    """Картын мөрүүд: модны зангилааны замууд (нийлбэр = нийт)."""
+    out = []
+    for p_ in paths:
+        nd, idx = tree, []
+        for k_ in p_:
+            j_ = next((i_ for i_, c_ in enumerate(nd.get("c", [])) if c_.get("key") == k_ or c_["n"] == k_), None)   # түлхүүрээр хайна
+            if j_ is None:
+                nd = None; break
+            idx.append(j_); nd = nd["c"][j_]                                       # доошилно
+        if nd:
+            out.append({"name": nd["n"], "v": nd["v"], "path": idx, "yoy": nd.get("yoy"), "pv": nd.get("pv")})   # мөр
+    return out
+if fy and f"{fy}-12" in FTREE:
+    _T = FTREE[f"{fy}-12"]
+    # Картын мөрүүд нийт дүнтэй яг тэнцэнэ (өмнө нь орлого 31.6, зарлага 27.4 гэж буруу нийлбэр гарч байсан)
+    OUT_STATE["exp_struct"] = _card(_T["exp"], [["CURRENT EXPENDITURE", "Subsidies and transfers"], ["CURRENT EXPENDITURE", "Goods and services", "Wages and salaries"],
+                                                 ["CURRENT EXPENDITURE", "Goods and services", "Other income"], ["CURRENT EXPENDITURE", "Goods and services", "Social security contributions"],
+                                                 ["CURRENT EXPENDITURE", "Interest payments"], ["Capital expenditure"], ["NET LENDING"]])   # зарлагын картын мөрүүд
+    _tx = ["Total equilibrated revenue and grants", "Tax revenue"]                  # татварын зам
+    OUT_STATE["rev_struct"] = _card(_T["rev"], [_tx + ["Income tax", "Corporations and other enterprises income tax"], _tx + ["Income tax", "Individuals income tax"],
+                                                 _tx + ["Value added tax"], _tx + ["Social security contributions"], _tx + ["Бусад татвар, төлбөр (роялти г.м.)"], _tx + ["Taxes on foreign trade"],
+                                                 _tx + ["Excise taxes"], _tx + ["Taxes on property"], _tx + ["Income of special purposes"], _tx + ["Бусад (ҮСХ дэд ангилалд задлаагүй)"], _tx + ["Income tax", "Бусад (ҮСХ дэд ангилалд задлаагүй)"],
+                                                 _tx + ["Income tax", "Зөрүү (дэд дүнгүүдийн нийлбэр эцгээсээ их)"],
+                                                 ["Total equilibrated revenue and grants", "Non-tax revenue"], ["Total equilibrated revenue and grants", "Grants and transfers"], ["Total equilibrated revenue and grants", "Capital revenue"],
+                                                 ["Future heritage fund"], ["Stabilization fund"], ["Accumulation fund"]])   # орлогын картын мөрүүд
+    for _k, _s in (("exp", "exp_struct"), ("rev", "rev_struct")):
+        _gap = _T[_k]["v"] - sum(x["v"] for x in OUT_STATE[_s])                     # картын нийлбэр − нийт
+        if abs(_gap) > 0.05:
+            print(f"  ⚠ {_s}: картын нийлбэр нийтээс {_gap:.2f} тэрбумаар зөрж байна")   # анхааруулга
+    OUT_STATE["tree_exp"], OUT_STATE["tree_rev"] = _T["exp"], _T["rev"]             # хуучин хавтангууд ч мөн адил модыг ашиглана (нэг тоо)
+    OUT_STATE["struct_tot"] = {"exp": _T["exp"]["v"], "rev": _T["rev"]["v"], "rev_eq": _T["rev"]["c"][0]["v"], "per": _T["per"]}   # картын толгойн нийт дүн
+    _ot = _find(_T["rev"], "Other taxes")                                           # роялти г.м. «бусад татвар»
+    for _i, _x in enumerate(OUT_STATE["recs"]):
+        if _ot and _x.startswith("Орлогын ~"):                                      # зөвлөмжийн хувийг картын нийт дүнтэй ижил суурьтай болгоно
+            OUT_STATE["recs"][_i] = f"Нийт орлогын ~{100 * _ot['v'] / _T['rev']['v']:.0f}% нь уул уурхайн роялти зэрэг «бусад татвар, төлбөр»-өөс бүрдэж байна ({fy}) → зэс, нүүрсний үнэ унахад төсөв шууд эмзэг. Тогтворжуулалтын санд илүү хуримтлуулах шаардлагатай."   # шинэчилсэн зөвлөмж
+print("16б. Төсвийн мод:", list(FTREE), {k_: (round(v_["exp"]["v"]), round(v_["rev"]["v"])) for k_, v_ in FTREE.items()})
 # ── 17. Дизель ба бензин: инфляцад аль нь илүү нөлөөлдөг вэ? (ҮСХ үнэ, ИҮИ бүлэг, импорт) — тооцоолсон хамаарал, шалтгаан биш ──
 try:
     import csv as _csv
