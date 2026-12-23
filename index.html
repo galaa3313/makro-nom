@@ -1741,11 +1741,13 @@ function renderFuelSt() {
   const F = AN?.fuel_st, el = $("fuel-st"); if (!F || !el) return;               // өгөгдөлгүй бол алгасна
   const S = F.summary || {}, ORD = ["ai92", "euro92", "ai95", "ai98", "dt", "eurodt"];   // харуулах дараалал
   const base = S.ai92?.ub_median;                                                  // АИ-92-той харьцуулах суурь
+  const YY = {}; [["ai92", "Gasoline, AI-92"], ["dt", "Diesel"]].forEach(([k, key]) => { const g = (AN.goods || []).find(x => x.key === key);   // ҮСХ-ны жилийн өөрчлөлт
+    if (g && g.week && g.last && g.yoy != null) YY[k] = 100 * (g.week / (g.last / (1 + g.yoy / 100)) - 1); });   // одоогийн долоо хоногийн үнэ ÷ өмнөх оны мөн үеийн үнэ
   const rg = S._by_region || {}, R = Object.entries(rg).filter(([g]) => g !== "Бусад").sort((a, b) => (b[1].ai92 || 0) - (a[1].ai92 || 0));   // аймгууд АИ-92-оор эрэмбэлсэн
   el.innerHTML = `<h3 style="font-size:15px;margin:6px 0">⛽ Өнөөдөр ШТС дээр: төрөл бүрийн үнэ</h3>
-    <div class="dtiles" style="margin:6px 0 8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${ORD.filter(k => S[k]).map(k => { const x = S[k];
+    <div class="dtiles" style="margin:6px 0 8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${ORD.filter(k => S[k]).map(k => { const x = S[k];
       return `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${esc(x.name)}</div><div class="v">${fmt(x.ub_median ?? x.rural_median)}₮</div>
-        <div class="s">${x.ub_median != null ? "УБ" : "орон нутаг"}${x.rural_median != null && x.ub_median != null ? ` · орон нутагт ${fmt(x.rural_median)}₮` : ""}${base && k !== "ai92" && x.ub_median ? ` · АИ-92-оос ${sgn(100 * (x.ub_median / base - 1), 0)}%` : ""}</div></div>`; }).join("")}</div>
+        <div class="s">${x.ub_median != null ? "УБ" : "орон нутаг"}${x.rural_median != null && x.ub_median != null ? ` · орон нутагт ${fmt(x.rural_median)}₮` : ""}${base && k !== "ai92" && x.ub_median ? ` · АИ-92-оос ${fmt(100 * (x.ub_median / base - 1), 0)}%-иар үнэтэй` : ""}${YY[k] != null ? `<br><b style="color:${YY[k] > 0 ? "var(--bad)" : "var(--good)"}">1 жилийн өмнөхөөс ${sgn(YY[k], 0)}%</b> <span title="ҮСХ: УБ-ын долоо хоногийн үнэ ÷ өмнөх оны мөн сарын дундаж үнэ">(ҮСХ)</span>` : ""}</div></div>`; }).join("")}</div>
     <div class="card" style="margin:6px 0 10px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b>🗺 Хаашаа явах тусам үнэтэй вэ?</b><div class="btns" id="fs-pick" style="margin:0"></div></div>
       <div id="fs-map" style="margin-top:6px"></div><div id="fs-bars" style="margin-top:8px"></div><div class="box" id="fs-biz" style="font-size:13.5px;margin-top:8px"></div></div>
     <details class="box" style="font-size:13px"><summary><b>📋 Аймгаар (медиан үнэ) — хүснэгт</b></summary>
