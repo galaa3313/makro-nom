@@ -73,6 +73,9 @@ DATASETS = [
     ("hh_expend", "Өрхийн сарын дундаж зарлага (бүс, төрлөөр)", "₮", "Regional development/Population livelihood/DT_NSO_1900_002V3.px"),
     ("min_subsist", "Амьжиргааны доод түвшин (нэг хүнд, сард)", "₮", "Society, development/Poverty, inequality and minimum subsistence level/MINIMUM SUBSISTENCE LEVEL OF POPULATION, per capita per month, by region/DT_NSO_1900_010V1.px"),
     ("cpi_groups", "Инфляц барааны бүлгээр (жилээр %)", "%", "Economy, environment/Consumer Price Index/DT_NSO_0600_010V1.px"),
+    # Үйлдвэрлэгчийн үнийн индекс (материал, тээврийн үйлчилгээ) — шатахууны нөлөөг салбараар (2026-12-23)
+    ("ppi_industry", "Аж үйлдвэрийн үйлдвэрлэгчийн үнийн индексийн өөрчлөлт (дэд салбараар, сараар)", "%", "Economy, environment/Producer price index/CHANGES OF INDUSTRIAL PRODUCER PRICE INDEX/DT_NSO_1100_016V4_1.px"),
+    ("ppi_transport", "Тээврийн салбарын үйлдвэрлэгчийн үнийн индексийн өөрчлөлт (сараар)", "%", "Economy, environment/Producer price index/CHANGES OF PRODUCER PRICE INDEX OF TRANSPORTATION SECTOR/DT_NSO_1100_015V7_1.px"),
     # Нийгмийн халамж, хүүхдийн мөнгө, ажилгүйдэл, төрөлт (2026-12-23 нэмэв)
     ("child_benefit_aimag", "Хүүхдийн мөнгө авсан хүүхэд (аймаг, нийслэл)", "хүүхэд", "Society, development/Social Insurance and Welfare/DT_NSO_2026_2.px"),
     ("welfare_pension_aimag", "Нийгмийн халамжийн тэтгэвэр авагч (аймаг, нийслэл)", "хүн", "Society, development/Social Insurance and Welfare/DT_NSO_2026_1.px"),
