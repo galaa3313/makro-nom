@@ -1280,6 +1280,64 @@ if BM:
                          "est_full": round(full * a_ / b_) if full and b_ else None,
                          "monthly": [[k, v] for k, v in sorted(bmT.items()) if v is not None and k >= str(int(cy_) - 4)]}
 OUT["social"] = SOC
+# ── 17. Дизель ба бензин: инфляцад аль нь илүү нөлөөлдөг вэ? (ҮСХ үнэ, ИҮИ бүлэг, импорт) — тооцоолсон хамаарал, шалтгаан биш ──
+try:
+    import csv as _csv
+    _P = json.load(open(os.path.join(D, "explorer", "prices.json"), encoding="utf-8"))
+    def _ub(name):                                                                  # УБ-ын сарын үнийн цуваа
+        for s_ in _P["series"]:
+            k_ = " ".join(s_["k"])
+            if name in k_ and "Ulaanbaatar" in k_: return {t: v for t, v in zip(_P["times"], s_["v"]) if v}
+        return {}
+    def _yy(S):                                                                     # жилийн өөрчлөлт %
+        return {t: 100 * (v / S[f"{int(t[:4]) - 1}{t[4:]}"] - 1) for t, v in S.items() if S.get(f"{int(t[:4]) - 1}{t[4:]}")}
+    Dy, Ay = _yy(_ub("Diesel fuel")), _yy(_ub("Gasoline, AI-92"))
+    _g = list(_csv.DictReader(open(os.path.join(D, "stats", "cpi_groups.csv"), encoding="utf-8-sig")))
+    def _grp(n):                                                                    # ИҮИ бүлгийн жилийн инфляц (шинэ суурь давамгайлна)
+        o = {}
+        for b in ("2015=100", "2020=100", "2023=100"):
+            for x in _g:
+                if x["Group"] == n and x["Reference year"] == b and x["value"]: o[x["time"]] = float(x["value"])
+        return o
+    _fx = {}
+    for row in _csv.reader(open(os.path.join(D, "history", "fx_month.csv"), encoding="utf-8")):
+        try:
+            if row[2] == "USD": _fx[row[0]] = float(row[1])                      # зөвхөн ам.доллар
+        except (ValueError, IndexError): pass
+    FXy = _yy(_fx)
+    def _sh(t, L):                                                                  # L сарын өмнөх сар
+        y_, m_ = int(t[:4]), int(t[5:]) - L
+        while m_ < 1: m_ += 12; y_ -= 1
+        return f"{y_}-{m_:02d}"
+    GR = {"Нийт инфляц": "Overall index", "Хүнс": "Food and non-alcaholic beverages", "Тээвэр": "Transport"}
+    FC = {"groups": {}}
+    for nm, en in GR.items():
+        cs = _grp(en); best = None
+        for L in range(0, 7):                                                       # 0–6 сарын хоцрогдлоос хамгийн сайныг сонгоно
+            ts = [t for t in cs if t >= "2013-01" and all(_sh(t, L) in S_ for S_ in (Dy, Ay, FXy))]
+            if len(ts) < 40: continue
+            y_ = np.array([cs[t] for t in ts])
+            X = np.array([[1, Dy[_sh(t, L)], Ay[_sh(t, L)], FXy[_sh(t, L)]] for t in ts])   # дизель + бензин + ханш хамт
+            b_ = np.linalg.lstsq(X, y_, rcond=None)[0]
+            r2 = 1 - ((y_ - X @ b_) ** 2).sum() / ((y_ - y_.mean()) ** 2).sum()
+            if best is None or r2 > best["r2"]:
+                last = _sh(max(cs), L)                                              # одоогийн инфляцад нөлөөлөх сар
+                best = {"lag": L, "r2": round(float(r2), 2), "n": len(ts), "b_dz": round(float(b_[1]), 3), "b_ai": round(float(b_[2]), 3), "b_fx": round(float(b_[3]), 3),
+                        "now": cs[max(cs)], "period": max(cs),
+                        "part_dz": round(float(b_[1] * Dy[last]), 1), "part_ai": round(float(b_[2] * Ay[last]), 1), "part_fx": round(float(b_[3] * FXy[last]), 1)}
+        FC["groups"][nm] = best
+    _im = list(_csv.DictReader(open(os.path.join(D, "stats", "imports_main.csv"), encoding="utf-8-sig")))
+    def _vol(c):                                                                    # оны эхнээс хуримтлагдсан импорт (мянган тонн)
+        v_ = {x["time"]: float(x["value"]) for x in _im if x["Main commodities"] == c and x["Statistical indicator"] == "Volume" and x["value"]}
+        t_ = max(v_); return t_, v_[t_]
+    tz, vz = _vol("Diesel /thous.t/"); ta, va = _vol("Petrol /thous.t/")
+    FC.update({"imp_period": tz, "imp_dz": vz, "imp_ai": va, "imp_share": round(100 * vz / (vz + va), 1),
+               "dz_yoy": round(Dy[max(Dy)], 1), "ai_yoy": round(Ay[max(Ay)], 1), "fx_yoy": round(FXy[max(FXy)], 1), "yoy_period": max(Dy),
+               "note": "Олон хүчин зүйлийн шугаман регресс (2013 оноос, сар бүр): ИҮИ_жилийн % = a + b₁·дизель_жилийн % + b₂·АИ-92_жилийн % + b₃·ханш_жилийн % (хоцрогдол L сар). Хэсэг = b × одоогийн өөрчлөлт. Энэ бол статистик хамаарал — шалтгааныг батлахгүй, хувьсагчид хоорондоо хамааралтай тул тоо ойролцоо."})
+    OUT["fuel_cpi"] = FC
+    print("17. Дизель/инфляц:", {k: (v["part_dz"], v["part_ai"]) for k, v in FC["groups"].items() if v}, "импорт дизель", FC["imp_share"], "%")
+except Exception as _e:
+    print("17. Дизель/инфляц алгасав:", _e)
 print("16. Халамж:", {k: (v.get("year") if isinstance(v, dict) else "") for k, v in SOC.items()})
 print("15. Хүн ам зүй:", DEMO.get("pop"), DEMO.get("year"))
 

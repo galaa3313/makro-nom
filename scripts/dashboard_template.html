@@ -1737,6 +1737,29 @@ function fsGeo(rg, S) {
     <br><span class="sub">Шалтгаан нь ихэвчлэн тээвэрлэлтийн зай, зардал, борлуулалтын хэмжээ бага байдагтай холбоотой. Нэг компанийн (Шунхлай) ШТС-ын медиан үнэ — бусад компанид өөр байж болно.</span>`;
   if (!el._lc) { el._lc = 1; LCH.push(el); } el._draw = () => fsGeo(rg, S); el._w = el.clientWidth;   // таб нээгдэхэд/хэмжээ өөрчлөгдөхөд дахин зурна
 }
+// Дизель ба бензин: инфляцад аль нь илүү нөлөөлдөг вэ? (analysis.py → fuel_cpi)
+function renderFuelCpi() {
+  const F = AN?.fuel_cpi, el = $("fuel-cpi"); if (!F || !el) return;             // өгөгдөлгүй бол алгасна
+  const G = F.groups || {}, C = {dz: "#b45309", ai: "#2a78d6", fx: "#7c3aed", ot: "#94a3b8"};   // өнгө: дизель, бензин, ханш, бусад
+  const bar = (nm, g) => { if (!g) return ""; const parts = [["dz", "Дизель", Math.max(0, g.part_dz)], ["ai", "АИ-92", Math.max(0, g.part_ai)], ["fx", "Ханш", Math.max(0, g.part_fx)]];   // эерэг хэсгүүд
+    const rest = Math.max(0, g.now - parts.reduce((a, p) => a + p[2], 0)); parts.push(["ot", "Бусад (цалин, эрэлт, ургац…)", rest]);   // үлдсэн = бусад хүчин зүйл
+    const tot = parts.reduce((a, p) => a + p[2], 0) || 1;
+    return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${nm}</b><span><b>${fmt(g.now, 1)}%</b> <span class="sub">(${g.period}, жилээр)</span></span></div>
+      <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:3px">${parts.map(([k, l, v]) => v > 0 ? `<div title="${l}: ${fmt(v, 1)} нэгж" style="width:${100 * v / tot}%;background:${C[k]};color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${v / tot > .12 ? fmt(v, 1) : ""}</div>` : "").join("")}</div></div>`; };
+  el.innerHTML = `<h3 style="font-size:15px;margin:14px 0 6px">🚛 Дизель ба бензин: үнийн өсөлтөд аль нь илүү нөлөөлж байна вэ?</h3>
+    <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:8px">
+      <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">Импортын ${fmt(F.imp_share, 0)}% нь дизель</div><div class="v">${fmt(F.imp_dz, 0)} мян.т</div><div class="s">АИ-92 бензин ${fmt(F.imp_ai, 0)} мян.т · ${esc(F.imp_period.slice(0, 4))} оны 1–${+F.imp_period.slice(5)} сар (ҮСХ)</div></div>
+      <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">Жилийн үнийн өсөлт (${esc(F.yoy_period)})</div><div class="v" style="color:var(--bad)">Дизель +${fmt(F.dz_yoy, 0)}%</div><div class="s">АИ-92 +${fmt(F.ai_yoy, 0)}% · УБ, ҮСХ</div></div>
+      <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">Хүнсний инфляц ${fmt(G["Хүнс"]?.now, 1)}%</div><div class="v">≈${fmt(G["Хүнс"]?.part_dz, 0)} нэгж нь дизелээс</div><div class="s">бензинээс ≈${fmt(G["Хүнс"]?.part_ai, 0)} нэгж (тооцоолсон)</div></div>
+    </div>
+    ${bar("Нийт инфляц", G["Нийт инфляц"])}${bar("🍞 Хүнс", G["Хүнс"])}${bar("🚌 Тээвэр", G["Тээвэр"])}
+    <div class="legend" style="margin:4px 0"><span><b style="color:${C.dz}">■</b> Дизель</span><span><b style="color:${C.ai}">■</b> АИ-92</span><span><b style="color:${C.fx}">■</b> Ханш</span><span><b style="color:${C.ot}">■</b> Бусад хүчин зүйл</span></div>
+    <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> Ачаа тээвэр, уул уурхай, хөдөө аж ахуй дизелээр явдаг тул <b>хүнсний үнэ дизельтэй илүү нягт холбоотой</b> (хүнсэнд дизелийн коэффициент ${fmt(G["Хүнс"]?.b_dz, 2)}, бензиных ${fmt(G["Хүнс"]?.b_ai, 2)}). Харин «Тээвэр» бүлэгт хувийн машины бензин илүү нөлөөтэй.
+      <br><b>Томьёо:</b> дизелийн хэсэг = b<sub>дизель</sub> × дизелийн жилийн өсөлт. Жишээ (хүнс): ${fmt(G["Хүнс"]?.b_dz, 3)} × ${fmt(F.dz_yoy, 1)}% ≈ ${fmt(G["Хүнс"]?.part_dz, 1)} нэгж.</div>
+    ${typeof how === "function" ? how("Бүлэг бүрийн (нийт, хүнс, тээвэр) жилийн инфляцыг дизель, АИ-92, ханшийн өөрчлөлтөөр задалсан тооцоо. ҮСХ-ны сарын үнэ, ИҮИ, импортын өгөгдөл, 2013 оноос.",
+      "Баганын урт = тухайн бүлгийн инфляц (%). Өнгө бүр = тэр хүчин зүйлээс ирсэн хэсэг (нэгж). Саарал = загвар тайлбарлаагүй бусад шалтгаан.",
+      `ИҮИ = a + b₁·дизель + b₂·АИ-92 + b₃·ханш (хоцрогдол: нийт ${G["Нийт инфляц"]?.lag} сар, хүнс ${G["Хүнс"]?.lag}, тээвэр ${G["Тээвэр"]?.lag}). R²: нийт ${fmt(G["Нийт инфляц"]?.r2, 2)}, хүнс ${fmt(G["Хүнс"]?.r2, 2)}, тээвэр ${fmt(G["Тээвэр"]?.r2, 2)}. Статистик хамаарал — шалтгааныг 100% батлахгүй.`) : ""}`;
+}
 function renderFuelSt() {
   const F = AN?.fuel_st, el = $("fuel-st"); if (!F || !el) return;               // өгөгдөлгүй бол алгасна
   const S = F.summary || {}, ORD = ["ai92", "euro92", "ai95", "ai98", "dt", "eurodt"];   // харуулах дараалал
@@ -1761,6 +1784,7 @@ function renderFuel() {
   $("fuel-body").innerHTML = `
     <h3 style="font-size:15px;margin:6px 0">📈 Шатахууны үнэ ба Brent: он цагийн дарааллаар, гол үйл явдлуудтай</h3>
     <div id="fuel-st"></div>
+    <div id="fuel-cpi"></div>
     <div class="btns" id="fuel-rng"></div><div id="fuel-chart"></div>
     <details class="box" style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд: юу болж, үнэ яаж өөрчлөгдсөн бэ?</b></summary><div id="fuel-ev"></div></details>
     <div class="live" style="margin:8px 0">
@@ -1779,6 +1803,7 @@ function renderFuel() {
       <p><b>Дизель</b> = голчлон уул уурхай, ачаа тээвэр, хөдөө аж ахуйн компаниуд хэрэглэдэг. Үнийг өртгөөс доош барьвал (1) импортлогч алдагдал хүлээж оруулах сонирхолгүй болж <b>хомсдол</b> үүсэх эрсдэлтэй (2026 оны 8–9-р сард эрэлт 2–3 дахин өсөж, вагоны эргэлт удааширч дараалал үүссэн), (2) том уул уурхайн компанийг улсын мөнгөөр татаас өгсөнтэй адил болно. Тиймээс дизель хилийн үнийг дагаж хөдөлж, Засгийн газар зөвхөн татвар (онцгой, гааль) түр хасах, ОХУ-тай хэлэлцэх, хил үнэ буурахад үнийг бууруулахыг шаардах замаар зохицуулдаг.</p>
       <p><b>Томьёо:</b> Үнэ барих зардал = (өртгийн үнэ − барьсан үнэ) × борлуулсан литр → энэ алдагдлыг импортлогч эсвэл төсөв (татвар хасах) үүрнэ.</p></details>`;
   renderFuelSt();                                                                  // ШТС-ын төрлөөрх үнэ
+  renderFuelCpi();                                                                 // дизель ба бензины инфляцын нөлөө
 }
 
 // ----- 10.2 Магадлал ба хүү -----
