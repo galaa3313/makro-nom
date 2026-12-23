@@ -2,6 +2,9 @@
 name: Тендерийн мэдээлэл
 
 on:
+  push:
+    branches: [main]
+    paths: ["scripts/tender_fetch.py"]   # татагч өөрчлөгдөхөд шууд ажиллана
   schedule:
     - cron: "43 1 * * 1,4"      # Даваа, Пүрэв 09:43 (УБ цаг) — 7 хоногт 2 удаа
   workflow_dispatch:

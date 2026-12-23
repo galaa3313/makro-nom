@@ -160,6 +160,14 @@ def main():
         stats[k] = {"lots": len(items), "budget": sum(x.get("budget") or 0 for x in items), "awarded": len(done),
                     "rejections": sum(rc.values()), "reasons": [[c, n, ex.get(c, [])] for c, n in rc.most_common(12)],
                     "methods": collections.Counter((x.get("method") or "?")[:25] for x in items).most_common(5)}
+        # Газрын зураг (treemap): захиалагч аймаг/яам бүрийн тендерийн тоо, төсөв, шалгарсан тоо + төсвөөрөө том 5 тендер
+        G = collections.defaultdict(list)
+        for x in items: G[x.get("gov") or "Бусад"].append(x)
+        stats[k]["by_gov"] = sorted([{"g": g, "lots": len(v), "budget": sum(t.get("budget") or 0 for t in v),
+                                      "awarded": sum(1 for t in v if t.get("winner")),
+                                      "top": [{f: t.get(f) for f in ("code", "name", "org", "budget", "contract", "winner", "method", "date")}
+                                              for t in sorted(v, key=lambda t: -(t.get("budget") or 0))[:5]]}
+                                     for g, v in G.items()], key=lambda r: -r["budget"])
     out = {"updated": dt.date.today().isoformat(), "source": "Шилэн данс · 1831-р маягт (тендерийн ерөнхий мэдээлэл), нээлттэй өгөгдөл",
            "months": sorted({x.get("ym") for x in L if x.get("ym")}), "calls": calls, "cats": cats, "stats": stats}
     if not L:
