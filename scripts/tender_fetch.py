@@ -150,7 +150,7 @@ def _pct(a, n):
 def _win_key(w):
     return re.sub(r"[«»\"“”'`]", "", re.sub(r"\s+", " ", w or "")).strip().lower()   # ялагчийн нэрийг харьцуулахад нормчилно (гаралтад орохгүй)
 
-def tender_flags(rows, asof, note_extra=""):
+def tender_flags(rows, asof, note_extra="", basis="full"):
     """1831-ийн тендер мөрүүдээс захиалагч бүрийн анхаарах шинжийн хувь (дүгнэлт биш).
 
     rows: dict-үүд — org, method, budget (C), contract (D), winner (G), nrej (H мөрийн тоо; байхгүй бол None).
@@ -173,10 +173,14 @@ def tender_flags(rows, asof, note_extra=""):
         by[r.get("org") or "?"].append(r)                          # нэргүй бол «?»
     orgs = [dict(org=o, **flags(rs)) for o, rs in by.items() if len(rs) >= 3]   # 3+ тендертэй захиалагч л
     orgs.sort(key=lambda x: (-x["n"], x["org"]))                   # тоогоор буурах
-    note = "Захиалагч байгууллагын түвшний хувь. Дүгнэлт биш — анхаарах шинж. ③ ганц оролцогч нь доод хязгаар."  # үндсэн тайлбар
+    note = ("Захиалагч байгууллагын түвшний хувь. Дүгнэлт биш — анхаарах шинж. "
+            "③ = ялагчтай боловч татгалзсан оролцогч (H багана) бүртгэгдээгүй тендерийн хувь — ганц оролцогчийн ойролцоо шинж, яг тоо биш.")  # үндсэн тайлбар (③-ын тодорхойлолт)
+    sm_note = None                                                 # ③ тооцоогүй шалтгаан (тооцсон бол None)
     if not has_rej:                                                # H-ийн тоо байхгүй
-        note += " ③ ганц оролцогчийг одоогийн өгөгдлөөс тооцох боломжгүй (татгалзсан оролцогчийн тоо хадгалагдаагүй)."
+        sm_note = "③ ганц оролцогчийг тооцох боломжгүй: мөрүүдэд татгалзсан оролцогчийн тоо (nrej, H багана) хадгалагдаагүй."  # шалтгаан
+        note += " " + sm_note                                      # ерөнхий тайлбарт нэмнэ
     return {"asof": asof, "src": "Шилэн данс, маягт 1831", "src_url": "https://shilendans.gov.mn", "n_rows": len(rows),
+            "basis": basis, "single_min_note": sm_note,           # full = бүх тендер, sample = хадгалсан түүвэр
             "totals": flags(rows), "orgs": orgs[:15], "note": note + note_extra}   # тогтсон бүтэц (UX үүн дээр барина)
 
 def months_back(n):
@@ -271,6 +275,7 @@ def main():
                                      for g, v in G.items()], key=lambda r: -r["budget"])
     out = {"updated": dt.date.today().isoformat(), "source": "Шилэн данс · 1831-р маягт (тендерийн ерөнхий мэдээлэл), нээлттэй өгөгдөл",
            "months": sorted({x.get("ym") for x in L if x.get("ym")}), "calls": calls, "cats": cats, "stats": stats,
+           "awarded_rule": "no_win_v2",                            # stats.awarded-д «=», «-», «ирээгүй» г.м. ялагчгүй утгыг тооцоогүй (NO_WIN)
            "flags": tender_flags(L, dt.date.today().isoformat())}  # БҮХ тендерээс анхаарах шинж (analysis.py-д tender_flags болно)
     if not L:
         sys.exit("Өгөгдөл ирсэнгүй — хуучин файлыг хэвээр үлдээв. " + "; ".join(calls))

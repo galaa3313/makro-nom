@@ -427,7 +427,11 @@ async def worker_drill(browser, tabs, store):
             except Exception as e:
                 add("FAIL", "script", f"[drill] {p}: {type(e).__name__}: {str(e)[:120]}")
         store["formulas"] = (nform, nbadsum, opens_total)                    # нийт тоо
-        await tax_card_check(page, tabs, store)                              # 12-р шалгалт: «Миний татвар» карт (байвал)
+        try:                                                                 # 15.links: бүх таб нээгдсэний дараах холбоосууд
+            store["links"] = await page.evaluate(LINKS_JS)                   # [(pane, href)] — бүх pane DOM-д
+        except Exception as e:                                               # уншиж чадсангүй → links_check WARN өгнө
+            store["links_err"] = f"{type(e).__name__}: {str(e)[:120]}"       # алдааг хадгална
+        await tax_card_check(page, tabs, store)                            # 12-р шалгалт: «Миний татвар» карт (байвал)
         # --- 5. тайлбар толь ---
         try:
             g = await page.evaluate("""()=>{const a=[...document.querySelectorAll('abbr.g')];
@@ -995,8 +999,51 @@ def data_invariants():
         add("PASS", "16.data", f"analysis.json дотоод уялдаа: {ok} шалгалт OK (ханшийн суурь, хадгаламж, импортын хувь, төсвийн эх сурвалж)")
 
 
+# ---------- 15.links. Аюултай / https биш холбоос (хуудас + data/*.json) ----------
+LINKS_JS = """()=>[...document.querySelectorAll('a[href]')].map(a=>{            // бүх <a href> (бүх pane)
+  const p=a.closest('.pane'); return [p?p.id.replace(/^pane-/,''):'(pane гадна)', a.getAttribute('href')||''];})"""  # [pane, түүхий href]
+BAD_SCHEME_RE = re.compile(r"^\s*(javascript|data)\s*:", re.I)                 # javascript: / data: эхлэлтэй href → FAIL
+JS_URL_RE = re.compile(r"javascript\s*:", re.I)                                # data/*.json текст доторх javascript: URL
+
+
+def links_check(store):
+    """Хуудасны <a href>: javascript:/data: → FAIL, гадаад http:// → WARN; data/*.json-д javascript: → FAIL (файлын нэртэй)."""
+    import glob                                                              # файлын жагсаалт
+    from urllib.parse import urlparse                                        # URL задлах
+    chk = "17.links"                                                         # шалгалтын нэр
+    bad = False                                                              # FAIL гарсан эсэх
+    local = {(urlparse(URL).hostname or "").lower(), "localhost", "127.0.0.1", ""}  # дотоод хостууд (гадаад биш)
+    links = store.get("links")                                               # drill ажилчны цуглуулсан холбоос
+    if links is None:                                                        # цуглуулж чадаагүй
+        add("WARN", chk, f"хуудасны холбоосыг уншиж чадсангүй: {store.get('links_err', 'drill ажилчин дуусаагүй')}")
+        links = []                                                           # data шалгалтыг үргэлжлүүлнэ
+    danger = [(p, h) for p, h in links if BAD_SCHEME_RE.match(h)]           # аюултай схемтэй
+    if danger:                                                               # олдвол FAIL
+        bad = True
+        add("FAIL", chk, f"javascript:/data: холбоос {len(danger)} — " + " | ".join(f"{p}: {h.strip()[:60]}" for p, h in danger[:3]))
+    plain = [(p, h.strip()) for p, h in links if h.strip().lower().startswith("http://")
+             and (urlparse(h.strip()).hostname or "").lower() not in local]  # гадаад http:// (https биш)
+    if plain:                                                                # олдвол WARN (тоо + 3 жишээ)
+        add("WARN", chk, f"https биш гадаад холбоос {len(plain)} — " + " | ".join(f"{p}: {h[:70]}" for p, h in plain[:3]))
+    for fp in sorted(glob.glob(os.path.join(DATA_DIR, "*.json"))):           # зөвхөн data/ дээд түвшний json
+        name = "data/" + os.path.basename(fp)                                # тайланд харагдах нэр
+        try:
+            with open(fp, encoding="utf-8") as f:
+                raw = f.read()                                               # түүхий текст
+            if not JS_URL_RE.search(raw):                                    # түүхийд алга → задлахгүй (хурдан)
+                continue
+            hits = [kp for kp, s in json_strings(json.loads(raw)) if JS_URL_RE.search(s)]  # аль түлхүүрт
+        except Exception as e:                                               # уншиж/задлаж чадсангүй
+            add("WARN", chk, f"{name} шалгаж чадсангүй: {type(e).__name__}"); continue
+        if hits:                                                             # javascript: URL → FAIL
+            bad = True
+            add("FAIL", chk, f"{name}: javascript: URL {len(hits)} газар — {', '.join(hits[:3])}")
+    if not bad and not plain:                                                # бүгд цэвэр → PASS
+        add("PASS", chk, f"{len(links)} холбоос: javascript:/data: 0, гадаад http:// 0; data/*.json-д javascript: алга")
+
+
 async def main():
-    t0 = time.time()                                                         # эхлэх цаг
+    t0 = time.time()                                                        # эхлэх цаг
     mt0 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын өмнөх файлын огноо
     os.makedirs(SHOT_DIR, exist_ok=True)                                     # зургийн хавтас
     async with async_playwright() as pw:
@@ -1044,6 +1091,7 @@ async def main():
     tflags_check()                                                           # 14-р шалгалт: тендерийн эрсдэлийн туг
     text_hygiene(store)                                                      # 15-р шалгалт: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирал
     data_invariants()                                                        # 16-р шалгалт: analysis.json-ийн дотоод уялдаа
+    links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
         add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")
