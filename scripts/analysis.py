@@ -35,10 +35,25 @@ P.index = pd.PeriodIndex(P.index, freq="M")
 FC = model["forecast_pct"]                                            # 12 сарын ханшийн таамаг, %
 RMSE = model["rmse_pct"]
 BASE = model["usd_base"]
-OUT = {"updated": datetime.now(UB).isoformat(timespec="minutes"), "fx_fc_pct": FC}
+# QA: өнөөдрийн албан ханш (Монголбанк, macro.json). Хадгаламж нээх, «одоогийнхоос чангарах» зэрэг өнөөдрөөс эхлэх тооцоог үүгээр хийнэ
+try:
+    _mx = json.load(open(os.path.join(D, "macro.json"), encoding="utf-8")).get("fx", {})   # macro.json-ийн ханшийн хэсэг
+except Exception:
+    _mx = {}                                                          # файл байхгүй бол хоосон
+SPOT = float(_mx.get("usd") or BASE)                                  # өнөөдрийн USD/MNT (байхгүй бол суурь сарын дундаж)
+SPOT_DATE = _mx.get("date")                                           # ханшийн огноо (жнь 2026-12-23)
+FC_SPOT = round((BASE * (1 + FC / 100) / SPOT - 1) * 100, 2)          # 12 сарын таамаг — өнөөдрийн ханшаас хэдэн %
+OUT = {"updated": datetime.now(UB).isoformat(timespec="minutes"), "fx_fc_pct": FC,
+       # QA: ханшийн таамгийн 2 суурь — «fx_fc_pct» = суурь сарын дунджаас, «fc_pct_spot» = өнөөдрийн ханшаас (холихгүй байх)
+       "fx_spot": {"usd": SPOT, "date": SPOT_DATE, "base": BASE, "base_period": model.get("as_of"), "fc_pct_base": FC, "fc_pct_spot": FC_SPOT}}
 
 sgnf = lambda v: "—" if v is None else f"{v:+.1f}"                   # тэмдэгтэй тоо (текстэд)
 Phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))                # стандарт хэвийн тархалтын CDF
+_QR = {"1": "I", "2": "II", "3": "III", "4": "IV"}                       # улирлын ром тоо
+def _qlabel(q):
+    """QA: «2026-3» → «2026 оны III улирал» (түүхий YYYY-Q хэлбэрийг хэрэглэгчид харуулахгүй)."""
+    q = str(q or "")
+    return f"{q[:4]} оны {_QR[q[5]]} улирал" if len(q) == 6 and q[4] == "-" and q[5] in _QR else q
 
 
 def load_ex(name):
@@ -68,7 +83,8 @@ for h in (3, 6, 12):
     row = {"months": h, "center": round(mid), "thr": []}
     for x in (3650, 3700, 3800, 3900, 4000, 4200):
         row["thr"].append({"x": x, "p_above": round(100 * (1 - Phi((math.log(x) - math.log(mid)) / sig)), 1)})
-    row["p_stronger"] = round(100 * Phi((math.log(BASE) - math.log(mid)) / sig), 1)   # төгрөг чангарах магадлал
+    row["p_stronger"] = round(100 * Phi((math.log(SPOT) - math.log(mid)) / sig), 1)   # QA: төгрөг ӨНӨӨДРИЙН ханшаас чангарах магадлал (өмнө нь суурь сарын дунджаас байсан)
+    row["p_stronger_base"] = round(100 * Phi((math.log(BASE) - math.log(mid)) / sig), 1)   # суурь сарын дунджаас чангарах (лавлах)
     prob.append(row)
 OUT["fx_prob"] = prob
 
@@ -537,7 +553,7 @@ sector("🛒", "Жижиглэн худалдаа, хүнсний дэлгүүр
     it("Үнээ огцом биш, сар бүр бага багаар нэмэгдүүл", "Сар бүр",
        f"Инфляц {pi:.0f}%; хэрэглэгч огцом өсөлтөд мэдрэмтгий. Өртгийн өсөлтийг 1–2 сарын давтамжтай дамжуул.", "anhaar"),
     it(f"Мах, махан бүтээгдэхүүнийг {MN_M[mut['low'] - 1]}д нөөцөл, хөргөлтийн хүчин чадлаа бэлд", f"{MN_M[mut['low'] - 1]}",
-       f"Махны улирлын зөрүү ≈{mut['amp']:.0f}%; үнэтэй үед ({MN_M[mut['high'] - 1]}) үнэтэй үед зарах боломж.", "hiih"),
+       f"Махны улирлын зөрүү ≈{mut['amp']:.0f}%; хямд үед ({MN_M[mut['low'] - 1]}) нөөцөлж, үнэтэй үед ({MN_M[mut['high'] - 1]}) зарах боломж.", "hiih"),   # QA: «үнэтэй үед» 2 давхардсаныг засав
     it("Нийлүүлэгчтэй гэрээнд ханшийн заалт тусга", "Шинэ гэрээ бүрт",
        f"12 сард 4,000₮ давах магадлал {p4000:.0f}% (эрсдэл {risk}).", "anhaar"),
     it("Эргэлтийн хөрөнгийн зээлийг өндөр хүүгээр сунгахаас зайлсхий", "Ойрын 6 сар",
@@ -585,7 +601,7 @@ sector("🏘", "Үл хөдлөх хөрөнгө (зарах / авах)", f"Н�
 ])
 sector("💼", "Ажил олгогч, цалин", "Цалинг бодит утгаар хадгалах дарамт өндөр.", [
     it("Цалингийн нэмэгдлийг инфляцаас бага бол бусад урамшуулал (хоол, унаа) нэм", "2027 төсөвт",
-       f"Улсын дундаж цалин жилд {sgnf(next((r.get('wage_yoy') for r in reg if r['region'] == 'Total'), 0))}% ({next((r.get('wq') for r in reg if r['region'] == 'Total'), '')} улирал, ҮСХ), инфляц {pi:.0f}%.", "anhaar"),
+       f"Улсын дундаж цалин жилд {sgnf(next((r.get('wage_yoy') for r in reg if r['region'] == 'Total'), 0))}% ({_qlabel(next((r.get('wq') for r in reg if r['region'] == 'Total'), ''))}, ҮСХ), инфляц {pi:.0f}%.", "anhaar"),
 ])
 OUT["advice"] = ADV
 OUT["advice_top"] = [  # 5 гол дүгнэлт
@@ -634,13 +650,16 @@ if dm:
     m12 = next((r for r in dep_tab if r["term"] == "10-12 сар"), {})
     f12 = m12.get("new_fx") or (last(df_) or 4)
     mnt12 = m12.get("new_mnt") or last(dm)
-    fx_total = f12 + FC + f12 * FC / 100                              # долларын хадгаламжийн төгрөгөөрх өгөөж
+    fx_total = f12 + FC_SPOT + f12 * FC_SPOT / 100                    # QA: долларын хадгаламжийн төгрөгөөрх өгөөж — хадгаламжийг ӨНӨӨДӨР нээнэ тул өнөөдрийн ханшаас
     FIN["deposit"] = {"period": dm[-1][0], "mnt": last(dm), "fx": last(df_), "mnt_y": ago(dm, 12), "terms": dep_tab,
                       "real": round(last(dm) - pi, 2), "beta_policy": round(beta_dep, 2),
                       "exp_mnt": round(last(dm) + beta_dep * (exp_pol - po["current"]), 2),
                       "mnt12": mnt12, "fx12": f12, "fx_total": round(fx_total, 1),
                       "breakeven_fx": round(((1 + mnt12 / 100) / (1 + f12 / 100) - 1) * 100, 1),   # ханш үүнээс их өсвөл доллар ашигтай
-                      "p_fx_wins": round(100 * (1 - Phi((math.log(BASE * (1 + ((1 + mnt12 / 100) / (1 + f12 / 100) - 1))) - math.log(BASE * (1 + FC / 100))) / (RMSE / 100))), 0)}
+                      # QA: тэнцэх ханш = өнөөдрийн ханш × (1 + тэнцэх %); магадлал = P(12 сарын дараах ханш > тэнцэх ханш), төв = BASE × (1 + FC)
+                      "spot": SPOT, "fc_spot": FC_SPOT,
+                      "breakeven_usd": round(SPOT * (1 + mnt12 / 100) / (1 + f12 / 100)),
+                      "p_fx_wins": round(100 * (1 - Phi((math.log(SPOT * (1 + mnt12 / 100) / (1 + f12 / 100)) - math.log(BASE * (1 + FC / 100))) / (RMSE / 100))), 0)}
 # 10.2 Зээлийн хүү (шинээр олгосон)
 LR = "Тайлант сард олгосон төгрөгийн зээлийн ЖДХүү, салбарын ангилал болон секторын ангиллаар"
 lr_all = ser("mb_loan_rates", LR)
@@ -774,10 +793,10 @@ if "deposit" in FIN:
         if s["name"] == "Өрх гэр бүл":
             for x in s["items"]:
                 if x["do"].startswith("Хадгаламжаа"):
-                    better = "төгрөг" if D_["breakeven_fx"] > FC else "доллар"
+                    better = "төгрөг" if D_["breakeven_fx"] > FC_SPOT else "доллар"   # QA: хоёулаа өнөөдрийн ханшаас
                     x["do"] = f"Хадгаламжаа гол хэсгийг {better}өөр, үлдсэнийг нөгөө валютаар (1 жилийн хугацаатай)"
                     x["why"] = (f"Шинэ 12 сарын хадгаламж: төгрөг {D_['mnt12']:.1f}%, доллар {D_['fx12']:.1f}% (Монголбанк, {D_['period']}). "
-                                f"Доллар ашигтай байхын тулд ханш {D_['breakeven_fx']:.1f}%-иас их сулрах ёстой; таамаг +{FC:.1f}%, "
+                                f"Доллар ашигтай байхын тулд ханш өнөөдрийн {SPOT:,.0f}₮-өөс {D_['breakeven_fx']:.1f}%-иас их сулрах ёстой; таамаг +{FC_SPOT:.1f}%, "
                                 f"тийм болох магадлал ≈{D_['p_fx_wins']:.0f}%.")
                     x["level"] = "hiih"
     OUT["advice_top"].append(f"12 сарын хадгаламж: төгрөг {D_['mnt12']:.1f}% vs доллар {D_['fx12']:.1f}% + ханш → ханш {D_['breakeven_fx']:.1f}%-иас бага сулрах бол төгрөг ашигтай.")
@@ -930,13 +949,25 @@ if lastm:
 # 2027: УИХ-аар батлагдсан төсөв
 bl_p = os.path.join(D, "budget_law.json")
 BL = json.load(open(bl_p, encoding="utf-8")) if os.path.exists(bl_p) else {"years": {}, "rules": {}}
+# QA: budget_law.json-ийн src нь мэдээллийн сайт (arslan.mn) байсан — тоо нь аль хэдийн УИХ-ын «Эцсийн найруулга»-аар засагдсан тул
+#     дэлгэцэнд албан эх сурвалжийн (parliament.mn / gov.mn) холбоосыг өгнө. Албан холбоос олдохгүй бол src-г хоосон үлдээнэ (зохиохгүй).
+OFFICIAL_RE = r"(parliament\.mn|gov\.mn|legalinfo\.mn|mof\.gov\.mn|1212\.mn|mongolbank\.mn|audit\.mn)"   # албан домэйнууд
+def _official_src(y, src):
+    """Он y-ийн батлагдсан төсвийн эх сурвалж: албан бол хэвээр, үгүй бол budget{y}.json-ийн эхний УИХ-ын файл."""
+    import re as _re                                                    # regex (дотоод)
+    if src and _re.search(OFFICIAL_RE, src): return src                 # албан бол хэвээр
+    bp = os.path.join(D, f"budget{y}.json")                             # жнь data/budget2027.json
+    if os.path.exists(bp):
+        for _t, _u in json.load(open(bp, encoding="utf-8")).get("src", []):
+            if _re.search(r"parliament\.mn", _u or ""): return _u      # УИХ-ын албан файл
+    return None                                                         # албан холбоос алга → холбоос тавихгүй
 for y, v in sorted(BL["years"].items()):
     if y > cy:
         last = rows[-1]
         rows.append({"year": y, "kind": "approved", "revenue": v["revenue"] * 1e6, "expenditure": v["expenditure"] * 1e6, "balance": v["balance"] * 1e6,
                      "gdp": last["gdp"] * nom_g if last.get("gdp") else None, "capex": v.get("investment", 0) * 1e6,
                      "gov_debt": (last["gov_debt"] or 0) - v["balance"] * 1e6 if last.get("gov_debt") else None,     # өр ≈ өмнөх өр + алдагдал
-                     "approved": v.get("approved"), "src": v.get("src"), "bond_limit_gov": v.get("bond_limit_gov"), "bond_limit_local": v.get("bond_limit_local")})
+                     "approved": v.get("approved"), "src": _official_src(y, v.get("src")), "bond_limit_gov": v.get("bond_limit_gov"), "bond_limit_local": v.get("bond_limit_local")})
 for r in rows:                                                       # харьцаанууд
     g = r.get("gdp")
     r["bal_gdp"] = round(100 * r["balance"] / g, 1) if g and r.get("balance") is not None else None
@@ -1242,6 +1273,19 @@ if PL:
             "gap": {"year": by0, "actual": BH[by0], "proj": P0.get(by0), "pct": round(100 * (BH[by0] / P0[by0] - 1), 1) if P0.get(by0) else None},
             "kids": {y: round(_band(0, 14, y)) for y in (2025, 2035, 2050)}, "old": {y: round(_band(65, 120, y)) for y in (2025, 2035, 2050)},
             "note": "Хувилбар: «Одоогийн түвшинд тогтворжвол» = төрөлт сүүлийн жилийн түвшинд үлдэнэ; «Бууралт 2030 хүртэл үргэлжилбэл» = 2030 хүртэл жилд −5%, дараа нь тогтвортой. Шилжилт хөдөлгөөн, нас баралтыг ҮСХ-ны төсөөллөөр авав. Тооцоолсон хувилбар — таамаг биш."}
+# QA: «Ахмад 2025 → 2050» хавтан ҮСХ-ны ТӨСӨӨЛЛИЙН 2025 оныг (≈180 мянга) харуулж, пирамид БОДИТ 2025 оныг (≈205 мянга) харуулдаг тул
+#     хоёр өөр тоо гарч байсан. Бодит утгыг хажууд нь өгнө — дэлгэц «төсөөллийн суурь X (бодит Y)» гэж бичих боломжтой.
+try:
+    _pr = DEMO.get("pyr", {}).get("rows") or []                                    # [насны бүлэг, эр, эм]
+    _sum = lambda grp: round(sum((m or 0) + (f or 0) for a, m, f in _pr if a in grp))   # бүлгүүдийн нийлбэр
+    if _pr and "outlook" in DEMO:
+        DEMO["outlook"]["actual"] = {"year": DEMO["pyr"].get("year"),               # бодит (ҮСХ-ны насны бүтэц) он
+                                      "kids": _sum({"0-4", "5-9", "10-14"}),        # 0–14 нас
+                                      "old": _sum({"65-69", "70+"}),                # 65+ нас
+                                      "wa": _sum({a for a, _, _ in _pr} - {"0-4", "5-9", "10-14", "65-69", "70+"}),   # 15–64 нас
+                                      "note": "kids/old/wa[2025] нь ҮСХ-ны хүн амын төсөөллийн суурь он; actual нь ҮСХ-ны бодит насны бүтэц (пирамид). Хоёр өөр эх хүснэгт."}
+except Exception as _e:
+    print("demo.outlook.actual алгасав:", _e)
 OUT["demo"] = DEMO
 # ── 16. Нийгмийн халамж, хүүхдийн мөнгө, ажилгүйдэл (ҮСХ) ──
 CB, _ = _tab("child_benefit_aimag"); WP, _ = _tab("welfare_pension_aimag"); WN, _ = _tab("welfare_persons"); WA_, _ = _tab("welfare_amount")
@@ -1505,6 +1549,20 @@ if os.path.exists(_srp):
             if i_.get("recipients"): i_["sub"] = [{"n": r_.get("n"), "v": r_.get("v"), "reg": r_.get("reg")} for r_ in i_["recipients"]]   # дэд хүлээн авагчид → задаргаа
             i_.pop("recipients", None)                                           # давхар өгөгдлийг хасна
         if v_.get("items") or v_.get("total") is not None or y_ not in _SRY: _SRY[y_] = v_   # албан жагсаалт / нийт дүнгээр солино
+# QA: судлаачийн тэмдэглэлд JSON түлхүүр («unitemized_state») ба ангиллын код (2121) хэрэглэгчид шууд харагдаж байсан → энгийн үгээр солино
+def _plain(t):
+    """Дэлгэцэнд гарах тайлбараас дотоод нэр томьёог хүний үгээр солино."""
+    if not isinstance(t, str): return t                                         # текст биш бол хэвээр
+    return (t.replace("«unitemized_state»-д", "«хүлээн авагчаар нэрлээгүй» хэсэгт")
+             .replace("«unitemized_private»-д", "«хүлээн авагчаар нэрлээгүй» хэсэгт")
+             .replace("unitemized_state", "хүлээн авагчаар нэрлээгүй (төрийн өмчит)")
+             .replace("unitemized_private", "хүлээн авагчаар нэрлээгүй (хувийн хэвшил)")
+             .replace("энэ нь 2121 дотор", "энэ нь «төрийн өмчит байгууллагад олгосон татаас» (төсвийн ангилал 2121) дотор"))
+for _v in _SRY.values():                                                         # он бүрийн тэмдэглэлүүд
+    if isinstance(_v, dict):
+        for _k in ("note", "src_note", "gap_note"):
+            if _k in _v: _v[_k] = _plain(_v[_k])
+_SRM = {k_: (_plain(v_) if isinstance(v_, str) else ({kk: _plain(vv) for kk, vv in v_.items()} if isinstance(v_, dict) else v_)) for k_, v_ in _SRM.items()}
 OUT_STATE["subs_rcp"] = {"years": _SRY, "missing": _SRM, "heat": _heat[:40],
     "heat_note": "Шилэн данс (маягт 1116, 5 сая ₮-өөс дээш гүйлгээ): сургууль, эмнэлэг зэрэг төсвийн байгууллагууд эдгээр станц, сүлжээнд төлсөн дулаан, цахилгааны төлбөр. Энэ нь улсын төсвийн татаас биш."}
 def _card(tree, paths):
@@ -1595,7 +1653,17 @@ try:
         v_ = {x["time"]: float(x["value"]) for x in _im if x["Main commodities"] == c and x["Statistical indicator"] == "Volume" and x["value"]}
         t_ = max(v_); return t_, v_[t_]
     tz, vz = _vol("Diesel /thous.t/"); ta, va = _vol("Petrol /thous.t/")
-    FCI.update({"imp_period": tz, "imp_dz": vz, "imp_ai": va, "imp_share": round(100 * vz / (vz + va), 1),
+    # QA: «Импортын X% нь дизель» гэсэн шошготой тул бүх шатахууны (дизель+бензин+онгоцны түлш+мазут) импортод хуваана; өмнө нь зөвхөн дизель+бензин байсан
+    _oth = 0.0                                                                      # онгоцны түлш + мазут (ижил сар)
+    for _c in ("Jet fuel /thous.t/", "Mazut /thous.t/"):
+        try:
+            _t, _v = _vol(_c); _oth += _v if _t == tz else 0.0                      # зөвхөн ижил сартай бол нэмнэ
+        except ValueError:
+            pass                                                                    # цуваа байхгүй бол алгасна
+    vz, va = round(vz, 1), round(va, 1)                                             # хүснэгттэй ижил 1 оронтой (1,920.5 → хоёр газар 1,921)
+    FCI.update({"imp_period": tz, "imp_dz": vz, "imp_ai": va, "imp_other": round(_oth, 1),
+               "imp_share": round(100 * vz / (vz + va + _oth), 1),                  # дизель ÷ нийт шатахууны импорт
+               "imp_share_dz_pt": round(100 * vz / (vz + va), 1),                   # дизель ÷ (дизель + бензин) — лавлах
                "dz_yoy": round(Dy[max(Dy)], 1), "ai_yoy": round(Ay[max(Ay)], 1), "fx_yoy": round(FXy[max(FXy)], 1), "yoy_period": max(Dy),
                "note": "Олон хүчин зүйлийн шугаман регресс (2013 оноос, сар бүр): ИҮИ_жилийн % = a + b₁·дизель_жилийн % + b₂·АИ-92_жилийн % + b₃·ханш_жилийн % (хоцрогдол L сар). Хэсэг = b × одоогийн өөрчлөлт. Энэ бол статистик хамаарал — шалтгааныг батлахгүй, хувьсагчид хоорондоо хамааралтай тул тоо ойролцоо."})
     # Шатахууны нийт импорт төрлөөр (ҮСХ: бензин = бүх марк 80/92/95/98 нийлсэн, дизель, онгоцны түлш, мазут), жил бүрийн 12-р сарын хуримтлал

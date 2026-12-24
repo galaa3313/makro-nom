@@ -896,6 +896,105 @@ def tflags_check():
 
 
 # ---------- Гол урсгал ----------
+# ---------- 15. Текстийн цэвэр байдал (QA: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирлын огноо, хувийн нийлбэр) ----------
+NEG0_RE = re.compile(r"(?:(?<=\s)|^)[-−]0(?:\.0+)?(?=\s|%|$| пп)", re.M)        # «-0», «−0.0%» — тэг тэмдэгтэй харагдах ёсгүй
+DUPW_RE = re.compile(r"(?<![А-Яа-яӨөҮүЁё])([А-Яа-яӨөҮүЁё]{3,}(?: [А-Яа-яӨөҮүЁё]{3,})?) (?:\([^)\n]{1,25}\) )?\1(?![А-Яа-яӨөҮүЁё])")   # «үнэтэй үед (6-р сар) үнэтэй үед», «үг үг» — шууд давхардал
+KEY_RE = re.compile(r"(?<![\w/.\-])[a-z]{3,}_[a-z_]{3,}(?![\w/.\-])")          # «unitemized_state» мэт дотоод JSON түлхүүр
+RAWQ_RE = re.compile(r"\(\d{4}-[1-4]\)|\b\d{4}-[1-4] улирал")                    # «(2026-3)», «2026-3 улирал» — «2026 оны III улирал» гэж бичих ёстой
+DUP_OK = {"аль", "өөр", "шат", "сар", "жил", "бага", "том", "янз", "нэг", "хоёр", "олон", "хэд", "ойр"}   # зөв давталтууд (аль аль, өөр өөр, шат шат...)
+SHARE_RE = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)% / (\d{1,3}(?:\.\d+)?)%(?![\d])")  # «80.8% / 20%» — 2 хэсгийн хувь
+
+
+def text_hygiene(store):
+    """Компьютер+цайвар горимын pane текстээс дэлгэцийн жижиг алдааг хайна. Загварын (template) засвар хүлээгдэж буй тул WARN."""
+    T = store.get("text", {})                                                # {pane: текст}
+    found = 0                                                                # олдсон тоо
+    for p, t in T.items():
+        if p in CODE_PANES:                                                  # код/арга зүйн табыг алгасна
+            continue
+        checks = [("«-0» тэмдэгтэй тэг", NEG0_RE), ("ижил үг давхардсан", DUPW_RE),
+                  ("дотоод түлхүүр харагдаж байна", KEY_RE), ("улирлын огноо түүхий (YYYY-Q)", RAWQ_RE)]
+        for name, rg in checks:
+            ms = [m for m in rg.finditer(t) if not (rg is DUPW_RE and m.group(1).lower() in DUP_OK)]   # монгол хэлний давталт (аль аль, өөр өөр)-ыг алгасна
+            if ms:
+                found += 1
+                ex = re.sub(r"\s+", " ", t[max(0, ms[0].start() - 35):ms[0].end() + 15])   # эхний жишээ
+                add("WARN", "15.text", f"{p}: {name} ×{len(ms)} — «…{ex}…»")
+        for m in SHARE_RE.finditer(t):                                       # 2 хэсгийн хувь 100 болох ёстой
+            a, b = float(m.group(1)), float(m.group(2))
+            if 60 <= a + b <= 140 and abs(a + b - 100) > 0.6:                # хуваарилалт гэж үзэх хүрээ
+                found += 1
+                add("WARN", "15.text", f"{p}: «{m.group(0)}» нийлбэр {a + b:.1f}% ≠ 100%")
+    if not found:
+        add("PASS", "15.text", f"{len(T)} pane-д «-0», давхардсан үг, дотоод түлхүүр, түүхий улирал, хувийн нийлбэрийн алдаа алга")
+
+
+# ---------- 16. analysis.json-ийн дотоод уялдаа (QA: суурь холилдох, шошго–утга, эх сурвалж) ----------
+OFFICIAL_LINK_RE = re.compile(r"(parliament\.mn|gov\.mn|legalinfo\.mn|1212\.mn|mongolbank\.mn|audit\.mn)")   # албан домэйн
+
+
+def data_invariants():
+    """Хөтөчгүй, хурдан: analysis.json-ийн тоонууд өөр хоорондоо (ба шошготойгоо) таарч байгааг шалгана."""
+    Phi = lambda z: 0.5 * (1 + __import__("math").erf(z / 2 ** 0.5))        # хэвийн тархалтын CDF
+    ln = __import__("math").log                                              # натурал логарифм
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))       # репо
+    try:
+        A = json.load(open(os.path.join(root, "data", "analysis.json"), encoding="utf-8"))
+        M = json.load(open(os.path.join(root, "data", "model.json"), encoding="utf-8"))
+    except Exception as e:
+        add("FAIL", "16.data", f"analysis.json/model.json уншсангүй: {e}"); return
+    bad, ok = [], 0                                                          # (түвшин, мессеж), амжилт
+    spot = (A.get("fx_spot") or {}).get("usd")                               # өнөөдрийн ханш
+    rm = M.get("rmse_pct")                                                   # 12 сарын σ, %
+    # 16а. «Одоогийнхоос чангарах магадлал» = P(ханш_h < өнөөдрийн ханш) — суурь сарын дунджаар биш
+    if spot and rm:
+        for r in A.get("fx_prob", []):
+            sig = rm / 100 * (r["months"] / 12) ** 0.5                       # h сарын σ
+            exp = 100 * Phi((ln(spot) - ln(r["center"])) / sig)              # хүлээгдэх магадлал
+            if abs(exp - r["p_stronger"]) > 0.8: bad.append(("FAIL", f"fx_prob {r['months']} сар: p_stronger {r['p_stronger']} ≠ өнөөдрийн ханшаар {exp:.1f}"))
+            else: ok += 1
+    else:
+        bad.append(("WARN", "analysis.json-д fx_spot алга — «өнөөдрөөс» тооцоог шалгаж чадсангүй"))
+    # 16б. Хадгаламж: тэнцэх ханш = өнөөдрийн ханш × (1+тэнцэх %), магадлал нь тэр ханшаар
+    D = ((A.get("finance") or {}).get("deposit")) or {}
+    if D and spot and rm:
+        be_usd = spot * (1 + D["breakeven_fx"] / 100)                        # тэнцэх ханш
+        p_exp = 100 * (1 - Phi((ln(be_usd) - ln(M["usd_base"] * (1 + M["forecast_pct"] / 100))) / (rm / 100)))
+        if abs(p_exp - D["p_fx_wins"]) > 1.5: bad.append(("FAIL", f"deposit.p_fx_wins {D['p_fx_wins']} ≠ {p_exp:.0f} (тэнцэх {be_usd:,.0f}₮ > таамаг)"))
+        else: ok += 1
+    # 16в. «Импортын X% нь дизель» = дизель ÷ бүх шатахууны импорт (хүснэгтийн сүүлийн мөр)
+    F = A.get("fuel_cpi") or {}
+    yrs = ((F.get("imp") or {}).get("years")) or []
+    if yrs and F.get("imp_share") is not None:
+        y = yrs[-1]; tot = sum(y.get(k) or 0 for k in ("dz", "pt", "jet", "maz"))   # нийт импорт
+        exp = 100 * (y.get("dz") or 0) / tot if tot else None
+        if exp is None or abs(exp - F["imp_share"]) > 0.3: bad.append(("FAIL", f"fuel_cpi.imp_share {F['imp_share']} ≠ дизель/нийт {exp and round(exp, 1)}"))
+        elif F.get("imp_dz") is not None and round(F["imp_dz"]) != round(y.get("dz") or 0): bad.append(("WARN", f"imp_dz {F['imp_dz']} ба хүснэгт {y.get('dz')} өөр бүхэлжинэ"))
+        else: ok += 1
+    # 16г. Батлагдсан төсвийн мөрийн холбоос албан эх сурвалж байх
+    for r in ((A.get("state") or {}).get("rows")) or []:
+        if r.get("kind") == "approved":
+            if r.get("src") and not OFFICIAL_LINK_RE.search(r["src"]): bad.append(("FAIL", f"state.rows {r['year']} src албан бус: {r['src'][:60]}"))
+            else: ok += 1
+    # 16д. 2027 төсвийн зарлагын бүтэц (урсгал/хөрөнгийн) 100% болох ёстой — budget2027.json (судлаач/өгөгдлийн эзэмшил) → WARN
+    try:
+        B = json.load(open(os.path.join(root, "data", "budget2027.json"), encoding="utf-8"))
+        tot = sum(x[2] for x in B.get("struct", []))                         # хувийн нийлбэр
+        if B.get("struct") and abs(tot - 100) > 0.6: bad.append(("WARN", f"budget2027.struct хувийн нийлбэр {tot:.1f}% ≠ 100 (хэсгүүдийн дүн {sum(x[1] for x in B['struct']):.2f} их наяд ₮ — нийт зарлагаас их; docs/qa_findings.md)"))
+        else: ok += 1
+    except Exception:
+        pass
+    # 16е. Ахмад 65+ (2025): төсөөллийн суурь ба бодит пирамид — 5%-иас их зөрвөл дэлгэц хоёуланг нь шошготой харуулах ёстой
+    O = ((A.get("demo") or {}).get("outlook")) or {}
+    act = (O.get("actual") or {}).get("old"); prj = (O.get("old") or {}).get("2025")
+    if act and prj and abs(prj / act - 1) > 0.05:
+        bad.append(("WARN", f"demo.outlook.old[2025]={prj:,} (ҮСХ төсөөлөл) ≠ бодит пирамид {act:,} — дэлгэцэнд «төсөөллийн суурь» гэж шошголох (docs/qa_findings.md)"))
+    for lvl, m in bad:
+        add(lvl, "16.data", m)
+    if not any(l == "FAIL" for l, _ in bad):
+        add("PASS", "16.data", f"analysis.json дотоод уялдаа: {ok} шалгалт OK (ханшийн суурь, хадгаламж, импортын хувь, төсвийн эх сурвалж)")
+
+
 async def main():
     t0 = time.time()                                                         # эхлэх цаг
     mt0 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын өмнөх файлын огноо
@@ -943,6 +1042,8 @@ async def main():
     dates_check()                                                            # 11-р шалгалт: data/*.json огнооны үнэмшил
     pm_check(store)                                                          # 13-р шалгалт: Ерөнхий сайдын жагсаалт ↔ төсвийн онууд
     tflags_check()                                                           # 14-р шалгалт: тендерийн эрсдэлийн туг
+    text_hygiene(store)                                                      # 15-р шалгалт: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирал
+    data_invariants()                                                        # 16-р шалгалт: analysis.json-ийн дотоод уялдаа
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
         add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")

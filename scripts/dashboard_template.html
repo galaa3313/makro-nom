@@ -7,336 +7,349 @@
 <title>Макро шинжээч — Монголын эдийн засаг, төр, тендер, ханшийн таамаг</title>
 <meta name="claude:search" content="Төгрөгийн ханшийн загвар ба макро үзүүлэлтийн самбар: ханш, нөөц, инфляц, нүүрс зэрэг картууд дээр дарж ForexFactory маягийн тайлбар, өмнөх ба одоогийн утга, нөлөөг харна. 12 сарын ханшийн таамгийн алхамчилсан тайлбар, макро ном, код ба API-гийн табтай.">
 <style>
-  /* Өнгө, үсгийн үндсэн тохиргоо (цайвар ба бараан горим) */
-  /* Өнгөний систем: «нарийн багаж» — хөнгөн цагаан саарал, хар, улбар шар заагч */
-  :root{--bg:#eef0f2;--card:#fff;--ink:#14171a;--mut:#5f6670;--line:#dde1e6;--acc:#0b5cad;--hl:#ff5a00;--good:#12805c;--bad:#c4321f;--band:rgba(11,92,173,.12)}
-  @media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1b1e22;--ink:#e9ecef;--mut:#98a0aa;--line:#2c3137;--acc:#5aa3f0;--hl:#ff7a33;--good:#3ccf91;--bad:#ff6b5a;--band:rgba(90,163,240,.16)}}
-  :root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-  h1{letter-spacing:-.01em} .card{box-shadow:0 1px 2px rgba(0,0,0,.04)} .kpi .v{color:var(--ink)}
-  .exrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0} .exrow label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut);flex:1 1 200px;min-width:0}
-  .exrow select{width:100%} th.sort{cursor:pointer} th.sort:hover{color:var(--acc)}
-  .pbar{display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
-  .pbar .tr{height:14px;background:var(--bg);border-radius:7px;overflow:hidden} .pbar .tr i{display:block;height:100%;background:var(--acc);border-radius:7px}
-  .adv-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--card)}  /* салбарын карт */
-  .adv-sec h3{margin:0 0 4px;font-size:17px}
-  .adv-it{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 0;border-top:1px dashed var(--line)}  /* нэг зөвлөмж */
-  .lv{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;height:fit-content}  /* түвшин */
-  .lv-hiih{background:#e3f4ea;color:#11743c} .lv-anhaar{background:#fff3df;color:#9a5b00} .lv-bitgii{background:#fde7e7;color:#b3261e}
-  .top5 li{margin:6px 0}
-  .seas td.c{font-size:11px;text-align:center;padding:4px 2px}  /* улирлын хүснэгтийн нүд */
-  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--mut)}
-  main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
-  h1{font-size:22px;margin:4px 0 2px} h2{font-size:16px;margin:0 0 8px}
-  .sub{color:var(--mut);font-size:13px}
-  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .kpi .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
-  .kpi .l{color:var(--mut);font-size:12.5px}
-  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-  .btn{border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
-  .btn.pri{background:var(--acc);color:#fff}
-  .btn.on{background:var(--acc);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}   /* сонгогдсон товч (он, өнцөг) тод харагдана */
-  svg{width:100%;height:auto;display:block}
-  .axis{stroke:var(--line)} .tick{fill:var(--mut);font-size:11.5px;font-family:inherit;font-variant-numeric:tabular-nums}
-  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left} th{color:var(--mut);font-weight:600}
-  td.n{text-align:right}
-  .bar{height:8px;border-radius:4px;background:var(--line);position:relative;min-width:80px}
-  .bar i{position:absolute;top:0;height:8px;border-radius:4px}
-  .formula{background:var(--bg);border-radius:8px;padding:10px;font-size:13.5px;margin:6px 0}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:6px}
-  .legend span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
-  .how{margin:8px 0 4px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--bg);font-size:13px;color:var(--mut);line-height:1.5;max-width:100%;box-sizing:border-box}  /* графикийн тайлбарын хайрцаг */
-  .how summary{cursor:pointer;padding:7px 10px;font-size:13px;font-weight:600;color:var(--acc);list-style:none}  /* «яаж унших вэ» мөр */
-  .how summary::-webkit-details-marker{display:none}  /* Safari-ийн гурвалжныг нууна */
-  .how summary::after{content:" ▾";opacity:.7} .how[open] summary::after{content:" ▴"}  /* нээх/хаах сум */
-  .how p{margin:0 10px 7px;overflow-wrap:anywhere} .how p b{color:var(--ink)}  /* мөрүүд, тодруулга */
-  .how .hf{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:6px 8px;color:var(--ink);font-variant-numeric:tabular-nums}  /* томьёоны мөр */
-  .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:6px;font-size:12px;display:none;z-index:30}
-  /* Табууд (цонхнууд) */
-  .secs{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:6px;padding:8px 10px 4px;overflow-x:auto}
-  .sec{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
-  .sec.on{background:var(--acc);border-color:var(--acc);color:#fff}
-  .tab[hidden],.tabs[hidden]{display:none}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
-  .kpi .k{font-size:12px;color:var(--mut)} .kpi .v{font:700 20px/1.25 "Inter Variable",Inter,system-ui,sans-serif;margin:2px 0} .kpi .n{font-size:11.5px;color:var(--mut)}
-  .kpi .up{color:#c0392b} .kpi .dn{color:#1e8a4c}
-  .hsecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
-  .hsec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer} .hsec b{display:block;font-size:15px;margin-bottom:4px} .hsec span{font-size:12.5px;color:var(--mut)}
-  .tabs{position:sticky;top:46px;z-index:5;background:var(--bg);display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto}
-  .tab{border:0;background:transparent;color:var(--mut);font:inherit;font-size:14.5px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
-  .tab.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
-  .pane{display:none} .pane.on{display:block}
-  #pane-book iframe{width:100%;height:calc(100vh - 54px);border:0;display:block;background:var(--bg)}  /* номын iframe-ийн дэвсгэр горимоо дагана */
-  .doc h1,.doc h2,.doc h3{line-height:1.3} .doc h1{font-size:20px} .doc h2{font-size:17px;margin-top:22px} .doc h3{font-size:15px}
-  .doc table{margin:8px 0} .doc code{background:var(--bg);padding:1px 4px;border-radius:4px;font-size:13px}
-  pre{background:#0f1720;color:#e6edf3;padding:12px;border-radius:10px;overflow:auto;font-size:12.5px;line-height:1.45;max-height:70vh}
-  pre code,.doc pre code{background:none;padding:0;color:inherit;font-size:inherit}  /* код блок доторх текст: цайвар дэвсгэргүй */
-  select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-  /* Өнөөдрийн (live) самбар */
-  /* Сурах таб: хичээл, толь, танилцуулга */
-  .ttb{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0} .ttb th,.ttb td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top} .ttb th{background:var(--bg)}  /* тендерийн хүснэгт */
-  .tchk{list-style:none;padding-left:4px} .tchk li{margin:3px 0}  /* шалгах хуудасны чагт */
-  .tcat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px} .tcat .card{margin:0}  /* салбарын картууд */
-  .intro{background:var(--card);border:1px solid var(--line);border-left:4px solid #2a78d6;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
-  .intro summary{cursor:pointer;list-style:none} .intro summary::-webkit-details-marker{display:none}
-  .intro summary b{color:#2a78d6;font-size:12.5px;margin-left:6px;white-space:nowrap}
-  .intro[open] summary b{display:none} .intro p{margin:6px 0 2px}
-  .lv{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-right:6px;font-weight:600}
-  .lv1{background:#e3f3e6;color:#1d6b33} .lv2{background:#fff1d6;color:#8a5a00} .lv3{background:#fde3e3;color:#9b2222}
-  th.srt{cursor:pointer;user-select:none;white-space:nowrap} th.srt::after{content:" ⇅";opacity:.35;font-size:11px} th.srt.asc::after{content:" ▲";opacity:1} th.srt.desc::after{content:" ▼";opacity:1}  /* дарж эрэмбэлэх толгой */
-  .sortbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13.5px} .sortbar .lbl{color:var(--mut)}  /* эрэмбийн самбар */
-  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer} .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-  .mp{display:grid;grid-template-columns:30px 48px 1fr;align-items:start;gap:4px 10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc,#999);border-radius:12px;margin:8px 0;padding:10px 12px}  /* гишүүний карт */
-  .mp .rk{font:600 18px/1.2 "Inter Variable",Inter,system-ui,sans-serif;color:var(--mut);text-align:right}
-  .mp .nm{font-weight:650;font-size:15.5px} .mp .meta{color:var(--mut);font-size:12.5px}
-  .mp .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px} .mp .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em} .mp .v{font:600 15px "Inter Variable",Inter,system-ui,sans-serif}
-  .mp .bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden} .mp .bar i{display:block;height:100%;background:var(--acc);opacity:.7}  /* хөрөнгийн зураас: намын өнгө биш, саармаг цэнхэр */
-  /* Гишүүний дүрс: нэрийн үсэг + намын өнгө (зураг хуулахгүй) */
-  .mp .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 system-ui;color:#fff;background:linear-gradient(135deg,var(--pc,#999),color-mix(in srgb,var(--pc,#999) 55%,#000));box-shadow:0 2px 6px color-mix(in srgb,var(--pc,#999) 35%,transparent);letter-spacing:.02em;text-decoration:none}
-  .mp .av:hover{transform:scale(1.06)} .mp .rk{padding-top:12px}
-  .mp .pl{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin-top:4px;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
-  .mp .pl:hover{border-color:var(--acc)}
-  .mp details{grid-column:1/-1} .mp summary{cursor:pointer;color:var(--acc);font-size:13px}
-  .les,.gl{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 12px}
-  .les summary,.gl summary{cursor:pointer} .les summary .s,.gl summary .s{display:block;color:var(--mut);font-size:13.5px;margin-top:3px;font-weight:400}
-  .fx{background:var(--bg);border-radius:8px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:8px 0;overflow-x:auto}
-  .tg{display:inline-flex;align-items:center;gap:6px;background:#229ed9;color:#fff!important;text-decoration:none;border-radius:8px;padding:8px 14px;font-weight:600}
-  .live{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-  .live .it{background:var(--bg);border-radius:10px;padding:10px}
-  .live .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
-  .live .l{font-size:12.5px;color:var(--mut)} .live .s{font-size:11.5px;color:var(--mut);margin-top:2px}
-  .up{color:var(--bad)} .dn{color:var(--good)}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:middle}
-  .dot.old{background:var(--mut)}
-  /* Үзүүлэлтийн карт (дарагддаг) ба дэлгэрэнгүй цонх */
-  button.it{font:inherit;color:inherit;text-align:left;border:1px solid transparent;cursor:pointer}
-  button.it:hover,.kpi.click:hover{border-color:var(--acc)} .kpi.click{cursor:pointer}
-  .imp{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ic);margin-right:6px;vertical-align:middle}
-  .pos{color:var(--good)} .neg{color:var(--bad)} .neu{color:var(--mut)}
-  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--bg)}
-  .pill.pos{background:rgba(30,138,90,.12)} .pill.neg{background:rgba(192,57,43,.12)}
-  #sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
-  #sheet.on{display:flex}
-  .sheet-in{background:var(--card);width:100%;max-width:760px;max-height:92vh;border-radius:16px 16px 0 0;position:relative;display:flex;flex-direction:column}
-  @media(min-width:800px){#sheet{align-items:center}.sheet-in{border-radius:16px}}
-  #sheet-x{position:absolute;top:8px;right:10px;border:0;background:var(--bg);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2}
-  #sheet-body{overflow:auto;padding:18px 16px 28px}
-  #sheet-body h2{margin:0 40px 4px 0;font-size:19px} #sheet-body h3{font-size:15px;margin:18px 0 6px}
-  #sheet-body p{margin:6px 0}
-  .sh-h{display:flex;gap:6px;align-items:flex-start}
-  .ff td,.ff th{text-align:center} .ff .big{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
-  .box{background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
-  .box.pos{border-left:4px solid var(--good)} .box.neg{border-left:4px solid var(--bad)}
-  .ud{display:grid;grid-template-columns:1fr 1fr;gap:8px} @media(max-width:520px){.ud{grid-template-columns:1fr}}
-  .pos2{border-top:3px solid var(--good)} .neg2{border-top:3px solid var(--bad)}
-  .note{font-size:14px}
-  .scroll{overflow-x:auto} details summary{cursor:pointer}
-  .warn{font-size:12.5px;color:var(--mut);margin-top:16px}
-  /* 🔔 Дохионы хонх ба самбар */
-  #bell{position:fixed;right:12px;bottom:14px;z-index:20;width:44px;height:44px;opacity:.88;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
-  #bell b{position:absolute;top:-4px;right:-4px;background:var(--hl);color:#fff;font-size:12px;border-radius:99px;padding:2px 7px}
-  #apanel{position:fixed;right:10px;bottom:80px;z-index:21;width:min(420px,calc(100vw - 20px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px;display:none}
-  #apanel.on{display:block}
-  .al{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px} .al .t{font-weight:700} .al.up .t{color:var(--bad)} .al.down .t{color:var(--good)} .al.new{background:color-mix(in srgb,var(--hl) 14%,var(--card));border-radius:8px;padding:8px}  /* шинэ мэдэгдэл: бараан горимд ч уншигдана */
-  .al .d{color:var(--mut);font-size:12px}
+  /* ================================================================
+     «Макро шинжээч» — нэг дизайны систем (v4). Хуучин v1/v2/v3 давхаргыг нэгтгэв.
+     Зарчим: тайван цагаан карт, нэг цэнхэр заагч, тоо = тод, тайлбар = товч, дэлгэрэнгүй = дарж нээнэ.
+     ================================================================ */
 
-  /* ===== Дизайны систем v2 — Tremor (нээлттэй эх, Apache-2.0) санхүүгийн самбарын хэв маягаар ===== */
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e7eb;--acc:#2563eb;--hl:#f59e0b;--good:#059669;--bad:#dc2626;--band:rgba(37,99,235,.10);--navy:#0b1f3a;--soft:#f1f5f9}
-  @media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2b;--ink:#e2e8f0;--mut:#94a3b8;--line:#1f2a3d;--acc:#60a5fa;--hl:#fbbf24;--good:#34d399;--bad:#f87171;--band:rgba(96,165,250,.14);--navy:#060d1a;--soft:#162033}}
-  body{font-family:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
-  main{max-width:1180px;padding:20px 16px 48px}
-  h1{font-size:26px;font-weight:750;letter-spacing:-.02em;margin:6px 0 4px} h2{font-size:17px;font-weight:700;letter-spacing:-.01em} h3{letter-spacing:-.01em}
-  .card{border-radius:14px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);padding:16px 18px;margin:12px 0}
-  .card h3{font-size:16px;font-weight:700;margin:0 0 6px}
-  .sub{color:var(--mut);font-size:13px;line-height:1.5}
-  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
-  /* Толгой хэсэг */
-  .brand{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
-  .brand b{font-size:16px;letter-spacing:-.01em} .brand b i{font-style:normal;color:var(--hl)} .brand span{font-size:12px;opacity:.75}
-  /* Хэсгийн навигаци — сегмент товч */
-  .secs{background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;gap:6px;top:0}
-  .sec{border:1px solid transparent;background:transparent;color:var(--mut);font-weight:600;font-size:14px;padding:7px 12px;border-radius:10px}
-  .sec:hover{background:var(--soft);color:var(--ink)}
-  .sec.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
-  /* Дэд табууд — доогуур зураастай */
-  .tabs{background:var(--card);border-bottom:1px solid var(--line);padding:0 12px;gap:2px;top:51px}
-  .tab{border-radius:0;padding:11px 12px;font-size:14px;color:var(--mut);border-bottom:2px solid transparent}
-  .tab:hover{color:var(--ink)}
-  .tab.on{background:transparent;box-shadow:none;color:var(--acc);border-bottom-color:var(--acc);font-weight:650}
-  /* KPI хавтан */
-  .kpis{gap:10px}
-  .kpi{border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,transform .15s}
-  .kpi:hover{border-color:var(--acc);transform:translateY(-1px)}
-  .kpi .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;color:var(--mut)}
-  .kpi .v{font-family:"Inter Variable","Inter",system-ui,sans-serif;font-weight:750;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
-  .kpi .up{color:var(--bad);font-weight:600} .kpi .dn{color:var(--good);font-weight:600}
-  /* Хүснэгт */
-  table{font-size:13.5px} th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;background:var(--soft);position:sticky;top:0}
-  tr:hover td{background:var(--soft)} td{border-bottom:1px solid var(--line)}
-  .ttb th:first-child,table th:first-child{border-top-left-radius:8px} .ttb th:last-child,table th:last-child{border-top-right-radius:8px}
-  /* Товч, чип */
-  .btn{border-radius:10px;font-weight:600;font-size:13.5px;padding:8px 13px}
-  .chip{border-radius:999px;font-weight:600}
-  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-  .hsec{border-radius:14px;padding:14px 16px;transition:border-color .15s} .hsec:hover{border-color:var(--acc)}
-  .hsec b{font-size:15.5px}
-  details summary{cursor:pointer}
-  body,table,.kpi .v{font-variant-numeric:tabular-nums}
-  @media (min-width:1000px){#home-kpi{grid-template-columns:repeat(6,1fr)}}
-  @media (max-width:520px){h1{font-size:22px} .kpi .v{font-size:19px} .card{padding:14px} .tabs{top:49px}}
+  /* ---------- 1. Токен: өнгө, зай, радиус, үсэг ---------- */
+  :root{--bg:#f3f4f6;--card:#fff;--ink:#18202b;--mut:#5c6674;--line:#e1e4e9;--soft:#f1f3f6;--acc:#1f5fbf;--hl:#e3a21a;--good:#0f7b5a;--bad:#c2362b;--band:rgba(31,95,191,.10);--navy:#0f2742}   /* цайвар горимын үндсэн өнгө */
+  :root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r:12px;--r-sm:8px;--zebra:transparent;--sh:0 1px 2px rgba(16,24,40,.04)}   /* зай 4/8/12/16/24/32, булан, сүүдэр */
+  :root{--f12:12px;--f13:13px;--f14:14px;--f16:16px;--f20:20px;--f28:28px}   /* үсгийн шатлал */
+  :root{--font:"Inter Variable","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif}   /* Inter ачаалагдахгүй бол системийн сайн фонт */
+  @media (prefers-color-scheme:dark){:root{--bg:#0e131a;--card:#151b24;--ink:#e6e9ee;--mut:#9aa4b2;--line:#252d39;--soft:#1b222d;--acc:#6aa5ff;--hl:#f0b43a;--good:#3cc58f;--bad:#ff7466;--band:rgba(106,165,255,.14);--navy:#0a1626;--sh:none}}   /* утас бараан бол */
+  :root[data-theme=light]{color-scheme:light;--bg:#f3f4f6;--card:#fff;--ink:#18202b;--mut:#5c6674;--line:#e1e4e9;--soft:#f1f3f6;--acc:#1f5fbf;--hl:#e3a21a;--good:#0f7b5a;--bad:#c2362b;--band:rgba(31,95,191,.10);--navy:#0f2742;--sh:0 1px 2px rgba(16,24,40,.04)}   /* товчоор цайвар */
+  :root[data-theme=dark]{color-scheme:dark;--bg:#0e131a;--card:#151b24;--ink:#e6e9ee;--mut:#9aa4b2;--line:#252d39;--soft:#1b222d;--acc:#6aa5ff;--hl:#f0b43a;--good:#3cc58f;--bad:#ff7466;--band:rgba(106,165,255,.14);--navy:#0a1626;--sh:none}   /* товчоор бараан */
 
-  /* ===== Цайвар / бараан горим — товчоор сонгоно (сонгоогүй бол утасны тохиргоог дагана) ===== */
-  :root[data-theme=light]{--bg:#f6f7f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e7eb;--acc:#2563eb;--hl:#f59e0b;--good:#059669;--bad:#dc2626;--band:rgba(37,99,235,.10);--navy:#0b1f3a;--soft:#f1f5f9}
-  :root[data-theme=dark]{--bg:#0b1220;--card:#111a2b;--ink:#e2e8f0;--mut:#94a3b8;--line:#1f2a3d;--acc:#60a5fa;--hl:#fbbf24;--good:#34d399;--bad:#f87171;--band:rgba(96,165,250,.14);--navy:#060d1a;--soft:#162033}
-  #theme{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}  /* горим солих товч */
-  #theme:hover{background:rgba(255,255,255,.18)}
-  .brand .r{display:flex;align-items:center;gap:10px}                    /* толгойн баруун тал */
-  @media(max-width:600px){.brand span{display:none}}                     /* утсанд тайлбарыг нууна */
-  .al.new{background:var(--soft)}                                        /* шинэ мэдэгдэл: сэдвийн өнгө */
-  svg text{font-family:inherit}                                          /* бүх графикт нэг фонт */
-  table.cx tr:not(:has(th)):nth-child(n+12){display:none}                 /* эвхсэн хүснэгт: эхний мөрүүд л */
-  table.cx thead+tbody tr:nth-child(n+11){display:none}
-  #bh td.n,#pane-state td.n{white-space:nowrap}                                           /* төсвийн хүснэгт: тоо нэг мөрөнд */
-  .cxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}  /* эвхэх товч + шүүлтүүр */
-  .cxbar input{flex:1 1 180px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+  /* ---------- 2. Суурь ---------- */
+  *{box-sizing:border-box}   /* хэмжээнд хүрээ орно */
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}   /* үндсэн бичиг, тоо ижил өргөнтэй */
+  main{max-width:1180px;margin:0 auto;padding:var(--s4) var(--s4) 80px;overflow-x:clip}   /* контентын өргөн; доор хонхны зай */
+  h1,h2,h3,h4{line-height:1.3;letter-spacing:-.01em;color:var(--ink)}   /* гарчгийн нийтлэг */
+  h1{font-size:var(--f28);font-weight:700;margin:var(--s2) 0 var(--s1)}   /* хуудасны гарчиг */
+  h2{font-size:var(--f20);font-weight:700;margin:var(--s5) 0 var(--s2)}   /* хэсгийн гарчиг */
+  h3{font-size:var(--f16);font-weight:650;margin:var(--s4) 0 var(--s2)}   /* картын гарчиг */
+  h4{font-size:var(--f14);font-weight:650;margin:var(--s3) 0 var(--s1)}   /* дэд гарчиг */
+  p{margin:var(--s2) 0}   /* догол мөр */
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}   /* холбоос */
+  .sub{color:var(--mut);font-size:var(--f13);line-height:1.5}   /* саарал туслах мөр */
+  svg{width:100%;height:auto;display:block} svg text{font-family:inherit}   /* график бүх өргөнөөр, нэг фонт */
+  .axis{stroke:var(--line)} .tick{fill:var(--mut);font-size:11.5px;font-variant-numeric:tabular-nums}   /* тэнхлэг */
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px}   /* гараар явахад харагдах хүрээ */
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}   /* хөдөлгөөн багасгах тохиргоо */
+  .up{color:var(--bad)} .dn{color:var(--good)} .pos{color:var(--good)} .neg{color:var(--bad)} .neu{color:var(--mut)}   /* өсөлт/бууралтын өнгө */
+  pre{background:#0f1720;color:#e6edf3;padding:var(--s3);border-radius:var(--r-sm);overflow:auto;font-size:12.5px;line-height:1.45;max-height:70vh}   /* код блок */
+  pre,code{white-space:pre-wrap;word-break:break-word} pre code,.doc pre code{background:none;padding:0;color:inherit;font-size:inherit}   /* код мөр таслана */
+  select,input[type=text],input[type=search],input[type=number],input[type=date],input[type=month],input:not([type]){font:inherit;font-size:var(--f14);padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);max-width:100%}   /* оролт нэг хэвтэй */
+  input:focus,select:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--band)}   /* идэвхтэй оролт */
+  #mp-q,#gl-q,#pop-q,#st-q,#co-q{width:100%;margin:var(--s2) 0;padding:10px 12px!important;border-radius:var(--r-sm)!important;font-size:var(--f14)!important}   /* хайлтын мөрүүд нэг хэмжээ */
+  details summary{cursor:pointer}   /* эвхэгддэг гарчиг */
+  abbr.g{text-decoration:none;border-bottom:1px dotted var(--mut);cursor:help}   /* нэр томьёо */
 
-  /* ===== Задрах цонх (drill): ард нь бүдгэрч, дотор нь тодорно ===== */
-  #drill{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,15,30,.35);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-  #drill.on{display:flex}
-  #drill .dr-in{background:var(--card);color:var(--ink);width:min(760px,100%);max-height:92vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;animation:drIn .18s ease-out}
-  @keyframes drIn{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
-  @media(max-width:600px){#drill{align-items:flex-end}#drill .dr-in{border-radius:18px 18px 0 0;max-height:94vh}}
-  .dr-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
-  .dr-hd button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;height:36px;min-width:36px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
-  .dr-bc{flex:1;font-size:12.5px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .dr-bc a{color:var(--acc);cursor:pointer}
-  .dr-body{overflow:auto;padding:14px 16px 22px}
-  .dr-row{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-radius:10px;cursor:default}
-  .dr-row.go{cursor:pointer} .dr-row.go:hover{background:var(--soft)}
-  .dr-bar{height:6px;border-radius:3px;background:var(--soft);margin-top:5px;overflow:hidden} .dr-bar i{display:block;height:100%;border-radius:3px}
-  /* Дашбоардын хавтан (дарж задлах) */
-  .dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
-  .dtile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:transform .12s,box-shadow .12s;position:relative}
-  .dtile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.10)}
-  .dtile .k{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);padding-right:4px} .dtile .v{font-size:21px;font-weight:750;margin:4px 0 2px;line-height:1.2;overflow-wrap:anywhere}
-  .dtile .s{font-size:12.5px;color:var(--mut)} .dtile .go{position:absolute;right:12px;bottom:10px;color:var(--acc);font-size:12px} .dtile{padding-bottom:28px}
-  .dtile.big .v{font-size:30px} .dtile.big{grid-column:1/-1;background:linear-gradient(135deg,var(--navy),#1e3a8a);color:#fff;border:0} .dtile.big .k,.dtile.big .s{color:rgba(255,255,255,.75)} .dtile.big .go{color:#fff}
-  #emap .dtile:not(.big) .v{white-space:normal;font-size:18px;line-height:1.25}
-  .mapbar{font-size:12.5px;color:var(--mut);margin:0 auto 10px;max-width:1100px;padding:8px 16px 0;box-sizing:border-box;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .mapbar button{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
-  .hero{background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:4px 0 14px}
-  .qq{display:flex;flex-wrap:wrap;gap:8px} @media(max-width:600px){.qq{display:grid;grid-template-columns:1fr 1fr}.qq button{font-size:13px;padding:8px 10px;text-align:left}} .qq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
-  .qq button:hover{border-color:var(--acc);color:var(--acc)}
-  abbr.g{text-decoration:none;border-bottom:1px dotted var(--mut);cursor:help}
-  #gpop{position:fixed;z-index:60;max-width:300px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
-  #gpop b{display:block;margin-bottom:3px}
-  #home-kpi .kpi,#kpis .kpi{display:flex;flex-direction:column} #home-kpi .kpi .n{margin-top:auto}   /* хавтан бүрт шошго → утга → график → тайлбар ижил байрлалтай */
-  #home-kpi .kpi .k{min-height:2.6em} .mspk0{height:22px;margin:2px 0 3px}                      /* шошго 1 эсвэл 2 мөр байсан ч утга нэг түвшинд; графикгүй бол ижил зай */
-  .pct-why{border-bottom:1px dashed currentColor;cursor:pointer;white-space:nowrap}       /* дарж тайлбар харах хувь */
-  .it .pct-why{white-space:normal}                                                        /* урт өөрчлөлтийн бичиг хавтангаас халихгүй */
-  .pct-why:hover,.pct-why:focus{background:var(--soft);outline:none;border-radius:3px}
-  #gpop .wf{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(127,127,127,.18);font-variant-numeric:tabular-nums}   /* томьёоны хайрцаг */
-  #gpop.why{max-width:330px} #gpop.why b{display:inline;margin:0} #gpop.why > b:first-child{display:block;margin-bottom:5px}   /* тайлбар цонхны тод бичиг мөр таслахгүй */
-  /* Төсвийн бүтцийн карт: мөр бүрийг дарж задална */
-  .st-side h4{margin:4px 0 2px;font-size:15px} .st-side .tot{font-size:22px;font-weight:800;line-height:1.2}
-  .st-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
-  .st-row:hover,.st-row:focus{background:var(--soft);border-color:var(--line);outline:none}
-  .st-row .nm{font-size:13.5px} .st-row .nm .gox{color:var(--acc);font-size:11.5px;white-space:nowrap} .st-row .sh{font-weight:750;text-align:right;font-size:14px}
-  .st-row .tr{grid-column:1/-1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden} .st-row .tr i{display:block;height:100%;border-radius:4px}
-  .st-row .vv{grid-column:1/-1;font-size:12px;color:var(--mut)}
-  .st-per{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px;grid-column:1/-1}
-  /* Утсан дээр хуудас хажуу тийш гүйхгүй: хүснэгт өөрөө гүйлгэнэ */
-  main{overflow-x:clip} .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-  pre,code{white-space:pre-wrap;word-break:break-word}
-  @media(max-width:600px){
-    #an tr,#an td{display:block;width:auto!important} #an tr{border-top:1px solid var(--line);padding:8px 0} #an th{display:none} #an td{padding:2px 0;border:0}
-    .mapbar{padding:8px 14px 0}                                          /* замын мөр карттай ижил зайтай */
-    #pane-prices table td,#pane-prices table th{font-size:12.5px}
-  }
-  #bell{opacity:.88} main{padding-bottom:70px}
-  #pane-book .bookcta{padding:24px 16px;text-align:center}
-  .mspk{display:block;width:100%;height:22px;margin:2px 0 3px;opacity:.85}  /* KPI хавтангийн жижиг чиг */
-  .kpi.stale .v{color:var(--mut)} .oldb{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}  /* хуучин өгөгдлийн тэмдэг */
-  @media(max-width:600px){#kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px} #kpis .card{margin:0;padding:12px} #kpis .v{font-size:20px}}   /* таамгийн 4 хавтан утсан дээр 2×2 */
-  @media(max-width:700px){#st-years,#adv-filter{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px} #st-years>*,#adv-filter>*{flex:0 0 auto}}   /* он, салбарын товчнууд утсан дээр нэг мөрөөр гүйнэ */
-  .jump{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px;padding-bottom:4px} .jump button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}  /* хэсгийн гарчгийн чип мөр */
-  #pane-state main > *{scroll-margin-top:110px}                           /* наалттай цэсний доор харагдахаар гүйлгэнэ */
-  /* Хажуу тийш гүйдэг цэс: баруун захад бүдгэрэлт → «цааш нь бий» гэдгийг харуулна */
-  .secs.more,.tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
-  /* Шатахуун → үнэ таб: оролтын тор (утсан дээр 2 багана, том дэлгэцэд 4) */
-  .simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
-  .simg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-  .simg input,.simg select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box;min-width:0}
-  .simg .d{font-size:12px;font-weight:600}                                /* суурьтай харьцуулсан Δ% */
-  .simrng{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0} .simrng input[type=range]{flex:1 1 180px;min-width:0}   /* хоцрогдлын гулсуур */
-  .cf{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;white-space:nowrap} .cf.h{background:rgba(30,138,90,.14);color:var(--good)} .cf.m{background:rgba(234,150,0,.16);color:#b26b00} .cf.l{background:var(--bg);color:var(--mut)}   /* итгэлийн тэмдэг */
-  #pane-sim td{vertical-align:top} @media(max-width:600px){#pane-sim table td,#pane-sim table th{font-size:12.5px;padding:6px 5px}}   /* утсан дээр жижиг үсэг */
+  /* ---------- 3. Толгой ба навигаци ---------- */
+  :root{--gut:max(16px,calc((100vw - 1180px)/2 + 16px))}   /* навигацийг контентын зүүн ирмэгтэй тэгшлэх зай */
+  .brand{background:var(--navy);color:#fff;padding:10px var(--gut);display:flex;align-items:center;gap:var(--s3);justify-content:space-between;min-height:48px}   /* брэндийн мөр */
+  .brand b{font-size:var(--f16);font-weight:700;letter-spacing:-.01em} .brand b i{font-style:normal;color:var(--hl)}   /* лого бичиг */
+  .brand .r{display:flex;align-items:center;gap:var(--s3)} .brand span{font-size:var(--f12);opacity:.7}   /* баруун тал */
+  #theme{border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:var(--f13);cursor:pointer;white-space:nowrap} #theme:hover{background:rgba(255,255,255,.1)}   /* горим солих */
+  .secs{position:sticky;top:0;z-index:6;display:flex;gap:2px;padding:6px var(--gut);background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}   /* үндсэн хэсгүүд */
+  .tabs{position:sticky;top:48px;z-index:5;display:flex;gap:2px;padding:0 var(--gut);background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}   /* дэд табууд */
+  .secs::-webkit-scrollbar,.tabs::-webkit-scrollbar,.jump::-webkit-scrollbar{display:none}   /* гүйлгэх зураасыг нууна */
+  .sec{flex:0 0 auto;border:0;background:transparent;color:var(--mut);font:inherit;font-size:var(--f14);font-weight:600;padding:7px 12px;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap}   /* хэсгийн товч */
+  .sec:hover{background:var(--soft);color:var(--ink)} .sec.on{background:var(--ink);color:var(--card)}   /* сонгосон хэсэг */
+  .tab{flex:0 0 auto;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mut);font:inherit;font-size:var(--f14);padding:10px 12px 9px;cursor:pointer;white-space:nowrap}   /* дэд таб */
+  .tab:hover{color:var(--ink)} .tab.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:650}   /* сонгосон дэд таб */
+  .tab[hidden],.tabs[hidden]{display:none}   /* нуугдсан таб */
+  .secs.more,.tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}   /* цааш нь бий гэсэн бүдгэрэлт */
+  .pane{display:none} .pane.on{display:block}   /* таб солих */
+  .mapbar{max-width:1180px;margin:0 auto;padding:var(--s3) var(--s4) 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-size:var(--f12);color:var(--mut)}   /* замын мөр: контенттой нэг ирмэг */
+  .mapbar button{border:0;background:none;color:var(--acc);padding:0;font:inherit;font-size:var(--f12);font-weight:600;cursor:pointer}   /* «бүтцийг харах» = холбоос */
+  .ptitle{font-size:var(--f28);font-weight:700;margin:var(--s2) 0 var(--s1)}   /* таб бүрийн гарчиг нэг хэмжээ (h1/h2 аль нь ч) */
+  .intro{margin:var(--s1) 0 var(--s3);padding:0;font-size:var(--f13);color:var(--mut);background:none;border:0}   /* табын 1 мөр тайлбар: хүрээгүй */
+  .intro summary{cursor:pointer;list-style:none} .intro summary::-webkit-details-marker{display:none}   /* гурвалжингүй */
+  .intro summary b{color:var(--acc);font-size:var(--f12);font-weight:600;margin-left:6px;white-space:nowrap} .intro[open] summary b{display:none}   /* «Дэлгэрэнгүй» */
+  .intro p{margin:6px 0 0;padding:var(--s2) var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink)}   /* нээсэн үеийн тайлбар */
+  #pane-book iframe{width:100%;height:calc(100vh - 96px);border:0;display:block;background:var(--bg)}   /* номын цонх */
+  #pane-book .bookcta{padding:24px 16px;text-align:center}   /* номын товч */
+  #pane-state main > *{scroll-margin-top:110px}   /* наалттай цэсний доор гүйлгэнэ */
 
-  /* ===== Дизайны систем v3 — тайван, цэгцтэй: нэг карт, нэг хавтан, нэг хүснэгтийн хэв ===== */
-  :root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--r:14px;--r-sm:10px;--zebra:color-mix(in srgb,var(--soft) 60%,transparent)}   /* зай, булангийн радиус, судал */
-  .card{margin:var(--s3) 0;padding:var(--s4) 18px} .card>h3:first-child,.card>h2:first-child{margin-top:0}   /* картын зай нэг хэмжээтэй */
-  .card>h3+.sub,.card>h2+.sub{margin:-2px 0 var(--s3);font-size:12.5px}                 /* гарчгийн доорх 1 мөр */
-  /* Картын толгой: дүрс + гарчиг + 1 мөр, баруун талд эх сурвалж/хугацааны чип */
-  .ch{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px var(--s3);margin:0 0 var(--s3)} .ch-t{flex:1 1 240px;min-width:0}
-  .ch h3{margin:0;font-size:17px;font-weight:700;line-height:1.3} .ch-s{margin:3px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}
-  .mchip{flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--mut);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}   /* эх сурвалж/огнооны чип */
-  /* Мэдээллийн хавтан: шошго → том тоо → 1 богино мөр; ⓘ = дарвал тайлбар */
-  .ktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:0 0 var(--s3)}
-  @media(max-width:700px){.ktiles{grid-template-columns:1fr 1fr}}                       /* утсан дээр 2 багана */
-  button.kt.pct-why{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:10px 12px 11px;cursor:pointer;white-space:normal;min-width:0;transition:border-color .15s,background .15s}
-  button.kt.pct-why:hover,button.kt.pct-why:focus-visible{border-color:var(--acc);background:var(--card);outline:none}   /* дарж болохыг харуулна */
-  .kt-k{font-size:11.5px;font-weight:600;color:var(--mut);line-height:1.3;padding-right:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}   /* шошго: 2 мөр хүртэл, тоонууд нэг түвшинд */
-  .kt-v{font-size:20px;font-weight:750;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums} .kt-v.neg{color:var(--bad)}   /* гол тоо */
-  .kt-s{font-size:12px;color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* богино мөр (2 мөрөөс хэтрэхгүй) */
-  .kt-i{position:absolute;top:8px;right:10px;font-style:normal;font-size:12px;color:var(--acc);opacity:.75}   /* ⓘ тэмдэг */
-  .kt-u{font-size:12.5px;font-weight:600;margin-left:4px;letter-spacing:0;opacity:.75;white-space:nowrap}   /* нэгж: жижиг, тооноос салахгүй */
-  @media(max-width:520px){.kt-v{font-size:18px}}
-  /* Эвхэгддэг хэсэг (details.les): гарчиг + баруун талд сум, доор нь 1 бүдэг мөр */
-  .les{border-radius:12px;padding:0 14px;margin:var(--s2) 0}
-  .les>summary{display:grid;grid-template-columns:1fr auto;column-gap:var(--s2);align-items:center;padding:12px 0;list-style:none}
-  .les>summary::-webkit-details-marker{display:none} .les>summary::after{content:"▾";grid-column:2;grid-row:1;color:var(--mut);transition:transform .15s} .les[open]>summary::after{transform:rotate(180deg)}   /* сум */
-  .les>summary>b{grid-column:1;font-weight:650} .les>summary .s{grid-column:1;font-size:12.5px;margin-top:2px}   /* гарчиг, дэд мөр */
-  .les[open]{padding-bottom:var(--s3)}
-  .fnote{font-size:12.5px;color:var(--mut);line-height:1.5;margin:var(--s2) 0 0}         /* хэсгийн доорх жижиг тайлбар */
-  /* «Танд хамаатай» бүлгийн картууд */
-  .ygrid{columns:3 280px;column-gap:var(--s2)}                                          /* өндөр нь өөр картуудыг цоорхойгүй өрнө */
-  .yg{break-inside:avoid;margin:0 0 var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
-  .yg h4{margin:0 0 4px;font-size:14px;font-weight:650;display:flex;align-items:center;gap:6px} .yg .cnt{font-size:11px;font-weight:600;color:var(--mut);background:var(--soft);border-radius:99px;padding:0 7px}
-  .yg ul{list-style:none;margin:0;padding:0} .yi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)} .yi:first-child{border-top:0}
-  .yi-t{font-size:13.5px;line-height:1.4} .yi-d{display:block;font-size:12px;color:var(--mut);margin-top:1px}   /* гол өгүүлбэр + хаалтан доторх тайлбар */
-  .yi-m{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}
-  .dchip,.achip{font-size:11.5px;border-radius:99px;padding:1px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  .dchip{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:600} .achip{background:var(--soft);color:var(--mut)}   /* огноо = цэнхэр, хэнд = саарал */
+  /* ---------- 4. Карт ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4) 18px;margin:var(--s3) 0;box-shadow:var(--sh)}   /* нэг карт */
+  .card>h2,.card>h3{font-size:var(--f16)!important;font-weight:650;margin:0 0 var(--s2)}   /* картын гарчиг нэг хэмжээ */
+  .card>h2:first-child,.card>h3:first-child{margin-top:0}   /* эхний гарчиг дээд зайгүй */
+  .card>h2+.sub,.card>h3+.sub,.card>h3+p.sub{margin:-2px 0 var(--s3);font-size:var(--f13)}   /* гарчгийн доорх 1 мөр */
+  #home-top>b:first-child,#pane-mkt .card>b:first-child{display:block;font-size:var(--f16);font-weight:650;margin-bottom:var(--s2)}   /* гарчиг нь <b> байсан картууд */
+  .card .card{box-shadow:none}   /* доторх карт сүүдэргүй */
+  .ch{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px var(--s3);margin:0 0 var(--s3)} .ch-t{flex:1 1 240px;min-width:0}   /* картын толгой: гарчиг + чип */
+  .ch h3{margin:0;font-size:var(--f16);font-weight:650;line-height:1.3} .ch-s{margin:3px 0 0;font-size:var(--f13);color:var(--mut);line-height:1.4}   /* гарчиг, дэд мөр */
+  .mchip{flex:0 0 auto;font-size:var(--f12);font-weight:600;color:var(--mut);background:var(--soft);border-radius:999px;padding:3px 10px;white-space:nowrap}   /* эх сурвалж/огнооны чип */
+  .grid{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:var(--s3) 0}   /* ерөнхий тор */
+  .grid>.card{margin:0}   /* тор доторх карт */
+  .box{background:var(--soft);border-radius:var(--r-sm);padding:var(--s3) 14px;margin:var(--s3) 0;font-size:var(--f14)}   /* зөөлөн саарал хайрцаг */
+  .box.pos{box-shadow:inset 3px 0 0 var(--good)} .box.neg{box-shadow:inset 3px 0 0 var(--bad)}   /* сайн/муу заагч зураас */
+  .box>summary{font-size:var(--f14)}   /* эвхэгддэг хайрцгийн гарчиг */
+  .formula{background:var(--soft);border-left:2px solid var(--acc);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:var(--s2) var(--s3);font-size:var(--f13);margin:var(--s2) 0}   /* томьёо */
+  .fx{background:var(--soft);border-radius:var(--r-sm);padding:var(--s2) 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:var(--f13);margin:var(--s2) 0;overflow-x:auto}   /* томьёоны код мөр */
+  .note{font-size:var(--f14)} .warn,.fnote{font-size:var(--f12);color:var(--mut);line-height:1.5;margin-top:var(--s4)}   /* жижиг тэмдэглэл */
+  .srcline{font-size:var(--f12)!important;color:var(--mut);border-top:1px solid var(--line);padding-top:var(--s2);margin-top:var(--s3)!important}   /* картын доорх эх сурвалж */
+  .scroll,.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}   /* хүснэгт өөрөө гүйлгэнэ */
+  .ud{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)} @media(max-width:520px){.ud{grid-template-columns:1fr}}   /* 2 багана → утсанд 1 */
+  .pos2{border-top:3px solid var(--good)} .neg2{border-top:3px solid var(--bad)}   /* дээд өнгөт зураас */
+  .top5{padding-left:22px;margin:var(--s2) 0} .top5 li{margin:var(--s2) 0;padding-left:2px}   /* дугаартай дүгнэлт */
+  .top5 li::marker{color:var(--mut);font-weight:600}   /* дугаар саарал */
+  .clist{margin:4px 0 0;padding-left:18px} .clist li{margin:4px 0;font-size:var(--f14)}   /* жагсаалт */
+  /* «Яаж унших вэ?» — хаалттай үед зөвхөн 1 мөр холбоос, нээвэл зөөлөн хайрцаг */
+  .how{margin:var(--s2) 0 var(--s1);border:0;border-radius:var(--r-sm);background:transparent;font-size:var(--f13);color:var(--mut);line-height:1.5;max-width:100%}   /* хайрцаггүй */
+  .how summary{display:inline-block;padding:4px 0;font-size:var(--f13);font-weight:600;color:var(--acc);list-style:none}   /* холбоос мөр */
+  .how summary::-webkit-details-marker{display:none} .how summary::after{content:" ▾";opacity:.7} .how[open] summary::after{content:" ▴"}   /* сум */
+  .how[open]{background:var(--soft);padding:2px 12px 8px}   /* нээсэн үед */
+  .how p{margin:4px 0 6px;overflow-wrap:anywhere} .how p b{color:var(--ink)}   /* мөрүүд */
+  .how .hf{background:var(--card);border:1px dashed var(--line);border-radius:var(--r-sm);padding:6px 8px;color:var(--ink)}   /* томьёоны мөр */
+  .les,.gl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 14px;margin:var(--s2) 0}   /* эвхэгддэг хэсэг */
+  .les>summary,.gl>summary{display:grid;grid-template-columns:1fr auto;column-gap:var(--s2);align-items:center;padding:12px 0;list-style:none}   /* гарчиг + сум */
+  .les>summary::-webkit-details-marker,.gl>summary::-webkit-details-marker{display:none}   /* гурвалжингүй */
+  .les>summary::after,.gl>summary::after{content:"▾";grid-column:2;grid-row:1;color:var(--mut);transition:transform .15s} .les[open]>summary::after,.gl[open]>summary::after{transform:rotate(180deg)}   /* сум эргэнэ */
+  .les>summary>b,.gl>summary>b{grid-column:1;font-weight:650} .les summary .s,.gl summary .s{grid-column:1;display:block;color:var(--mut);font-size:var(--f13);margin-top:2px;font-weight:400}   /* гарчиг, дэд мөр */
+  .les[open],.gl[open]{padding-bottom:var(--s3)}   /* нээсэн үед доод зай */
+  .srcd{margin-top:var(--s3);font-size:var(--f12);color:var(--mut)} .srcd summary{list-style:none;font-weight:600} .srcd summary::-webkit-details-marker{display:none} .srcd ul{margin:6px 0 0;padding-left:18px} .srcd li{margin:3px 0}   /* эх сурвалжийн жагсаалт */
+  .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .clamp.open{display:block;-webkit-line-clamp:unset} .clamp.c3{-webkit-line-clamp:3}   /* урт текстийг хураана */
+  .box.clamp:not(.open){padding-bottom:0;border-bottom:10px solid transparent;margin-bottom:2px} .box+.clampb{margin:0 0 10px}   /* хураасан хайрцаг */
+  .clampb{border:0;background:none;color:var(--acc);font:inherit;font-size:var(--f13);font-weight:600;padding:0;margin:2px 0 6px;cursor:pointer}   /* «Дэлгэрэнгүй» товч */
+
+  /* ---------- 5. Товч, чип, сегмент ---------- */
+  .btns{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0;align-items:center}   /* товчны мөр */
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-sm);padding:7px 12px;font:inherit;font-size:var(--f13);font-weight:600;line-height:1.35;cursor:pointer;text-decoration:none;white-space:nowrap}   /* энгийн товч: саармаг */
+  .btn:hover{border-color:var(--acc);color:var(--acc);text-decoration:none}   /* hover */
+  .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}   /* гол үйлдэл / сонгосон */
+  .btn.on{background:var(--ink);border-color:var(--ink);color:var(--card);box-shadow:none}   /* сонгосон сонголт */
+  .chip,.jump button,.qq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:var(--f13);font-weight:500;cursor:pointer;white-space:nowrap}   /* чип */
+  .chip:hover,.jump button:hover{border-color:var(--acc);color:var(--acc)} .chip.on{background:var(--ink);border-color:var(--ink);color:var(--card)}   /* сонгосон чип */
+  /* Цөөн сонголттой (≤5) бүлэг → сегмент удирдлага; олон сонголттой → нэг мөрөөр гүйдэг чип */
+  .btns:has(>.btn.on):not(:has(>:nth-child(6))),#td-map-m,#hh-view,#pb-h{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;background:var(--soft);border-radius:10px;max-width:100%;overflow-x:auto;scrollbar-width:none}   /* сегментийн сав */
+  .btns:has(>.btn.on):not(:has(>:nth-child(6)))>.btn,#td-map-m>.btn,#hh-view>.btn,#pb-h>.btn{border:0;background:transparent;color:var(--mut);padding:6px 12px;border-radius:var(--r-sm)}   /* сегментийн товч */
+  .btns:has(>.btn.on):not(:has(>:nth-child(6)))>.btn.on,#td-map-m>.btn.on,#hh-view>.btn.on,#pb-h>.btn.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.12)}   /* сегментийн сонгосон */
+  .btns:has(>.btn.on):has(>:nth-child(6)),#pr-filter,#adv-filter,#st-years,#hh-years,#bond-filter,#le-lv,#gl-cat,#soc-pick,#mp-sort,.sortbar,#tax-y{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}   /* урт сонголт → 1 мөр гүйлгэнэ */
+  .btns:has(>.btn.on):has(>:nth-child(6))>*,#pr-filter>*,#adv-filter>*,#st-years>*,#hh-years>*,#bond-filter>*,#le-lv>*,#gl-cat>*,#soc-pick>*,#mp-sort>*,.sortbar>*,#tax-y>*{flex:0 0 auto}   /* товч шахагдахгүй */
+  .btns:has(>.btn.on):has(>:nth-child(6))>.btn,#st-years>.btn,#hh-years>.btn,#tax-y>.btn{padding:5px 11px;border-radius:999px;font-weight:500}   /* оны чип */
+  #pr-filter>.btn.pri,#adv-filter>.btn.pri,#bond-filter>.btn.pri,#le-lv>.btn.pri,#gl-cat>.btn.pri,#soc-pick>.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--card)}   /* шүүлтүүрийн сонгосон = хар */
+  .sortbar{display:flex;gap:6px;align-items:center;margin:var(--s2) 0;font-size:var(--f13)} .sortbar .lbl{color:var(--mut)}   /* эрэмбийн мөр */
+  .jump{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:var(--s2) 0 var(--s3);padding-bottom:2px;scrollbar-width:none} .jump button{flex:0 0 auto}   /* хэсгийн чип мөр */
+  .tg{display:inline-flex;align-items:center;gap:6px;background:#229ed9;color:#fff!important;text-decoration:none;border-radius:var(--r-sm);padding:8px 14px;font-weight:600}   /* Telegram товч */
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:var(--f12);font-weight:600;background:var(--soft)}   /* жижиг тэмдэг */
+  .pill.pos{background:color-mix(in srgb,var(--good) 13%,transparent)} .pill.neg{background:color-mix(in srgb,var(--bad) 13%,transparent)}   /* өнгөт тэмдэг */
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mut)}   /* шошго */
+  .oldb{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}   /* хуучин өгөгдлийн тэмдэг */
+  .lv{display:inline-block;font-size:11.5px;font-weight:650;padding:1px 8px;border-radius:99px;white-space:nowrap;height:fit-content;margin-right:6px}   /* түвшний тэмдэг */
+  .lv-hiih,.lv1,.cf.h{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}   /* хийх / сайн — бараан горимд ч уншигдана */
+  .lv-anhaar,.lv2,.cf.m{background:color-mix(in srgb,var(--hl) 18%,transparent);color:color-mix(in srgb,var(--hl) 60%,var(--ink))}   /* анхаар / дунд */
+  .lv-bitgii,.lv3{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}   /* бүү / муу */
+  .cf{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;white-space:nowrap} .cf.l{background:var(--soft);color:var(--mut)}   /* итгэлийн тэмдэг */
+  .dchip,.achip{font-size:11.5px;border-radius:99px;padding:1px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}   /* огноо, хэнд */
+  .dchip{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:600} .achip{background:var(--soft);color:var(--mut)}   /* огноо цэнхэр, хэнд саарал */
   .okb{font-size:11px;font-weight:700;color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent);border-radius:99px;padding:0 7px;margin-top:2px;white-space:nowrap} .okb.no{color:var(--mut);background:var(--soft);font-weight:500}   /* ✓ тэмдэг */
-  .sbar{margin:8px 0} .sbar>div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px} .sbar span{color:var(--mut);white-space:nowrap} .sbar i{display:block;height:7px;border-radius:4px;background:var(--acc);margin-top:4px}   /* бүтцийн зураас */
-  .clist{margin:4px 0 0;padding-left:18px} .clist li{margin:4px 0;font-size:13.5px}
-  .srcd{margin-top:var(--s3);font-size:12.5px;color:var(--mut)} .srcd summary{list-style:none;font-weight:600} .srcd summary::-webkit-details-marker{display:none} .srcd ul{margin:6px 0 0;padding-left:18px} .srcd li{margin:3px 0}   /* эх сурвалжийн жагсаалт */
-  /* Хүснэгт: хэвтээ зураас, судал, тоо баруун тийш */
-  .ttb th,.ttb td{border:0;border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top} .ttb th{background:var(--soft)}   /* торон хүрээг хасна */
-  table tr:nth-child(even):not(:has(th))>td{background:var(--zebra)} table tr:hover>td{background:var(--soft)}   /* тод биш судал */
-  td.n,th.n{text-align:right} td.nw,th.n{white-space:nowrap}                            /* тоон багана: богино тоо нэг мөрөнд */
-  th{font-size:11.5px;font-weight:650;color:var(--mut)}
-  .dt td{font-size:13px}
-  @media(max-width:600px){table{font-size:12.5px} th,td{padding:6px 5px}}
-  /* Урт бүдэг текстийг 2 мөрөөр хураана (дарж дэлгэнэ) */
-  .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .clamp.open{display:block;-webkit-line-clamp:unset} .clamp.c3{-webkit-line-clamp:3} .box.clamp:not(.open){padding-bottom:0;border-bottom:10px solid transparent;margin-bottom:2px} .box+.clampb{margin:0 0 10px}   /* хайрцаг 3 мөр; товч нь хайрцагтаа наалттай */
-  .clampb{border:0;background:none;color:var(--acc);font:inherit;font-size:12.5px;font-weight:600;padding:0;margin:2px 0 6px;cursor:pointer}   /* «Дэлгэрэнгүй» товч */
-  .srcf td{vertical-align:top} .srcf td .s{display:block;font-size:11.5px;color:var(--mut);margin-top:2px} .srcf td.d{min-width:78px}   /* эх сурвалж/шинэлэг байдлын хүснэгт: дэвсгэргүй, бараан горимд аюулгүй */
-  .srcline{font-size:12px!important;color:var(--mut);border-top:1px dashed var(--line);padding-top:var(--s2);margin-top:var(--s3)!important}   /* картын доорх эх сурвалжийн мөр */
-  /* Хавтангийн дэд мөр нэг хэмжээтэй */
-  .kpi .n,.dtile .s,.live .s{font-size:12px;line-height:1.4}
-  .kpi .v,.dtile .v,.live .v{font-variant-numeric:tabular-nums}
-  .v .u{font-size:.62em;font-weight:600;opacity:.7;letter-spacing:0;white-space:nowrap}   /* нэгж (тэрбум ₮, сая ₮): жижиг, тооноос тусдаа мөрөнд шилжиж болно */
-  .dtile .v{overflow-wrap:normal}                                                         /* тоог дундуур нь таслахгүй */
-  .live .it{background:var(--card);border:1px solid var(--line);border-radius:12px} .card .live .it{background:var(--soft);border-color:transparent}   /* хавтан: картын гадна хүрээтэй, дотор нь зөөлөн саарал */
-  @media(max-width:600px){.dtiles{grid-template-columns:1fr 1fr!important;gap:var(--s2)} .dtile{padding:10px 12px 24px} .dtile .v{font-size:18px} .dtile.big .v{font-size:24px}}   /* утсан дээр хавтан 2 баганаар */
-  @media(max-width:600px){.dtiles>.dtile:last-child:nth-child(odd):not(:first-child),#home-kpi>.kpi:last-child:nth-child(odd){grid-column:1/-1}}   /* сондгой тоотой бол сүүлчийнх нь бүтэн өргөнөөр (өнчин хавтангүй) */
-  .how{border-left-width:3px;background:transparent} .how summary{font-size:12.5px}       /* «яаж унших» хайрцаг бүдгэрэв */
-  .intro{border-left-color:var(--acc)} .intro summary b{color:var(--acc)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:middle} .dot.old{background:var(--mut)}   /* шинэ/хуучин цэг */
+  .imp{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--ic);margin-right:6px;vertical-align:middle}   /* нөлөөний өнгөт цэг */
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--f12);color:var(--mut);margin-top:6px}   /* графикийн тайлбар */
+  .legend span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c);border-radius:2px}   /* өнгөт зураас */
+  .legend span:has(>b)::before,.legend span.sub::before,.legend span:not([style*="--c"])::before{display:none}   /* өөрийн ■ тэмдэгтэй бол давхар зураасгүй */
+
+  /* ---------- 6. Мэдээллийн хавтан (KPI) — бүх хэлбэр нэг хэв: шошго → тоо → 1 мөр ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s2);margin:var(--s3) 0}   /* хавтангийн тор */
+  .kpi,.dtile,.live .it{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0;position:relative}   /* нэг хавтан */
+  .kpi{cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s}   /* дарагддаг хавтан */
+  .kpi:hover,.dtile:hover,button.it:hover,.kpi.click:hover{border-color:var(--acc)}   /* hover = хүрээ л өөрчлөгдөнө */
+  .kpi .k,.dtile .k,.live .l{font-size:var(--f12);font-weight:550;color:var(--mut);line-height:1.35;text-transform:none;letter-spacing:0}   /* шошго: жижиг, ТОМ ҮСЭГГҮЙ */
+  .kpi .v,.dtile .v,.live .v{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:4px 0 2px;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:normal}   /* гол тоо */
+  .kpi .n,.dtile .s,.live .s,.kpi .l{font-size:var(--f12);color:var(--mut);line-height:1.4}   /* доорх 1 мөр */
+  .kpi .up,.kpi .dn{font-weight:600}   /* өөрчлөлтийн сум */
+  .kpi.stale .v{color:var(--mut)}   /* хуучин өгөгдөл */
+  .v .u,.kt-u{font-size:.6em;font-weight:600;opacity:.7;letter-spacing:0;white-space:nowrap;margin-left:2px}   /* нэгж: жижиг */
+  .mspk{display:block;width:100%;height:22px;margin:4px 0;opacity:.85} .mspk0{height:22px;margin:4px 0}   /* жижиг чиг шугам */
+  .live{display:grid;gap:var(--s2);grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}   /* өнөөдрийн хавтан */
+  .card .live .it,.card .kpis .kpi{background:var(--soft);border-color:transparent}   /* карт доторх хавтан: саарал, хүрээгүй */
+  .card .live .it:hover,.card .kpis .kpi:hover{border-color:var(--acc)}   /* hover */
+  button.it{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}   /* дарагддаг өнөөдрийн хавтан */
+  .dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--s2);margin:var(--s3) 0}   /* задрах хавтан */
+  .dtile{cursor:pointer;padding-bottom:30px}   /* доор «задлах» зай */
+  .dtile .go{position:absolute;right:12px;bottom:9px;color:var(--acc);font-size:var(--f12);font-weight:600}   /* задлах заагч */
+  .dtile.big{grid-column:1/-1;background:var(--navy);border-color:var(--navy);color:#fff}   /* гол хавтан: хар хөх, градиентгүй */
+  .dtile.big .v{font-size:30px;color:#fff} .dtile.big .k,.dtile.big .s{color:rgba(255,255,255,.72)} .dtile.big .go{color:#fff}   /* гол хавтангийн бичиг */
+  #emap .dtile:not(.big) .v{white-space:normal;font-size:18px;line-height:1.25}   /* бүтцийн хавтан */
+  /* .kt — жижиг тайлбартай хавтан (pct-why) */
+  .ktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:0 0 var(--s3)}   /* 3 багана */
+  button.kt.pct-why{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:10px;padding:10px 12px 11px;cursor:pointer;white-space:normal;min-width:0}   /* хавтан-товч */
+  button.kt.pct-why:hover,button.kt.pct-why:focus-visible{border-color:var(--acc);background:var(--card);outline:none}   /* hover */
+  .kt-k{font-size:var(--f12);font-weight:550;color:var(--mut);line-height:1.3;padding-right:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}   /* шошго 2 мөр хүртэл */
+  .kt-v{font-size:var(--f20);font-weight:700;letter-spacing:-.02em;line-height:1.2} .kt-v.neg{color:var(--bad)}   /* гол тоо */
+  .kt-s{font-size:var(--f12);color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* богино мөр */
+  .kt-i{position:absolute;top:8px;right:10px;font-style:normal;font-size:var(--f12);color:var(--acc);opacity:.75}   /* ⓘ */
+  .pct-why{border-bottom:1px dashed currentColor;cursor:pointer;white-space:nowrap} .it .pct-why{white-space:normal}   /* дарж тайлбар харах хувь */
+  .pct-why:hover,.pct-why:focus{background:var(--soft);outline:none;border-radius:3px}   /* hover */
+  .hsecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s2);margin:var(--s3) 0}   /* нүүрний хэсгүүд */
+  .hsec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s}   /* хэсгийн карт */
+  .hsec:hover{border-color:var(--acc)} .hsec b{display:block;font-size:15px;font-weight:650;margin-bottom:4px} .hsec span{font-size:var(--f13);color:var(--mut)}   /* гарчиг, тайлбар */
+
+  /* ---------- 7. Нүүр хуудас ---------- */
+  .hero{padding:var(--s2) 0 0;margin:0}   /* гарчгийн хэсэг: хүрээгүй, цэвэр */
+  .hero h1{font-size:var(--f28);margin:0 0 6px}   /* гол гарчиг */
+  .hero p{max-width:720px;color:var(--mut);font-size:var(--f14);margin:0}   /* 1 догол тайлбар */
+  #home-upd{margin:var(--s2) 0 0;font-size:var(--f12)}   /* шинэчилсэн огноо */
+  /* 13 үзүүлэлт: эхний 6 = гол (том), үлдсэн 7 = нэмэлт (жижиг); 42 баганат тор нь 6 ба 7-д хоёуланд хуваагдана */
+  #home-kpi{grid-template-columns:repeat(42,1fr);gap:var(--s2)}   /* 6×7 = 42 */
+  #home-kpi>.kpi{grid-column:span 7}   /* гол: 6 нэг мөрөнд */
+  #home-kpi>.kpi:nth-child(n+7){grid-column:span 6;padding:10px 12px;background:var(--soft);border-color:transparent}   /* нэмэлт: 7 нэг мөрөнд, саарал */
+  #home-kpi>.kpi:nth-child(n+7):hover{border-color:var(--acc)}   /* hover */
+  #home-kpi>.kpi:nth-child(n+7) .v{font-size:var(--f16)}   /* нэмэлтийн тоо жижиг */
+  #home-kpi>.kpi:nth-child(-n+6) .v{font-size:26px}   /* гол тоо том */
+  #home-kpi .kpi .k{min-height:2.7em} #home-kpi .kpi .n{margin-top:auto}   /* шошго 1–2 мөр ч тоо нэг түвшинд */
+  #home-kpi>.kpi:nth-child(7){margin-top:var(--s2)} #home-kpi>.kpi:nth-child(n+7){margin-top:var(--s2)}   /* хоёр бүлгийн хооронд зай */
+  #home-kpi>.kpi:nth-child(n+8){margin-top:var(--s2)}   /* нэмэлт мөр */
+  .qq{display:flex;flex-wrap:wrap;gap:var(--s2)}   /* «юунаас эхлэх вэ» асуултууд */
+  .qq button:hover{border-color:var(--acc);color:var(--acc)}   /* hover */
+  #home-q{margin:var(--s5) 0 var(--s3)}   /* асуултын хэсэг */
+  #home-q>.sub{margin:0 0 var(--s2);font-weight:600;color:var(--ink);font-size:var(--f14)}   /* асуултын гарчиг */
+  .hhead{font-size:var(--f20);font-weight:700;margin:var(--s6) 0 var(--s2)}   /* нүүрний хэсгийн гарчиг */
+  #src-fresh{margin-top:var(--s4)}   /* эх сурвалжийн хүснэгт */
+  @media (max-width:999px){#home-kpi{grid-template-columns:repeat(6,1fr)} #home-kpi>.kpi{grid-column:span 2} #home-kpi>.kpi:nth-child(n+7){grid-column:span 3}}   /* таблет: гол 3, нэмэлт 2 баганаар */
+  @media (max-width:999px){#home-kpi>.kpi:nth-child(n+7){display:grid;grid-template-columns:1fr auto;column-gap:var(--s2);align-items:baseline}}   /* нэмэлт = мөр: шошго ← → тоо */
+  @media (max-width:999px){#home-kpi>.kpi:nth-child(n+7) .k{min-height:0;grid-column:1} #home-kpi>.kpi:nth-child(n+7) .v{grid-column:2;grid-row:1;margin:0;text-align:right} #home-kpi>.kpi:nth-child(n+7) .n{grid-column:1/-1;margin-top:2px} #home-kpi>.kpi:nth-child(n+7) .mspk,#home-kpi>.kpi:nth-child(n+7) .mspk0{grid-column:1/-1;height:16px;margin:2px 0}}   /* мөрийн доторх байрлал */
+  @media (max-width:999px){#home-kpi>.kpi:nth-child(n+7) .mspk0{display:none} #home-kpi>.kpi:last-child:nth-child(odd){grid-column:1/-1}}   /* хоосон чиг нууна; сондгой бол сүүлчийнх бүтэн */
+  @media (max-width:599px){#home-kpi>.kpi{grid-column:span 3} #home-kpi>.kpi:nth-child(n+7){grid-column:1/-1;margin-top:0} #home-kpi>.kpi:nth-child(7){margin-top:var(--s2)} #home-kpi>.kpi:nth-child(-n+6) .v{font-size:22px}}   /* утас: гол 2×3, нэмэлт = бүтэн мөрүүд */
+  @media (max-width:599px){#home-kpi>.kpi:nth-child(n+7){padding:9px 12px;background:var(--card);border-color:var(--line)}}   /* нэмэлт мөр нягт, цагаан */
+  /* Таамгийн 3 хавтан: утсан дээр 3 мөр (өнчингүй) */
+  #home-fc .kpis{grid-template-columns:repeat(3,1fr)}   /* 3 багана */
+  @media (max-width:599px){#home-fc .kpis{grid-template-columns:1fr} #home-fc .kpi{display:grid;grid-template-columns:1fr auto;column-gap:var(--s2);align-items:baseline} #home-fc .kpi .k{grid-column:1} #home-fc .kpi .v{grid-column:2;grid-row:1;margin:0;font-size:var(--f20)} #home-fc .kpi .n{grid-column:1/-1}}   /* утсан дээр мөр */
+
+  /* ---------- 8. Хүснэгт ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}   /* хүснэгт */
+  th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}   /* нүд */
+  th{font-size:var(--f12);font-weight:600;color:var(--mut);background:var(--soft);text-transform:none;letter-spacing:0;white-space:nowrap}   /* толгой: ТОМ ҮСЭГГҮЙ */
+  tr:hover>td{background:color-mix(in srgb,var(--soft) 70%,transparent)}   /* мөрийн hover */
+  td.n,th.n{text-align:right} td.nw,th.n{white-space:nowrap}   /* тоон багана баруун тийш */
+  th.sort,th.srt{cursor:pointer;user-select:none} th.sort:hover,th.srt:hover{color:var(--acc)}   /* эрэмбэлэх толгой */
+  th.srt::after{content:" ⇅";opacity:.35;font-size:11px} th.srt.asc::after{content:" ▲";opacity:1} th.srt.desc::after{content:" ▼";opacity:1}   /* эрэмбийн сум */
+  .ttb{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0} .ttb th,.ttb td{border:0;border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}   /* тендерийн хүснэгт */
+  .dt td{font-size:var(--f13)} .seas td.c{font-size:11px;text-align:center;padding:4px 2px}   /* жижиг хүснэгт */
+  .ff td,.ff th{text-align:center} .ff .big{font-size:18px;font-weight:700}   /* харьцуулах хүснэгт */
+  .srcf td{vertical-align:top} .srcf td .s{display:block;font-size:11.5px;color:var(--mut);margin-top:2px} .srcf td.d{min-width:78px}   /* эх сурвалжийн хүснэгт */
+  #bh td.n,#pane-state td.n{white-space:nowrap}   /* төсвийн тоо нэг мөрөнд */
+  table.cx tr:not(:has(th)):nth-child(n+12){display:none} table.cx thead+tbody tr:nth-child(n+11){display:none}   /* эвхсэн хүснэгт */
+  .cxbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s2) 0 4px}   /* эвхэх товч + шүүлтүүр */
+  .cxbar input{flex:1 1 180px;padding:6px 12px;border-radius:999px;font-size:var(--f13)}   /* шүүх оролт */
+  #pane-sim td{vertical-align:top}   /* симуляторын хүснэгт */
+  /* Утсан дээр: эхний багана наалттай (гүйлгэхэд мөрийн нэр харагдсаар) */
+  @media (max-width:600px){
+    table{font-size:12.5px} th,td{padding:7px 6px}   /* жижиг үсэг */
+    :is(.tscroll,.scroll,[style*="overflow-x:auto"])>table:not(.stk) tr>:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}   /* наалттай 1-р багана */
+    :is(.tscroll,.scroll,[style*="overflow-x:auto"])>table:not(.stk) tr>th:first-child{background:var(--soft)}   /* толгойнх саарал */
+    .card :is(.tscroll,.scroll,[style*="overflow-x:auto"])>table:not(.stk) tr>td:first-child{max-width:42vw}   /* хэт өргөн болохгүй */
+  }
+  /* Утсан дээр: .stk хүснэгт → мөр бүр карт (шошго ← → утга) */
+  @media (max-width:600px){
+    table.stk,table.stk tbody{display:block} table.stk thead,table.stk tr:has(>th){display:none}   /* толгой нуугдана */
+    table.stk tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:10px 2px;border-bottom:1px solid var(--line)}   /* мөр = карт */
+    table.stk td{border:0;padding:2px 0;display:block;min-width:0;text-align:left!important;background:none!important}   /* нүд: доторх бичиг мөрөөрөө урсана */
+    table.stk td::before{content:attr(data-th);display:block;font-size:11px;font-weight:600;color:var(--mut);line-height:1.3;margin-bottom:1px}   /* баганын нэр */
+    table.stk td:first-child{grid-column:1/-1;font-size:var(--f14);font-weight:650} table.stk td:first-child::before{display:none}   /* 1-р нүд = гарчиг */
+    table.stk td:empty,table.stk td[data-th=""]::before{display:none} table.stk td[colspan]{grid-column:1/-1}   /* хоосон нүд, нэгтгэсэн нүд */
+    table.stk td svg{max-width:140px}   /* жижиг график */
+    table.stk tr:hover>td{background:none}   /* hover-гүй */
+  }
+
+  /* ---------- 9. Цонх, popover, хонх ---------- */
+  .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:6px;font-size:var(--f12);display:none;z-index:30}   /* графикийн tooltip */
+  #gpop{position:fixed;z-index:60;max-width:300px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:var(--f13);line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}   /* нэр томьёоны popover */
+  #gpop b{display:block;margin-bottom:3px} #gpop .wf{margin-top:6px;padding:6px 8px;border-radius:var(--r-sm);background:rgba(127,127,127,.18)}   /* томьёоны хайрцаг */
+  #gpop.why{max-width:330px} #gpop.why b{display:inline;margin:0} #gpop.why > b:first-child{display:block;margin-bottom:5px}   /* хувийн тайлбар */
+  #sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:flex-end;justify-content:center} #sheet.on{display:flex}   /* доороос гарах цонх */
+  .sheet-in{background:var(--card);width:100%;max-width:760px;max-height:92vh;border-radius:16px 16px 0 0;position:relative;display:flex;flex-direction:column}   /* цонхны дотор */
+  @media(min-width:800px){#sheet{align-items:center}.sheet-in{border-radius:16px}}   /* том дэлгэцэд голд */
+  #sheet-x{position:absolute;top:8px;right:10px;border:0;background:var(--soft);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2}   /* хаах */
+  #sheet-body{overflow:auto;padding:18px 16px 28px} #sheet-body h2{margin:0 40px 4px 0;font-size:19px} #sheet-body h3{font-size:15px;margin:18px 0 6px} #sheet-body p{margin:6px 0}   /* цонхны агуулга */
+  .sh-h{display:flex;gap:6px;align-items:flex-start}   /* цонхны толгой */
+  #drill{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,15,30,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} #drill.on{display:flex}   /* задрах цонх */
+  #drill .dr-in{background:var(--card);color:var(--ink);width:min(760px,100%);max-height:92vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;animation:drIn .16s ease-out}   /* дотор */
+  @keyframes drIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}   /* нээгдэх хөдөлгөөн */
+  @media(max-width:600px){#drill{align-items:flex-end}#drill .dr-in{border-radius:16px 16px 0 0;max-height:94vh}}   /* утсанд доороос */
+  .dr-hd{display:flex;align-items:center;gap:var(--s2);padding:10px 12px;border-bottom:1px solid var(--line)}   /* толгой */
+  .dr-hd button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;height:36px;min-width:36px;padding:0 12px;font:inherit;font-size:var(--f14);cursor:pointer}   /* буцах, хаах */
+  .dr-bc{flex:1;font-size:var(--f12);color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .dr-bc a{color:var(--acc);cursor:pointer}   /* зам */
+  .dr-body{overflow:auto;padding:14px 16px 22px}   /* агуулга */
+  .dr-row{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-radius:var(--r-sm);cursor:default}   /* мөр */
+  .dr-row.go{cursor:pointer} .dr-row.go:hover{background:var(--soft)}   /* задрах мөр */
+  .dr-bar{height:6px;border-radius:3px;background:var(--soft);margin-top:5px;overflow:hidden} .dr-bar i{display:block;height:100%;border-radius:3px}   /* зураас */
+  #bell{position:fixed;right:14px;bottom:16px;z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;box-shadow:0 4px 14px rgba(16,24,40,.18);cursor:pointer}   /* хонх: цагаан, тайван */
+  #bell b{position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 6px}   /* тоо */
+  #apanel{position:fixed;right:10px;bottom:72px;z-index:21;width:min(420px,calc(100vw - 20px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px;display:none} #apanel.on{display:block}   /* дохионы самбар */
+  .al{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px} .al .t{font-weight:700} .al.up .t{color:var(--bad)} .al.down .t{color:var(--good)} .al .d{color:var(--mut);font-size:var(--f12)}   /* мэдэгдэл */
+  .al.new{background:var(--soft);border-radius:var(--r-sm);padding:8px}   /* шинэ мэдэгдэл */
+
+  /* ---------- 10. Табын тусгай хэсгүүд ---------- */
+  .exrow{display:flex;flex-wrap:wrap;gap:10px;margin:var(--s2) 0} .exrow label{display:flex;flex-direction:column;gap:3px;font-size:var(--f12);color:var(--mut);flex:1 1 200px;min-width:0} .exrow select{width:100%}   /* судлаачийн сонголт */
+  .pbar{display:grid;grid-template-columns:90px 1fr 54px;gap:var(--s2);align-items:center;margin:6px 0;font-size:var(--f14)}   /* магадлалын зураас */
+  .pbar .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden} .pbar .tr i{display:block;height:100%;background:var(--acc);border-radius:6px}   /* зураасны зам */
+  .bar{height:8px;border-radius:4px;background:var(--line);position:relative;min-width:80px} .bar i{position:absolute;top:0;height:8px;border-radius:4px}   /* ерөнхий зураас */
+  .adv-sec{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:var(--s3) 0;background:var(--card)} .adv-sec h3{margin:0 0 4px;font-size:var(--f16)}   /* салбарын зөвлөмж */
+  .adv-it{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}   /* нэг зөвлөмж */
+  .tchk{list-style:none;padding-left:4px} .tchk li{margin:3px 0}   /* шалгах хуудас */
+  .tcat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px} .tcat .card{margin:0}   /* салбарын картууд */
+  .mp{display:grid;grid-template-columns:28px 44px 1fr;align-items:start;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--pc,#999);border-radius:var(--r);margin:var(--s2) 0;padding:12px 14px}   /* гишүүний карт */
+  .mp .rk{font-size:var(--f16);font-weight:600;color:var(--mut);text-align:right;padding-top:10px}   /* эрэмбэ */
+  .mp .nm{font-weight:650;font-size:15px} .mp .meta{color:var(--mut);font-size:var(--f12)}   /* нэр, мэдээлэл */
+  .mp .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px}   /* тоонууд */
+  .mp .k{font-size:var(--f12);color:var(--mut);text-transform:none;letter-spacing:0} .mp .v{font-size:15px;font-weight:650}   /* шошго ТОМ ҮСЭГГҮЙ */
+  .mp .bar{height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden;min-width:0} .mp .bar i{position:static;display:block;height:100%;background:var(--acc);opacity:.7}   /* хөрөнгийн зураас */
+  .mp .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--font);color:#fff;background:var(--pc,#999);letter-spacing:.02em;text-decoration:none}   /* нэрийн үсэг (зураггүй) */
+  .mp .pl{display:inline-flex;align-items:center;gap:4px;font-size:var(--f12);margin:6px 6px 0 0;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 9px} .mp .pl:hover{border-color:var(--acc)}   /* холбоосын чип */
+  .mp details{grid-column:1/-1} .mp summary{cursor:pointer;color:var(--acc);font-size:var(--f13)}   /* дэлгэрэнгүй */
+  .st-side h4{margin:4px 0 2px;font-size:15px} .st-side .tot{font-size:22px;font-weight:700;line-height:1.2}   /* төсвийн бүтцийн тал */
+  .st-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px;border-radius:var(--r-sm);cursor:pointer;border:1px solid transparent}   /* бүтцийн мөр */
+  .st-row:hover,.st-row:focus{background:var(--soft);border-color:var(--line);outline:none}   /* hover */
+  .st-row .nm{font-size:13.5px} .st-row .nm .gox{color:var(--acc);font-size:11.5px;white-space:nowrap} .st-row .sh{font-weight:700;text-align:right;font-size:var(--f14)}   /* нэр, хувь */
+  .st-row .tr{grid-column:1/-1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden} .st-row .tr i{display:block;height:100%;border-radius:3px}   /* зураас */
+  .st-row .vv{grid-column:1/-1;font-size:var(--f12);color:var(--mut)} .st-per{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px;grid-column:1/-1}   /* дүн, хугацаа */
+  .simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:var(--s2) 0}   /* симуляторын оролт */
+  .simg label{display:flex;flex-direction:column;gap:4px;font-size:var(--f13);color:var(--mut)}   /* шошго */
+  .simg input,.simg select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);width:100%;min-width:0}   /* оролт */
+  .simg .d{font-size:var(--f12);font-weight:600}   /* Δ% */
+  .simrng{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:var(--s2) 0} .simrng input[type=range]{flex:1 1 180px;min-width:0}   /* гулсуур */
+  .ygrid{columns:3 280px;column-gap:var(--s2)}   /* «танд хамаатай» */
+  .yg{break-inside:avoid;margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--card)}   /* бүлэг */
+  .yg h4{margin:0 0 4px;font-size:var(--f14);font-weight:650;display:flex;align-items:center;gap:6px} .yg .cnt{font-size:11px;font-weight:600;color:var(--mut);background:var(--soft);border-radius:99px;padding:0 7px}   /* гарчиг */
+  .yg ul{list-style:none;margin:0;padding:0} .yi{display:grid;grid-template-columns:1fr auto;gap:var(--s2);align-items:start;padding:8px 0;border-top:1px solid var(--line)} .yi:first-child{border-top:0}   /* мөр */
+  .yi-t{font-size:13.5px;line-height:1.4} .yi-d{display:block;font-size:var(--f12);color:var(--mut);margin-top:1px} .yi-m{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}   /* текст */
+  .sbar{margin:var(--s2) 0} .sbar>div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px} .sbar span{color:var(--mut);white-space:nowrap} .sbar i{display:block;height:6px;border-radius:3px;background:var(--acc);margin-top:4px}   /* бүтцийн зураас */
+  .doc h1,.doc h2,.doc h3{line-height:1.3} .doc h1{font-size:var(--f20)} .doc h2{font-size:17px;margin-top:22px} .doc h3{font-size:15px}   /* арга зүйн баримт */
+  .doc table{margin:var(--s2) 0} .doc code{background:var(--soft);padding:1px 4px;border-radius:4px;font-size:var(--f13)}   /* баримтын хүснэгт, код */
+  /* Хатуу өнгөтэй хүрээ (inline border-left) → нэг саармаг өнгө: өнгө утгагүй байсан */
+  .pane .card[style*="border-left:4px"]{border-left:3px solid var(--line)!important}   /* өнгөт зураас арилна */
+  #dash-top{border-left:3px solid var(--acc)!important}   /* гол дүгнэлт: нэг цэнхэр заагч */
+  .pane .card[style*="#c79a1c"]{border-left:3px solid var(--hl)!important}   /* хариуцлагын анхааруулга шар */
+
+  /* ---------- 11. Утас (≤600px) ---------- */
+  @media (max-width:600px){
+    main{padding:var(--s3) var(--s3) 80px}   /* хажуу зай 12 */
+    h1,.ptitle,.hero h1{font-size:22px}   /* гарчиг */
+    h2{font-size:18px}   /* хэсгийн гарчиг */
+    .card{padding:14px;border-radius:10px}   /* карт нягт */
+    .tabs{top:47px}   /* дэд табын байрлал */
+    .sec{font-size:13.5px;padding:7px 11px} .tab{font-size:13.5px;padding:10px 10px 9px}   /* цэс нягт */
+    .brand span{display:none}   /* тайлбарыг нууна */
+    .mapbar{padding:10px var(--s3) 0}   /* замын мөр */
+    .kpi .v,.dtile .v,.live .v{font-size:19px}   /* тоо */
+    .dtiles{grid-template-columns:1fr 1fr!important}   /* 2 багана */
+    .dtile{padding:10px 12px 26px} .dtile.big .v{font-size:24px}   /* хавтан нягт */
+    .dtiles:not(:has(>.big:first-child))>.dtile:last-child:nth-child(odd):not(:first-child),.dtiles:has(>.big:first-child)>.dtile:last-child:nth-child(even){grid-column:1/-1}   /* өнчин хавтангүй (том хавтан эхэнд бол тэгш дугаар) */
+    .live{grid-template-columns:1fr 1fr}   /* өнөөдрийн хавтан 2 баганаар */
+    .ktiles{grid-template-columns:1fr 1fr} .kt-v{font-size:18px}   /* жижиг хавтан */
+    #kpis{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)} #kpis .card{margin:0;padding:12px} #kpis .v{font-size:19px}   /* таамгийн 4 хавтан 2×2 */
+    .qq{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px} .qq button{flex:0 0 auto}   /* асуултууд 1 мөр гүйлгэнэ */
+    .qq::-webkit-scrollbar{display:none}   /* зураасгүй */
+    #an tr,#an td{display:block;width:auto!important} #an tr{border-top:1px solid var(--line);padding:8px 0} #an th{display:none} #an td{padding:2px 0;border:0;text-align:left!important}   /* 6 шинжилгээ = карт */
+    #an td.n{display:inline-block;margin-right:10px;font-size:15px}   /* утга нэг мөрөнд */
+    #pane-sim table td,#pane-sim table th{font-size:12.5px;padding:6px 5px}   /* симуляторын хүснэгт */
+    .mp{grid-template-columns:24px 40px 1fr;gap:4px 10px;padding:12px} .mp .av{width:40px;height:40px;font-size:14px}   /* гишүүний карт нягт */
+  }
 </style>
 </head>
 <body>
@@ -385,10 +398,14 @@
 <!-- Нүүр: гол үзүүлэлт, ханшийн таамаг, хэсгүүд рүү холбоос -->
 <section class="pane on" id="pane-home">
 <main>
-  <div class="hero">                                                         <!-- шинэ хүнд: энэ сайт юу вэ, юунаас эхлэх вэ -->
-    <h1 style="margin:0 0 6px">Монголын эдийн засаг — өнөөдөр</h1>
-    <p style="margin:0 0 10px;max-width:760px">Ханш, үнэ, зээл, төсөв, улсын өрийг <b>албан эх сурвалжаас</b> (Монголбанк, ҮСХ, Сангийн яам) өдөр бүр автоматаар татаж, <b>энгийн үгээр</b> тайлбарладаг үнэгүй сайт. <span style="border-bottom:1px dotted">Тасархай доогуур зураастай</span> үг дээр дарвал тайлбар гарна.</p>
-    <div class="sub" style="margin-bottom:6px">Юунаас эхлэх вэ?</div>
+  <div class="hero">                                                         <!-- гарчиг + 1 мөр тайлбар: гол тоо шууд доор нь -->
+    <h1>Монголын эдийн засаг — өнөөдөр</h1>
+    <p>Ханш, үнэ, зээл, төсөв, улсын өрийг <b>албан эх сурвалжаас</b> (Монголбанк, ҮСХ, Сангийн яам) өдөр бүр автоматаар татаж, <b>энгийн үгээр</b> тайлбарладаг үнэгүй сайт. <span style="border-bottom:1px dotted">Тасархай доогуур зураастай</span> үг дээр дарвал тайлбар гарна.</p>
+    <p class="sub" id="home-upd"></p></div>
+  <div id="home-kpi" class="kpis"></div>                                     <!-- эхний 6 = гол тоо, үлдсэн 7 = нэмэлт (CSS) -->
+  <div class="card" id="home-fc"></div>
+  <div id="home-q">                                                          <!-- шинэ хүнд: юунаас эхлэх вэ -->
+    <div class="sub">Юунаас эхлэх вэ?</div>
     <div class="qq">
       <button data-q="dash">💱 Доллар хэд болох вэ?</button>
       <button data-q="fin#fin-dep">💰 Хадгаламжаа төгрөг үү, доллар уу?</button>
@@ -398,12 +415,9 @@
       <button data-q="state#tax-card">🧾 Цалингаас хэдэн төгрөг татвар суудаг вэ?</button>   <!-- «Миний татвар» тооцоолуур руу -->
       <button data-q="map">🗺 Бүх зүйл хэрхэн холбогддог вэ?</button>
     </div></div>
-  <p class="sub" id="home-upd"></p>
-  <div id="home-kpi" class="kpis"></div>
-  <div class="card" id="home-fc"></div>
   <div class="card" id="home-top"></div>
-  <h2 style="font-size:17px;margin:18px 0 6px">Хэсгүүд</h2>
-  <div class="card"><h3 style="font-size:16px">🗺 Эдийн засгийн бүтэц — дээрээс доош</h3>
+  <h2 class="hhead">Хэсгүүд</h2>
+  <div class="card"><h3>🗺 Эдийн засгийн бүтэц — дээрээс доош</h3>
     <p class="sub">Бүх үзүүлэлт хоорондоо холбоотой. Хавтан дээр дарж «энэ юу вэ, юутай холбоотой, дотор нь юу байна» гэдгийг шат шатаар харна.</p>
     <div id="emap" class="dtiles"></div></div>
   <div id="home-secs" class="hsecs"></div>
@@ -658,7 +672,7 @@
   <div class="card"><h3 style="font-size:16px">🧭 Дүгнэлт ба зөвлөмж</h3><ol id="st-recs" class="top5"></ol></div>
   <div class="card"><h3 style="font-size:16px">🗺 Аймаг, нийслэлийн төсөв (шилэн задаргаа)</h3>
     <p class="sub" id="st-loc-sub"></p><input id="st-q" placeholder="Аймаг хайх…" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
-    <div style="overflow-x:auto"><table id="st-loc"></table></div>
+    <div style="overflow-x:auto"><table id="st-loc" class="stk"></table></div>
     <details class="box" style="font-size:13px"><summary><b>Багана бүр юу гэсэн үг вэ?</b></summary>
       <p><b>Зарлага</b>: аймгийн төсвөөс тухайн жил зарцуулсан мөнгө. <b>Төвөөс</b>: улсын төсвөөс олгосон санхүүгийн дэмжлэг. <b>Хамаарал %</b> = төвөөс ÷ зарлага. Өндөр бол аймаг өөрийн орлогоор бага санхүүжинэ. <b>Нэг хүнд</b> = зарлага ÷ хүн ам. <b>10 жил</b> = аймгийн зарлагын сүүлийн 10 жилийн жижиг шугам: улаан = эхний оноосоо өссөн, ногоон = буурсан (зөвхөн хэлбэр, тэнхлэггүй).</p>
       <p>Байгууллага бүрийн гүйлгээ, худалдан авалтыг <a href="https://shilendans.gov.mn" target="_blank" rel="noopener">shilendans.gov.mn</a>-ээс харна.</p></details></div>
@@ -674,7 +688,7 @@
     <button class="btn pri" data-g="all">Бүгд</button><button class="btn" data-g="fuel">⛽ Шатахуун</button>
     <button class="btn" data-g="meat">🥩 Мах</button><button class="btn" data-g="food">🍞 Хүнс</button><button class="btn" data-g="build">🧱 Барилга, түлш</button>
   </div>
-  <div class="card"><div class="scroll"><table id="pr-tab"></table></div>
+  <div class="card"><div class="scroll"><table id="pr-tab" class="stk"></table></div>
   <details style="margin-top:8px"><summary><b>Хэрхэн тооцсон бэ?</b></summary><div class="box" style="font-size:13.5px">
     <b>12 сарын таамаг = барааны өөрийн чиг + β × (ханшийн таамаг − ханшийн ердийн чиг)</b><br>
     • <b>Чиг</b> = тухайн барааны сүүлийн 5 жилийн жилийн дундаж өсөлт (Улаанбаатар, ҮСХ).<br>
@@ -718,7 +732,7 @@
   <div class="card"><h3 style="font-size:16px">🌐 Засгийн газрын өр ба нийт гадаад өр</h3><div id="fin-debt"></div></div>
   <div class="card" id="bond-card"><h3 style="font-size:16px">📜 Гадаад бонд: хэн, хэзээ, хэдийг, ямар хүүтэй</h3>
     <p class="sub" id="bond-sub"></p><div id="bond-years"></div><div class="btns" id="bond-filter" style="margin:10px 0"></div>
-    <div style="overflow-x:auto"><table id="bond-tab"></table></div>
+    <div style="overflow-x:auto"><table id="bond-tab" class="stk"></table></div>
     <details class="box"><summary><b>Найдвартай байдлын тэмдэг юу гэсэн үг вэ?</b></summary>
       <p><span class="tag" style="background:#e3f4ea;color:#11743c">Албан</span> Сангийн яам, Монголбанкны баримт · <span class="tag" style="background:#e6f0fb;color:#0b5cad">Гаргагч</span> банк, компанийн өөрийн мэдээ ·
       <span class="tag" style="background:#efe8fb;color:#6a3fb5">Хуулийн фирм</span> гүйлгээнд зөвлөсөн фирмийн мэдээ · <span class="tag" style="background:#fff3df;color:#9a5b00">Зах зээл</span> санхүүгийн мэдээ, өгөгдлийн сайт (бусдаас бага найдвартай).</p>
@@ -738,7 +752,7 @@
 <section class="pane" id="pane-house"><main>
   <h1>Орон сууцны үнэ: дүүрэг бүрээр таамаг</h1>
   <div class="box" id="hs-sum"></div>
-  <div class="card"><p class="sub" id="hs-per" style="margin:0 0 6px"></p><div class="scroll"><table id="hs-tab"></table></div>
+  <div class="card"><p class="sub" id="hs-per" style="margin:0 0 6px"></p><div class="scroll"><table id="hs-tab" class="stk"></table></div>
   <details style="margin-top:8px"><summary><b>Хэрхэн тооцсон бэ?</b></summary><div class="box" style="font-size:13.5px">
     <b>12 сарын таамаг = (2022 оноос хойшх жилийн дундаж өсөлт + сүүлийн 12 сарын өсөлт) ÷ 2</b><br>
     • ҮСХ-ны дүүргийн цуврал 2022 оноос эхэлдэг тул урт хугацааны регресс хийх боломжгүй. Иймээс 2 чигийг дундажлав.<br>
@@ -2156,7 +2170,7 @@ function renderHouse() {
     rows.map(x => `<tr${x.district === "Average" ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${DIST[x.district] || esc(x.district)}<div class="sub">${x.type}</div></td><td class="n">${fmt(x.last, 2)} сая</td>
       <td class="n"><b>≈${fmt(x.fc, 2)} сая</b><div class="sub">${why(sgn(x.fc_pct) + "%", {t: (DIST[x.district] || x.district) + " — 12 сарын таамаг", k: "yoy", cur: x.fc, prev: x.last, per: "12 сарын дараа (таамаг)", pper: "одоо (" + (x.period || "") + ")", u: "сая ₮/м²", src: "Сайтын загвар; суурь үнэ ҮСХ"})}</div></td><td class="n">${wy(x.yoy, {t: (DIST[x.district] || x.district) + " — 1 м² үнийн жилийн өсөлт", cur: x.last, per: x.period, u: "сая ₮/м²", src: "ҮСХ"})}</td><td class="n ${x.real_fc < 0 ? "neg" : "pos"}">${wr(sgn(x.real_fc) + "%", "Бодит өөрчлөлт (инфляцыг хассан)", `Бодит ≈ нэрлэсэн таамаг − ирэх 12 сарын инфляцын таамаг = ${sgn(x.fc_pct)} − ${fmt(x.fc_pct - x.real_fc, 1)} = ${sgn(x.real_fc)}% (ойролцоо хасалт).`, "Сайтын загвар")}</td><td>${spark(x.spark, 70)}</td><td class="n">${wr(sgn(x.cagr) + "%", "2022 оноос жилийн дундаж өсөлт", "Жилийн дундаж өсөлт (CAGR) = (одоогийн үнэ ÷ 2022 оны үнэ)^(1 ÷ жилийн тоо) − 1.", "ҮСХ")}</td></tr>`).join("");
   const hp = H.find(x => x.period)?.period;                                 // өгөгдлийн сар
-  if (hp && $("hs-per")) $("hs-per").textContent = `${mnName(hp)} · ҮСХ · 1 м²-ийн дундаж үнэ, сая ₮ · бүтэн хүснэгтийг хажуу тийш гүйлгэж харна`;   // хугацаа, эх сурвалж
+  if (hp && $("hs-per")) $("hs-per").textContent = `${mnName(hp)} · ҮСХ · 1 м²-ийн дундаж үнэ, сая ₮ · утсан дээр дүүрэг бүр карт болж харагдана`;   // хугацаа, эх сурвалж
   const av = H.find(x => x.district === "Average" && x.type === "Хуучин"), nw = H.find(x => x.district === "Average" && x.type === "Шинэ");
   const best = [...H].filter(x => x.district !== "Average").sort((a, b) => b.fc_pct - a.fc_pct)[0];
   $("hs-sum").innerHTML = `<b>Дүгнэлт:</b> УБ-ын дундаж 1 м² үнэ шинэ байранд ${fmt(nw?.last, 2)} сая (таамаг ${sgn(nw?.fc_pct)}%), хуучин байранд ${fmt(av?.last, 2)} сая (${sgn(av?.fc_pct)}%).
@@ -2483,8 +2497,14 @@ Object.entries(INTRO).forEach(([p, [s, m]]) => {
   const main = document.querySelector(`#pane-${p} main`) || $(`pane-${p}`); if (!main) return;
   const d = document.createElement("details"); d.className = "intro";
   d.innerHTML = `<summary>ℹ️ ${esc(s)}<b>Дэлгэрэнгүй ▾</b></summary><p>${esc(m)}</p>`;
-  main.insertBefore(d, main.firstChild);
+  const ttl = main.querySelector(":scope > h1, :scope > h2");               // табын гарчиг (h1 эсвэл h2)
+  if (ttl && ttl === main.querySelector(":scope > :is(h1,h2,h3,div,p,details)")) {   // гарчиг нь хамгийн эхэнд байвал
+    ttl.classList.add("ptitle");                                             // нэг хэмжээний гарчиг болгоно
+    const nx = ttl.nextElementSibling;                                       // гарчгийн доорх саарал мөр
+    (nx && nx.classList.contains("sub") ? nx : ttl).after(d);                // тайлбарыг гарчиг (ба дэд мөр)-ийн дараа
+  } else main.insertBefore(d, main.firstChild);                              // гарчиггүй бол хамгийн дээр
 });
+document.querySelectorAll(".pane > main").forEach(m => { const f = m.firstElementChild; if (f && /^H[12]$/.test(f.tagName)) f.classList.add("ptitle"); });   // тайлбаргүй табын гарчиг ч нэг хэмжээтэй
 
 // ===== 16. «Монгол Улс = нэг өрх»: орлого, зарлагын бүтэц он бүрээр =====
 let HH_Y = null, HH_V = "rev";                                             // сонгосон он, харах өнцөг
@@ -3634,11 +3654,11 @@ function renderBudHist() {
     <div id="bh-2" style="margin:4px 0 14px"></div>
     <h4 style="margin:6px 0 6px">Ерөнхий сайд бүрийн үед</h4>
     <p class="sub">Тухайн хүн Засгийн газрыг тэргүүлсэн бүх он (он дотор солигдсон бол хоёуланд нь тооцно). Дундаж тэнцэл = он бүрийн тэнцэл ÷ орлого-ын дундаж.</p>
-    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Ерөнхий сайд (нам)</th><th>Он</th><th class="n">Алдагдалтай жил / нийт жил</th><th class="n">Дундаж тэнцэл / орлого</th><th class="n">Нийт тэнцэл</th></tr></thead><tbody>
+    <div style="overflow-x:auto"><table class="ttb stk"><thead><tr><th>Ерөнхий сайд (нам)</th><th>Он</th><th class="n">Алдагдалтай жил / нийт жил</th><th class="n">Дундаж тэнцэл / орлого</th><th class="n">Нийт тэнцэл</th></tr></thead><tbody>
     ${pmRows.map(r => `<tr><td><b>${esc(r.n)}</b> <span class="sub">(${esc(r.ps.join("; "))})</span></td><td>${r.y[0]}${r.y.length > 1 ? "–" + r.y.at(-1) : ""} <span class="sub">· ${r.y.length} он</span></td><td class="n">${r.d}/${r.y.length}</td><td class="n" style="color:${r.avg < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${r.avg > 0 ? "+" : ""}${fmt(r.avg, 1)}%</td><td class="n">${amt(r.sum)}</td></tr>`).join("")}
     </tbody></table></div>
     <h4 style="margin:12px 0 6px">Нэгдсэн төсвийн орлого, зарлага, тэнцэл, тухайн оны Ерөнхий сайд</h4>
-    <div style="overflow-x:auto"><table class="ttb"><thead><tr><th>Он</th><th>Ерөнхий сайд (нам)</th><th class="n">Орлого (тэнцвэр&shy;жүүлсэн)</th><th class="n">Зарлага</th><th class="n">Тэнцэл</th><th class="n">ДНБ өсөлт</th><th class="n">Инфляц</th><th>Онцлох үйл явдал</th></tr></thead><tbody>
+    <div style="overflow-x:auto"><table class="ttb stk"><thead><tr><th>Он</th><th>Ерөнхий сайд (нам)</th><th class="n">Орлого (тэнцвэр&shy;жүүлсэн)</th><th class="n">Зарлага</th><th class="n">Тэнцэл</th><th class="n">ДНБ өсөлт</th><th class="n">Инфляц</th><th>Онцлох үйл явдал</th></tr></thead><tbody>
     ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y], g = BUDHIST.growth?.[y], f = BUDHIST.infl?.[y], ev = BUDHIST.events?.years?.[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}${(PM.auto || []).includes(y) ? ` <span class="sub" title="Шинэ он — Ерөнхий сайдын мэдээллийг баг шалгаж баталгаажуулна">⏳ шалгагдаж байна</span>` : ""}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amt(b)}</td>
       <td class="n" style="color:${g < 0 ? "var(--bad)" : "inherit"}">${g == null ? "—" : (g > 0 ? "+" : "") + fmt(g, 1) + "%"}</td>
       <td class="n" style="color:${f >= 10 ? "var(--bad)" : "inherit"};font-weight:${f >= 10 ? 600 : 400}">${f == null ? "—" : fmt(f, 1) + "%"}</td>
@@ -3968,8 +3988,17 @@ function wrapTables(root = document) {
     const p = t.parentElement; if (!p || p.classList.contains("tscroll") || getComputedStyle(p).overflowX === "auto") return;
     const w = document.createElement("div"); w.className = "tscroll"; t.replaceWith(w); w.appendChild(t);
   });
+  root.querySelectorAll("table.stk").forEach(t => { if (t.querySelector("td:not([data-th])")) stkLabel(t); });   // шинээр зурсан карт-хүснэгтийн шошго
 }
 setTimeout(wrapTables, 400);
+// Утсан дээр карт болж харагдах хүснэгт (.stk): нүд бүрт баганын нэрийг data-th болгон бичнэ
+function stkLabel(t) {
+  const hr = t.querySelector("tr:has(>th)"); if (!hr) return;               // толгой мөр
+  const H = [...hr.children].map(c => c.textContent.replace(/[⇅▲▼]/g, "").trim());   // баганын нэрс (эрэмбийн сумгүй)
+  t.querySelectorAll("tr").forEach(tr => { if (tr === hr) return; let i = 0;   // мөр бүр
+    [...tr.children].forEach(c => { const cs = +c.colSpan || 1; if (c.tagName === "TD") c.dataset.th = cs > 1 ? "" : (H[i] || ""); i += cs; }); });   // нэгтгэсэн нүд = гарчиг
+}
+document.querySelectorAll("table.stk").forEach(t => { stkLabel(t); new MutationObserver(() => stkLabel(t)).observe(t, {childList: true, subtree: true}); });   // дахин зурах бүрт шинэчилнэ
 document.addEventListener("click", e => { if (e.target.closest(".tab,.sec,[data-od],.chip,button")) setTimeout(wrapTables, 300); });
 // Нэр томьёоны нэмэлт тайлбар (шинэ хүнд ойлгомжгүй товчлолууд)
 Object.assign(TIPS, {
