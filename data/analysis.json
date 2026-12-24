@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:53+08:00",
+ "updated": "2026-12-24T12:12+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3625.47,
@@ -4773,7 +4773,7 @@
    "summary": "Шатахуун нь Brent×ханшаас 3 сар хоцорч хөдөлнө → урьдчилж төлөвлөж болно.",
    "items": [
     {
-     "do": "Тээврийн гэрээнд шатахууны нэмэгдэл (fuel surcharge) заалт оруул",
+     "do": "Тээврийн гэрээнд шатахууны үнийн нэмэгдлийн заалт оруул",
      "when": "Шинэ гэрээ бүрт",
      "why": "Brent×ханш 10% өсөхөд АИ-92 ≈2.8%; Brent жилд +49.8%.",
      "level": "hiih"
@@ -4798,7 +4798,7 @@
    "summary": "Ханшийн эрсдэл дунд: 12 сард 4,000₮ давах 25%.",
    "items": [
     {
-     "do": "Долларын хэрэгцээгээ сар бүр тэнцүү хэмжээгээр ав (DCA)",
+     "do": "Долларын хэрэгцээгээ сар бүр тэнцүү хэмжээгээр хувааж ав (тогтмол дүнгээр худалдан авах арга)",
      "when": "Сар бүр",
      "why": "Төв таамаг ≈3,838₮; хэлбэлзэл ±6%. Нэг дор авах нь таамаглал, хуваах нь хамгаалалт.",
      "level": "hiih"
@@ -6167,7 +6167,7 @@
     "outstanding": 202.7,
     "exchange": "SGX",
     "isin": "XS2744911756",
-    "use": "Хуучин бондыг солих (exchange offer)",
+    "use": "Хуучин бондыг солих (солилцох санал)",
     "conf": "official",
     "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
     "note": "Сангийн яам 202.7, Cbonds 225 сая $ гэж зөрүүтэй"
@@ -28254,34 +28254,8 @@
   ],
   "sectors": [
    {
-    "key": "ppi_industry:Electricity, gas, steam and air conditioning",
-    "name": "Аж үйлдвэр: Electricity, gas, steam and air conditioning",
-    "group": "ppi",
-    "beta_dz": 0.032,
-    "beta_ai": 0.217,
-    "beta_fx": -0.253,
-    "lag": 6,
-    "r2": 0.41,
-    "adj_r2": 0.38,
-    "n": 71,
-    "t_dz": 0.5,
-    "t_ai": 3.5,
-    "t_fx": -1.5,
-    "beta_mix": 0.248,
-    "beta_fx_mix": -0.467,
-    "lag_mix": 6,
-    "r2_mix": 0.36,
-    "t_mix": 5.9,
-    "weak_mix": false,
-    "beta_fuel": 0.249,
-    "weak": false,
-    "last": 11.0,
-    "period": "2026-11",
-    "unit": "% (жилийн)"
-   },
-   {
     "key": "ppi_industry:Electricity, gas, steam and air conditioning supply",
-    "name": "Аж үйлдвэр: Electricity, gas, steam and air conditioning supply",
+    "name": "Аж үйлдвэр: Цахилгаан, хий, уур, агааржуулалтын хангамж",
     "group": "ppi",
     "beta_dz": 0.258,
     "beta_ai": 0.16,
@@ -28307,7 +28281,7 @@
    },
    {
     "key": "ppi_industry:Extraction of crude petroleum and natural gas",
-    "name": "Аж үйлдвэр: Extraction of crude petroleum and natural gas",
+    "name": "Аж үйлдвэр: Түүхий газрын тос, байгалийн хий олборлолт",
     "group": "ppi",
     "beta_dz": 0.845,
     "beta_ai": 0.049,
@@ -28333,7 +28307,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of basic metals",
-    "name": "Аж үйлдвэр: Manufacture of basic metals",
+    "name": "Аж үйлдвэр: Үндсэн металл үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.457,
     "beta_ai": -0.456,
@@ -28359,7 +28333,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of beverages /included alcohol drinks/",
-    "name": "Аж үйлдвэр: Manufacture of beverages /included alcohol drinks/",
+    "name": "Аж үйлдвэр: Ундаа үйлдвэрлэл (согтууруулах ундаа орно)",
     "group": "ppi",
     "beta_dz": -0.05,
     "beta_ai": 0.082,
@@ -28385,7 +28359,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of chemicals and chemical products",
-    "name": "Аж үйлдвэр: Manufacture of chemicals and chemical products",
+    "name": "Аж үйлдвэр: Хими, химийн бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.732,
     "beta_ai": -0.448,
@@ -28411,7 +28385,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of coke and refined petroleum products",
-    "name": "Аж үйлдвэр: Manufacture of coke and refined petroleum products",
+    "name": "Аж үйлдвэр: Кокс, газрын тосны боловсруулсан бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": -0.036,
     "beta_ai": 0.032,
@@ -28437,7 +28411,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of food products",
-    "name": "Аж үйлдвэр: Manufacture of food products",
+    "name": "Аж үйлдвэр: Хүнсний бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.25,
     "beta_ai": -0.142,
@@ -28463,7 +28437,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of furniture",
-    "name": "Аж үйлдвэр: Manufacture of furniture",
+    "name": "Аж үйлдвэр: Тавилга үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.042,
     "beta_ai": -0.071,
@@ -28489,7 +28463,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of leather and related products",
-    "name": "Аж үйлдвэр: Manufacture of leather and related products",
+    "name": "Аж үйлдвэр: Арьс шир, түүгээр хийсэн бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.057,
     "beta_ai": -0.042,
@@ -28515,7 +28489,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of other non-metallic mineral products",
-    "name": "Аж үйлдвэр: Manufacture of other non-metallic mineral products",
+    "name": "Аж үйлдвэр: Металл бус бусад эрдэс бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": -0.029,
     "beta_ai": 0.359,
@@ -28541,7 +28515,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of paper and paper products",
-    "name": "Аж үйлдвэр: Manufacture of paper and paper products",
+    "name": "Аж үйлдвэр: Цаас, цаасан бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.741,
     "beta_ai": -0.492,
@@ -28567,7 +28541,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of pharmaceuticals, medicinal chemical and botanical products",
-    "name": "Аж үйлдвэр: Manufacture of pharmaceuticals, medicinal chemical and botanical products",
+    "name": "Аж үйлдвэр: Эм, эмийн бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.035,
     "beta_ai": 0.151,
@@ -28593,7 +28567,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of rubber and plastics products",
-    "name": "Аж үйлдвэр: Manufacture of rubber and plastics products",
+    "name": "Аж үйлдвэр: Резин, хуванцар бүтээгдэхүүн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.137,
     "beta_ai": -0.14,
@@ -28619,7 +28593,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of textiles",
-    "name": "Аж үйлдвэр: Manufacture of textiles",
+    "name": "Аж үйлдвэр: Нэхмэлийн үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.26,
     "beta_ai": -0.178,
@@ -28645,7 +28619,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of tobacco products",
-    "name": "Аж үйлдвэр: Manufacture of tobacco products",
+    "name": "Аж үйлдвэр: Тамхи үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": -0.069,
     "beta_ai": 0.041,
@@ -28671,7 +28645,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of wearing apparel",
-    "name": "Аж үйлдвэр: Manufacture of wearing apparel",
+    "name": "Аж үйлдвэр: Хувцас үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": -0.003,
     "beta_ai": 0.343,
@@ -28697,7 +28671,7 @@
    },
    {
     "key": "ppi_industry:Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",
-    "name": "Аж үйлдвэр: Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",
+    "name": "Аж үйлдвэр: Мод, модон бүтээгдэхүүн үйлдвэрлэл (тавилгаас бусад)",
     "group": "ppi",
     "beta_dz": 0.113,
     "beta_ai": 0.042,
@@ -28723,7 +28697,7 @@
    },
    {
     "key": "ppi_industry:Manufacturing",
-    "name": "Аж үйлдвэр: Manufacturing",
+    "name": "Аж үйлдвэр: Боловсруулах үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.206,
     "beta_ai": -0.118,
@@ -28749,7 +28723,7 @@
    },
    {
     "key": "ppi_industry:Mining and quarrying",
-    "name": "Аж үйлдвэр: Mining and quarrying",
+    "name": "Аж үйлдвэр: Уул уурхай, олборлолт",
     "group": "ppi",
     "beta_dz": 0.404,
     "beta_ai": 0.039,
@@ -28775,7 +28749,7 @@
    },
    {
     "key": "ppi_industry:Mining of coal and lignite",
-    "name": "Аж үйлдвэр: Mining of coal and lignite",
+    "name": "Аж үйлдвэр: Нүүрс олборлолт",
     "group": "ppi",
     "beta_dz": 0.737,
     "beta_ai": -0.105,
@@ -28801,7 +28775,7 @@
    },
    {
     "key": "ppi_industry:Mining of metal ores",
-    "name": "Аж үйлдвэр: Mining of metal ores",
+    "name": "Аж үйлдвэр: Металлын хүдэр олборлолт",
     "group": "ppi",
     "beta_dz": -0.71,
     "beta_ai": 0.26,
@@ -28827,7 +28801,7 @@
    },
    {
     "key": "ppi_industry:Mining support service activities",
-    "name": "Аж үйлдвэр: Mining support service activities",
+    "name": "Аж үйлдвэр: Уул уурхайн туслах үйл ажиллагаа",
     "group": "ppi",
     "beta_dz": 0.456,
     "beta_ai": 0.105,
@@ -28853,7 +28827,7 @@
    },
    {
     "key": "ppi_industry:Other manufacturing",
-    "name": "Аж үйлдвэр: Other manufacturing",
+    "name": "Аж үйлдвэр: Бусад боловсруулах үйлдвэрлэл",
     "group": "ppi",
     "beta_dz": 0.232,
     "beta_ai": -0.107,
@@ -28879,7 +28853,7 @@
    },
    {
     "key": "ppi_industry:Other mining and quarrying",
-    "name": "Аж үйлдвэр: Other mining and quarrying",
+    "name": "Аж үйлдвэр: Бусад ашигт малтмал олборлолт",
     "group": "ppi",
     "beta_dz": 0.104,
     "beta_ai": -0.001,
@@ -28905,7 +28879,7 @@
    },
    {
     "key": "ppi_industry:Overall index",
-    "name": "Аж үйлдвэр: Overall index",
+    "name": "Аж үйлдвэр: нийт",
     "group": "ppi",
     "beta_dz": 0.321,
     "beta_ai": 0.05,
@@ -28931,7 +28905,7 @@
    },
    {
     "key": "ppi_industry:Printing and reproduction of recorded media",
-    "name": "Аж үйлдвэр: Printing and reproduction of recorded media",
+    "name": "Аж үйлдвэр: Хэвлэх, бичлэг хувилах",
     "group": "ppi",
     "beta_dz": 0.03,
     "beta_ai": 0.164,
@@ -28957,7 +28931,7 @@
    },
    {
     "key": "ppi_industry:Remediation activities and other waste management service",
-    "name": "Аж үйлдвэр: Remediation activities and other waste management service",
+    "name": "Аж үйлдвэр: Цэвэрлэх, хог хаягдлын бусад үйлчилгээ",
     "group": "ppi",
     "beta_dz": -0.035,
     "beta_ai": 0.235,
@@ -28983,7 +28957,7 @@
    },
    {
     "key": "ppi_industry:Water collection, treatment and supply",
-    "name": "Аж үйлдвэр: Water collection, treatment and supply",
+    "name": "Аж үйлдвэр: Ус цуглуулах, цэвэршүүлэх, түгээх",
     "group": "ppi",
     "beta_dz": 0.394,
     "beta_ai": -0.042,
@@ -29009,7 +28983,7 @@
    },
    {
     "key": "ppi_industry:Water supply, sewerage, waste management and remediation activities",
-    "name": "Аж үйлдвэр: Water supply, sewerage, waste management and remediation activities",
+    "name": "Аж үйлдвэр: Усан хангамж; бохир ус, хог хаягдлын менежмент",
     "group": "ppi",
     "beta_dz": 0.063,
     "beta_ai": 0.237,
@@ -29035,7 +29009,7 @@
    },
    {
     "key": "ppi_transport:Air transport",
-    "name": "Тээвэр: Air transport",
+    "name": "Тээвэр: Агаарын тээвэр",
     "group": "ppi",
     "beta_dz": 0.223,
     "beta_ai": -0.083,
@@ -29061,7 +29035,7 @@
    },
    {
     "key": "ppi_transport:Land transport",
-    "name": "Тээвэр: Land transport",
+    "name": "Тээвэр: Хуурай замын тээвэр",
     "group": "ppi",
     "beta_dz": 0.186,
     "beta_ai": 0.046,
@@ -29087,7 +29061,7 @@
    },
    {
     "key": "ppi_transport:Overall index",
-    "name": "Тээвэр: Overall index",
+    "name": "Тээвэр: нийт",
     "group": "ppi",
     "beta_dz": 0.162,
     "beta_ai": 0.033,
@@ -29113,7 +29087,7 @@
    },
    {
     "key": "ppi_transport:Postal and courier activities",
-    "name": "Тээвэр: Postal and courier activities",
+    "name": "Тээвэр: Шуудан, шуурхай шуудан",
     "group": "ppi",
     "beta_dz": 0.016,
     "beta_ai": 0.131,
@@ -29139,7 +29113,7 @@
    },
    {
     "key": "ppi_transport:Rail transport",
-    "name": "Тээвэр: Rail transport",
+    "name": "Тээвэр: Төмөр замын тээвэр",
     "group": "ppi",
     "beta_dz": -0.047,
     "beta_ai": 0.154,
@@ -29165,7 +29139,7 @@
    },
    {
     "key": "ppi_transport:Warehousing and support activities for transportatio",
-    "name": "Тээвэр: Warehousing and support activities for transportatio",
+    "name": "Тээвэр: Агуулах, тээврийн туслах үйл ажиллагаа",
     "group": "ppi",
     "beta_dz": -0.232,
     "beta_ai": 1.003,
@@ -29191,7 +29165,7 @@
    },
    {
     "key": "ppi_transport:Water transport",
-    "name": "Тээвэр: Water transport",
+    "name": "Тээвэр: Усан тээвэр",
     "group": "ppi",
     "beta_dz": -0.143,
     "beta_ai": 0.268,

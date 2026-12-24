@@ -570,14 +570,14 @@ sector("🏗", "Барилга, барилгын материал", f"Матер
        f"Ханш 12 сард 3,800₮ давах {p3800:.0f}%, төгрөг чангарах {p12['p_stronger']:.0f}%. Үе шаттай = дундаж ханш.", "anhaar"),
 ])
 sector("🚚", "Тээвэр, логистик", f"Шатахуун нь Brent×ханшаас {F.get('lag', 3)} сар хоцорч хөдөлнө → урьдчилж төлөвлөж болно.", [
-    it("Тээврийн гэрээнд шатахууны нэмэгдэл (fuel surcharge) заалт оруул", "Шинэ гэрээ бүрт",
+    it("Тээврийн гэрээнд шатахууны үнийн нэмэгдлийн заалт оруул", "Шинэ гэрээ бүрт",
        f"Brent×ханш 10% өсөхөд АИ-92 ≈{F.get('beta', 0) * 10:.1f}%; Brent жилд {sgnf(F.get('brent_yoy', 0))}%.", "hiih"),
     it("Brent огцом өсвөл 2–3 сарын түлшээ урьдчилан (купон, гэрээгээр) ав", f"Brent өссөнөөс хойш {F.get('lag', 3)} сарын дотор",
        f"Дэлхийн үнийн өсөлт Монголд {F.get('lag', 3)} сарын дараа хүрнэ.", "hiih"),
     it("Тарифаа инфляцтай уялдуул", "Улирал бүр", f"Бензин 10% өсөхөд инфляц ≈+{F.get('cpi_per_10', 0):.1f} пп.", "anhaar"),
 ])
 sector("📦", "Импортлогч", f"Ханшийн эрсдэл {risk}: 12 сард 4,000₮ давах {p4000:.0f}%.", [
-    it("Долларын хэрэгцээгээ сар бүр тэнцүү хэмжээгээр ав (DCA)", "Сар бүр",
+    it("Долларын хэрэгцээгээ сар бүр тэнцүү хэмжээгээр хувааж ав (тогтмол дүнгээр худалдан авах арга)", "Сар бүр",
        f"Төв таамаг ≈{p12['center']:,}₮; хэлбэлзэл ±{RMSE:.0f}%. Нэг дор авах нь таамаглал, хуваах нь хамгаалалт.", "hiih"),
     it("Банкнаас форвард/ханш түгжих гэрээ асуу", "Том захиалга бүрт", "Ханшийг урьдчилж түгжвэл маржин тодорхой болно.", "anhaar"),
     it("Үнийн жагсаалтаа ханшид уясан томьёогоор шинэчил", "Сар бүр", "Шинэ үнэ = өртөг(USD) × тухайн өдрийн ханш × (1 + маржин).", "anhaar"),
@@ -807,6 +807,7 @@ if os.path.exists(bp):
     BJ = json.load(open(bp, encoding="utf-8"))
     today_s = datetime.now(UB).date().isoformat()
     for b in BJ["bonds"]:                                           # хугацаа нь өнгөрсөн бол автоматаар «төлөгдсөн»
+        if isinstance(b.get("use"), str): b["use"] = b["use"].replace("(exchange offer)", "(солилцох санал)")   # англи нэр томьёог монголоор
         if b.get("maturity") and b["maturity"] < today_s and b.get("outstanding"):
             b["outstanding"], b["status"] = 0, "Хугацаа дууссан (автомат)"
     live = [b for b in BJ["bonds"] if b.get("outstanding")]          # үлдэгдэлтэй бондууд
@@ -1812,6 +1813,40 @@ try:
         tl = max(cs)                                                                # сүүлийн сар
         FP["groups"].append({"key": en, "name": mn, "group": "cpi", **r, "last": round(cs[tl], 1), "period": tl, "unit": "% (жилийн)"})   # «last» = одоогийн жилийн инфляц
     # ҮҮИ (үйлдвэрлэгчийн үнэ) — файл байвал дэд салбар бүрийг «салбар» болгоно
+    ISIC18 = {"Overall index": "нийт",                                              # ҮАНАС (ISIC) дэд салбарын албан монгол нэр (ҮСХ)
+              "Electricity, gas, steam and air conditioning supply": "Цахилгаан, хий, уур, агааржуулалтын хангамж",   # D салбар
+              "Extraction of crude petroleum and natural gas": "Түүхий газрын тос, байгалийн хий олборлолт",   # B06
+              "Manufacture of basic metals": "Үндсэн металл үйлдвэрлэл",            # C24
+              "Manufacture of beverages /included alcohol drinks/": "Ундаа үйлдвэрлэл (согтууруулах ундаа орно)",   # C11
+              "Manufacture of chemicals and chemical products": "Хими, химийн бүтээгдэхүүн үйлдвэрлэл",   # C20
+              "Manufacture of coke and refined petroleum products": "Кокс, газрын тосны боловсруулсан бүтээгдэхүүн үйлдвэрлэл",   # C19
+              "Manufacture of food products": "Хүнсний бүтээгдэхүүн үйлдвэрлэл",    # C10
+              "Manufacture of furniture": "Тавилга үйлдвэрлэл",                     # C31
+              "Manufacture of leather and related products": "Арьс шир, түүгээр хийсэн бүтээгдэхүүн үйлдвэрлэл",   # C15
+              "Manufacture of other non-metallic mineral products": "Металл бус бусад эрдэс бүтээгдэхүүн үйлдвэрлэл",   # C23
+              "Manufacture of paper and paper products": "Цаас, цаасан бүтээгдэхүүн үйлдвэрлэл",   # C17
+              "Manufacture of pharmaceuticals, medicinal chemical and botanical products": "Эм, эмийн бүтээгдэхүүн үйлдвэрлэл",   # C21
+              "Manufacture of rubber and plastics products": "Резин, хуванцар бүтээгдэхүүн үйлдвэрлэл",   # C22
+              "Manufacture of textiles": "Нэхмэлийн үйлдвэрлэл",                    # C13
+              "Manufacture of tobacco products": "Тамхи үйлдвэрлэл",                # C12
+              "Manufacture of wearing apparel": "Хувцас үйлдвэрлэл",                # C14
+              "Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials": "Мод, модон бүтээгдэхүүн үйлдвэрлэл (тавилгаас бусад)",   # C16
+              "Manufacturing": "Боловсруулах үйлдвэрлэл",                           # C салбар
+              "Mining and quarrying": "Уул уурхай, олборлолт",                       # B салбар
+              "Mining of coal and lignite": "Нүүрс олборлолт",                       # B05
+              "Mining of metal ores": "Металлын хүдэр олборлолт",                    # B07
+              "Mining support service activities": "Уул уурхайн туслах үйл ажиллагаа",   # B09
+              "Other manufacturing": "Бусад боловсруулах үйлдвэрлэл",               # C32
+              "Other mining and quarrying": "Бусад ашигт малтмал олборлолт",        # B08
+              "Printing and reproduction of recorded media": "Хэвлэх, бичлэг хувилах",   # C18
+              "Remediation activities and other waste management service": "Цэвэрлэх, хог хаягдлын бусад үйлчилгээ",   # E39
+              "Water collection, treatment and supply": "Ус цуглуулах, цэвэршүүлэх, түгээх",   # E36
+              "Water supply, sewerage, waste management and remediation activities": "Усан хангамж; бохир ус, хог хаягдлын менежмент",   # E салбар
+              "Air transport": "Агаарын тээвэр", "Land transport": "Хуурай замын тээвэр",   # H51, H49
+              "Postal and courier activities": "Шуудан, шуурхай шуудан", "Rail transport": "Төмөр замын тээвэр",   # H53, H49.1
+              "Warehousing and support activities for transportatio": "Агуулах, тээврийн туслах үйл ажиллагаа",   # H52 (ҮСХ-д нэр тасарсан)
+              "Water transport": "Усан тээвэр"}                                      # H50
+    ISKIP18 = {"Electricity, gas, steam and air conditioning"}                    # «…supply»-тай давхардсан цуваа (ижил салбар) — нэгийг л үлдээнэ
     for fn18, lbl18 in (("ppi_industry", "Аж үйлдвэр"), ("ppi_transport", "Тээвэр")):
         p_ = os.path.join(D, "stats", fn18 + ".csv")                                # файлын зам
         if not os.path.exists(p_): continue                                         # байхгүй бол алгасна
@@ -1830,6 +1865,7 @@ try:
             top = max({x[c] for x in rows}, key=lambda v_: sum(1 for x in rows if x[c] == v_))   # түгээмэл утга
             rows = [x for x in rows if x[c] == top]                                 # шүүнэ
         for sv in sorted({x[sub_d] for x in rows}) if sub_d else [None]:            # дэд салбар бүрээр
+            if sv in ISKIP18 and any(x[sub_d] == sv + " supply" for x in rows): continue   # давхардсан цувааг алгасна
             ser = {x["time"][:7]: float(x["value"]) for x in rows if (sub_d is None or x[sub_d] == sv)}   # {сар: утга}
             if len(ser) < 40: continue                                              # богино цуваа
             if np.median(list(ser.values())) > 50: ser = {t: v - 100 for t, v in ser.items()}   # индекс (100 = суурь) бол % өөрчлөлт болгоно
@@ -1838,7 +1874,7 @@ try:
             r = _fit18(ser)                                                         # регресс
             if r is None: continue                                                  # загвар гараагүй
             tl = max(ser)                                                           # сүүлийн сар
-            FP["sectors"].append({"key": f"{fn18}:{sv}", "name": f"{lbl18}: {sv}" if sv else lbl18, "group": "ppi", **r,
+            FP["sectors"].append({"key": f"{fn18}:{sv}", "name": f"{lbl18}: {ISIC18.get(sv, sv)}" if sv else lbl18, "group": "ppi", **r,
                                   "last": round(float(ser[tl]), 1), "period": tl, "unit": "% (жилийн)"})   # «last» = одоогийн ҮҮИ өөрчлөлт
     _fn = OUT.get("fuel_now", {})                                                   # одоогийн (долоо хоногийн) шатахууны үнэ
     _ta, _td = max(_UBS[_kai]), max(_UBS[_kdz])                                     # сарын сүүлийн утгын сар
