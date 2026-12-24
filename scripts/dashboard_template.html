@@ -2072,7 +2072,64 @@ function finSentence(f) {                                                  // н
 }
 function stFinYear(r) {                                                    // сонгосон оны мөр
   const f = FINH().find(x => x.year === r.year);                           // тухайн он
-  return f ? `<div style="margin:6px 0;padding:8px 10px;background:var(--soft);border-radius:8px"><b>📌 ${r.year} онд бодитоор яаж нөхсөн бэ?</b><br>${finSentence(f)}</div>` : (r.kind === "approved" ? `<div class="sub" style="margin:6px 0">📌 ${r.year} оны бодит санхүүжилт тухайн оны өрийн мэдээ (ҮСХ, улирлаар) гарсны дараа энд автоматаар гарна.</div>` : "");
+  return f ? stLedger(f) : (r.kind === "approved" ? `<div class="sub" style="margin:6px 0">📌 ${r.year} оны бодит санхүүжилт тухайн оны өрийн мэдээ (ҮСХ, улирлаар) гарсны дараа энд автоматаар гарна.</div>` : "");
+}
+// ----- Айлын дэвтэр шиг: алдагдал → шинэ зээл → өр (нэмж хасаж батална) -----
+function stLedger(f) {
+  const t = v => fmt(Math.abs(v) / 1000, 2), sg = v => v < 0 ? "−" : "+";   // тэрбум → их наяд, тэмдэг
+  const A = (FINH().find(x => +x.year === +f.year - 1) ? null : null), d0 = (AN?.state?.debt_pc || []).find(x => +x.year === +f.year - 1)?.debt, d1 = d0 != null ? d0 + f.d_debt : null;   // оны эхэн, эцсийн өр
+  const D = f.deficit, N = f.net_borrow, R = f.fx_reval || 0, other = D - N, P = f.principal;   // алдагдал, шинэ зээл, ханш, бусад, хуучин өрийн төлбөр
+  const hh = v => fmt(Math.abs(v) / 1000, 2) + " сая ₮";                  // 1 их наяд = 1 сая ₮ гэж айлын жишээнд
+  if (D == null) return "";
+  return `<div style="margin:10px 0;padding:12px 14px;background:var(--soft);border-radius:10px">
+    <b>📒 ${f.year} он — улсын «гэрийн дэвтэр» (их наяд ₮)</b>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:2px 14px;margin:8px 0;font-variant-numeric:tabular-nums;max-width:560px">
+      ${d0 != null ? `<span>① Он эхлэхэд байсан өр (${+f.year - 1} оны эцэс)</span><b class="n">${t(d0)}</b>` : ""}
+      <span>② ${D > 0 ? "Орлогоос илүү зарцуулсан (алдагдал)" : "Зарлагаас илүү орсон (ашиг)"}</span><b class="n ${D > 0 ? "neg" : "pos"}">${t(D)}</b>
+      <span style="padding-left:14px">→ үүний ${N >= 0 ? "шинэ зээлээр нөхсөн" : "оронд өрөө цэвэр буцааж төлсөн"}</span><span class="n">${sg(N)}${t(N)}</span>
+      ${Math.abs(other) > 50 && D > 0 ? `<span style="padding-left:14px">→ ${other > 0 ? "үлдсэнийг дансны мөнгө, сангаас (өр нэмэгдээгүй)" : "алдагдлаас илүү зээлсэн (дансанд үлдсэн)"}</span><span class="n">${t(other)}</span>` : ""}
+      <span>③ Доллар ${fmt(f.fx0)} → ${fmt(f.fx1)}₮ болсноос долларын өр төгрөгөөр ${R >= 0 ? "томорсон" : "багассан"} (шинэ мөнгө аваагүй)</span><span class="n">${sg(R)}${t(R)}</span>
+      ${d1 != null ? `<span style="border-top:1px solid var(--line);padding-top:3px"><b>④ Он дуусахад өр = ① ${sg(N)} шинэ зээл ${sg(R)} ханш</b></span><b class="n" style="border-top:1px solid var(--line);padding-top:3px">${t(d1)} ✓</b>` : ""}
+    </div>
+    ${d0 != null ? `<div class="formula">Шалгалт: ${t(d0)} ${sg(N)} ${t(N)} ${sg(R)} ${t(R)} = <b>${t(d1)}</b> их наяд ₮ — ҮСХ-ны ${f.year} ${f.q < 4 ? f.q + "-р улирлын" : "оны"} эцсийн өр ✓ · өрийн өсөлт ${t(f.d_debt)} = шинэ зээл ${t(N)} + ханш ${t(R)}</div>` : ""}
+    ${P ? `<div style="margin-top:6px">⑤ <b>Хуучин өр:</b> тэр жил хугацаа нь болсон өрөнд <b>${t(P)}</b> төлсөн. Энэ мөнгийг олохын тулд ихэвчлэн <b>шинэ бонд, зээл гаргадаг</b> («хуучин зээлээ шинэ зээлээр хаах») — тиймээс тухайн жил шинээр авсан нийт зээл ≈ ${t(P)} + ${t(Math.max(N, 0))} = <b>${t(P + Math.max(N, 0))}</b>, харин өр зөвхөн цэвэр дүнгээр (${t(N)}) өсдөг.</div>` : ""}
+    <div style="margin-top:8px;padding:8px 10px;background:var(--card);border-radius:8px;font-size:13.5px"><b>🏠 Айлын жишээгээр</b> (1 их наяд ₮ = 1 сая ₮ гэж бодвол): танай айл он эхлэхэд ${d0 != null ? hh(d0) : "—"} өртэй байсан. Энэ жил орлогоосоо ${hh(D)} илүү зарцуулсан тул ${hh(Math.max(N, 0))} шинэ зээл авч${other > 50 ? `, үлдсэн ${hh(other)}-г хадгаламжаасаа гаргасан` : ""}. Мөн долларын зээлтэй байсан тул доллар үнэтэй болоход тэр зээл төгрөгөөр ${hh(R)} ${R >= 0 ? "томорсон" : "багассан"}. Он дуусахад ${d1 != null ? hh(d1) : "—"} өртэй үлдсэн. ${P ? `Бас хугацаа нь болсон ${hh(P)} зээлээ төлөхийн тулд өөр банкнаас дахин зээлж хаасан.` : ""}</div>
+    ${stBridge(d0, N, R, d1)}</div>`;
+}
+function stBridge(d0, N, R, d1) {                                           // «гүүр» график: эхний өр → +шинэ зээл → +ханш → эцсийн өр
+  if (d0 == null || d1 == null) return "";
+  const W = 560, H = 150, L = 8, mx = Math.max(d0, d1, d0 + N, d0 + N + R) * 1.02, mn = Math.min(d0, d0 + N, d1) * 0.9;   // хэмжээ
+  const Y = v => H - 22 - (v - mn) / (mx - mn) * (H - 40), bw = 100, gap = (W - 2 * L - 4 * bw) / 3;   // босоо байрлал
+  const bars = [["Он эхэнд", mn, d0, "var(--c1)"], ["Шинэ зээл", d0, d0 + N, N >= 0 ? "var(--bad)" : "var(--good)"], ["Ханшийн нөлөө", d0 + N, d0 + N + R, "var(--warn,#d97706)"], ["Он дуусахад", mn, d1, "var(--c1)"]];   // 4 багана
+  return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px;margin-top:8px" role="img" aria-label="Өрийн гүүр график">${bars.map(([n, a, b, c], i) => { const x = L + i * (bw + gap), y1 = Y(Math.max(a, b)), y2 = Y(Math.min(a, b)); return `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(2, y2 - y1)}" rx="3" fill="${c}"/><text x="${x + bw / 2}" y="${y1 - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${i === 0 || i === 3 ? fmt(b / 1000, 2) : (b - a >= 0 ? "+" : "−") + fmt(Math.abs(b - a) / 1000, 2)}</text><text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="var(--mut)">${n}</text>`; }).join("")}</svg><div class="sub" style="font-size:11.5px">их наяд ₮ · ҮСХ (ЗГ-ын өр), Монголбанк (ханш) · ханшийн нөлөө = сайтын ойролцоо тооцоо</div>`;
+}
+// ----- Засгийн газрын бонд: хэзээ авсан, хэзээ төлөх (хугацааны график) + нэг хүнд ногдох өр -----
+function stDebtTimeline() {
+  const B = (AN?.bonds?.list || []).filter(b => b.type === "gov" && b.issued && b.maturity); if (!B.length) return "";   // ЗГ-ын бонд
+  const y0 = Math.min(...B.map(b => +b.issued.slice(0, 4))), y1 = Math.max(...B.map(b => +b.maturity.slice(0, 4))) + 1, now = new Date().getFullYear() + (new Date().getMonth() / 12);   // хугацааны хүрээ
+  const W = 760, L = 150, R = 110, rh = 30, H = 34 + B.length * rh, X = d => L + ((+d.slice(0, 4) + (+d.slice(5, 7) - 1) / 12) - y0) / (y1 - y0) * (W - L - R);   // тэнхлэг
+  const xs = []; for (let y = y0; y <= y1; y++) xs.push(y);                 // он бүр
+  const sorted = B.slice().sort((a, b) => a.issued.localeCompare(b.issued)), mxA = Math.max(...B.map(b => b.amount));   // огноогоор
+  return `<div class="box" style="margin-top:12px"><b>🗓 Засгийн газрын гадаад бондууд: хэзээ авсан → хэзээ төлөх</b>
+    <p class="sub" style="margin:4px 0">Мөр бүр = нэг бонд. Зураасны эхлэл = зээлсэн огноо, төгсгөл = төлөх огноо. <b style="color:var(--bad)">Улаан</b> = үлдэгдэлтэй (төлөгдөөгүй), <b style="color:var(--mut)">саарал</b> = төлөгдсөн. Улаан босоо шугам = өнөөдөр. Ихэнх нь «хуучин бондыг дахин санхүүжүүлэх» зорилготой — өөрөөр хэлбэл хуучин өрийг шинэ өрөөр хааж, хугацааг сунгасан.</p>
+    <div class="tscroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:600px;max-width:${W}px" role="img" aria-label="Бондын хугацааны график">
+    ${xs.map(y => `<line x1="${X(y + "-01")}" x2="${X(y + "-01")}" y1="18" y2="${H}" stroke="var(--line)"/><text x="${X(y + "-01")}" y="12" font-size="11" text-anchor="middle" fill="var(--mut)">${y}</text>`).join("")}
+    <line x1="${L + (now - y0) / (y1 - y0) * (W - L - R)}" x2="${L + (now - y0) / (y1 - y0) * (W - L - R)}" y1="16" y2="${H}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 3"/>
+    ${sorted.map((b, i) => { const y = 24 + i * rh, x1 = X(b.issued), x2 = X(b.maturity), paid = !b.outstanding, h = 8 + 12 * b.amount / mxA;   // зузаан = хэмжээ
+      return `<g><title>${esc(b.name)} · ${fmt(b.amount)} сая $ · ${b.coupon}% · ${b.issued} → ${b.maturity}${b.outstanding != null ? " · үлдэгдэл " + fmt(b.outstanding, 1) + " сая $" : ""} · ${esc(b.use || "")}</title><text x="${L - 6}" y="${y + rh / 2}" font-size="11.5" text-anchor="end" fill="var(--ink)">${esc(b.name)}</text>
+        <rect x="${x1}" y="${y + (rh - h) / 2}" width="${Math.max(3, x2 - x1)}" height="${h}" rx="3" fill="${paid ? "var(--line)" : "var(--bad)"}" opacity="${paid ? 1 : .85}"/>
+        <text x="${x2 + 4 < W - 60 ? x2 + 4 : x1 + 4}" y="${y + rh / 2 + 4}" font-size="11" fill="var(--mut)">${fmt(b.amount)} сая $ · ${b.coupon}%</text></g>`; }).join("")}</svg></div>
+    <p class="sub" style="font-size:11.5px">Эх сурвалж: Сангийн яам (MTDS, улирлын өрийн тайлан) — data/bonds.json. 2020 оноос өмнө гаргасан бондууд (Чингис 2012, Мазаалай, Хуралдай, Гэрэгэ) албан эх сурвалжтайгаар энэ жагсаалтад хараахан ороогүй.</p></div>`;
+}
+function stDebtPC() {                                                      // нэг хүнд ногдох өр — график + хүснэгт
+  const P = AN?.state?.debt_pc || []; if (!P.length) return "";
+  const last = P[P.length - 1], first = P[0];
+  setTimeout(() => { const el = $("st-debtpc"); if (el) lineChart(el, P.map(x => x.year + (x.q < 4 ? `-${x.q}` : "")), [{name: "Нэг хүнд ногдох ЗГ-ын өр, мянган ₮", y: P.map(x => x.pc / 1000), color: "var(--bad)"}], {dec: 0, xl: P.map(x => x.year + (x.q < 4 ? ` (${x.q}-р ул.)` : ""))}); }, 0);   // график (он шошготой)
+  return `<div class="box" style="margin-top:12px"><b>👤 Засгийн газрын өр нэг хүнд хэд ногдох вэ?</b>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin:6px 0"><div class="kpi" style="min-width:180px"><div class="k">${last.year}${last.q < 4 ? ` (${last.q}-р улирал)` : ""}</div><div class="v">${fmt(Math.round(last.pc / 1000) * 1000)}₮</div><div class="sub">${fmt(last.debt / 1000, 1)} их наяд ÷ ${fmt(last.pop / 1e6, 2)} сая хүн</div></div>
+      <div class="kpi" style="min-width:180px"><div class="k">${first.year} онд</div><div class="v">${fmt(Math.round(first.pc / 1000) * 1000)}₮</div><div class="sub">${why(sgn((last.pc / first.pc - 1) * 100, 0) + "%", {t: "Нэг хүнд ногдох өрийн өсөлт", k: "yoy", cur: last.pc, prev: first.pc, per: last.year, pper: first.year, u: "₮"})} өссөн</div></div></div>
+    <div id="st-debtpc" style="max-width:760px"></div>
+    <p class="sub" style="font-size:11.5px">Томьёо: нэг хүнд ногдох өр = Засгийн газрын нийт өр (ҮСХ, оны эцэс) ÷ жилийн дундаж хүн ам (ҮСХ${last.pop_y !== last.year ? `; ${last.year} онд ${last.pop_y} оны хүн амыг ашигласан` : ""}). Нярай хүүхэд ч энэ тоонд орно — өрийг ирээдүйн татвараас төлнө.</p></div>`;
 }
 function stFinTable() {                                                    // бүх жилийн хүснэгт
   const F = FINH(); if (!F.length) return "";
@@ -2131,7 +2188,7 @@ function renderState(sel) {
       <tr><td>Нөөц хэдэн сарын импортыг даах</td><td class="n">${r.res_months == null ? "—" : fmt(r.res_months, 1) + " сар"}</td><td></td></tr>
       <tr><td>ДНБ (улсын «борлуулалт»)</td><td class="n">${tnn(r.gdp)}${r.kind !== "actual" ? " ~" : ""}</td><td class="n">${ch(r.gdp, p.gdp, "ДНБ")}</td></tr>
       ${r.bond_limit_gov ? `<tr><td>Бонд гаргах эрх (ЗГ / орон нутаг)</td><td class="n">${r.bond_limit_gov} / ${r.bond_limit_local} их наяд ₮</td><td></td></tr>` : ""}</table></div></div>
-    ${r.balance < 0 ? stDeficitWhy(r, R) : ""}`;
+    ${r.balance < 0 ? stDeficitWhy(r, R) : ""}${stDebtPC()}${stDebtTimeline()}`;
   // Олон жилийн график (орлого, зарлага — их наяд; өр/ДНБ — баруун тэнхлэг)
   const yrs = R.map(x => x.year);
   if (!sel) eventChart("st-chart", "st-ev", yrs, [

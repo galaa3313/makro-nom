@@ -1065,7 +1065,23 @@ try:
     FIN_HIST = _fin_hist()
 except Exception as _e:
     print("⚠ fin_hist:", _e); FIN_HIST = []
-OUT_STATE = {"rows": rows, "rules": BL.get("rules", {}), "cy": cy, "fin_hist": FIN_HIST}   # + жил бүрийн санхүүжилт
+def _debt_pc():                                                          # нэг хүнд ногдох ЗГ-ын өр, он бүрээр (ҮСХ өр ÷ ҮСХ жилийн дундаж хүн ам)
+    gd = load_ex("gov_debt"); pa = load_ex("pop_aimag")
+    if not gd or not pa: return []
+    T = next((dict(zip(gd["times"], x["v"])) for x in gd["series"] if x["k"][0] == "Total"), {})   # нийт өр (тэрбум ₮)
+    P = next((dict(zip(pa["times"], x["v"])) for x in pa["series"] if x["k"][0] == "Total"), {})   # хүн ам
+    out = []
+    for y in range(2015, int(cy) + 1):
+        q = next((q_ for q_ in (4, 3, 2, 1) if T.get(f"{y}-{q_}") is not None), None)
+        if not q: continue
+        pop = P.get(str(y)) or P.get(str(y - 1))                              # тухайн оны хүн ам (байхгүй бол өмнөх он)
+        if pop: out.append({"year": str(y), "q": q, "debt": T[f"{y}-{q}"], "pop": pop, "pc": round(T[f"{y}-{q}"] * 1e9 / pop), "pop_y": str(y) if P.get(str(y)) else str(y - 1)})   # ₮ / хүн
+    return out
+try:
+    DEBT_PC = _debt_pc()
+except Exception as _e:
+    print("⚠ debt_pc:", _e); DEBT_PC = []
+OUT_STATE = {"rows": rows, "rules": BL.get("rules", {}), "cy": cy, "fin_hist": FIN_HIST, "debt_pc": DEBT_PC}   # + жил бүрийн санхүүжилт
 # Сүүлийн бүтэн жилийн орлого, зарлагын бүтэц
 fy = max((r["year"] for r in rows if r["kind"] == "actual" and r.get("revenue")), default=None)
 dr = load_ex("budget_rev_year"); de = load_ex("budget_exp_year")
