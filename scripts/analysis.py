@@ -1025,7 +1025,47 @@ for r in rows:                                                       # харь�
     r["exp_gdp"] = round(100 * r["expenditure"] / g, 1) if g and r.get("expenditure") else None
     r["int_rev"] = round(100 * r["interest"] / r["revenue"], 1) if r.get("interest") and r.get("revenue") else None
     r["res_months"] = round(r["reserves_usd"] / (r["imports_usd"] / 12), 1) if r.get("reserves_usd") and r.get("imports_usd") else None
-OUT_STATE = {"rows": rows, "rules": BL.get("rules", {}), "cy": cy}
+# ── Жил бүр алдагдлыг яаж нөхсөн бэ? (Galaa) — ҮСХ-ны ЗГ-ын өрийн бүтэц (DT_NSO_0700_028V1) + Монголбанкны ханш ──
+def _fin_hist():
+    import csv as _c
+    gd = load_ex("gov_debt"); rp = load_ex("gov_debt_repay")                # өрийн бүтэц, эргэн төлөлт (тэрбум ₮)
+    if not gd: return []
+    def ser(d_, name):                                                      # нэг цувааг {улирал: утга} болгоно
+        s_ = next((x for x in d_["series"] if x["k"][0] == name), None)
+        return dict(zip(d_["times"], s_["v"])) if s_ else {}
+    TOT, DOM, FOR, BND, LN = (ser(gd, n) for n in ["Total", "General government domestic debt", "General government foreign debt1", "Debt securities", "Loans"])
+    PR = ser(rp, "Principal payment") if rp else {}                          # үндсэн төлбөр
+    fx = {}
+    for row in _c.reader(open(os.path.join(D, "history", "fx_month.csv"), encoding="utf-8")):
+        if len(row) > 2 and row[2] == "USD":
+            try: fx[row[0]] = float(row[1])                                  # сарын дундаж ханш
+            except ValueError: pass
+    def last_q(y):                                                          # тухайн оны сүүлийн байгаа улирал
+        for q in (4, 3, 2, 1):
+            if TOT.get(f"{y}-{q}") is not None: return q
+    out = []
+    bal = {r_["year"]: r_.get("balance") for r_ in rows}                    # тэнцэл (мян ₮)
+    for y in range(2016, int(cy) + 1):
+        q, q0 = last_q(y), last_q(y - 1)
+        if not q or q0 != 4: continue                                       # өмнөх оны эцэс заавал
+        a, b = f"{y - 1}-4", f"{y}-{q}"
+        m1, m0 = f"{y}-{q * 3:02d}", f"{y - 1}-12"                          # улирлын сүүлийн сар
+        d_tot = TOT[b] - TOT[a]                                             # өрийн өөрчлөлт
+        reval = FOR[a] * (fx[m1] / fx[m0] - 1) if fx.get(m1) and fx.get(m0) and FOR.get(a) else None   # ханшийн нөлөө (гадаад өрийг ₮-өөр дахин үнэлэх)
+        net = d_tot - (reval or 0)                                          # ханшийг хассан цэвэр шинэ зээллэг
+        bl = bal.get(str(y)); dfc = -bl / 1000 if bl is not None else None  # алдагдал (тэрбум ₮, эерэг = алдагдал)
+        prn = sum(PR.get(f"{y}-{k}") or 0 for k in range(1, q + 1)) or None  # тухайн онд төлсөн үндсэн төлбөр
+        out.append({"year": str(y), "q": q, "deficit": round(dfc, 1) if dfc is not None else None, "d_debt": round(d_tot, 1), "fx_reval": round(reval, 1) if reval is not None else None,
+                    "net_borrow": round(net, 1), "d_dom": round(DOM[b] - DOM[a], 1) if DOM.get(a) is not None and DOM.get(b) is not None else None,
+                    "d_bond": round(BND[b] - BND[a], 1) if BND.get(a) and BND.get(b) else None, "d_loan": round(LN[b] - LN[a], 1) if LN.get(a) and LN.get(b) else None,
+                    "principal": round(prn, 1) if prn else None, "fx0": round(fx.get(m0, 0)), "fx1": round(fx.get(m1, 0)),
+                    "gap": round(net - dfc, 1) if dfc is not None else None})   # шинэ зээл − алдагдал: + = алдагдлаас илүү зээлсэн (бэлэн мөнгө, сан), − = бусад эх үүсвэрээр нөхсөн
+    return out
+try:
+    FIN_HIST = _fin_hist()
+except Exception as _e:
+    print("⚠ fin_hist:", _e); FIN_HIST = []
+OUT_STATE = {"rows": rows, "rules": BL.get("rules", {}), "cy": cy, "fin_hist": FIN_HIST}   # + жил бүрийн санхүүжилт
 # Сүүлийн бүтэн жилийн орлого, зарлагын бүтэц
 fy = max((r["year"] for r in rows if r["kind"] == "actual" and r.get("revenue")), default=None)
 dr = load_ex("budget_rev_year"); de = load_ex("budget_exp_year")
