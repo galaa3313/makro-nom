@@ -12,6 +12,7 @@
 #   python3 /home/claude/makro-nom/scripts/site_check.py            # бүх шалгалт
 #   python3 /home/claude/makro-nom/scripts/site_check.py --no-shots # зураггүй (арай хурдан)
 #   python3 /home/claude/makro-nom/scripts/site_check.py -v         # WARN-ийг бүрэн жагсаана
+#   python3 /home/claude/makro-nom/scripts/site_check.py --no-visual # 18: зургийн регрессгүй
 #
 # Гарах код: аль нэг FAIL байвал 1, үгүй бол 0.
 # Дүрэм:  FAIL = эвдрэл (алдаа, NaN, хэтэрсэн өргөн, томьёоны нийлбэр буруу)
@@ -1075,6 +1076,228 @@ def links_check(store):
         add("PASS", chk, f"{len(links)} холбоос: javascript:/data: 0, гадаад http:// 0; data/*.json-д javascript: алга")
 
 
+# =====================================================================
+# 18. ДИЗАЙНЫ ХАМГААЛАГЧ (design guard) — дүрэм: docs/design_rules.md
+# Томьёо: Зөв дизайн = Inter Variable фонт + токены үсгийн хэмжээ + CSS хувьсагчийн өнгө + 390px-д багтах + уншигдах тодрол
+#   FAIL: фонт Inter биш / фонт ачаалагдаагүй / 390px хэтэрсэн / тодрол < 3 (≥14px) эсвэл < 4.5 (<14px)
+#   WARN: зөвшөөрөгдөөгүй үсгийн хэмжээ, pane доторх inline style (font-size/color/background/padding), зургийн зөрүү > 8%
+# =====================================================================
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "design"))   # scripts/design/shoot.py
+DESIGN_SIZES = {11, 11.5, 12, 12.5, 13, 13.5, 14, 15, 16, 20, 22, 28}    # зөвшөөрсөн үсгийн хэмжээ (px) — токен --f12..--f28 + туслах
+DESIGN_CAP = 700                                                           # нэг табд шалгах текст элементийн дээд тоо (хурд)
+FONT_URL = URL.rsplit("/", 1)[0] + "/fonts/inter-cyrillic-wght-normal.woff2"   # орон нутгийн фонт (кирилл)
+
+DESIGN_JS = r"""([sizes,cap,doContrast,doStyle])=>{                          // нэг табын дизайны хэмжилт
+  const pane=document.querySelector('.pane.on'); if(!pane) return null;      // нээлттэй pane
+  const SZ=new Set(sizes);                                                   // зөвшөөрсөн хэмжээ
+  const sel=e=>{let s=e.tagName.toLowerCase();                               // элементийн богино нэр: #эцгийн-id tag#id.class
+    if(e.id) s+='#'+e.id; else if(typeof e.className==='string'&&e.className.trim()) s+='.'+e.className.trim().split(/\s+/).slice(0,2).join('.');
+    const a=e.parentElement&&e.parentElement.closest('[id]'); return (a&&!e.id?'#'+a.id+' ':'')+s};
+  const rgb=c=>{let m=/rgba?\(([^)]+)\)/.exec(c);                            // өнгө → [r,g,b,a]
+    if(m){const v=m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);return [v[0],v[1],v[2],v.length>3?v[3]:1]}
+    m=/color\(srgb ([^)]+)\)/.exec(c);                                       // color-mix() → color(srgb r g b / a)
+    if(m){const v=m[1].split(/[ \/]+/).filter(Boolean).map(parseFloat);return [v[0]*255,v[1]*255,v[2]*255,v.length>3?v[3]:1]}
+    return null};                                                            // бусад хэлбэр → мэдэгдэхгүй
+  const lum=c=>{const f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};  // гэрэлтэлт
+  const bgOf=e=>{const L=[];                                                 // жинхэнэ дэвсгэр: эцгүүдийн өнгийг давхарлана
+    for(let x=e;x;x=x.parentElement){const cs=getComputedStyle(x);
+      if(cs.backgroundImage&&cs.backgroundImage!=='none') return null;       // градиент/зураг → тооцохгүй
+      const bc=cs.backgroundColor, c=rgb(bc);
+      if(!c&&bc!=='transparent') return null;                                // oklab()/бусад хэлбэр → тооцохгүй (худал FAIL гаргахгүй)
+      if(c&&c[3]>0){L.push(c); if(c[3]>=1) break}}
+    let b=[255,255,255]; for(const c of L.reverse()) b=b.map((v,i)=>v*(1-c[3])+c[i]*c[3]); return b};  // доороос дээш холино
+  const out={fam:[],sizes:{},inline:{},props:{},con:[],n:0};                 // үр дүн
+  const tw=document.createTreeWalker(pane,NodeFilter.SHOW_TEXT);             // бүх текст зангилаа
+  const seen=new Set();                                                      // нэг элементийг нэг л удаа
+  for(let t=tw.nextNode();t&&out.n<cap;t=tw.nextNode()){
+    if(!t.nodeValue.trim()) continue;                                        // хоосон зай
+    const e=t.parentElement; if(!e||seen.has(e)) continue; seen.add(e);
+    if(e.closest('script,style,noscript,template')) continue;                // харагдахгүй төрөл
+    const r=e.getBoundingClientRect(); if(r.width<2||r.height<2||r.right<0) continue;   // харагдахгүй (хураасан, нуусан)
+    const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') continue;
+    out.n++;
+    const code=e.closest('pre,code,kbd,samp');                               // код блок — моноширин зөвшөөрнө
+    if(!code&&!cs.fontFamily.replace(/["']/g,'').startsWith('Inter Variable')) out.fam.push(sel(e)+' → '+cs.fontFamily.slice(0,40));
+    const fs=Math.round(parseFloat(cs.fontSize)*2)/2;                        // хэмжээ 0.5px нарийвчлалаар
+    if(!code&&!SZ.has(fs)){const o=out.sizes[fs]||(out.sizes[fs]={}); const k=sel(e); o[k]=(o[k]||0)+1}
+    const glyph=!/[\p{L}\p{N}]/u.test(t.nodeValue);                        // «■ ●» зэрэг өнгөт тэмдэг = график, бичиг биш
+    if(doContrast&&!glyph&&!e.closest('svg')){                               // SVG-д fill хэрэглэдэг тул алгасна
+      let fg=rgb(cs.color), bg=bgOf(e); if(!fg||!bg||fg[3]===0) continue;
+      let op=1; for(let x=e;x&&x!==document.body;x=x.parentElement) op*=parseFloat(getComputedStyle(x).opacity)||1;  // эцгүүдийн opacity
+      const a=fg[3]*op; const f=bg.map((v,i)=>v*(1-a)+fg[i]*a);              // хагас тунгалаг бичгийг дэвсгэртэй холино
+      const l1=lum(f),l2=lum(bg),cr=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);   // WCAG тодрол
+      const need=parseFloat(cs.fontSize)>=14?3:4.5;                          // том бичиг 3, жижиг 4.5
+      if(cr<need) out.con.push({s:sel(e),cr:Math.round(cr*100)/100,fs,t:t.nodeValue.trim().slice(0,28),
+        fg:'rgb('+f.map(Math.round)+')',bg:'rgb('+bg.map(Math.round)+')'});
+    }
+  }
+  if(doStyle){                                                               // pane доторх inline style (font-size/color/background/padding)
+    const RE=/(?:^|;)\s*(font-size|color|background(?:-color)?|padding(?:-[a-z]+)?)\s*:/gi;
+    for(const e of pane.querySelectorAll('[style]')){
+      if(e.closest('svg')) continue;                                         // SVG-ийн fill/stroke-ыг тоолохгүй
+      const st=e.getAttribute('style')||''; const ps=[...st.matchAll(RE)].map(m=>m[1].toLowerCase().replace(/-(top|bottom|left|right|color)$/,''));
+      if(!ps.length) continue;
+      const a=e.closest('[id]'); const k=a?'#'+a.id:'(id алга)';             // хамгийн ойрын id
+      out.inline[k]=(out.inline[k]||0)+1; for(const p of new Set(ps)) out.props[p]=(out.props[p]||0)+1;
+    }
+  }
+  out.sw=document.documentElement.scrollWidth;                               // хэвтээ өргөн (390px-д хэтрэлт)
+  out.wide=[]; if(out.sw>innerWidth+2) for(const e of pane.querySelectorAll('*')){const r=e.getBoundingClientRect();
+    if(r.right>innerWidth+2&&r.width>0){out.wide.push(sel(e)+'→'+Math.round(r.right)); if(out.wide.length>3) break}}
+  out.fam=[...new Set(out.fam)];
+  return out;
+}"""   # JS төгсгөл
+FONTS_JS = """async()=>{await document.fonts.ready;                              // фонт бүр ачаалагдтал хүлээнэ
+  const F=[...document.fonts]; return {status:document.fonts.status,
+    failed:F.filter(f=>f.status==='error').map(f=>f.family+' '+(f.unicodeRange||'').slice(0,14)),   // унасан фонт
+    inter:F.filter(f=>f.family.replace(/["']/g,'')==='Inter Variable'&&f.status==='loaded').length}}"""   # ачаалагдсан Inter-ийн тоо
+MARK_JS = """()=>{document.querySelectorAll('[data-dgf]').forEach(e=>e.removeAttribute('data-dgf'));   // өмнөх тэмдгийг арилгана
+  const pane=document.querySelector('.pane.on'); if(!pane) return 0; let n=0;
+  for(const e of pane.querySelectorAll('h1,h2,h3,p,td,li,.kpi .v,.sub,b,span')){                  // жинхэнэ зурсан фонтыг шалгах дээж
+    if(n>=8) break; const r=e.getBoundingClientRect();
+    if(r.width>2&&r.height>2&&!e.closest('pre,code,svg')&&/[а-яөүА-ЯӨҮ0-9a-z]/.test(e.textContent||'')){e.setAttribute('data-dgf','1');n++}}
+  return n}"""   # JS төгсгөл
+
+
+async def used_fonts(cdp):
+    """CDP: тэмдэглэсэн элементүүдэд ЖИНХЭНЭ зурсан фонтын глифийн тоо {нэр: глиф}."""
+    doc = await cdp.send("DOM.getDocument", {"depth": 0})                   # DOM-ийн үндэс (таб бүрт шинэ)
+    q = await cdp.send("DOM.querySelectorAll", {"nodeId": doc["root"]["nodeId"], "selector": "[data-dgf]"})
+    tot = {}                                                                 # фонт → глиф
+    for nid in q.get("nodeIds", []):
+        try:
+            r = await cdp.send("CSS.getPlatformFontsForNode", {"nodeId": nid})   # хөтөч ямар фонтоор зурсан
+        except Exception:
+            continue                                                         # зангилаа алга болсон → алгасна
+        for f in r.get("fonts", []):
+            tot[f["familyName"]] = tot.get(f["familyName"], 0) + f["glyphCount"]
+    return tot
+
+
+async def worker_design(browser, tabs, theme, store, served):
+    """18. Утас (390px) + сэдэв: фонт, хэмжээ, inline style, хэтрэлт, тодрол. Цайвар горимд CDP-ээр жинхэнэ фонтыг шалгана."""
+    tag = f"phone-{theme}"                                                   # горимын нэр
+    ctx, page = await new_page(browser, PHONE, theme)                       # хуудас
+    d = store.setdefault("design", {"fam": {}, "sizes": {}, "inline": {}, "props": {}, "con": [], "wide": {}, "used": {}, "fonts": [], "n": 0})
+    try:
+        fz = await page.evaluate(FONTS_JS)                                   # фонт ачаалалт
+        d["fonts"].append((tag, fz))
+        cdp = None                                                           # CDP зөвхөн цайвар горимд (нэг удаа хангалттай)
+        if theme == "light" and served:
+            cdp = await ctx.new_cdp_session(page)
+            await cdp.send("DOM.enable"); await cdp.send("CSS.enable")
+        light = theme == "light"                                             # хэмжээ/inline-г нэг л горимд тоолно
+        for p, g in tabs:
+            if not await goto_tab(page, p, g):                               # таб нээгдээгүй → 1.tab шалгалт мэдэгдэнэ
+                continue
+            r = await page.evaluate(DESIGN_JS, [sorted(DESIGN_SIZES), DESIGN_CAP, True, light])
+            if not r:
+                continue
+            d["n"] += r["n"]
+            if light:
+                if r["fam"]:
+                    d["fam"][p] = r["fam"]
+                for fs, sels in r["sizes"].items():                         # хэмжээ → {selector: тоо}
+                    o = d["sizes"].setdefault(fs, {})
+                    for k, v in sels.items():
+                        o[f"{p}:{k}"] = o.get(f"{p}:{k}", 0) + v
+                for k, v in r["inline"].items():
+                    d["inline"][f"{p}:{k}"] = v
+                for k, v in r["props"].items():
+                    d["props"][k] = d["props"].get(k, 0) + v
+                if r["sw"] > PHONE["width"] + 2:
+                    d["wide"][p] = (r["sw"], r["wide"])
+            for c in r["con"]:
+                d["con"].append((tag, p, c))
+            if cdp:                                                          # жинхэнэ зурсан фонт
+                if await page.evaluate(MARK_JS):
+                    for k, v in (await used_fonts(cdp)).items():
+                        d["used"].setdefault(k, {}).setdefault(p, 0)
+                        d["used"][k][p] += v
+    finally:
+        await ctx.close()
+
+
+async def worker_visual(browser, tabs, store):
+    """18. Зургийн регресс: суурь (/tmp/design_base) байвал одоогийн зургийг авч харьцуулна."""
+    import shoot                                                             # scripts/design/shoot.py
+    if not os.path.isdir(shoot.BASE_DIR) or not os.listdir(shoot.BASE_DIR):
+        store["visual"] = None; return                                       # суурь алга → алгасна
+    await shoot.shoot_all(browser, shoot.NOW_DIR, tabs, shoot.QUICK_MODES)   # хурдан: 390 цайвар + 1300 бараан (бүтэн 4 = compare.py)
+    store["visual"] = shoot.compare_dirs(modes=shoot.QUICK_MODES)            # [(нэр, %, зөвшөөрсөн)]
+
+
+def font_served():
+    """Орон нутгийн /fonts/*.woff2 сервер дээр байгаа эсэх (байхгүй бол фонтын FAIL-ийг алгасна)."""
+    import urllib.request                                                    # энгийн HTTP
+    try:
+        with urllib.request.urlopen(urllib.request.Request(FONT_URL, method="HEAD"), timeout=3) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def design_report(store, served):
+    """18. Дизайны хэмжилтийг нэгтгэж FAIL/WARN/PASS мөр болгоно; дэлгэрэнгүйг /tmp/design_report.json-д."""
+    chk = "18.design"                                                        # шалгалтын нэр
+    d = store.get("design")
+    if not d:
+        add("FAIL", chk, "дизайны ажилчин үр дүн өгсөнгүй"); return
+    nf = 0                                                                   # FAIL тоо
+    if not served:
+        add("WARN", chk, f"фонт сервер дээр алга ({FONT_URL}) — `cp fonts/*.woff2 /home/claude/app/fonts/` хийгээд дахин ажиллуул; фонтын шалгалт алгасав")
+    else:
+        for tag, fz in d["fonts"]:                                           # document.fonts
+            if fz["failed"]:
+                add("FAIL", chk, f"[{tag}] фонт ачаалагдсангүй: {', '.join(fz['failed'][:4])}"); nf += 1
+            if not fz["inter"]:
+                add("FAIL", chk, f"[{tag}] Inter Variable нэг ч файл ачаалагдсангүй (status={fz['status']})"); nf += 1
+        for p, fam in d["fam"].items():                                      # computed font-family
+            add("FAIL", chk, f"{p}: {len(fam)} элементийн фонт Inter биш — {'; '.join(fam[:4])}"); nf += 1
+        used = d.get("used", {})                                             # жинхэнэ зурсан фонт
+        tot = sum(sum(v.values()) for v in used.values()) or 1
+        inter = sum(sum(v.values()) for k, v in used.items() if k.startswith("Inter"))
+        if used and inter / tot < 0.9:
+            other = sorted(((k, sum(v.values())) for k, v in used.items() if not k.startswith("Inter")), key=lambda x: -x[1])
+            add("FAIL", chk, f"жинхэнэ зурсан глифийн {100*inter/tot:.0f}% л Inter — нөөц фонт: {', '.join(f'{k}×{n}' for k, n in other[:3])}"); nf += 1
+    for p, (sw, wide) in d["wide"].items():                                  # 390px хэтрэлт
+        add("FAIL", chk, f"{p}: 390px дээр scrollWidth={sw} ({', '.join(wide)})"); nf += 1
+    seen = set()                                                             # тодрол (нэг selector-ийг нэг удаа)
+    for tag, p, c in sorted(d["con"], key=lambda x: x[2]["cr"]):
+        key = (tag, p, c["s"])
+        if key in seen:
+            continue
+        seen.add(key)
+        add("FAIL", chk, f"[{tag}] {p}: тодрол {c['cr']} < {'3' if c['fs'] >= 14 else '4.5'} ({c['fs']}px) {c['s']} «{c['t']}» {c['fg']} на {c['bg']}"); nf += 1
+    sz = sorted(d["sizes"].items(), key=lambda kv: -sum(kv[1].values()))     # зөвшөөрөгдөөгүй хэмжээ
+    if sz:
+        parts = []
+        for fs, sels in sz[:10]:
+            top = sorted(sels.items(), key=lambda x: -x[1])[:2]
+            parts.append(f"{fs}px×{sum(sels.values())} ({', '.join(f'{k}×{v}' for k, v in top)})")
+        add("WARN", chk, "токены бус үсгийн хэмжээ: " + " | ".join(parts))
+    if d["inline"]:                                                          # inline style
+        top = sorted(d["inline"].items(), key=lambda x: -x[1])[:10]
+        props = ", ".join(f"{k}×{v}" for k, v in sorted(d["props"].items(), key=lambda x: -x[1]))
+        add("WARN", chk, f"pane доторх inline style {sum(d['inline'].values())} элемент [{props}] — их нь: " + ", ".join(f"{k}×{v}" for k, v in top))
+    vis = store.get("visual")                                                # зургийн регресс
+    if "visual" not in store:                                                # --no-visual → алгассан
+        pass
+    elif vis is None:                                                        # суурь алга
+        add("WARN", chk, "зургийн суурь алга — `python3 scripts/design/baseline.py` (зөвшөөрсөн дизайн дээр)")
+    else:
+        import shoot
+        bad = [r for r in vis if r[1] > shoot.LIMIT_PCT and not r[2]]
+        for name, pct, _ in bad[:12]:
+            add("WARN", chk, f"зураг {name}: суурьтай {pct:.1f}% зөрүү > {shoot.LIMIT_PCT}% — зориуд бол `echo {name.split('_')[0]} >> {shoot.OK_FILE}`, {shoot.NOW_DIR}/{name.split(' ')[0]}.png")
+        if not bad:
+            add("PASS", chk, f"зураг {len(vis)}: бүгд суурьтай ≤{shoot.LIMIT_PCT}% (эсвэл зөвшөөрсөн)")
+    with open("/tmp/design_report.json", "w") as f:                          # бүрэн тайлан
+        json.dump(d, f, ensure_ascii=False, indent=1, default=str)
+    if not nf:
+        add("PASS", chk, f"{d['n']} текст элемент: фонт Inter, 390px хэтрэлтгүй, тодрол OK ({'' if served else 'фонт алгассан; '}дэлгэрэнгүй /tmp/design_report.json)")
+
+
 async def main():
     t0 = time.time()                                                        # эхлэх цаг
     mt0 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын өмнөх файлын огноо
@@ -1087,6 +1310,7 @@ async def main():
         if not tabs:
             add("FAIL", "1.tab", "Нэг ч таб олдсонгүй (.tab[data-p])")
         store = {}                                                           # ажилчдын хуваалцах сав
+        served = font_served()                                               # 18: орон нутгийн фонт сервер дээр байгаа эсэх
         half = (len(tabs) + 1) // 2                                          # том ажлыг 2 хувааж хурдасгана
         jobs = [                                                             # зэрэг ажиллах ажилчид
             worker_tabs(browser, tabs[:half], DESK, "light", "desk-light", store),
@@ -1097,7 +1321,12 @@ async def main():
             worker_tabs(browser, tabs, PHONE, "dark", "phone-dark", store),
             worker_drill(browser, tabs, store),
             worker_prices(browser, tabs, store),                             # 17: «Үнэ» хүснэгтийн нэг суурь
+            worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
+            worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
+            worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
         ]
+        if "--no-visual" not in ARGS:                                        # 18: зургийн регресс (суурь байвал)
+            jobs.append(worker_visual(browser, tabs, store))
         rs = await asyncio.gather(*[asyncio.wait_for(j, 100) for j in jobs], return_exceptions=True)  # бүгдийг зэрэг
         for r in rs:                                                         # ажилчин бүхэлдээ унасан бол
             if isinstance(r, Exception):
@@ -1125,6 +1354,7 @@ async def main():
     tflags_check()                                                           # 14-р шалгалт: тендерийн эрсдэлийн туг
     text_hygiene(store)                                                      # 15-р шалгалт: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирал
     data_invariants()                                                        # 16-р шалгалт: analysis.json-ийн дотоод уялдаа
+    design_report(store, served)                                             # 18-р шалгалт: дизайны хамгаалагч
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

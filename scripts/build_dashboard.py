@@ -137,6 +137,7 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*SHTOP*/{}", json.dumps(_j("shilen_top.json", {}), ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*FUELMKT*/{}", json.dumps(_j("fuel_market.json", {}), ensure_ascii=False).replace("</", "<\\/"))   # Шунхлайн шатахууны жишиг үнэ
             .replace("/*B27*/{}", json.dumps(_j("budget2027.json", {}), ensure_ascii=False).replace("</", "<\\/"))
+            .replace("/*DEBTHIST*/{}", json.dumps(_j("debt_history.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))   # өрийн түүх: хэдийг зээлж, хэдийг төлсөн (Судлаач)
             .replace("/*ALERTS*/null", json.dumps(ALERTS, ensure_ascii=False).replace("</", "<\\/"))
             # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
             # Аюулгүй байдал: нийтэд гарах хувилбарт эх код, баримт бичгийг оруулахгүй (PUBLIC_SRC=1 бол л оруулна)

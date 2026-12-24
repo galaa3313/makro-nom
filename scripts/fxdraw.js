@@ -65,7 +65,7 @@
   }
 
   // ───────────── 2. Загвар (CSS) — нэг удаа нэмнэ ─────────────
-  var CSS = ".fxd{font:12px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink,#1b2430);}" +
+  var CSS = ".fxd{font:12px/1.35 var(--font,'Inter Variable',system-ui,sans-serif);color:var(--ink,#1b2430);}" +
     ".fxd *{box-sizing:border-box}" +
     ".fxd-bar{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}" +
     ".fxd-bar button,.fxd-ov button{font:inherit;padding:5px 8px;border:1px solid var(--line,#c9d2dc);border-radius:7px;background:var(--card,#fff);color:inherit;cursor:pointer;white-space:nowrap}" +
@@ -83,7 +83,7 @@
     ".fxd-c b{display:block;font-size:14px}.fxd-mut{color:var(--mut,#6b7785)}" +
     ".fxd-help{margin-top:4px;color:var(--mut,#6b7785)}" +
     ".fxd-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:10px}" +
-    ".fxd-box{background:var(--card,#fff);color:var(--ink,#1b2430);border-radius:12px;padding:10px;width:min(1100px,100%);font:12px/1.4 system-ui,sans-serif}" +
+    ".fxd-box{background:var(--card,#fff);color:var(--ink,#1b2430);border-radius:12px;padding:10px;width:min(1100px,100%);font:12px/1.4 var(--font,'Inter Variable',system-ui,sans-serif)}" +
     ".fxd-box h3{margin:0 0 6px;font-size:14px}.fxd-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}" +
     ".fxd-box input{font:inherit;padding:4px 6px;border:1px solid var(--line,#c9d2dc);border-radius:6px;background:var(--bg,#fff);color:inherit}" +
     ".fxd-step{padding:6px 8px;border-radius:8px;background:var(--bg,#f4f6f9);border-left:4px solid var(--acc,#2563eb)}" +
@@ -312,7 +312,7 @@
       return (L + .05) / .05 > 1.05 / (L + .05) ? "#0b1220" : "#fff";            // бараан эсвэл цагаан — аль нь илүү ялгаатай
     }
     function label(x, y, s, bg, fg, align) {                                     // тэнхлэгийн шошго (хайрцагтай)
-      ctx.font = "11px system-ui,sans-serif";                                    // фонт
+      ctx.font = "11px 'Inter Variable',system-ui,sans-serif";                                    // фонт
       var w = ctx.measureText(s).width + 8;                                      // өргөн
       var lx = align === "c" ? x - w / 2 : x;                                    // байрлал
       lx = Math.max(0, Math.min(lx, W - w - 2));                                 // R3: шошго canvas-ын хүрээнээс (картаас) гарахгүй
@@ -349,13 +349,13 @@
         FIB.forEach(function (f) {                                               // түвшин бүр
           var v = d.b.v + (d.a.v - d.b.v) * f, y = Y(v);                         // утга
           line(xa, y, PW, y, C.acc, on ? 1.6 : 1, f === 0 || f === 1 ? [] : [3, 3]); // шугам
-          ctx.fillStyle = C.acc; ctx.font = "10px system-ui"; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; // шошго
+          ctx.fillStyle = C.acc; ctx.font = "11px 'Inter Variable',system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; // шошго
           ctx.fillText((f * 100).toFixed(1) + "% · " + fmtV(v), xa + 3, y - 1);  // хувь ба утга
         });
         line(X(d.a.t), Y(d.a.v), X(d.b.t), Y(d.b.v), C.acc, 1, [2, 3]);          // диагональ
         handles([d.a, d.b], on, C.acc);                                          // бариул
       } else if (d.type === "text") {                                            // тэмдэглэл
-        ctx.font = (on ? "bold " : "") + "12px system-ui"; ctx.fillStyle = C.ink; // фонт
+        ctx.font = (on ? "bold " : "") + "12px 'Inter Variable',system-ui,sans-serif"; ctx.fillStyle = C.ink; // фонт
         ctx.textAlign = "left"; ctx.textBaseline = "middle";                     // зэрэгцүүлэлт
         ctx.fillText("✎ " + d.s, X(d.t), Y(d.v));                                // текст
       }
@@ -373,11 +373,11 @@
       ctx.fillStyle = C.card; ctx.fillRect(0, 0, W, H);                          // дэвсгэр
       var xf = X(lastT), xe = X(futEnd());                                       // ирээдүйн муж
       ctx.fillStyle = "rgba(245,158,11,.08)"; ctx.fillRect(xf, TOP, xe - xf, PH); // шаргал сүүдэр
-      ctx.fillStyle = C.fut; ctx.font = "11px system-ui"; ctx.textAlign = "left"; ctx.textBaseline = "top"; // шошгоны тохиргоо
+      ctx.fillStyle = C.fut; ctx.font = "11px 'Inter Variable',system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; // шошгоны тохиргоо
       if (xe - xf > 50) ctx.fillText("ирээдүй →", Math.max(xf + 5, 4), TOP + 3); // «ирээдүй» гэсэн бичиг
       // Үнийн тор
       var st = nice(view.y1 - view.y0, Math.max(3, Math.round(PH / 55)));        // алхам
-      ctx.font = "11px system-ui"; ctx.textBaseline = "middle";                  // фонт
+      ctx.font = "11px 'Inter Variable',system-ui,sans-serif"; ctx.textBaseline = "middle";                  // фонт
       for (var v = Math.ceil(view.y0 / st) * st; v <= view.y1; v += st) {        // түвшин бүр
         var y = Y(v); line(0, y, PW, y, C.line, 1);                              // хэвтээ тор
         ctx.fillStyle = C.mut; ctx.textAlign = "left"; ctx.fillText(fmtV(v), PW + 5, y); // утга
@@ -710,7 +710,7 @@
         if (!S.img) { icv.width = 10; icv.height = 10; return; }                 // зураггүй
         ic.drawImage(S.img, 0, 0);                                               // зураг
         var lw = Math.max(1, icv.width / (icv.clientWidth || icv.width)) * 1.5;  // харагдах зузаан
-        ic.lineWidth = lw; ic.font = Math.round(12 * lw / 1.5) + "px system-ui";  // фонт
+        ic.lineWidth = lw; ic.font = Math.round(12 * lw / 1.5) + "px 'Inter Variable',system-ui,sans-serif";  // фонт
         S.p.forEach(function (p) { ic.strokeStyle = "#2563eb"; ic.beginPath(); ic.moveTo(0, p.y); ic.lineTo(icv.width, p.y); ic.stroke(); ic.fillStyle = "#2563eb"; ic.fillText(fmtV(p.v), 4, p.y - 4); }); // үнийн лавлах шугам
         S.d.forEach(function (d) { ic.strokeStyle = "#10b981"; ic.beginPath(); ic.moveTo(d.x, 0); ic.lineTo(d.x, icv.height); ic.stroke(); ic.fillStyle = "#10b981"; ic.fillText(fmtD(d.t), d.x + 4, 14 * lw); }); // огнооны лавлах шугам
         ic.fillStyle = "#ef4444";                                                // замын цэгийн өнгө

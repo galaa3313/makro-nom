@@ -1,5 +1,5 @@
 {
- "_about": "Монголын гадаад зах зээлд гаргасан бондуудын бүртгэл (гараар шалгаж оруулсан). conf: official = Сангийн яам/Монголбанк, issuer = гаргагчийн өөрийн мэдээ/тайлан, legal = гүйлгээнд оролцсон хуулийн фирм, market = санхүүгийн мэдээ/өгөгдлийн сайт. Сүүлд шалгасан: 2026-12-21. 2026-12-24: 2020 оноос өмнөх ЗГ-ын (болон ЗГ-ын баталгаатай Хөгжлийн банкны) бондууд, «paid» (хэрхэн төлсөн), «refin_to» (ямар бондоор дахин санхүүжүүлсэн) талбар нэмэв.",
+ "_about": "Монголын гадаад зах зээлд гаргасан бондуудын бүртгэл (гараар шалгаж оруулсан). conf: official = Сангийн яам/Монголбанк, issuer = гаргагчийн өөрийн мэдээ/тайлан, legal = гүйлгээнд оролцсон хуулийн фирм, market = санхүүгийн мэдээ/өгөгдлийн сайт. Сүүлд шалгасан: 2026-12-21. 2026-12-24: 2020 оноос өмнөх ЗГ-ын (болон ЗГ-ын баталгаатай Хөгжлийн банкны) бондууд, «paid» (хэрхэн төлсөн), «refin_to» (ямар бондоор дахин санхүүжүүлсэн) талбар нэмэв. 2026-12-24 (түүх): pm, cabinet, fin_minister, auth, purpose_detail, paid_from (own=өөрийн эх үүсвэрээр, refin=шинэ бондоор, mixed=ихэнхийг шинэ бондоор, үлдэгдлийг төлсөн), paid_how, src_hist, conf_hist нэмэв. Ерөнхий сайд, Сангийн сайдын хугацаа: Wikipedia (src_pm, src_fm — албан биш, хоёрдогч); auth null = зөвшөөрсөн шийдвэрийн дугаар онлайнаар олдоогүй ⚠.",
  "checked": "2026-12-21",
  "bonds": [
   {
@@ -19,7 +19,18 @@
    ],
    "conf": "official",
    "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-   "note": "ЗГ-ын баталгаатай (Сангийн яам, MTDS 2026–2028, 3.2-р хэсэг)"
+   "note": "ЗГ-ын баталгаатай (Сангийн яам, MTDS 2026–2028, 3.2-р хэсэг)",
+   "pm": "С.Батболд",
+   "cabinet": "Батболдын Засгийн газар (2009–2012)",
+   "fin_minister": "С.Баярцогт",
+   "auth": null,
+   "purpose_detail": "Хөгжлийн банкны анхны гадаад бонд — дэд бүтэц, үйлдвэрийн төслийн санхүүжилт; ЗГ баталгаа гаргасан.",
+   "paid_from": "refin",
+   "paid_how": "2017 онд 476 сая $-ыг «Хуралдай» бондоор сольж, үлдсэн 104 сая $-ыг мөн «Хуралдай»-н шинэ хөрөнгөөр төлсөн → 100% шинэ бондоор хаагдсан.",
+   "src_hist": "https://m.akipress.com/news:589811:Mongolia_to_launch_Khuraldai_bond",
+   "conf_hist": "market",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
   },
   {
    "issuer": "Засгийн газар",
@@ -36,7 +47,18 @@
    "refin_to": [],
    "conf": "market",
    "src": "https://www.brecorder.com/news/amp/4567166",
-   "note": "Чингис бондын 1.5 тэрбум $-ын 500 сая $-ын хэсэг. ЗГ-ын мэдэгдэл (Reuters)"
+   "note": "Чингис бондын 1.5 тэрбум $-ын 500 сая $-ын хэсэг. ЗГ-ын мэдэгдэл (Reuters)",
+   "pm": "Н.Алтанхуяг",
+   "cabinet": "Шинэчлэлийн Засгийн газар (2012–2014)",
+   "fin_minister": "Ч.Улаан",
+   "auth": "УИХ-ын 2012-10-25-ны 52-р тогтоол «Засгийн газрын үнэт цаас гаргахыг зөвшөөрөх тухай»; ЗГ-ын 2012 оны 112-р тогтоол",
+   "purpose_detail": "Чингис бонд (нийт 1.5 тэрбум $) — Хөгжлийн банкаар дамжуулан зам, дэд бүтэц, үйлдвэрийн төслүүдэд (Сангийн яам 4.79%-иар Хөгжлийн банкинд дамжуулан зээлдүүлсэн).",
+   "paid_from": "refin",
+   "paid_how": "2018-01-05-нд төлсөн, гэхдээ мөнгийг нь 2017 оны 11-р сард гаргасан «Гэрэгэ» бондоос (Гэрэгэ-гийн зорилго = Чингис, Дим сам бондыг төлөх).",
+   "src_hist": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "conf_hist": "official",
+   "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1"
   },
   {
    "issuer": "Засгийн газар",
@@ -57,7 +79,18 @@
    ],
    "conf": "market",
    "src": "https://mongolia.gogo.mn/r/ymqwm",
-   "note": "Чингис бондын 1 тэрбум $-ын хэсэг"
+   "note": "Чингис бондын 1 тэрбум $-ын хэсэг",
+   "pm": "Н.Алтанхуяг",
+   "cabinet": "Шинэчлэлийн Засгийн газар (2012–2014)",
+   "fin_minister": "Ч.Улаан",
+   "auth": "УИХ-ын 2012-10-25-ны 52-р тогтоол; ЗГ-ын 2012 оны 112-р тогтоол",
+   "purpose_detail": "Чингис бондын 10 жилийн хэсэг — Хөгжлийн банкаар дамжуулан төслүүдэд.",
+   "paid_from": "mixed",
+   "paid_how": "Ихэнхийг Номад, Чингис хаан-1-ээр буцааж авсан; 136.8 сая $ үлдэгдлийг 2022-12-05-нд төлсөн (MTDS: 2021–2024 оны 2.9 тэрбум $-ын төлбөрийг Чингис хаан 1–3 бондын хүрээнд барагдуулсан).",
+   "src_hist": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "conf_hist": "official",
+   "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1"
   },
   {
    "issuer": "Хөгжлийн банк (ЗГ-ын баталгаатай)",
@@ -74,7 +107,18 @@
    "refin_to": [],
    "conf": "official",
    "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-   "note": "30 тэрбум иен (≈200 сая $), JBIC-ийн баталгаатай; гаргасан огноо ойролцоо (MTDS 3.4)"
+   "note": "30 тэрбум иен (≈200 сая $), JBIC-ийн баталгаатай; гаргасан огноо ойролцоо (MTDS 3.4)",
+   "pm": "Н.Алтанхуяг",
+   "cabinet": "Шинэчлэлийн Засгийн газар (2012–2014)",
+   "fin_minister": "Ч.Улаан",
+   "auth": null,
+   "purpose_detail": "Хөгжлийн банкны иенийн бонд (30 тэрбум иен), Японы JBIC баталгаатай, хүү 1.52% — хамгийн хямд бонд.",
+   "paid_from": "own",
+   "paid_how": "2023-12-05-нд Хөгжлийн банк өөрийн эх үүсвэрээр бүрэн төлсөн (MTDS 3.4) — шинэ бонд гаргаагүй.",
+   "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
   },
   {
    "issuer": "Засгийн газар",
@@ -93,7 +137,18 @@
    ],
    "conf": "official",
    "src": "https://www.montsame.mn/en/read/260417",
-   "note": "Сангийн яамны мэдээлэл (МОНЦАМЭ)"
+   "note": "Сангийн яамны мэдээлэл (МОНЦАМЭ)",
+   "pm": "Ч.Сайханбилэг",
+   "cabinet": "Сайханбилэгийн Засгийн газар (2014–2016)",
+   "fin_minister": "Б.Болор",
+   "auth": null,
+   "purpose_detail": "2016 оны хямралын үед — төсвийн алдагдал, ойрын өрийн төлбөр. Хүү 10.875% — хамгийн өндөр хүүтэй ЗГ-ын бонд.",
+   "paid_from": "mixed",
+   "paid_how": "2020 онд ихэнхийг «Номад»-аар солиод, үлдсэн 132.6 сая $-ыг 2021 оны эхний хагаст бүрэн төлсөн (Сангийн яамны 2021 оны хагас жилийн тойм).",
+   "src_hist": "https://mof.gov.mn/files/uploads/article/_%D0%B6%D0%B8%D0%BB%D0%B8%D0%B9%D0%BD_%D1%82%D0%BE%D0%B9%D0%BC_%D0%BF%D0%BF%D1%82_08132021.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://legalinfo.mn/mn/detail/11994",
+   "src_fm": "https://legalinfo.mn/mn/detail/11994"
   },
   {
    "issuer": "Засгийн газар",
@@ -112,7 +167,18 @@
    ],
    "conf": "official",
    "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-   "note": "Гаргасан өдөр ойролцоо (2017 оны 3-р сар — MTDS 3.2); солилцоо: Cleary Gottlieb 2023-01-23"
+   "note": "Гаргасан өдөр ойролцоо (2017 оны 3-р сар — MTDS 3.2); солилцоо: Cleary Gottlieb 2023-01-23",
+   "pm": "Ж.Эрдэнэбат",
+   "cabinet": "Эрдэнэбатын Засгийн газар (2016–2017)",
+   "fin_minister": "Б.Чойжилсүрэн",
+   "auth": null,
+   "purpose_detail": "Хөгжлийн банкны 580 сая $-ын бондын хугацаа болоход солих зориулалттай (Монголбанк 2017-03-17: богино хугацааны гадаад өрийн дарамтыг бууруулах).",
+   "paid_from": "mixed",
+   "paid_how": "2023 онд Чингис хаан-2-оор хэсэгчлэн сольж, үлдсэнийг 2024 онд төлсөн; MTDS: 2021–2024 оны төлбөрийг Чингис хаан 1–3-ын хүрээнд барагдуулсан.",
+   "src_hist": "https://mongolbank.mn/documents/pressrelease/20170317e.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
   },
   {
    "issuer": "Засгийн газар",
@@ -131,7 +197,18 @@
    ],
    "conf": "market",
    "src": "https://www.clearygottlieb.com/news-and-insights/news-listing/mongolia-in-%24650-million-debt-issuance",
-   "note": "800 сая $ (Cbonds), 2023-05-01-нд дуусах; гаргасан өдөр ойролцоо (2017 оны 11-р сар)"
+   "note": "800 сая $ (Cbonds), 2023-05-01-нд дуусах; гаргасан өдөр ойролцоо (2017 оны 11-р сар)",
+   "pm": "У.Хүрэлсүх",
+   "cabinet": "Хүрэлсүхийн 1-р Засгийн газар (2017–2020)",
+   "fin_minister": "Ч.Хүрэлбаатар",
+   "auth": null,
+   "purpose_detail": "Чингис бонд (2018 онд төлөх 500 сая $) ба Хятадын «Дим сам» бонд (160 сая $)-ыг төлөх; үлдсэнийг гадаад валютын нөөцөд.",
+   "paid_from": "mixed",
+   "paid_how": "2023 онд Чингис хаан-2-оор хэсэгчлэн сольж, үлдсэнийг 2023-05-01-нд төлсөн (MTDS: Чингис хаан 1–3-ын хүрээнд).",
+   "src_hist": "https://m.akipress.com/news:598283:Mongolia_issues_bond_worth_800_mln_USD_in_international_market",
+   "conf_hist": "market",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
   },
   {
    "issuer": "Засгийн газар",
@@ -153,7 +230,18 @@
    "refin_to": [
     "Чингис хаан-4",
     "Чингис хаан-5"
-   ]
+   ],
+   "pm": "У.Хүрэлсүх",
+   "cabinet": "Хүрэлсүхийн 2-р Засгийн газар (2020–2021)",
+   "fin_minister": "Ч.Хүрэлбаатар",
+   "auth": null,
+   "purpose_detail": "Өндөр хүүтэй Мазаалай, Чингис бондыг урьдчилан буцааж авах — жилийн хүүгийн төлбөрийг 203 → 176.4 сая $ болгож бууруулсан (Сангийн сайдын мэдэгдэл).",
+   "paid_from": "mixed",
+   "paid_how": "391.7 сая $-ыг Чингис хаан-4-өөр (MTDS 5.3), 122.6 сая $-ыг Чингис хаан-5-аар буцааж авч, үлдсэнийг 2026-04-07-нд төлсөн.",
+   "src_hist": "https://news.mn/en/794090",
+   "conf_hist": "market",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://news.mn/en/794090"
   },
   {
    "issuer": "Засгийн газар",
@@ -168,7 +256,18 @@
    "use": "Хуучин бондыг дахин санхүүжүүлэх",
    "conf": "official",
    "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-   "note": "Үлдэгдэл 2024 оны эцсийн байдлаар"
+   "note": "Үлдэгдэл 2024 оны эцсийн байдлаар",
+   "pm": "Л.Оюун-Эрдэнэ",
+   "cabinet": "Оюун-Эрдэнийн Засгийн газар (2021–2025)",
+   "fin_minister": "Б.Жавхлан",
+   "auth": null,
+   "purpose_detail": "Чингис (2022) бондыг хугацаанаас нь өмнө буцааж авах (дахин санхүүжүүлэлт; MTDS 2.5: 2021–2024 оны төлбөрийг Чингис хаан 1–3-аар).",
+   "paid_from": null,
+   "paid_how": null,
+   "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://www.mongolbank.mn/en/r/2372"
   },
   {
    "issuer": "Засгийн газар",
@@ -183,7 +282,18 @@
    "use": "Хуучин бондыг дахин санхүүжүүлэх",
    "conf": "official",
    "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-   "note": "Сангийн яамны хүснэгтэд 510.7 гэж бичигдсэн (нэмэлт гаргалттай байж болзошгүй)"
+   "note": "Сангийн яамны хүснэгтэд 510.7 гэж бичигдсэн (нэмэлт гаргалттай байж болзошгүй)",
+   "pm": "Л.Оюун-Эрдэнэ",
+   "cabinet": "Оюун-Эрдэнийн Засгийн газар (2021–2025)",
+   "fin_minister": "Б.Жавхлан",
+   "auth": null,
+   "purpose_detail": "Чингис хаан-1-ийн 10 жилийн хэсэг — мөн дахин санхүүжүүлэлт.",
+   "paid_from": null,
+   "paid_how": null,
+   "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://www.mongolbank.mn/en/r/2372"
   },
   {
    "issuer": "Засгийн газар",
@@ -203,7 +313,18 @@
    "refin_to": [
     "Чингис хаан-4",
     "Чингис хаан-5"
-   ]
+   ],
+   "pm": "Л.Оюун-Эрдэнэ",
+   "cabinet": "Оюун-Эрдэнийн Засгийн газар (2021–2025)",
+   "fin_minister": "Б.Жавхлан",
+   "auth": null,
+   "purpose_detail": "Гэрэгэ (2023) ба Хуралдай (2024) бондыг солих, буцааж авах.",
+   "paid_from": null,
+   "paid_how": null,
+   "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
   },
   {
    "issuer": "Засгийн газар",
@@ -218,7 +339,18 @@
    "use": "Өр дахин санхүүжүүлэх",
    "conf": "official",
    "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-   "note": "2026 оны санал болголтоор буцааж аваагүй"
+   "note": "2026 оны санал болголтоор буцааж аваагүй",
+   "pm": "Л.Оюун-Эрдэнэ",
+   "cabinet": "Оюун-Эрдэнийн Засгийн газар (2021–2025)",
+   "fin_minister": "Б.Жавхлан",
+   "auth": null,
+   "purpose_detail": "2024 оны Хуралдайн үлдэгдэл зэрэг ойрын төлбөрийг барагдуулах (MTDS 2.5: 2021–2024 оны 2.9 тэрбум $-ын төлбөр Чингис хаан 1–3-аар).",
+   "paid_from": null,
+   "paid_how": null,
+   "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
   },
   {
    "issuer": "Засгийн газар",
@@ -233,7 +365,18 @@
    "use": "Номад (2026), Чингис хаан-2 (2028)-ыг буцааж авах",
    "conf": "legal",
    "src": "https://www.clearygottlieb.com/news-and-insights/news-listing/mongolia-in-500-million-debt-offering-and-concurrent-tender-offer",
-   "note": "Эрсдэлийн зөрүү 222 бп — тухайн үеийн хамгийн бага"
+   "note": "Эрсдэлийн зөрүү 222 бп — тухайн үеийн хамгийн бага",
+   "pm": "Л.Оюун-Эрдэнэ",
+   "cabinet": "Оюун-Эрдэнийн Засгийн газар (2021–2025)",
+   "fin_minister": "Б.Жавхлан",
+   "auth": null,
+   "purpose_detail": "2026, 2028 онд төлөх Номад (391.7 сая $), Чингис хаан-2 (108.3 сая $) бондыг урьдчилан буцааж авах (MTDS 2.5, 5.3).",
+   "paid_from": null,
+   "paid_how": null,
+   "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
+   "conf_hist": "official",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
   },
   {
    "issuer": "Засгийн газар",
@@ -248,7 +391,18 @@
    "use": "Номад, Чингис хаан-2-ыг буцааж авах",
    "conf": "legal",
    "src": "https://www.clearygottlieb.com/news-and-insights/news-listing/mongolia-in-500-million-debt-offering-and-concurrent-tender-offer-mar-2026",
-   "note": "Дуусах сар, өдөр тооцоолсон (2032 он баттай)"
+   "note": "Дуусах сар, өдөр тооцоолсон (2032 он баттай)",
+   "pm": "Г.Занданшатар",
+   "cabinet": "Занданшатарын Засгийн газар (2025–2026)",
+   "fin_minister": "Б.Жавхлан",
+   "auth": "Засгийн газрын хуралдаанд танилцуулсан (тогтоолын дугаар олдоогүй)",
+   "purpose_detail": "Шинэ төсөлд биш — Номад (5.125%) ба Чингис хаан-2 (8.65%)-ын 321.6 сая $-ыг буцааж авч, хүүгийн зардлыг ≈14.5 сая $ (₮51.7 тэрбум) хэмнэх, 2026–2028 оны төлбөрийг тараах (Сангийн сайд Б.Жавхлан).",
+   "paid_from": null,
+   "paid_how": null,
+   "src_hist": "https://ikon.mn/n/3lsa",
+   "conf_hist": "market",
+   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
+   "src_fm": "https://ikon.mn/n/3lsa"
   },
   {
    "issuer": "Хөгжлийн банк",
