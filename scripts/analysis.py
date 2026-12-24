@@ -538,9 +538,20 @@ if bestfit and "fuel" in OUT:
     # Загварын тогтмол (a) нь урт хугацааны дундаж; одоогийн инфляцаас 12 сард хагас нь «буцна» гэж үзэв
     model_val = bestfit["a"] + c_fx + c_fu
     fc_cpi = 0.5 * pi + 0.5 * model_val
-    OUT["inflation"] = {"now": pi, "fc": round(fc_cpi, 1), "fx_part": round(c_fx, 1), "fuel_part": round(c_fu, 1),
-                        "base": round(bestfit["a"], 1), "lag": bestfit["lag"], "r2": round(bestfit["r2"], 2),
-                        "per_fx10": round(bestfit["bx"] * 10, 1), "per_fuel10": round(bestfit["bf"] * 10, 1)}
+    c_oth = 0.5 * (pi - model_val)                                     # бусад/инерц: fc = суурь + ханш + шатахуун + 0.5×(одоогийн − загвар)
+    assert abs(bestfit["a"] + c_fx + c_fu + c_oth - fc_cpi) < 0.05, "инфляцын бүрэлдэхүүн fc-тэй тэнцэхгүй байна"   # хэсгүүдийн нийлбэр = таамаг
+    r_base, r_fx, r_fu, r_fc = round(bestfit["a"], 1), round(c_fx, 1), round(c_fu, 1), round(fc_cpi, 1)   # 1 оронтой бүхэлтгэсэн хэсгүүд
+    r_oth = round(r_fc - r_base - r_fx - r_fu, 1)                      # бүхэлтгэлийн зөрүүг «бусад» шингээнэ → харагдах нийлбэр яг таарна
+    assert abs(r_oth - c_oth) < 0.2, "бүхэлтгэлийн зөрүү хэт их"        # «бусад» нь тооцсон инерцээс бараг ялгаагүй байх ёстой
+    cpi_last = P["cpi_yoy"].dropna().index[-1]                         # ХҮИ-ийн сүүлийн сар
+    OUT["inflation"] = {"now": pi, "fc": r_fc, "fx_part": r_fx, "fuel_part": r_fu,
+                        "base": r_base, "lag": bestfit["lag"], "r2": round(bestfit["r2"], 2),
+                        "per_fx10": round(bestfit["bx"] * 10, 1), "per_fuel10": round(bestfit["bf"] * 10, 1),
+                        "other_part": r_oth,                           # бусад/инерц, пп (бүхэлтгэлийг шингээсэн)
+                        "other_exact": round(c_oth, 2),                # бусад/инерцийн бүхэлтгээгүй утга, пп
+                        "now_month": str(cpi_last),                    # одоогийн инфляцын сар
+                        "horizon": str(cpi_last + 12),                 # таамгийн хугацаа = сүүлийн ХҮИ сараас 12 сарын дараа
+                        "formula": "fc = суурь + ханш + шатахуун + бусад; бусад = 0.5 × (одоогийн инфляц − загвар)"}   # томьёо
 
 # Байрны бодит өсөлтийг ирэх 12 сарын ХҮЛЭЭГДЭХ инфляцаар (одоогийн биш) тооцно: бодит = нэрлэсэн − инфляцын таамаг
 if OUT.get("inflation"):
@@ -649,7 +660,8 @@ OUT["advice"] = ADV
 OUT["advice_top"] = [  # 5 гол дүгнэлт
     f"Ханш 12 сарын дараа ≈{p12['center']:,}₮ ({model.get('base_period') or 'суурь'} сарын дундаж {BASE:,.0f}₮-өөс {FC:+.1f}%); 4,000₮ давах магадлал {p4000:.0f}%.",   # өсөлтийн суурийг заана (өнөөдрийн ханшаас биш)
     f"Бодлогын хүү өсөх магадлал {po['p_up']:.0f}% → хүлээгдэх {exp_pol:.1f}%; тогтмол хүүтэй зээл одоо ашигтай.",
-    f"Инфляц {pi:.1f}% → {cpi_fc:.1f}% орчим; үүний {INF.get('fx_part', 0):.1f} пп ханш, {INF.get('fuel_part', 0):.1f} пп шатахуунаас.",
+    (f"Инфляц одоо {pi:.1f}% → {INF['horizon']} гэхэд ≈{cpi_fc:.1f}% (таамаг): суурь {INF['base']:.1f} + ханш {INF['fx_part']:+.1f} + шатахуун {INF['fuel_part']:+.1f} + бусад (инерц) {INF['other_part']:+.1f} = {cpi_fc:.1f}."   # хугацаа, нийлбэр нь таарах томьёо
+     if INF.get("horizon") else f"Инфляц одоо {pi:.1f}% (таамаг тооцоогүй)."),   # загвар олдоогүй үед тоо зохиохгүй
     f"Ханш сулрахад будаа {lagtxt(rc)}, гурил {lagtxt(fl)} үнэ нэмэгдэнэ → 2–3 сарын нөөц ашигтай. Мах {MN_M[mut['low'] - 1]}д хамгийн хямд.",
     f"Байрны бодит үнэ буурах төлөвтэй (хуучин {sgnf(h_old['real_fc'] if h_old else 0)}%) → зарах бол хүлээх нь ашиггүй.",
 ]

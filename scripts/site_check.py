@@ -305,6 +305,8 @@ async def worker_tabs(browser, tabs, viewport, theme, tag, store):
                 text = await page.evaluate("()=>document.querySelector('.pane.on').innerText")  # харагдах текст
                 if theme == "light" and not phone:                           # компьютер+цайвар → дараагийн шалгалтад хадгална
                     store.setdefault("text", {})[p] = text
+                    if p not in CODE_PANES:                                  # 19: иргэнд харагдах табын popup + товчны текст
+                        store.setdefault("devx", {})[p] = await page.evaluate(DEVX_JS)   # {why: [...], btn: [...]}
                 for s in bad_tokens(text, p):                                # муу үгс
                     add("FAIL", "1.text", f"[{tag}] {p}: «…{s}…»")
                 if phone:                                                    # утасны өргөн
@@ -959,6 +961,57 @@ def spelling_mn():
         add("PASS", "15b.spell", f"{len(pairs)} түгээмэл алдаа шалгав — олдсонгүй")
 
 
+# ---------- 19. Иргэнд харагдах хөгжүүлэгчийн текст (файлын нэр, техник үг, эвгүй хэллэг) ----------
+DEVX_JS = """()=>{                                                           // идэвхтэй pane-ийн «яаж бодсон» popup ба товчны текст
+  const pane=document.querySelector('.pane.on'); if(!pane) return {why:[],btn:[]};   // pane алга
+  const why=[];                                                              // popup-уудын текст
+  for(const s of pane.querySelectorAll('.pct-why[data-w]')){                 // дарж болох хувь бүр
+    try{const d=document.createElement('div');                               // түр сав
+        d.innerHTML=whyHtml((window.WHYS||[])[+s.dataset.w]||{});            // popup-ийн HTML-ийг өгөгдлөөс бүтээнэ
+        why.push(d.textContent||'');}catch(e){}                              // текстийг нь авна (алдааг алгасна)
+  }   // давталт төгсөв
+  const btn=[...pane.querySelectorAll('button,a,[role=button]')].map(b=>(b.innerText||b.textContent||'').trim()).filter(Boolean);  // товч, холбоосын шошго
+  return {why,btn};                                                          // буцаана
+}"""   # JS төгсгөл
+DEVX_RES = [                                                                 # (нэр, хэв маяг) — иргэнд харагдах ёсгүй зүйлс
+    ("файлын нэр", re.compile(r"\b[\w\-]+\.(?:json|py|yml|yaml|csv)\b", re.I)),   # macro.json, analysis.py, data.csv
+    ("ҮСХ-ны хүснэгтийн код", re.compile(r"\bDT_NSO_\w+")),                    # DT_NSO_0300_001V1 мэт дотоод код
+    ("«(JSON)» шошго", re.compile(r"\(JSON\)")),                                # «Татах (JSON)»
+    ("«0 сарын дараа»", re.compile(r"(?<![\d.,])0 сарын дараа")),              # эвгүй хэллэг → «одоо»
+    ("ижил төгсгөлтэй хүрээ", re.compile(r"(?<![\d.,\-–/])(\d[\d,.]*\d|\d)\s*(?:[–—]|\s-\s)\s*\1(?![\d.,\-–])")),   # «5,700–5,700₮»
+    ("«улирал-ын»", re.compile(r"улирал-ын")),                                   # → «улирлын»
+]
+
+
+def devtext_check(store):
+    """19. Иргэнд харагдах pane (code/docs-оос бусад)-ийн текст + popup-д файлын нэр, техник үг, эвгүй хэллэг байгаа эсэх. Одоохондоо WARN."""
+    chk = "19.devtext"                                                       # шалгалтын нэр
+    T, X = store.get("text", {}), store.get("devx", {})                      # pane текст, popup/товч
+    hits = []                                                                # (pane, төрөл, жишээ)
+    for p, t in T.items():
+        if p in CODE_PANES:                                                  # хөгжүүлэгчийн табыг алгасна
+            continue
+        x = X.get(p, {})                                                     # энэ pane-ийн popup/товч
+        for src, body in (("", t), ("popup", "\n".join(x.get("why", [])))):  # харагдах текст, дараа нь popup
+            seen = set()                                                     # pane дотор ижил жишээг давтахгүй
+            for name, rg in DEVX_RES:
+                for m in rg.finditer(body):
+                    ex = re.sub(r"\s+", " ", body[max(0, m.start() - 30):m.end() + 15]).strip()   # эргэн тойрны текст
+                    if (name, m.group(0)) in seen:                           # ижил үг давтагдвал нэг л удаа
+                        continue
+                    seen.add((name, m.group(0)))
+                    hits.append((p + (" (popup)" if src else ""), name, ex))  # бүртгэнэ
+        for b in x.get("btn", []):                                           # товчны шошгонд GitHub
+            if re.search(r"github", b, re.I):
+                hits.append((p, "товчинд «GitHub»", re.sub(r"\s+", " ", b)[:60]))
+    if not hits:
+        add("PASS", chk, f"{len(T) - len(CODE_PANES & set(T))} pane + popup-д файлын нэр, DT_NSO, (JSON), GitHub товч, «0 сарын дараа», ижил хүрээ, «улирал-ын» алга")
+        return
+    for i, (p, name, ex) in enumerate(hits[:8]):                             # хамгийн ихдээ 8 жишээ
+        pre = f"нийт {len(hits)} — " if i == 0 else ""                       # эхний мөрөнд нийт тоо
+        add("WARN", chk, f"{pre}{p}: {name} — «…{ex}…»")
+
+
 # ---------- Гол урсгал ----------
 # ---------- 15. Текстийн цэвэр байдал (QA: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирлын огноо, хувийн нийлбэр) ----------
 NEG0_RE = re.compile(r"(?:(?<=\s)|^)[-−]0(?:\.0+)?(?=\s|%|$| пп)", re.M)        # «-0», «−0.0%» — тэг тэмдэгтэй харагдах ёсгүй
@@ -1382,6 +1435,7 @@ async def main():
     text_hygiene(store)                                                      # 15-р шалгалт: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирал
     data_invariants()                                                        # 16-р шалгалт: analysis.json-ийн дотоод уялдаа
     design_report(store, served)                                             # 18-р шалгалт: дизайны хамгаалагч
+    devtext_check(store)                                                     # 19-р шалгалт: иргэнд харагдах хөгжүүлэгчийн текст
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

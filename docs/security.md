@@ -154,3 +154,38 @@
 ## Galaa-гийн шийдвэр (2026-12-24)
 - data/co ба тендерийн «Овог Нэр»-ийг **нуухгүй**. Энэ саналыг дахин гаргахгүй. Иргэний РД-ийг нуух хэвээр.
 - macro-data.yml-д policy_rate_fetch.py алхмыг нэмэхийг зөвшөөрөв (эрх өөрчлөөгүй).
+
+---
+
+## Аудит — мөчлөг 8 (2026-12-24)
+
+Шалгасан: Аюулгүй байдлын ажилтан · Хамрах хүрээ: `8c3fde6` (мөчлөг 6)-аас `29a4a84` хүртэлх **49 commit** (64 файл; шинэ: `data/gov_creditors.json`, `data/debt_history.json`, `data/policy_rate.json`, `data/bx.json`, `scripts/budget_explorer.js`, `scripts/bx_build.py`, `fonts/`, `docs/review*.md`, `docs/agent_kb.md`) + ажлын модны commit хийгдээгүй `index.html`, `dashboard.html`, `data/analysis.json`, `data/makro_panel.csv` (зөвхөн уншив). Хувь хүний утгыг энд хуулаагүй.
+
+### Дүн: өндөр 0 · дунд 1 · бага 6
+
+| # | Түвшин | Файл | Юу | Төлөв |
+|---|---|---|---|---|
+| 1 | Мэдээлэл | бүх мод + `git log -p -50 --all` | `ghp_`, `github_pat_`, `AKIA`, `sk-`, `xox[bp]-`, `BEGIN … PRIVATE`, Telegram бот токен, `token=`, `apikey`, `api_key/password = "…"` — **0** (таарц нь зөвхөн энэ файлын тайлбар). `.env`/`.pem`/`*.key` файл 0. | Цэвэр |
+| 2 | Мэдээлэл | `data/gov_creditors.json`, `data/debt_history.json`, `data/bonds.json` (ЗГ-ын гадаад өр бонд/зээлдүүлэгчээр) | Зээлдүүлэгч 19 — бүгд **байгууллага/улс** (АХБ, ДБ, AIIB, EBRD, Хятад, Япон…). Бондын эзэмшигч/хөрөнгө оруулагчийн нэр 0. «Б.Нэр» 13 нь Ерөнхий сайд, Сангийн сайд — албан тушаалтан. Эх сурвалж `mof.gov.mn`. | Цэвэр |
+| 3 | Мэдээлэл | бүх `data/**`, `index.html`, `dashboard.html`, `tender.html`, `book.html` | Иргэний РД (2 үсэг + 8 орон, огнооны хэлбэр) **0**, имэйл **0**, «утас/холбоо барих»-ын хажуудах утасны дугаар **0**. «байр/тоот» үгс нь тендерийн нэр, ШТС/байгууллагын хаяг — гэрийн хаяг биш. | Хэвээр цэвэр |
+| 4 | **Дунд** | `data/opendata/250.json` | EITI эцсийн өмчлөгч — хувь хүний нэр бөөнөөр (≈461), Pages-ээр URL-аар нээгдэнэ. | **Нээлттэй** (мөчлөг 2 санал 3) |
+| 5 | Бага | `data/bonds.json` → `index.html`, `dashboard.html` | Албан бус эх сурвалжийн холбоос нэмэгдэв (дүрэм 3): `en.wikipedia.org` 0→18, `ikon.mn`, `news.mn`, `akipress` тус 0→2, `gogo.mn`, `brecorder` 0→1; өмнөөс `cbonds.ru`, `tradingview`, `tipranks`, хуулийн фирмийн сайт. Хуулбар (mirror) сайт биш, аюулгүй байдлын эрсдэл бага — гэхдээ албан эх сурвалж байх ёстой газар. | Шинэ (Судлаач/Өгөгдлийн инженерт) |
+| 6 | Бага | `index.html`, `dashboard.html` | `http://` 22 таарц — бүгд XML namespace (`w3.org/2000/svg`, `schemas.openxmlformats.org`, Excel экспорт) — холбоос биш. Бодит `http://` холбоос **0**. | Худал дохио |
+| 7 | Бага | `docs/agent_kb.md:48` (шинэ), `docs/research/gap.md:3`, `docs/backlog.md:80` | Хуулбар сайтын нэр репод дурдагдсан (agent_kb нь «дурдахгүй» гэсэн дүрмийн дотор). Сайтад (HTML, data) **0** — `co/73`, `co/89`-ийн «ил тод мэдээлэл» ердийн үг. | Хэвээр + 1 шинэ |
+| 8 | Бага | `.github/workflows/macro-data.yml` | Цорын ганц өөрчлөлт: `policy_rate_fetch.py` алхам (Galaa зөвшөөрсөн). Эрх, нууц, `uses:` өөрчлөгдөөгүй. 11 файл бүгд `permissions:`-тэй, `uses:` бүгд SHA-аар бэхэлсэн, `pull_request_target` 0, `github.event.inputs.*` зөвхөн `env:`/`if:`-д. | Зөв |
+| 9 | Бага | workflow | `archive.yml` workflow түвшний `actions+contents: write`; `persist-credentials: false` 0/11; `dependabot.yml` байхгүй; `migrate-archive.yml` хэвээр. | **Нээлттэй** (мөчлөг 2 санал 5–7, мөчлөг 4 санал 4) |
+| 10 | Бага | `data/co/*.json` | 10–16 оронтой тоон утга 51 мөр (дансны дугаар байж болзошгүй); файл өөрчлөгдөөгүй. Түүхэнд хуучин РД (`439690f`-ээс) хэвээр. | **Нээлттэй** (мөчлөг 4 санал 2, 5) |
+
+### Өмнөх олдворын төлөв
+- **Засагдсан:** мөчлөг 6-ийн хажуугийн ажиглалт — `dashboard_template.html`-д `safeUrl()`/`safeHref()` нэмэгдэж зөвхөн `https://` зөвшөөрнө (`javascript:` хаагдсан). РД 0 хэвээр.
+- **Galaa-гийн шийдвэрээр хаагдсан:** `data/co`, тендерийн «Овог Нэр» (5/389 оролцогч) — нуухгүй; дахин санал болгохгүй.
+- **Нээлттэй:** 250.json; `officials.json` `lenders`; archive.yml эрх; `persist-credentials`; Dependabot; Secret scanning + Push protection; `migrate-archive.yml`; түүх цэвэрлэх; 51 тоон утга.
+
+### Энэ мөчлөгт засварласан
+- Юу ч засаагүй (зөвхөн `docs/security.md`).
+
+### Galaa-д санал (тийм/үгүй)
+1. GitHub → Settings → Code security-д **Secret scanning + Push protection**-ийг асаах уу? (нээлттэй репод үнэгүй, нэг товч) (тийм / үгүй)
+2. `data/opendata/250.json` (эцсийн өмчлөгчийн хувь хүний нэр)-ийг хаалттай `makro-archive` руу шилжүүлж, сайтад зөвхөн нэгтгэсэн тоо үлдээх үү? (тийм / үгүй)
+3. Архивын шилжүүлэлт дууссан бол `migrate-archive.yml`-г устгах уу? (тийм / үгүй)
+4. **(Судлаач/Өгөгдлийн инженерт, файлын засвар)** `data/bonds.json`-ийн Wikipedia/мэдээний сайтын холбоосыг боломжтой бол албан эх сурвалжаар (mof.gov.mn, parliament.mn, mongolbank.mn) солих уу? (тийм / үгүй)
