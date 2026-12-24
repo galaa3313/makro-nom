@@ -589,6 +589,7 @@
     <div id="td-map" style="position:relative;width:100%"></div>
     <div id="td-map-leg" class="sub" style="margin-top:6px"></div></div>
   <div id="td-cats"></div>
+  <div class="card" id="td-flags" style="display:none"></div>                  <!-- 🚩 тендерийн анхаарах шинж (AN.tender_flags, байхгүй бол нуугдана) -->
   <h3 style="font-size:16px;margin:18px 0 4px">📘 Бүрдүүлэлтийн гарын авлага (ажил)</h3>
   <div id="td-guide"></div>
   <p class="sub" id="td-src"></p>
@@ -2793,6 +2794,29 @@ function renderTender() {
   $("td-cats").querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { TK = b.dataset.tk; renderTender(); });
   renderTGuide();
 }
+// ===== 18б. 🚩 Тендерийн анхаарах шинж (Шилэн данс 1831, AN.tender_flags) =====
+function renderTFlags() {                                                       // картыг зурах функц
+  const el = $("td-flags"); if (!el) return;                                     // карт байхгүй бол юу ч хийхгүй
+  const F = (typeof AN !== "undefined" && AN) ? AN.tender_flags : null;          // өгөгдлийн инженерийн тооцоо
+  const O = Array.isArray(F?.orgs) ? F.orgs : [];                                // захиалагч байгууллагуудын мөр
+  if (!F || !F.totals || !O.length) { el.style.display = "none"; el.innerHTML = ""; return; }   // өгөгдөлгүй бол картыг нууна
+  const T = F.totals, pc = v => v == null ? "—" : fmt(v, 1) + "%";              // хувийг 1 оронтой бичнэ
+  const K = [                                                                    // 4 шинж: түлхүүр, нэр, нэг мөр тайлбар
+    ["direct_pct", "① Шууд/харьцуулалтын арга", "Нээлттэй тендер биш — шууд гэрээ эсвэл үнийн харьцуулалтаар худалдан авсан тендерийн хувь."],
+    ["eq_budget_pct", "② Гэрээ = төсөвт өртөг", "Гэрээний үнэ төсөвт өртөгтэйгээ яг тэнцүү гарсан тендерийн хувь (өрсөлдөөнөөр үнэ буураагүй)."],
+    ["repeat_pct", "④ Нэг захиалагч–нэг ялагч давтагдсан", "Нэг захиалагчийн тендерт нэг компани олон удаа шалгарсан тохиолдлын хувь."],
+    ["single_min_pct", "③ Ганц оролцогч (доод хязгаар)", "Ганцхан санал ирсэн нь тайлангаас батлагдсан тендерийн хувь — бодит тоо үүнээс их байж болно."]];
+  el.style.display = "";                                                         // өгөгдөл байгаа тул картыг харуулна
+  el.innerHTML = `<b>🚩 Тендерийн анхаарах шинж</b><!-- картын гарчиг -->
+    <p class="sub" style="margin:4px 0 8px">Нийт ${fmt(T.n)} тендер${F.n_rows ? ` (${fmt(F.n_rows)} мөр тайлан)` : ""}. Эдгээр нь өрсөлдөөн сул байж болзошгүйг илтгэх <b>статистик шинж</b> — зөрчил, буруутгал биш.</p><!-- нийт тоо + буруутгал биш гэсэн анхааруулга -->
+    <div class="live">${K.map(([k, l, d]) => `<div class="it"><div class="l">${l}</div><div class="v" data-pl="1">${pc(T[k])}</div><div class="s">${d}</div></div>`).join("")}</div><!-- 4 жижиг хавтан -->
+    <h4 style="margin:12px 0 4px">Захиалагч байгууллагаар</h4><!-- хүснэгтийн гарчиг -->
+    <div class="tscroll"><table class="ttb" style="min-width:520px"><thead><tr><th>Захиалагч</th><th>Тендер</th>${K.map(([, l]) => `<th>${l.slice(0, 1)}</th>`).join("")}</tr></thead><!-- толгой: ①②④③ дугаар -->
+      <tbody>${O.map(r => `<tr><td>${esc(r.org)}</td><td style="text-align:right">${fmt(r.n)}</td>${K.map(([k]) => `<td style="text-align:right;font-variant-numeric:tabular-nums">${pc(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div><!-- байгууллага бүрийн мөр, утсан дээр хажуу тийш гүйнэ -->
+    <p class="sub" style="margin:4px 0 0">${K.map(([, l]) => esc(l)).join(" · ")}. Хүснэгт утсан дээр хажуу тийш гүйнэ.</p><!-- дугаарын тайлбар -->
+    ${F.note ? `<p class="sub">${esc(F.note)}</p>` : ""}<!-- өгөгдлийн тэмдэглэл -->
+    <p class="sub">Тооцсон: ${esc(F.asof || "—")} · эх сурвалж: <a href="${esc(F.src_url || "https://shilendans.gov.mn")}" target="_blank" rel="noopener">${esc(F.src || "Шилэн данс")}</a></p>`;   // тэмдэглэл, огноо, эх сурвалж
+}                                                                                // renderTFlags төгсгөл
 function renderTGuide() {                                                        // гарын авлага + эх сурвалж
   $("td-guide").innerHTML = (TGUIDE.sections || []).map((x, i) =>                // гарын авлагын хэсэг бүр нээгддэг хайрцаг
     `<details class="les"${i === 0 ? " open" : ""}><summary><b>${esc(x.t)}</b><span class="s">${esc(x.s)}</span></summary>${x.h}</details>`).join("");
@@ -3179,7 +3203,7 @@ function renderSrcFresh() {
       `<td class="d">${p ? esc(p) : "—"}${old ? " ⏳" : ""}</td><td class="d">${w && w !== "—" ? esc(w) : "—"}</td></tr>`; }).join("");   // огноо байхгүй бол «—»
   el.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); goTab(a.dataset.go); });   // дарахад тухайн таб руу очно
 }
-renderLearn(); renderHH(); renderDemo(); renderTender(); renderMps(); renderShTop(); renderSup(); renderOd(); renderB27(); renderHome();
+renderLearn(); renderHH(); renderDemo(); renderTender(); try { renderTFlags(); } catch (e) { console.warn("tender_flags", e); } renderMps(); renderShTop(); renderSup(); renderOd(); renderB27(); renderHome();   // 🚩 тендерийн шинж алдаа гарвал бусад зурагт нөлөөлөхгүй
 renderSrcFresh();   // эх сурвалжийн хүснэгтийг бөглөнө
 renderAdvice(); renderState(); renderFin(); renderBonds(); renderAlerts(); renderPrices();
 if (AN?.advice_top) $("dash-top").innerHTML = `<b>🎯 Гол дүгнэлт:</b> ${esc(AN.advice_top[0])} <a href="#" onclick="goTab('adv');return false" style="white-space:nowrap">Бүх дүгнэлт, зөвлөмж →</a>`;   // давхардуулахгүй: 1 мөр + «Зөвлөмж» руу холбоос

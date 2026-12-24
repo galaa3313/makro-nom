@@ -116,7 +116,68 @@ def iso_date(v):
         return None                                                # жинхэнэ өдөр мэдэгдэхгүй тул хоосон үлдээнэ
     return d.isoformat()                                           # ISO хэлбэрээр буцаана
 
-NO_WIN = re.compile(r"ирээгүй|ороогүй|хүчингүй|цуцал|зарлаагүй|зарлагдаагүй|эхлээгүй|байхгүй|шалгараагүй|үнэлээгүй|дахин зарла|^[-–—.\s\d]*$", re.I)
+NO_WIN = re.compile(r"ирээгүй|ороогүй|хүчингүй|цуцал|зарлаагүй|зарлагдаагүй|эхлээгүй|байхгүй|шалгараагүй|үнэлээгүй|дахин зарла|^[-–—.=\s\d]*$", re.I)  # «=», «-», тоо л бол ялагчгүй
+NO_REJ = re.compile(r"^[-–—.=\s\d]*$|^байхгүй\W*$", re.I)                    # H багана хоосон утгатай (0, -, =, байхгүй) бол татгалзсан оролцогч биш
+FUTURE_MAX_D = 31                                                  # үүнээс хол ирээдүйн огноо = эх өгөгдлийн алдаа (site_check 11.dates-тэй ижил)
+
+def date_fields(v):
+    """J огноог шалгана: хэт ирээдүйн огноог хадгалахгүй, эх утгыг date_note-д тэмдэглэнэ (огноо зохиохгүй)."""
+    d = iso_date(v)                                                # ISO огноо эсвэл None
+    lim = (dt.date.today() + dt.timedelta(days=FUTURE_MAX_D)).isoformat()  # өнөөдөр + 31 хоног
+    if d and d > lim:                                              # жнь 2029-01-29 — тайлагнасан сараас хол ирээдүй
+        return {"date": None, "date_note": f"эх өгөгдөлд {d} (алдаатай)"}  # огноог хоосон, тэмдэглэлтэй
+    return {"date": d}                                             # хэвийн огноо
+
+# --- Тендерийн анхаарах шинж (OCP red flags), захиалагчийн түвшинд ------------------------------
+# E (арга) чөлөөт текст → нормчилсон ангилал. Дараалал чухал: эхэнд таарсан нь.
+METHOD_RX = [
+    ("direct", r"^шха\b|шууд"),                                    # ШХА, «Шууд худалдан авалт»
+    ("compare", r"^ха\b|харьцуул"),                                # ХА, «Харьцуулалтын арга»
+    ("open", r"^нт|нээлттэй"),                                     # НТШ, НТ, НТША, «Нээлттэй тендер шалгаруулалт…»
+    ("unknown", r"^[-–—.=?\s\d]*$"),                              # «0», «?», хоосон — арга тайлагнаагүй
+]
+def method_norm(m):
+    """Худалдан авах аргын чөлөөт бичлэгийг direct/compare/open/unknown/other болгоно."""
+    t = re.sub(r"\s+", " ", (m or "")).strip().lower()            # жижиг үсэг, илүү зай хасна
+    for k, rx in METHOD_RX:                                        # толь бүрээр
+        if re.search(rx, t):                                       # таарвал
+            return k                                               # ангиллыг буцаана
+    return "other"                                                 # «Ерөнхий гэрээ», «ШГ» г.м. — бусад
+
+def _pct(a, n):
+    return round(100.0 * a / n, 1) if n else 0.0                   # хувь, 1 орны нарийвчлал
+
+def _win_key(w):
+    return re.sub(r"[«»\"“”'`]", "", re.sub(r"\s+", " ", w or "")).strip().lower()   # ялагчийн нэрийг харьцуулахад нормчилно (гаралтад орохгүй)
+
+def tender_flags(rows, asof, note_extra=""):
+    """1831-ийн тендер мөрүүдээс захиалагч бүрийн анхаарах шинжийн хувь (дүгнэлт биш).
+
+    rows: dict-үүд — org, method, budget (C), contract (D), winner (G), nrej (H мөрийн тоо; байхгүй бол None).
+    Гаралтад ялагч компанийн нэр ОРОХГҮЙ; компанид шошго өгөхгүй.
+    """
+    pair = collections.Counter((r.get("org"), _win_key(r.get("winner"))) for r in rows if r.get("winner"))  # (захиалагч, ялагч) хосын давтамж
+    has_rej = all(r.get("nrej") is not None for r in rows) and bool(rows)  # H-ийн тоо бүх мөрөнд байгаа эсэх
+
+    def flags(rs):
+        n = len(rs)                                                # мөрийн тоо (хуваарь)
+        dr = sum(1 for r in rs if method_norm(r.get("method")) in ("direct", "compare"))   # ① шууд/харьцуулалт
+        eq = sum(1 for r in rs if (r.get("budget") or 0) > 0 and (r.get("contract") or 0) / r["budget"] >= 0.99)  # ② D/C ≥ 0.99
+        rp = sum(1 for r in rs if r.get("winner") and pair[(r.get("org"), _win_key(r["winner"]))] >= 2)   # ④ хос ≥ 2 удаа
+        sm = sum(1 for r in rs if r.get("winner") and r.get("nrej") == 0)   # ③ ялагчтай, татгалзсан оролцогчгүй
+        return {"n": n, "direct_pct": _pct(dr, n), "eq_budget_pct": _pct(eq, n), "repeat_pct": _pct(rp, n),
+                "single_min_pct": _pct(sm, n) if has_rej else None}  # H байхгүй бол ③-ыг тооцохгүй (null)
+
+    by = collections.defaultdict(list)                             # захиалагчаар бүлэглэнэ
+    for r in rows:
+        by[r.get("org") or "?"].append(r)                          # нэргүй бол «?»
+    orgs = [dict(org=o, **flags(rs)) for o, rs in by.items() if len(rs) >= 3]   # 3+ тендертэй захиалагч л
+    orgs.sort(key=lambda x: (-x["n"], x["org"]))                   # тоогоор буурах
+    note = "Захиалагч байгууллагын түвшний хувь. Дүгнэлт биш — анхаарах шинж. ③ ганц оролцогч нь доод хязгаар."  # үндсэн тайлбар
+    if not has_rej:                                                # H-ийн тоо байхгүй
+        note += " ③ ганц оролцогчийг одоогийн өгөгдлөөс тооцох боломжгүй (татгалзсан оролцогчийн тоо хадгалагдаагүй)."
+    return {"asof": asof, "src": "Шилэн данс, маягт 1831", "src_url": "https://shilendans.gov.mn", "n_rows": len(rows),
+            "totals": flags(rows), "orgs": orgs[:15], "note": note + note_extra}   # тогтсон бүтэц (UX үүн дээр барина)
 
 def months_back(n):
     d = dt.date.today()
@@ -138,6 +199,7 @@ def fetch(group, y, m):
 
 def main():
     lots, rej, calls = {}, [], []
+    nrej, seen = {}, set()                                         # тендер бүрийн татгалзсан оролцогчийн тоо (H мөр)
     for y, m in reversed(list(months_back(3))):                  # хуучнаас шинэ рүү: шинэ тайлан давамгайлна
         for g in GROUPS:
             try:
@@ -152,6 +214,7 @@ def main():
                 time.sleep(PAUSE)
             rows.sort(key=lambda r: (r.get("registerNo") or r.get("name") or "", r.get("line") or 0))
             cur = None                                            # татгалзсан мөр нь дээрх тендерт хамаарна
+            ck = None                                             # одоогийн тендерийн түлхүүр (H тоолоход)
             for r in rows:
                 org = r.get("registerNo") or r.get("name") or ""
                 if r.get("A") and r.get("B"):
@@ -162,13 +225,23 @@ def main():
                     lot.update({k: v for k, v in {
                         "code": code, "name": name[:200], "org": (r.get("name") or "")[:120], "gov": r.get("refTypeName"),
                         "budget": num(r.get("C")), "contract": num(r.get("D")), "method": (r.get("E") or "")[:60],
-                        "winner": win[:120] if win and not NO_WIN.search(win) else None, "date": iso_date(r.get("J")),  # огноог ISO болгоно, Excel-ийн 1905 алдааг None болгоно
+                        "winner": win[:120] if win and not NO_WIN.search(win) else None,
+                        **date_fields(r.get("J")),                 # огноог ISO болгоно; 1905 ба хэт ирээдүйн алдааг хоосон + date_note
                         "kind": kind_of(code, name), "ym": f"{y}-{m:02d}"}.items() if v not in (None, "")})
+                    if "date_note" in lot and lot.get("date"):     # шинэ тайланд зөв огноо ирвэл хуучин тэмдэглэлийг хасна
+                        lot.pop("date_note")
                     lots[key] = lot
+                    if (key, g, y, m) not in seen:                 # энэ тайланд анх удаа → H тоог шинээр эхлүүлнэ
+                        seen.add((key, g, y, m)); nrej[key] = 0
+                    ck = key                                       # дараагийн H мөрүүд энэ тендерт хамаарна
                     cur = (org, lot["kind"])
+                if ck and cur and cur[0] == org and (r.get("H") or "").strip() and not NO_REJ.search(r["H"].strip()):  # татгалзсан оролцогч (H)
+                    nrej[ck] += 1                                  # зөвхөн тоог хадгална, нэрийг биш
                 if r.get("I") and cur and cur[0] == org:          # татгалзсан шалтгаан
                     rej.append((cur[1], r["I"]))
     # --- Нэгтгэл -----------------------------------------------------------
+    for k, lot in lots.items():
+        lot["nrej"] = nrej.get(k, 0)                               # H мөрийн тоо (③ ганц оролцогчийн доод хязгаарт)
     L = list(lots.values())
     cats, stats = {}, {}
     for k in TYPE_CODE.values():
@@ -193,11 +266,12 @@ def main():
         for x in items: G[x.get("gov") or "Бусад"].append(x)
         stats[k]["by_gov"] = sorted([{"g": g, "lots": len(v), "budget": sum(t.get("budget") or 0 for t in v),
                                       "awarded": sum(1 for t in v if t.get("winner")),
-                                      "top": [{f: t.get(f) for f in ("code", "name", "org", "budget", "contract", "winner", "method", "date")}
+                                      "top": [{f: t.get(f) for f in ("code", "name", "org", "budget", "contract", "winner", "method", "date", "date_note") if f != "date_note" or t.get(f)}  # date_note зөвхөн байвал
                                               for t in sorted(v, key=lambda t: -(t.get("budget") or 0))[:5]]}
                                      for g, v in G.items()], key=lambda r: -r["budget"])
     out = {"updated": dt.date.today().isoformat(), "source": "Шилэн данс · 1831-р маягт (тендерийн ерөнхий мэдээлэл), нээлттэй өгөгдөл",
-           "months": sorted({x.get("ym") for x in L if x.get("ym")}), "calls": calls, "cats": cats, "stats": stats}
+           "months": sorted({x.get("ym") for x in L if x.get("ym")}), "calls": calls, "cats": cats, "stats": stats,
+           "flags": tender_flags(L, dt.date.today().isoformat())}  # БҮХ тендерээс анхаарах шинж (analysis.py-д tender_flags болно)
     if not L:
         sys.exit("Өгөгдөл ирсэнгүй — хуучин файлыг хэвээр үлдээв. " + "; ".join(calls))
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

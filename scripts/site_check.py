@@ -776,6 +776,125 @@ def dates_check():
         add("PASS", chk, f"{n_files} файлын {n_all} огноо {DATE_MIN_YEAR}..{limit} хооронд")# PASS дүн
 
 
+# ---------- 13. Ерөнхий сайдын жагсаалт (pm_list) төсвийн онуудтай таарч буй эсэх ----------
+PM_JSON = os.path.join(DATA_DIR, "pm_list.json")                            # он → [Ерөнхий сайд, нам]
+EVENTS_JSON = os.path.join(DATA_DIR, "budget_events.json")                   # он → онцлох үйл явдал
+BUDGET_CSV = os.path.join(DATA_DIR, "stats", "budget_year.csv")             # ҮСХ-ны жилийн төсөв
+PM_PENDING = "⏳ шалгагдаж"                                                   # build_dashboard өмнөх ЕС-ыг түр тавьсан тэмдэг
+
+
+def pm_check(store=None):
+    """budget_year.csv-ийн он pm_list-д алга → FAIL; энэ он pm_list/budget_events-д алга → WARN; хуудсанд «⏳ шалгагдаж» → FAIL."""
+    import csv                                                               # CSV унших
+    from datetime import date                                                # одоогийн он
+    chk = "13.pm"                                                            # шалгалтын нэр
+    try:                                                                     # шалгагч өөрөө унахгүй
+        with open(PM_JSON, encoding="utf-8") as f:                           # pm_list нээнэ
+            pm = (json.load(f).get("years") or {})                           # он → жагсаалт
+        with open(EVENTS_JSON, encoding="utf-8") as f:                       # budget_events нээнэ
+            ev = (json.load(f).get("years") or {})                           # он → үйл явдал
+        with open(BUDGET_CSV, encoding="utf-8-sig") as f:                    # BOM-той CSV
+            by = {r["time"].strip().rstrip("*")[:4] for r in csv.DictReader(f) if r.get("time")}  # төсвийн онууд
+        by = {y for y in by if y.isdigit()}                                  # зөвхөн тоон он
+        pm_min = min(pm) if pm else "9999"                                   # pm_list хамрах эхний он (1990 өмнөх ЕС-ыг шаардахгүй)
+        miss = sorted(y for y in by if y >= pm_min and y not in pm)          # ЕС-гүй төсвийн онууд
+        if miss:                                                             # олдсон бол FAIL
+            add("FAIL", chk, f"budget_year.csv-ийн {len(miss)} он pm_list.json-д алга: {', '.join(miss[:8])} (build_dashboard өмнөх ЕС-ыг түр тавина)")
+        cy = str(date.today().year)                                          # одоогийн он
+        nolist = [n for n, d in (("pm_list.json", pm), ("budget_events.json", ev)) if cy not in d]  # одоогийн он дутуу файлууд
+        if nolist:                                                           # дутуу бол WARN
+            add("WARN", chk, f"{cy} он {', '.join(nolist)}-д алга — Судлаач албан эх сурвалжаар нэмэх (build_dashboard өмнөх оны ЕС-ыг чимээгүй үргэлжлүүлж магадгүй)")
+        html = ""                                                            # бүтээгдсэн хуудас
+        if os.path.exists(HTML_PATH):                                        # файл байвал
+            with open(HTML_PATH, encoding="utf-8", errors="replace") as f:   # уншина
+                html = f.read()                                              # бүх текст
+        # Анхаар: «⏳ шалгагдаж» нь template-ийн JS дотор үргэлж 1 удаа бичигдсэн (нөхцөлт) тул түүхий HTML-ээс биш,
+        # build_dashboard-ийн PM.auto жагсаалт болон хөтөч дээр зурагдсан текстээс хайна.
+        auto = re.search(r'"auto":\s*\[([^\]]*)\]', html)                # build_dashboard-ийн нөхсөн онууд
+        yrs = auto.group(1).replace('"', '').strip() if auto else ""         # онуудыг мөр болгоно
+        shown = [p for p, t in ((store or {}).get("text") or {}).items() if PM_PENDING in (t or "")]  # зурагдсан pane-ууд
+        if yrs:                                                              # түр ЕС тавьсан он байна → FAIL
+            add("FAIL", chk, f"хуудсанд «{PM_PENDING}» — PM.auto=[{yrs}] (pm_list.json-д тэр онуудыг нэмэх)")
+        elif shown:                                                          # дэлгэцэнд харагдсан → FAIL
+            add("FAIL", chk, f"«{PM_PENDING}» дараах табд харагдсан: {', '.join(shown)}")
+        elif PM_PENDING in html and not auto:                                # auto алга боловч тэмдэг байна → FAIL
+            add("FAIL", chk, f"хуудсанд «{PM_PENDING}» олдсон, PM.auto тодорхойгүй")
+        if not miss and not nolist and not any(c == chk for _, c, _ in RESULTS):  # бүх зүйл зөв
+            add("PASS", chk, f"pm_list {len(pm)} он ({pm_min}–{max(pm)}), төсвийн онууд бүгд хамрагдсан, {cy} он байгаа")
+    except Exception as e:                                                   # шалгагчийн алдаа → WARN
+        add("WARN", chk, f"шалгаж чадсангүй: {type(e).__name__}: {str(e)[:120]}")
+
+
+# ---------- 14. Тендерийн эрсдэлийн туг (analysis.json → tender_flags) ----------
+TF_OK_DOMAINS = ("shilendans.gov.mn", "tender.gov.mn")                       # зөвшөөрөгдсөн албан домэйн
+TF_BAN_KEY_RE = re.compile(r"winner|supplier|company|vendor|bidder|компани|ялагч|нийлүүлэгч", re.I)  # компанийн шошго гаргах түлхүүр
+TF_MAX_AGE_D = 45                                                            # asof-ийн хуучрах хязгаар (хоног)
+
+
+def tf_walk(obj, path="tender_flags"):
+    """tender_flags-ийн бүх (зам, түлхүүр, утга)-г гаргана."""
+    if isinstance(obj, dict):                                                # объект → түлхүүр бүр
+        for k, v in obj.items():                                             # түлхүүр, утга
+            yield path, str(k), v                                            # энэ түвшин
+            yield from tf_walk(v, f"{path}.{k}")                             # доош
+    elif isinstance(obj, list):                                              # жагсаалт → элемент бүр
+        for i, v in enumerate(obj):                                          # индекстэй
+            yield from tf_walk(v, f"{path}[{i}]")                            # доош
+
+
+def tflags_check():
+    """tender_flags: *_pct 0..100, n_rows/totals.n > 0, src_url албан домэйн, компанийн түлхүүргүй, asof ≤ 45 хоног."""
+    from datetime import date                                                # өнөөдөр
+    from urllib.parse import urlparse                                        # URL задлах
+    chk = "14.tflags"                                                        # шалгалтын нэр
+    try:                                                                     # шалгагч өөрөө унахгүй
+        with open(ANALYSIS_JSON, encoding="utf-8") as f:                     # analysis.json нээнэ
+            A = json.load(f)                                                 # задлана
+        tf = A.get("tender_flags")                                           # тендерийн туг
+        if tf is None:                                                       # байхгүй бол WARN
+            add("WARN", chk, "tender_flags алга"); return                    # дуусна
+        bad = []                                                             # FAIL шалтгаанууд
+        urls = []                                                            # олдсон src_url
+        for p, k, v in tf_walk(tf):                                          # бүх түлхүүрээр
+            if TF_BAN_KEY_RE.search(k):                                      # компанийн шошго
+                bad.append(f"{p}.{k}: компанийн шошго хориотой")             # FAIL
+            if k.endswith("_pct") and not isinstance(v, (dict, list)):       # хувь
+                try:                                                         # тоо болгоно
+                    x = float(v)                                             # хөрвүүлнэ
+                    if not (0 <= x <= 100):                                  # хязгаараас гарсан
+                        bad.append(f"{p}.{k}={v} (0..100 биш)")              # FAIL
+                except (TypeError, ValueError):                              # тоо биш
+                    if v is not None:                                        # null-г алгасна
+                        bad.append(f"{p}.{k}={v!r} тоо биш")                 # FAIL
+            if k == "src_url" and isinstance(v, str):                        # эх сурвалжийн холбоос
+                urls.append((p, v))                                          # хадгална
+        nr = tf.get("n_rows") if isinstance(tf, dict) else None              # мөрийн тоо
+        tn = (tf.get("totals") or {}).get("n") if isinstance(tf, dict) else None  # нийт тоо
+        for nm, v in (("n_rows", nr), ("totals.n", tn)):                     # хоёуланг шалгана
+            if not isinstance(v, (int, float)) or v <= 0:                    # байхгүй/0/сөрөг
+                bad.append(f"{nm}={v!r} (> 0 байх ёстой)")                   # FAIL
+        if not urls:                                                         # src_url огт алга
+            bad.append("src_url алга")                                       # FAIL
+        for p, u in urls:                                                    # холбоос бүр
+            h = (urlparse(u).hostname or "").lower()                         # хост
+            if not any(h == d or h.endswith("." + d) for d in TF_OK_DOMAINS):  # албан домэйн биш
+                bad.append(f"{p}.src_url={u[:80]} албан домэйн биш")         # FAIL
+        for b in bad[:10]:                                                   # эхний 10-ыг
+            add("FAIL", chk, b)                                              # FAIL мөр
+        asof = str(tf.get("asof") or "") if isinstance(tf, dict) else ""     # огноо
+        m = re.match(r"(\d{4})-(\d{2})(?:-(\d{2}))?", asof)                  # YYYY-MM(-DD)
+        if not m:                                                            # огноогүй
+            add("WARN", chk, f"asof={asof!r} огноо биш")                     # WARN
+        else:                                                                # огноо байна
+            age = (date.today() - date(int(m.group(1)), int(m.group(2)), int(m.group(3) or 1))).days  # хэдэн хоногийн өмнө
+            if age > TF_MAX_AGE_D:                                           # хуучирсан
+                add("WARN", chk, f"asof={asof} — {age} хоног хуучирсан (> {TF_MAX_AGE_D})")  # WARN
+            elif not bad:                                                    # бүгд зөв
+                add("PASS", chk, f"tender_flags зөв: n_rows={nr}, totals.n={tn}, asof={asof} ({age} хоног), эх сурвалж албан")
+    except Exception as e:                                                   # шалгагчийн алдаа → WARN
+        add("WARN", chk, f"шалгаж чадсангүй: {type(e).__name__}: {str(e)[:120]}")
+
+
 # ---------- Гол урсгал ----------
 async def main():
     t0 = time.time()                                                         # эхлэх цаг
@@ -822,6 +941,8 @@ async def main():
     policy_fresh(store)                                                      # 9-р шалгалт: бодлогын хүү Монголбанктай
     sources_check()                                                          # 10-р шалгалт: хориотой/албан бус эх сурвалж
     dates_check()                                                            # 11-р шалгалт: data/*.json огнооны үнэмшил
+    pm_check(store)                                                          # 13-р шалгалт: Ерөнхий сайдын жагсаалт ↔ төсвийн онууд
+    tflags_check()                                                           # 14-р шалгалт: тендерийн эрсдэлийн туг
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
         add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")

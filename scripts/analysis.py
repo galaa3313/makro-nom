@@ -1807,5 +1807,23 @@ print("16. Халамж:", {k: (v.get("year") if isinstance(v, dict) else "") fo
 print("15. Хүн ам зүй:", DEMO.get("pop"), DEMO.get("year"))
 
 
+# ---------- 19. Тендерийн анхаарах шинж (Шилэн данс, 1831), захиалагчийн түвшинд ----------
+try:
+    import sys as _sys                                                          # tender_fetch-ийг импортлох зам
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))            # scripts/ хавтас
+    from tender_fetch import tender_flags                                       # тооцооны нэг л функц (давхардалгүй)
+    _TL = json.load(open(os.path.join(D, "tenders_latest.json"), encoding="utf-8"))   # 1831-ийн сүүлийн татлага
+    if isinstance(_TL.get("flags"), dict) and _TL["flags"].get("n_rows"):      # татагч БҮХ тендерээс тооцсон бол түүнийг авна
+        TF = _TL["flags"]                                                       # бүрэн өгөгдлийн дүн
+    else:                                                                       # үгүй бол хадгалсан түүврээс тооцно
+        _rows = [x for v in _TL.get("cats", {}).values() for x in v]            # төрөл бүрийн жагсаалтын мөрүүд
+        TF = tender_flags(_rows, _TL.get("updated") or datetime.now(UB).date().isoformat(),
+                          f" Анхаар: сүүлийн татлагаас хадгалсан {len(_rows)} тендерийн түүвэр (төрөл бүрт явагдаж буй ≤12 + шалгарсан ≤8) — "
+                          "бүх тендерийг төлөөлөхгүй; дараагийн татлагаас бүх тендерээр тооцогдоно.")   # түүврийн хязгаарлалтыг тэмдэглэнэ
+    OUT["tender_flags"] = TF                                                    # гаралтад нэмнэ
+    print("19. Тендерийн анхаарах шинж:", TF["n_rows"], "мөр,", TF["totals"], len(TF["orgs"]), "захиалагч")   # нэг мөр хураангуй
+except Exception as _e:
+    print("19. Тендерийн анхаарах шинж алгасав:", _e)                          # алдаа гарвал бусад хэсгийг зогсоохгүй
+
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})
