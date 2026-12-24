@@ -628,7 +628,7 @@
     <div class="sub">Бүх түүхэн цуваа (2010 оноос сар бүр), хүчин зүйлс, загвар, түүхэн тест — Excel-д шууд нээгдэнэ.</div>
     <div class="btns">
       <button class="btn pri" id="dl-xlsx">⬇ Excel (.xlsx)</button>
-      <button class="btn" id="dl-csv">⬇ CSV</button>
+      <button class="btn" id="dl-csv" title="Excel-д нээгддэг хүснэгт файл (CSV)">⬇ Хүснэгт (CSV)</button><!-- R9-12: CSV-г иргэнд ойлгомжтой болгосон -->
       <button class="btn" id="dl-json">⬇ Таамгийн өгөгдөл (программистад)</button>   <!-- «JSON» гэх программын үгийг иргэнд ойлгомжтой болгосон -->
       <a class="btn" id="gh-xlsx" target="_blank" rel="noopener">Хамгийн сүүлийн Excel файл</a>   <!-- «GitHub» үгийг хассан -->
     </div>
@@ -987,7 +987,7 @@
     <div class="btns"><button class="btn pri" id="ex-add" title="Одоогийн цувааг үлдээгээд өөр сонголттой харьцуулна">📌 Харьцуулахаар үлдээх</button><button class="btn" id="ex-clear">Харьцуулалтыг арилгах</button>
       <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ex-fc" checked> Таамаг харуулах</label>
       <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ex-idx"> Индекс (эхлэл=100)</label>
-      <button class="btn" id="ex-dl">⬇ CSV</button></div>
+      <button class="btn" id="ex-dl" title="Excel-д нээгддэг хүснэгт файл (CSV)">⬇ Хүснэгт (CSV)</button></div><!-- R9-12: CSV-г тайлбарласан -->
     <div id="ex-status" class="sub"></div>
     <div id="ex-chart"></div>
     <div class="legend" id="ex-leg"></div>
@@ -1071,7 +1071,7 @@ const kpis = [
   [`≈${fmt(MODEL.forecast_usd)}₮`, `${MODEL.horizon}-ны таамаг (${MODEL.base_period || ((+String(MODEL.horizon).slice(0, 4) - 1) + String(MODEL.horizon).slice(4))} сарын дундаж ${fmt(MODEL.usd_base, 0)}₮-өөс ${why(sgn(MODEL.forecast_pct, 1) + "%", {t: "Ханшийн таамаг суурь үеэс хэдэн хувь вэ", k: "yoy", cur: MODEL.forecast_usd, prev: MODEL.usd_base, per: MODEL.horizon + " (таамаг)", pper: (MODEL.base_period || "суурь") + " сарын дундаж", u: "₮", src: "Монголбанкны ханш + сайтын загвар (model.json)"})})`],   // суурь → таамаг
   [`${fmt(MODEL.low_usd)}–${fmt(MODEL.high_usd)}₮`, `Хүрээ (± түүхэн алдаа ${fmt(MODEL.rmse_pct, 1)}%)`],
   [`${MODEL.index > 0 ? "+" : ""}${fmt(MODEL.index, 2)}`, "Загварын индекс (+ = төгрөгт сайн)"],
-  [`${fmt(mrow["чиглэл_зөв_%"], 0)}%`, `Чиглэл зөв таасан · алдаа ${fmt(mrow["RMSE_%"], 1)}% vs чиг ${fmt(drow["RMSE_%"], 1)}%`],
+  [`${fmt(mrow["чиглэл_зөв_%"], 0)}%`, `Чиглэл зөв таасан · алдаа ${fmt(mrow["RMSE_%"], 1)}% (загвар), чиг ${fmt(drow["RMSE_%"], 1)}%`],
 ];
 $("kpis").innerHTML = kpis.map(([v, l]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");   // бусад хавтантай адил: шошго дээр, утга доор
 
@@ -1343,7 +1343,7 @@ $("fac").innerHTML = "<tr><th>Хүчин зүйл ба тайлбар</th><th cl
     row("3. Инфляцын зөрүү (PPP)", cpi - US, `Монголын инфляц ${fmt(cpi, 1)}% − АНУ-ын ~${US}% (таамаглал). Онолоор үнэ хурдан өсөх улсын валют тэр хэмжээгээр сулрах ёстой. Урт хугацаанд л ажилладаг, 1 жилд хэтрүүлэх хандлагатай.`),
     row("4. Сайн хувилбар", d + b * 0.5, "Нүүрс, металлын үнэ сэргэж индекс +0.5 болбол (Хятадын эрэлт сэргэх, хил нээлттэй)."),
     row("5. Муу хувилбар", d + b * -1.5, "Нүүрс, металл цааш унаж, бодит хүү сөрөг хэвээр, индекс −1.5 болбол."),
-    {name: "6. Голомт Капитал (номын 12.2)", pct: null, usd: 3775, lo: 3720, hi: 3830, how: "Мэргэжлийн шинжээчдийн 2027 оны эцсийн суурь таамаг 3,720–3,830₮. Харьцуулах зорилгоор (хугацаа ~1 сар зөрүүтэй)."},
+    {name: "6. Зах зээлийн шинжээчийн таамаг (албан бус)", pct: null, usd: 3775, lo: 3720, hi: 3830, how: "2027 оны эцсийн суурь таамаг 3,720–3,830₮. Харьцуулах зорилгоор (хугацаа ~1 сар зөрүүтэй). Эх: хувийн хөрөнгө оруулалтын компанийн судалгаа — Макро ном, 12.2 бүлэг (сайтын «📘 Макро ном» таб). Хувийн компанийн судалгаа, албан таамаг биш."},   // R8-5: албан бус гэж шошголж, аль ном болохыг тодруулсан
   ];
   $("an").innerHTML = `<tr><th>Арга</th><th class="n">${H} гэхэд</th><th class="n">Өөрчлөлт</th><th>Яаж бодсон</th></tr>` + A.map(r =>
     `<tr${r.cls === "main" ? ' style="background:var(--bg)"' : ""}><td><b>${r.name}</b></td><td class="n"><b>${r.lo ? fmt(r.lo) + "–" + fmt(r.hi) : "≈" + fmt(r.usd)}₮</b></td>
@@ -1741,7 +1741,7 @@ function renderFin() {
   const D = F.deposit, L = F.loans, M = F.mortgage, B = F.budget, X = F.debt, R = F.loan_rate;
   // Товч дүгнэлт: томьёо хэлбэрээр
   $("fin-sum").innerHTML = [
-    D && `Хадгаламж: төгрөг 12 сар <b>${fmt(D.mnt12, 1)}%</b> vs доллар ${fmt(D.fx12, 1)}% + ханш. Ханш <b>${fmt(D.breakeven_fx, 1)}%</b>-иас бага сулрах бол төгрөг ашигтай (доллар ашигтай болох магадлал ${fmt(D.p_fx_wins, 0)}%).`,
+    D && `Хадгаламж: төгрөг 12 сар <b>${fmt(D.mnt12, 1)}%</b> эсвэл доллар ${fmt(D.fx12, 1)}% + ханш. Ханш <b>${fmt(D.breakeven_fx, 1)}%</b>-иас бага сулрах бол төгрөг ашигтай (доллар ашигтай болох магадлал ${fmt(D.p_fx_wins, 0)}%).`,
     D && `Бодит хүү = бүх хадгаламжийн үлдэгдлийн жигнэсэн дундаж хүү ${fmt(D.mnt, 1)}% (12 сарын шинэ хадгаламжийн ${fmt(D.mnt12, 1)}% биш) − инфляц ${fmt(AN.policy.cpi, 1)}% = <b class="${D.real < 0 ? "neg" : "pos"}">${wr(sgn(D.real, 1) + "%", "Бодит хүү", `Бодит хүү ≈ нэрлэсэн хүү − инфляц = ${fmt(D.mnt, 2)} − ${fmt(AN.policy.cpi, 1)} = ${sgn(D.real, 2)}%. Нэрлэсэн хүү = Монголбанкны «нийт хадгаламжийн үлдэгдэлд жигнэж тооцсон хүү (төгрөг)», ${esc(D.period)}.`, "Монголбанк, ҮСХ")}</b> → мөнгө хадгаламжинд байхад ч худалдан авах чадвар буурч байна.`,
     L && `Банкны нийт зээл <b>${tn(L.total_bn)}</b> (жилд ${wy(L.yoy, {t: "Банкны нийт зээл — жилийн өсөлт", cur: L.total_bn, per: L.period, F: tn, src: "Монголбанк"})}), үүний ${why(fmt(L.indiv_share ?? 100 * L.indiv_bn / L.total_bn, 0) + "%", {t: "Иргэдийн зээлийн эзлэх хувь", k: "share", cur: L.indiv_bn, tot: L.total_bn, base: "банкны нийт зээл, " + L.period, F: tn, d: 0, src: "Монголбанк"})} нь иргэдийнх. Чанаргүй зээл ${fmt(L.npl, 1)}%.`,
     M && `Ипотек <b>${tn(M.total_bn)}</b> (жилд ${wy(M.yoy, {t: "Ипотекийн зээл — жилийн өсөлт", cur: M.total_bn, per: M.period, F: tn, src: "Монголбанк"})}), үүнээс ${tn(M.mik_bn)} нь МИК-д шилжсэн; банкны балансад үлдсэн ${tn(M.onbal_bn)} = нийт банкны зээлийн ${why(fmt(M.share_of_loans, 1) + "%", {t: "Банкны балансад үлдсэн ипотекийн эзлэх хувь", k: "share", cur: M.onbal_bn, tot: L?.total_bn, base: "банкны нийт зээл", F: tn, src: "Монголбанк"})}. Шинэ ипотекийн дундаж хүү ${fmt(R.mortgage_new, 1)}%, 6%-ийн хөтөлбөрийн хэсэг ${tn(M.prog_bn)}.`,
@@ -1851,17 +1851,15 @@ $("al-perm").onclick = async () => { try { await Notification.requestPermission(
 const FUEL_FACTS = `<details class="box"><summary><b>📚 Баримт ба эх сурвалж: үнийг өртгөөс доош барихад зөрүүг хэн төлдөг вэ?</b></summary>
   <ol style="padding-left:18px;margin:8px 0;font-size:13.5px;line-height:1.55">
     <li><b>Өртгийн бүтэц (албан):</b> АМГТГ-ын тооцоогоор АИ-92-ын өртгийн 75% нь импортын хилийн үнэ, 14% нь татвар, 11% нь бусад зардал. 2022.03-нд нийт өртөг 2,713₮/л, үүнд төмөр зам 12₮, авто тээвэр 3₮, үйл ажиллагаа 252₮, зээлийн хүү 21₮, замын татвар 20₮, гаалийн татвар 103₮, НӨАТ 245₮ байсан. — <a href="https://mrpam.gov.mn/news/ai-92-avtobenzinii-jijiglengiin-borluulaltyn-uniig-zakh-zeeliin-gorimd-aajim-shiljuulekh-mekhanizm-1" target="_blank" rel="noopener">АМГТГ (mrpam.gov.mn)</a></li>
-    <li><b>2021 он — импортлогчид дааж байсан:</b> төр үнийг барьж байх хугацаанд импортлогчид 66.4 тэрбум ₮-ийн алдагдал хүлээсэн; хилийн үнэ $830/т, өртөг ≈2,400₮, зарж байсан үнэ 2,050₮ → литр тутамд ≈346₮ алдагдал (УУХҮЯ-ны дэд сайд О.Батнайрамдал, 2021.11.22). — <a href="https://ikon.mn/n/2e1e" target="_blank" rel="noopener">ikon.mn</a></li>
-    <li><b>2021 он — үнэ чөлөөлсөн:</b> үнийг сүүлийн 6 сарын дунджаар, нэг удаад 100₮-өөс ихгүй өөрчлөх болсон; хилийн үнэ $830 = 1,785₮/л, татвар, зардлын хамт өртөг 2,405₮/л. — <a href="https://www.montsame.mn/mn/read/282506" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
-    <li><b>2021 оны дунд — эцэст нь хэрэглэгч төлсөн:</b> импортлогчид литр тутамд 600₮-ийн алдагдалтай болсон гээд нэг сарын дотор хоёр удаа нийт 600₮ нэмсэн. — <a href="https://www.montsame.mn/mn/read/270661" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
-    <li><b>2022 он — Роснефтьтэй хэлцэл + Монголбанк:</b> АИ-92-ын хилийн үнийг $1,110-аас $840 болгож тохирсон, импортлогчдод Монголбанкнаас арилжааны банкаар дамжуулан санхүүжилт олгосон. — <a href="https://www.montsame.mn/mn/read/296065" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
-    <li><b>2026.08 — татвараас татгалзсан (төсөв төлж байна):</b> импортын шатахууны гаалийн болон онцгой албан татварыг түр хассан. — <a href="https://interfax.com/newsroom/top-stories/118703/" target="_blank" rel="noopener">Interfax</a></li>
-    <li><b>2026.08 — Роснефтийн гэрээт үнэ:</b> К-2 ангиллын АИ-92 тонн нь $851 (7-р сараас +$51); Евро-5-ыг бусад нийлүүлэгч $1,400–1,600-аар санал болгосон. — <a href="https://news.mn/r/2883656/" target="_blank" rel="noopener">News.mn</a></li>
-    <li><b>2026.10 — хилийн үнэ $190 өссөн:</b> аравдугаар сарын нийлүүлэлт өмнөх сараас тонн тутамд $190 өсөж, АИ-92 3,040₮ → 3,600₮ болсон. — <a href="https://gereg.mn/19316" target="_blank" rel="noopener">Gereg.mn</a></li>
-    <li><b>2026.12.07 — 600₮ бууруулсан:</b> Засгийн газрын 12.02-ны шийдвэрээр АИ-92 2,850₮; дизель 12.15-наас 400₮ буурна; энэ сард 90.5 мянган тн АИ-92, 121 мянган тн дизель захиалсан. — <a href="https://montsame.mn/mn/article/ai-92-shatakhuuny-une-litr-tutamdaa-600-tugruguur-buurlaa" target="_blank" rel="noopener">МОНЦАМЭ</a></li>
-    <li><b>Үнийг хэн тогтоодог:</b> Засгийн газар дангаар биш, импортлогчидтой хэлэлцэж, хамтарсан зөвлөлийн (Монголбанк, Сангийн яам, АҮЭБЯ г.м.) саналаар шийддэг. — <a href="https://www.mnb.mn/article/shatakhuuny-uniig-buuruulakh-zuvlumjiig-khamtarsan-zuvluluur-kheleltsen-batallaa-9084" target="_blank" rel="noopener">МҮОНРТ</a></li>
+    <li><b>2021 он — үнэ чөлөөлсөн:</b> үнийг сүүлийн 6 сарын дундаж өртгөөр тооцох механизмд шилжсэн (ЗГ-ын 2020 оны 232-р тогтоолоор байгуулсан хамтарсан зөвлөлийн зөвлөмж). Жишээ нь 2022.01-д хилийн үнэ 747$/т, өртөг 2,211₮/л, жижиглэн үнэ 2,240₮/л. — <a href="https://mrpam.gov.mn/news/2153" target="_blank" rel="noopener">АМГТГ (mrpam.gov.mn)</a>, <a href="https://www.mimr.gov.mn/2022/01/11/%D0%B0%D0%B8-92-%D0%B0%D0%B2%D1%82%D0%BE%D0%B1%D0%B5%D0%BD%D0%B7%D0%B8%D0%BD%D0%B8%D0%B9-%D0%B6%D0%B8%D0%B6%D0%B8%D0%B3%D0%BB%D1%8D%D0%BD-%D0%B1%D0%BE%D1%80%D0%BB%D1%83%D1%83%D0%BB%D0%B0%D0%BB%D1%82/" target="_blank" rel="noopener">АҮЭБЯ</a></li><!-- R8-5: мэдээний сайтыг АМГТГ, АҮЭБЯ-аар сольсон; албан эхгүй 2021 алдагдал, 600₮ мөрийг хассан -->
+    <li><b>2022 он — Роснефтьтэй хэлцэл + Монголбанк:</b> 4-р сард хилийн үнэ 1,110$/т хүрсэн; Роснефть 4–6-р сард 840$/т-оор нийлүүлэхээр тохирсон; Монголбанк 840$-ын АИ-92-т 282.8 тэрбум ₮-ийн урьдчилгаа санхүүжилтийг банкаар дамжуулан репо хүүгээр олгосон; ЗГ-ын 161-р тогтоолоор гааль 0%, онцгой татвар тэг. — <a href="https://mrpam.gov.mn/news/2296" target="_blank" rel="noopener">АМГТГ</a>, <a href="https://www.mongolbank.mn/mn/r/4785" target="_blank" rel="noopener">Монголбанк</a></li><!-- R8-5: албан АМГТГ, Монголбанк -->
+    <li><b>2026.08.05 — татвараас татгалзсан (төсөв төлж байна):</b> автобензин, дизелийн онцгой албан татварыг тэглэж, бүх төрлийн шатахууны импортын гаалийн татварыг 2027.02.01 хүртэл 0% болгосон (зөвхөн АИ-92-ын гаалийн татвар жилд ≈100 тэрбум ₮). — <a href="https://mongolia.gov.mn/news/view/27725" target="_blank" rel="noopener">Засгийн газар</a>, <a href="https://cabinet.gov.mn/13755.html" target="_blank" rel="noopener">ЗГХЭГ</a></li><!-- R8-5: гадаад мэдээний сайтыг Засгийн газрын эхээр сольсон -->
+    <li><b>2026.08 — хилийн үнэ дахин өссөн:</b> ОХУ болон бусад эх үүсвэрээс авах шатахуун 1,200–2,000$/т хүрсэн; 8-р сард 86,460 тн АИ-92 импортлохоор төлөвлөсөн. — <a href="https://mongolia.gov.mn/news/view/27725" target="_blank" rel="noopener">Засгийн газар</a></li><!-- R8-5: албан эхгүй $851-ыг албан тоогоор сольсон -->
+    <li><b>2026.10 — үнэ өссөн:</b> 2026.10.30-нд Улаанбаатарт АИ-92 3,590₮/л (Ховдод 4,210₮/л). — <a href="https://www.mimr.gov.mn/wp-content/uploads/2026/10/2026.10.30-%D0%B8%D0%BC%D0%BF%D0%BE%D1%80%D1%82.pdf" target="_blank" rel="noopener">АҮЭБЯ, шатахууны мэдээ</a></li><!-- R8-5: мэдээний сайтыг АҮЭБЯ-аар сольсон; «+$190» хассан -->
+    <li><b>2026.12.07 — 600₮ бууруулсан:</b> Засгийн газрын 12.02-ны шийдвэрээр АИ-92 2,850₮; дизель 12.15-наас 400₮ буурна; энэ сард 90.5 мянган тн АИ-92, 121 мянган тн дизель захиалсан. — <span class="sub">хэвлэлийн мэдээ; албан тогтоол хараахан олдоогүй</span></li><!-- R8-5: мэдээний холбоосыг авч «албан бус» шошго -->
+    <li><b>Үнийг хэн тогтоодог:</b> Засгийн газар дангаар биш, импортлогчидтой хэлэлцэж, ЗГ-ын 2020 оны 232-р тогтоолоор байгуулсан хамтарсан зөвлөлийн зөвлөмжөөр шийддэг. — <a href="https://mrpam.gov.mn/news/2296" target="_blank" rel="noopener">АМГТГ</a></li><!-- R8-5: телевизийн мэдээг АМГТГ-аар сольсон; батлагдаагүй бүрэлдэхүүнийг хассан -->
   </ol>
-  <div class="formula"><b>Дүгнэлт (тооцоолсон, баримт биш):</b> үнийг өртгөөс доош барихад зөрүүг 3 замаар нөхөж ирсэн: ① импортлогч түр дааж, дараа нь үнэ огцом нэмэх (2021), ② Монголбанкны санхүүжилт (2012, 2022), ③ татвараас татгалзах — төсөв төлнө (2022, 2026). 12-р сарын Роснефтийн шинэ гэрээт үнэ нийтлэгдээгүй байгаа тул энэ удаагийн бууралт өртгөөс доош эсэхийг хилийн үнэ гарахад эцэслэн шалгана.</div>
+  <div class="formula"><b>Дүгнэлт (тооцоолсон, баримт биш):</b> үнийг өртгөөс доош барихад зөрүүг 3 замаар нөхөж ирсэн: ① импортлогч түр дааж, дараа нь үнэ огцом нэмэх (2021), ② Монголбанкны санхүүжилт (2022), ③ татвараас татгалзах — төсөв төлнө (2022, 2026). 12-р сарын Роснефтийн шинэ гэрээт үнэ нийтлэгдээгүй байгаа тул энэ удаагийн бууралт өртгөөс доош эсэхийг хилийн үнэ гарахад эцэслэн шалгана.</div>
   <p class="sub">Тайлбар: гаалийн «бензин»-ий дундаж үнэд АИ-92-оос гадна илүү үнэтэй Евро, АИ-95 орно — тиймээс АИ-92-ын бодит алдагдал хүснэгтэд харагдахаас бага байж болно. Импортлогч компаниуд ашиг, бодит зардлаа нийтэлдэггүй тул ашгийг тооцоонд оруулаагүй. Дотоод зардлыг 2026.11-ийн үнийн түвшинд шинэчилсэн тул өмнөх саруудын зардал бага зэрэг өндөр тооцогдсон.</p></details>`;
 // ----- 10.9 Шатахууны бодит өртөг ба импортлогчийн ашиг (тооцоолуур) -----
 const BL = k => { const r = AN?.border?.[k]; return r && r.length ? r[r.length - 1].usd_t : null; };   // хамгийн сүүлийн хилийн үнэ
@@ -1990,7 +1988,7 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
   // Толгойн хэрэгслүүд: хоцрогдлоор зэрэгцүүлэх, PNG, CSV
   const tools = `<div class="btns" style="margin:6px 0;gap:6px">
      ${opt.lagIdx != null ? `<label class="btn" style="cursor:pointer"><input type="checkbox" ${st.shift ? "checked" : ""} onchange="CH['${elId}'].shift=this.checked;eventChart(...CH['${elId}'].args)"> ⏱ Хоцрогдлоор зэрэгцүүлэх (${opt.lag} сар)</label>` : ""}
-     <button class="btn" onclick="chartPNG('${elId}')">⬇ PNG</button><button class="btn" onclick="chartCSV('${elId}')">⬇ CSV</button></div>`;
+     <button class="btn" title="Графикийг зураг болгож татах" onclick="chartPNG('${elId}')">⬇ PNG</button><button class="btn" title="Графикийн тоог Excel-д нээгддэг хүснэгтээр (CSV) татах" onclick="chartCSV('${elId}')">⬇ CSV</button></div>`;   // R9-12: товч бүрт монгол тайлбар (title)
   el.innerHTML = tools + `<div style="position:relative"><div class="svgw">${s}</div></div>` +
     `<div class="legend" style="font-size:12.5px">${S.map(x => { const hasU = u => u && String(x.name).includes(u);   // цувааны нэрэнд нэгж аль хэдийн байвал давтахгүй
       return `<span style="--c:${x.color}">${esc(x.name)}${x.axis === "r" ? " — баруун тэнхлэг" + (unitR && !hasU(unitR) ? ", " + unitR : "") : unitL && !hasU(unitL) ? " — " + unitL : ""}</span>`; }).join("")}</div>` +   // тэмдэглэгээ: нэр + (шаардлагатай бол) нэгж
@@ -2196,7 +2194,7 @@ function stDebtTimeline() {
     <details class="les" style="margin-top:6px"><summary>💵 Бонд бүрийг хэрхэн төлсөн бэ? (${sorted.filter(b => b.paid).length} бонд)</summary>
       <div class="tscroll"><table class="ttb stk"><tr><th>Бонд</th><th class="n">Дүн</th><th class="n">Хүү</th><th>Хугацаа</th><th>Хэрхэн төлсөн / төлөх</th><th>Эх сурвалж</th></tr>
       ${sorted.map(b => `<tr><td><b>${esc(b.name)}</b><div class="sub">${esc(b.issuer)}</div></td><td class="n">${fmt(b.amount)} сая $</td><td class="n">${b.coupon}%</td><td style="white-space:nowrap">${esc(b.issued.slice(0, 7))} → ${esc(b.maturity.slice(0, 7))}</td><td>${b.paid ? esc(b.paid) : b.outstanding ? `Үлдэгдэл ${fmt(b.outstanding, 1)} сая $ — ${esc(b.maturity)}-нд төлөгдөнө` : "—"}</td><td>${b.src ? `<a href="${safeHref(b.src)}" target="_blank" rel="noopener">${b.conf === "official" ? "албан" : "мэдээ"}</a>` : "—"}</td></tr>`).join("")}</table></div>
-      <p class="sub u-xs">«албан» = Сангийн яам (MTDS, өрийн товхимол) эсвэл түүний мэдэгдэл (МОНЦАМЭ); «мэдээ» = албан эх сурвалж онлайнаар олдоогүй — ЗГ-ын мэдэгдлийг иш татсан мэдээ, хуулийн фирмийн мэдээлэл. Дүгнэлт: 2012 оноос хойш гаргасан ихэнх бондыг хугацаа нь болоход <b>шинэ бондоор сольж</b> (дахин санхүүжүүлж), зөвхөн үлдэгдлийг нь төсвөөс төлж ирсэн — өр «хаагдаагүй, сунгагдаж» явж байна.</p></details></div>${stBondHistory(sorted)}`;   // доор нь бондын түүх
+      <p class="sub u-xs">«албан» = Сангийн яам (өр удирдлагын дунд хугацааны стратеги — MTDS, өрийн товхимол) эсвэл Засгийн газар, Сангийн яамны албан мэдэгдэл; «мэдээ» = албан эх сурвалж онлайнаар олдоогүй — ЗГ-ын мэдэгдлийг иш татсан мэдээ, хуулийн фирмийн мэдээлэл. Дүгнэлт: 2012 оноос хойш гаргасан ихэнх бондыг хугацаа нь болоход <b>шинэ бондоор сольж</b> (дахин санхүүжүүлж), зөвхөн үлдэгдлийг нь төсвөөс төлж ирсэн — өр «хаагдаагүй, сунгагдаж» явж байна.</p></details></div>${stBondHistory(sorted)}`;   // доор нь бондын түүх
 }
 // ----- 📜 Бондын түүх: хэн, хэзээ, юунд зээлсэн + «Өрөө бүрэн төлж байсан уу?» (data/debt_history.json, bonds.json) -----
 function stBondHistory(B) {
@@ -2236,7 +2234,7 @@ function stBondHistory(B) {
       <div class="u-inset" style="margin-top:6px">🏠 <b>Айлын жишээ:</b> 5 сая ₮-ийн зээлийн хугацаа болоход өөр банкнаас 5 сая авч хаавал «төлсөн» болно — гэхдээ айл өртэй хэвээр. Монгол Улс арилжааны бондоо яг ингэж (хуучныг шинээр) хааж ирсэн; хөнгөлөлттэй зээлүүдээ харин хуваарийн дагуу жил бүр төлсөөр байна.</div>
     </div>
     ${svg}
-    <div class="sub u-xs" style="margin:4px 0 8px">Эх сурвалж: ${lnk(D.src_wb?.split(" — ")[1], "Дэлхийн банк IDS")} (олон улсын албан, төрийн ба төрийн баталгаатай гадаад өр), <span title="ҮСХ хүснэгтийн код: DT_NSO_0700_028V1, V2">ҮСХ</span>. Тэрбум ам.доллар.</div>   <!-- хүснэгтийн кодыг title-д нуусан -->
+    <div class="sub u-xs" style="margin:4px 0 8px">Эх сурвалж: ${lnk(D.src_wb?.split(" — ")[1], "Дэлхийн банкны өрийн мэдээллийн сан (IDS)")} (олон улсын албан, төрийн ба төрийн баталгаатай гадаад өр), <span title="ҮСХ хүснэгтийн код: DT_NSO_0700_028V1, V2">ҮСХ</span>. Тэрбум ам.доллар.</div>   <!-- хүснэгтийн кодыг title-д нуусан -->
     <details class="les"><summary>🏛 Бонд бүр: Ерөнхий сайд, Сангийн сайд, зөвшөөрсөн шийдвэр, зорилго (${B.length} бонд)</summary>
       <div class="sub" style="margin:4px 0">${Object.values(PF).map(([i, t]) => `${i} ${t}`).join(" · ")} · 🔴 үлдэгдэлтэй</div>
       <div class="tscroll"><table class="ttb stk" style="min-width:min(1080px,100%)"><tr><th>Бонд</th><th>Огноо</th><th class="n">Дүн, хүү</th><th>Ерөнхий сайд / Засгийн газар</th><th>Сангийн сайд</th><th>Зөвшөөрсөн шийдвэр</th><th>Зорилго</th><th>Хэрхэн төлсөн</th><th>Эх сурвалж</th></tr>
@@ -2344,11 +2342,26 @@ function stChecks(S, y) {
   const L = (v, g, w, hb = true) => v == null ? "gray" : hb ? (v <= g ? "green" : v <= w ? "yellow" : "red") : (v >= g ? "green" : v >= w ? "yellow" : "red");   // гэрэл
   const S0 = Object.fromEntries((S.checks || []).map((c, i) => [i, c.why]));   // тайлбарыг хуучнаас нь
   return [
-    {name: `Засгийн газрын өр / ДНБ · ${y} (${K})`, v: r.debt_gdp, unit: "%", limit: `хуулийн дээд хязгаар ${RU.debt_gdp_max || 50}%`, light: L(r.debt_gdp, 40, RU.debt_gdp_max || 50), why: S0[0]},
-    {name: `Төсвийн тэнцэл / ДНБ · ${y} (${K})`, v: r.bal_gdp, unit: "%", limit: `алдагдал ДНБ-ий ${RU.deficit_gdp_max || 2}%-иас ихгүй`, light: L(-(r.bal_gdp || 0), 1, RU.deficit_gdp_max || 2), why: S0[1]},
-    {name: `Өрийн хүү / орлого · ${y} (${K})`, v: r.int_rev, unit: "%", limit: "10%-иас дээш бол анхаарах", light: L(r.int_rev, 5, 10), why: S0[2]},
-    {name: `Валютын нөөц (импортын сараар) · ${y}`, v: r.res_months, unit: "сар", limit: "3 сараас доош бол эрсдэлтэй", light: L(r.res_months, 5, 3, false), why: S0[3]},
-    {name: `Төсвийн зарлага / ДНБ · ${y} (${K})`, v: r.exp_gdp, unit: "%", limit: "35%-иас дээш бол төрийн оролцоо өндөр", light: L(r.exp_gdp, 30, 35), why: S0[4]}];
+    {name: `Засгийн газрын өр / ДНБ · ${y} (${K})`, v: r.debt_gdp, unit: "%", limit: `Засгийн газрын зорилт ${RU.debt_gdp_max || 50}% · хуулийн дээд хязгаар ${RU.debt_gdp_legal_cap || 60}%`, light: L(r.debt_gdp, 40, RU.debt_gdp_max || 50), g: 40, w: RU.debt_gdp_max || 50, hb: true, why: S0[0]},   // R9-2: зорилт 50 ба хуулийн хязгаар 60-ыг графиктай ижил нэрээр
+    {name: `Төсвийн тэнцэл / ДНБ · ${y} (${K})`, v: r.bal_gdp, unit: "%", limit: `алдагдал ДНБ-ий ${RU.deficit_gdp_max || 2}%-иас ихгүй`, light: L(-(r.bal_gdp || 0), 1, RU.deficit_gdp_max || 2), g: 1, w: RU.deficit_gdp_max || 2, hb: true, neg: true, why: S0[1]},   // R9-2: шар босго 1%, улаан 2% (алдагдлаар)
+    {name: `Өрийн хүү / орлого · ${y} (${K})`, v: r.int_rev, unit: "%", limit: "10%-иас дээш бол эрсдэлтэй", light: L(r.int_rev, 5, 10), g: 5, w: 10, hb: true, why: S0[2]},   // R9-2: шар 5%, улаан 10%
+    {name: `Валютын нөөц (импортын сараар) · ${y}`, v: r.res_months, unit: "сар", limit: "3 сараас доош бол эрсдэлтэй", light: L(r.res_months, 5, 3, false), g: 5, w: 3, hb: false, why: S0[3]},   // R9-2: шар 5 сараас доош, улаан 3 сараас доош
+    {name: `Төсвийн зарлага / ДНБ · ${y} (${K})`, v: r.exp_gdp, unit: "%", limit: "35%-иас дээш бол төрийн оролцоо өндөр", light: L(r.exp_gdp, 30, 35), g: 30, w: 35, hb: true, why: S0[4]}];   // R9-2: шар 30%, улаан 35%
+}
+// R9-2: картын 3 бүсийн босгыг үгээр (✓ / ⚠ / ✕) — шар яагаад асаж байгааг уншигч харна
+function stZones(c) {
+  if (c.g == null) return "";                                              // серверийн хуучин картад босго алга
+  const u = c.unit === "%" ? "%" : " " + c.unit, a = c.neg ? "алдагдал " : "";   // нэгж; тэнцэлд «алдагдал» гэж
+  return c.hb ? `✓ ${a}${c.g}${u} хүртэл · ⚠ ${c.g}–${c.w}${u} · ✕ ${c.w}${u}-аас дээш`   // их байх тусам муу
+              : `✓ ${c.g}${u}-аас дээш · ⚠ ${c.w}–${c.g}${u} · ✕ ${c.w}${u}-аас доош`;  // бага байх тусам муу (нөөц)
+}
+// R9-2: «⚠ Анхаар»-ын хажууд аль бүсэд орсныг (жишээ нь «1–2%») харуулна
+function stZoneNow(c) {
+  if (c.g == null || c.v == null) return "";                               // босгогүй эсвэл утгагүй
+  const u = c.unit === "%" ? "%" : " " + c.unit;                           // нэгж
+  if (c.light === "yellow") return ` (${c.hb ? c.g + "–" + c.w : c.w + "–" + c.g}${u})`;   // шар бүс
+  if (c.light === "red") return ` (${c.hb ? ">" + c.w : "<" + c.w}${u})`;  // улаан бүс
+  return "";                                                               // ногоон бол нэмэхгүй
 }
 function renderState(sel) {
   const S = AN?.state; if (!S) return;
@@ -2356,7 +2369,7 @@ function renderState(sel) {
   if (sel) try { renderStTiles(); } catch (e) { console.error(e); }         // дээд хавтан сонгосон оноор солигдоно
   // Гэрлэн дохионы картууд — сонгосон оны мөрөөс (босго нь analysis.py-тэй ижил)
   $("st-checks").innerHTML = stChecks(S, ST_Y).map(c => `<div class="it" style="border-top:4px solid ${LC[c.light][1]}"><div class="l">${esc(c.name)}</div>
-    <div class="v">${c.v == null ? "—" : why(fmt(c.v, 1) + (c.unit === "%" ? "%" : " " + c.unit), {k: "rel", t: c.name, note: esc(c.why) + " Хязгаар: " + esc(c.limit) + ".", src: "ҮСХ, Сангийн яам, Монголбанк · сайтын тооцоо"})}</div>   <!-- программын нэрийг хассан --><div class="s"><span class="tag lc-${c.light}">${LC[c.light][2]}</span> ${esc(c.limit)}</div>
+    <div class="v">${c.v == null ? "—" : why(fmt(c.v, 1) + (c.unit === "%" ? "%" : " " + c.unit), {k: "rel", t: c.name, note: esc(c.why) + " Хязгаар: " + esc(c.limit) + ".", src: "ҮСХ, Сангийн яам, Монголбанк · сайтын тооцоо"})}</div>   <!-- программын нэрийг хассан --><div class="s"><span class="tag lc-${c.light}">${LC[c.light][2]}${stZoneNow(c)}</span> ${esc(c.limit)}</div>${stZones(c) ? `<div class="sub u-xs">${stZones(c)}</div>` : ""}<!-- R9-2: бүсийн босго -->
     <details class="u-f125" style="margin-top:4px"><summary>Юу гэсэн үг вэ?</summary>${esc(c.why)}</details></div>`).join("");
   const R = S.rows, y = ST_Y;                                               // сонгосон он
   $("st-years").innerHTML = R.filter(r => r.year >= "2016").reverse().map(r => `<button class="btn ${r.year === y ? "pri" : ""}" onclick="renderState('${r.year}')">${r.year}${r.kind !== "actual" ? (r.kind === "approved" ? " ✓" : " ~") : ""}</button>`).join("");   // D26: шинэ он эхэнд — сонгосон (одоогийн) он гүйлгэхгүйгээр харагдана
@@ -2483,7 +2496,7 @@ function renderSubs(y) {
       ${L?.total != null ? `<div class="kpi"><div class="sub">Орон нутгийн төсвийн татаас</div><b>${bnF(L.total)}</b><div class="sub">аймаг, нийслэл (тусад нь)</div></div>` : ""}</div>
     ${(() => { const G = subsGaps(SUBY, Y, R), un0 = G.filter(x => x.v != null).reduce((a, x) => a + x.v, 0);   // энэ оны дутуу хэсэг
       return G.length ? `<div class="box-w" style="margin:6px 0 10px">
-        <b>⚠ Төрийн мэдээлэлд дутуу (${SUBY})</b>${un0 && T ? ` — <b>${bnF(un0)}</b> буюу нийтийн ${fmt(100 * un0 / T, 1)}% нь хэнд очсон нь тодорхойгүй` : ""}
+        <b>⚠ Төрийн мэдээлэлд дутуу (${SUBY})</b>${un0 && T ? ` — <b>${bnF(un0)}</b> буюу нийт дүнгийн ${fmt(100 * un0 / T, 1)}% нь хэнд очсон нь тодорхойгүй` : ""}
         <ul class="u-ul0" style="margin:6px 0 4px 18px">${G.map(x => `<li style="margin:3px 0">${x.v != null ? `<b>${bnF(x.v)}</b> — ` : ""}${esc(x.t)}</li>`).join("")}</ul>
         <div class="sub u-sm">Тодорхойгүй хэсгийг зохиож нөхөөгүй. Мэдэгдэж буй хэсгийг доор үргэлжлүүлэн харуулав.</div></div>`
         : `<div class="sub" style="margin:6px 0 10px">✓ ${SUBY} онд улсын төсвийн татаас хүлээн авагчаар бүрэн задарсан.</div>`; })()}
@@ -2536,7 +2549,7 @@ function renderLocal() {
   $("st-loc").innerHTML = `<tr><th>Аймаг / нийслэл</th>${th("exp", "Зарлага")}${th("rev", "Орлого")}${th("grant", "Төвөөс")}${th("dep", "Хамаарал")}${th("exp_pc", "Нэг хүнд")}${th("exp_yoy", "Жилд")}<th>10 жил</th></tr>` +
     rows.map(l => `<tr><td><b>${esc(AIM[l.region] || l.region)}</b></td><td class="n">${l.exp == null ? "—" : fmt(l.exp / 1e3, 0) + " тэрбум"}</td><td class="n">${l.rev == null ? "—" : fmt(l.rev / 1e3, 0)}</td>
       <td class="n">${l.grant == null ? "—" : fmt(l.grant / 1e3, 0) + (l.grant_year !== l.year ? `<div class="sub" style="font-size:11px">${l.grant_year} он</div>` : "")}</td><td class="n ${l.dep > 30 ? "neg" : ""}">${l.dep == null ? "—" : l.grant_year === l.year && l.exp ? why(fmt(l.dep, 0) + "%", {t: "Төвөөс хамаарал", k: "share", cur: l.grant, tot: l.exp, base: (AIM[l.region] || l.region) + "-ын зарлага, " + l.year, F: v => fmt(v / 1e3, 1) + " тэрбум ₮", d: 0, src: "ҮСХ"}) : wr(fmt(l.dep, 0) + "%", "Төвөөс хамаарал", `Хамаарал = ${l.grant_year} оны төвөөс авсан дэмжлэг ÷ ${l.grant_year} оны зарлага × 100.`, "ҮСХ")}</td>
-      <td class="n">${l.exp_pc == null ? "—" : fmt(l.exp_pc / 1e3, 0) + " мян₮"}</td><td class="n">${wy(l.exp_yoy, {t: (AIM[l.region] || l.region) + " — зарлагын жилийн өсөлт", cur: l.exp, prev: (l.hist || []).at(-2), per: l.year + " он", pper: (+l.year - 1) + " он", F: v => fmt(v / 1e3, 1) + " тэрбум ₮", src: "ҮСХ"})}</td><td>${spark((l.hist || []).filter(x => x != null), 70)}</td></tr>`).join("");
+      <td class="n">${l.exp_pc == null ? "—" : fmt(l.exp_pc / 1e3, 0) + " мянган ₮"}</td><td class="n">${wy(l.exp_yoy, {t: (AIM[l.region] || l.region) + " — зарлагын жилийн өсөлт", cur: l.exp, prev: (l.hist || []).at(-2), per: l.year + " он", pper: (+l.year - 1) + " он", F: v => fmt(v / 1e3, 1) + " тэрбум ₮", src: "ҮСХ"})}</td><td>${spark((l.hist || []).filter(x => x != null), 70)}</td></tr>`).join("");
 }
 $("st-q").oninput = renderLocal;
 
@@ -2662,7 +2675,7 @@ function fuelImp(F) {
     <div class="legend" style="margin:4px 0"><span><b style="color:${C.dz}">■</b> Дизель</span><span><b style="color:${C.pt}">■</b> Бензин (А-80, АИ-92, АИ-95, АИ-98 нийт)</span><span><b style="color:${C.jet}">■</b> Онгоцны түлш</span><span><b style="color:${C.maz}">■</b> Мазут</span></div>
     <div class="tscroll"><table style="margin-top:6px"><tr><th>Төрөл</th><th class="n">${esc(P.y)}, мян.т</th><th class="n">${esc(L.y)}, мян.т</th><th class="n">Импортын үнэ ${esc(P.y.slice(0, 4))}, $/т</th><th class="n">Импортын үнэ ${esc(L.y.slice(0, 4))}, $/т</th><th class="n">Үнийн өөрчлөлт</th></tr>
       ${I.types.map(([k, n]) => `<tr><td><b style="color:${C[k]}">■</b> ${esc(n)}</td><td class="n">${fmt(P[k], 0)}</td><td class="n">${fmt(L[k], 0)}</td><td class="n">${fmt(P[k + "_usd"])}</td><td class="n"><b>${fmt(L[k + "_usd"])}</b></td><td class="n ${L[k + "_usd"] > P[k + "_usd"] ? "neg" : "pos"}">${ch(L[k + "_usd"], P[k + "_usd"])}</td></tr>`).join("")}</table></div>
-    <p class="sub">Импортын үнэ = импортын дүн (мянган $) ÷ хэмжээ (мянган тонн), хил дээрх дундаж. ҮСХ бензиний маркийг (80/92/95/98) тусад нь гаргадаггүй — нийтээр нь өгдөг. АҮЭБЯ-ны 12-р сарын захиалгаар АИ-92 90,500 т, АИ-95 2,000 т буюу АИ-95 бензиний ≈2% (<a href="https://montsame.mn/mn/article/m_-rcxEDOja8lV0kTvYoL" target="_blank" rel="noopener">МОНЦАМЭ, 2026-12-02</a>).</p>`;
+    <p class="sub">Импортын үнэ = импортын дүн (мянган $) ÷ хэмжээ (мянган тонн), хил дээрх дундаж. ҮСХ бензиний маркийг (80/92/95/98) тусад нь гаргадаггүй — нийтээр нь өгдөг. АҮЭБЯ-ны 12-р сарын захиалгаар АИ-92 90,500 т, АИ-95 2,000 т буюу АИ-95 бензиний ≈2% (хэвлэлийн мэдээ, 2026-12-02; албан баримт хараахан олдоогүй).</p>`;   // R8-5: мэдээний сайтын холбоосыг хасаж «албан бус» гэж шошгосон
   const M = I.monthly || [];                                                       // [сар, дизель %, хүнс %]
   if (M.length) lineChart($("fuel-dzfood"), M.map(r => r[0]), [{name: "Дизель (жилээр)", y: M.map(r => r[1]), color: "#b45309", width: 2.5}, {name: "Хүнсний инфляц", y: M.map(r => r[2] ?? null), color: "#16a34a", width: 2.5}], {dec: 1});
 }
@@ -4412,7 +4425,7 @@ function renderBudHist() {
     <h4 style="margin:6px 0 2px">Тэнцэл, орлогын хувиар (хасах = алдагдал)</h4>
     <div id="bh-2" style="margin:4px 0 14px"></div>
     <h4 style="margin:6px 0 6px">Ерөнхий сайд бүрийн үед</h4>
-    <p class="sub">Тухайн хүн Засгийн газрыг тэргүүлсэн бүх он (он дотор солигдсон бол хоёуланд нь тооцно). Дундаж тэнцэл = он бүрийн тэнцэл ÷ орлого-ын дундаж.</p>
+    <p class="sub">Тухайн хүн Засгийн газрыг тэргүүлсэн бүх он (он дотор солигдсон бол хоёуланд нь тооцно). Дундаж тэнцэл = он бүрийн тэнцэл ÷ орлогын дундаж.</p>
     <div style="overflow-x:auto"><table class="ttb stk"><thead><tr><th>Ерөнхий сайд (нам)</th><th>Он</th><th class="n">Алдагдалтай жил / нийт жил</th><th class="n">Дундаж тэнцэл / орлого</th><th class="n">Нийт тэнцэл</th></tr></thead><tbody>
     ${pmRows.map(r => `<tr><td><b>${esc(r.n)}</b> <span class="sub">(${esc(r.ps.join("; "))})</span></td><td>${r.y[0]}${r.y.length > 1 ? "–" + r.y.at(-1) : ""} <span class="sub">· ${r.y.length} он</span></td><td class="n">${r.d}/${r.y.length}</td><td class="n" style="color:${r.avg < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${r.avg > 0 ? "+" : ""}${fmt(r.avg, 1)}%</td><td class="n">${amt(r.sum)}</td></tr>`).join("")}
     </tbody></table></div>
@@ -4566,7 +4579,7 @@ function depExplain(D) {
       <p style="margin:6px 0">Долларын хадгаламжийн хүү ${fmt(D.fx12, 1)}% хэвээрээ. ${fmt(be, 1)}% гэдэг нь <b>1 долларын үнэ төгрөгөөр</b> хэдэн хувиар нэмэгдэхийг заана.<br>
         Долларын хадгаламжийн өгөөж = <b>хүү ${fmt(D.fx12, 1)}%</b> + <b>ханшийн өсөлт</b></p>
       <table class="ttb" style="margin:6px 0"><tr><th>1 жилийн дараа 1$ =</th><th class="n">Ханшийн өсөлт</th><th class="n">1 сая ₮ → доллараар</th><th>Аль нь ашигтай</th></tr>
-        ${[[0, "өөрчлөгдөхгүй"], [fc, "загварын таамаг"], [(fxBE / fx - 1) * 100, "тэнцэх цэг"], [be + 4, ""]].map(([g, n]) => { const r = fx * (1 + g / 100), v = usd1 * r, w = Math.abs(v - tg) < 500 ? "Хоёул ижил" : v > tg ? "Доллар" : "Төгрөг";
+        ${[[0, "өөрчлөгдөхгүй"], [fc, "загварын таамаг"], [(fxBE / fx - 1) * 100, "тэнцэх цэг"], [be + 4, ""]].map(([g, n]) => { const r = fx * (1 + g / 100), v = usd1 * r, w = Math.abs(v - tg) < 500 ? "Хоёулаа ижил" : v > tg ? "Доллар" : "Төгрөг";
           return `<tr${n === "тэнцэх цэг" ? ' style="font-weight:700"' : ""}><td>${fmt(r)}₮${n ? ` <span class="sub">(${n})</span>` : ""}</td><td class="n">${g > 0 ? "+" : ""}${fmt(g, 1)}%</td><td class="n">${fmt(v)}₮</td><td>${w}</td></tr>`; }).join("")}
         <tr><td colspan="4" class="sub">Төгрөгийн хадгаламж: 1 сая ₮ → ${fmt(tg)}₮ (ханшаас хамаарахгүй)</td></tr></table>
       <p style="margin:6px 0"><b>Өөр нэг тохиолдол:</b> ханш огт өөрчлөгдөхгүй (0%) бол долларын хүү <b>${fmt(D.mnt12, 1)}%-иас дээш</b> гарсан үед л төгрөгийг гүйцнэ (${fmt(be, 1)}% биш) — учир нь ханш өсөхгүй бол долларын өгөөж зөвхөн хүүнээс бүрдэнэ.</p>

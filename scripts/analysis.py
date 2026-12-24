@@ -880,6 +880,19 @@ if os.path.exists(bp):
     today_s = datetime.now(UB).date().isoformat()
     for b in BJ["bonds"]:                                           # хугацаа нь өнгөрсөн бол автоматаар «төлөгдсөн»
         if isinstance(b.get("use"), str): b["use"] = b["use"].replace("(exchange offer)", "(солилцох санал)")   # англи нэр томьёог монголоор
+        # R8-5: мэдээллийн сайтын холбоосыг (дүрэм 3) албан эхээр солих эсвэл «батлагдаагүй» гэж шошголно — өгөгдлийг устгахгүй
+        for _sk in ("src_hist", "src_fm"):                                       # түүх, сайдын эх сурвалжийн талбар
+            _sv = b.get(_sk) or ""                                               # одоогийн холбоос
+            if re.search(r"ikon\.mn|news\.mn|gereg", _sv, re.I):                 # албан бус мэдээллийн сайт бол
+                if _sk == "src_hist" and b.get("issued") == "2026-03-09" and b.get("amount") == 500:   # Чингис хаан-5 (Century V) → Сангийн яамны 2026 Q1 өрийн бюллетень
+                    b[_sk] = "https://mof.gov.mn/en/files/uploads/article/2026_Q1_ENG_version_.pdf"   # албан эх (огноо, 500 сая $, 6 жил, 5.950%)
+                else:                                                            # албан орлуулах эх олдоогүй (сайдын нэрийг PDF батлахгүй)
+                    b[_sk] = None                                                # холбоосыг хасна
+                b[_sk + "_removed"] = re.sub(r"^https?://(www\.)?([^/]+).*$", r"\2", _sv)   # ямар сайт байсныг тэмдэглэнэ
+                b.setdefault("src_note", "⚠ албан эх сурвалжаар батлагдаагүй (өмнө нь мэдээллийн сайтын холбоос байсан)")   # тайлбар
+        if b.get("issued") == "2026-03-09" and b.get("amount") == 500 and b.get("purpose_detail") and "⚠" not in b["purpose_detail"]:
+            b["purpose_detail"] += " ⚠ 321.6 сая $, ≈14.5 сая $ хэмнэлтийн тоо албан эх сурвалжаар батлагдаагүй (Сангийн сайдын хэвлэлийн мэдээлэл)."   # хэмнэлт, буцаан авалтын тоо албан баримтад алга
+            b["src_note"] = "Хугацаа, дүн, хүү: Сангийн яам, 2026 Q1 өрийн бюллетень (Century V). Буцаан авалт 321.6 сая $, хэмнэлт ≈14.5 сая $ — ⚠ албан эх сурвалжаар батлагдаагүй."   # аль хэсэг нь албан
         if b.get("maturity") and b["maturity"] < today_s and b.get("outstanding"):
             b["outstanding"], b["status"] = 0, "Хугацаа дууссан (автомат)"
     live = [b for b in BJ["bonds"] if b.get("outstanding")]          # үлдэгдэлтэй бондууд
@@ -924,6 +937,10 @@ if FN:                                                                # хамг
 OUT["hist"] = hist
 ev_p = os.path.join(D, "events.json")
 OUT["events"] = json.load(open(ev_p, encoding="utf-8"))["events"] if os.path.exists(ev_p) else []
+for e in OUT["events"]:                                               # R8-5: судлаачийн олсон албан эхийг нөхнө
+    if e.get("title") == "Дизель дахин +400–500₮" and not e.get("src"):   # эх сурвалжгүй байсан дизелийн үйл явдал
+        e["src"] = "https://www.mimr.gov.mn/2026/04/06/%D1%88%D0%B0%D1%82%D0%B0%D1%85%D1%83%D1%83%D0%BD%D1%8B-%D2%AF%D0%BD%D0%B8%D0%B9%D0%BD-%D1%82%D1%83%D1%85%D0%B0%D0%B9/"   # АҮЭБЯ «Шатахууны үнийн тухай»
+        e["src_note"] = "АҮЭБЯ, «Шатахууны үнийн тухай», 2026-04-06 (УБ-т дизель 3,490–3,990₮, АИ-92 хилийн үнэ 705 $/т)"   # албан эх, мэдээний огноо
 # P2-15: бодлогын хүү ямар шийдвэрээс хойш үйлчилж байна вэ (events.json-ийн хамгийн сүүлийн «rate» үйл явдал, түвшин нь таарвал)
 _pe = [e for e in OUT["events"] if e.get("cat") == "rate" and f"{OUT['policy']['current']:g}%" in e.get("title", "")]   # одоогийн хүүтэй таарах шийдвэрүүд
 OUT["policy"]["period"] = str(P["policy_rate"].dropna().index[-1])    # ҮСХ-ийн хүснэгтийн сүүлийн сар (1 сар хоцордог)
@@ -1344,6 +1361,20 @@ if PL:
         return int(m_.group(1)) if m_ else 999
     ages = sorted({k[1] for k in AS if k[1] != "Total"}, key=_ak)
     DEMO["pyr"] = {"year": ay, "rows": [[a, (AS.get(("Male", a)) or {}).get(ay), (AS.get(("Female", a)) or {}).get(ay)] for a in ages]}
+    # R9-4: хараат байдлыг пирамидтай ИЖИЛ он, ижил насны бүтцээс бодно (ҮСХ-ны бэлэн хүснэгт 59.3 ≠ пирамид 57.0 байсан)
+    _pg = lambda grp: sum((m or 0) + (f or 0) for a, m, f in DEMO["pyr"]["rows"] if a in grp)   # насны бүлгүүдийн нийлбэр (эр + эм)
+    _kid, _old = _pg({"0-4", "5-9", "10-14"}), _pg({"65-69", "70+"})                # 0–14 ба 65+ нас
+    _wa = _pg({r[0] for r in DEMO["pyr"]["rows"]}) - _kid - _old                    # 15–64 нас (ажиллах нас)
+    DEMO["dep_nso"] = {"dep": DEMO["dep"], "child": DEMO["dep_child"], "old": DEMO["dep_old"],   # ҮСХ-ны бэлэн хүснэгтийн утгыг лавлахад хадгална
+                       "year": _last(DP, ("Total", "Total"))[1],                    # тэр хүснэгтийн он
+                       "note": "ҮСХ-ны «хараат байдлын харьцаа» хүснэгт (DT_NSO_0300_035V1) — хүн амын суурь нь пирамидаас өөр тул тоо зөрнө; сайтад пирамидаас бодсоныг харуулна."}
+    if _wa:                                                                          # ажиллах насны хүн ам байвал
+        DEMO["dep_child"] = round(100 * _kid / _wa, 1)                               # хүүхэд ÷ ажиллах нас × 100
+        DEMO["dep_old"] = round(100 * _old / _wa, 1)                                 # ахмад ÷ ажиллах нас × 100
+        DEMO["dep"] = round(DEMO["dep_child"] + DEMO["dep_old"], 1)                  # нийлбэр = харагдах хоёр хэсгийн нийлбэр (яг таарна)
+        DEMO["dep_year"] = ay                                                        # пирамидын он
+        DEMO["dep_src"] = {"kids": _kid, "old": _old, "wa": _wa,                     # «хаанаас бодсон» задаргаа
+                           "formula": f"(0–14 нас {_kid:,.0f} + 65+ нас {_old:,.0f}) ÷ 15–64 нас {_wa:,.0f} × 100 (ҮСХ, насны бүтэц, {ay} он)"}
     # Өрхийн дундаж орлого, зарлага (ҮСХ, өрхийн нийгэм эдийн засгийн судалгаа)
     hy = max((y for v in HI.values() for y in v if v[y]), default=None)
     DEMO["hh_budget"] = {"year": hy,
@@ -1376,7 +1407,9 @@ if PL:
         mx = max(bh, key=lambda x: x[1])
         ins.append(f"Төрөлт {mx[0]} онд {mx[1]:,.0f} байсан бол {bh[-1][0]} онд {bh[-1][1]:,.0f} ({100 * (bh[-1][1] / mx[1] - 1):+.0f}%) — ирээдүйд сургууль, цэцэрлэгийн ачаалал, ажиллах хүчинд нөлөөлнө.")
     if DEMO.get("dep"):
-        ins.append(f"Хараат байдлын харьцаа {DEMO['dep']:.0f}: хөдөлмөрийн насны 100 хүнд {DEMO['dep']:.0f} хүүхэд, ахмад ногдож байна (хүүхэд {DEMO['dep_child'] or 0:.0f}, ахмад {DEMO['dep_old'] or 0:.0f}). Ахмадын хэсэг өсөхөд тэтгэврийн зардал өснө.")
+        # R9-4: пирамидын он, 1 оронтой тоо → хүүхэд + ахмад = нийт яг таарна
+        _dy = f" ({DEMO['dep_year']} он, насны пирамидаас)" if DEMO.get("dep_year") else f" (ҮСХ-ны хүснэгт, {DEMO.get('dep_nso', {}).get('year')} он)"   # аль он, аль эх үүсвэр
+        ins.append(f"Хараат байдлын харьцаа {DEMO['dep']:.1f}{_dy}: хөдөлмөрийн насны (15–64) 100 хүнд {DEMO['dep']:.1f} хүүхэд, ахмад ногдож байна (хүүхэд {DEMO['dep_child'] or 0:.1f} + ахмад {DEMO['dep_old'] or 0:.1f}). Ахмадын хэсэг өсөхөд тэтгэврийн зардал өснө.")
     hb = DEMO["hh_budget"]
     if hb["inc"].get("Total income") and hb["exp"].get("Total expenditure"):
         ins.append(f"Дундаж өрх {hb['year']} онд сард {hb['inc']['Total income']:,.0f}₮ олж, {hb['exp']['Total expenditure']:,.0f}₮ зарцуулсан — орлого {'зарлагаас бага' if hb['inc']['Total income'] < hb['exp']['Total expenditure'] else 'зарлагаас их'}.")
