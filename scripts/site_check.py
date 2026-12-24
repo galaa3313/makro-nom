@@ -499,6 +499,7 @@ async def worker_drill(browser, tabs, store):
           T.usd=q(()=>MACRO.fx.usd); T.fc=q(()=>MODEL.forecast_usd); T.cpi=q(()=>MACRO.cpi_yoy.value);
           T.rate=q(()=>MACRO.policy_rate.value); T.loans=q(()=>AN.finance.loan_tree.tree.v);
           T.debt=q(()=>AN.finance.debt.gov.Total); T.pop=q(()=>AN.demo.pop);
+          T.debt_q=q(()=>AN.finance.debt.period);                              // өрийн үнэн утгын хугацаа (жнь 2026-3)
           T.wage=q(()=>(AN.regions||[]).find(r=>r.region==='Total').wage);
           T.wage_ods=q(()=>ODS.wage.national);
           T.wage_q=q(()=>(AN.regions||[]).find(r=>r.region==='Total').wq);   // AN цалингийн хугацаа (жнь 2026-3)
@@ -577,6 +578,32 @@ def wage_periods(T, texts):
         add("WARN", "4.consistency", "Цалингийн тоо хуудсанд олдсонгүй (хугацааны шошгыг шалгаж чадсангүй)")
 
 
+YEAR_RE = re.compile(r"(?<![\d.,])((?:19|20)\d{2})(?:-[1-4])?(?=\s?он|\s?\(|\)|\s?·|\s?улирал|$|[\s,])", re.M)  # «2025 оны», «(2025)», «2026-3» доторх он
+PERIOD_CUE_RE = re.compile(r"оны эцэс|гүйцэтгэл|жилийн дүн", re.I)          # оныг заалгүй хугацааны шошго («(оны эцэс)»)
+PERIOD_HEAD_RE = re.compile(r"^[ \t]*((?:19|20)\d{2}) он(?: · [^\n]{0,40})?[ \t]*$", re.M)   # хэсгийн толгой мөр «2025 он · гүйцэтгэл»
+
+
+def other_period(t, m, truth_q):
+    """Тоо үнэн утгаас ӨӨР хугацаатай гэж шошгологдсон бол тэр шошгыг буцаана (зөвхөн тэр үед алгасна), үгүй бол None."""
+    ty = re.match(r"\d{4}", str(truth_q or ""))                              # үнэн утгын он
+    if not ty:                                                               # хугацаа мэдэгдэхгүй → алгасахгүй
+        return None
+    ty = ty.group(0)                                                         # жнь "2026"
+    raw_pre = t[max(0, m.start() - 80):m.start()]                            # өмнөх ≤80 тэмдэгт (мөр харгалзахгүй — хүснэгтийн гарчиг)
+    pre = "\n".join(raw_pre.split("\n")[-2:])                                # он хайхад: ≤1 мөр дээш (хөрш хавтан биш)
+    post = "\n".join(t[m.end():m.end() + 80].split("\n")[:2])               # дараах ≤80 тэмдэгт, ≤1 мөр доош
+    own = m.group(0)                                                         # шошго+тоо өөрөө («Засгийн газрын өр (2025 оны эцэс) 35.4»)
+    yrs = set(YEAR_RE.findall(own)) or set(YEAR_RE.findall(pre + own + post))  # шошгон доторх он эхэлж, дараа нь орчны он
+    if yrs:                                                                  # он бичигдсэн
+        return None if ty in yrs else "/".join(sorted(yrs))                  # үнэн он байвал → харьцуулна; өөр он л байвал → алгасна
+    if not PERIOD_CUE_RE.search(raw_pre + own + post):                       # «оны эцэс» мэт шошго ч алга → шошгогүй зөрүү (WARN хэвээр)
+        return None
+    heads = PERIOD_HEAD_RE.findall(t[max(0, m.start() - 1500):m.start()])   # дээрх хэсгийн толгой «2025 он · …»
+    if heads and heads[-1] != ty:                                            # хамгийн ойрын толгой өөр он
+        return heads[-1] + " (хэсгийн толгой)"
+    return None                                                              # бусад үед алгасахгүй
+
+
 def consistency(store):
     """Түлхүүр үзүүлэлт бүрийг pane-уудын текстээс (шошго+тоо+нэгж зэрэгцсэн газарт л) хайж үнэн утгатай харьцуулна → WARN."""
     T, texts = store.get("truth") or {}, store.get("text") or {}             # үнэн утга, текстүүд
@@ -587,14 +614,16 @@ def consistency(store):
         ("Инфляц (жилийн)", [r"(?<!\w)(?<!хүнсний )(?<!Хүнсний )(?<!ХҮНСНИЙ )Инфляц(?: \(жилийн\))?" + SEP + N + r"\s?%"], [T.get("cpi")], 1, (0.1, 80)),   # «Хүнсний инфляц» бол өөр үзүүлэлт — тооцохгүй
         ("Бодлогын хүү", [r"Бодлогын хүү" + SEP + N + r"\s?%"], [T.get("rate")], 1, (0.5, 40)),
         ("Нийт банкны зээл (тэрбум ₮)", [r"нийт (?:банкны )?зээл(?:ийн үлдэгдэл)?" + SEP + N + r"\s?(?P<u>их наяд|тэрбум)"], [T.get("loans")], 1, (1000, 500000)),
-        ("Засгийн газрын өр (тэрбум ₮)", [r"Засгийн газрын (?:нийт )?өр" + SEP + N + r"\s?(?P<u>их наяд|тэрбум)"], [T.get("debt")], 1, (1000, 500000)),
+        ("Засгийн газрын өр (тэрбум ₮)", [r"Засгийн газрын (?:нийт )?өр(?: \((?=[^)\n]{0,30}\d{4})[^)\n]{1,30}\))?" + SEP + N + r"\s?(?P<u>их наяд|тэрбум)"], [T.get("debt")], 1, (1000, 500000)),
         ("Хүн ам", [N + r"\s?(?P<u>сая) хүн(?!\w)", r"(?:нийт )?хүн ам(?!\w)" + SEP + N + r"\s?(?P<u>сая)"], [T.get("pop")], 1, (1e6, 6e6)),
         ("Дундаж цалин (мянган ₮)", [r"дундаж цалин" + SEP + N + r"\s?(?P<u>мянган|сая)"], [T.get("wage"), T.get("wage_ods")], 1, (300, 20000)),
         ("Өр / ДНБ % (дотоод зөвшилцөл)", [r"өр\s?/\s?ДНБ" + SEP + N + r"\s?%", r"өр[^\n]{0,60}ДНБ-ий \(тооцоо\)\s" + N + r"%"], None, 1, (5, 300)),
     ]
+    periods = {"Засгийн газрын өр (тэрбум ₮)": T.get("debt_q")}              # үнэн утга ямар хугацааных (он/улирал)
     wage_periods(T, texts)                                                   # цалин: хугацаанд суурилсан харьцуулалт + шошго
     for name, regs, truths, _, (lo, hi) in specs:                            # үзүүлэлт бүрээр
         found = []                                                           # (pane, текст, утга, таарсан)
+        skipped = []                                                         # өөр хугацаатай гэж шошгологдсон тул алгассан газрууд
         for p, t in texts.items():
             if p in CODE_PANES:                                              # код/баримт табыг алгасна
                 continue
@@ -609,6 +638,10 @@ def consistency(store):
                     if not (lo <= abs(v) <= hi):                             # хүрээнээс гадуур → өөр зүйл
                         continue
                     ok = any(tr is not None and rounding_match(m.group("v"), mult, tr)[0] for tr in (truths or []))
+                    op = None if ok else other_period(t, m, periods.get(name))  # зөрсөн бол: өөр он/хугацаа гэж бичигдсэн эсэх
+                    if op:                                                   # өөр хугацааны (жнь 2025 оны эцэс) зөв шошготой тоо → зөрүү биш
+                        skipped.append(f"{p}: {op}")
+                        continue
                     found.append((p, m.group(0).replace("\n", "⏎")[:70], v, ok))
         if truths is None:                                                   # үнэн утгагүй → бие биетэйгээ харьцуулна
             vals = sorted({round(f[2], 1) for f in found})
@@ -625,7 +658,8 @@ def consistency(store):
         if bad:
             add("WARN", "4.consistency", f"{name} (үнэн={tv}): {len(bad)} зөрүү, {nok} тохирол — " + " | ".join(f"{f[0]}: «{f[1]}»" for f in bad[: (20 if VERBOSE else 4)]))
         elif found:
-            add("PASS", "4.consistency", f"{name} = {tv}: {nok} газар тохирсон ({', '.join(sorted({f[0] for f in found}))})")
+            sk = f"; өөр хугацааны шошготой {len(skipped)} алгасав ({', '.join(skipped[:3])})" if skipped else ""   # алгассаныг ил харуулна
+            add("PASS", "4.consistency", f"{name} = {tv}: {nok} газар тохирсон ({', '.join(sorted({f[0] for f in found}))}){sk}")
         else:
             add("WARN", "4.consistency", f"{name}: хуудсан дээр шошго+тоо хэлбэрээр олдсонгүй (regex-ээ шалга)")
 
@@ -1010,6 +1044,43 @@ def devtext_check(store):
     for i, (p, name, ex) in enumerate(hits[:8]):                             # хамгийн ихдээ 8 жишээ
         pre = f"нийт {len(hits)} — " if i == 0 else ""                       # эхний мөрөнд нийт тоо
         add("WARN", chk, f"{pre}{p}: {name} — «…{ex}…»")
+
+
+# ---------- 20. Нэгж ба цэг таслалын бичлэг («мян₮», «Цахилгаан,хий») ----------
+CYR = "А-Яа-яӨөҮүЁё"                                                          # кирилл үсгийн бүлэг
+UNIT_RES = [                                                                 # (нэр, хэв маяг) — иргэнд харагдах ёсгүй товчлол/бичлэг
+    ("«мян₮» → «мянган ₮»", re.compile(r"мян\.?\s?₮")),                       # «мян₮», «мян ₮», «мян.₮»
+    ("таслалын дараа зай алга", re.compile(rf"(?<=[{CYR}]),(?=[{CYR}])")),    # «Цахилгаан,хий» → «Цахилгаан, хий»
+]
+
+
+def units_check(store):
+    """20. Хуудасны харагдах текст (+popup) ба data/analysis.json-д «мян₮», зайгүй таслалтай кирилл үг байгаа эсэх → WARN (тоо + ≤3 жишээ)."""
+    chk = "20.units"                                                         # шалгалтын нэр
+    T, X = store.get("text", {}), store.get("devx", {})                      # pane текст, popup/товч
+    srcs = []                                                                # (хаана, текст) жагсаалт
+    for p, t in T.items():
+        if p in CODE_PANES:                                                  # код/баримт табыг алгасна
+            continue
+        srcs.append((p, t))                                                  # харагдах текст
+        srcs.append((p + " (popup)", "\n".join((X.get(p) or {}).get("why", []))))   # «яаж бодсон» popup
+    try:
+        A = json.load(open(os.path.join(DATA_DIR, "analysis.json"), encoding="utf-8"))   # өгөгдлийн файл
+        srcs += [("analysis.json:" + kp, s) for kp, s in json_strings(A)]    # бүх текст утга, түлхүүр
+    except Exception as e:                                                   # уншиж чадсангүй
+        add("WARN", chk, f"data/analysis.json уншсангүй: {type(e).__name__}")
+    for name, rg in UNIT_RES:                                                # хэв маяг бүрээр тусад нь
+        n, ex, seen = 0, [], set()                                           # нийт тоо, жишээ, давтагдсан жишээ
+        for where, body in srcs:
+            for m in rg.finditer(body):
+                n += 1                                                       # тоолно
+                e = re.sub(r"\s+", " ", body[max(0, m.start() - 20):m.end() + 15]).strip()   # эргэн тойрны текст
+                if e not in seen and len(ex) < 3:                            # ижил жишээг давтахгүй, ≤3
+                    seen.add(e); ex.append(f"{where}: «…{e}…»")
+        if n:                                                                # олдсон → WARN
+            add("WARN", chk, f"{name}: {n} газар — " + " | ".join(ex))
+        else:                                                                # алга → PASS
+            add("PASS", chk, f"{name}: 0 (хуудас + popup + analysis.json)")
 
 
 # ---------- Гол урсгал ----------
@@ -1436,6 +1507,7 @@ async def main():
     data_invariants()                                                        # 16-р шалгалт: analysis.json-ийн дотоод уялдаа
     design_report(store, served)                                             # 18-р шалгалт: дизайны хамгаалагч
     devtext_check(store)                                                     # 19-р шалгалт: иргэнд харагдах хөгжүүлэгчийн текст
+    units_check(store)                                                       # 20-р шалгалт: «мян₮», зайгүй таслал
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

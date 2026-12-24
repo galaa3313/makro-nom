@@ -95,6 +95,7 @@ def fetch(name, title, unit, rid, parent, maxdepth=9):
     by_id = {str(r.get("ID_T")): r for r in rows}
     def full(r, depth=0):
         nm = str(r.get("NAME_T") or r.get("NAME_T3") or "").strip()
+        nm = re.sub(r"(?<=[^\d\s]),(?=[^\d\s])", ", ", nm)               # «Цахилгаан,хий» → «Цахилгаан, хий» (таслалын дараа зай; тоонд хүрэхгүй)
         p = by_id.get(str(r.get("PARENT_ID_T")))
         return (full(p, depth + 1) + " › " + nm) if p is not None and depth < 3 and p is not r else nm
     tcols = {k: norm_t(k) for k in rows[0] if norm_t(k)}          # огноотой баганууд

@@ -117,8 +117,9 @@
    "paid_how": "2023-12-05-нд Хөгжлийн банк өөрийн эх үүсвэрээр бүрэн төлсөн (MTDS 3.4) — шинэ бонд гаргаагүй.",
    "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
    "conf_hist": "official",
-   "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+   "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "src_removed": "en.wikipedia.org"
   },
   {
    "issuer": "Засгийн газар",
@@ -307,7 +308,7 @@
    "exchange": "SGX",
    "use": "Хөгжлийн банкны Хуралдай бондыг төлөх",
    "conf": "market",
-   "src": "https://prod.ifre.com/bonds/2392285/mongolia-keeps-its-nerve",
+   "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
    "note": "2025, 2026 онд хэсэгчлэн буцааж авсан: 541.7 − 321.6 = 220.1 сая $",
    "paid": "108.3 сая $-ыг 2025 онд Чингис хаан-4-өөр, нийт 321.6 сая $-ыг 2025–2026 онд урьдчилан буцааж авсан; үлдэгдэл 220.1 сая $ 2028-01-19-нд төлөгдөнө",
    "refin_to": [
@@ -324,7 +325,8 @@
    "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
    "conf_hist": "official",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+   "src_fm": "https://www.mongolbank.mn/en/r/2372",
+   "src_removed": "prod.ifre.com, en.wikipedia.org"
   },
   {
    "issuer": "Засгийн газар",
@@ -350,7 +352,8 @@
    "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
    "conf_hist": "official",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+   "src_fm": "https://www.mongolbank.mn/en/r/2372",
+   "src_removed": "en.wikipedia.org"
   },
   {
    "issuer": "Засгийн газар",
@@ -376,7 +379,8 @@
    "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
    "conf_hist": "official",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+   "src_fm": "https://www.mongolbank.mn/en/r/2372",
+   "src_removed": "en.wikipedia.org"
   },
   {
    "issuer": "Засгийн газар",

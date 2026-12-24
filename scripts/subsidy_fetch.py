@@ -30,6 +30,13 @@ S24T = "Сангийн яам, «2024 оны нэгдсэн төсвийн гү�
 S25 = "Сангийн яам / УИХ, «2025 оны нэгдсэн төсвийн гүйцэтгэлийн танилцуулга» (Хүснэгт 3, 27–29; 2.2-р хэсэг) https://lawforum.parliament.mn/files/17571"
 SSH = "Шилэн данс (shilendans.gov.mn), маягт 1116 — төсвийн байгууллагын 5 сая₮-өөс дээш гүйлгээ, ЭЗА 2121/2122"
 
+def _unit_words(o):
+    """Гаралтын бүх текстэд нэгжийн товчлолыг бүтэн үгээр солино (мөчлөг 10: «мян₮» → «мянган ₮»)."""
+    if isinstance(o, str): return o.replace("мян₮", "мянган ₮")            # текст → нэгжийн үгийг засна
+    if isinstance(o, list): return [_unit_words(x) for x in o]            # жагсаалт → элемент бүрийг
+    if isinstance(o, dict): return {k: _unit_words(v) for k, v in o.items()}  # толь → утга бүрийг
+    return o                                                              # тоо г.м. хэвээр
+
 def it(n, ministry, typ, v, plan=None, note=None, cat=None, reg=None):
     """Нэг татаасын мөр (тэрбум₮)."""
     return {"n": n, "ministry": ministry, "type": typ, "v": v, "plan": plan, "reg": reg, "cat": cat, "note": note}
@@ -255,6 +262,7 @@ def main(dirs):
                        "«local» = орон нутгийн төсвийн татаас (тусдаа; нийслэлийн нийтийн тээвэр энд). Нэгдсэн төсөвт НДС-ийн татаас хасагддаг тул нэгдсэн дүн бага. "
                        "Шилэн дансны мөр нь 5 сая₮-өөс дээш гүйлгээ тул албан дүнтэй бүрэн таарахгүй.",
            "years": years, "missing": missing}
+    res = _unit_words(res)                                               # «мян₮» → «мянган ₮» (тоо хэвээр, зөвхөн нэгжийн үг)
     json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for y, Y in years.items():
         print(y, Y["total"], Y["state"], Y["private"], "мөр", len(Y["items"]), "үлд", Y["unitemized_state"], Y["unitemized_private"], Y.get("check", ""))
