@@ -806,7 +806,7 @@
       <p>Зориулалтын ангилал (ҮСХ): яамдын үйл ажиллагааны ихэнх зардал «Төрийн байгууллагуудын урсгал зардал»-д ордог тул батлан хамгаалах, эрүүл мэнд зэрэг нь бодит дүнгээсээ бага харагдана. Эрүүл мэндийн ихэнхийг Эрүүл мэндийн даатгалын сан санхүүжүүлдэг.</p></details>
   </div>
   <div class="card"><h3 style="font-size:16px">📅 Жил сонгох</h3><div class="btns" id="st-years"></div><div id="st-year"></div></div>
-  <div class="card"><h3 style="font-size:16px">📈 Орлого, зарлага ба өр (2012 оноос)</h3><div id="st-chart"></div><div id="st-ev"></div></div>
+  <div class="card"><h3 style="font-size:16px">📈 Орлого, зарлага ба өр (2012 оноос)</h3><div id="st-chart"></div><div id="st-chart-note"></div><div id="st-ev"></div></div>
   <div class="card"><h3 style="font-size:16px">🧩 Мөнгө хаанаас орж, хаашаа явж байна вэ? (<span id="st-fy"></span>)</h3><div id="st-struct" class="ud"></div></div>
   <div class="card"><h3 style="font-size:16px">💰 Татаас: хэнд, хэд вэ?</h3><p class="sub">Төрийн өмчит болон хувийн хэвшлийн байгууллагад олгосон татаас — он бүрээр, байгууллага бүрээр. Мөр дээр дарж задлана.</p><div id="st-subs"></div></div>
   <div class="card"><h3 style="font-size:16px">🧭 Дүгнэлт ба зөвлөмж</h3><ol id="st-recs" class="top5"></ol></div>
@@ -2772,6 +2772,7 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
   const T = times.slice(i0), S = S0.map(s => ({...s, y: s.y.slice(i0)}));
   const W = Math.max(320, el.clientWidth || 380), H = Math.round(Math.min(420, Math.max(300, W * 0.42))), L = 50, R = S.some(s => s.axis === "r") ? 46 : 12, TP = 28, B = 26;
   const rng = ax => { const v = S.filter(s => (s.axis || "l") === ax).flatMap(s => s.y).filter(x => x != null && isFinite(x)); if (!v.length) return [0, 1];   // тэнхлэгийн цувааны утгууд
+    if (ax === "r") (opt.rLines || []).forEach(l => v.push(l.v));       // жишиг шугамуудыг хүрээнд багтаана
     let lo = Math.min(...v), hi = Math.max(...v); if (!(hi > lo)) { lo -= 1; hi += 1; } const t = niceTicks(lo, hi, 4); return [t[0], t.at(-1), t];   // «гоё» тэмдэгтэй хүрээ
   };
   const [l0, l1, TL] = rng("l"), [r0, r1, TR] = rng("r");                  // зүүн/баруун тэнхлэгийн хүрээ, тэмдэг
@@ -2783,6 +2784,7 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
     s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${cssv("var(--line)")}"/><text x="${L - 5}" y="${y + 4}" text-anchor="end" font-size="11" fill="${cssv("var(--mut)")}">${fL(v)}</text>`; });
   if (R > 12) (TR || []).forEach(v => { s += `<text x="${W - R + 5}" y="${Y(v, "r") + 4}" font-size="11" fill="${cssv("var(--mut)")}">${fR(v)}</text>`; });   // баруун тэнхлэгийн тэмдэг (торгүй)
   if (l0 < 0 && l1 > 0) s += `<line x1="${L}" x2="${W - R}" y1="${Y(0, "l")}" y2="${Y(0, "l")}" stroke="${cssv("var(--vz-base)")}"/>`;   // тэг шугам
+  (opt.rLines || []).forEach(l => { const y = Y(l.v, "r"); s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${cssv(l.color)}" stroke-width="1.3" stroke-dasharray="2 3" opacity=".9"/><text x="${W - R - 4}" y="${y - 4}" text-anchor="end" font-size="11" font-weight="600" fill="${cssv(l.color)}">${esc(l.label)}</text>`; });   // баруун тэнхлэгийн жишиг шугам (хязгаар)
   xTickIdx(T, W - L - R).forEach(([i, t]) => { s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${cssv("var(--mut)")}">${t}</text>`; });   // давхцахгүй тэмдэг
   const evs = (AN.events || []).filter(e => cats.includes(e.cat) && e.date.slice(0, 7) >= T[0] && e.date.slice(0, 7) <= T[T.length - 1]);
   const grp = [];                                                          // ойрхон тэмдгүүдийг нэг бүлэг болгоно
@@ -3045,6 +3047,25 @@ function stFinSolve(r, R) {
     </ol>
     <div class="sub">Эдгээр нь шийдвэр гаргагчдын хэлэлцдэг сонголтууд — тус бүр давуу, сул талтай (жишээ нь зарлага хасах нь ажлын байр, үйлчилгээнд нөлөөлнө; татвар нэмэх нь бизнест дарамт). Тооцоо: сайтын ДНБ-ий тооцоо ба УИХ-ын баталсан тоо.</div></div>`;
 }
+// ----- Цэнхэр тасархай шугам (өр / ДНБ) юу гэсэн үг вэ — энгийн тайлбар, сайн/муу -----
+function stChartNote(R, rules) {
+  const el = $("st-chart-note"); if (!el) return;
+  const D = R.filter(r => r.debt_gdp != null), act = D.filter(r => r.kind === "actual"), pk = D.reduce((a, b) => b.debt_gdp > a.debt_gdp ? b : a, D[0]);   // оргил
+  const now = act[act.length - 1], cap = rules.debt_gdp_legal_cap || 60, tgt = rules.debt_gdp_max || 50, pl = D[D.length - 1];   // одоо, хязгаар, зорилт, төлөвлөгөө
+  const z = v => v > cap ? ["🔴", "хуулийн хязгаараас дээш — аюултай"] : v > tgt ? ["🟠", "хязгаарт ойр — анхаарах"] : v > 40 ? ["🟡", "хүлээн зөвшөөрөгдөх"] : ["🟢", "харьцангуй эрүүл"];   // бүс
+  const dn = act.find(r => r.year === now.year), d0 = D.find(r => r.year === pk.year);   // оргил ба одоо
+  const gdpG = d0 && dn && d0.gdp ? dn.gdp / d0.gdp : null, debtG = d0 && dn && d0.gov_debt ? dn.gov_debt / d0.gov_debt : null;   // өсөлтийн харьцаа
+  el.innerHTML = `<div class="box" style="margin-top:8px;font-size:14px;line-height:1.6;border-left:4px solid var(--acc)">
+    <b>🔵 Цэнхэр тасархай шугам гэж юу вэ?</b> <b>Өр / ДНБ % = Засгийн газрын өр ÷ улсын нэг жилийн нийт «орлого» (ДНБ) × 100.</b> Өөрөөр хэлбэл улс <b>нэг жилийн бүх үйлдвэрлэлээрээ</b> өрийнхөө хэдэн хувийг даахыг харуулна. Айлын жишээ: жилд 10 сая олдог айл 4 сая өртэй бол 40%.
+    <div style="margin:6px 0"><b>Яагаад хувиар харах вэ?</b> Өр төгрөгөөр жил бүр өсдөг (улаан, ногоон шугамтай адил), гэхдээ эдийн засаг ч томордог. Өр эдийн засгаас <b>удаан</b> өсвөл хувь <b>буурна</b> — энэ нь сайн: өрийг даах чадвар сайжирч байна гэсэн үг.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${[[cap + 1, `>${cap}%`], [tgt + 1, `${tgt}–${cap}%`], [41, `40–${tgt}%`], [30, "<40%"]].map(([v, l]) => `<span class="tag">${z(v)[0]} ${l}: ${z(v)[1]}</span>`).join("")}</div>
+    <ul style="margin:4px 0;padding-left:20px">
+      <li><b>${pk.year}</b> онд <b>${fmt(pk.debt_gdp, 1)}%</b> — хамгийн өндөр ${z(pk.debt_gdp)[0]}${pk.year === "2016" ? " (2016 оны эдийн засгийн хямрал: түүхий эдийн үнэ унаж, төгрөг суларч, өр огцом өссөн)" : ""}.</li>
+      <li><b>${now.year}</b> онд <b>${fmt(now.debt_gdp, 1)}%</b> ${z(now.debt_gdp)[0]} ${z(now.debt_gdp)[1]}${debtG && gdpG ? ` — ${pk.year}–${now.year} онд өр ${fmt(debtG, 1)} дахин өссөн ч эдийн засаг ${fmt(gdpG, 1)} дахин томорсон тул хувь буурсан` : ""}.</li>
+      ${pl && pl.year !== now.year ? `<li><b>${pl.year}</b> (${KIND[pl.kind] || pl.kind}): ≈${fmt(pl.debt_gdp, 1)}% — сайтын тооцоо (өр + алдагдал, ДНБ-ий таамаг).</li>` : ""}
+      <li>Улаан тасархай = хуулийн дээд хязгаар ${cap}%, шар тасархай = Засгийн газрын зорилт ${tgt}%. Шугам эдгээрээс доош байвал хуулийн хүрээнд байна.</li></ul>
+    <div class="sub" style="font-size:12px">⚠ Хувь бага байгаа ч өрийн ихэнх нь долларт тул төгрөг суларвал хувь хурдан өсөж болно (2016, 2020 оныг харна уу). Эх сурвалж: ҮСХ, Сангийн яам; хязгаар: Төсвийн тогтвортой байдлын тухай хууль, Төсвийн тогтвортой байдлын зөвлөлийн дүгнэлт.</div></div>`;
+}
 function renderState(sel) {
   const S = AN?.state; if (!S) return;
   // Гэрлэн дохионы картууд
@@ -3080,7 +3101,9 @@ function renderState(sel) {
   if (!sel) eventChart("st-chart", "st-ev", yrs, [
     {name: "Орлого, их наяд ₮", y: R.map(x => x.revenue ? x.revenue / 1e6 : null), color: "var(--good)"},
     {name: "Зарлага, их наяд ₮", y: R.map(x => x.expenditure ? x.expenditure / 1e6 : null), color: "var(--bad)"},
-    {name: "Өр / ДНБ %", y: R.map(x => x.debt_gdp), color: "var(--acc)", axis: "r", dash: "5 4"}], [], "2012", "их наяд ₮", "%");
+    {name: "Засгийн газрын өр, эдийн засгийн хэмжээний (ДНБ) %", y: R.map(x => x.debt_gdp), color: "var(--acc)", axis: "r", dash: "5 4"}], [], "2012", "их наяд ₮", "%",
+    {rLines: [{v: S.rules?.debt_gdp_legal_cap || 60, label: `хуулийн дээд хязгаар ${S.rules?.debt_gdp_legal_cap || 60}%`, color: "var(--bad)"}, {v: S.rules?.debt_gdp_max || 50, label: `ЗГ-ын зорилт ${S.rules?.debt_gdp_max || 50}% (2027–28)`, color: "#d97706"}]});   // хязгаарын шугам
+  if (!sel) stChartNote(R, S.rules || {});                                  // өр/ДНБ-ий энгийн тайлбар
   // Бүтэц
   $("st-fy").textContent = S.fy;
   renderStruct(); try { renderSubs(); } catch (e) { console.error(e); }   // татаас хүлээн авагчид
