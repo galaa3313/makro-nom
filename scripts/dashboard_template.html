@@ -3766,12 +3766,28 @@ function simCorr(a, b, N) {                                                // a-
   return sx && sy ? sxy / Math.sqrt(sx * sy) : null;                       // корреляц
 }
 const simBest = (a, b) => { let best = null; if (!a || !b) return null; for (let N = 0; N <= 12; N++) { const r = simCorr(a, b, N); if (r != null && (!best || r > best.r)) best = {N, r}; } return best; };   // хамгийн нягт хоцрогдол 0–12
+function simLagPlain() {                                                  // «Хоцрогдол» гэж юу вэ — энгийн үгээр, бодит тоон жишээтэй (Galaa-гийн хүсэлт)
+  const C = AN?.fuel_cpi_canon || {}, F = AN?.fuel_cpi || {}, G = F.groups || {}, fd = G["Хүнс"] || {}, all = G["Нийт инфляц"] || {};   // загварын тоонууд
+  const TD = (FP()?.top_dz || []).filter(t => t.beta_mix != null && t.beta_mix > 0).slice(0, 3);   // хамгийн мэдрэмтгий 3 бараа
+  const lagT = n => !n ? "тэр сардаа" : n + " сарын дараа";                // хоцрогдлын үг
+  return `<div class="box" style="font-size:14px;line-height:1.6;margin:8px 0 12px;border-left:4px solid var(--acc)">
+    <b>🎯 Энэ хэсэг юуг харуулдаг вэ?</b> Шатахуун үнэтэй болоход дэлгүүрийн бараа <b>хэзээ, хэдэн хувиар</b> үнэтэй болдгийг.<br>
+    <b>Хоцрогдол = шатахуун өссөнөөс бараа үнэтэй болох хүртэлх хугацаа.</b> Яагаад шууд биш вэ? Ачааны машинууд тарифаа шинэчлэх, дэлгүүр хуучин үнээр авсан нөөцөө зарж дуусгах, үйлдвэр шинэ зардлаа үнэдээ суулгах хооронд хэсэг хугацаа өнгөрдөг.
+    <div style="margin:8px 0 4px"><b>📐 Дүрэм:</b> шатахуун X% өсөх × мэдрэмж (β) = тухайн барааны үнэ ≈ X × β % өсөх, хоцрогдлын дараа.</div>
+    <b>🧮 Жишээ (сайтын загвараас):</b><ul style="margin:4px 0 6px;padding-left:20px">
+      <li>Дизель, бензин <b>хоёулаа 10%</b> өсвөл → нийт инфляц ≈ <b>+${fmt(C.both10, 1)} пункт</b>, ~${C.lag || 1} сарын дараа. (Зөвхөн дизель 10% → +${fmt(C.dz10, 1)}, зөвхөн бензин 10% → +${fmt(C.ai10, 1)} пункт.)</li>
+      ${TD.map(t => `<li>${esc(t.name)}: шатахуун 10% өсвөл ≈ <b>${sgn(10 * t.beta_mix, 1)}%</b> үнэтэй болох хандлагатай, ${lagT(t.lag)}.</li>`).join("")}
+      ${F.dz_yoy != null && fd.part_dz != null ? `<li><b>Одоо:</b> дизель 1 жилд <b>${sgn(F.dz_yoy, 1)}%</b> өссөн (${esc(F.yoy_period || "")}, сарын дундаж). Хүнсний инфляц ${fmt(fd.now, 1)}% байгаагийн ≈<b>${fmt(fd.part_dz, 1)} пункт</b> нь дизельтэй холбоотой${fd.lag != null ? ` (хүнсэнд ${lagT(fd.lag)} нөлөөлдөг)` : ""}; нийт инфляц ${fmt(all.now, 1)}%-ийн ≈${fmt((all.part_dz || 0) + (all.part_ai || 0), 1)} пункт нь шатахуунтай холбоотой.</li>` : ""}</ul>
+    <b>👀 Графикийг яаж харах:</b> тасархай шугам = шатахуун, хатуу шугам = инфляц. Доорх гулсуурыг хөдөлгөж шатахууны шугамыг баруун тийш (ирээдүй рүү) N сараар шилжүүлэхэд хоёр шугамын оргил, уналт давхцах N = хоцрогдол.
+    <div class="sub" style="margin-top:6px">⚠ Энэ бол өнгөрсөн 13 жилийн статистик хамаарал, баталгаа биш. Хүнсний үнэд ургац, улирал, ханш бас нөлөөлнө. R² (0–1, хамаарал хэр бат вэ) бага бол — жишээ нь ${TD[0] ? esc(TD[0].name) + " " + fmt(TD[0].r2, 2) : "—"} — хамаарал сул, зөвхөн чиг хандлага гэж уншина.</div></div>`;
+}
 function simLagInit() {                                                    // хоцрогдлын картыг бэлдэнэ
   const S = simSeries(), el = $("sim-lag"); if (!S) { el.innerHTML = `<h2>⏱ 3. Шатахуун ба инфляц: хэдэн сарын хоцрогдолтой вэ?</h2><p class="sub">Цувааны өгөгдөл хараахан бэлэн болоогүй байна.</p>`; return; }   // өгөгдөлгүй бол
   if (SIM.shift == null) SIM.shift = simBest(S.dz_yoy, S.cpi || S.food)?.N ?? 3;   // анхдагч = цувааны хамгийн нягт хоцрогдол
   const gk = Object.keys(S.goods || {}), GN = Object.fromEntries((AN?.goods || []).concat(FP()?.goods || []).map(g => [g.key, g.name]));   // бараа сонгох жагсаалт
   el.innerHTML = `<h2>⏱ 3. Шатахуун ба инфляц: хэдэн сарын хоцрогдолтой вэ?</h2>
     <p class="sub">Дизель, АИ-92-ын үнийн жилийн өсөлтийг инфляц, хүнсний үнийн өсөлттэй нэг график дээр. Гулсуураар шатахууны шугамыг баруун тийш (ирээдүй рүү) шилжүүлж, хэдэн сарын дараа инфляц дагадгийг нүдээр шалгаарай.</p>
+    ${simLagPlain()}
     <div class="simrng"><label for="sim-sh"><b>Шатахууныг <span id="sim-shv">${SIM.shift}</span> сараар урагшлуулах</b></label><input type="range" id="sim-sh" min="0" max="12" step="1" value="${SIM.shift}">
       ${gk.length ? `<select id="sim-gd" class="btn" style="max-width:100%"><option value="">+ Бараа нэмэх…</option>${gk.map(k => `<option value="${esc(k)}">${esc(GN[k] || k)}</option>`).join("")}</select>` : ""}</div>
     <div id="sim-lc"></div><div class="legend" id="sim-lc-leg"></div>
