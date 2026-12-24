@@ -55,6 +55,10 @@ jobs:
       - name: Шатахууны жишиг үнэ (Шунхлай)
         run: python scripts/fuel_company_fetch.py $(grep -q "web.archive.org" data/fuel_shunkhlai.csv 2>/dev/null || echo --wayback) || echo "Шунхлайн үнэ алдаатай"
 
+      # 4-3. Монголбанкны бодлогын хүүний түүх → data/policy_rate.json (алдаа гарвал зогсохгүй; Galaa 2026-12-24 зөвшөөрсөн)
+      - name: Бодлогын хүү (Монголбанк)
+        run: python scripts/policy_rate_fetch.py || echo "бодлогын хүү алдаатай"
+
       # 4а. Дохио: ханш, нөөц, хүү өөрчлөгдвөл ба бондын хугацаа/мэдээ → Telegram + data/alerts.json
       - name: Дохио
         env:
