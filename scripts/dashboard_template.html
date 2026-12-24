@@ -4429,7 +4429,7 @@ function renderDebt(X) {
   const W = [["Компани хоорондын зээл", E["Direct investment: Intercompany lending"], "Гадаадын эзэнтэй компани (жишээ нь Оюу толгой) толгой компаниасаа авсан зээл — компани өөрөө төлнө."],
     ["Засгийн газар", E["General government"], `Бонд, олон улсын байгууллагын зээл — улсын төсөв төлнө. 🔗 Энэ бол ① Засгийн газрын өрийн (${fmt(G.Total / 1000, 2)} их наяд ₮) <b>гадаад хэсэг</b>: Сангийн яамны тоогоор ${fmt(G["General government foreign debt1"] / 1000, 2)} их наяд ₮ ≈ ${fmt(G["General government foreign debt1"] / usd, 2)} тэрбум $. Дотоод өр ${fmt(G["General government domestic debt"] / 1000, 2)} их наяд ₮ энд орохгүй (Монголд, төгрөгөөр). ≈${fmt(G["General government foreign debt1"] / usd - E["General government"] / 1000, 1)} тэрбум $-ын зөрүү нь аргачлалын ялгаа байж болно: гадаад өрийн статистик зөвхөн гадаадын эзэмшигчийн хэсгийг тоолдог (Монголын банкны худалдан авсан бонд орохгүй), ханшийн огноо өөр.`], ["Бусад компаниуд", E["Other sectors"], "Уул уурхай, худалдааны компаниудын гадаад зээл, бонд — компани өөрөө."],
     ["Арилжааны банкууд", E["Deposit-taking corporations, except the Central Bank"], "Банкуудын гадаад бонд, эх үүсвэр — банк өөрөө."], ["Монголбанк", E["Central Bank"], "Хятадын төв банктай хийсэн своп г.м."]];
-  const ext = {n: "Улсын нийт гадаад өр", v: E.Total, yoy: X.ext_yoy, note: "Төр + банк + компаниуд гадаадад өртэй дүн (доллараар). Ихэнхийг компаниуд өөрсдөө төлнө.", c: W.map(([n, v, note]) => ({n, v, note, ...extNamed(n, v, G, usd)}))};   // сектор бүрийг нэрээр нь задлана
+  const ext = {n: "Улсын нийт гадаад өр", v: E.Total, yoy: X.ext_yoy, note: "Төр + банк + компаниуд гадаадад өртэй дүн (доллараар). Ихэнхийг компаниуд өөрсдөө төлнө.", c: W.map(([n, v, note]) => ({n, v, note, ...extNamed(n, v, G, usd, X)}))};   // сектор бүрийг нэрээр нь задлана
   const rep = X.repay["Principal payment"] + X.repay["Interest payment"];
   const qp = String(X.period).match(/^(\d{4})-(\d)$/), qTxt = qp ? `${qp[1]} оны ${["I", "II", "III", "IV"][qp[2] - 1]} улирлын эцэс` : X.period;   // «2026-3» = 3-р улирал
   $("fin-debt").innerHTML = `<p class="sub">${esc(qTxt)} · Сангийн яам, Монголбанк, ҮСХ · хавтан дээр дарж задлана</p>
@@ -4557,16 +4557,22 @@ function depExplain(D) {
 
 // ===== Гадаад өрийг компани/байгууллагын нэрээр (зөвхөн нээлттэй эх сурвалж: бонд, жилийн тайлан) =====
 // Монголбанк компани тус бүрийн гадаад өрийг нийтэд гаргадаггүй → нэрээр мэдэгдэхийг жагсааж, үлдсэнийг «⚠ нэрээр задлаагүй» гэнэ
-function extNamed(sec, tot, G, usd) {
-  const L = (AN?.bonds?.list || []).filter(b => !b.paid && (b.outstanding || b.amount));   // үлдэгдэлтэй бондууд
+function extNamed(sec, tot, G, usd, X) {
+  const L = (AN?.bonds?.list || []).filter(b => b.outstanding > 0 || (!b.paid && b.amount));   // үлдэгдэлтэй бондууд
   const bnd = b => ({n: `${b.issuer} — ${b.name}`, v: b.outstanding || b.amount, note: `Гадаад бонд${b.maturity ? `, ${b.maturity.slice(0, 4)} онд төлөгдөнө` : ""}${b.coupon ? `, хүү ${fmt(b.coupon, 2)}%` : ""}. ${b.outstanding && b.outstanding !== b.amount ? `Гаргасан ${fmt(b.amount)} сая $, үлдэгдэл ${fmt(b.outstanding)} сая $. ` : "Гаргасан дүнгээр (үлдэгдэл нь өөр байж болно). "}Эх сурвалж: <a href="${safeHref(b.src)}" target="_blank" rel="noopener">гаргагч / бирж</a>.`});   // бонд → мөр
   const rest = (c, why) => { const s0 = c.reduce((a, x) => a + x.v, 0); if (tot - s0 > 0.5) c.push({n: "Бусад — нэрээр задлаагүй", v: tot - s0, stop: why, note: why}); return c; };   // үлдэгдэл мөр
   const W1 = "Компани тус бүрийн гадаад зээлийг Монголбанк нийтэд нэрээр нь гаргадаггүй (банкны нууц). Нээлттэй мэдээлэл: биржид бүртгэлтэй бонд, компанийн жилийн тайлан.";
-  if (sec === "Засгийн газар") {                                           // ① ЗГ-ын өрийн бонд, зээл (Сангийн яам)
-    const k = tot / (G["General government foreign debt1"] / usd * 1000);       // статистикийн зөрүүг хуваарилах харьцаа
-    return {c: [{n: "Гадаад бонд (Евробонд, Самурай г.м.)", v: G["Debt securities"] / usd * 1000 * k, note: "«Номад», «Гэрэгэ», «Хуралдай» г.м. — нэг бүрийг доорх «📜 Гадаад бонд» хэсгээс харна."},
-      {n: "Олон улсын байгууллага, улсуудын зээл", v: G.Loans / usd * 1000 * k, note: "АХБ, Дэлхийн банк, ОУВС, Япон (JICA), Хятад, Солонгос г.м. Хүү бага, хугацаа урт."}],
-      why: "Сангийн яамны бонд/зээлийн харьцаагаар хуваав (статистикийн нийт дүнд тааруулсан)."};
+  if (sec === "Засгийн газар") {                                           // ① ЗГ-ын гадаад өр: бонд бүр + зээлдүүлэгч бүр
+    const GB = (AN?.bonds?.list || []).filter(b => b.type === "gov" && b.outstanding > 0).sort((a, b) => (a.maturity || "").localeCompare(b.maturity || ""));   // үлдэгдэлтэй ЗГ-ын бонд (төлөх дарааллаар)
+    const bS = GB.reduce((a, b) => a + b.outstanding, 0), lV = Math.max(tot - bS, 0);   // бондын нийлбэр, үлдсэн нь зээл
+    const CR = X?.creditors, crT = CR ? CR.groups.reduce((a, g) => a + g.c.reduce((x, r) => x + r[1], 0), 0) : 0;   // зээлдүүлэгчийн хүснэгт, нийлбэр
+    const grp = CR ? CR.groups.map(g => ({n: g.n, v: lV * g.c.reduce((x, r) => x + r[1], 0) / crT, est: true,   // бүлэг (олон талт / хоёр талт)
+      note: `${fmt(100 * g.c.reduce((x, r) => x + r[1], 0) / crT, 0)}% · ${g.c.length} зээлдүүлэгч`,
+      c: g.c.map(([n, v, note]) => ({n, v: lV * v / crT, est: true, stop: "Төсөл тус бүрийн зээлийн гэрээ: Сангийн яамны «Гадаад зээлийн төслүүд» жагсаалт, legalinfo.mn (УИХ-ын соёрхон баталсан гэрээ).", note: `${note} Сангийн яамны ${CR.period.slice(0, 4)} оны II улирлын тоо ${fmt(v, 1)} тэрбум ₮ (${fmt(100 * v / crT, 1)}%).`}))})) : null;
+    return {why: CR ? "Бонд = гаргагч бүрийн үлдэгдэл; зээл = нийт дүнгээс бондыг хассан үлдэгдлийг Сангийн яамны зээлдүүлэгчийн бүтцээр хуваав (тооцоо)." : null, c: [
+      {n: "Гадаад бонд (Чингис хаан цуврал)", v: bS, note: "Дэлхийн хөрөнгө оруулагчдад зарсан, доллараар. Хүү 3.5–8.65%, хугацаа дуусахад нэг дор төлнө.", c: GB.map(b => ({n: b.name, v: b.outstanding, when: b.maturity,
+        note: `Хүү ${fmt(b.coupon, 3)}% · ${b.maturity} төлнө · гаргасан ${fmt(b.amount)} сая $. ${esc(b.purpose_detail || b.use || "")}`, stop: "Бондын дэлгэрэнгүй (хэн гаргасан, хэрхэн төлсөн): «📜 Гадаад бонд» хэсэг."}))},
+      {n: "Гадаад зээл (олон улсын байгууллага, улсууд)", v: lV, est: !!CR, note: `Хүү бага (0.01–3%), 20–40 жилд хэсэгчлэн төлнө. ${CR ? `Зээлдүүлэгчээр: Сангийн яам, ${CR.period} (<a href="${safeHref(CR.src)}" target="_blank" rel="noopener">товхимол</a>). ${esc(CR.note)}` : ""}`, ...(grp ? {c: grp} : {stop: "Зээлдүүлэгчийн задаргаа: Сангийн яамны өрийн статистикийн товхимол."})}]};
   }
   if (sec === "Арилжааны банкууд") return {c: rest(L.filter(b => b.type === "bank").map(bnd).sort((a, b) => b.v - a.v), W1 + " Банкны бусад гадаад эх үүсвэр (гадаадын банкны зээл, харилцагчийн доллар) энд орно.")};
   if (sec === "Бусад компаниуд") {

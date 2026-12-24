@@ -816,7 +816,11 @@ def _ext_hist():
         if "Total" in row:
             out.append(row)
     return out
-FIN["debt"]["ext_hist"] = _ext_hist()                                   # графикт: он бүрийн гадаад өр сектороор
+FIN["debt"]["ext_hist"] = _ext_hist()
+try:                                                                    # ЗГ-ын гадаад зээл зээлдүүлэгчээр (Сангийн яамны товхимол)
+    FIN["debt"]["creditors"] = json.load(open(os.path.join(D, "gov_creditors.json"), encoding="utf-8"))
+except Exception:                                                       # файл алга бол алгасна
+    pass                                   # графикт: он бүрийн гадаад өр сектороор
 # 10.6 Нэгдсэн төсөв (оны эхнээс өссөн дүн)
 rv = ser("budget_rev", "Reporting period · Total revenue and grants")
 ex_ = ser("budget_exp", "Reporting period · Total expenditure and net lending")
