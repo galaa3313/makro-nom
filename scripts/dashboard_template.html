@@ -178,6 +178,11 @@
   #pr-filter>.btn.pri,#adv-filter>.btn.pri,#bond-filter>.btn.pri,#le-lv>.btn.pri,#gl-cat>.btn.pri,#soc-pick>.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--card)}   /* шүүлтүүрийн сонгосон = хар */
   .sortbar{display:flex;gap:6px;align-items:center;margin:var(--s2) 0;font-size:var(--f13)} .sortbar .lbl{color:var(--mut)}   /* эрэмбийн мөр */
   .jump{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:var(--s2) 0 var(--s3);padding-bottom:2px;scrollbar-width:none} .jump button{flex:0 0 auto}   /* хэсгийн чип мөр */
+  @media(min-width:700px){.jump{flex-wrap:wrap;overflow:visible}}   /* компьютер дээр чипүүд мөр шилжиж бүгд харагдана */
+  .sc-w{position:relative} .sc-w.sc-r>.sc-in{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}   /* баруун талд нуугдсан зүйл байвал бүдгэрэлт */
+  .sc-w.sc-l>.sc-in{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)} .sc-w.sc-l.sc-r>.sc-in{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}   /* хоёр талд */
+  .sc-b{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:none;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.15)}   /* гүйлгэх сум товч */
+  .sc-b.l{left:-4px} .sc-b.r{right:-4px} .sc-w.sc-l>.sc-b.l,.sc-w.sc-r>.sc-b.r{display:block}   /* нуугдсан тал руу л харагдана */
   .stg{margin:var(--s3) 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 12px 8px;scroll-margin-top:110px}   /* #29: Улсын санхүүгийн бүлэг */
   .stg-h{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:10px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}   /* бүлгийн толгой (товч) */
   .stg-ti{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .stg-ti b{font-size:17px}   /* гарчиг + тайлбар */
@@ -921,7 +926,7 @@
   <div class="card">
     <div class="exrow"><label>Өгөгдөл<select id="ex-ds"></select></label></div>
     <div class="exrow" id="ex-dims"></div>
-    <div class="btns"><button class="btn pri" id="ex-add">+ Графикт нэмэх</button><button class="btn" id="ex-clear">Цэвэрлэх</button>
+    <div class="btns"><button class="btn pri" id="ex-add" title="Одоогийн цувааг үлдээгээд өөр сонголттой харьцуулна">📌 Харьцуулахаар үлдээх</button><button class="btn" id="ex-clear">Харьцуулалтыг арилгах</button>
       <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ex-fc" checked> Таамаг харуулах</label>
       <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ex-idx"> Индекс (эхлэл=100)</label>
       <button class="btn" id="ex-dl">⬇ CSV</button></div>
@@ -2149,6 +2154,18 @@ function renderSubs(y) {
     const x = el.querySelector(`[data-subx="${r.dataset.subrow}"]`); if (x) x.style.display = x.style.display === "none" ? "" : "none"; });   // дэд жагсаалт нээх/хаах
   el.querySelectorAll("[data-coreg]").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); coDetail(a.dataset.coreg, a.dataset.conm); });   // Шилэн дансны задаргаа
 }
+
+// ----- Хажуу тийш гүйлгэдэг мөрөнд «цааш нь байна» дохио: бүдгэрэлт + ‹ › товч (Galaa: «ард юм байгаа юу, гүйлгэж үзэж болох уу») -----
+function scrollCue(el) {
+  if (!el || el.parentElement?.classList.contains("sc-w")) return;          // нэг удаа л ороох
+  const w = document.createElement("div"); w.className = "sc-w"; el.parentNode.insertBefore(w, el); w.appendChild(el); el.classList.add("sc-in");   // ороох хайрцаг
+  const mk = (c, t) => { const b = document.createElement("button"); b.type = "button"; b.className = "sc-b " + c; b.textContent = t; b.setAttribute("aria-label", c === "l" ? "Зүүн тийш гүйлгэх" : "Баруун тийш гүйлгэх"); b.onclick = () => el.scrollBy({left: (c === "l" ? -1 : 1) * el.clientWidth * 0.7, behavior: "smooth"}); w.appendChild(b); };   // сум товч
+  mk("l", "‹"); mk("r", "›");                                              // хоёр сум
+  const upd = () => { const ov = el.scrollWidth > el.clientWidth + 2; w.classList.toggle("sc-l", ov && el.scrollLeft > 2); w.classList.toggle("sc-r", ov && el.scrollLeft + el.clientWidth < el.scrollWidth - 2); };   // аль талд нуугдсан байгааг шалгана
+  el.addEventListener("scroll", upd, {passive: true}); new ResizeObserver(upd).observe(el); new MutationObserver(upd).observe(el, {childList: true}); upd();   // гүйлгэх, хэмжээ, агуулга өөрчлөгдөхөд
+}
+function scrollCueAll() { document.querySelectorAll(".jump,.qq").forEach(scrollCue); }   // чип мөрүүдэд (наалттай цэсийг ороохгүй — sticky эвдэрнэ)
+document.addEventListener("DOMContentLoaded", scrollCueAll); setTimeout(scrollCueAll, 1500);   // ачаалсны дараа (JS бөглөсөн мөрүүд орсны дараа дахин)
 var STRUCT_ROWS = {};                                                      // картын мөрүүд (задлахад)
 let locSort = ["exp", -1];
 function renderLocal() {
@@ -2548,16 +2565,34 @@ async function exLoad(name) {                                             // JSO
   try { const r = await fetch("data/explorer/" + name + ".json"); if (!r.ok) throw new Error(r.status); EX.cache[name] = await r.json(); $("ex-status").textContent = ""; return EX.cache[name]; }
   catch (e) { $("ex-status").textContent = "⚠ Өгөгдөл ачаалж чадсангүй (" + e.message + "). GitHub Pages хувилбар дээр нээж үзнэ үү."; return null; }
 }
-$("ex-ds").innerHTML = EXDS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("");
+const EXGRP = [["💲 Үнэ, инфляц", /^(prices|livestock_prices|crop_prices|cpi_groups|weekly_ub|weekly_aimag|ppi_)/], ["💼 Цалин, ажил эрхлэлт", /^(wages_|labour_main|unemp_)/],   // ангилал: нэр → өгөгдлийн түлхүүрийн хэв
+  ["🏠 Орон сууц, ипотек", /^(house_|mb_mortgage)/], ["🏦 Хүү, зээл, мөнгө", /^(loan_rates|loans_class|mb_)/], ["🌐 Өр", /^(gov_debt|ext_debt)/],
+  ["👥 Хүн ам", /^(pop_|households|births|deaths|natural_rate|migration|life_exp|dependency|density)/], ["👛 Өрх, амьжиргаа", /^(hh_|min_subsist)/], ["🏛 Төсөв", /^(budget_|local_)/]];
+const exGrp = k => (EXGRP.find(([, re]) => re.test(k)) || ["Бусад"])[0];      // түлхүүрийн ангилал
+const exLbl = l => l.replace(/^[^\p{L}\d(]+/u, "");                         // эхний эможийг хасна (ангиллын гарчигт байгаа)
+$("ex-ds").innerHTML = [...new Set(EXDS.map(([k]) => exGrp(k)))].map(g => `<optgroup label="${esc(g)}">${EXDS.filter(([k]) => exGrp(k) === g).map(([k, l]) => `<option value="${k}">${esc(exLbl(l))}</option>`).join("")}</optgroup>`).join("");   // ангиллаар бүлэглэсэн жагсаалт
 async function exPick(name) {
   const d = await exLoad(name); if (!d) return; EX.ds = d;
   $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(exT(dm))}<select data-i="${i}">${d.dimValues[i].map(v => `<option value="${esc(v)}">${esc(exT(v))}</option>`).join("")}</select></label>`).join("");
   // Анхны сонголт: Улаанбаатар + бензин гэх мэт ухаалаг утга
   $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|Gasoline|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
 }
-$("ex-ds").onchange = () => exPick($("ex-ds").value);
+$("ex-ds").onchange = async () => { await exPick($("ex-ds").value); exLive(); };   // өгөгдөл солиход шууд зурна
+$("ex-dims").addEventListener("change", () => exLive());                     // шүүлтүүр солиход шууд зурна (товч дарах шаардлагагүй)
 const freqOf = t => /^\d{4}-\d{2}-\d{2}$/.test(t) ? 52 : /^\d{4}-\d{2}$/.test(t) ? 12 : /^\d{4}-\d$/.test(t) ? 4 : 1;   // долоо хоног/сар/улирал/жил
-$("ex-add").onclick = () => {
+function exLive() {                                                       // одоогийн сонголтыг «шууд» цуваа болгон зурна
+  const d = EX.ds; if (!d) return;
+  const k = [...$("ex-dims").querySelectorAll("select")].map(s => s.value);   // сонгосон утгууд
+  const s = d.series.find(x => x.k.every((v, i) => v === k[i]));            // тохирох цуваа
+  EX.sel = EX.sel.filter(x => !x.live);                                     // өмнөх шууд цувааг солино (тогтоосныг үлдээнэ)
+  if (!s) { $("ex-status").textContent = "Энэ хослолд өгөгдөл алга. Өөр сонголт хийнэ үү."; exDraw(); return; }
+  $("ex-status").textContent = "";                                          // анхааруулгыг арилгана
+  if (EX.sel.length >= 5) EX.sel.shift();                                   // дээд тал нь 5 цуваа
+  EX.sel.push({name: d.title.split(" (")[0] + ": " + k.map(exT).join(" · "), unit: d.unit, times: d.times, v: s.v, src: d.source, key: k, live: true});   // шууд цуваа
+  exDraw();
+}
+$("ex-add").onclick = () => {                                               // одоогийн цувааг харьцуулахаар тогтооно
+  const L = EX.sel.find(x => x.live); if (L) { L.live = false; $("ex-status").textContent = "📌 Тогтоолоо. Одоо өөр сонголт хийвэл хажууд нь нэмэгдэж харьцуулна."; return; }   // тогтоох
   const d = EX.ds; if (!d) return;
   const k = [...$("ex-dims").querySelectorAll("select")].map(s => s.value);
   const s = d.series.find(x => x.k.every((v, i) => v === k[i]));
@@ -2567,7 +2602,7 @@ $("ex-add").onclick = () => {
     unit: d.unit, times: d.times, v: s.v, src: d.source, key: k});   // key: англи түлхүүр (загварын таамагтай тулгах)
   exDraw();
 };
-$("ex-clear").onclick = () => { EX.sel = []; exDraw(); };
+$("ex-clear").onclick = () => { EX.sel = []; exLive(); };                  // тогтоосон цуваануудыг арилгаад одоогийн сонголтыг үлдээнэ
 $("ex-fc").onchange = exDraw; $("ex-idx").onchange = exDraw;
 function exForecast(times, v) {                                           // энгийн чигийн таамаг (лог)
   const f = freqOf(times[0]), pts = times.map((t, i) => [t, v[i]]).filter(p => p[1] != null && p[1] > 0);
@@ -2652,10 +2687,10 @@ $("ex-dl").onclick = () => {                                              // с�
 async function openExplorer(name) {                                       // бусад табаас судлаач руу шилжих
   exInit = true;                                                          // анхны «үнэ» ачаалалт давхцахгүй байх
   document.querySelector('.tab[data-p="ex"]').click(); EX.sel = []; $("ex-ds").value = name;   // өмнөх цуваануудыг цэвэрлээд шинийг нэмнэ
-  await exPick(name); $("ex-add").click();                                  // сонгосон өгөгдлийг ачаалж графикт нэмнэ
+  await exPick(name); exLive();                                            // сонгосон өгөгдлийг шууд зурна                                  // сонгосон өгөгдлийг ачаалж графикт нэмнэ
 }
 let exInit = false;
-document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); $("ex-add").click(); });
+document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () => { if (exInit) return; exInit = true; await exPick("prices"); exLive(); });
 
 
 // ======================================================================
@@ -4418,7 +4453,7 @@ function stateJump() {
     ["stg-end", "🧭 Дүгнэлт ба эх сурвалж", "Зөвлөмж, аргачлал, хүснэгтийн код", false, ["st-recs-card", "st-src"]]];
   const setOpen = (g, on) => { g.classList.toggle("cl", !on); g.querySelector(".stg-h").setAttribute("aria-expanded", on); g.querySelector(".stg-tg").textContent = on ? "Хураах ▲" : "Нээх ▼";   // бүлгийг нээх / хураах
     if (on) setTimeout(() => { redrawLC(); collapseLong(); const e = $("bh"); if (e?._draw && e.offsetParent && g.contains(e)) e._draw(); }, 30); };   // нээгдэхэд графикийг жинхэнэ өргөнөөр дахин зурна
-  const anchor = J.nextSibling;                                             // бүлгүүдийг чип мөрийн дараа байрлуулна
+  const JW = J.closest(".sc-w") || J, anchor = JW.nextSibling;   // (гүйлгэх дохионы сав байвал түүний дараа)                                           // бүлгүүдийг чип мөрийн дараа байрлуулна
   G.forEach(([gid, title, desc, open, ids]) => {
     const els = ids.map(id => $(id)).filter(e => e && M.contains(e));      // байгаа картууд
     if (!els.length) return;                                                // хоосон бүлэг → алгасна
