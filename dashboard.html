@@ -3140,7 +3140,14 @@ function renderStruct(per) {
       <div class="sub" style="margin-top:4px">Мөрүүдийн нийлбэр ${bnT(sumRows)} = нийт ${bnT(R.v)} · мөр дээр дарж шат шатаар задлана</div></div>`;
   };
   const eq = T.rev.c?.[0];                                                  // тэнцвэржүүлсэн орлого
-  el.innerHTML = `<div class="st-per">${ks.map(k => `<button class="btn ${k === STP ? "pri" : ""}" data-stp="${k}">${esc(FT[k].label.replace(" он ", " "))}</button>`).join("")}</div>` +
+  const funds = (T.rev.c || []).slice(1).filter(c => c.v > 0), bal = eq ? eq.v - T.exp.v : null;   // заавал хадгалах сангууд, тэнцэл
+  const recon = eq ? `<div style="grid-column:1/-1;margin:4px 0 10px;padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid ${bal < 0 ? "var(--bad)" : "var(--good)"};font-size:14px;line-height:1.6">
+    <b>❓ Орлого (${bnT(T.rev.v)}) зарлагаас (${bnT(T.exp.v)}) их харагдаж байгаа ч яагаад ${bal < 0 ? "алдагдалтай" : "ашигтай"} вэ?</b><br>
+    Учир нь орлогын нэг хэсгийг хуулиар <b>заавал сангуудад хадгалдаг</b> — тэр мөнгийг төсөв зарцуулж болохгүй:
+    <div class="formula" style="margin:6px 0">${bnT(T.rev.v)} нийт орлого − ${bnT(T.rev.v - eq.v)} сангуудад (${funds.map(f => `${esc(f.n.replace(/ руу$/, ""))} ${fmt(f.v / 1000, 2)}`).join(" + ")} их наяд) = <b>${bnT(eq.v)}</b> зарцуулж болох орлого</div>
+    <div class="formula" style="margin:6px 0">Тэнцэл = ${bnT(eq.v)} зарцуулж болох орлого − ${bnT(T.exp.v)} зарлага = <b style="color:${bal < 0 ? "var(--bad)" : "var(--good)"}">${bnT(bal)}</b> → ${bal < 0 ? "<b>алдагдал</b>" : "<b>ашиг</b>"}</div>
+    <span class="sub">Айлын жишээ: цалингаасаа 10%-ийг заавал хүүхдийн хадгаламжид хийдэг айл «гарт орсон» мөнгөөр биш, үлдсэнээрээ л зарцуулалтаа хэмждэг. Улсын албан тэнцэл (Төсвийн тогтвортой байдлын хууль) энэ аргаар тооцогддог — сайт даяар ${bnT(bal)} гэж гарна.</span></div>` : "";
+  el.innerHTML = `<div class="st-per">${ks.map(k => `<button class="btn ${k === STP ? "pri" : ""}" data-stp="${k}">${esc(FT[k].label.replace(" он ", " "))}</button>`).join("")}</div>` + recon +
     side("rev", "⬇ Орлого (нэгдсэн төсөв, сангууд орно)", "var(--good)", eq ? `<br>үүнээс зарцуулж болох (тэнцвэржүүлсэн) орлого <b>${bnF(eq.v)}</b>, сангуудад хадгалсан <b>${bnF(T.rev.v - eq.v)}</b>` : "") +
     side("exp", "⬆ Зарлага (нэгдсэн төсөв)", "var(--bad)", eq ? `<br>Тэнцэл = тэнцвэржүүлсэн орлого − зарлага = <b>${bnF(eq.v - T.exp.v)}</b>` : "") +
     `<p class="sub" style="grid-column:1/-1;margin:6px 0 0">Эх сурвалж: ${esc(T.src)}. ${T.full ? "" : "Оны эхнээс өссөн дүн; «жилд %» = өмнөх оны ижил хугацаатай харьцуулсан. "}«Бусад (задлаагүй)» = эцэг дүн − ҮСХ-ны нийтэлсэн дэд дүнгүүд (тооцоолсон үлдэгдэл).</p>`;
