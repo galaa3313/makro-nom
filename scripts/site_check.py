@@ -383,6 +383,39 @@ async def tax_card_check(page, tabs, store):
         add("WARN", chk, f"шалгагч алдаа {type(e).__name__}: {str(e)[:120]}")# шалгагчийн алдаа → WARN
 
 
+async def worker_prices(browser, tabs, store):
+    """17. «Үнэ» хүснэгт: мөр бүрт «12 сарын дараа» ÷ «Одоо» − 1 = «Таамаг %» (±1 пп) байх ёстой — нэг суурь."""
+    chk = "17.prices-base"                                                   # шалгалтын нэр
+    ctx, page = await new_page(browser, DESK, "light")                      # тусдаа хуудас
+    try:
+        g = next((g for p, g in tabs if p == "prices"), None)                # «Үнэ» табын бүлэг
+        await goto_tab(page, "prices", g)                                    # табыг нээнэ
+        await page.wait_for_timeout(400)                                     # хүснэгт зурагдахыг хүлээнэ
+        rows = await page.evaluate("""()=>[...document.querySelectorAll('#pr-tab tr')].slice(1).map(tr=>{
+            const td=tr.querySelectorAll('td'); if(td.length<6) return null;            // толгой/дутуу мөр
+            const num=s=>{const m=String(s||'').replace(/−/g,'-').match(/-?[\\d,]+(\\.\\d+)?/); return m?parseFloat(m[0].replace(/,/g,'')):null;};   // эхний тоо
+            const now=num(td[1].querySelector('b')?.textContent ?? td[1].textContent);   // «Одоо» гол үнэ
+            return {n:td[0].textContent.trim().slice(0,40), now, fc:num(td[4].textContent), pct:num(td[5].textContent)};   // нэр, одоо, 12 сар, %
+        }).filter(Boolean)""")                                               # мөрүүд
+        bad, n = [], 0                                                       # зөрсөн мөрүүд, шалгасан тоо
+        for r in rows:
+            if r["now"] and r["fc"] is not None and r["pct"] is not None:    # гурвуулаа тоотой мөр
+                n += 1                                                       # тоолно
+                imp = (r["fc"] / r["now"] - 1) * 100                         # харагдах хоёр тооноос гарах %
+                if abs(imp - r["pct"]) > 1:                                  # 1 пп-ээс их зөрвөл
+                    bad.append(f"{r['n']}: {r['now']:,.0f}→{r['fc']:,.0f} = {imp:+.1f}% ≠ {r['pct']:+.1f}%")   # тайлбар
+        if bad:
+            add("FAIL", chk, f"{len(bad)}/{n} мөрөнд суурь зөрүүтэй: " + " | ".join(bad[:5]))   # FAIL
+        elif n:
+            add("PASS", chk, f"{n} мөр: «12 сарын дараа» ÷ «Одоо» = «Таамаг %» (±1 пп)")   # PASS
+        else:
+            add("WARN", chk, "«Үнэ» хүснэгтээс шалгах мөр олдсонгүй")       # хоосон
+    except Exception as e:
+        add("WARN", chk, f"шалгагч алдаа: {type(e).__name__}: {str(e)[:120]}")   # шалгагчийн алдаа → WARN
+    finally:
+        await ctx.close()                                                    # хуудсыг хаана
+
+
 async def worker_drill(browser, tabs, store):
     """Компьютер дээр: задаргаа бүрийг рекурсив нээж, томьёо шалгана; pane-ийн томьёо, тайлбар толь."""
     ctx, page = await new_page(browser, DESK, "light")                      # тусдаа хуудас
@@ -1063,6 +1096,7 @@ async def main():
             worker_tabs(browser, tabs, DESK, "dark", "desk-dark", store),
             worker_tabs(browser, tabs, PHONE, "dark", "phone-dark", store),
             worker_drill(browser, tabs, store),
+            worker_prices(browser, tabs, store),                             # 17: «Үнэ» хүснэгтийн нэг суурь
         ]
         rs = await asyncio.gather(*[asyncio.wait_for(j, 100) for j in jobs], return_exceptions=True)  # бүгдийг зэрэг
         for r in rs:                                                         # ажилчин бүхэлдээ унасан бол
