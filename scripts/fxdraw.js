@@ -69,13 +69,15 @@
     ".fxd *{box-sizing:border-box}" +
     ".fxd-bar{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}" +
     ".fxd-bar button,.fxd-ov button{font:inherit;padding:5px 8px;border:1px solid var(--line,#c9d2dc);border-radius:7px;background:var(--card,#fff);color:inherit;cursor:pointer;white-space:nowrap}" +
-    ".fxd-bar button.on{background:var(--acc,#2563eb);border-color:var(--acc,#2563eb);color:#fff}" +
+    ".fxd-bar button.on{background:var(--acc,#2563eb);border-color:var(--acc,#2563eb);color:var(--on-acc,#fff)}" +   // R3: сонгосон товчны бичиг = --on-acc (бараан горимд бараан бичиг → ≥4.5:1)
+    ".fxd-bar button,.fxd-row button{min-height:32px}" +   // R3: товчны өндөр ≥32px
+    "@media (pointer:coarse){.fxd-bar button,.fxd-row button{min-height:38px;padding:7px 10px}}" +   // R3: хуруугаар дарах төхөөрөмжид ≥36px
     ".fxd-sep{width:1px;background:var(--line,#c9d2dc);margin:0 2px}" +
     ".fxd-wrap{position:relative;border:1px solid var(--line,#c9d2dc);border-radius:10px;overflow:hidden;background:var(--card,#fff)}" +
     ".fxd-wrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair}" +
     ".fxd-tip{position:absolute;pointer-events:none;background:var(--bg,#f4f6f9);border:1px solid var(--line,#c9d2dc);border-radius:6px;padding:3px 6px;display:none;white-space:nowrap;z-index:2}" +
     ".fxd-txt{position:absolute;z-index:3;display:none;width:160px;font:inherit;padding:3px 5px;border:1px solid var(--acc,#2563eb);border-radius:5px;background:var(--card,#fff);color:inherit}" +
-    ".fxd-fin{position:absolute;right:70px;top:8px;z-index:3;display:none;font:inherit;padding:5px 9px;border-radius:7px;border:0;background:var(--acc,#2563eb);color:#fff;cursor:pointer}" +
+    ".fxd-fin{position:absolute;right:70px;top:8px;z-index:3;display:none;font:inherit;padding:5px 9px;border-radius:7px;border:0;background:var(--acc,#2563eb);color:var(--on-acc,#fff);cursor:pointer;min-height:36px}" +   // R3: зам дуусгах товч — --on-acc бичиг, 36px
     ".fxd-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:6px}" +
     ".fxd-c{border:1px solid var(--line,#c9d2dc);border-radius:8px;padding:6px 8px;background:var(--card,#fff)}" +
     ".fxd-c b{display:block;font-size:14px}.fxd-mut{color:var(--mut,#6b7785)}" +
@@ -176,6 +178,7 @@
       C.line = g("--line", dark ? "#30363d" : "#d5dce4");                        // торны шугам
       C.acc = g("--acc", dark ? "#58a6ff" : "#2563eb");                          // онцлох өнгө
       C.mut = g("--mut", dark ? "#8b949e" : "#6b7785");                          // бүдэг текст
+      C.on = g("--on-acc", "#fff");                                              // R3: --acc дэвсгэр дээрх бичгийн өнгө (бараан горимд бараан)
       C.fut = "#f59e0b";                                                         // ирээдүйн зам (улбар шар)
       C.tr = "#8b5cf6";                                                          // тренд шугам (ягаан)
       C.hl = "#10b981";                                                          // хэвтээ шугам (ногоон)
@@ -302,10 +305,17 @@
       ctx.setLineDash(dash || []); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); // зурна
       ctx.setLineDash([]);                                                       // тасархайг буцаана
     }
+    function onCol(bg) {                                                         // R3: өнгөт дэвсгэр дээр уншигдах бичгийн өнгө (WCAG ≥4.5)
+      var m = /^#([0-9a-f]{6})$/i.exec(String(bg).trim()); if (!m) return C.on || "#fff";   // hex биш бол --on-acc
+      var n = parseInt(m[1], 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });   // шугаман RGB
+      var L = .2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2];                     // харьцангуй гэрэл
+      return (L + .05) / .05 > 1.05 / (L + .05) ? "#0b1220" : "#fff";            // бараан эсвэл цагаан — аль нь илүү ялгаатай
+    }
     function label(x, y, s, bg, fg, align) {                                     // тэнхлэгийн шошго (хайрцагтай)
       ctx.font = "11px system-ui,sans-serif";                                    // фонт
       var w = ctx.measureText(s).width + 8;                                      // өргөн
       var lx = align === "c" ? x - w / 2 : x;                                    // байрлал
+      lx = Math.max(0, Math.min(lx, W - w - 2));                                 // R3: шошго canvas-ын хүрээнээс (картаас) гарахгүй
       ctx.fillStyle = bg; ctx.fillRect(lx, y - 8, w, 16);                        // хайрцаг
       ctx.fillStyle = fg; ctx.textAlign = "left"; ctx.textBaseline = "middle";   // текстийн тохиргоо
       ctx.fillText(s, lx + 4, y);                                                // текст
@@ -404,8 +414,8 @@
         line(0, hover.y, PW, hover.y, C.mut, 1, [3, 3]);                         // хэвтээ
       }
       ctx.restore();                                                             // таслалтыг буцаана
-      alab.forEach(function (a) { label(PW + 1, a[0], a[1], a[2], "#fff"); });  // зурлагын тэнхлэгийн шошго
-      label(PW + 1, Y(lastV), fmtV(lastV), C.acc, "#fff");                       // сүүлийн утгын шошго
+      alab.forEach(function (a) { label(PW + 1, a[0], a[1], a[2], onCol(a[2])); });  // зурлагын тэнхлэгийн шошго (R3: дэвсгэрийн гэрлээс хамааран бичгийн өнгө)
+      label(PW + 1, Y(lastV), fmtV(lastV), C.acc, C.on);                         // сүүлийн утгын шошго (R3: --on-acc бичиг)
       if (hover && hover.x < PW && hover.y > TOP && hover.y < TOP + PH) {        // загалмайн шошго
         label(PW + 1, hover.y, fmtV(V(hover.y)), C.ink, C.card);                 // утга
         label(hover.x, TOP + PH + 11, fmtD(Tm(hover.x), MON), C.ink, C.card, "c"); // огноо
@@ -661,17 +671,17 @@
       var bx = el("div", "fxd-box");                                             // цонх
       ov.appendChild(bx); box.appendChild(ov);                                   // залгана
       bx.innerHTML = "<h3>📷 Зургаас таамаг — " + cur + "</h3>" +
-        "<div class='fxd-row'><input type='file' accept='image/*' data-k='file'> <span class='fxd-mut'>эсвэл Ctrl+V-ээр скриншот буулгана. Зураг зөвхөн таны төхөөрөмж дээр боловсруулагдана, хаашаа ч илгээгдэхгүй.</span></div>" +
+        "<div class='fxd-row'><input type='file' accept='image/*' data-k='file'> <span class='fxd-mut'>эсвэл Ctrl+V-ээр дэлгэцийн зургаа буулгана. Зураг зөвхөн таны төхөөрөмж дээр боловсруулагдана, хаашаа ч илгээгдэхгүй.</span></div>" +
         "<div class='fxd-step' data-k='step'></div>" +
         "<div class='fxd-row' data-k='inp' style='display:none'><span data-k='inl'></span><input data-k='val' inputmode='decimal' style='width:120px'><input data-k='date' type='date' style='display:none'><button type='button' data-k='ok'>Дараах ➜</button></div>" +
         "<div class='fxd-row' data-k='trc' style='display:none'><button type='button' data-k='mclick'>👆 Цэг дарж зурах</button><button type='button' data-k='mcolor'>🎨 Өнгөөр автомат мөрдөх</button><label>Өнгөний зөрүү <input type='range' min='10' max='160' value='70' data-k='tol'></label><button type='button' data-k='pop'>↶ Сүүлийн цэг</button><button type='button' data-k='clr'>Цэгүүдийг арилгах</button><label><input type='checkbox' data-k='anc'> Суурь ханштай тааруулах</label></div>" +
         "<div class='fxd-imgw'><canvas data-k='cv'></canvas></div>" +
-        "<div class='fxd-row'><button type='button' data-k='add' style='background:var(--acc,#2563eb);color:#fff;border:0'>✓ Графикт нэмэх</button><button type='button' data-k='restart'>⟲ Дахин эхлэх</button><button type='button' data-k='close'>✕ Хаах</button><span data-k='msg' class='fxd-mut'></span></div>"; // цонхны бүтэц
+        "<div class='fxd-row'><button type='button' data-k='add' style='background:var(--acc,#2563eb);color:var(--on-acc,#fff);border:0'>✓ Графикт нэмэх</button><button type='button' data-k='restart'>⟲ Дахин эхлэх</button><button type='button' data-k='close'>✕ Хаах</button><span data-k='msg' class='fxd-mut'></span></div>"; // цонхны бүтэц
       var q = function (k) { return bx.querySelector("[data-k='" + k + "']"); }; // элемент хайх
       var icv = q("cv"), ic = icv.getContext("2d");                              // зургийн canvas
       var S = { img: null, step: "img", p: [], d: [], pts: [], mode: "click", pend: null, data: null }; // цонхны төлөв
       var STEPS = {                                                              // алхам бүрийн заавар
-        img: "1️⃣ TradingView дээр зурсан таамгийнхаа скриншотыг оруулна (файл сонгох эсвэл Ctrl+V).",
+        img: "1️⃣ Өөр график дээр зурсан таамгийнхаа дэлгэцийн зургийг оруулна (файл сонгох эсвэл Ctrl+V).",   // R3: брэндийн нэргүй ерөнхий үг
         p1: "2️⃣ Зургийн <b>үнийн тэнхлэг</b> дээрх нэг тоон шошгон дээр дарна (жишээ нь 3,500) → утгыг бичнэ.",
         p2: "3️⃣ Үнийн тэнхлэгийн <b>өөр</b> (хол зайтай) тоон шошгон дээр дарна (жишээ нь 3,700) → утгыг бичнэ.",
         d1: "4️⃣ Зургийн <b>огнооны тэнхлэг</b> дээрх нэг огноон дээр дарна → огноог сонгоно.",

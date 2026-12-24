@@ -947,6 +947,10 @@ if lastm:
                  "interest": (INT_.get(py) or 0) * k_e if False else None,
                  "reserves_t": str(rvr.sort_values("time")["time"].iloc[-1]),   # P2-3: нөөцийн сүүлийн сар
                  "imports_usd": _imp12()})                                       # P2-3: сүүлийн 12 сарын импорт (сая $)
+    rows[-1].update(ytd_rev=rv_m[lastm], ytd_exp=ex_m.get(lastm), k_r=round(k_r, 4), k_e=round(k_e, 4), k_year=py)   # R2: оны эхнээс бодит гүйцэтгэл + оны эцэс рүү өсгөсөн коэффициент (өмнөх оны 12 сар ÷ ижил сар)
+    if isinstance(FIN.get("budget"), dict):                                    # R2: Мөнгө табын төсвийн хэсэгт оны эцсийн тооцоог ижил эх сурвалжаас холбоно
+        FIN["budget"]["fy_est"] = {"year": cy, "rev_bn": round(r26 / 1000), "exp_bn": round(e26 / 1000), "bal_bn": round((r26 - e26) / 1000),   # R2: оны эцсийн тооцоо, тэрбум ₮
+                                   "k_r": round(k_r, 4), "k_e": round(k_e, 4), "k_year": py, "ytd_month": lastm}   # R2: коэффициент ба суурь он
 # 2027: УИХ-аар батлагдсан төсөв
 bl_p = os.path.join(D, "budget_law.json")
 BL = json.load(open(bl_p, encoding="utf-8")) if os.path.exists(bl_p) else {"years": {}, "rules": {}}
@@ -1929,5 +1933,16 @@ try:
 except Exception as _e:
     print("19. Тендерийн анхаарах шинж алгасав:", _e)                          # алдаа гарвал бусад хэсгийг зогсоохгүй
 
+# D22: тайлбар өгүүлбэр доторх «-3.1» маягийн дефисийг жинхэнэ хасах тэмдэг «−» болгоно (огноо, URL, тоон мөрийг хөндөхгүй)
+_MINUS = re.compile(r"(^|[\s(«/])-(?=\d)")                                      # хоосон зай / хаалт / « -ын дараах дефис + цифр
+def _fix_minus(o):                                                                # бүх бүтцийг рекурсээр
+    if isinstance(o, dict):                                                       # толь
+        return {k: _fix_minus(v) for k, v in o.items()}                           # утга бүрийг
+    if isinstance(o, list):                                                       # жагсаалт
+        return [_fix_minus(v) for v in o]                                         # элемент бүрийг
+    if isinstance(o, str) and " " in o and re.search("[А-Яа-яЁёӨөҮү]", o):        # зөвхөн кирилл үсэгтэй өгүүлбэр (тоон мөр биш)
+        return _MINUS.sub(lambda m: m.group(1) + "−", o)                          # дефис → хасах
+    return o                                                                      # бусдыг хэвээр
+OUT = _fix_minus(OUT)                                                             # D22: бичихээс өмнө нэг удаа
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})
