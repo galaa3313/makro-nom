@@ -1014,7 +1014,10 @@ for y, v in sorted(BL["years"].items()):
         rows.append({"year": y, "kind": "approved", "revenue": v["revenue"] * 1e6, "expenditure": v["expenditure"] * 1e6, "balance": v["balance"] * 1e6,
                      "gdp": last["gdp"] * nom_g if last.get("gdp") else None, "capex": v.get("investment", 0) * 1e6,
                      "gov_debt": (last["gov_debt"] or 0) - v["balance"] * 1e6 if last.get("gov_debt") else None,     # өр ≈ өмнөх өр + алдагдал
-                     "approved": v.get("approved"), "src": _official_src(y, v.get("src")), "bond_limit_gov": v.get("bond_limit_gov"), "bond_limit_local": v.get("bond_limit_local")})
+                     "approved": v.get("approved"), "src": _official_src(y, v.get("src")), "bond_limit_gov": v.get("bond_limit_gov"), "bond_limit_local": v.get("bond_limit_local"),
+                     "proj_loan_limit": v.get("foreign_project_loan_limit"), "guarantee_limit": v.get("guarantee_limit_gov"),   # 10.2 төслийн зээл, 12-р зүйл баталгаа (их наяд)
+                     "debt_principal": v.get("debt_principal"), "stab_add": v.get("stab_fund_add"), "stab_bal": v.get("stab_fund_bal"), "stab_bal_date": v.get("stab_fund_bal_date"),   # 11-р зүйл үндсэн төлбөр, 9-р зүйл тогтворжуулалтын сан
+                     "prev_interest": next((r_.get("interest") for r_ in reversed(rows) if r_.get("interest")), None), "prev_interest_y": next((r_["year"] for r_ in reversed(rows) if r_.get("interest")), None)})   # аль оных   # сүүлийн мэдэгдэх өрийн хүү (мян ₮)
 for r in rows:                                                       # харьцаанууд
     g = r.get("gdp")
     r["bal_gdp"] = round(100 * r["balance"] / g, 1) if g and r.get("balance") is not None else None

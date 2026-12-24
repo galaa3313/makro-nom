@@ -2039,6 +2039,25 @@ function fuelGap(k) {                                                      // с
 const LC = {green: ["color-mix(in srgb,var(--good) 14%,transparent)", "var(--good)", "✓ Хэвийн"], yellow: ["color-mix(in srgb,var(--warn) 16%,transparent)", "var(--warn)", "⚠ Анхаар"], red: ["color-mix(in srgb,var(--bad) 14%,transparent)", "var(--bad)", "✕ Эрсдэлтэй"], gray: ["var(--soft)", "var(--mut)", "—"]};   // гэрлэн дохионы өнгө: токеноос (бараан горимд автоматаар)
 const KIND = {actual: "гүйцэтгэл", estimate: "оны эцсийн тооцоо", approved: "УИХ-аар батлагдсан"};
 const tnn = v => v == null ? "—" : fmt(v / 1e6, 1) + " их наяд ₮";
+// ----- Алдагдлыг хаанаас нөхдөг вэ? (Galaa: «ийм алдагдалтай батлачихаар энэ дүнг яаж байгаа гэсэн үг вэ») -----
+function stDeficitWhy(r, R) {
+  const T = v => fmt(v, v >= 10 ? 1 : 2) + " их наяд ₮", def = -r.balance / 1e6, pop = AN?.demo?.pop || 3.59e6;   // алдагдал (их наяд), хүн ам (ҮСХ)
+  const pc = def * 1e12 / pop, prevD = (R.find(x => +x.year === +r.year - 1) || {}).gov_debt;   // хүн бүрт ногдох, өмнөх жилийн өр
+  const ap = r.kind === "approved";                                          // батлагдсан төсөв үү
+  return `<div class="box" style="margin-top:12px;border-left:4px solid var(--warn,#d97706);font-size:14px;line-height:1.6">
+    <b>💡 ${T(def)} алдагдал гэдэг юу гэсэн үг вэ, хаанаас нөхөх вэ?</b>
+    <div class="formula" style="margin:6px 0">Алдагдал = Зарлага ${T(r.expenditure / 1e6)} − Орлого ${T(r.revenue / 1e6)} = <b>${T(def)}</b></div>
+    <ol style="margin:4px 0 6px;padding-left:20px">
+      <li><b>Улс орлогоосоо ${T(def)}-аар илүү зарцуулна.</b> Энэ зөрүүг Засгийн газар <b>зээлж</b> (бонд гаргаж, гадаад, дотоод зээл авч) нөхнө. Өөрөөр хэлбэл алдагдал = шинэ өр.</li>
+      ${ap && r.bond_limit_gov ? `<li><b>Хуулиар зөвшөөрсөн зээллэг:</b> шинээр зээлэх дээд хэмжээ <b>${T(r.bond_limit_gov)}</b> (хуулийн 10.1) — алдагдлыг (${T(def)}) нөхөхөд хүрэлцэх хэмжээ.${r.proj_loan_limit ? ` Үүнээс гадна тодорхой төсөлд зориулсан гадаад зээл ${T(r.proj_loan_limit)} хүртэл (10.2).` : ""}</li>` : ""}
+      ${ap && r.debt_principal ? `<li><b>Хуучин өрийн төлбөр:</b> ${r.year} онд өмнөх өрийн үндсэн төлбөр <b>${T(r.debt_principal)}</b> (11-р зүйл) төлнө. Үүнийг ихэвчлэн шинэ бонд, зээлээр дахин санхүүжүүлдэг (хуучин өрийг шинэ өрөөр солих) — тиймээс өр хурдан буурдаггүй.</li>` : ""}
+      ${ap && r.stab_add ? `<li><b>Тогтворжуулалтын сан:</b> ${r.stab_bal ? `${esc(r.stab_bal_date || "")}-ны байдлаар ${T(r.stab_bal)} үлдэгдэлтэй; ` : ""}${r.year} онд ${T(r.stab_add)} нэмж хуримтлуулна (9-р зүйл) — энэ нь алдагдалд зарцуулах биш, хямралын үеийн нөөц.</li>` : ""}
+      ${r.gov_debt && prevD ? `<li><b>Өрийн нөлөө:</b> Засгийн газрын өр ≈ ${T(prevD / 1e6)} → <b>${T(r.gov_debt / 1e6)}</b> (${ap ? "сайтын тооцоо: өмнөх өр + алдагдал" : "оны эцэс"}). Нэг хүнд ногдох шинэ өр ≈ <b>${fmt(Math.round(pc / 1000) * 1000)}₮</b> (${T(def)} ÷ ${fmt(pop / 1e6, 2)} сая хүн).</li>` : ""}
+      ${r.prev_interest ? `<li><b>Хүү:</b> шинэ өр бүрт ирэх жилүүдэд хүү төлнө. ${esc(r.prev_interest_y || "")} онд өрийн хүүнд ≈${T(r.prev_interest / 1e6)} зарцуулсан — энэ мөнгө сургууль, эмнэлэгт очих боломжгүй болдог.</li>` : ""}
+      ${r.bal_gdp != null ? `<li><b>Хуулийн хязгаар:</b> Төсвийн тогтвортой байдлын хуулиар алдагдал ДНБ-ий <b>2%</b>-иас хэтрэхгүй байх ёстой. Сайтын ДНБ-ий тооцоогоор ${sgn(r.bal_gdp, 1)}% ${Math.abs(r.bal_gdp) > 2 ? "— хязгаараас бага зэрэг давж байна (ДНБ бодитоор их гарвал хязгаарт багтана)" : "— хязгаарт багтаж байна"}.</li>` : ""}
+    </ol>
+    <div class="sub">Жишээ: айл сард 1.0 сая ₮ олж, 1.06 сая ₮ зарцуулбал зөрүү 60 мянгыг зээлж авна — дараа сард тэр зээлийн хүүг ч төлнө. Улсын алдагдал яг ийм зарчимтай. Эх сурвалж: «Монгол Улсын ${r.year} оны төсвийн тухай хууль» (УИХ${r.approved ? ", " + esc(r.approved) : ""}), Төсвийн тогтвортой байдлын тухай хууль.</div></div>`;
+}
 function renderState(sel) {
   const S = AN?.state; if (!S) return;
   // Гэрлэн дохионы картууд
@@ -2067,7 +2086,8 @@ function renderState(sel) {
       <tr style="font-weight:700;background:var(--bg)"><td>Валютын нөөц (хөрөнгө)</td><td class="n">${r.reserves_usd ? fmt(r.reserves_usd / 1000, 2) + " тэрбум $" : "—"}</td><td class="n">${ch(r.reserves_usd, p.reserves_usd, "Валютын нөөц", v => fmt(v / 1000, 2) + " тэрбум $")}</td></tr>
       <tr><td>Нөөц хэдэн сарын импортыг даах</td><td class="n">${r.res_months == null ? "—" : fmt(r.res_months, 1) + " сар"}</td><td></td></tr>
       <tr><td>ДНБ (улсын «борлуулалт»)</td><td class="n">${tnn(r.gdp)}${r.kind !== "actual" ? " ~" : ""}</td><td class="n">${ch(r.gdp, p.gdp, "ДНБ")}</td></tr>
-      ${r.bond_limit_gov ? `<tr><td>Бонд гаргах эрх (ЗГ / орон нутаг)</td><td class="n">${r.bond_limit_gov} / ${r.bond_limit_local} их наяд ₮</td><td></td></tr>` : ""}</table></div></div>`;
+      ${r.bond_limit_gov ? `<tr><td>Бонд гаргах эрх (ЗГ / орон нутаг)</td><td class="n">${r.bond_limit_gov} / ${r.bond_limit_local} их наяд ₮</td><td></td></tr>` : ""}</table></div></div>
+    ${r.balance < 0 ? stDeficitWhy(r, R) : ""}`;
   // Олон жилийн график (орлого, зарлага — их наяд; өр/ДНБ — баруун тэнхлэг)
   const yrs = R.map(x => x.year);
   if (!sel) eventChart("st-chart", "st-ev", yrs, [

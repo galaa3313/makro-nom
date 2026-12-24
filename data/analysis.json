@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T13:56+08:00",
+ "updated": "2026-12-24T14:45+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3625.47,
@@ -8366,6 +8366,14 @@
     "src": "https://lawforum.parliament.mn/files/18773/?d=1",
     "bond_limit_gov": 2.489,
     "bond_limit_local": 2.855,
+    "proj_loan_limit": 3.857,
+    "guarantee_limit": 6.4,
+    "debt_principal": 5.987,
+    "stab_add": 0.484,
+    "stab_bal": 2.94,
+    "stab_bal_date": "2026-08-28",
+    "prev_interest": 1548178.8,
+    "prev_interest_y": "2025",
     "bal_gdp": -2.1,
     "debt_gdp": 34.7,
     "exp_gdp": 37.2,
