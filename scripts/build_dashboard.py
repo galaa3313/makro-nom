@@ -66,6 +66,16 @@ html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="
 _fxp = os.path.join(ROOT, "scripts", "fxdraw.js")                                     # зурах модулийн зам
 if os.path.exists(_fxp):                                                                # файл байвал
     html = html.replace("/*FXDRAW_JS*/", open(_fxp, encoding="utf-8").read().replace("</", "<\\/"), 1)   # </script>-ээс хамгаална
+# «📊 Төсвийн өгөгдөл» судлагч (scripts/budget_explorer.js) — FXDRAW шиг загварт шууд суулгана; аймаг/сангийн өгөгдлийг data/bx.json болгож бэлдэнэ
+_bxp = os.path.join(ROOT, "scripts", "budget_explorer.js")                            # судлагчийн кодын зам
+if os.path.exists(_bxp):                                                                # файл байвал
+    html = html.replace("/*BUDGET_EXPLORER_JS*/", open(_bxp, encoding="utf-8").read().replace("</", "<\\/"), 1)   # </script>-ээс хамгаална
+    try:                                                                                # data/bx.json-г шинэчилнэ (ҮСХ-ны аймгийн хүснэгт + сангийн албан цэг)
+        import importlib.util as _ilu                                                   # скриптийг модуль болгож ачаална
+        _sp = _ilu.spec_from_file_location("bx_build", os.path.join(ROOT, "scripts", "bx_build.py"))   # bx_build.py
+        _bm = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_bm); _bm.main()       # ажиллуулна
+    except Exception as _e:                                                             # алдаа гарвал сайтыг унагаахгүй
+        print("bx.json алгасав:", _e)                                                   # анхааруулга
 _fxd = _j("fx_daily.json", None)                                                        # Монголбанкны өдрийн ханш
 if not (_fxd and _fxd.get("series", {}).get("USD")):                                    # байхгүй бол сарын ханшаар орлуулна
     try:

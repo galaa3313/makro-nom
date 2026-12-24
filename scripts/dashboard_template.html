@@ -539,6 +539,7 @@
   <button class="tab" data-p="pop" data-g="econ">👥 Хүн ам, амьжиргаа</button>
   <button class="tab" data-p="ex" data-g="econ">🔎 Өгөгдөл судлаач</button>
   <button class="tab" data-p="state" data-g="gov">🇲🇳 Улсын санхүү</button>
+  <button class="tab" data-p="bx" data-g="gov">📊 Төсвийн өгөгдөл</button>   <!-- Power BI маягийн өгөгдөл судлагч (scripts/budget_explorer.js) -->
   <button class="tab" data-p="mps" data-g="gov">🏛 УИХ гишүүд</button>
   <button class="tab" data-p="tender" data-g="tnd">📋 Тендер</button>
   <button class="tab" data-p="adv" data-g="dec">💡 Зөвлөмж</button>
@@ -767,6 +768,7 @@
   <div id="td-guide"></div>
   <p class="sub" id="td-src"></p>
 </main></section>
+<section class="pane" id="pane-bx"><main><h2>📊 Төсвийн өгөгдөл</h2><p class="sub">Ачаалж байна…</p></main></section>   <!-- агуулгыг budget_explorer.js зурна -->
 <section class="pane" id="pane-mps"><main>
   <h2>🏛 УИХ-ын гишүүдийн хөрөнгө, орлого</h2>
   <p class="sub" id="mp-sub"></p>
@@ -5016,5 +5018,7 @@ new MutationObserver(() => { if (!PL_T) PL_T = setTimeout(() => { PL_T = 0; poli
 document.addEventListener("click", e => { if (e.target.closest(".tab,.sec")) setTimeout(polish, 120); });   // таб солиход
 polish();                                                                     // анх ачаалахад
 </script>
+<!-- «📊 Төсвийн өгөгдөл» судлагч (window-д AN, coDetail бэлэн болсны дараа) — build скрипт scripts/budget_explorer.js-ийг энд суулгана -->
+<script>/*BUDGET_EXPLORER_JS*/</script>
 </body>
 </html>
