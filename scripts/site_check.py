@@ -19,6 +19,7 @@
 #         WARN = анхаарах зүйл (зөрүүтэй тоо, бараан горимд цагаан дэвсгэр, удаан ачаалал)
 # =====================================================================
 
+from pathlib import Path                                                     # файлын зам (15b)
 import asyncio                      # олон хуудсыг зэрэг ажиллуулах
 import json                         # тайланг JSON-оор хадгалах
 import os                           # файлын хэмжээ, хавтас
@@ -933,6 +934,31 @@ def tflags_check():
         add("WARN", chk, f"шалгаж чадсангүй: {type(e).__name__}: {str(e)[:120]}")
 
 
+def spelling_mn():
+    """15b. Монгол үг үсгийн алдаа: scripts/spell_mn.txt-ийн буруу хэлбэр эх файлд байвал FAIL (push хийхгүй)."""
+    base = Path(__file__).resolve().parent                                   # scripts/ хавтас
+    try:
+        pairs = [l.strip().split("=", 1) for l in open(base / "spell_mn.txt", encoding="utf-8")   # буруу=зөв мөрүүд
+                 if "=" in l and not l.lstrip().startswith("#")]
+    except OSError:                                                          # жагсаалт алга → анхааруулна
+        add("WARN", "15b.spell", "scripts/spell_mn.txt олдсонгүй"); return
+    srcs = [base / "dashboard_template.html", base / "budget_explorer.js", base / "fxdraw.js",
+            base.parent / "data" / "analysis.json"]                          # сайтад харагдах текстийн эх
+    bad = []                                                                 # олдсон алдаа
+    for f in srcs:
+        if not f.exists():                                                   # байхгүй файлыг алгасна
+            continue
+        t = f.read_text(encoding="utf-8")                                    # файлын текст
+        for a, b in pairs:
+            n = len(re.findall(r"(?<![А-Яа-яӨөҮүЁё])" + re.escape(a.strip()) + r"(?![А-Яа-яӨөҮүЁё])", t))   # бүтэн үгээр тоолно
+            if n:
+                bad.append(f"{f.name}: «{a.strip()}» → «{b.strip()}» ×{n}")
+    if bad:
+        add("FAIL", "15b.spell", "Үг үсгийн алдаа: " + "; ".join(bad[:8]))
+    else:
+        add("PASS", "15b.spell", f"{len(pairs)} түгээмэл алдаа шалгав — олдсонгүй")
+
+
 # ---------- Гол урсгал ----------
 # ---------- 15. Текстийн цэвэр байдал (QA: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирлын огноо, хувийн нийлбэр) ----------
 NEG0_RE = re.compile(r"(?:(?<=\s)|^)[-−]0(?:\.0+)?(?=\s|%|$| пп)", re.M)        # «-0», «−0.0%» — тэг тэмдэгтэй харагдах ёсгүй
@@ -1352,6 +1378,7 @@ async def main():
     dates_check()                                                            # 11-р шалгалт: data/*.json огнооны үнэмшил
     pm_check(store)                                                          # 13-р шалгалт: Ерөнхий сайдын жагсаалт ↔ төсвийн онууд
     tflags_check()                                                           # 14-р шалгалт: тендерийн эрсдэлийн туг
+    spelling_mn()                                                            # 15b: үг үсгийн алдаа
     text_hygiene(store)                                                      # 15-р шалгалт: «-0», давхардсан үг, дотоод түлхүүр, түүхий улирал
     data_invariants()                                                        # 16-р шалгалт: analysis.json-ийн дотоод уялдаа
     design_report(store, served)                                             # 18-р шалгалт: дизайны хамгаалагч
