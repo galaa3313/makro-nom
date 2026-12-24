@@ -803,6 +803,20 @@ FIN["debt"] = {"period": gd["Total"][-1][0] if gd["Total"] else None,
                "gov": {k: last(v) for k, v in gd.items()}, "gov_yoy": pct(last(gd["Total"]), ago(gd["Total"], 4)),
                "ext": {k: last(v) for k, v in ed.items()}, "ext_yoy": pct(last(ed["Total"]), ago(ed["Total"], 4)),
                "repay": {k: last(v) for k, v in rp.items()}}
+# 10.5б Гадаад өр сектороор — он бүрийн 4-р улирал (тухайн жилд сүүлийн улирал), сая $
+def _ext_hist():
+    yrs = sorted({p[:4] for p, _ in ed["Total"]}) if ed["Total"] else []   # байгаа онууд
+    out = []                                                             # [{year, q, Total, сектор…}]
+    for y in yrs:
+        row = {"year": y}                                                 # тухайн жилийн мөр
+        for k, v in ed.items():
+            pts = [(p, x) for p, x in v if p[:4] == y and x is not None]  # тухайн жилийн улирлууд
+            if pts:
+                row[k] = round(pts[-1][1], 1); row["q"] = int(pts[-1][0][-1])   # сүүлийн улирлын үлдэгдэл
+        if "Total" in row:
+            out.append(row)
+    return out
+FIN["debt"]["ext_hist"] = _ext_hist()                                   # графикт: он бүрийн гадаад өр сектороор
 # 10.6 Нэгдсэн төсөв (оны эхнээс өссөн дүн)
 rv = ser("budget_rev", "Reporting period · Total revenue and grants")
 ex_ = ser("budget_exp", "Reporting period · Total expenditure and net lending")

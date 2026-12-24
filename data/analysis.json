@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T17:32+08:00",
+ "updated": "2026-12-24T18:00+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3625.38,
@@ -6737,7 +6737,129 @@
    "repay": {
     "Principal payment": 2605.3,
     "Interest payment": 1103.3
-   }
+   },
+   "ext_hist": [
+    {
+     "year": "2015",
+     "Total": 22717.8,
+     "q": 4,
+     "General government": 3759.9,
+     "Central Bank": 1959.6,
+     "Deposit-taking corporations, except the Central Bank": 2128.5,
+     "Other sectors": 3749.0,
+     "Direct investment: Intercompany lending": 11120.9
+    },
+    {
+     "year": "2016",
+     "Total": 24624.5,
+     "q": 4,
+     "General government": 4868.6,
+     "Central Bank": 1790.8,
+     "Deposit-taking corporations, except the Central Bank": 2417.4,
+     "Other sectors": 8121.5,
+     "Direct investment: Intercompany lending": 7426.3
+    },
+    {
+     "year": "2017",
+     "Total": 27492.7,
+     "q": 4,
+     "General government": 7321.0,
+     "Central Bank": 2025.1,
+     "Deposit-taking corporations, except the Central Bank": 2194.3,
+     "Other sectors": 7955.8,
+     "Direct investment: Intercompany lending": 7996.5
+    },
+    {
+     "year": "2018",
+     "Total": 28714.9,
+     "q": 4,
+     "General government": 7184.2,
+     "Central Bank": 2030.2,
+     "Deposit-taking corporations, except the Central Bank": 2230.4,
+     "Other sectors": 8041.9,
+     "Direct investment: Intercompany lending": 9228.2
+    },
+    {
+     "year": "2019",
+     "Total": 30702.3,
+     "q": 4,
+     "General government": 7806.2,
+     "Central Bank": 1984.7,
+     "Deposit-taking corporations, except the Central Bank": 2138.0,
+     "Other sectors": 8407.2,
+     "Direct investment: Intercompany lending": 10366.2
+    },
+    {
+     "year": "2020",
+     "Total": 32361.8,
+     "q": 4,
+     "General government": 8653.8,
+     "Central Bank": 2221.0,
+     "Deposit-taking corporations, except the Central Bank": 1650.9,
+     "Other sectors": 8430.2,
+     "Direct investment: Intercompany lending": 11405.9
+    },
+    {
+     "year": "2021",
+     "Total": 33805.5,
+     "q": 4,
+     "General government": 8454.2,
+     "Central Bank": 2610.0,
+     "Deposit-taking corporations, except the Central Bank": 1626.5,
+     "Other sectors": 8842.5,
+     "Direct investment: Intercompany lending": 12272.2
+    },
+    {
+     "year": "2022",
+     "Total": 33344.8,
+     "q": 4,
+     "General government": 8012.5,
+     "Central Bank": 2179.0,
+     "Deposit-taking corporations, except the Central Bank": 1532.6,
+     "Other sectors": 8436.0,
+     "Direct investment: Intercompany lending": 13184.8
+    },
+    {
+     "year": "2023",
+     "Total": 34569.5,
+     "q": 4,
+     "General government": 8105.1,
+     "Central Bank": 1784.8,
+     "Deposit-taking corporations, except the Central Bank": 1733.2,
+     "Other sectors": 7865.8,
+     "Direct investment: Intercompany lending": 15080.6
+    },
+    {
+     "year": "2024",
+     "Total": 37237.4,
+     "q": 4,
+     "General government": 8397.1,
+     "Central Bank": 1086.3,
+     "Deposit-taking corporations, except the Central Bank": 2601.8,
+     "Other sectors": 7897.9,
+     "Direct investment: Intercompany lending": 17254.3
+    },
+    {
+     "year": "2025",
+     "Total": 40277.4,
+     "q": 4,
+     "General government": 8750.2,
+     "Central Bank": 1100.3,
+     "Deposit-taking corporations, except the Central Bank": 4024.5,
+     "Other sectors": 8183.7,
+     "Direct investment: Intercompany lending": 18218.8
+    },
+    {
+     "year": "2026",
+     "Total": 40182.7,
+     "q": 3,
+     "General government": 8347.0,
+     "Central Bank": 1114.8,
+     "Deposit-taking corporations, except the Central Bank": 4607.1,
+     "Other sectors": 8288.7,
+     "Direct investment: Intercompany lending": 17825.1
+    }
+   ]
   },
   "budget": {
    "period": "2026-11",

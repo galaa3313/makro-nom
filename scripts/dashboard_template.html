@@ -2242,7 +2242,7 @@ function stDebtPC() {                                                      // н
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin:6px 0"><div class="kpi" style="min-width:180px"><div class="k">${last.year}${last.q < 4 ? ` (${last.q}-р улирал)` : ""}</div><div class="v">${fmt(Math.round(last.pc / 1000) * 1000)}₮</div><div class="sub">${fmt(last.debt / 1000, 1)} их наяд ÷ ${fmt(last.pop / 1e6, 2)} сая (жилийн дундаж хүн ам)</div></div>
       <div class="kpi" style="min-width:180px"><div class="k">${first.year} онд</div><div class="v">${fmt(Math.round(first.pc / 1000) * 1000)}₮</div><div class="sub">${why(sgn((last.pc / first.pc - 1) * 100, 0) + "%", {t: "Нэг хүнд ногдох өрийн өсөлт", k: "yoy", cur: last.pc, prev: first.pc, per: last.year, pper: first.year, u: "₮"})} өссөн</div></div></div>
     <div id="st-debtpc" style="max-width:760px"></div>
-    <p class="sub u-xs">Томьёо: нэг хүнд ногдох өр = Засгийн газрын нийт өр (ҮСХ, оны эцэс) ÷ жилийн дундаж хүн ам (ҮСХ${last.pop_y !== last.year ? `; ${last.year} онд ${last.pop_y} оны хүн амыг ашигласан` : ""}). Нярай хүүхэд ч энэ тоонд орно — өрийг ирээдүйн татвараас төлнө.</p></div>`;
+    <p class="sub u-xs">Томьёо: нэг хүнд ногдох өр = Засгийн газрын нийт өр (ҮСХ, оны эцэс) ÷ жилийн дундаж хүн ам (ҮСХ${last.pop_y !== last.year ? `; ${last.year} онд ${last.pop_y} оны хүн амыг ашигласан` : ""}). Нярай хүүхэд ч энэ тоонд орно — өрийг ирээдүйн татвараас төлнө.</p><div class="box wrn">⚠ Энэ бол <b>зөвхөн Засгийн газрын өр</b> (татвараар төлөх). Улсын <b>нийт гадаад өр</b> (банк, компаниудын өр орсон, ≈4 дахин их) → <a href="#" onclick="goTab('fin');setTimeout(()=>document.getElementById('fin-debt')?.scrollIntoView({behavior:'smooth'}),300);return false">🏦 Мөнгө, зээл, өр → 🌐 Засгийн газрын өр ба нийт гадаад өр</a></div></div>`;   // нийт гадаад өр рүү холбоос
 }
 function stFinTable() {                                                    // бүх жилийн хүснэгт
   const F = FINH(); if (!F.length) return "";
@@ -4423,8 +4423,42 @@ function renderDebt(X) {
     <div><div class="sub" style="margin-bottom:4px">② Гадаад өр — хэн өртэй</div><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${ext.c.map((c, i) => `<i title="${c.n}" style="flex:${c.v};background:${DRC[i]}"></i>`).join("")}</div>
       <div class="legend">${ext.c.map((c, i) => `<span><b style="color:${DRC[i]}">■</b> ${c.n} ${fmt(100 * c.v / E.Total, 0)}%</span>`).join("")}</div></div></div>
   <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">ℹ Яагаад чухал вэ?</summary><p class="sub">Гадаад өрийг доллараар төлнө → доллар гадагшилна → төгрөг сулрах дарамт. Компани хоорондын зээлийг ихэвчлэн экспортын орлогоосоо төлдөг тул эрсдэл харьцангуй бага. ①-ийн гадаад өр (Сангийн яам, ₮) ба ②-ын «Засгийн газар» (Монголбанк, $) хамрах хүрээ, ханшаараа ялгаатай тул яг тэнцэхгүй.</p></details>`;
+  $("fin-debt").insertAdjacentHTML("beforeend", extDebtClear(X, W, usd));   // ② нийт гадаад өрийг ойлгомжтой: томьёо, хүснэгт, он бүрийн график
   const D = {gov, ext};
   $("fin-debt").querySelectorAll("[data-dt]").forEach(t => t.onclick = () => drillOpen(D[t.dataset.dt], t.dataset.dt === "ext" ? usdF : trF));
+}
+
+// ===== ② Улсын нийт гадаад өр — хэн өртэй, хэн төлөх вэ, он бүрээр (энгийн уншигчид) =====
+function extDebtClear(X, W, usd) {
+  const E = X.ext, H = X.ext_hist || [];                                   // сүүлийн үлдэгдэл, он бүрийн түүх
+  if (!E?.Total) return "";                                                // өгөгдөлгүй бол юу ч харуулахгүй
+  const PAY = {"Засгийн газар": ["Улсын төсөв (татвар)", true], "Монголбанк": ["Монголбанк (валютын нөөц)", true],   // хэн төлөх, татвар төлөгчид хамаатай эсэх
+    "Арилжааны банкууд": ["Банк өөрөө", false], "Бусад компаниуд": ["Компани өөрөө", false], "Компани хоорондын зээл": ["Компани өөрөө (толгой компанидаа)", false]};
+  const KEY = {"Компани хоорондын зээл": "Direct investment: Intercompany lending", "Засгийн газар": "General government", "Бусад компаниуд": "Other sectors",
+    "Арилжааны банкууд": "Deposit-taking corporations, except the Central Bank", "Монголбанк": "Central Bank"};   // түүхийн түлхүүр
+  const R = W.filter(w => w[1] != null).sort((a, b) => b[1] - a[1]);     // томоос жижиг рүү
+  const bT = v => fmt(v / 1000, 1), tT = v => fmt(v * usd / 1e6, 1);      // тэрбум $, их наяд ₮
+  const pub = R.filter(([n]) => PAY[n]?.[1]).reduce((a, w) => a + w[1], 0);   // татвар төлөгчид хамаатай хэсэг
+  const rows = R.map(([n, v], i) => `<tr><td><b style="color:${DRC[W.findIndex(w => w[0] === n)]}">■</b> ${n}</td><td class="n">${bT(v)}</td><td class="n">${tT(v)}</td><td class="n">${fmt(100 * v / E.Total, 0)}%</td><td>${PAY[n]?.[0] || "—"}</td></tr>`).join("");
+  // Он бүрийн давхар багана (SVG): сектор бүр өнгөөрөө, дээр нь нийт дүн
+  const GW = 640, GH = 230, pl = 34, pb = 22, top = 16, n = H.length, bw = n ? (GW - pl - 6) / n : 0;   // хэмжээ
+  const mx = Math.max(...H.map(h => h.Total), 1) * 1.08, yv = v => GH - pb - (GH - pb - top) * v / mx;   // босоо масштаб
+  const order = ["Засгийн газар", "Монголбанк", "Арилжааны банкууд", "Бусад компаниуд", "Компани хоорондын зээл"];   // доороос дээш
+  const bars = H.map((h, i) => { let acc = 0; const x = pl + i * bw + bw * 0.15, w = bw * 0.7;   // багана бүр
+    const seg = order.map(nm => { const v = h[KEY[nm]] || 0, y1 = yv(acc), y2 = yv(acc + v); acc += v;   // сегмент
+      return `<rect x="${x}" y="${y2}" width="${w}" height="${Math.max(y1 - y2, 0)}" fill="${DRC[W.findIndex(q => q[0] === nm)]}"><title>${h.year}: ${nm} ${bT(v)} тэрбум $</title></rect>`; }).join("");
+    return seg + `<text class="vz-lbl" x="${x + w / 2}" y="${yv(h.Total) - 3}" text-anchor="middle">${fmt(h.Total / 1000, 0)}</text><text class="tick" x="${x + w / 2}" y="${GH - 6}" text-anchor="middle">${h.q < 4 ? h.year.slice(2) + "*" : h.year.slice(2)}</text>`; }).join("");
+  const svg = n ? `<div class="tscroll"><svg viewBox="0 0 ${GW} ${GH}" style="width:100%;max-width:${GW}px;min-width:420px" role="img" aria-label="Улсын нийт гадаад өр он бүрээр, сектороор">${bars}<text class="tick" x="2" y="${top}">тэрбум $</text></svg></div>` : "";
+  const h0 = H[0], h1 = H[H.length - 1];                                   // эхний, сүүлийн жил
+  return `<h4 class="u-f14" style="margin:14px 0 4px">② Улсын нийт гадаад өр — ойлгомжтойгоор</h4>
+  <div class="formula">Нийт гадаад өр <b>${bT(E.Total)} тэрбум $</b> (≈${tT(E.Total)} их наяд ₮) = ${R.map(([n, v]) => `${n} ${bT(v)}`).join(" + ")}</div>
+  <div class="formula">Татвар төлөгчид хамаатай = Засгийн газар + Монголбанк = <b>${bT(pub)} тэрбум $</b> (${fmt(100 * pub / E.Total, 0)}%) · үлдсэн ${fmt(100 - 100 * pub / E.Total, 0)}%-ийг банк, компаниуд өөрсдөө төлнө</div>
+  <div class="tscroll"><table><tr><th>Хэн өртэй</th><th class="n">тэрбум $</th><th class="n">их наяд ₮</th><th class="n">хувь</th><th>Хэн төлөх вэ</th></tr>${rows}
+    <tr><td><b>Нийт</b></td><td class="n"><b>${bT(E.Total)}</b></td><td class="n"><b>${tT(E.Total)}</b></td><td class="n">100%</td><td></td></tr></table></div>
+  ${svg ? `<div class="sub u-sm" style="margin:10px 0 2px">Он бүрээр (оны эцэс; * = ${h1.year} оны ${h1.q}-р улирал хүртэл)${h0 && h1 ? ` — ${h0.year}: ${bT(h0.Total)} → ${h1.year}: ${bT(h1.Total)} тэрбум $` : ""}</div>${svg}
+  <div class="legend">${order.map(nm => `<span><b style="color:${DRC[W.findIndex(q => q[0] === nm)]}">■</b> ${nm}</span>`).join("")}</div>` : ""}
+  <div class="u-inset u-f13" style="margin-top:8px">🏠 <b>Айлын жишээ:</b> нэг байранд 5 айл амьдардаг гэж бодъё. «Байрны нийт өр» нь 5 айлын өрийн нийлбэр, харин танай айл зөвхөн өөрийнхөө хэсгийг (Засгийн газар = ${fmt(100 * (E["General government"] || 0) / E.Total, 0)}%) төлнө. Гэхдээ бүгд доллараар төлдөг тул нийт өр их байх тусам доллар гадагшилж, төгрөг сулрах дарамт бүгдэд ирнэ.</div>
+  <p class="sub u-xs">Эх сурвалж: Монголбанк — Гадаад өрийн статистик (ҮСХ 1212.mn-ээр), улирлын эцсийн үлдэгдэл. Төгрөгөөр = доллар × ${fmt(usd, 0)}₮.</p>`;
 }
 
 // ===== Банкны зээл: ерөнхий зураг → «хэн зээлсэн» → «юунд зарцуулсан» =====
