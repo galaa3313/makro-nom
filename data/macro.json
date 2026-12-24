@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T16:40+08:00",
+ "updated": "2026-12-24T16:41+08:00",
  "cpi_yoy": {
   "value": 14.0,
   "period": "2026-11",
@@ -24,7 +24,7 @@
  },
  "fed": {
   "value": 4.25,
-  "period": "2026-12-22",
+  "period": "2026-12-23",
   "prev": 4.0,
   "src": "fred.stlouisfed.org · DFEDTARU"
  },
@@ -34,12 +34,7 @@
   "prev": 12.5,
   "src": "1212.mn · DT_NSO_0700_018V1 (Монголбанкны бодлогын хүү)"
  },
- "china_pmi": {
-  "value": 49.4,
-  "period": "November 2026",
-  "delta": 0.1,
-  "src": "https://www.stats.gov.cn/english/PressRelease/202612/t20261201_1965979.html"
- },
+ "china_pmi": null,
  "metals": {
   "copper": 13109,
   "gold": 3821,
@@ -50,13 +45,13 @@
   "src": "Дэлхийн банк · Pink Sheet (CMO-Historical-Data-Monthly)"
  },
  "fx": {
-  "usd": 3625.47,
-  "cny": 540.42,
-  "eur": 3874.36,
-  "rub": 43.87,
-  "krw": 2.7,
-  "jpy": 22.44,
-  "date": "2026-12-23",
+  "usd": 3625.38,
+  "cny": 540.75,
+  "eur": 3873.17,
+  "rub": 43.92,
+  "krw": 2.71,
+  "jpy": 22.42,
+  "date": "2026-12-24",
   "src": "mongolbank.mn/mn/currency-rates"
  },
  "reserves": {
@@ -80,7 +75,6 @@
  },
  "auto_keys": [
   "ca",
-  "china",
   "coal",
   "fed",
   "imp",
@@ -89,5 +83,7 @@
   "res"
  ],
  "total": -14,
- "errors": []
+ "errors": [
+  "Хятадын PMI (stats.gov.cn): PMI мэдээний холбоос олдсонгүй"
+ ]
 }

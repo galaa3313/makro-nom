@@ -1,0 +1,267 @@
+{
+ "source": "Монголбанк",
+ "url": "https://www.mongolbank.mn/mn/policy-interest-rate",
+ "fetched": "2026-12-24",
+ "rows": [
+  {
+   "effective_from": "2007-07-09",
+   "rate": 6.4
+  },
+  {
+   "effective_from": "2007-10-17",
+   "rate": 7.4
+  },
+  {
+   "effective_from": "2007-11-21",
+   "rate": 8.4
+  },
+  {
+   "effective_from": "2008-03-19",
+   "rate": 9.75
+  },
+  {
+   "effective_from": "2008-09-10",
+   "rate": 10.25
+  },
+  {
+   "effective_from": "2008-11-13",
+   "rate": 10.25
+  },
+  {
+   "effective_from": "2008-11-19",
+   "rate": 9.75
+  },
+  {
+   "effective_from": "2009-03-11",
+   "rate": 14.0
+  },
+  {
+   "effective_from": "2009-05-12",
+   "rate": 12.75
+  },
+  {
+   "effective_from": "2009-06-12",
+   "rate": 11.5
+  },
+  {
+   "effective_from": "2009-09-30",
+   "rate": 10.0
+  },
+  {
+   "effective_from": "2010-05-12",
+   "rate": 11.0
+  },
+  {
+   "effective_from": "2011-04-28",
+   "rate": 11.5
+  },
+  {
+   "effective_from": "2011-08-29",
+   "rate": 11.75
+  },
+  {
+   "effective_from": "2011-10-25",
+   "rate": 12.25
+  },
+  {
+   "effective_from": "2012-03-19",
+   "rate": 12.75
+  },
+  {
+   "effective_from": "2012-04-17",
+   "rate": 13.25
+  },
+  {
+   "effective_from": "2013-01-25",
+   "rate": 12.5
+  },
+  {
+   "effective_from": "2013-03-13",
+   "rate": 12.5
+  },
+  {
+   "effective_from": "2013-04-05",
+   "rate": 11.5
+  },
+  {
+   "effective_from": "2013-06-24",
+   "rate": 10.5
+  },
+  {
+   "effective_from": "2014-07-31",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2015-01-15",
+   "rate": 13.0
+  },
+  {
+   "effective_from": "2016-01-14",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2016-05-05",
+   "rate": 10.5
+  },
+  {
+   "effective_from": "2016-08-18",
+   "rate": 15.0
+  },
+  {
+   "effective_from": "2016-12-19",
+   "rate": 14.0
+  },
+  {
+   "effective_from": "2017-03-17",
+   "rate": 14.0
+  },
+  {
+   "effective_from": "2017-06-15",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2017-12-25",
+   "rate": 11.0
+  },
+  {
+   "effective_from": "2018-03-23",
+   "rate": 10.0
+  },
+  {
+   "effective_from": "2018-11-28",
+   "rate": 11.0
+  },
+  {
+   "effective_from": "2020-03-12",
+   "rate": 10.0
+  },
+  {
+   "effective_from": "2020-04-14",
+   "rate": 9.0
+  },
+  {
+   "effective_from": "2020-09-15",
+   "rate": 8.0
+  },
+  {
+   "effective_from": "2020-11-24",
+   "rate": 6.0
+  },
+  {
+   "effective_from": "2021-05-13",
+   "rate": 6.0
+  },
+  {
+   "effective_from": "2022-01-01",
+   "rate": 6.0
+  },
+  {
+   "effective_from": "2022-01-31",
+   "rate": 6.5
+  },
+  {
+   "effective_from": "2022-03-24",
+   "rate": 9.0
+  },
+  {
+   "effective_from": "2022-06-22",
+   "rate": 10.0
+  },
+  {
+   "effective_from": "2022-09-20",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2022-12-16",
+   "rate": 13.0
+  },
+  {
+   "effective_from": "2023-03-15",
+   "rate": 13.0
+  },
+  {
+   "effective_from": "2023-06-23",
+   "rate": 13.0
+  },
+  {
+   "effective_from": "2023-09-15",
+   "rate": 13.0
+  },
+  {
+   "effective_from": "2023-12-14",
+   "rate": 13.0
+  },
+  {
+   "effective_from": "2024-03-15",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2024-05-14",
+   "rate": 11.0
+  },
+  {
+   "effective_from": "2024-07-02",
+   "rate": 11.0
+  },
+  {
+   "effective_from": "2024-09-16",
+   "rate": 10.0
+  },
+  {
+   "effective_from": "2024-12-13",
+   "rate": 10.0
+  },
+  {
+   "effective_from": "2025-01-14",
+   "rate": 10.0
+  },
+  {
+   "effective_from": "2025-03-10",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2025-06-13",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2025-09-16",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2025-12-11",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2026-03-20",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2026-05-25",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2026-06-24",
+   "rate": 12.0
+  },
+  {
+   "effective_from": "2026-08-12",
+   "rate": 12.5
+  },
+  {
+   "effective_from": "2026-09-17",
+   "rate": 12.5
+  },
+  {
+   "effective_from": "2026-11-03",
+   "rate": 12.5
+  },
+  {
+   "effective_from": "2026-12-17",
+   "rate": 12.5
+  }
+ ],
+ "latest": {
+  "effective_from": "2026-12-17",
+  "rate": 12.5
+ }
+}
