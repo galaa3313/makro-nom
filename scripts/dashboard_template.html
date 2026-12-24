@@ -226,9 +226,9 @@
   .btns:has(>.btn.on):not(:has(>:nth-child(6))),#td-map-m,#hh-view,#pb-h{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;background:var(--soft);border-radius:10px;max-width:100%;overflow-x:auto;scrollbar-width:none}   /* сегментийн сав */
   .btns:has(>.btn.on):not(:has(>:nth-child(6)))>.btn,#td-map-m>.btn,#hh-view>.btn,#pb-h>.btn{border:0;background:transparent;color:var(--mut);padding:6px 12px;border-radius:var(--r-sm)}   /* сегментийн товч */
   .btns:has(>.btn.on):not(:has(>:nth-child(6)))>.btn.on,#td-map-m>.btn.on,#hh-view>.btn.on,#pb-h>.btn.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.12)}   /* сегментийн сонгосон */
-  .btns:has(>.btn.on):has(>:nth-child(6)),#pr-filter,#adv-filter,#st-years,#hh-years,#bond-filter,#le-lv,#gl-cat,#soc-pick,#mp-sort,.sortbar,#tax-y{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}   /* урт сонголт → 1 мөр гүйлгэнэ */
-  .btns:has(>.btn.on):has(>:nth-child(6))>*,#pr-filter>*,#adv-filter>*,#st-years>*,#hh-years>*,#bond-filter>*,#le-lv>*,#gl-cat>*,#soc-pick>*,#mp-sort>*,.sortbar>*,#tax-y>*{flex:0 0 auto}   /* товч шахагдахгүй */
-  .btns:has(>.btn.on):has(>:nth-child(6))>.btn,#st-years>.btn,#hh-years>.btn,#tax-y>.btn{padding:5px 11px;border-radius:999px;font-weight:500}   /* оны чип */
+  .btns:has(>.btn.on):has(>:nth-child(6)),#pr-filter,#adv-filter,#st-years,#st-years-top,#hh-years,#bond-filter,#le-lv,#gl-cat,#soc-pick,#mp-sort,.sortbar,#tax-y{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}   /* урт сонголт → 1 мөр гүйлгэнэ */
+  .btns:has(>.btn.on):has(>:nth-child(6))>*,#pr-filter>*,#adv-filter>*,#st-years>*,#st-years-top>*,#hh-years>*,#bond-filter>*,#le-lv>*,#gl-cat>*,#soc-pick>*,#mp-sort>*,.sortbar>*,#tax-y>*{flex:0 0 auto}   /* товч шахагдахгүй */
+  .btns:has(>.btn.on):has(>:nth-child(6))>.btn,#st-years>.btn,#st-years-top>.btn,#hh-years>.btn,#tax-y>.btn{padding:5px 11px;border-radius:999px;font-weight:500}   /* оны чип */
   #pr-filter>.btn.pri,#adv-filter>.btn.pri,#bond-filter>.btn.pri,#le-lv>.btn.pri,#gl-cat>.btn.pri,#soc-pick>.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--card)}   /* шүүлтүүрийн сонгосон = хар */
   .sortbar{display:flex;gap:6px;align-items:center;margin:var(--s2) 0;font-size:var(--f13)} .sortbar .lbl{color:var(--mut)}   /* эрэмбийн мөр */
   .jump{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:var(--s2) 0 var(--s3);padding-bottom:2px;scrollbar-width:none} .jump button{flex:0 0 auto}   /* хэсгийн чип мөр */
@@ -2322,13 +2322,29 @@ function fiscalWaterfall(rev, exp) {                                       // re
     <div style="margin-top:6px"><b>📜 Яагаад сангуудад хасдаг вэ? — хуулиар:</b><ul class="u-lst" style="margin:4px 0">${laws}</ul>
     <span class="sub">Эдгээр хуулийг Улсын Их Хурал баталсан. Төсвийн тэнцлийг «зарцуулж болох (тэнцвэржүүлсэн) орлого − зарлага»-аар тооцохыг Төсвийн тогтвортой байдлын хууль заадаг.</span></div>`;
 }
+let ST_Y = null;                                                           // «Улсын санхүү»-д сонгосон он (дээд ба доод чип нэг)
+// Эрсдэлийн 5 харьцааг сонгосон оны мөрөөс бодно (analysis.py-ийн light() босготой ижил)
+function stChecks(S, y) {
+  const r = (S.rows || []).find(x => x.year === y); if (!r) return S.checks;   // мөр алга бол анхны (серверийн) картууд
+  const RU = S.rules || {}, K = {actual: "гүйцэтгэл", estimate: "тооцоо", approved: "батлагдсан төсөв"}[r.kind] || r.kind;   // төрөл
+  const L = (v, g, w, hb = true) => v == null ? "gray" : hb ? (v <= g ? "green" : v <= w ? "yellow" : "red") : (v >= g ? "green" : v >= w ? "yellow" : "red");   // гэрэл
+  const S0 = Object.fromEntries((S.checks || []).map((c, i) => [i, c.why]));   // тайлбарыг хуучнаас нь
+  return [
+    {name: `Засгийн газрын өр / ДНБ · ${y} (${K})`, v: r.debt_gdp, unit: "%", limit: `хуулийн дээд хязгаар ${RU.debt_gdp_max || 50}%`, light: L(r.debt_gdp, 40, RU.debt_gdp_max || 50), why: S0[0]},
+    {name: `Төсвийн тэнцэл / ДНБ · ${y} (${K})`, v: r.bal_gdp, unit: "%", limit: `алдагдал ДНБ-ий ${RU.deficit_gdp_max || 2}%-иас ихгүй`, light: L(-(r.bal_gdp || 0), 1, RU.deficit_gdp_max || 2), why: S0[1]},
+    {name: `Өрийн хүү / орлого · ${y} (${K})`, v: r.int_rev, unit: "%", limit: "10%-иас дээш бол анхаарах", light: L(r.int_rev, 5, 10), why: S0[2]},
+    {name: `Валютын нөөц (импортын сараар) · ${y}`, v: r.res_months, unit: "сар", limit: "3 сараас доош бол эрсдэлтэй", light: L(r.res_months, 5, 3, false), why: S0[3]},
+    {name: `Төсвийн зарлага / ДНБ · ${y} (${K})`, v: r.exp_gdp, unit: "%", limit: "35%-иас дээш бол төрийн оролцоо өндөр", light: L(r.exp_gdp, 30, 35), why: S0[4]}];
+}
 function renderState(sel) {
   const S = AN?.state; if (!S) return;
-  // Гэрлэн дохионы картууд
-  $("st-checks").innerHTML = S.checks.map(c => `<div class="it" style="border-top:4px solid ${LC[c.light][1]}"><div class="l">${esc(c.name)}</div>
+  ST_Y = sel || ST_Y || S.fy;                                               // анх: сүүлийн бүтэн жил (бүрэн задаргаатай)
+  if (sel) try { renderStTiles(); } catch (e) { console.error(e); }         // дээд хавтан сонгосон оноор солигдоно
+  // Гэрлэн дохионы картууд — сонгосон оны мөрөөс (босго нь analysis.py-тэй ижил)
+  $("st-checks").innerHTML = stChecks(S, ST_Y).map(c => `<div class="it" style="border-top:4px solid ${LC[c.light][1]}"><div class="l">${esc(c.name)}</div>
     <div class="v">${c.v == null ? "—" : why(fmt(c.v, 1) + (c.unit === "%" ? "%" : " " + c.unit), {k: "rel", t: c.name, note: esc(c.why) + " Хязгаар: " + esc(c.limit) + ".", src: "ҮСХ, Сангийн яам, Монголбанк (analysis.py)"})}</div><div class="s"><span class="tag lc-${c.light}">${LC[c.light][2]}</span> ${esc(c.limit)}</div>
     <details class="u-f125" style="margin-top:4px"><summary>Юу гэсэн үг вэ?</summary>${esc(c.why)}</details></div>`).join("");
-  const R = S.rows, y = sel || S.cy;
+  const R = S.rows, y = ST_Y;                                               // сонгосон он
   $("st-years").innerHTML = R.filter(r => r.year >= "2016").reverse().map(r => `<button class="btn ${r.year === y ? "pri" : ""}" onclick="renderState('${r.year}')">${r.year}${r.kind !== "actual" ? (r.kind === "approved" ? " ✓" : " ~") : ""}</button>`).join("");   // D26: шинэ он эхэнд — сонгосон (одоогийн) он гүйлгэхгүйгээр харагдана
   const r = R.find(x => x.year === y) || R[R.length - 1], p = R.find(x => +x.year === +r.year - 1) || {};
   const ch = (a, b, t, F = tnn) => a != null && b ? `<span class="${a >= b ? "pos" : "neg"}" class="u-sm">${why(sgn((a / b - 1) * 100) + "%", {t: (t ? t.replace(/<[^>]+>/g, "") + " — " : "") + "өмнөх жилээс", k: "yoy", cur: a, prev: b, per: r.year + " он" + (r.kind !== "actual" ? ` (${KIND[r.kind]})` : ""), pper: p.year + " он", F, src: "ҮСХ / Сангийн яам; ДНБ, өр — ҮСХ; нөөц — Монголбанк"})}</span>` : "";   // дарж томьёо харна
@@ -4683,9 +4699,15 @@ function renderMap() {
 }
 // Төр: төсвийн хавтан (дарж задлах)
 function renderStTiles() {
-  const S = AN?.state, el = $("st-tiles"); if (!el || !S?.tree_rev) { if (el) el.hidden = true; return; }
-  const bnF = bnT, fr = (S.rows || []).find(r => r.year === S.fy) || {}, X = AN?.finance?.debt;
-  el.innerHTML = `<h3 style="font-size:16px">🏛 ${esc(S.fy)} оны төсөв — дарж задлах</h3><p class="sub">Сангийн яам, ҮСХ · гүйцэтгэл · шат бүрийн нийлбэр эцэгтэйгээ тэнцэнэ</p>
+  const S0 = AN?.state, el = $("st-tiles"); if (!el || !S0?.tree_rev) { if (el) el.hidden = true; return; }
+  const Y = ST_Y || S0.fy, FT = S0.ftree?.[Y + "-12"], fr = (S0.rows || []).find(r => r.year === Y) || {};   // сонгосон он, тэр оны мод, мөр
+  const S = FT ? {...S0, fy: Y, tree_rev: FT.rev, tree_exp: FT.exp, struct_tot: {per: Y + "-12"}}   // бүтэн жилийн задаргаатай он
+    : fr.revenue ? {...S0, fy: Y, tree_rev: {n: "Нийт орлого", v: (fr.rev_total || fr.revenue) / 1000, c: [{n: "Тэнцвэржүүлсэн орлого (зарцуулж болох)", v: fr.revenue / 1000}]}, tree_exp: {n: "Нийт зарлага", v: fr.expenditure / 1000}, struct_tot: {}} : S0;   // 2026 (тооцоо), 2027 (батлагдсан) — задаргаагүй
+  const noTree = !FT && S !== S0, KN = {actual: "гүйцэтгэл", estimate: "оны эцсийн тооцоо", approved: "УИХ-ын батлагдсан төсөв"}[fr.kind] || "гүйцэтгэл";   // төрөл
+  const bnF = bnT, X = AN?.finance?.debt;
+  const yb = (S0.rows || []).filter(r => r.year >= "2013").reverse().map(r => `<button class="btn ${r.year === Y ? "pri" : ""}" onclick="renderState('${r.year}')">${r.year}${r.kind !== "actual" ? (r.kind === "approved" ? " ✓" : " ~") : ""}</button>`).join("");   // оны чип (дээд)
+  el.innerHTML = `<div class="btns" id="st-years-top" style="margin:0 0 10px">${yb}</div><!-- он сонгоход доорх бүх тоо солигдоно -->
+    <h3 style="font-size:16px">🏛 ${esc(Y)} оны төсөв — ${noTree ? KN : "дарж задлах"}</h3><p class="sub">Сангийн яам, ҮСХ · ${KN}${noTree ? " · ⚠ бүтэн жилийн задаргаа он дуусч, ҮСХ гаргасны дараа гарна" : " · шат бүрийн нийлбэр эцэгтэйгээ тэнцэнэ"}</p>
     <div class="dtiles">${dtile("rev", "⬇ Нийт орлого (сангууд орно)", bnF(S.tree_rev.v), `үүнээс зарцуулж болох (тэнцвэржүүлсэн) ${bnF(S.tree_rev.c[0].v)} — «Нүүр», «Сурах» табын «${tn(S.tree_rev.c[0].v)} орлого» нь энэ`)}${dtile("exp", "⬆ Нийт зарлага", bnF(S.tree_exp.v), "тэтгэвэр, цалин, хөрөнгө оруулалт")}
       <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">⚖ Тэнцэл (тэнцвэржүүлсэн орлого − зарлага)</div><div class="v" style="color:${fr.balance < 0 ? "var(--bad)" : "var(--good)"}">${bnF((fr.balance || 0) / 1000)}</div><div class="s">ДНБ-ий ${why(fmt(fr.bal_gdp, 1) + "%", {t: "Төсвийн тэнцэл / ДНБ", k: "share", cur: (fr.balance || 0) / 1000, tot: (fr.gdp || 0) / 1000, base: S.fy + " оны ДНБ", F: bnF, src: "ҮСХ"})} · хасах = алдагдал → зээлнэ</div></div>
       ${fr.gov_debt != null || X ? `<div class="dtile" data-go2="fin" style="padding-bottom:12px"><div class="k">📉 Засгийн газрын өр${fr.gov_debt != null ? ` (${esc(S.fy)} оны эцэс)` : ""}</div><div class="v">${fr.gov_debt != null ? tnn(fr.gov_debt) : tn(X.gov.Total)}</div><div class="s">${fr.debt_gdp != null ? `ДНБ-ий ${fmt(fr.debt_gdp, 1)}% · ` : ""}${X ? `одоо ${tn(X.gov.Total)} (${esc(qLbl(X.period).replace(/улирал$/, "улирлын эцэс"))}) · ` : ""}алдагдлаас хуримтлагдсан · дарж «Өр» хэсэг рүү</div></div>` : ""}</div>
@@ -4851,7 +4873,7 @@ setTimeout(navFade, 500);                                                  // а
 // Улсын санхүү табын хэсгийн чип мөр: дарахад тухайн карт руу гүйлгэнэ
 function stateJump() {
   const M = document.querySelector("#pane-state main"), J = $("st-jump"); if (!M || !J || M.dataset.grp) return;   // таб, чип мөр; нэг л удаа бүлэглэнэ
-  const L = [["st-tiles", "2025 төсөв"], ["b27", "2027 төсөв"], ["bh", "1990 оноос"], ["sh-top", "Топ 10 авагч"], ["sup", "Бүх нийлүүлэгч"], ["co", "Компани хайх"], ["od", "Нээлттэй өгөгдөл"], ["st-checks", "Эрсдэлийн харьцаа"], ["tax-card", "Миний татвар"], ["hh-card", "Нэг том өрх"]];   // [id, нэр] · «Миний татвар» тооцоолуур нэмэв
+  const L = [["st-tiles", "Төсөв (он сонгох)"], ["b27", "2027 төсөв"], ["bh", "1990 оноос"], ["sh-top", "Топ 10 авагч"], ["sup", "Бүх нийлүүлэгч"], ["co", "Компани хайх"], ["od", "Нээлттэй өгөгдөл"], ["st-checks", "Эрсдэлийн харьцаа"], ["tax-card", "Миний татвар"], ["hh-card", "Нэг том өрх"]];   // [id, нэр] · «Миний татвар» тооцоолуур нэмэв
   const byH = (re, id) => { const c = [...M.children].find(x => re.test((x.querySelector("h3,summary") || {}).textContent || "")); if (c && !c.id) c.id = id; };   // id-гүй картыг гарчгаар нь олно
   byH(/Жил сонгох/, "st-yr-card"); byH(/Аймаг, нийслэлийн төсөв/, "st-aimag-card");                  // он сонгох, аймгийн төсөв
   byH(/Орлого, зарлага ба өр/, "st-chart-card"); byH(/Мөнгө хаанаас орж/, "st-struct-card"); byH(/Татаас: хэнд/, "st-subs-card");   // #29: бүлэглэхэд хэрэгтэй id-ууд
