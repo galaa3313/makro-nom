@@ -113,7 +113,7 @@
   .vz-sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:2px}   /* тэмдэглэгээний өнгөт дөрвөлжин (emoji биш) */
   .fs-th{fill:#fff} .fs-tl{fill:var(--ink)}   /* аймгийн тойрог доторх бичиг: тод дэвсгэрт цагаан */
   :root[data-theme=dark] .fs-th{fill:#0e131a} @media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .fs-th{fill:#0e131a}}   /* бараан горимд тод тойрог цайвар тул бараан бичиг */
-  .tm-lo{color:var(--ink)} .tm-hi{color:#fff} .tm-na{color:var(--mut)}   /* бичгийн өнгө дэвсгэрээс хамаарч */
+  .tm-lo{color:var(--ink)} .tm-hi{color:#fff} .tm-na{color:var(--mut)} .tm-sem,:root[data-theme=dark] .tm-sem{color:#fff}   /* бичгийн өнгө дэвсгэрээс хамаарч */
   :root[data-theme=dark] .tm-hi{color:#0e131a} @media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .tm-hi{color:#0e131a}}   /* бараан горимд тод нүд цайвар тул бараан бичиг */
   .tm-sw{display:inline-block;padding:1px 6px;border-radius:4px;margin:0 2px;font-size:11.5px;font-weight:600}   /* treemap-ийн өнгөний тайлбар */
   :focus-visible{outline:2px solid var(--acc);outline-offset:2px}   /* гараар явахад харагдах хүрээ */
@@ -3470,8 +3470,8 @@ function tdMap() {
   $("td-map-m").innerHTML = [["budget", "Төсвөөр"], ["lots", "Тоогоор"]].map(([k, l]) => `<button class="btn${k === TD_M ? " on" : ""}" aria-pressed="${k === TD_M}" data-m="${k}">${l}</button>`).join("");
   $("td-map-m").querySelectorAll("button").forEach(b => b.onclick = () => { TD_M = b.dataset.m; tdMap(); });
   const val = r => TD_M === "budget" ? (r.budget || 0) : (r.lots || 0);        // хайрцагны хэмжээ
-  const col = p => p == null ? "var(--soft)" : `color-mix(in oklab, var(--vz-seq1) ${Math.round(18 + 82 * p)}%, var(--vz-seq0))`;   // нэг өнгөний дараалал: бага = цайвар, их = тод (0% ч гадаргаас ялгарна)
-  const cls = p => p == null ? "tm-na" : p > .67 ? "tm-hi" : "tm-lo";          // бичгийн өнгөний анги (дэвсгэрээс хамаарч)
+  const col = p => p == null ? "var(--soft)" : p < .5 ? `color-mix(in oklab, #a15c00 ${Math.round(200 * p)}%, #b42318)` : `color-mix(in oklab, #11734f ${Math.round(200 * (p - .5))}%, #a15c00)`;   // утгатай өнгө: 0% = улаан (мэдээлэлгүй, муу) → 50% = шар → 100% = ногоон (бүрэн ил тод, сайн)
+  const cls = p => p == null ? "tm-na" : "tm-sem";                            // бүх өнгөт нүдэнд цагаан бичиг (улаан/шар/ногоон бүгд бараан)          // бичгийн өнгөний анги (дэвсгэрээс хамаарч)
   const sh = g => String(g || "").replace(/ аймаг| аймгийн| яам$|Засаг даргын тамгын газар/g, "").trim();   // нэрийг богиносгоно
   const cats = Object.keys(TCAT).filter(k => S[k]?.lots).map(k => ({k, v: val(S[k]), n: TCAT[k], st: S[k]}));
   let html = "", NODE = {};
@@ -3514,7 +3514,7 @@ function tdMap() {
   if ($("td-map-sub")) $("td-map-sub").textContent = "Хайрцагны хэмжээ = төсөв (эсвэл тендерийн тоо). Өнгө = шалгарсан нь тайлагнагдсан хувь. Дээр нь очвол тоо, дарвал том тендерүүд.";   // том дэлгэцийн тайлбар
   }                                                                               // treemap-ийн салаа дуусав
   const sw = p => `<span class="tm-sw ${cls(p)}" style="background:${col(p)}">${fmt(100 * p, 0)}%</span>`;   // тайлбарын өнгөт дөрвөлжин
-  $("td-map-leg").innerHTML = `Өнгө (шалгарсан нь тайлагнагдсан хувь): ${sw(0)}${sw(.25)}${sw(.5)}${sw(.75)}${sw(1)} · <span class="tm-sw tm-na" style="background:var(--soft)">тендергүй</span> · ${TLATEST.by_gov === undefined && !Object.values(S).some(x => x.by_gov) ? "аймгийн нэгтгэл дараагийн шинэчлэлээр гарна" : "захиалагч аймаг, яамаар"} ${W < 600 ? "" : " · жижиг нүдний нэр, дүн хулгана/хуруугаар очиход гарна"}`;   // утсан дээр бүх нэр харагдана
+  $("td-map-leg").innerHTML = `Өнгө = шалгарсан нь тайлагнагдсан хувь (🟥 мэдээлэлгүй → 🟩 бүрэн ил тод): ${sw(0)}${sw(.25)}${sw(.5)}${sw(.75)}${sw(1)} · <span class="tm-sw tm-na" style="background:var(--soft)">тендергүй</span> · ${TLATEST.by_gov === undefined && !Object.values(S).some(x => x.by_gov) ? "аймгийн нэгтгэл дараагийн шинэчлэлээр гарна" : "захиалагч аймаг, яамаар"} ${W < 600 ? "" : " · жижиг нүдний нэр, дүн хулгана/хуруугаар очиход гарна"}`;   // утсан дээр бүх нэр харагдана
   const txt = ({c, k}) => `<span class="vz-h">${VZ.e(c.g)}</span>${VZ.e(TCAT[k])}<br>Төсөв: <b>${mpAmt(c.budget)}</b><br>${c.lots} тендер · шалгарсан ${c.awarded}${c.lots ? ` (${fmt(100 * c.awarded / c.lots, 0)}%)` : ""}<br><span class="vz-s">👆 дарж том тендерүүдийг харах</span>`;   // tooltip-ийн агуулга
   const open = ({c, k}) => { VZ.hide(); drillOpen({n: `${c.g} — ${TCAT[k]}`, icon: "📋", val: mpAmt(c.budget), note: `${c.lots} тендер · шалгарсан нь тайлагнагдсан ${c.awarded}. Төсвөөрөө том тендерүүд:`,
       c: (c.top || []).map(t => ({n: t.name, val: mpAmt(t.budget), note: `${esc(t.org || "")}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}${t.code ? " · код " + esc(t.code) : ""}`}))}); };   // дэлгэрэнгүй цонх
