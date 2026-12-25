@@ -384,7 +384,11 @@ if dz is not None and "fuel" in OUT:
                              ("Төв + Brent +20%", 1.2, (prem_crisis + prem_norm) / 2, 0),
                              ("Төв + Brent −20%", 0.8, (prem_crisis + prem_norm) / 2, 0)):
         b, r = retail(br_now * bm_, pr_, fx_fc, tx)
-        scen.append({"name": nm, "border": round(b), "price": round(r, -1), "pct": round((r / now - 1) * 100, 1)})
+        _pr = round(r, -1)                                             # R14-2: харагдах (10₮-өөр бөөрөнхийлсөн) таамгийн үнэ
+        scen.append({"name": nm, "border": round(b), "price": _pr,
+                     "pct": round((_pr / now - 1) * 100, 1),                 # R14-2: хувь = харагдах үнэ ÷ суурь − 1 (хүснэгт, тайлбар нэг тоо)
+                     "base": now,                                             # R14-2: суурь = одоогийн бодит үнэ (ҮСХ долоо хоног), урвуу бодохгүй
+                     "base_date": FN.get("diesel", {}).get("since")})         # R14-2: суурь үнийн огноо (YYYY-MM-DD)
     be_border = (now / 1.1 - C_L) * L_T / BASE                       # одоогийн үнэ даах хилийн үнэ
     OUT["diesel"] = {"now": now, "now_since": FN.get("diesel", {}).get("since"), "ussx": float(dz.iloc[-1]), "period": str(tl),
                      "yoy": round(act, 1), "reg": {"beta": round(reg["b"], 2), "lag": reg["lag"], "r2": round(reg["r2"], 2), "pred_2026": round(reg_pred, 1) if reg_pred else None},
@@ -395,6 +399,7 @@ if dz is not None and "fuel" in OUT:
     for g in goods:                                                   # дизелийн таамгийг энэ загвараар солино
         if g["key"] == "Diesel":
             g["fc_pct"], g["fc_price"], g["fuel_model"] = scen[1]["pct"], scen[1]["price"], True
+            g["fc_base"], g["fc_base_date"] = scen[1]["base"], scen[1]["base_date"]   # R14-2: таамгийн суурь үнэ ба огноо (хүснэгтийн дарж харах тайлбарт)
 
 # N1: «Одоо», «Жилд өссөн», «12 сарын дараа» гурав НЭГ суурь үнээс бодогдоно (хүснэгтэд харагдах үнэ)
 # Дүрэм: суурь = долоо хоногийн үнэ (байвал), эс бол сарын дундаж; 12 сарын үнэ = суурь × (1 + таамаг %)
@@ -505,7 +510,8 @@ if wa:
         vals = [(t, v) for t, v in zip(wa["times"], s["v"]) if v is not None]
         if vals:
             reg_name = next((x for x in s["k"] if not any(w in x.lower() for w in ("total", "both", "male", "female", "national average"))), "Total")
-            wmap[reg_name] = {"wage": vals[-1][1], "wq": vals[-1][0], "wage_yoy": round((vals[-1][1] / vals[-5][1] - 1) * 100, 1) if len(vals) > 4 else None}
+            wmap[reg_name] = {"wage": vals[-1][1], "wq": vals[-1][0], "wage_yoy": round((vals[-1][1] / vals[-5][1] - 1) * 100, 1) if len(vals) > 4 else None,
+                             "wage_prev": vals[-5][1] if len(vals) > 4 else None, "wq_prev": vals[-5][0] if len(vals) > 4 else None}   # R14-2: 1 жилийн өмнөх (4 улирлын өмнөх) бодит цалин ба улирал — урвуу бодохгүй
             wmap[reg_name]["wage_def"] = "сарын дундаж нэрлэсэн цалин, мянган ₮ (ҮСХ, 1212.mn)"   # тодорхойлолт: аль цалин, ямар нэгж, эх сурвалж
     for r in reg:
         r.update(wmap.get(r["region"], {}))
@@ -770,6 +776,7 @@ sectors.sort(key=lambda x: -x["bn"])
 lc = {k: ser("loans_class", f"{k} · Total") for k in ("Loans outstanding", "Non-performing loans", "Principal in arrears")}
 npl = lambda sec: round(100 * last(ser("loans_class", f"Non-performing loans · {sec}")) / last(ser("loans_class", f"Loans outstanding · {sec}")), 1) if ser("loans_class", f"Loans outstanding · {sec}") else None
 FIN["loans"] = {"period": tot[-1][0] if tot else None, "total_bn": round(last(tot) / 1000) if tot else None, "yoy": pct(last(tot), ago(tot, 12)),
+                "total_prev_bn": round(ago(tot, 12) / 1000) if ago(tot, 12) else None, "prev_period": tot[-13][0] if len(tot) > 12 else None,   # R14-2: 12 сарын өмнөх бодит үлдэгдэл ба сар
                 "indiv_bn": round(last(ser("loans_class", "Loans outstanding · Individuals")) / 1000) if ser("loans_class", "Loans outstanding · Individuals") else None,
                 "private_bn": round(last(ser("loans_class", "Loans outstanding · Private sector")) / 1000) if ser("loans_class", "Loans outstanding · Private sector") else None,
                 "npl": npl("Total"), "npl_indiv": npl("Individuals"), "npl_private": npl("Private sector"), "sectors": sectors,
@@ -826,6 +833,7 @@ mp = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › ОСИ
 md = ser("mb_mortgage_out", "Нийт хугацаа хэтэрсэн зээл")
 mn_ = ser("mb_mortgage_out", "Нийт хэвийн бус зээл")
 FIN["mortgage"] = {"period": mo[-1][0] if mo else None, "total_bn": round(last(mo) / 1000) if mo else None, "yoy": pct(last(mo), ago(mo, 12)),
+                   "total_prev_bn": round(ago(mo, 12) / 1000) if ago(mo, 12) else None, "prev_period": mo[-13][0] if len(mo) > 12 else None,   # R14-2: 12 сарын өмнөх бодит ипотекийн үлдэгдэл ба сар
                    "bank_bn": round(last(mb_) / 1000) if mb_ else None, "prog_bn": round(last(mp) / 1000) if mp else None,
                    "overdue_pct": round(100 * last(md) / last(mo), 2) if md and mo else None,
                    "npl_pct": round(100 * last(mn_) / last(mo), 2) if mn_ and mo else None,
@@ -839,7 +847,9 @@ ed = {k: ser("ext_debt", k) for k in ("Total", "General government", "Central Ba
 rp = {k: ser("gov_debt_repay", k) for k in ("Principal payment", "Interest payment")}
 FIN["debt"] = {"period": gd["Total"][-1][0] if gd["Total"] else None,
                "gov": {k: last(v) for k, v in gd.items()}, "gov_yoy": pct(last(gd["Total"]), ago(gd["Total"], 4)),
+               "gov_prev": ago(gd["Total"], 4), "gov_prev_period": gd["Total"][-5][0] if len(gd["Total"]) > 4 else None,   # R14-2: 4 улирлын өмнөх бодит Засгийн газрын өр ба улирал
                "ext": {k: last(v) for k, v in ed.items()}, "ext_yoy": pct(last(ed["Total"]), ago(ed["Total"], 4)),
+               "ext_prev": ago(ed["Total"], 4), "ext_prev_period": ed["Total"][-5][0] if len(ed["Total"]) > 4 else None,   # R14-2: 4 улирлын өмнөх бодит гадаад өр ба улирал
                "repay": {k: last(v) for k, v in rp.items()}}
 # 10.5б Гадаад өр сектороор — он бүрийн 4-р улирал (тухайн жилд сүүлийн улирал), сая $
 def _ext_hist():
@@ -2153,6 +2163,7 @@ try:
                 best = {"lag": L, "r2": round(float(r2), 2), "n": len(ts), "b_dz": round(float(b_[1]), 3), "b_ai": round(float(b_[2]), 3), "b_fx": round(float(b_[3]), 3),
                         "now": cs[max(cs)], "period": max(cs),
                         "part_dz": round(float(b_[1] * Dy[last]), 1), "part_ai": round(float(b_[2] * Ay[last]), 1), "part_fx": round(float(b_[3] * FXy[last]), 1)}
+        if best: best["part_other"] = round(best["now"] - best["part_dz"] - best["part_ai"] - best["part_fx"], 1)   # R14-4: бусад = одоо − (дизель + бензин + ханш), сөрөг байж болно
         FCI["groups"][nm] = best
     _im = list(_csv.DictReader(open(os.path.join(D, "stats", "imports_main.csv"), encoding="utf-8-sig")))
     def _vol(c):                                                                    # оны эхнээс хуримтлагдсан импорт (мянган тонн)
@@ -2443,6 +2454,7 @@ try:
                    "part_ai": round(_m["beta_mix"] * (1 - MIXW) * AI18[_u], 1),      # бензиний хэсэг = b × (1 − жин) × бензиний %
                    "part_fx": round((_m.get("beta_fx_mix") or 0) * _fxu, 1) if _fxu is not None else None,   # ханшийн хэсэг
                    "model": f"нэгдсэн шатахууны индекс: {_m['beta_mix']:.3f} × ({MIXW:.2f} × дизель {DZ18[_u]:+.1f}% + {1 - MIXW:.2f} × бензин {AI18[_u]:+.1f}%), {_u} сарын өөрчлөлт ({"хоцрогдолгүй" if _Lm == 0 else f"{_Lm} сарын хоцрогдол"})"})   # давтан бодох томьёо
+        _o["part_other"] = round(_o["now"] - _o["part_dz"] - _o["part_ai"] - (_o["part_fx"] or 0), 1)   # R14-4: бусад = одоогийн инфляц − (дизель + бензин + ханш); сөрөг байж болно
     if OUT.get("fuel_cpi"):
         OUT["fuel_cpi"]["note"] = ("Хэсэг = симуляторын нэгдсэн шатахууны индексийн загвар (R12-3): ИҮИ_жилийн % = a + b_индекс × (жин × дизель % + (1 − жин) × бензин %) + b_ханш × ханш % (L сарын өмнөх). "   # шинэ тайлбар
                                    "Дизелийн хэсэг = b_индекс × жин × дизелийн жилийн % (L сарын өмнөх сар). Статистик хамаарал — шалтгааныг батлахгүй.")
