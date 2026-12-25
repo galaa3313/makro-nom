@@ -1026,6 +1026,7 @@ DEVX_JS = """()=>{                                                           // 
   for(const s of pane.querySelectorAll('.pct-why[data-w]')){                 // дарж болох хувь бүр
     try{const d=document.createElement('div');                               // түр сав
         d.innerHTML=whyHtml((window.WHYS||[])[+s.dataset.w]||{});            // popup-ийн HTML-ийг өгөгдлөөс бүтээнэ
+        d.querySelectorAll('br').forEach(b=>b.replaceWith('\\n'));             // <br>-ийг мөр болгоно («× 100» ба дараагийн тоо наалдахгүй)
         why.push(d.textContent||'');}catch(e){}                              // текстийг нь авна (алдааг алгасна)
   }   // давталт төгсөв
   const btn=[...pane.querySelectorAll('button,a,[role=button]')].map(b=>(b.innerText||b.textContent||'').trim()).filter(Boolean);  // товч, холбоосын шошго
@@ -1120,6 +1121,324 @@ def fxbase_check(store):
             add("WARN", chk, f"{p}: ≈{tgt}₮ таамагт өөр суурь — {desc}; хоёр суурийг (сарын дундаж / өнөөдрийн ханш) нэг өгүүлбэрт нэрлэж тайлбарла")
     if not warned:                                                           # зөрчил алга → PASS
         add("PASS", chk, "ханшийн таамгийн суурь нэг утгатай" + (" (өөр суурийг нэг өгүүлбэрт тайлбарласан)" if seen_any else ""))
+
+
+# ---------- 22. Бичсэн арифметик («A + B = C», «A × B ≈ C») ба «нийт 100%» хувийн нийлбэр ----------
+AR_TOK_RE = re.compile(                                                      # нэг мөрийг токен болгох хэв маяг (дарааллаар нь)
+    r"(?P<ws>[ \u00a0\u2009\u202f]+)"                                         # зай (алгасна)
+    r"|(?P<glued>\d[\d,.]*(?:[-–—/:]\d[\d,.]*)+)"                             # огноо 2026-12-25, хүрээ 3,400–4,300, утас 7011-2345, цаг 17:30 → тоо биш
+    r"|(?P<num>~?\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s?%)?(?:₮|\$)?(?:-[А-Яа-яӨөҮүЁё]+)?)"   # тоо (~, $, таслал, аравтын, %, ₮, «-ийн» нөхцөл)
+    r"|(?P<op>[+×÷−-])"                                                      # үйлдэл (нэмэх, үржих, хуваах, хасах)
+    r"|(?P<lp>\()|(?P<rp>\))"                                                 # хаалт
+    r"|(?P<rel>[=≈])"                                                        # тэнцүү / ойролцоо
+    r"|(?P<unit>[%₮$])"                                                      # тусдаа нэгжийн тэмдэг
+    r"|(?P<word>[А-Яа-яӨөҮүЁё]+(?:-[А-Яа-яӨөҮүЁё]+)?)"                         # кирилл үг (шошго: «зарлага», «их наяд»)
+    r"|(?P<other>.)")                                                        # бусад тэмдэгт (латин үсэг, «·», «→», «:») → гинжийг таслана
+AR_SCALE = {"мянга", "мянган", "сая", "тэрбум", "наяд"}                       # хэмжээний үг (өөр өөр байвал харьцуулахгүй)
+AR_SUM_RE = re.compile(r"(?:нийт|нийлбэр|бүгд|дүн)[^\d%\n]{0,12}100\s?%")     # «нийт 100%», «нийлбэр нь 100%» — хувийн нийлбэрийн шошго
+AR_PCT_RE = re.compile(r"(?<![\d.,+−\-])(\d{1,3}(?:\.\d+)?)\s?%")             # тэмдэггүй хувь (өөрчлөлт «+5%»-ийг алгасна)
+
+
+def ar_tokens(line):                                                           # мөрийг токенд хуваагч
+    """Мөрийг (төрөл, текст, өмнө зайтай, дараа зайтай) токенуудад хуваана."""
+    out = []                                                                 # токены жагсаалт
+    for m in AR_TOK_RE.finditer(line):                                         # давталт
+        k = m.lastgroup                                                      # токены төрөл
+        if k == "ws":                                                        # зайг өмнөх токенд тэмдэглэнэ
+            if out:                                                            # нөхцөл шалгана
+                out[-1][3] = True                                            # өмнөх токены дараа зай бий
+            continue                                                           # алгасна
+        if k == "num" and out and not out[-1][3] and out[-1][1] in ",." and len(out) > 1 and out[-2][0] == "num":   # «1001,531.2» — өмнөх тоонд наалдсан хэсэг → тоо биш
+            k = "other"                                                        # утга оноох
+        out.append([k, m.group(0), bool(out) and out[-1][3] or not out, False])   # [төрөл, текст, өмнө зай/эхлэл, дараа зай]
+    return out                                                                 # үр дүнг буцаана
+
+
+def ar_num(s, pct_mode):                                                       # тоон токеныг утга болгогч
+    """Тооны токеныг (утга, аравтын орон, %, хэмжээний үг биш) болгоно; pct_mode=True бол % → /100."""
+    s = re.sub(r"-[А-Яа-яӨөҮүЁё]+$", "", s)                                  # «-ийн» нөхцөлийг хасна
+    pct = "%" in s                                                           # хувь эсэх
+    core = re.sub(r"[~$₮%\s,]", "", s)                                       # цэвэр тоо
+    d = len(core.split(".")[1]) if "." in core else 0                        # харагдах аравтын орон
+    v = float(core)                                                          # утга
+    if pct and pct_mode:                                                     # хувийг бутархай болгоно
+        v, d = v / 100, d + 2                                                  # утга оноох
+    return v, d, pct                                                           # үр дүнг буцаана
+
+
+class ArParse:                                                                 # илэрхийлэл задлагч
+    """Жижиг задлагч: side := term (op term)*, term := шошго* [±] (тоо | (side)) шошго*. Үсэгтэй (хувьсагч) бол None."""
+    def __init__(self, toks):                                                  # эхлүүлэх
+        self.t, self.i = toks, 0                                             # токенууд, байрлал
+
+    def peek(self, k=0):                                                       # дараагийн токеныг харах
+        j = self.i + k                                                       # харах байрлал
+        return self.t[j] if j < len(self.t) else None                        # токен эсвэл None
+
+    def labels(self, lim):                                                     # шошго үгсийг алгасах
+        n = 0                                                                # уншсан шошгын тоо
+        while self.peek() and self.peek()[0] in ("word", "unit") and n < lim:   # кирилл үг / нэгж
+            self.i += 1; n += 1                                                # байрлалыг шилжүүлнэ/сэргээнэ
+        return n                                                               # үр дүнг буцаана
+
+    def atom(self):                                                            # тоо эсвэл хаалт
+        tk = self.peek()                                                     # одоогийн токен
+        sign = 1                                                             # нэгт тэмдэг
+        if tk and tk[0] == "op" and tk[1] in "+−-" and not tk[3]:            # «−1.03», «+5» — тоонд наалдсан тэмдэг
+            nx = self.peek(1)                                                # дараагийн токен
+            if nx and nx[0] in ("num", "lp"):                                  # нөхцөл шалгана
+                sign = -1 if tk[1] != "+" else 1                               # утга оноох
+                self.i += 1; tk = nx                                           # байрлалыг шилжүүлнэ/сэргээнэ
+        if not tk:                                                           # мөр дууссан
+            return None                                                        # хүчингүй
+        if tk[0] == "num":                                                   # тоо
+            self.i += 1                                                        # байрлалыг шилжүүлнэ/сэргээнэ
+            return ("n", tk[1], sign)                                          # үр дүнг буцаана
+        if tk[0] == "lp":                                                    # хаалттай дэд илэрхийлэл
+            self.i += 1                                                        # байрлалыг шилжүүлнэ/сэргээнэ
+            e = self.side(inner=True)                                          # бодолт/задлалт
+            if e is None or not self.peek() or self.peek()[0] != "rp":       # хаалт хаагдаагүй/үсэгтэй → хүчингүй
+                return None                                                    # хүчингүй
+            self.i += 1                                                        # байрлалыг шилжүүлнэ/сэргээнэ
+            e = ("p", e)                                                     # хаалтыг тэмдэглэнэ (эрэмбэ алдагдахгүй)
+            return ("neg", e) if sign < 0 else e                               # үр дүнг буцаана
+        return None                                                          # тоо ч, хаалт ч биш
+
+    def term(self, inner):                                                     # нэг гишүүн
+        st = self.i                                                          # эхлэл
+        if not inner and self.labels(3) and self.peek() and self.peek()[0] == "op" and self.peek()[3]:   # «инфляц + …» — үг өөрөө операнд → хүчингүй
+            return None                                                        # хүчингүй
+        if inner and self.peek() and self.peek()[0] == "word":               # хаалтан доторх үг (хувьсагч) → хүчингүй
+            return None                                                        # хүчингүй
+        a = self.atom()                                                      # гол тоо
+        if a is None:                                                          # нөхцөл шалгана
+            self.i = st                                                        # байрлалыг шилжүүлнэ/сэргээнэ
+            return None                                                        # хүчингүй
+        if not inner:                                                          # нөхцөл шалгана
+            self.labels(3)                                                   # араас нь шошго («зарлага», «их наяд ₮»)
+        return a                                                               # одоогийн илэрхийллийг буцаана
+
+    def side(self, inner=False):                                               # тэнцүүгийн нэг тал
+        a = self.term(inner)                                                 # эхний гишүүн
+        if a is None:                                                          # нөхцөл шалгана
+            return None                                                        # хүчингүй
+        while True:                                                            # үйлдэл дуустал
+            tk = self.peek()                                                 # үйлдэл байна уу
+            if not tk or tk[0] != "op":                                        # нөхцөл шалгана
+                return a                                                       # одоогийн илэрхийллийг буцаана
+            if tk[1] in "−-" and not (tk[2] and tk[3]):                      # хасахыг зөвхөн хоёр талдаа зайтай үед (огноо/«r)−n»-ийг алгасна)
+                return a                                                       # одоогийн илэрхийллийг буцаана
+            st = self.i                                                        # утга оноох
+            self.i += 1                                                        # байрлалыг шилжүүлнэ/сэргээнэ
+            b = self.term(inner)                                             # дараагийн гишүүн
+            if b is None:                                                    # «× ханш» мэт үгтэй → энд зогсоно
+                self.i = st                                                    # байрлалыг шилжүүлнэ/сэргээнэ
+                return None if inner else ("bad", a)                           # хаалтанд хүчингүй, гадна хэсэгчилсэн
+            a = (tk[1], a, b)                                                # бинар зангилаа (дараалал: зүүнээс баруун, × ÷ эрэмбэ доор)
+
+
+def ar_prec(e):                                                                # × ÷ эрэмбэ
+    """Зүүнээс баруун модыг × ÷ эхэлж бодох эрэмбэтэй болгоно."""
+    flat, ops = [], []                                                       # гишүүд, үйлдлүүд
+    while isinstance(e, tuple) and e[0] in "+×÷−-" and len(e) == 3:            # давтана
+        flat.append(ar_prec_leaf(e[2])); ops.append(e[0]); e = e[1]          # баруунаас нь задална
+    flat.append(ar_prec_leaf(e)); flat.reverse(); ops.reverse()              # зөв дараалал
+    terms, cur = [], flat[0]                                                 # нэмэх/хасахаар хуваасан гишүүд
+    sg = []                                                                  # гишүүдийн тэмдэг
+    for op, x in zip(ops, flat[1:]):                                           # давталт
+        if op in "×÷":                                                         # нөхцөл шалгана
+            cur = (op, cur, x)                                               # үржвэрийг шууд нийлүүлнэ
+        else:                                                                  # эсрэг тохиолдол
+            terms.append(cur); sg.append(op); cur = x                        # шинэ нэмэгдэхүүн
+    terms.append(cur)                                                          # бүртгэнэ
+    out = terms[0]                                                             # утга оноох
+    for op, x in zip(sg, terms[1:]):                                           # давталт
+        out = (op, out, x)                                                   # нэмэх/хасах
+    return out                                                                 # үр дүнг буцаана
+
+
+def ar_prec_leaf(e):                                                           # навч/хаалтыг эрэмбэлэх
+    if isinstance(e, tuple) and e[0] == "neg":                               # хасах тэмдэгтэй хаалт
+        return ("neg", ar_prec_leaf(e[1]))                                     # үр дүнг буцаана
+    if isinstance(e, tuple) and e[0] == "p":                                 # хаалтан доторх модыг тусад нь эрэмбэлнэ
+        return ar_prec(e[1])                                                   # үр дүнг буцаана
+    if isinstance(e, tuple) and len(e) == 3 and e[0] in "+×÷−-":             # хаалтан доторх мод
+        return ar_prec(e)                                                      # үр дүнг буцаана
+    return e                                                                 # тоо
+
+
+def ar_eval(e, pm):                                                            # модыг бодох
+    """(утга, үржих/хуваахаас гарах алдаа, навчны дугуйлалт h, макс аравтын орон, хувь_тоо, нийт_тоо)."""
+    if e[0] == "n":                                                          # тоо
+        v, d, p = ar_num(e[1], pm)                                    # тооны утга, орон, хувь
+        return v * e[2], 0.0, 0.5 * 10 ** -d, d, int(p), 1                     # үр дүнг буцаана
+    if e[0] == "neg":                                                        # −(…)
+        v, er, h, d, p, n = ar_eval(e[1], pm)                                  # бодолт/задлалт
+        return -v, er, h, d, p, n                                              # үр дүнг буцаана
+    op, a, b = e                                                             # бинар
+    va, ea, ha, da, pa, na = ar_eval(a, pm)                                    # бодолт/задлалт
+    vb, eb, hb, db, pb, nb = ar_eval(b, pm)                                    # бодолт/задлалт
+    d, p, n = max(da, db), pa + pb, na + nb                                  # орон, хувь, тоо
+    if op == "+":                                                              # нөхцөл шалгана
+        return va + vb, ea + eb, 0.0, d, p, n                                # нэмэхэд дугуйлалтыг тусад нь (1.5 орон) тооцно
+    if op in "−-":                                                             # нөхцөл шалгана
+        return va - vb, ea + eb, 0.0, d, p, n                                # хасах
+    if op == "×":                                                              # нөхцөл шалгана
+        return va * vb, abs(vb) * (ea + ha) + abs(va) * (eb + hb), 0.0, d, p, n   # үржвэрийн алдаа дамжина
+    if vb == 0:                                                              # тэгд хуваах → бодохгүй
+        raise ZeroDivisionError                                                # тэгд хуваахыг дээр барина
+    return va / vb, (ea + ha) / abs(vb) + abs(va) * (eb + hb) / vb ** 2, 0.0, d, p, n   # хуваах
+
+
+def ar_has_op(e):                                                              # үйлдэлтэй эсэх
+    return isinstance(e, tuple) and (e[0] in ("neg", "p") and ar_has_op(e[1]) or len(e) == 3 and e[0] in "+×÷−-")   # үйлдэлтэй эсэх
+
+
+def ar_chains(line):                                                           # гинж хайгч
+    """Мөрөөс «илэрхийлэл (=|≈) илэрхийлэл …» гинжүүдийг олно → [(эх текст, [(мод, текст)], [rel])]."""
+    toks = ar_tokens(line)                                                   # токенууд
+    res, i = [], 0                                                           # олдсон гинж, байрлал
+    while i < len(toks):                                                       # давтана
+        prev = toks[i - 1][0] if i else None                                 # өмнөх токен
+        if prev in ("op", "lp", "num", "rp") or toks[i][0] not in ("num", "lp", "op", "word", "unit"):   # хэсэгчилсэн илэрхийлэл эсвэл тоо биш эхлэл → алгасна
+            i += 1; continue                                                   # алгасна
+        P = ArParse(toks); P.i = i                                           # энэ байрлалаас задлана
+        a = P.side()                                                           # бодолт/задлалт
+        if a is None or a[0] == "bad" or not P.peek() or P.peek()[0] != "rel":   # эхний тал + тэнцүү тэмдэг заавал
+            i += 1; continue                                                   # алгасна
+        sides, rels, st = [(a, i, P.i)], [], i                               # талууд, тэмдгүүд
+        while P.peek() and P.peek()[0] == "rel":                               # давтана
+            r = P.peek()[1]; P.i += 1                                        # = эсвэл ≈
+            j = P.i                                                            # байрлалыг шилжүүлнэ/сэргээнэ
+            b = P.side()                                                       # бодолт/задлалт
+            if b is None or b[0] == "bad":                                   # баруун тал хүчингүй → гинж дуусна
+                P.i = j - 1 if b is None else P.i                              # байрлалыг шилжүүлнэ/сэргээнэ
+                break                                                          # гинжийг дуусгана
+            sides.append((b, j, P.i)); rels.append(r)                          # байрлалыг шилжүүлнэ/сэргээнэ
+        if rels:                                                               # нөхцөл шалгана
+            res.append(([(s, " ".join(t[1] for t in toks[x:y])) for s, x, y in sides], rels,  # бүртгэнэ
+                        " ".join(t[1] for t in toks[st:P.i])))                # (талууд, тэмдгүүд, эх текст)
+        i = max(P.i, i + 1)                                                  # гинжийн араас үргэлжлүүлнэ
+    return res                                                                 # үр дүнг буцаана
+
+
+def ar_scale_ok(text):                                                         # хэмжээний үг шалгагч
+    sc = {w for w in AR_SCALE if w in text}                                  # гинжинд орсон хэмжээний үг
+    return len(sc) <= 1                                                      # өөр өөр (сая ба тэрбум) бол харьцуулахгүй
+
+
+def ar_cmp(a, b, r):                                                           # хоёр тал харьцуулагч
+    """Хоёр талыг (% = нэгж / % = бутархай) хоёр горимоор харьцуулна → (таарсан эсэх, (зүүн, баруун, горим))."""
+    best = None                                                              # тайланд гаргах бодолт
+    for pm in (False, True):                                                 # аль нэг горим таарвал OK
+        try:                                                                   # тэгд хуваахаас сэргийлнэ
+            va, ea, _, da, pa, _ = ar_eval(ar_prec(a), pm)                     # бодолт/задлалт
+            vb, eb, _, db, pb, _ = ar_eval(ar_prec(b), pm)                     # бодолт/задлалт
+        except ZeroDivisionError:                                              # тэгд хуваасан
+            return True, None                                                # бодох боломжгүй → алгасна
+        if pm and pa + pb == 0:                                              # хувьгүй бол 2-р горим хэрэггүй
+            continue                                                           # алгасна
+        u = 10 ** -min(da, db)                                               # харагдах сүүлийн орон
+        tol = (max(1.5 * u, 0.01 * abs(vb)) if r == "≈" else 1.5 * u) + ea + eb   # «=»: ±1.5 орон, «≈»: 1% хүртэл (+үржвэрийн дугуйлалт)
+        if abs(va - vb) <= tol + 1e-9:                                         # нөхцөл шалгана
+            return True, None                                                  # үр дүнг буцаана
+        if best is None:                                                       # нөхцөл шалгана
+            best = (va, vb, pm)                                              # эхний (%=нэгж) бодолтыг тайланд
+    return False, best                                                         # үр дүнг буцаана
+
+
+def ar_check_line(line):                                                       # нэг мөрийг шалгагч
+    """Нэг мөрийн бичсэн арифметикийг шалгана → (шалгасан тоо, [(эх текст, тайлбар)])."""
+    n, bad = 0, []                                                           # шалгасан харьцуулалт, зөрүү
+    for sides, rels, src in ar_chains(line):                                   # давталт
+        if not ar_scale_ok(src):                                             # өөр хэмжээний нэгжтэй → алгасна
+            continue                                                           # алгасна
+        for k, r in enumerate(rels):                                           # давталт
+            (a, ta), (b, tb) = sides[k], sides[k + 1]                        # хоёр зэргэлдээ тал
+            if not ar_has_op(a):                                             # зүүн тал ганц тоо («1$ = …», «1 CNY =») → тодорхойлолт, алгасна
+                continue                                                       # алгасна
+            ok, best = ar_cmp(a, b, r)                                       # хоёр талыг харьцуулна
+            if not ok and ar_has_op(b):                                      # «A = B × C = D» гүйдэг бичлэг: B нь A-тай тэнцүү бол OK
+                b0 = b                                                       # баруун талаас эхэлнэ
+                while isinstance(b0, tuple) and len(b0) == 3 and b0[0] in "+×÷−-":  # давтана
+                    b0 = b0[1]                                               # баруун талын эхний гишүүн
+                ok = ar_cmp(a, b0, r)[0]                                       # бодолт/задлалт
+            n += 1                                                             # утга оноох
+            if not ok and best:                                                # нөхцөл шалгана
+                va, vb, pm = best                                              # утга оноох
+                bad.append((src, f"{ta} = {va:,.4g}{' (% → бутархай)' if pm else ''}, бичсэн нь {tb}"))   # зөрүүг тайлбарлана
+    for s in re.split(r"(?<!\d)[.;](?!\d)", line):                           # өгүүлбэр бүрээр хувийн нийлбэр
+        m = AR_SUM_RE.search(s)                                      # «нийт 100%» шошго
+        if not m or "+" in s or "=" in s:                                    # шошгогүй, эсвэл дээрх арифметикээр шалгасан → алгасна
+            continue                                                           # алгасна
+        rest = s[:m.start()] + " " * (m.end() - m.start()) + s[m.end():]     # «нийт 100%»-ийг хасна
+        ps = AR_PCT_RE.findall(rest)                                         # бусад хувь
+        if len(ps) < 2 or re.search(r"[+−]\s?\d", rest):                     # хэсэг цөөн эсвэл өөрчлөлт (±) холилдсон → итгэлгүй, алгасна
+            continue                                                           # алгасна
+        tot = sum(float(x) for x in ps)                                      # нийлбэр
+        tol = sum(0.5 * 10 ** -(len(x.split(".")[1]) if "." in x else 0) for x in ps) + 0.05   # дугуйлалтын зөвшөөрөл
+        n += 1                                                                 # утга оноох
+        if abs(tot - 100) > tol:                                               # нөхцөл шалгана
+            bad.append((s.strip()[:120], f"хувиуд {' + '.join(ps)} = {tot:g}%, «100%» биш"))   # нийлбэр таарсангүй
+    return n, bad                                                              # үр дүнг буцаана
+
+
+AR_SELFTEST = [                                                              # (жишээ текст, зөрүү гарах ёстой эсэх)
+    ("суурь ~4% + 5.9% ≈ 10.1% болно", True),                                # мэдэгдсэн алдаа: 4 + 5.9 = 9.9
+    ("Шалгалт: 33.40 + 0.79 + 1.23 = 35.42 их наяд ₮ ✓", False),            # зөв нийлбэр
+    ("30.30 − 31.33 зарлага = −1.03 их наяд ₮ алдагдал", False),             # шошготой хасах, сөрөг үр дүн
+    ("1,000,000 × (1 + 12.98%) = 1,000,000 × 1.1298 = 1,129,800₮", False),  # % = бутархай горим
+    ("Товч: (1 + 12.98%) ÷ (1 + 4.01%) − 1 = 1.1298 ÷ 1.0401 − 1 = 8.6%.", False),   # хаалт, хуваах
+    ("Жишээ (хүнс): 0.173 × 81.5% ≈ 14.1 нэгж.", False),                     # % = нэгж горим
+    ("1$ = 1,129,800 ÷ 286.7 = 3,940₮ байх ёстой", False),                   # «1$ =» тодорхойлолтыг алгасна
+    ("улсын 1,826.2 + орон нутгийн 425.9 − нэгдсэн 799.6 = 1,452.5 тул", False),   # дундаа шошготой
+    ("12 + 5 = 19 болно", True),                                             # бүхэл тооны алдаа
+    ("2.0 × 3.5 = 7.5", True),                                               # үржвэрийн алдаа
+    ("2026-12-25 = 2026 он", False),                                         # огноо → алгасна
+    ("3,400–4,300 = 900", False),                                            # хүрээ → алгасна
+    ("утас 7011-2345 = 1", False),                                           # утасны дугаар → алгасна
+    ("хүү = 2 + инфляц + 0.5 × (инфляц − зорилт)", False),                   # хувьсагчтай томьёо → алгасна
+    ("r = жилийн хүү ÷ 12, n = сар", False),                                 # латин хувьсагч → алгасна
+    ("Бүтэц: хүнс 65%, үйлчилгээ 21%, бусад 15% (нийт 100%)", False),        # 101 — дугуйлалтын хүрээнд
+    ("Бүтэц: хүнс 60%, үйлчилгээ 21%, бусад 15% (нийт 100%)", True),         # 96 ≠ 100
+    ("12 + 3 + 252 + 21 = 288₮ × өсөлт 1.58 тул", False),                      # «A = B × C» гүйдэг бичлэг (B = A)
+    ("нийт × 1001,531.2 ÷ 1,826.2 × 100 = 83.8%", False),                    # наалдсан тоо («100» + «1,531.2») → алгасна
+    ("65% · 21% · 15% хувь", False),                                         # нийлбэрийн шошгогүй → алгасна
+]                                                                              # жишээний жагсаалт төгсөв
+
+
+def arith_selftest():                                                          # өөрийн тест
+    """22-ын задлагчийг жижиг жишээгээр шалгана → буруу таарсан жишээнүүдийн жагсаалт."""
+    return [s for s, want in AR_SELFTEST if bool(ar_check_line(s)[1]) != want]   # хүлээлттэй зөрсөн жишээ
+
+
+def arith_check(store):                                                        # 22-р шалгалт
+    """22. Таб бүрийн харагдах текст + popup-д бичсэн «A + B = C» мэт арифметик ба «нийт 100%» нийлбэрийг шалгана → зөрүү WARN."""
+    chk = "22.arith"                                                         # шалгалтын нэр
+    bad_t = arith_selftest()                                                 # эхлээд өөрийгөө шалгана
+    if bad_t:                                                                  # нөхцөл шалгана
+        add("WARN", chk, f"өөрийн тест {len(bad_t)} жишээнд буруу: " + " | ".join(bad_t[:3]))   # задлагч эвдэрсэн
+    T, X = store.get("text", {}), store.get("devx", {})                      # pane текст, popup
+    n, hits, seen = 0, [], set()                                             # шалгасан тоо, зөрүү, давхардал
+    for p, t in T.items():                                                     # давталт
+        if p in CODE_PANES:                                                  # код/баримт табыг алгасна
+            continue                                                           # алгасна
+        for src, body in (("", t), (" (popup)", "\n".join((X.get(p) or {}).get("why", [])))):   # харагдах текст ба «яаж бодсон» popup
+            for line in re.split(r"[\n\t]", body):                           # мөр/хүснэгтийн нүд бүрээр
+                if not re.search(r"\d", line) or not re.search(r"[=≈%]", line):   # тоо ба тэмдэггүй мөрийг хурдан алгасна
+                    continue                                                   # алгасна
+                k, bad = ar_check_line(line)                                   # бодолт/задлалт
+                n += k                                                         # утга оноох
+                for s, why in bad:                                             # давталт
+                    if (p, s) in seen:                                       # ижил зөрүүг нэг pane-д нэг удаа
+                        continue                                               # алгасна
+                    seen.add((p, s)); hits.append((p + src, s, why))           # бүртгэнэ
+    if not hits:                                                               # нөхцөл шалгана
+        add("PASS", chk, f"{n} бичсэн тооцоо (A + B = C, ×, ÷, «нийт 100%») шалгав, бүгд таарсан" + ("" if not bad_t else " (өөрийн тест анхаар)"))  # бүртгэнэ
+        return                                                                 # үр дүнг буцаана
+    for i, (p, s, why) in enumerate(hits[:8]):                               # хамгийн ихдээ 8 жишээ
+        pre = f"нийт {len(hits)}/{n} — " if i == 0 else ""                   # эхний мөрөнд нийт тоо
+        add("WARN", chk, f"{pre}{p}: «{s[:110]}» — {why}")                     # бүртгэнэ
 
 
 # ---------- 20. Нэгж ба цэг таслалын бичлэг («мян₮», «Цахилгаан,хий») ----------
@@ -1589,6 +1908,7 @@ async def main():
     devtext_check(store)                                                     # 19-р шалгалт: иргэнд харагдах хөгжүүлэгчийн текст
     units_check(store)                                                       # 20-р шалгалт: «мян₮», зайгүй таслал
     fxbase_check(store)                                                      # 21-р шалгалт: ханшийн таамгийн суурь (сарын дундаж ба өнөөдөр)
+    arith_check(store)                                                       # 22-р шалгалт: бичсэн арифметик (A + B = C) зөв эсэх
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

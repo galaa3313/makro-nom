@@ -27,6 +27,12 @@
   const FULL = y => !!FT[Y2P[y]]?.full;                                       // бүтэн жил үү (2026 = 1–11 сар)
   const YL = y => FULL(y) ? y : y + "*";                                      // шошго: дутуу онд «*»
   const LASTFULL = YEARS.filter(FULL).at(-1) || YEARS.at(-1);                 // хамгийн сүүлийн бүтэн жил
+  const MON = y => (String(FT[Y2P[y]]?.label || "").match(/\(([^)]*сар)\)/) || [])[1] || "";   // R12-7: шошгоос сарын хүрээ («1–11 сар»)
+  const YH = y => FULL(y) || !MON(y) ? YL(y) : `${YL(y)} (${MON(y)})`;          // R12-7: хүснэгтийн толгой — дутуу онд сарын хүрээтэй
+  const PNOTE = YEARS.filter(y => !FULL(y)).map(y => `${YL(y)} = ${FT[Y2P[y]]?.label || y}`).join("; ");   // R12-7: «2026* = 2026 он (1–11 сар)» (өгөгдлийн шошгоор)
+  const starNote = yrs => yrs.some(y => !FULL(y)) && PNOTE ? ` · ${PNOTE}, оны эхнээс өссөн дүн (дутуу жил)` : "";   // R12-7: дутуу он сонгогдсон бол тайлбар
+  const BALK = "Total equilibrated revenue and grants";                       // R12-1: тэнцвэржүүлсэн (зарцуулж болох) орлогын ҮСХ-ны мөр
+  const balOf = y => (root(y, "rev")?.c || []).find(c => c.key === BALK) || null;   // R12-1: тухайн оны тэнцвэржүүлсэн орлого
 
   // ---------- 2. Төлөв (шүүлтүүр) ----------
   const S = {                                                                 // нэг л төлөв: бүх график эндээс уншина
@@ -286,7 +292,7 @@
     })() : "";
     const q = S.view !== "fund" ? `<label class="bx-fl" for="bx-q">Хайх: нэр эсвэл РД</label><input id="bx-q" type="search" value="${E(S.q)}" placeholder="жишээ: тээвэр, 2643472">` : "";   // хайлт
     return `<details class="card bx-f" id="bx-fd" ${innerWidth >= 1000 ? "open" : ""}><summary>⚙ Шүүлтүүр${actCount() ? ` · ${actCount()} идэвхтэй` : ""}</summary>
-      <span class="bx-fl">Он (олныг сонгож болно; * = дутуу жил)</span><div class="bx-yr">${yrs}</div>
+      <span class="bx-fl">Он (олныг сонгож болно${PNOTE ? "; " + E(PNOTE) : ""})</span><div class="bx-yr">${yrs}</div>
       <div class="btns"><button class="btn" data-ya="all">Бүх он</button><button class="btn" data-ya="5">Сүүлийн 5</button><button class="btn" data-ya="1">Зөвхөн ${S.fy}</button></div>
       ${treeF}${subF}${aimF}${metF}${q}
       <div class="btns"><button class="btn" id="bx-clr">✕ Шүүлтүүр цэвэрлэх</button></div>
@@ -363,11 +369,16 @@
       kpi("Эцэг ангилалд эзлэх хувь", par && par.v ? PC(100 * n.v / par.v) : "100%", par ? `«${E(par.n)}» ${TN(par.v)}-ийн` : "хамгийн дээд түвшин") +   // эцэгт эзлэх
       kpi(`Нийт ${side === "exp" ? "зарлагад" : "орлогод"} эзлэх хувь`, rt?.v ? PC(100 * n.v / rt.v) : "—", `нийт ${TN(rt?.v)}`) +   // нийтэд эзлэх
       kpi("Дэд ангилал", String(kidsOf(n).length || "—"), kidsOf(n).length ? "доош задарна ↓" : "⚠ цааш задлаагүй");   // хүүхдийн тоо
-    document.getElementById("bx-ksrc").innerHTML = `Эх сурвалж: ${E(srcOf(n, fy))} · ${E(per?.label || fy)}${flag(n)}`;   // KPI-ийн эх сурвалж
+    const bal = side === "rev" ? balOf(fy) : null, ex = side === "rev" ? root(fy, "exp") : null;   // R12-1: зарцуулж болох орлого ба нийт зарлага (гол он)
+    const dv = bal && ex && isFinite(bal.v) && isFinite(ex.v) ? bal.v - ex.v : null;   // R12-1: тэнцэл = зарцуулж болох орлого − зарлага
+    if (n && side === "rev") k.insertAdjacentHTML("beforeend", kpi(`Төсвийн тэнцэл · ${E(per?.label || fy)}`, dv == null ? "—" : `<span class="${dv < 0 ? "neg" : "pos"}">${TN(dv)}</span>`,   // R12-1: 5 дахь карт — алдагдал/ашиг
+      dv == null ? "⚠ энэ онд зарцуулж болох орлого эсвэл зарлагын тоо алга" : `Зарцуулж болох (тэнцвэржүүлсэн) орлого ${F(bal.v, 0)} − Зарлага ${F(ex.v, 0)} = Тэнцэл ${F(dv, 0)} тэрбум ₮`));   // R12-1: томьёо ижил өгөгдлөөс
+    document.getElementById("bx-ksrc").innerHTML = `Эх сурвалж: ${E(srcOf(n, fy))} · ${E(per?.label || fy)}${flag(n)}` +   // KPI-ийн эх сурвалж
+      (side === "rev" ? `<br>«Тэнцвэржүүлсэн орлого» = сангууд (Ирээдүйн өв сан, Тогтворжуулалтын сан, Хуримтлалын сан) руу хуулиар заавал хийх мөнгийг хассан, зарцуулж болох орлого.${bal && rt?.v ? ` Нийт орлого ${F(rt.v, 0)} − сангууд руу ${F(rt.v - bal.v, 0)} = ${F(bal.v, 0)} тэрбум ₮. Төсвийн тэнцлийг (алдагдал) энэ орлогоос тооцдог.` : ""}` : "");   // R12-1: тайлбар + хасалт
     // Treemap
     const tm = document.getElementById("bx-tm"), ks = kidsOf(n);              // талбайн графикийн сав, хүүхдүүд
     if (n && ks.length) {                                                     // задаргаатай бол
-      treemap(tm, ks.map(c => ({n: c.n, v: c.v, c: colOf(cm(c.n)), lab: TN(c.v), tip: `<b>${E(c.n)}</b><br>${TN(c.v)} · ${n.v ? PC(100 * c.v / n.v) : ""}${flag(c)}${c.stop ? "<br>⚠ цааш задлаагүй" : ""}`})), d => { S.path = S.path.concat(d.n); S.page = 0; render(); });   // дарвал доош (задаргаагүй бол ⚠ шалтгаан харагдана)
+      treemap(tm, ks.map(c => ({n: c.n, v: c.v, c: colOf(cm(c.n)), lab: TN(c.v), tip: `<b>${E(c.n)}</b><br>${TN(c.v)} · ${n.v ? PC(100 * c.v / n.v) : ""}${flag(c)}${c.key === BALK ? "<br>сангууд руу хуулиар заавал хийх мөнгийг хассан, зарцуулж болох орлого" : ""}${c.stop ? "<br>⚠ цааш задлаагүй" : ""}`})), d => { S.path = S.path.concat(d.n); S.page = 0; render(); });   // дарвал доош (задаргаагүй бол ⚠ шалтгаан харагдана)
       const neg = ks.filter(c => c.v < 0);                                    // хасах дүнтэй хүүхэд
       if (neg.length) tm.insertAdjacentHTML("beforeend", `<p class="fnote">Хасах дүн (талбайд ороогүй): ${neg.map(c => `${E(c.n)} ${TN(c.v)}`).join("; ")}</p>`);   // хасах дүнг бичнэ
       const sum = ks.reduce((a, c) => a + c.v, 0);                            // хүүхдийн нийлбэр
@@ -385,7 +396,7 @@
     });
     const st = document.getElementById("bx-st");                              // сав
     stackBars(st, cols, d => { if (d.k) { S.path = S.path.concat(d.k); S.page = 0; render(); } else { S.fy = d.y; render(); } }, y => { S.fy = y; render(); });   // зурна
-    st.insertAdjacentHTML("beforeend", `<div class="bx-lg">${top.map(([nm, i]) => `<span data-lg="${E(nm)}"><i class="bx-c${i}"></i>${E(nm)}</span>`).join("")}${cols.some(c => c.segs.some(s => !s.k)) ? `<span><i class="bx-c0"></i>Бусад / задаргаагүй</span>` : ""}</div><p class="fnote">Тэрбум ₮ · Эх сурвалж: ${E(FT[Y2P[fy]]?.src || "ҮСХ")} · * = оны эхнээс (дутуу жил)</p>`);   // тайлбар + эх
+    st.insertAdjacentHTML("beforeend", `<div class="bx-lg">${top.map(([nm, i]) => `<span data-lg="${E(nm)}"><i class="bx-c${i}"></i>${E(nm)}</span>`).join("")}${cols.some(c => c.segs.some(s => !s.k)) ? `<span><i class="bx-c0"></i>Бусад / задаргаагүй</span>` : ""}</div><p class="fnote">Тэрбум ₮ · Эх сурвалж: ${E(FT[Y2P[fy]]?.src || "ҮСХ")}${E(starNote(yrs))}</p>`);   // тайлбар + эх (R12-7: дутуу оны сарын хүрээ)
     st.querySelectorAll("[data-lg]").forEach(s => s.onclick = () => { S.path = S.path.concat(s.dataset.lg); S.page = 0; render(); });   // тайлбар дээр дарвал доош
     // Хүснэгт: хайлттай бол бүх модноос, эс бөгөөс одоогийн түвшний хүүхдүүд
     const tb = document.getElementById("bx-tb"), yc = yrs.slice(-8);          // хүснэгтийн сав, харуулах онууд (дэлгэцэнд ≤8; файлд бүгд)
@@ -407,7 +418,7 @@
       document.getElementById("bx-tth").textContent = `📋 ${n?.n || bc.at(-1)} — дэд ангилал, тэрбум ₮`;   // гарчиг
       document.getElementById("bx-tsub").textContent = `Мөр дээр дарвал доош задарна. Дэлгэцэнд сүүлийн ${yc.length} он; Excel/CSV файлд сонгосон бүх он. Эх сурвалж: ${FT[Y2P[fy]]?.src || "ҮСХ"}.`;   // тайлбар
       table(tb, {title: `${side === "exp" ? "Зарлага" : "Орлого"} — ${bc.join(" › ")}`,
-        cols: [{k: "n", t: "Ангилал", f: (x, r) => coLnk(x, r.reg)}, ...yc.map(y => ({k: "y" + y, t: YL(y), n: 1, f: x => F(x)})), {k: "sh", t: `Хувь ${YL(fy)}`, n: 1, f: x => PC(x)}, {k: "fl", t: "Төрөл"}, {k: "w", t: "Задаргаа / ⚠ шалтгаан", f: x => `<span class="sub">${E(x)}</span>`}],
+        cols: [{k: "n", t: "Ангилал", f: (x, r) => coLnk(x, r.reg)}, ...yc.map(y => ({k: "y" + y, t: YH(y), n: 1, f: x => F(x)})), {k: "sh", t: `Хувь ${YL(fy)}`, n: 1, f: x => PC(x)}, {k: "fl", t: "Төрөл"}, {k: "w", t: "Задаргаа / ⚠ шалтгаан", f: x => `<span class="sub">${E(x)}</span>`}],
         rows: rowsT, go: names.length ? r => { S.path = S.path.concat(r.n); S.page = 0; render(); } : null});   // хүснэгт
       CUR.allCols = [{k: "n", t: "Ангилал"}, {k: "reg", t: "РД"}, ...yrs.map(y => ({k: "y" + y, t: YL(y) + " (тэрбум ₮)", n: 1})), {k: "sh", t: `Хувь ${fy} (%)`, n: 1}, {k: "fl", t: "Төрөл"}, {k: "w", t: "Задаргаа / шалтгаан"}];   // файлд бүх он
     }
@@ -454,7 +465,7 @@
       return {y, segs, tip: `<b>${YL(y)}</b>: улсын ${TN(Q.total)} + орон нутгийн ${TN(Q.local?.total)}`}; });   // баганын tooltip
     const st = document.getElementById("bx-st");                              // сав
     stackBars(st, cols, d => { if (d.k === "loc") { S.lvl = S.lvl === "loc" ? "" : "loc"; S.type = ""; } else if (d.k) { S.type = S.type === d.k ? "" : d.k; S.lvl = S.type ? "nat" : ""; } S.fy = d.y; S.page = 0; render(); }, y => { S.fy = y; render(); });   // дарвал шүүнэ
-    st.insertAdjacentHTML("beforeend", `<div class="bx-lg"><span data-t="state"><i class="bx-c1"></i>Төрийн өмчит (улсын)</span><span data-t="private"><i class="bx-c2"></i>Хувийн хэвшил (улсын)</span><span data-t="loc"><i class="bx-c3"></i>Орон нутгийн төсөв</span><span><i class="bx-c0"></i>Задаргаагүй</span></div><p class="fnote">Тэрбум ₮. Нэгдсэн төсөвт Нийгмийн даатгалын санд өгсөн татаас хасагддаг тул ҮСХ-ны «татаас» мөр эндээс бага. 2013–2016: ⚠ задаргаа олдоогүй.</p>`);   // тайлбар
+    st.insertAdjacentHTML("beforeend", `<div class="bx-lg"><span data-t="state"><i class="bx-c1"></i>Төрийн өмчит (улсын)</span><span data-t="private"><i class="bx-c2"></i>Хувийн хэвшил (улсын)</span><span data-t="loc"><i class="bx-c3"></i>Орон нутгийн төсөв</span><span><i class="bx-c0"></i>Задаргаагүй</span></div><p class="fnote">Тэрбум ₮. Нэгдсэн төсөвт Нийгмийн даатгалын санд өгсөн татаас хасагддаг тул ҮСХ-ны «татаас» мөр эндээс бага. 2013–2016: ⚠ задаргаа олдоогүй.${starNote(yrs) ? " " + E(starNote(yrs).slice(3)) + "." : ""}</p>`);   // тайлбар (R12-7: дутуу оны сарын хүрээ)
     st.querySelectorAll("[data-t]").forEach(s => s.onclick = () => { const t = s.dataset.t; if (t === "loc") { S.lvl = S.lvl === "loc" ? "" : "loc"; S.type = ""; } else { S.type = S.type === t ? "" : t; } S.page = 0; render(); });   // тайлбараар шүүнэ
     // Ангиллаар (cat шүүлтүүрийг алгасаж бусдыг хэрэглэнэ → cross-filter)
     const byCat = {}; SUBROWS.filter(r => r.y === fy && !r.sub && subFilt(r, "cat")).forEach(r => byCat[r.cat] = (byCat[r.cat] || 0) + (r.v || 0));   // ангилал → нийлбэр
@@ -528,7 +539,7 @@
     const cols = yrs.map(y => ({y, segs: FUNDS.map(([k, nm, key, c]) => { const n = inflow(y, key); return n ? {k, v: n.v, c, tip: `<b>${nm}</b> · ${YL(y)}<br>${TN(n.v)} орсон`} : null; }).filter(Boolean), tip: `<b>${YL(y)}</b>: ${FUNDS.map(([, nm, key]) => `${nm} ${TN(inflow(y, key)?.v)}`).join("<br>")}`}));   // багана
     const st = document.getElementById("bx-st");                              // сав
     stackBars(st, cols, d => { S.fy = d.y; render(); }, y => { S.fy = y; render(); });   // зурна
-    st.insertAdjacentHTML("beforeend", `<div class="bx-lg">${FUNDS.map(f => `<span><i class="bx-c${f[4]}"></i>${f[1]}</span>`).join("")}</div><p class="fnote">Эх сурвалж: ${E(FT[Y2P[fy]]?.src || "ҮСХ")}. «—» = тухайн онд ҮСХ-ны хүснэгтэд мөр алга (сан байгуулагдаагүй эсвэл тусад нь бүртгээгүй). Хуримтлалын сан 2024 оноос ялгарч харагдана.</p>`);   // тайлбар
+    st.insertAdjacentHTML("beforeend", `<div class="bx-lg">${FUNDS.map(f => `<span><i class="bx-c${f[4]}"></i>${f[1]}</span>`).join("")}</div><p class="fnote">Эх сурвалж: ${E(FT[Y2P[fy]]?.src || "ҮСХ")}. «—» = тухайн онд ҮСХ-ны хүснэгтэд мөр алга (сан байгуулагдаагүй эсвэл тусад нь бүртгээгүй). Хуримтлалын сан 2024 оноос ялгарч харагдана.${starNote(yrs) ? " " + E(starNote(yrs).slice(3)) + "." : ""}</p>`);   // тайлбар (R12-7: дутуу оны сарын хүрээ)
     // Үлдэгдлийн цэгүүд
     const nmOf = k => FUNDS.find(f => f[0] === k)?.[1] || k;                  // түлхүүр → нэр
     document.getElementById("bx-bal").innerHTML = FB.length ? `<div class="tscroll"><table data-cx="1"><thead><tr><th>Сан</th><th class="n">Үлдэгдэл, тэрбум ₮</th><th>Огноо</th><th>Баримтын үг</th><th>Эх сурвалж</th></tr></thead><tbody>${FB.map(b => `<tr><td>${E(nmOf(b.fund))}</td><td class="n">${F(b.v, 1)}</td><td>${E(b.asof)}</td><td class="sub">«${E(b.text)}»</td><td><a href="${E(b.url)}" target="_blank" rel="noopener">${E(b.src)}</a></td></tr>`).join("")}</tbody></table></div><p class="fnote">Хуримтлалын сангийн үлдэгдэл албан баримтад огноотой бичигдсэнийг олоогүй (⚠).</p>` : `<p class="sub">${BX ? "⚠ Албан үлдэгдлийн цэг алга." : "Ачаалж байна…"}</p>`;   // хүснэгт

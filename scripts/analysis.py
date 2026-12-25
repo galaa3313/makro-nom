@@ -736,6 +736,7 @@ if dm:
                       "breakeven_fx": round(((1 + mnt12 / 100) / (1 + f12 / 100) - 1) * 100, 1),   # ханш үүнээс их өсвөл доллар ашигтай
                       # QA: тэнцэх ханш = өнөөдрийн ханш × (1 + тэнцэх %); магадлал = P(12 сарын дараах ханш > тэнцэх ханш), төв = BASE × (1 + FC)
                       "spot": SPOT, "fc_spot": FC_SPOT,
+                      "spot_date": SPOT_DATE,                                    # R12-5: «өнөөдрийн» ханшийн огноо (Монголбанк, macro.json)
                       "breakeven_usd": round(SPOT * (1 + mnt12 / 100) / (1 + f12 / 100)),
                       "p_fx_wins": round(100 * (1 - Phi((math.log(SPOT * (1 + mnt12 / 100) / (1 + f12 / 100)) - math.log(BASE * (1 + FC / 100))) / (RMSE / 100))), 0)}
 # 10.2 Зээлийн хүү (шинээр олгосон)
@@ -2235,7 +2236,8 @@ try:
             if best is None or ar2 > best[0]:                                       # сайжирвал хадгална
                 se = np.sqrt(np.diag((res ** 2).sum() / (n_ - 3) * np.linalg.pinv(X.T @ X)))   # стандарт алдаа
                 best = (ar2, {"beta_mix": round(float(b_[1]), 3), "beta_fx_mix": round(float(b_[2]), 3), "lag_mix": L, "r2_mix": round(float(r2), 2),
-                              "t_mix": round(float(b_[1] / se[1]) if se[1] > 0 else 0.0, 1)})   # үр дүн
+                              "t_mix": round(float(b_[1] / se[1]) if se[1] > 0 else 0.0, 1),
+                              "t_fx_mix": round(float(b_[2] / se[2]) if se[2] > 0 else 0.0, 1)})   # R12-2: ханшийн коэффициентын t-статистик
         if best is None: return None                                                # загваргүй
         m_ = best[1]; m_["weak_mix"] = bool(m_["r2_mix"] < 0.15 or abs(m_["t_mix"]) < 2)   # сул эсэх
         return m_                                                                   # буцаана
@@ -2298,6 +2300,14 @@ try:
         mn = next((v_ for k_, v_ in _OG18.items() if en.startswith(k_)), _NM18[pk][0])   # монгол нэр
         r = _fit18(_yy18(S))                                                        # регресс
         if r is None: continue                                                      # загвар гараагүй
+        if r.get("beta_fx_mix") is not None:                                        # R12-2: ханшийн коэффициентын утга, найдвартай эсэх
+            _imp = "импорт" in mn.lower()                                           # импортын бараа эсэх (нэрээр)
+            _bfx, _tfx = r["beta_fx_mix"], r.get("t_fx_mix", 0.0)                   # ханшийн b, t
+            r["fx_wrong_sign"] = bool(_imp and _bfx < 0)                            # төгрөг сулрахад импортын бараа хямдрах = эдийн засгийн утгагүй тэмдэг
+            r["fx_weak"] = bool(_bfx < 0 or abs(_tfx) < 2)                          # ханшийн коэффициент сөрөг эсвэл статистикийн хувьд сул
+            if r["fx_wrong_sign"] and not r.get("weak_mix"):                        # симуляторт харагддаг мөр байвал
+                r["weak_mix"] = True                                                # «сул» болгож нууна → «Хамгийн их нөлөөтэй бараа»-д орохгүй
+                r["weak_why"] = f"⚠ импортын бараа боловч ханшийн коэффициент сөрөг ({_bfx:+.2f}, t {_tfx:+.1f}) — төгрөг сулрахад хямдрахгүй тул загвар найдваргүй"   # шалтгаан
         tl = max(S)                                                                 # сүүлийн сар
         FP["goods"].append({"key": en, "name": mn, "group": _NM18[pk][1], **r, "last": round(S[tl]), "period": tl, "unit": _unit18(en)})   # нэмнэ
         _og = max((g for g in OUT.get("goods", []) if en.startswith(g["key"]) and g.get("group") != "fuel"), key=lambda g: len(g["key"]), default=None)   # N3: «Үнэ» табын ижил бараа
@@ -2320,6 +2330,8 @@ try:
         cs = _grp18(en)                                                             # цуваа
         r = _fit18(cs) if cs else None                                              # регресс
         if r is None: continue                                                      # өгөгдөлгүй
+        if r.get("beta_fx_mix") is not None:                                        # R12-2: бүлгийн ханшийн коэффициент найдвартай эсэх (нуухгүй, зөвхөн тэмдэг)
+            r["fx_weak"] = bool(r["beta_fx_mix"] < 0 or abs(r.get("t_fx_mix", 0.0)) < 2)   # сөрөг эсвэл t < 2
         tl = max(cs)                                                                # сүүлийн сар
         FP["groups"].append({"key": en, "name": mn, "group": "cpi", **r, "last": round(cs[tl], 1), "period": tl, "unit": "% (жилийн)"})   # «last» = одоогийн жилийн инфляц
     # ҮҮИ (үйлдвэрлэгчийн үнэ) — файл байвал дэд салбар бүрийг «салбар» болгоно
@@ -2409,6 +2421,37 @@ try:
                                  "lag": _L, "r2": _ov.get("r2_mix"), "mix_w": MIXW, "beta": _b,   # хоцрогдол, R², жин
                                  "old_ai10": OUT.get("fuel", {}).get("cpi_per_10"), "old_dz10": OUT.get("diesel", {}).get("cpi_per_10"),   # хуучин нэг түлшний регресс (харьцуулах)
                                  "infl_fuel10": OUT.get("inflation", {}).get("per_fuel10"), "infl_lag": 3}   # инфляцын таамгийн загварын коэффициент (АИ-92 төлөөлөл, 3 сар)
+    # R12-3: 17-р хэсгийн «инфляцын хэдэн пункт нь шатахуунаас» (part_dz/part_ai/part_fx)-ийг симуляторын НЭГДСЭН индексийн загвараар дахин бодно
+    _GK = {"Нийт инфляц": "Overall index", "Хүнс": "Food and non-alcaholic beverages", "Тээвэр": "Transport"}   # 17-р хэсгийн нэр → ИҮИ бүлэг
+    for _nm, _en in _GK.items():
+        _o = OUT.get("fuel_cpi", {}).get("groups", {}).get(_nm)                     # хуучин (дизель, бензин тусдаа) мөр
+        _m = next((g for g in FP["groups"] if g["key"] == _en and g.get("beta_mix") is not None), None)   # симуляторын мөр
+        if not _o or not _m: continue                                               # аль нэг нь байхгүй бол хуучнаар үлдээнэ
+        _Lm = _m["lag_mix"]; _u = _sh18(_o["period"], _Lm)                          # хоцрогдол, нөлөөлөх сар (одоогийн сар − L)
+        if _u not in DZ18 or _u not in AI18: continue                               # тэр сарын шатахууны өгөгдөлгүй бол алгасна
+        _fxu = FX18.get(_u)                                                         # тэр сарын ханшийн жилийн өөрчлөлт
+        _o.update({"part_dz_old": _o["part_dz"], "part_ai_old": _o["part_ai"], "part_fx_old": _o["part_fx"],   # хуучин регрессийн тоо (харьцуулах)
+                   "b_dz_sep": _o["b_dz"], "b_ai_sep": _o["b_ai"], "b_fx_sep": _o["b_fx"], "lag_sep": _o["lag"], "r2_sep": _o["r2"]})   # хуучин коэффициент
+        _o.update({"b_dz": round(_m["beta_mix"] * MIXW, 3), "b_ai": round(_m["beta_mix"] * (1 - MIXW), 3),   # дизель, бензиний үр ашигт коэффициент = b_индекс × жин
+                   "b_fx": _m.get("beta_fx_mix"), "b_mix": _m["beta_mix"], "mix_w": MIXW, "lag": _Lm, "r2": _m.get("r2_mix"),   # симуляторын β, хоцрогдол, R²
+                   "used_period": _u, "dz_used": round(DZ18[_u], 1), "ai_used": round(AI18[_u], 1),   # бодоход ашигласан сар, тэр сарын жилийн өөрчлөлт
+                   "fx_used": round(_fxu, 1) if _fxu is not None else None,           # ханшийн жилийн өөрчлөлт (⚠ байхгүй бол None)
+                   "part_dz": round(_m["beta_mix"] * MIXW * DZ18[_u], 1),            # дизелийн хэсэг = b × жин × дизелийн %
+                   "part_ai": round(_m["beta_mix"] * (1 - MIXW) * AI18[_u], 1),      # бензиний хэсэг = b × (1 − жин) × бензиний %
+                   "part_fx": round((_m.get("beta_fx_mix") or 0) * _fxu, 1) if _fxu is not None else None,   # ханшийн хэсэг
+                   "model": f"нэгдсэн шатахууны индекс: {_m['beta_mix']:.3f} × ({MIXW:.2f} × дизель {DZ18[_u]:+.1f}% + {1 - MIXW:.2f} × бензин {AI18[_u]:+.1f}%), {_u} сарын өөрчлөлт ({"хоцрогдолгүй" if _Lm == 0 else f"{_Lm} сарын хоцрогдол"})"})   # давтан бодох томьёо
+    if OUT.get("fuel_cpi"):
+        OUT["fuel_cpi"]["note"] = ("Хэсэг = симуляторын нэгдсэн шатахууны индексийн загвар (R12-3): ИҮИ_жилийн % = a + b_индекс × (жин × дизель % + (1 − жин) × бензин %) + b_ханш × ханш % (L сарын өмнөх). "   # шинэ тайлбар
+                                   "Дизелийн хэсэг = b_индекс × жин × дизелийн жилийн % (L сарын өмнөх сар). Статистик хамаарал — шалтгааныг батлахгүй.")
+    # R12-2: «Ханш 10% → инфляц» хоёр өөр загвараас гардаг — тайлбар мөр
+    _I8 = OUT.get("inflation", {})                                                  # 8-р хэсгийн инфляцын таамгийн загвар
+    if _ov and _ov.get("beta_fx_mix") is not None and _I8.get("per_fx10") is not None:
+        _s10 = round(_ov["beta_fx_mix"] * 10, 1)                                    # симуляторын ханш 10% → нийт инфляц, пп
+        OUT["fx_cpi_note"] = {"prob_fx10": _I8["per_fx10"], "prob_lag": _I8.get("lag"),   # Магадлал таб: инфляцын таамгийн загвар
+                              "sim_fx10": _s10, "sim_lag": _ov.get("lag_mix"), "sim_t": _ov.get("t_fx_mix"),   # тооцоолуур: нэгдсэн индекс + ханш
+                              "text": (f"Ханш 10% сулрахад инфляц: Магадлал таб +{_I8['per_fx10']:.1f} пп ({_I8.get('lag')} сарын дараа) — инфляцын таамгийн загвар (ханш + АИ-92, ханшийн хоцрогдлыг тусад нь сонгосон); "
+                                       f"тооцоолуур +{_s10:.1f} пп ({_ov.get('lag_mix')} сарын дараа) — нэгдсэн шатахууны индекс + ханшийн загвар (хоцрогдол нь шатахууныхтай ижил). "
+                                       f"Хоёр өөр загвар тул {abs(_I8['per_fx10'] - _s10):.1f} пп зөрнө; аль аль нь түүхэн хамаарал.")}   # уншигчид харуулах тайлбар
     _t0 = [t for t in sorted(DZ18) if t >= "2015-01"]                               # графикийн сарууд
     _cpi, _food = _grp18("Overall index"), _grp18("Food and non-alcaholic beverages")   # нийт ба хүнсний инфляц
     _r1 = lambda v: None if v is None else round(v, 1)                              # 1 оронтой бөөрөнхийлөх

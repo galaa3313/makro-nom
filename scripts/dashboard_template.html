@@ -2785,12 +2785,15 @@ function renderProb(h = 12) {
 function renderPolicy() {
   const p = AN?.policy; if (!p) return;
   const PR3 = roundTo([p.p_up, p.p_hold, p.p_down], 100, 0);                 // 3 магадлалын нийлбэр яг 100% байхаар бөөрөнхийлнө
+  const PRS = PR3.reduce((a, b) => a + b, 0);                                  // R12-6: харагдах 3 хувийн нийлбэр (бүхэлтгэлээс 101 байж болно)
+  const setOn = p.set_on || (AN.events || []).filter(e => e.cat === "rate" && e.date <= (p.since || "9") && new RegExp("(^|[^\\d.])" + String(p.current).replace(".", "\\.") + "%").test(e.title || "")).map(e => e.date).sort().at(-1) || null;   // R12-6: одоогийн түвшинг тогтоосон шийдвэрийн огноо (үйл явдлын жагсаалтаас)
+  const heldOn = setOn && p.since && setOn < p.since;                         // R12-6: сүүлийн хурлаар хүүг өөрчлөөгүй (хэвээр үлдээсэн) эсэх
   $("pol-body").innerHTML = `
     <h3 style="font-size:15px;margin:6px 0">📈 Бодлогын хүү, инфляц, долларын ханш: он цагаар</h3>
     <div class="btns" id="mac-rng"></div><div id="mac-chart"></div>
     <details class="box" style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд</b></summary><div id="mac-ev"></div></details>
     <div class="live" style="margin:8px 0">
-      <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div>${p.since ? `<div class="s">${esc(p.since)}-ны шийдвэрээс</div>` : ""}</div>
+      <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div>${heldOn ? `<div class="s">${esc(setOn)}-нд тогтоосон, ${esc(p.since)}-ны хурлаар хэвээр үлдээсэн</div>` : p.since ? `<div class="s">${esc(p.since)}-ны шийдвэрээс</div>` : ""}</div>
       <div class="it"><div class="l">Инфляц</div><div class="v">${fmt(p.cpi, 1)}%</div><div class="s">зорилт 6 ±2%</div></div>
       <div class="it"><div class="l">Бодит хүү</div><div class="v neg">${sgn(p.real, 1)}%</div></div>
       <div class="it"><div class="l">Тейлорын дүрмээр «байх ёстой»</div><div class="v">${fmt(p.taylor, 1)}%</div></div>
@@ -2802,6 +2805,7 @@ function renderPolicy() {
     <div class="pbar"><span>▲ Өсгөсөн</span><div class="tr"><i style="width:${p.p_up}%;background:var(--bad)"></i></div><b>${fmt(PR3[0], 0)}%</b></div>
     <div class="pbar"><span>■ Хэвээр</span><div class="tr"><i style="width:${p.p_hold}%;background:var(--mut)"></i></div><b>${fmt(PR3[1], 0)}%</b></div>
     <div class="pbar"><span>▼ Бууруулсан</span><div class="tr"><i style="width:${p.p_down}%;background:var(--good)"></i></div><b>${fmt(PR3[2], 0)}%</b></div>
+    <p class="fnote">Хувийг бүхэл тоо болгон бүхэлтгэсэн тул нийлбэр нь 100% биш байж болно${PRS !== 100 ? ` (энд ${fmt(PRS, 0)}%)` : ""}. Энэ нь өнгөрсөн ${p.similar_months} сарын түүх — энэ удаагийн шийдвэрийн таамаг биш.${heldOn ? ` Монголбанк ${esc(setOn)}-наас хойш хүүг ${fmt(p.current, 2)}%-д хэвээр барьж байна.` : ""}</p>
     <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> Хамгийн магадлалтай нь хүүг <b>өсгөх</b> (${fmt(p.p_up, 0)}%). Өссөн тохиолдолд дунджаар <b>+${fmt(p.avg_up, 1)} пп</b>
       → ${fmt(p.current + (p.avg_up || 0), 1)}% орчим. Ханш огцом сулрах (&gt;4,000₮) үед өсгөх магадлал улам нэмэгдэнэ.</div>` : ""}`;
   const L = AN.loan_rates;
@@ -2814,7 +2818,7 @@ function renderPolicy() {
     <div class="formula"><b>Төгрөгийн зээлийн хүү ≈ бодлогын хүү + ${fmt(L.spread, 1)} пп.</b> Хүү +${fmt(p.avg_up || 1, 1)} пп өсвөл → зээлийн хүү ≈ <b>${fmt(p.current + (p.avg_up || 1) + L.spread, 1)}%</b>.
     Хадгаламжийн хүү ихэвчлэн бодлогын хүүтэй ойролцоо хөдөлдөг. Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>
     <div class="box" style="font-size:13.5px"><b>Төгрөг ба доллар хадгаламжийн харьцуулалт (томьёо):</b><br>
-      Долларын хадгаламжийн төгрөгөөрх өгөөж ≈ долларын хүү + ханшийн өсөлт. Жишээ нь ~${fmt(AN.finance?.deposit?.fx12 ?? 4, 0)}% + ${fmt(AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}% (өнөөдрийн ${fmt(AN.fx_spot?.usd ?? MODEL.usd_base)}₮-өөс) ≈ <b>${fmt(AN.finance?.deposit?.fx_total ?? (4 + MODEL.forecast_pct), 1)}%</b>.<br>
+      Долларын хадгаламжийн төгрөгөөрх өгөөж = (1 + долларын хүү) × (1 + ханшийн өсөлт) − 1 (хүүгийн хүү шиг үржинэ). Жишээ нь (1 + ${fmt(AN.finance?.deposit?.fx12 ?? 4, 0)}%) × (1 + ${fmt(AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}%) − 1 ≈ <b>${fmt(AN.finance?.deposit?.fx_total ?? (1.04 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> (ханшийн өсөлтийг ${AN.fx_spot?.usd && AN.fx_spot?.date ? `${esc(AN.fx_spot.date)}-ны албан ханш ${fmt(AN.fx_spot.usd)}₮` : `сүүлийн албан ханш ${fmt(AN.fx_spot?.usd ?? MODEL.usd_base)}₮`}-өөс бодсон).<br>   <!-- R12-5: нэмэх биш үржих томьёо; ханшийн огноо өгөгдлөөс -->
       Төгрөгийн хадгаламж ~${fmt(p.current, 0)}–${fmt(p.current + 2, 0)}% бол ойролцоо байна. Инфляц ${fmt(p.cpi, 1)}% тул аль аль нь <b>бодитоор</b> бага өгөөжтэй.<br>
       ${AN.finance?.deposit ? `<b>Бодит (Монголбанк, ${mnName(AN.finance.deposit.period)}):</b> шинэ 12 сарын хадгаламж төгрөг ${fmt(AN.finance.deposit.mnt12, 1)}%, доллар ${fmt(AN.finance.deposit.fx12, 1)}% → дэлгэрэнгүйг 🏦 Зээл, өр, төсөв табаас.` : ""}</div>` : "Өгөгдөл алга";
 }
