@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T17:09+08:00",
+ "updated": "2026-12-25T17:17+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3627.61,
@@ -3008,7 +3008,7 @@
   }
  },
  "fuel_st": {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "source": "Шунхлай ХХК — ШТС-уудад мөрдөгдөж буй үнийн жагсаалт",
   "url": "https://www.shunkhlai.mn/prices",
   "n_stations": 106,
@@ -3040,10 +3040,10 @@
    "ai98": {
     "name": "АИ-98",
     "n": 7,
-    "ub_median": 5550,
+    "ub_median": 5690,
     "rural_median": null,
-    "min": 5550,
-    "max": 5550
+    "min": 5690,
+    "max": 5690
    },
    "dt": {
     "name": "Дизель",
