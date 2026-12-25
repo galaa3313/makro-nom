@@ -1005,11 +1005,19 @@ DEVX_JS = """()=>{                                                           // 
         why.push(d.textContent||'');}catch(e){}                              // текстийг нь авна (алдааг алгасна)
   }   // давталт төгсөв
   const btn=[...pane.querySelectorAll('button,a,[role=button]')].map(b=>(b.innerText||b.textContent||'').trim()).filter(Boolean);  // товч, холбоосын шошго
-  return {why,btn};                                                          // буцаана
+  const c=pane.cloneNode(true); c.querySelectorAll('script,style,template,svg').forEach(e=>e.remove());   // хуулбараас код/зургийг хасна
+  const all=c.textContent||'';                                               // хаалттай <details>, далд хэсгийн текст ч орно
+  return {why,btn,all};                                                      // буцаана
 }"""   # JS төгсгөл
+URL_MASK_RE = re.compile(r"https?://\S+|\b[\w\-]+(?:\.[\w\-]+)*\.(?:mn|com|org|net|int|gov|io)\b(?:/\S*)?", re.I)   # холбоос, домэйн (1212.mn, mongolbank.mn, tender.gov.mn) — эх сурвалжийн ишлэл
 DEVX_RES = [                                                                 # (нэр, хэв маяг) — иргэнд харагдах ёсгүй зүйлс
     ("файлын нэр", re.compile(r"\b[\w\-]+\.(?:json|py|yml|yaml|csv)\b", re.I)),   # macro.json, analysis.py, data.csv
-    ("ҮСХ-ны хүснэгтийн код", re.compile(r"\bDT_NSO_\w+")),                    # DT_NSO_0300_001V1 мэт дотоод код
+    ("ҮСХ-ны хүснэгтийн код", re.compile(r"\bDT_NSO\w*")),                     # DT_NSO, DT_NSO_0300_001V1 мэт дотоод код
+    ("хүснэгтийн баганын заалт", re.compile(r"(?<!\w)[A-ZА-ЯӨҮ]{1,2}\s?баган(?:а|ы|ад)\b")),   # «H багана», «AB баганы» — Excel-ийн дотоод заалт
+    ("snake_case код", re.compile(r"(?<![\w/.\-])[a-z][a-z0-9]*_[a-z0-9_]*[a-z0-9]\b")),   # tender_flags, tenders_latest мэт програмын нэр
+    ("англи техник үг «flags»", re.compile(r"(?<![\w/.\-])flags?\b", re.I)),   # «→ flags» мэт өгөгдлийн талбарын нэр
+    ("хаалтан дахь латин код", re.compile(r"\(\s*[a-z][a-z0-9]{2,}\s*,")),    # «(nrej, …» — товчилсон дотоод нэр (glossary «(yield)»-г алгасна)
+    ("хэллэг «каноник»", re.compile(r"каноник\w*", re.I)),                     # програмчлалын жаргон → «үндсэн», «албан»
     ("«(JSON)» шошго", re.compile(r"\(JSON\)")),                                # «Татах (JSON)»
     ("«0 сарын дараа»", re.compile(r"(?<![\d.,])0 сарын дараа")),              # эвгүй хэллэг → «одоо»
     ("ижил төгсгөлтэй хүрээ", re.compile(r"(?<![\d.,\-–/])(\d[\d,.]*\d|\d)\s*(?:[–—]|\s-\s)\s*\1(?![\d.,\-–])")),   # «5,700–5,700₮»
@@ -1026,24 +1034,68 @@ def devtext_check(store):
         if p in CODE_PANES:                                                  # хөгжүүлэгчийн табыг алгасна
             continue
         x = X.get(p, {})                                                     # энэ pane-ийн popup/товч
-        for src, body in (("", t), ("popup", "\n".join(x.get("why", [])))):  # харагдах текст, дараа нь popup
-            seen = set()                                                     # pane дотор ижил жишээг давтахгүй
+        seen = set()                                                         # pane дотор ижил жишээг давтахгүй (эх үүсвэр хооронд ч)
+        for src, body in (("", t), ("popup", "\n".join(x.get("why", []))), ("далд", x.get("all", ""))):  # харагдах текст, popup, дараа нь хаалттай/далд хэсэг
+            masked = URL_MASK_RE.sub(lambda m: " " * len(m.group(0)), body)  # эх сурвалжийн холбоос/домэйныг (1212.mn г.м.) хоосон зайгаар далдална — байрлал хэвээр
             for name, rg in DEVX_RES:
-                for m in rg.finditer(body):
+                for m in rg.finditer(masked):                                # далдалсан текстээс хайна (худал илрэлгүй)
                     ex = re.sub(r"\s+", " ", body[max(0, m.start() - 30):m.end() + 15]).strip()   # эргэн тойрны текст
                     if (name, m.group(0)) in seen:                           # ижил үг давтагдвал нэг л удаа
                         continue
                     seen.add((name, m.group(0)))
-                    hits.append((p + (" (popup)" if src else ""), name, ex))  # бүртгэнэ
+                    hits.append((p + (f" ({src})" if src else ""), name, ex))  # бүртгэнэ (эх үүсвэрийг тэмдэглэнэ)
         for b in x.get("btn", []):                                           # товчны шошгонд GitHub
             if re.search(r"github", b, re.I):
                 hits.append((p, "товчинд «GitHub»", re.sub(r"\s+", " ", b)[:60]))
     if not hits:
-        add("PASS", chk, f"{len(T) - len(CODE_PANES & set(T))} pane + popup-д файлын нэр, DT_NSO, (JSON), GitHub товч, «0 сарын дараа», ижил хүрээ, «улирал-ын» алга")
+        add("PASS", chk, f"{len(T) - len(CODE_PANES & set(T))} pane + popup-д файлын нэр, DT_NSO, баганын заалт, snake_case, flags, «каноник», (JSON), GitHub товч, «0 сарын дараа», ижил хүрээ, «улирал-ын» алга")   # шинэ хэв маягийг жагсаав
         return
     for i, (p, name, ex) in enumerate(hits[:8]):                             # хамгийн ихдээ 8 жишээ
         pre = f"нийт {len(hits)} — " if i == 0 else ""                       # эхний мөрөнд нийт тоо
         add("WARN", chk, f"{pre}{p}: {name} — «…{ex}…»")
+
+
+# ---------- 21. Ханшийн таамгийн суурь («сарын дундаж 3,604₮-өөс +6.5%» ба «өнөөдрийн 3,625₮-өөс +5.9%») ----------
+FXBASE_PANES = ("adv", "home", "dash")                                       # шалгах pane (Зөвлөмж гол, нүүр/самбар нэмэлт)
+FXBASE_RE = re.compile(r"([\d,]{4,})\s?₮-өөс\s*([+−\-]\s?\d+(?:\.\d+)?)\s?%")    # «3,604₮-өөс +6.5%» — суурь, хувь
+FXTGT_RE = re.compile(r"([\d,]{4,})\s?₮")                                     # өмнөх таамгийн дүн «≈3,838₮»
+SENT_RE = re.compile(r"(?<!\d)[.!?](?!\d)|\n")                                # өгүүлбэр хуваагч (тооны цэгийг алгасна; «;» нэг өгүүлбэр)
+
+
+def fxbase_check(store):
+    """21. Нэг таамаг (≈X₮)-т өөр суурь (сарын дундаж / өнөөдөр)-аас өөр % байгаа ба хоёр суурийг нэг өгүүлбэрт нэрлээгүй бол → WARN."""
+    chk = "21.fxbase"                                                        # шалгалтын нэр
+    T = store.get("text", {})                                                # pane текст
+    warned, seen_any = False, False                                          # WARN гарсан эсэх, хос олдсон эсэх
+    for p in FXBASE_PANES:
+        t = T.get(p)
+        if not t:                                                            # pane алга → алгасна
+            continue
+        groups = {}                                                          # таамаг → {суурь: хувь}
+        for m in FXBASE_RE.finditer(t):
+            pre = t[max(0, m.start() - 80):m.start()]                        # суурийн өмнөх 80 тэмдэгт
+            tg = [g.group(1) for g in FXTGT_RE.finditer(pre) if not pre[g.end():].startswith("-өөс")]   # тэнд байгаа ₮ дүн (өөр суурь «…₮-өөс»-ийг хасна)
+            if not tg:                                                       # таамаг олдсонгүй → алгасна
+                continue
+            base, pct = m.group(1), re.sub(r"\s", "", m.group(2)).replace("−", "-")   # суурь, хувь (тэмдэгтэй)
+            groups.setdefault(tg[-1], {}).setdefault(base, set()).add(pct)  # хамгийн ойрын дүнг таамаг гэж үзнэ
+        sents = SENT_RE.split(t)                                             # өгүүлбэрүүд
+        for tgt, bases in groups.items():
+            if len(bases) < 2:                                               # ганц суурь → зөрчилгүй
+                continue
+            pcts = {x for v in bases.values() for x in v}                    # бүх хувь
+            if len(pcts) < 2:                                                # хувь ижил → зөрчилгүй
+                continue
+            seen_any = True                                                  # хос олдсон
+            bl = list(bases)                                                 # суурийн жагсаалт
+            both = any(all(b in s for b in bl) for s in sents)               # бүх суурийг нэг өгүүлбэрт нэрлэсэн эсэх
+            if both:                                                         # тайлбарласан → OK
+                continue
+            warned = True
+            desc = ", ".join(f"{b}₮-өөс {'/'.join(sorted(v))}%" for b, v in bases.items())   # «3,604₮-өөс +6.5%, 3,625₮-өөс +5.9%»
+            add("WARN", chk, f"{p}: ≈{tgt}₮ таамагт өөр суурь — {desc}; хоёр суурийг (сарын дундаж / өнөөдрийн ханш) нэг өгүүлбэрт нэрлэж тайлбарла")
+    if not warned:                                                           # зөрчил алга → PASS
+        add("PASS", chk, "ханшийн таамгийн суурь нэг утгатай" + (" (өөр суурийг нэг өгүүлбэрт тайлбарласан)" if seen_any else ""))
 
 
 # ---------- 20. Нэгж ба цэг таслалын бичлэг («мян₮», «Цахилгаан,хий») ----------
@@ -1508,6 +1560,7 @@ async def main():
     design_report(store, served)                                             # 18-р шалгалт: дизайны хамгаалагч
     devtext_check(store)                                                     # 19-р шалгалт: иргэнд харагдах хөгжүүлэгчийн текст
     units_check(store)                                                       # 20-р шалгалт: «мян₮», зайгүй таслал
+    fxbase_check(store)                                                      # 21-р шалгалт: ханшийн таамгийн суурь (сарын дундаж ба өнөөдөр)
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
