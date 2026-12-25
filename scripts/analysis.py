@@ -825,6 +825,10 @@ if T_all and T_ind and T_pri:
 if T_all and T_all.get("c"):                                           # P2-17: иргэдийн хувийг нэг эх үүсвэрээс (Монголбанк ÷ Монголбанк)
     FIN["loans"]["indiv_mb_bn"] = round(T_all["c"][0]["v"])             # иргэдийн зээл, тэрбум ₮ (Монголбанк)
     FIN["loans"]["indiv_share"] = round(100 * T_all["c"][0]["v"] / T_all["v"], 1)   # нийт банкны зээлд эзлэх хувь
+    FIN["loans"]["indiv_nso_bn"] = FIN["loans"].get("indiv_bn")          # R15-4: ҮСХ DT_NSO_0700_002V2 (зээлийн ангилал) «Individuals» — нийт нь 50,846 биш 51,176 тул хадгалж л үлдээнэ (устгахгүй)
+    FIN["loans"]["indiv_nso_src"] = f"ҮСХ · DT_NSO_0700_002V2 (банкны зээлийн үлдэгдэл, ангиллаар) · {FIN['loans']['by_borrower'].get('period')}"   # R15-4: ҮСХ-ны утгын эх хүснэгт, сар
+    FIN["loans"]["indiv_bn"] = FIN["loans"]["indiv_mb_bn"]               # R15-4: дүгнэлтийн «иргэд»-ийг нийт 50,846-тай нэг эх (Монголбанк)-оос авна → хавтан, drill-тэй нэг тоо
+    FIN["loans"]["indiv_src"] = f"Монголбанк · stat.mongolbank.mn · тайлан 103 (иргэдийн зээлийн үлдэгдэл) · {(load_ex('mb_loans_indiv') or {}).get('times', [None])[-1]}"   # R15-4: indiv_bn-ийн эх хүснэгт, сар
 FIN["loan_tree"] = {"period": (load_ex("mb_loans_out") or {}).get("times", [None])[-1], "tree": T_all, "mortgage": T_mor}
 # 10.4 Ипотек
 mo = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл")
@@ -1137,12 +1141,16 @@ def _fin_hist():
         reval = FOR[a] * (fx[m1] / fx[m0] - 1) if fx.get(m1) and fx.get(m0) and FOR.get(a) else None   # ханшийн нөлөө (гадаад өрийг ₮-өөр дахин үнэлэх)
         net = d_tot - (reval or 0)                                          # ханшийг хассан цэвэр шинэ зээллэг
         bl = bal.get(str(y)); dfc = -bl / 1000 if bl is not None else None  # алдагдал (тэрбум ₮, эерэг = алдагдал)
-        prn = sum(PR.get(f"{y}-{k}") or 0 for k in range(1, q + 1)) or None  # тухайн онд төлсөн үндсэн төлбөр
+        prn = PR.get(f"{y}-{q}") or None                                    # R15-1: ҮСХ-ны цуваа оны эхнээс хуримтлагдсан тул сүүлийн улирлын утга = тухайн онд төлсөн үндсэн төлбөр (улирлуудыг нэмбэл давхар тоологдоно)
         out.append({"year": str(y), "q": q, "deficit": round(dfc, 1) if dfc is not None else None, "d_debt": round(d_tot, 1), "fx_reval": round(reval, 1) if reval is not None else None,
                     "net_borrow": round(net, 1), "d_dom": round(DOM[b] - DOM[a], 1) if DOM.get(a) is not None and DOM.get(b) is not None else None,
                     "d_bond": round(BND[b] - BND[a], 1) if BND.get(a) and BND.get(b) else None, "d_loan": round(LN[b] - LN[a], 1) if LN.get(a) and LN.get(b) else None,
                     "principal": round(prn, 1) if prn else None, "fx0": round(fx.get(m0, 0)), "fx1": round(fx.get(m1, 0)),
                     "gap": round(net - dfc, 1) if dfc is not None else None})   # шинэ зээл − алдагдал: + = алдагдлаас илүү зээлсэн (бэлэн мөнгө, сан), − = бусад эх үүсвэрээр нөхсөн
+        _r = out[-1]; _p = [_r["d_bond"], _r["d_loan"], _r["d_dom"]]          # R15-2: бонд, гадаад зээл, дотоод өр — үлдэгдлийн өөрчлөлт, ханшийн нөлөө ОРСОН (net_borrow-д ханш ороогүй)
+        _r["d_other"] = round(_r["d_debt"] - sum(_p), 1) if None not in _p else None   # R15-2: бусад/ангилагдаагүй = өрийн өөрчлөлт − (бонд + зээл + дотоод өр) → 4 хэсэг d_debt-тэй яг тэнцэнэ; ханшийг хэрэгслээр задлахгүй (зохиохгүй)
+        _r["parts_incl_fx"] = True                                          # R15-2: d_bond/d_loan/d_dom/d_other-д ханшийн нөлөө орсон гэсэн тэмдэг
+        # R15-2: ҮСХ DT_NSO_0700_028V1-д Нийт = дотоод өр + гадаад өр (= бонд + зээл) + Засгийн газрын баталгаа + Concession → d_other нь ихэвчлэн баталгаа (+concession)-ны өөрчлөлт, бүхэлтгэлийн ±0.1
     return out
 try:
     FIN_HIST = _fin_hist()

@@ -1549,6 +1549,126 @@ def arith_check(store):                                                        #
         add("WARN", chk, f"{pre}{p}: «{s[:110]}» — {why}")                     # бүртгэнэ
 
 
+# ---------- 24. Өрийн үндсэн төлбөр: он бүрийн нийлбэр ≤ 2015–2025 нийт (R15-1) ----------
+def principal_check():                                                         # 24-р шалгалт
+    """24. state.fin_hist-ийн он бүрийн principal нийлбэр (2015–2025) ≤ debt_history.nso_sum.principal_2015_2025 × 1.05; d_bond+d_loan+d_dom(+d_other) = d_debt."""
+    chk = "24.principal"                                                     # шалгалтын нэр
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))       # репогийн хавтас
+    try:                                                                       # файл уншина
+        A = json.load(open(os.path.join(root, "data", "analysis.json"), encoding="utf-8"))   # шинжилгээний өгөгдөл
+    except Exception as e:                                                     # уншиж чадаагүй
+        add("FAIL", chk, f"analysis.json уншсангүй: {e}"); return              # бүртгээд гарна
+    H = ((A.get("state") or {}).get("fin_hist")) or []                       # он бүрийн өрийн түүх
+    if not H:                                                                  # түүх алга
+        add("WARN", chk, "analysis.json state.fin_hist алга — шалгаж чадсангүй"); return   # бүртгээд гарна
+    try:                                                                       # нийт дүнгийн файл
+        DH = json.load(open(os.path.join(root, "data", "debt_history.json"), encoding="utf-8"))   # өрийн түүх (Судлаач)
+    except Exception:                                                          # файл алга
+        DH = {}                                                                # хоосон
+    tot = (DH.get("nso_sum") or {}).get("principal_2015_2025")               # сайтад бичсэн 2015–2025 нийт (тэрбум ₮)
+    bad = []                                                                   # (түвшин, мессеж)
+    # (a) он бүрийн үндсэн төлбөрийн нийлбэр ≤ нийт + 5%
+    yrs = [r for r in H if str(r.get("year", "")).isdigit() and 2015 <= int(r["year"]) <= 2025 and r.get("principal") is not None]   # 2015–2025 оны мөрүүд
+    s = sum(r["principal"] for r in yrs)                                       # он бүрийн нийлбэр
+    if tot is None:                                                            # нийт дүн олдсонгүй
+        bad.append(("WARN", "debt_history.json nso_sum.principal_2015_2025 алга — нийлбэрийг харьцуулж чадсангүй"))   # анхааруулга
+    elif s > tot * 1.05:                                                       # нийлбэр нийтээс хэтэрсэн
+        ref = {int(r["year"]): r.get("principal") for r in (DH.get("nso_mnt") or []) if r.get("year")}   # ҮСХ-ны он бүрийн зөв дүн
+        ex = [f"{r['year']}: {r['principal']:,.1f} ↔ ҮСХ {ref[int(r['year'])]:,.1f}" for r in yrs
+              if ref.get(int(r["year"])) and abs(r["principal"] - ref[int(r["year"])]) > 1][:4]   # зөрсөн онууд (≤4)
+        bad.append(("FAIL", f"fin_hist.principal {yrs[0]['year']}–{yrs[-1]['year']} ({len(yrs)} он) нийлбэр {s/1000:,.2f} их наяд ₮ > сайтын «2015–2025 нийт» {tot/1000:,.2f} + 5% (оны эхнээс хуримтлагдсан улирлыг давхар нэмсэн? R15-1)"
+                        + (" — " + "; ".join(ex) if ex else "")))              # жишээтэй FAIL
+    # (b) хэрэгслийн задаргаа: бонд + гадаад зээл + дотоод (+ бусад) = өрийн өөрчлөлт
+    big = max((abs(r.get("d_debt") or 0) for r in H), default=0) > 100        # тэрбум ₮ эсэх (их наяд бол жижиг тоо)
+    k = 1000 if big else 1                                                     # их наяд ₮ → өгөгдлийн нэгж
+    has_other = any("d_other" in r for r in H)                                 # d_other талбар байгаа эсэх
+    nb = 0                                                                     # шалгасан он
+    for r in H:                                                                # он бүрээр
+        if any(r.get(f) is None for f in ("d_debt", "d_bond", "d_loan", "d_dom")):   # дутуу мөр
+            continue                                                           # алгасна
+        nb += 1                                                                # тоолно
+        parts = r["d_bond"] + r["d_loan"] + r["d_dom"]                         # 3 хэрэгслийн нийлбэр
+        if has_other:                                                          # d_other байгаа бол хатуу
+            diff = parts + (r.get("d_other") or 0) - r["d_debt"]               # зөрүү
+            if abs(diff) > 0.01 * k:                                           # 0.01 их наяд ₮-өөс их
+                bad.append(("FAIL", f"{r['year']}: бонд {r['d_bond']} + зээл {r['d_loan']} + дотоод {r['d_dom']} + бусад {r.get('d_other')} ≠ өрийн өөрчлөлт {r['d_debt']} (зөрүү {diff:+,.1f})"))   # FAIL
+        else:                                                                  # d_other хараахан алга
+            diff = parts - r["d_debt"]                                         # зөрүү
+            if abs(diff) > 0.05 * k:                                           # 0.05 их наяд ₮-өөс их
+                bad.append(("WARN", f"{r['year']}: бонд + зээл + дотоод = {parts:,.1f} ≠ өрийн өөрчлөлт {r['d_debt']:,.1f} (зөрүү {diff:+,.1f}; d_other талбар алга — R15-2)"))   # WARN
+    for lvl, m in bad:                                                         # бүртгэнэ
+        add(lvl, chk, m)                                                       # тайланд
+    if not any(l == "FAIL" for l, _ in bad):                                   # FAIL байхгүй бол
+        add("PASS", chk, f"үндсэн төлбөр {len(yrs)} оны нийлбэр {s/1000:,.2f} ≤ нийт {(tot or 0)/1000:,.2f} их наяд ₮ + 5%; задаргаа {nb} он" + ("" if has_other else " (d_other алга)"))   # PASS
+
+
+# ---------- 25. Тэмдэгийн алдаа («+−220₮», «--5», «++») ----------
+SIGN_RE = re.compile(r"\+\+|\+[−\-–](?=\s?\d)|[−\-–][−\-](?=\s?\d)|[−\-]–(?=\s?\d)")   # наалдсан давхар тэмдэг («+−220₮», «--5», «++») → FAIL
+SIGN_SP_RE = re.compile(r"(?<=[\d%)₮])\s\+\s[−\-](?=\d)")                    # «A + −0.03» (нэмэх ба хасах тоо) → WARN: «A − 0.03» гэж бичих
+SIGN_SKIP_RE = re.compile(r"⬇|↻|PNG|CSV|Excel|JSON|цэвэрл|Харьцуулах|Шинэчлэх", re.I)   # татах/шинэчлэх товчийг дарахгүй
+SIGN_BTN_JS = """()=>[...document.querySelectorAll('.pane.on .btns button')].filter(e=>e.offsetParent).map((e,i)=>[i,e.innerText.trim().slice(0,24)])"""   # харагдах сэлгэх товчнууд [индекс, нэр]
+
+
+def sign_scan(body, where, out, rx=SIGN_RE):                                   # текстээс буруу тэмдэг хайгч
+    """body-оос rx-ийн олдвор бүрийг (хаана, орчны хэсэг) болгон out-д нэмнэ."""
+    for m in rx.finditer(body or ""):                                          # олдвор бүр
+        a, b = max(0, m.start() - 25), min(len(body), m.end() + 20)            # орчны хэсэг
+        out.append((where, body[a:b].replace("\n", " ⏎ ").strip()))            # бүртгэнэ
+
+
+async def worker_sign(browser, tabs, store):                                   # 25: сэлгэх товч дарсны дараах текст
+    """25. Таб бүрийн .btns сэлгэх товчийг (ихдээ 20, нийт ≤45 с) дарж, шинээр гарсан текстэд буруу тэмдэг хайна («Дизель» дарахад л гардаг аймгийн жагсаалт г.м.)."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    hits, sp, nclick, t0 = [], [], 0, time.time()                              # олдвор, зайтай олдвор, дарсан тоо, эхлэх цаг
+    try:                                                                       # хаахыг баталгаажуулна
+        for p, g in tabs:                                                      # таб бүрээр
+            if p in CODE_PANES or time.time() - t0 > 45:                       # код таб / хугацаа дууссан бол алгасна
+                continue                                                       # алгасна
+            if not await goto_tab(page, p, g):                                 # табыг нээнэ
+                continue                                                       # нээгдээгүй бол алгасна
+            btns = [b for b in await page.evaluate(SIGN_BTN_JS) if b[1] and not SIGN_SKIP_RE.search(b[1])][:20]   # дарах товчнууд
+            for i, name in btns:                                               # товч бүрээр
+                if time.time() - t0 > 45:                                      # нийт хугацааны хязгаар
+                    break                                                      # зогсоно
+                try:                                                           # нэг товчны алдаа бусдыг зогсоохгүй
+                    await page.evaluate("i=>{const b=[...document.querySelectorAll('.pane.on .btns button')].filter(e=>e.offsetParent)[i];if(b)b.click()}", i)   # товч дарна
+                    await page.wait_for_timeout(90)                            # дахин зурагдахыг хүлээнэ
+                    txt = await page.evaluate("()=>{const e=document.querySelector('.pane.on');return e?e.innerText:''}")   # pane-ийн текст
+                    nclick += 1                                                # тоолно
+                    sign_scan(txt, f"{p} [«{name}» дарсны дараа]", hits)        # наалдсан тэмдэг
+                    sign_scan(txt, f"{p} [«{name}» дарсны дараа]", sp, SIGN_SP_RE)   # зайтай «+ −»
+                except Exception:                                              # товч алга болсон г.м.
+                    pass                                                       # алгасна
+    finally:                                                                   # үргэлж
+        store["sign_btn"] = (hits, sp, nclick)                                 # үр дүнг хадгална
+        await ctx.close()                                                      # context хаана
+
+
+def sign_check(store):                                                         # 25-р шалгалт
+    """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
+    chk = "25.sign"                                                          # шалгалтын нэр
+    T, X = store.get("text", {}), store.get("devx", {})                      # pane текст, popup
+    hits, sp = [], []                                                          # наалдсан, зайтай олдвор
+    for p, t in T.items():                                                     # pane бүрээр
+        if p in CODE_PANES:                                                    # код/баримт табыг алгасна («--» код байж болно)
+            continue                                                           # алгасна
+        for src, body in (("", t), (" (popup)", "\n".join((X.get(p) or {}).get("why", [])))):   # текст ба popup
+            sign_scan(body, p + src, hits)                                     # наалдсан тэмдэг
+            sign_scan(body, p + src, sp, SIGN_SP_RE)                           # зайтай «+ −»
+    bh, bs, nclick = store.get("sign_btn", ([], [], 0))                        # товч дарсны дараах олдвор
+    hits += bh; sp += bs                                                       # нэгтгэнэ
+    uniq = lambda L: list({(p.split(" [")[0], s): (p, s) for p, s in reversed(L)}.values())[::-1]   # ижил pane+хэсгийг нэг удаа (эхний товчийг үлдээнэ)
+    hits, sp = uniq(hits), uniq(sp)                                            # давхардлыг хасна
+    if not hits:                                                               # наалдсан тэмдэг алга
+        add("PASS", chk, f"{len(T)} pane + {nclick} товч дарсны дараах текстэд «+−», «--», «++» мэт буруу тэмдэг алга")   # PASS
+    for i, (p, s) in enumerate(hits[:10]):                                     # ихдээ 10 жишээ
+        pre = f"нийт {len(hits)} — " if i == 0 else ""                         # эхний мөрөнд нийт тоо
+        add("FAIL", chk, f"{pre}{p}: «…{s}…»")                                 # FAIL
+    if sp:                                                                     # «A + −B» бичлэг
+        ex = sorted({p for p, _ in sp})                                        # хаана
+        add("WARN", chk, f"«A + −B» бичлэг {len(sp)} газар ({', '.join(ex)}), жишээ: «…{sp[0][1]}…» — «A − B» гэж бичвэл ойлгомжтой")   # нэг мөр WARN
+
+
 # ---------- 20. Нэгж ба цэг таслалын бичлэг («мян₮», «Цахилгаан,хий») ----------
 CYR = "А-Яа-яӨөҮүЁё"                                                          # кирилл үсгийн бүлэг
 UNIT_RES = [                                                                 # (нэр, хэв маяг) — иргэнд харагдах ёсгүй товчлол/бичлэг
@@ -1979,6 +2099,7 @@ async def main():
             worker_drill(browser, tabs, store),
             worker_prices(browser, tabs, store),                             # 17: «Үнэ» хүснэгтийн нэг суурь
             worker_explorer(browser, tabs, store),                           # 23: Өгөгдөл судлаачийн таамаг, NaN, индекс
+            worker_sign(browser, tabs, store),                               # 25: сэлгэх товч дарсны дараах буруу тэмдэг
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -2018,6 +2139,8 @@ async def main():
     units_check(store)                                                       # 20-р шалгалт: «мян₮», зайгүй таслал
     fxbase_check(store)                                                      # 21-р шалгалт: ханшийн таамгийн суурь (сарын дундаж ба өнөөдөр)
     arith_check(store)                                                       # 22-р шалгалт: бичсэн арифметик (A + B = C) зөв эсэх
+    principal_check()                                                        # 24-р шалгалт: өрийн үндсэн төлбөрийн нийлбэр, задаргаа
+    sign_check(store)                                                        # 25-р шалгалт: «+−», «--», «++» буруу тэмдэг
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

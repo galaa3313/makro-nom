@@ -2,7 +2,58 @@
 
 Огноо: 2026-12-23 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
 
-> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12) доор хадгалагдсан.
+> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14) доор хадгалагдсан.
+
+## Мөчлөг 16 — 2026-12-26
+
+Шалгасан: Аюулгүй байдлын ажилтан · Хамрах хүрээ: мөчлөг 14-ийн аудит (`75b0587`)-аас `398c176` хүртэлх **15 commit** (мөчлөг 14 `3f894f0`, мөчлөг 15 `43a3aff` + Шилэн данс архив, ханш, opendata, дашбоард, түүх+загварын автомат commit; 42 файл). Өөрчлөгдсөн скрипт: `scripts/data_fetch.py`, `scripts/analysis.py`, `scripts/dashboard_template.html`, `scripts/site_check.py`; `.github/workflows/` — **0 өөрчлөлт**. Ажлын модонд бусад агентын commit хийгдээгүй өөрчлөлт (`scripts/dashboard_template.html`, `scripts/analysis.py`, `scripts/site_check.py`, `index.html`, `dashboard.html`, `data/budget2027.json` г.м.)-ийг зөвхөн уншив. Мөн GitHub REST API-гаар (зөвхөн унших) репогийн тохиргоог шалгав. Хувь хүний болон нууцын утгыг энд хуулаагүй — зөвхөн файл, мөр, тоо.
+
+### Дүн: өндөр 0 · дунд 1 · бага 7
+
+### Шалгасан зүйл ба үр дүн
+1. **Нууц түлхүүр** — `git log -p 75b0587..HEAD`-ийн нэмэгдсэн мөр, commit хийгдээгүй өөрчлөлт, git-д бүртгэлтэй бүх файл + 4 HTML-д `ghp_`, `github_pat_`, `AKIA…`, `sk-`, `xox[bp]-`, `BEGIN … PRIVATE`, Telegram бот токен, `Bearer …`, `token/secret/password/api_key = "…"` — **0** (цорын ганц таарц нь энэ файлын өмнөх тайлбар). `.env`/`.pem`/`*.key`/`id_rsa`/`credentials` файл 0. Шинэ скриптийн мөрөнд `requests`/`urlopen`/`subprocess`/`eval()`/`exec()`/`os.environ` **0** — `data_fetch.py`-ийн шинэ `repair_budget_bal()`, `sync_meta()` нь зөвхөн локал CSV/JSON уншиж бичнэ (сүлжээгүй). → **Цэвэр.**
+2. **Workflow (11 файл)** — `75b0587`-оос хойш **0 өөрчлөлт** (diff 0 мөр). Бүгд дээд түвшний `permissions:`-тэй, `uses:` бүгд 40 тэмдэгт SHA-аар бэхэлсэн (бэхлээгүй 0), `pull_request_target`/`pull_request` 0, `run:` мөрөнд `${{ github.event.* }}` 0, `persist-credentials` 0/11. API: 12 workflow бүгд `active` (`Архив шилжүүлэх (private)` = `migrate-archive.yml` идэвхтэй хэвээр).
+3. **GitHub тохиргоо (REST, зөвхөн унших)** — репо `public`, `main`. **Secret scanning = enabled, Push protection = enabled** (мөчлөг 14-ийн санал 2 **хэрэгжсэн** ✅). `main` салбар: branch protection **байхгүй** (`404 Branch not protected`), ruleset **0**. Dependabot alerts **унтраалттай** («Dependabot alerts are disabled»), `dependabot_security_updates = disabled`. Actions-ийн анхдагч эрх, Pages, secret scanning alert-ийн жагсаалт — прокси хориглосон (403), шалгаагүй.
+4. **XSS (`scripts/dashboard_template.html`)** — мөчлөг 14–15-ын шинэ `innerHTML`/template мөрүүдийг нэг бүрчлэн уншив: `ex-fcnote` (`esc(fc0.none)`, `esc(mg.name)`), `ex-stats`-ийн `fcTd` (`esc(fx.none)`), үнийн хүснэгтийн «Одоо» багана (`esc(x.week_date…)`, `esc(x.since_first…)`, `safeHref(x.now_src…)`), `fuelCpiTie()` (`esc(T.used_period)`), `dzNote()` (`esc(B.d)`), инфляцын задаргааны `negNote`/`fxLeg` (зөвхөн тоо `fmt`/`sgn`), шатахууны аймгийн мөр (`esc(g)`; commit хийгдээгүй) — **бүгд зугтаагдсан эсвэл зөвхөн тоо**. Шинэ гадны `fetch()` эх 0. → Шинэ XSS **0**; хуучин олдвор 7 (`${t[0]}`) **засагдаагүй**.
+5. **Хувийн мэдээлэл (data/)** — 15 commit-ийн `data/`-д нэмэгдсэн 231 мөрөнд иргэний РД **0**, имэйл **0**, `[89]` + 7 оронтой «утас» хэлбэрийн 2 таарц — хоёулаа `analysis.json`-ийн төсвийн дүн (утас биш). Бүх мод + 4 HTML-д РД **0**, имэйл **0**. `data/co/*` энэ хугацаанд өөрчлөгдөөгүй. Шинэ explorer тэмдэглэл (`data/explorer/*.json`-ийн `note`, `repair`) нь ҮСХ-ны хүснэгтийн код, сар — хувь хүн 0. `index.html:1870-1871` `FILES = []`, `DOCS = ""` хоосон хэвээр.
+6. **Хуудас** — гадны `<script src>` 0, `<iframe>` 0; `target="_blank"` 206 (index 65, dashboard 65, book 76) — `noopener`-гүй **0**. Хуулбар сайтын нэр сайтад (HTML, data) **0**; шинэ судалгааны файл `docs/research/2026-12-26-cycle15.md`-ийн холбоос бүгд албан (`1212.mn`, `mongolbank.mn`, `mrpam.gov.mn`, `mongolia.gov.mn`). Албан бус эх сурвалжийн тоо (`index.html`: wikipedia 19, ikon 3, gogo 2, news 2, akipress 2) мөчлөг 14-өөс **өөрчлөгдөөгүй**.
+
+### Олдвор
+
+| # | Түвшин | Файл:мөр | Эрсдэл (энгийн үгээр) | Засвар | Засах эзэн | Төлөв |
+|---|---|---|---|---|---|---|
+| 1 | **Дунд** | `data/opendata/250.json` (бүх `rows`, 682 мөр) | EITI эцсийн өмчлөгчийн жагсаалт — хэдэн зуун хувь хүний нэр, харьяалал, оршин суугаа улс нээлттэй репод, Pages URL-аар хэн ч бөөнөөр татна (дүрэм 4). opendata бот өдөр бүр шинэчилж commit хийсээр (`6d674b6`). | Хаалттай `makro-archive` руу шилжүүлж, нээлттэй репод зөвхөн нэгтгэсэн тоо үлдээх; opendata татагч 250-г нийтийн хавтсанд бичихгүй болгох. | **Galaa** (зөвшөөрөл) → Өгөгдлийн инженер | Нээлттэй (мөчлөг 2-оос) |
+| 2 | Бага | `.github/workflows/archive.yml:13-15` | `contents: write` + `actions: write` workflow түвшинд — зөвхөн дараагийн ээлжийг эхлүүлдэг job-д ч бичих эрх. | Эрхийг job түвшинд хуваах. | **Galaa** | Нээлттэй |
+| 3 | Бага | бүх workflow (`persist-credentials` 0/11); `.github/dependabot.yml` байхгүй; `migrate-archive.yml` идэвхтэй | Push хийдэггүй job-д токен `.git/config`-д үлдэнэ; SHA-аар бэхэлсэн action-ын шинэчлэлт ирэхгүй; нэг удаагийн шилжүүлэх ажил `ARCHIVE_TOKEN`-той идэвхтэй хэвээр. | `persist-credentials: false`; `dependabot.yml` нэмэх; `migrate-archive.yml`-г Disable/устгах. | **Galaa** | Нээлттэй |
+| 4 | Бага | `.github/workflows/archive.yml:52,82,118,134` | `git pull --rebase -X theirs` — зөрчил гарвал ботын commit хүний засварыг чимээгүй дарна. | `-X theirs`-ийг хасаж, зөрчил гарвал job унах. | **Galaa** | Нээлттэй |
+| 5 | Бага | `main` салбар (GitHub тохиргоо) | API-гаар баталгаажсан: branch protection байхгүй, ruleset 0 — хэн нэгэн (эсвэл алдаатай скрипт) `main`-ыг force-push хийж түүхийг устгаж болно. | Force-push ба салбар устгахыг хориглох ruleset (ботын энгийн push-д саадгүй). | **Galaa** | Нээлттэй (одоо API-гаар баталгаажсан) |
+| 6 | Бага | GitHub тохиргоо: Dependabot alerts | Унтраалттай — Python/Actions хамаарлын мэдэгдэж буй цоорхойн мэдэгдэл ирэхгүй (одоо `requirements` бага тул эрсдэл бага). | Settings → Code security → Dependabot alerts (+ security updates) асаах. | **Galaa** | **Шинэ** (API-гаар анх харагдав) |
+| 7 | Бага | `scripts/dashboard_template.html:4409` (HEAD; ажлын модонд `:4420`) → `index.html:5255`, `dashboard.html:5255` | Шилэн дансны гүйлгээний хүснэгтэд огноо `${t[0]}`-г `esc()`-гүйгээр `innerHTML`-д бичдэг (бусад багана зугтаагдсан). Эх өгөгдлийн огнооны талбарт HTML орж ирвэл скрипт ажиллана. | `${t[0]}` → `${esc(t[0])}` (1 үг). | **UX дизайнер** | Нээлттэй (мөчлөг 14-өөс, засагдаагүй) |
+| 8 | Бага | `scripts/dashboard_template.html:3-4` (`<head>`) → 4 HTML | `Content-Security-Policy` ба `referrer` meta **0** хэвээр. | `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'">` + `<meta name="referrer" content="strict-origin-when-cross-origin">`; нэмсний дараа QA site_check-ээр бүх таб ажиллаж буйг шалгана. | **UX дизайнер** (+ QA шалгалт) | Нээлттэй (мөчлөг 10-аас) |
+
+Тайлбар: мөчлөг 14-ийн бага олдвор 6 (`data/co/28.json`-ийн байгууллагын утас, `co_detail.py`-д `[утас]`) — файл өөрчлөгдөөгүй, **Өгөгдлийн инженер**т нээлттэй хэвээр; ач холбогдол багаас тоонд оруулаагүй (байгууллагын холбоо барих мэдээлэл).
+
+Хязгаарлалт: клон shallow — эхний түүх шалгагдаагүй. Actions-ийн анхдагч `GITHUB_TOKEN` эрх, Pages тохиргоо, secret scanning alert-уудыг прокси хаасан (403).
+
+### Мөчлөг 14-өөс хойш юу өөрчлөгдсөн
+- **Засагдсан 1:** Secret scanning + Push protection асаалттай болсон (API-гаар баталгаажсан) — мөчлөг 14-ийн санал 2 хаагдав.
+- **Шинэ 1:** Dependabot alerts унтраалттай (олдвор 6). Branch protection байхгүйг API-гаар баталгаажуулав (олдвор 5, өмнө нь таамаг).
+- Шинэ нууц, РД, имэйл, гадны скрипт, `noopener`-гүй холбоос, XSS **гараагүй**; workflow өөрчлөгдөөгүй. `esc(t[0])`, CSP хоёулаа **засагдаагүй**.
+
+### Энэ мөчлөгт засварласан
+- Юу ч засаагүй (зөвхөн `docs/security.md`). Workflow, GitHub тохиргоо, нууц, репогийн нээлттэй байдалд хүрээгүй.
+
+### Galaa-д санал (тийм/үгүй) — мөчлөг 16
+1. **(Хамгийн чухал)** `data/opendata/250.json` (эцсийн өмчлөгчийн хувь хүний нэрс)-ийг нээлттэй репогоос хаалттай `makro-archive` руу шилжүүлж, сайтад зөвхөн нэгтгэсэн тоо үлдээх үү? (тийм / үгүй)
+2. ~~Secret scanning + Push protection асаах уу?~~ — ✅ **Шийдэгдсэн** (асаалттай, 2026-12-26 API-гаар баталгаажсан).
+3. `archive.yml`-ийн эрхийг job түвшинд хувааж, `-X theirs`-ийг хасаж, push хийдэггүй job-д `persist-credentials: false` нэмэх үү? (тийм / үгүй)
+4. `.github/dependabot.yml` нэмж, `migrate-archive.yml`-г Disable/устгах уу? (тийм / үгүй)
+5. `main` салбарт force-push ба устгалтыг хориглох ruleset (ботын push-д саадгүй) асаах уу? (тийм / үгүй)
+6. **(Шинэ)** GitHub Settings → Code security-д **Dependabot alerts** (болон security updates)-ыг асаах уу? (нэг товч, үнэгүй) (тийм / үгүй)
+
+Зөвшөөрөл шаардахгүй даалгавар (Удирдагчаар дамжуулна): **UX дизайнер** — олдвор 7 (`esc(t[0])`), олдвор 8 (CSP/referrer meta); **QA** — CSP нэмсний дараа бүх таб, `fetch('data/…')` ажиллаж буйг site_check-ээр шалгах; **Өгөгдлийн инженер** — `co_detail.py` `[утас]` (мөчлөг 14 олдвор 6).
+
+---
 
 ## Мөчлөг 14 — 2026-12-25
 
