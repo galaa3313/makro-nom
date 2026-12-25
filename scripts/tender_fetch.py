@@ -147,6 +147,9 @@ def method_norm(m):
 def _pct(a, n):
     return round(100.0 * a / n, 1) if n else 0.0                   # хувь, 1 орны нарийвчлал
 
+def _pct_or_null(a, n):
+    return round(100.0 * a / n, 1) if n else None                  # R11-3: хуваарь 0 бол «тооцох боломжгүй» (null), 0.0% гэж харагдуулахгүй
+
 def _win_key(w):
     return re.sub(r"[«»\"“”'`]", "", re.sub(r"\s+", " ", w or "")).strip().lower()   # ялагчийн нэрийг харьцуулахад нормчилно (гаралтад орохгүй)
 
@@ -160,13 +163,16 @@ def tender_flags(rows, asof, note_extra="", basis="full"):
     has_rej = all(r.get("nrej") is not None for r in rows) and bool(rows)  # H-ийн тоо бүх мөрөнд байгаа эсэх
 
     def flags(rs):
-        n = len(rs)                                                # мөрийн тоо (хуваарь)
+        n = len(rs)                                                # мөрийн тоо (①-ийн хуваарь)
+        nk = sum(1 for r in rs if r.get("winner"))                 # R11-3: ялагчтай мөр (③, ④-ийн хуваарь)
+        npr = sum(1 for r in rs if (r.get("budget") or 0) > 0 and (r.get("contract") or 0) > 0)   # R11-3: төсөв ба гэрээний дүнтэй мөр (②-ын хуваарь)
         dr = sum(1 for r in rs if method_norm(r.get("method")) in ("direct", "compare"))   # ① шууд/харьцуулалт
-        eq = sum(1 for r in rs if (r.get("budget") or 0) > 0 and (r.get("contract") or 0) / r["budget"] >= 0.99)  # ② D/C ≥ 0.99
+        eq = sum(1 for r in rs if (r.get("budget") or 0) > 0 and (r.get("contract") or 0) > 0 and r["contract"] / r["budget"] >= 0.99)  # ② D/C ≥ 0.99 (хоёулаа мэдэгдэж буй мөрөөс)
         rp = sum(1 for r in rs if r.get("winner") and pair[(r.get("org"), _win_key(r["winner"]))] >= 2)   # ④ хос ≥ 2 удаа
         sm = sum(1 for r in rs if r.get("winner") and r.get("nrej") == 0)   # ③ ялагчтай, татгалзсан оролцогчгүй
-        return {"n": n, "direct_pct": _pct(dr, n), "eq_budget_pct": _pct(eq, n), "repeat_pct": _pct(rp, n),
-                "single_min_pct": _pct(sm, n) if has_rej else None}  # H байхгүй бол ③-ыг тооцохгүй (null)
+        return {"n": n, "n_known": nk, "n_priced": npr,           # R11-3: хуваарь бүрийг ил гаргана (дарж задлахад)
+                "direct_pct": _pct(dr, n), "eq_budget_pct": _pct_or_null(eq, npr), "repeat_pct": _pct_or_null(rp, nk),   # R11-3: хуваарь 0 бол null («тооцох боломжгүй»), 0.0% биш
+                "single_min_pct": _pct_or_null(sm, nk) if has_rej else None}  # ③ хуваарь = ялагчтай мөр; H байхгүй бол ③-ыг тооцохгүй (null)
 
     by = collections.defaultdict(list)                             # захиалагчаар бүлэглэнэ
     for r in rows:
@@ -174,7 +180,9 @@ def tender_flags(rows, asof, note_extra="", basis="full"):
     orgs = [dict(org=o, **flags(rs)) for o, rs in by.items() if len(rs) >= 3]   # 3+ тендертэй захиалагч л
     orgs.sort(key=lambda x: (-x["n"], x["org"]))                   # тоогоор буурах
     note = ("Захиалагч байгууллагын түвшний хувь. Дүгнэлт биш — анхаарах шинж. "
-            "③ = ялагчтай боловч татгалзсан оролцогч (H багана) бүртгэгдээгүй тендерийн хувь — ганц оролцогчийн ойролцоо шинж, яг тоо биш.")  # үндсэн тайлбар (③-ын тодорхойлолт)
+            "③ = ялагчтай тендерээс татгалзсан оролцогч бүртгэгдээгүй нь — ганц оролцогчтой байсан байж болзошгүй (ойролцоо шинж). "   # R11-3: ③-ын нэг тодорхойлолт
+            "Хуваарь: ① бүх тендер (n), ② төсөвт өртөг ба гэрээний дүн хоёулаа бичигдсэн тендер (n_priced), ③ ④ ялагчтай тендер (n_known); "   # R11-3: хувь бүрийн хуваарь
+            "хуваарь 0 бол «—» (тооцох боломжгүй), 0% гэсэн үг биш.")  # R11-3: null-ийн утга
     sm_note = None                                                 # ③ тооцоогүй шалтгаан (тооцсон бол None)
     if not has_rej:                                                # H-ийн тоо байхгүй
         sm_note = "③ ганц оролцогчийг тооцох боломжгүй: мөрүүдэд татгалзсан оролцогчийн тоо (nrej, H багана) хадгалагдаагүй."  # шалтгаан
@@ -262,8 +270,10 @@ def main():
             a = anonymize(t)
             if len(ex.setdefault(c, [])) < 2 and a not in ex[c]:   # давхардсан жишээ оруулахгүй
                 ex[c].append(a)
+        top = rc.most_common(12)                                   # R11-1: харуулах дээд 12 ангилал
         stats[k] = {"lots": len(items), "budget": sum(x.get("budget") or 0 for x in items), "awarded": len(done),
-                    "rejections": sum(rc.values()), "reasons": [[c, n, ex.get(c, [])] for c, n in rc.most_common(12)],
+                    "rejections": sum(rc.values()), "reasons": [[c, n, ex.get(c, [])] for c, n in top],
+                    "reasons_rest": sum(rc.values()) - sum(n for _, n in top),   # R11-1: харуулаагүй жижиг ангиллын нийлбэр (rejections = 12 мөр + энэ)
                     "methods": collections.Counter((x.get("method") or "?")[:25] for x in items).most_common(5)}
         # Газрын зураг (treemap): захиалагч аймаг/яам бүрийн тендерийн тоо, төсөв, шалгарсан тоо + төсвөөрөө том 5 тендер
         G = collections.defaultdict(list)

@@ -2865,7 +2865,8 @@
       }
      ]
     }
-   ]
+   ],
+   "reasons_rest": 25
   },
   "goods": {
    "lots": 2820,
@@ -5251,7 +5252,8 @@
       }
      ]
     }
-   ]
+   ],
+   "reasons_rest": 9
   },
   "consult": {
    "lots": 417,
@@ -6860,7 +6862,8 @@
       }
      ]
     }
-   ]
+   ],
+   "reasons_rest": 0
   },
   "service": {
    "lots": 80,
@@ -7505,7 +7508,8 @@
       }
      ]
     }
-   ]
+   ],
+   "reasons_rest": 0
   }
  },
  "awarded_rule": "no_win_v2",
