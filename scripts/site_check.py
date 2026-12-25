@@ -444,6 +444,114 @@ async def worker_prices(browser, tabs, store):
         await ctx.close()                                                    # хуудсыг хаана
 
 
+# 23-р шалгалт: Өгөгдөл судлаачийн жишээ цуваа (өгөгдлийн түлхүүр; шүүлтүүр нь сайтын анхдагч утга)
+EX_SAMPLES = ["prices",                                                      # анхдагч цуваа (Улаанбаатар · бензин)
+              "budget_bal",                                                  # «Төсвийн тэнцэл» — сөрөг утгатай сарын цуваа
+              "local_exp",                                                   # «Аймгийн төсвийн зарлага» — жилийн цуваа
+              "cpi_groups"]                                                  # инфляц барааны бүлгээр — сарын CPI цуваа
+EX_FC_PCT = 60                                                               # «Таамаг (1 жил)» %-ийн хязгаар (±)
+EX_IDX_MULT = 5                                                              # индекс горимд таамаг ≤ 5 × индексийн дээд утга
+
+
+async def ex_read(page):
+    """#ex-stats-ийн эхний мөр + цувааны сөрөг утга + pane-ex текстийг уншина."""
+    return await page.evaluate("""()=>{
+        const num=s=>{const m=String(s||'').replace(/−/g,'-').match(/-?[\\d,]+(\\.\\d+)?/); return m?parseFloat(m[0].replace(/,/g,'')):null;};   // эхний тоо
+        const tr=document.querySelectorAll('#ex-stats tr')[1], td=tr?tr.querySelectorAll('td'):[];   // эхний өгөгдлийн мөр
+        const fct=td[4]?td[4].textContent.trim():'';                                  // «Таамаг (1 жил)» нүд
+        const pm=fct.replace(/−/g,'-').match(/\\(([+-]?[\\d,.]+)%\\)/);               // хаалтан дахь %
+        let neg=null; try{ neg=EX.sel[0].v.some(x=>x!=null&&x<0); }catch(e){}          // цуваанд сөрөг утга байгаа эсэх
+        return {ok:td.length>=5, name:td[0]?td[0].firstChild.textContent.trim().slice(0,60):'',   // мөр бий эсэх, нэр
+                last:td[1]?num(td[1].querySelector('b')?.textContent):null,              // «Сүүлийн» утга
+                y1:td[2]?td[2].textContent.trim():'', c5:td[3]?td[3].textContent.trim():'',   // «1 жилд», «5 жилд/жил»
+                fct, fc:num(fct.replace(/^≈/,'')), pct:pm?parseFloat(pm[1].replace(/,/g,'')):null,   // таамгийн утга, %
+                neg, text:(document.getElementById('pane-ex')||{}).innerText||''};       // pane-ex-ийн бүх текст
+    }""")
+
+
+async def ex_idx_ratio(page):
+    """Индекс горимыг асааж, exChart-д очсон цуваанаас (таамгийн дээд) ÷ (индексийн дээд)-ийг бодоод буцааж унтраана."""
+    r = await page.evaluate("""async ()=>{
+        const cb=document.getElementById('ex-idx'); if(!cb||typeof exChart!=='function') return null;   // хяналт байхгүй
+        const orig=exChart; let got=null;                                              // жинхэнэ функцийг хадгална
+        exChart=function(el,xs,ser,band){ got=ser; return orig.apply(this,arguments); };   // түр барьж авагч
+        try{ cb.checked=true; cb.dispatchEvent(new Event('change')); }                 // индекс горим асаана
+        finally{ exChart=orig; }                                                       // жинхэнэ функцийг сэргээнэ
+        const txt=(document.getElementById('pane-ex')||{}).innerText||'';              // индекс горимын текст
+        cb.checked=false; cb.dispatchEvent(new Event('change'));                       // буцааж унтраана
+        if(!got) return {txt};                                                         // график зурагдаагүй
+        const mx=a=>Math.max(...a.filter(v=>v!=null&&isFinite(v)), -Infinity);         // дээд утга
+        const fc=got.find(s=>s.name==='Таамаг'), base=got.filter(s=>s.name!=='Таамаг');   // таамаг ба бусад цуваа
+        return {txt, idx:mx(base.flatMap(s=>s.y)), fc:fc?mx(fc.y):null};               // индексийн ба таамгийн дээд
+    }""")
+    return r                                                                 # буцаана
+
+
+async def worker_explorer(browser, tabs, store):
+    """23. Өгөгдөл судлаач: «Таамаг (1 жил)» ±60%, сөрөг цувааны тэмдэг солигдох, NaN, индекс горимын таамгийн хэмжээ."""
+    chk = "23.explorer"                                                      # шалгалтын нэр
+    ctx, page = await new_page(browser, DESK, "light")                      # тусдаа хуудас
+    try:
+        g = next((g for p, g in tabs if p == "ex"), None)                    # судлаач табын бүлэг
+        if g is None or not await goto_tab(page, "ex", g):                   # таб олдоогүй/нээгдээгүй
+            add("WARN", chk, "«🔎 Өгөгдөл судлаач» (pane-ex) таб олдсонгүй/нээгдсэнгүй — алгасав")   # WARN
+            return
+        try:
+            await page.wait_for_selector("#ex-stats tr:nth-child(2)", timeout=6000)   # анхдагч хүснэгт зурагдахыг хүлээнэ
+        except Exception:
+            add("WARN", chk, "#ex-stats хүснэгт 6 с-д зурагдсангүй — алгасав")   # хүснэгт алга
+            return
+        warns, n, clean = [], 0, []                                          # анхааруулга, шалгасан цуваа, хэвийн цуваа
+        for ds in EX_SAMPLES:                                                # жишээ цуваа бүр
+            if ds != "prices":                                               # анхдагчаас бусдыг сонгоно
+                has = await page.evaluate("d=>{const s=document.getElementById('ex-ds');if(!s||![...s.options].some(o=>o.value===d))return false;s.value=d;s.dispatchEvent(new Event('change'));return true}", ds)   # сонголт солино
+                if not has:                                                  # жагсаалтад байхгүй
+                    warns.append(f"{ds}: сонголтод алга")                    # тэмдэглэнэ
+                    continue
+                try:
+                    await page.wait_for_function("d=>{try{return EX.ds&&EX.cache[d]===EX.ds&&document.querySelectorAll('#ex-stats tr').length>1}catch(e){return false}}", arg=ds, timeout=5000)   # шинэ цуваа зурагдахыг хүлээнэ
+                except Exception:
+                    warns.append(f"{ds}: 5 с-д ачаалагдсангүй")              # хугацаа хэтэрсэн
+                    continue
+            r = await ex_read(page)                                          # хүснэгтийг уншина
+            if not r["ok"]:                                                  # мөр алга
+                warns.append(f"{ds}: #ex-stats мөргүй")                     # тэмдэглэнэ
+                continue
+            n += 1                                                           # тоолно
+            lbl = f"{ds} «{r['name']}»"                                      # тайланд харагдах нэр
+            for m in re.finditer(r"\bNaN\b|\bInfinity\b|\bundefined\b", r["text"]):   # хориотой үг
+                add("FAIL", chk, f"{lbl}: «{r['text'][max(0, m.start()-40):m.end()+20]!r}» pane-ex-д харагдаж байна")   # FAIL
+                break
+            w0 = len(warns)                                                  # энэ цувааны өмнөх анхааруулгын тоо
+            flip = bool(r["neg"] and r["last"] is not None and r["fc"] is not None and r["last"] * r["fc"] < 0)   # сөрөг цуваанд тэмдэг солигдсон
+            if flip:
+                lv = f"{r['last']:,.1f}".replace("-", "−")                    # сүүлийн утгыг сайттай ижил «−» тэмдэгтэй
+                warns.append(f"{lbl}: сүүлийн {lv} → таамаг {r['fct']} — тэмдэг эсрэг (алдагдал → ашиг? сөрөг утгыг алгассан, R13-4)")   # WARN
+            elif r["pct"] is not None and abs(r["pct"]) > EX_FC_PCT:         # 1 жилийн таамаг хэт их (тэмдэг солигдоогүй үед)
+                warns.append(f"{lbl}: «Таамаг (1 жил)» {r['fct']} — ±{EX_FC_PCT}%-иас их (олон алхмын хугацааны алдаа? R13-2)")   # WARN
+            q = await ex_idx_ratio(page)                                     # индекс горим
+            if q is None:                                                    # «Индекс» хяналт алга
+                warns.append(f"{lbl}: «Индекс (эхлэл=100)» хяналт/exChart олдсонгүй")   # тэмдэглэнэ
+                continue
+            for m in re.finditer(r"\bNaN\b|\bInfinity\b|\bundefined\b", q.get("txt", "")):   # индекс горимын хориотой үг
+                add("FAIL", chk, f"{lbl} (индекс горим): «{q['txt'][max(0, m.start()-40):m.end()+20]!r}»")   # FAIL
+                break
+            if q.get("fc") is not None and q.get("idx") and q["idx"] > 0 and q["fc"] > EX_IDX_MULT * q["idx"]:   # таамаг индексээс хэт өндөр
+                warns.append(f"{lbl}: индекс горимд таамаг {q['fc']:,.0f} > {EX_IDX_MULT}× индексийн дээд {q['idx']:,.0f} (таамгийг индексжүүлээгүй)")   # WARN
+            if len(warns) == w0:                                             # энэ цуваа бүх шалгуурыг давсан
+                clean.append(f"{ds} ({r['fct'] or '—'})")                    # хэвийн цувааны жагсаалтад нэмнэ
+        for w in warns:                                                      # анхааруулга бүрийг гаргана
+            add("WARN", chk, w)                                              # WARN
+        if clean:                                                            # хэвийн цуваа байвал
+            add("PASS", chk, f"{len(clean)}/{n} цуваа хэвийн (таамаг ±{EX_FC_PCT}% дотор, тэмдэг зөв, NaN алга, индекс горимд ≤{EX_IDX_MULT}×): " + ", ".join(clean))   # PASS
+        if not n:                                                          # нэг ч цуваа уншаагүй
+            add("WARN", chk, "нэг ч цуваа уншиж чадсангүй")                 # WARN
+    except Exception as e:
+        add("WARN", chk, f"шалгагч алдаа: {type(e).__name__}: {str(e)[:120]}")   # шалгагчийн алдаа → WARN (унахгүй)
+    finally:
+        await ctx.close()                                                    # хуудсыг хаана
+
+
 async def worker_drill(browser, tabs, store):
     """Компьютер дээр: задаргаа бүрийг рекурсив нээж, томьёо шалгана; pane-ийн томьёо, тайлбар толь."""
     ctx, page = await new_page(browser, DESK, "light")                      # тусдаа хуудас
@@ -1870,6 +1978,7 @@ async def main():
             worker_tabs(browser, tabs, PHONE, "dark", "phone-dark", store),
             worker_drill(browser, tabs, store),
             worker_prices(browser, tabs, store),                             # 17: «Үнэ» хүснэгтийн нэг суурь
+            worker_explorer(browser, tabs, store),                           # 23: Өгөгдөл судлаачийн таамаг, NaN, индекс
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол

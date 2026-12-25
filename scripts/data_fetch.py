@@ -33,8 +33,8 @@ DATASETS = [
     ("loan_rates", "Зээлийн жигнэсэн дундаж хүү (₮ ба валют, салбараар)", "%", "Economy, environment/Money and Finance/DT_NSO_0700_018V1.px"),
     ("house_m2_all", "Орон сууцны 1 м² үнэ (6 дүүрэг)", "сая ₮", "Economy, environment/Housing price index/DT_NSO_0300_00V4.px"),
     ("house_rent_all", "Орон сууцны түрээс (6 дүүрэг)", "сая ₮", "Economy, environment/Housing price index/DT_NSO_0300_00V5.px"),
-    ("pop_aimag", "Жилийн дундаж хүн ам (аймаг, нийслэл)", "хүн", "Population, household/1_Population, household/DT_NSO_0300_002V1.px"),
-    ("pop_soum", "Жилийн дундаж хүн ам (сум, дүүрэг)", "хүн", "Regional development/Population and household/DT_NSO_0300_002V4.px"),
+    ("pop_aimag", "Жилийн дундаж нийт хүн ам (аймаг, нийслэл)", "хүн", "Population, household/1_Population, household/DT_NSO_0300_002V1.px"),
+    ("pop_soum", "Жилийн дундаж оршин суугч хүн ам (сум, дүүрэг)", "хүн", "Regional development/Population and household/DT_NSO_0300_002V4.px"),
     ("wages_aimag", "Сарын дундаж нэрлэсэн цалин (аймаг, улирлаар)", "мянган ₮", "Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by region, aimags and the Capital, by gender/DT_NSO_0400_021V2.px"),
     ("wages_sector", "Сарын дундаж нэрлэсэн цалин (салбараар, улирлаар)", "мянган ₮", "Labour, business/Wages/MONTHLY AVERAGE NOMINAL WAGES, by division of economic activities/DT_NSO_0400_022V2.px"),
     ("gov_debt", "Засгийн газрын нийт өр (улирлаар)", "тэрбум ₮", "Economy, environment/Government budget/DT_NSO_0700_028V1.px"),
@@ -55,9 +55,9 @@ DATASETS = [
     ("gdp_year", "ДНБ (үйлдвэрлэлийн аргаар, жилээр)", "сая ₮", "Economy, environment/National Accounts/GROSS DOMESTIC PRODUCT, by production approach, by year/DT_NSO_0500_001V1.px"),
     ("trade_year", "Гадаад худалдаа (жилээр)", "сая $", "Economy, environment/Foreign Trade/FOREIGN TRADE TOTAL TURNOVER, EXPORT, IMPORT/DT_NSO_1400_001V1_year.px"),
     # ----- Хүн ам зүй, амьжиргаа, ажил эрхлэлт (иргэн бүрт ойлгомжтой) -----
-    ("pop_age_sex", "Хүн ам нас, хүйсээр (жилээр)", "хүн", "Population, household/1_Population, household/DT_NSO_0300_003V1.px"),
-    ("pop_location", "Хүн ам хот, хөдөөгөөр (аймаг, нийслэл)", "хүн", "Population, household/1_Population, household/DT_NSO_0300_004V1.px"),
-    ("pop_urban_sex", "Хүн ам хүйс, хот/хөдөөгөөр", "хүн", "Population, household/1_Population, household/DT_NSO_0300_027V1.px"),
+    ("pop_age_sex", "Оны эцсийн хүн ам, нас хүйсээр (жилээр)", "хүн", "Population, household/1_Population, household/DT_NSO_0300_003V1.px"),
+    ("pop_location", "Оны эцсийн хүн ам, хот хөдөөгөөр (аймаг, нийслэл)", "хүн", "Population, household/1_Population, household/DT_NSO_0300_004V1.px"),
+    ("pop_urban_sex", "Оны эцсийн хүн ам, хүйс ба хот/хөдөөгөөр", "хүн", "Population, household/1_Population, household/DT_NSO_0300_027V1.px"),
     ("households", "Өрхийн тоо (аймаг, нийслэл)", "өрх", "Population, household/1_Population, household/DT_NSO_0300_033V1.px"),
     ("density", "Хүн амын нягтрал (аймаг, нийслэл)", "хүн/км²", "Population, household/1_Population, household/DT_NSO_0300_034V1.px"),
     ("dependency", "Хүн амын хараат байдлын харьцаа", "%", "Population, household/1_Population, household/DT_NSO_0300_035V1.px"),
@@ -66,7 +66,7 @@ DATASETS = [
     ("natural_rate", "Төрөлт, нас баралт, өсөлт 1000 хүнд", "‰", "Population, household/2_Regular movement of population/DT_NSO_0300_024V1.px"),
     ("migration", "Хүн амын шилжих хөдөлгөөн (аймаг, нийслэл)", "хүн", "Population, household/1_Population, household/DT_NSO_0300_040V1.px"),
     ("life_exp", "Дундаж наслалт хүйсээр (аймаг, нийслэл)", "нас", "Population, household/2_Regular movement of population/DT_NSO_0300_030V1.px"),
-    ("pop_projection", "Хүн амын төсөөлөл 2020–2050", "хүн", "Population, household/4_Population projection/DT_NSO_0300_076V13.px"),
+    ("pop_projection", "ҮСХ-ны хүн амын төсөөлөл 2020–2050", "хүн", "Population, household/4_Population projection/DT_NSO_0300_076V13.px"),
     ("labour_main", "Ажиллах хүч, ажилгүйдлийн үндсэн үзүүлэлт (улсын)", "мянган хүн / %", "Labour, business/Labour/EMPLOYMENT INDICATORS OF POPULATION AGED 15 AND OVER, by national level/DT_NSO_0400_006V1_1.px"),
     ("unemp_aimag", "Ажилгүйдлийн түвшин (аймаг, нас, хүйсээр)", "%", "Regional development/Labour and business/DT_NSO_0400_020V2_10.px"),
     ("hh_income", "Өрхийн сарын дундаж орлого (бүс, төрлөөр)", "₮", "Regional development/Population livelihood/DT_NSO_1900_001V3.px"),
@@ -87,6 +87,15 @@ DATASETS = [
     ("pensioners_aimag", "Нийгмийн даатгалын тэтгэвэр авагч (аймаг, нийслэл)", "хүн", "Society, development/Social Insurance and Welfare/DT_NSO_2025_04.px"),
 ]
 MAX_CELLS = 90000                                                     # нэг хүсэлтийн дээд хэмжээ (аюулгүй)
+# R13-5: ижил «хүн ам» гэсэн 3 өөр тоог ялгах тодорхойлолт (ҮСХ-ны хүснэгтийн англи гарчгаас: MID-YEAR TOTAL / MID-YEAR RESIDENT / POPULATION OF MONGOLIA)
+DS_NOTES = {
+    "pop_aimag": "Жилийн дундаж НИЙТ хүн ам (ҮСХ: MID-YEAR TOTAL POPULATION, DT_NSO_0300_002V1) = (өмнөх оны эцсийн + энэ оны эцсийн хүн ам) ÷ 2.",   # дундаж = 2 оны эцсийн дундаж
+    "pop_soum": "Жилийн дундаж ОРШИН СУУГЧ хүн ам (ҮСХ: MID-YEAR RESIDENT POPULATION, DT_NSO_0300_002V4) — «нийт хүн ам»-аас өөр тодорхойлолт тул аймгийн хүснэгтийн «Жилийн дундаж нийт хүн ам»-аас бага гарна.",   # оршин суугч ≠ нийт
+    "pop_age_sex": "Оны эцсийн хүн ам (ҮСХ: POPULATION OF MONGOLIA, DT_NSO_0300_003V1) — 12-р сарын 31-ний байдлаар.",   # оны эцэс
+    "pop_location": "Оны эцсийн хүн ам (ҮСХ: POPULATION OF MONGOLIA, DT_NSO_0300_004V1) — 12-р сарын 31-ний байдлаар.",   # оны эцэс
+    "pop_urban_sex": "Оны эцсийн хүн ам (ҮСХ: POPULATION OF MONGOLIA, DT_NSO_0300_027V1) — 12-р сарын 31-ний байдлаар.",   # оны эцэс
+    "pop_projection": "ҮСХ-ны хүн амын ТӨСӨӨЛӨЛ (DT_NSO_0300_076V13) — бодит тоо биш, урьдчилсан тооцоо.",   # төсөөлөл ≠ бодит
+}
 ERR = []                                                              # алдаанууд
 
 
@@ -107,6 +116,113 @@ def fix_t(s):
     s = s[1:] if re.match(r"^2\d{4}-", s) else s
     m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})$", s)            # долоо хоногийн огноо → YYYY-MM-DD
     return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else s
+
+
+def dup_time_labels(rows, tcode):
+    """R13-4: өөр өөр хугацааны кодтой атлаа ижил шошготой («2026-03» ×2 г.м.) хугацааг олно."""
+    seen = {}                                                         # шошго → кодуудын олонлог
+    for r in rows:
+        if r.get("_tc") is not None:                                  # код мэдэгдэж байвал л тоолно
+            seen.setdefault(r[tcode], set()).add(r["_tc"])
+    return {t for t, cs in seen.items() if len(cs) > 1}              # 2+ кодтой шошго = давхардал
+
+
+def code_to_time(c):
+    """R13-4: ҮСХ-ны хугацааны кодыг огноо болгоно («202604»/«2026M04» → «2026-04»); танихгүй бол None."""
+    m = re.fullmatch(r"(\d{4})M?(\d{2})", str(c).strip())             # сарын код
+    return f"{m.group(1)}-{m.group(2)}" if m and 1 <= int(m.group(2)) <= 12 else None
+
+
+def relabel_from_code(rows, tcode, dup_t):
+    """R13-4: давхардсан шошготой мөрийг кодоос нь гаргасан огноогоор солино (код танигдахгүй бол хэвээр үлдээнэ)."""
+    for r in rows:
+        if r[tcode] in dup_t:                                         # зөвхөн давхардсан шошготой мөр
+            t = code_to_time(r.get("_tc"))                            # кодоос огноо
+            if t:                                                     # танигдсан бол солино
+                r[tcode] = t
+
+
+def _csv_rows(name):
+    """data/stats/<нэр>.csv-ийг (толгойгүй) мөрүүдээр уншина."""
+    import csv                                                        # CSV уншигч
+    with open(os.path.join(STATS, name + ".csv"), encoding="utf-8-sig") as f:
+        return list(csv.reader(f))[1:]
+
+
+def repair_budget_bal(tol=1.0):
+    """R13-4: ҮСХ DT_NSO_0800_008V1 хүснэгтэд зарим сарын шошго давхардаж ирдэг (2026-12: 2026-04 → «2026-03»,
+    2026-10 ба 2026-11 → «2026-09»), тул эдгээр нь судлаачид дутуу/хуучин харагддаг. Давхардсан мөр бүрийг ҮСХ-ны
+    өөрийн тэнцэтгэлээр зөв сард нь оноож JSON-г дахин бүтээнэ:
+        тэнцэл (өссөн дүн) = тэнцвэржүүлсэн орлого (DT_NSO_0800_002V1) − нийт зарлага (DT_NSO_0800_005V1), сая ₮.
+    Тоо зохиохгүй: утга бүр нь ҮСХ-ны budget_bal хүснэгтийнх; зөвхөн сарын шошгыг ±tol сая ₮ таарсан ганц сараар ононо."""
+    try:
+        bal = _csv_rows("budget_bal")                                 # [хугацаа, "Balance", утга]
+        rev, exp_ = _csv_rows("budget_rev"), _csv_rows("budget_exp")  # орлого, зарлага (өссөн дүнгийн мөрүүд)
+    except FileNotFoundError as e:                                    # CSV алга бол алгасна
+        print("  ⚠ budget_bal засвар алгасав:", e, file=sys.stderr)
+        return None
+    rv = {r[0]: float(r[3]) for r in rev if r[1] == "Reporting period" and r[2] == "Total equilibrated revenue and grants" and r[3]}   # тэнцвэржүүлсэн орлого
+    ex = {r[0]: float(r[3]) for r in exp_ if r[1] == "Reporting period" and r[2] == "Total expenditure and net lending" and r[3]}      # нийт зарлага
+    ident = {m: rv[m] - ex[m] for m in rv if m in ex}                 # сар бүрийн тэнцэтгэлийн тэнцэл
+    from collections import Counter                                   # шошго тоолох
+    cnt = Counter(r[0] for r in bal)                                  # шошго хэдэн удаа гарсан
+    val = {r[0]: float(r[2]) for r in bal if cnt[r[0]] == 1 and r[2]}   # давхардаагүй шошго → утга (хэвээр)
+    moved, unresolved = [], []                                        # шилжүүлсэн / оноож чадаагүй мөрүүд
+    for t, _, v in bal:
+        if cnt[t] == 1 or not v:                                      # зөвхөн давхардсан шошготой мөр
+            continue
+        v = float(v)
+        cand = [m for m, x in ident.items() if abs(x - v) <= tol and m not in val]   # тэнцэтгэлтэй таарах, хоосон сар
+        if len(cand) == 1:                                            # яг ганц сар таарвал ононо
+            val[cand[0]] = v
+            moved.append({"label": t, "month": cand[0], "value": v})
+        else:                                                         # таараагүй/олон таарвал хаяж, тэмдэглэнэ
+            unresolved.append({"label": t, "value": v})
+    times = sorted(val)                                               # хугацааны тэнхлэг
+    ym = lambda t: int(t[:4]) * 12 + int(t[5:7]) - 1                  # «YYYY-MM» → сарын дугаар
+    have = set(times)
+    gaps = [f"{k // 12}-{k % 12 + 1:02d}" for k in range(ym(times[0]), ym(times[-1]) + 1) if f"{k // 12}-{k % 12 + 1:02d}" not in have]   # дутуу сарууд
+    chk = [abs(val[m] - ident[m]) <= tol for m in times if m in ident]   # сар бүр тэнцэтгэлтэй таарах эсэх (шалгалт; хуучин он засвартай)
+    p = os.path.join(EXPL, "budget_bal.json")
+    d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"name": "budget_bal", "dims": ["Total"], "dimValues": [["Balance"]]}
+    d["times"], d["series"] = times, [{"k": ["Balance"], "v": [val[t] for t in times]}]   # дахин бүтээсэн цуваа
+    note = ("ҮСХ-ны хүснэгтэд " + ", ".join(f"{x['month']} сарын утга «{x['label']}» шошготой" for x in sorted(moved, key=lambda x: x["month"]) if x["month"] != x["label"])
+            + " ирсэн тул орлого − зарлагын тэнцэтгэлээр (DT_NSO_0800_002V1/005V1) зөв сард нь оноов.") if any(x["month"] != x["label"] for x in moved) else None
+    d["repair"] = {"moved": moved, "unresolved": unresolved, "identity_match": f"{sum(chk)}/{len(chk)} сар",
+                   "rule": "тэнцэл = тэнцвэржүүлсэн орлого − нийт зарлага (өссөн дүн), ±%g сая ₮" % tol}   # засварын бүртгэл
+    for k in ("note", "gaps", "dup_times"):                           # өмнөх тэмдэглэлийг шинэчилнэ
+        d.pop(k, None)
+    if note:
+        d["note"] = note                                              # хуудсанд харуулах тайлбар
+    if gaps:
+        d["gaps"] = gaps                                              # ⚠ ҮСХ-д байхгүй сарууд
+    if unresolved:
+        d["dup_times"] = sorted({x["label"] for x in unresolved})     # ⚠ оноож чадаагүй шошго
+    json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"✓ budget_bal засвар: {len(moved)} мөр оноов, {len(unresolved)} үлдсэн, дутуу сар {gaps or 'алга'}, {times[0]}..{times[-1]}")
+    return d
+
+
+def sync_meta():
+    """R13-5/R13-4: DATASETS-ийн гарчиг ба DS_NOTES-ыг аль хэдийн татсан JSON ба index.json-д сүлжээгүйгээр хэрэглэнэ."""
+    ip = os.path.join(EXPL, "index.json")
+    idx = json.load(open(ip, encoding="utf-8")) if os.path.exists(ip) else {"datasets": []}
+    for name, title, unit, path in DATASETS:
+        p = os.path.join(EXPL, name + ".json")
+        if not os.path.exists(p):                                     # татагдаагүй бол алгасна
+            continue
+        d = json.load(open(p, encoding="utf-8"))
+        ch = d.get("title") != title or d.get("note") != DS_NOTES.get(name, d.get("note"))   # өөрчлөлт байгаа эсэх
+        d["title"] = title                                            # шинэ гарчиг
+        if name in DS_NOTES:
+            d["note"] = DS_NOTES[name]                                # тодорхойлолт
+        if ch:                                                        # өөрчлөгдсөн бол л бичнэ
+            json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        for e in idx.get("datasets", []):                             # жагсаалтын мөрийг шинэчилнэ
+            if e.get("name") == name:
+                e["title"] = title
+                e["times"] = [d["times"][0], d["times"][-1]] if d.get("times") else e.get("times")   # хугацааны хүрээ
+    json.dump(idx, open(ip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def post(path, sel):
@@ -153,8 +269,13 @@ def fetch(name, title, unit, path):
             val = None if raw in ("", "..", ".", "-", "x") else float(str(raw).replace(",", ""))
             rec = {c: labels[c].get(k, k) for c, k in zip(codes, d["key"])}
             rec[tcode] = fix_t(rec.get(tcode, ""))                    # хугацааг засварлана
+            rec["_tc"] = d["key"][codes.index(tcode)] if tcode in codes else None   # R13-4: хугацааны КОД (шошго давхардвал кодоор ялгана)
             rows.append(rec | {"value": val})
         time.sleep(0.5)
+    dup_t = dup_time_labels(rows, tcode)                              # R13-4: өөр кодтой атлаа ижил шошготой хугацаа
+    if dup_t:                                                         # байвал анхааруулж, кодоос шошго гаргахыг оролдоно
+        print(f"  ⚠ {name}: хугацааны шошго давхардсан {sorted(dup_t)}", file=sys.stderr)
+        relabel_from_code(rows, tcode, dup_t)
     dims = [c for c in names if c != tcode]
     # CSV (Excel-д нээгдэх, кирилл зөв)
     with open(os.path.join(STATS, name + ".csv"), "w", encoding="utf-8-sig") as f:
@@ -173,12 +294,21 @@ def fetch(name, title, unit, path):
     out = {"name": name, "title": title, "unit": unit, "source": "ҮСХ · data.1212.mn · " + path.split("/")[-1].replace(".px", ""),
            "dims": [names[c] for c in dims], "dimValues": [sorted({k[i] for k in series}) for i in range(len(dims))],
            "times": times, "series": [{"k": list(k), "v": v} for k, v in series.items() if any(x is not None for x in v)]}
+    if name in DS_NOTES:                                              # R13-5: тодорхойлолтын тайлбар
+        out["note"] = DS_NOTES[name]
+    left = dup_time_labels(rows, tcode)                               # R13-4: засаж чадаагүй давхардал үлдсэн эсэх
+    if left:                                                          # үлдсэн бол хуудсанд ⚠ гаргахаар бичнэ
+        out["dup_times"] = sorted(left)
     json.dump(out, open(os.path.join(EXPL, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"✓ {name}: {len(rows)} мөр, {len(out['series'])} цуваа, {times[0] if times else '-'}..{times[-1] if times else '-'}")
     return {"name": name, "title": title, "unit": unit, "dims": out["dims"], "times": [times[0], times[-1]] if times else [], "n": len(out["series"])}
 
 
 if __name__ == "__main__":
+    if "--offline" in sys.argv:                                       # R13-4/5: сүлжээгүйгээр татсан файлыг засаад гарна
+        repair_budget_bal()
+        sync_meta()
+        sys.exit(0)
     index = []
     for ds in DATASETS:
         try:
@@ -187,4 +317,6 @@ if __name__ == "__main__":
             ERR.append(f"{ds[0]}: {e}")
             print("✗", ds[0], e, file=sys.stderr)
     json.dump({"datasets": index, "errors": ERR}, open(os.path.join(EXPL, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    repair_budget_bal()                                               # R13-4: тэнцлийн давхардсан сарын шошгыг засна
+    sync_meta()                                                       # index.json-ий хугацааны хүрээг засварын дараах байдлаар
     print("алдаа:", ERR)

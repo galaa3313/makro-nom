@@ -2,6 +2,55 @@
 
 Огноо: 2026-12-23 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
 
+> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12) доор хадгалагдсан.
+
+## Мөчлөг 14 — 2026-12-25
+
+Шалгасан: Аюулгүй байдлын ажилтан · Хамрах хүрээ: мөчлөг 12-ын аудит (`8525f3e`)-аас `75b0587` хүртэлх **13 commit** (мөчлөг 13 `4a9309f` + шатахуун, тендерийн газрын зураг, үнийн хүснэгт, архив, түүх+загварын автомат commit; 31 файл). Өөрчлөгдсөн скрипт: `scripts/analysis.py`, `scripts/budget_explorer.js`, `scripts/dashboard_template.html`, `scripts/site_check.py`, `scripts/weekly_fetch.py`, `scripts/fuel_company_fetch.py`; шинэ файл: `docs/research/2026-12-25-cycle13.md`. Ажлын модны commit хийгдээгүй `index.html`, `dashboard.html`, `data/analysis.json`, `data/makro_panel.csv`-г зөвхөн уншив. Хувь хүний болон нууцын утгыг энд хуулаагүй — зөвхөн файл, мөр, тоо.
+
+### Дүн: өндөр 0 · дунд 1 · бага 6
+
+### Шалгасан зүйл ба үр дүн
+1. **Нууц түлхүүр** — git-д бүртгэлтэй 424 файл + `index.html`, `dashboard.html` (commit хийгдээгүй хувилбар) болон `git log -p --since=2026-12-20 --all`-ийн нэмэгдсэн мөрөнд `ghp_`, `github_pat_`, `AKIA…`, `sk-`, `xox[bp]-`, `BEGIN … PRIVATE`, Telegram бот токен (`\d{8,10}:AA…`), `token/secret/password/api_key = "…"` хэв маяг — **0** (таарц нь зөвхөн энэ файлын өмнөх тайлбар). `.env`/`.pem`/`*.key`/`id_rsa`/`credentials` файл 0. Хувийн URL (`localhost`, `127.0.0.1`, `192.168.*`, хаалттай `makro-archive`-ийн зам) HTML болон `data/*.json`-д **0**. Шинэ скриптийн мөрөнд `os.environ`/`requests`/`subprocess`/`eval()` нэмэгдээгүй (`site_check.py`-ийн `ar_eval`, `ar_tokens` нь тооны илэрхийлэл бодох өөрийн функц — `eval()` биш). → **Цэвэр.**
+2. **Workflow (11 файл)** — `8525f3e`-оос хойш **0 өөрчлөлт**. Бүгд дээд түвшний `permissions:`-тэй (`telegram.yml:12-13` = `contents: read`, бусад `contents: write`, `archive.yml:13-15` нэмж `actions: write`). Бүх `uses:` 40 тэмдэгт SHA-аар бэхэлсэн (checkout `11d5960a…`, setup-python `a26af69b…`). `pull_request_target`/`pull_request` 0. `${{ github.event.* }}` `run:` мөрөнд **0** — гараар өгөх 3 оролт бүгд `env:`-ээр (`archive.yml:32`, `macro-data.yml:46`, `migrate-archive.yml:24`), бусад нь зөвхөн `if:` нөхцөлд. Нууц зөвхөн `env:`-ээр, `echo`/`set -x` 0. `PUBLIC_SRC` ямар ч workflow-д тохируулагдаагүй.
+3. **Хувийн мэдээлэл** — `index.html:1868-1869` ба `dashboard.html:1868-1869`: `const FILES = [];`, `const DOCS = "";` — **хоосон** (эх код, docs сайтад шингээгүй; `scripts/build_dashboard.py:153-155` зөвхөн `PUBLIC_SRC=1` үед оруулна). Иргэний РД (2 кирилл үсэг + 8 орон, огнооны хэлбэр, хил шүүсэн) data/ + 4 HTML-д **0**; имэйл **0**; шинэ commit-уудын нэмэгдсэн мөрөнд гар утасны хэлбэрийн 2 таарц — хоёулаа `analysis.json`-ийн тоон дүн (утас биш). Эцсийн өмчлөгчийн нэр HTML-д **0** (`opendata/250`-г HTML татдаггүй). Шатахууны шинэ өгөгдөлд (`fuel_market.json`, `fuel_stations.json`) зөвхөн түлшний төрөл, ШТС-ийн байгууллагын нэр — хувь хүн 0.
+4. **Хуудасны аюулгүй байдал** — гадны `<script src>`, CDN, `<iframe>`, гадны `<link href>` **0**. `target="_blank"` холбоос 204 (index 64, dashboard 64, book 76, tender 0) — `rel="noopener"`-гүй **0**; `window.open(…, "_blank", "noopener")` зөв. Бодит `http://` холбоос 0. Хуулбар сайт (iltodmedee)-ын нэр/холбоос сайтад (4 HTML, data/) **0**. `fetch()` 10 эх (`data/co/*`, `officials.json`, `shilen_suppliers.json`, `companies_index.json`, `explorer/*`, `bx.json`, `macro.json`, `tax_rules.json` г.м.)-ийн гаралтыг `innerHTML`-д бичихдээ текстийг `esc()`/`E()`-ээр зугтаадаг; мөчлөг 13-ын шинэ 2 `innerHTML` (`budget_explorer.js:376` — `E()`-тэй; `dashboard_template.html:3521` — тогтмол өнгөний дээж) аюулгүй. Ганц үл хамаарал — доорх олдвор 7.
+5. **Өмнөх дунд олдвор (`data/opendata/250.json`)** — **шийдэгдээгүй.** Файл хэвээр (636 КБ, сүүлд `5d47b49`, 2026-12-24), Pages-ээр URL-аар нээгдэнэ.
+
+### Олдвор
+
+| # | Түвшин | Файл:мөр | Эрсдэл (энгийн үгээр) | Засвар | Galaa-гийн зөвшөөрөл |
+|---|---|---|---|---|---|
+| 1 | **Дунд** | `data/opendata/250.json` (бүх файл, `rows`) | EITI эцсийн өмчлөгчийн жагсаалт — хэдэн зуун **хувь хүний нэр**, харьяалал, оршин суугаа улс бөөнөөрөө нээлттэй репод, `https://galaa3313.github.io/makro-nom/data/opendata/250.json`-оор хэн ч татаж авна (дүрэм 4). Сайт өөрөө харуулдаггүй ч хэн нэгэн бөөнөөр нь хуулж, профайл үүсгэж болно. | Файлыг хаалттай `makro-archive` руу шилжүүлж, нээлттэй репод зөвхөн нэгтгэсэн тоо (нийт тоо, улс тус бүрийн тоо) үлдээх; `opendata.yml`-ийн татагч 250-г нийтийн хавтсанд бичихгүй болгох. | **Тийм** (workflow + өгөгдлийг нийтээс хасах) |
+| 2 | Бага | `.github/workflows/archive.yml:13-15` | `contents: write` + `actions: write` workflow түвшинд тул зөвхөн дараагийн ээлжийг эхлүүлдэг job-д ч бичих эрх байна — тэр job эвдэрвэл илүү их зүйл хийж чадна. | Эрхийг job түвшинд хуваах (`next-*` → `actions: write`, бусад → `contents: write`). | **Тийм** (workflow) |
+| 3 | Бага | бүх workflow, жишээ `telegram.yml:18`, `archive.yml:143,156` | `actions/checkout` анхдагчаар токеноо `.git/config`-д үлдээдэг (`persist-credentials` 0/11 файлд `false`); push хийдэггүй job-д шаардлагагүй. Мөн `.github/dependabot.yml` байхгүй — SHA-аар бэхэлсэн action-ын аюулгүй байдлын шинэчлэлт ирэхгүй; `migrate-archive.yml:11-24` нэг удаагийн ажил `contents: write` + `ARCHIVE_TOKEN`-той хэвээр. | Push хийдэггүй job-д `persist-credentials: false`; `dependabot.yml` (`github-actions`, 7 хоног тутам) нэмэх; шилжүүлэлт дууссан бол `migrate-archive.yml`-г Disable/устгах. | **Тийм** (workflow) |
+| 4 | Бага | `.github/workflows/archive.yml:52,82,118,134` | `git pull --rebase -X theirs` — зөрчил гарвал ботын commit хүний хийсэн засварыг чимээгүй дарна (зөвхөн `data/archive/*` засдаг тул магадлал бага). | `-X theirs`-ийг хасаж, зөрчил гарвал job-ийг унагаах. | **Тийм** (workflow) |
+| 5 | Бага | `index.html`, `dashboard.html`, `tender.html`, `book.html` (`<head>`) | `Content-Security-Policy` ба `referrer` meta байхгүй. Одоо гадны скрипт 0 тул эрсдэл бага, гэхдээ ирээдүйд санамсаргүй нэмэгдсэн гадны скрипт эсвэл XSS-ийг хязгаарлах хамгаалалт алга. | UX дизайнер `scripts/dashboard_template.html`-ийн `<head>`-д `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'">` (нэмэхээс өмнө site_check-ээр бүх таб ажиллаж буйг шалгана) ба `<meta name="referrer" content="strict-origin-when-cross-origin">` нэмэх. | Үгүй (сайтын файл — UX-д даалгавар) |
+| 6 | Бага | `data/co/28.json` (`rows[*]` гүйлгээний утга, 1 мөр) + `data/co/*.json` | Гүйлгээний чөлөөт текстэд байгууллагын холбоо барих утас 1 бичигдсэн; бусад `[89]…` 8 оронтой тоо ихэнх нь дүн/гэрээний дугаар. Файл энэ мөчлөгт өөрчлөгдөөгүй. | Өгөгдлийн инженер `scripts/co_detail.py`-д утасны дугаарыг `[утас]` болгох (нэр нуухгүй гэсэн шийдвэрт хамаарахгүй). | Үгүй (скрипт — Өгөгдлийн инженерт) |
+| 7 | Бага (шинэ) | `index.html:5195`, `dashboard.html` (ижил мөр), эх нь `scripts/dashboard_template.html:4349` | Шилэн дансны гүйлгээний хүснэгтэд огноо `${t[0]}`-г `esc()`-гүйгээр `innerHTML`-д бичдэг; бусад 3 багана зугтаагдсан. Өгөгдөл өөрсдийн скриптээр (`co_detail.py`) үүсдэг тул бодит эрсдэл бага, гэхдээ эх сурвалжийн огнооны талбарт HTML орж ирвэл хуудсанд скрипт ажиллах (XSS) цоорхой болно. | UX дизайнер `${t[0]}` → `${esc(t[0])}` болгох (1 үг). | Үгүй (сайтын файл — UX-д даалгавар) |
+
+Мэдээлэл (олдвор биш): албан бус эх сурвалжийн дурдагдал `index.html`-д `wikipedia.org` 19, `akipress` 2, `gogo.mn` 2 г.м. — мөчлөг 12-оос **өөрчлөгдөөгүй** (дүрэм 3, мөчлөг 12 санал 9 хариугүй). Хуулбар сайтын нэр зөвхөн репогийн `docs/agent_kb.md:48`, `docs/backlog.md:80`, `docs/research/gap.md:3`-т (сайтад биш).
+
+Хязгаарлалт: клон shallow — эхний түүх шалгагдаагүй. GitHub-ийн тохиргоо (branch protection, secret scanning, Actions-ийн анхдагч эрх) энэ сешнээс харагдахгүй.
+
+### Мөчлөг 12-оос хойш юу өөрчлөгдсөн
+- Шинэ нууц, РД, имэйл, гадны скрипт, `http://`, `noopener`-гүй холбоос, хуулбар сайтын холбоос **гараагүй**; workflow өөрчлөгдөөгүй; `FILES`/`DOCS` хоосон хэвээр.
+- Шинэ олдвор 1 (олдвор 7 — зугтаагаагүй огноо). Засагдсан олдвор 0 — дунд олдвор (`250.json`) хэвээр.
+
+### Энэ мөчлөгт засварласан
+- Юу ч засаагүй (зөвхөн `docs/security.md`).
+
+### Galaa-д санал (тийм/үгүй) — мөчлөг 14
+1. **(Хамгийн чухал)** `data/opendata/250.json` (эцсийн өмчлөгчийн хувь хүний нэрс)-ийг нээлттэй репогоос хаалттай `makro-archive` руу шилжүүлж, сайтад зөвхөн нэгтгэсэн тоо үлдээх үү? (тийм / үгүй)
+2. GitHub Settings → Code security-д **Secret scanning + Push protection** асаах уу? (тийм / үгүй)
+3. `archive.yml`-ийн эрхийг job түвшинд хувааж, `-X theirs`-ийг хасаж, push хийдэггүй job-д `persist-credentials: false` нэмэх үү? (тийм / үгүй)
+4. `.github/dependabot.yml` нэмж, `migrate-archive.yml`-г Disable/устгах уу? (тийм / үгүй)
+5. `main` салбарт branch protection (force-push, устгалт хориглох; ботын push-д саадгүй) асаах уу? (тийм / үгүй)
+
+Зөвшөөрөл шаардахгүй даалгавар (Удирдагчаар дамжуулна): UX дизайнер — олдвор 5 (CSP/referrer meta), олдвор 7 (`esc(t[0])`); Өгөгдлийн инженер — олдвор 6 (`[утас]`).
+
+---
+
 ## Шалгасан зүйлс
 
 1. **Нууц түлхүүр алдагдсан эсэх** — ажлын мод болон git түүхийг (`git grep`, `git log --all -p -G`) `ghp_`, `github_pat_`, `sk-`, `AKIA`, Telegram бот токен (`\d{8,10}:[A-Za-z0-9_-]{35}`), хувийн түлхүүр, `token/secret/password/api_key = "..."` хэв маягаар хайв: scripts/, data/, .github/, docs/, index.html, dashboard.html, book.html, tender.html.

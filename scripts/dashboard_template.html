@@ -287,6 +287,7 @@
   .live{display:grid;gap:var(--s2);grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}   /* өнөөдрийн хавтан */
   td.n,#fg-tab td:first-child{white-space:nowrap}   /* тоо, огноо нүдэн дотроо тасрахгүй («2026-/11» биш) */
   td.n .sub,td.n div:not(:first-child),td.n small,#fg-tab td:first-child .sub{white-space:normal;overflow-wrap:anywhere}   /* R1: нүдэн доторх тайлбар/эх сурвалжийн мөр (.sub) ороож багтана — график дээгүүр гарахгүй */
+  #ex-stats td.n div.sub{overflow-wrap:normal;min-width:8.5em}   /* R13: судлаачийн хүснэгтийн тайлбар («алдагдал томорсон») үг дундуураа тасрахгүй; хүснэгт өөрөө гүйлгэнэ */
   .live .s1{white-space:normal;overflow-wrap:anywhere;line-height:1.35}   /* доод мөр бүтнээрээ (2 мөр хүртэл урсана) — «…»-гүй, бүтэн текст дарахад ч нээгдэнэ */
   #live .l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* нэр 2 мөрөөс хэтрэхгүй → хавтан ижил өндөр */
   #live .it{text-align:left}   /* товч доторх текстийг зүүн тийш */
@@ -997,6 +998,7 @@
     <details style="margin-top:8px"><summary><b>Таамаг хэрхэн бодогддог вэ?</b></summary><div class="box" style="font-size:13.5px">
       <b>Ирээдүйн утга = сүүлийн утга × (1 + жилийн дундаж өсөлт)^(хугацаа)</b>. Жилийн өсөлтийг сүүлийн 3 жилийн логарифм өөрчлөлтийн дундажаар бодно.
       Хүрээ = ± түүхэн 12 сарын өөрчлөлтийн стандарт хазайлт × √(хугацаа). Энэ нь «одоогийн чиг үргэлжилбэл» гэсэн энгийн таамаг. Шок, бодлогын өөрчлөлтийг тооцохгүй.
+      «1 жилд» = өмнөх оны яг ижил сар (улирал, он)-тай харьцуулна; тэр сар байхгүй бол «—». Сөрөг утгатай (жишээ нь төсвийн алдагдал) цуваанд хувиар таамаглах боломжгүй тул «—» гэж харуулна.   <!-- R13-2, R13-4: тооцооны дүрмийг иргэнд тайлбарлана -->
     </div></details>
   </div>
 </main></section>
@@ -2974,8 +2976,8 @@ $("ex-ds").innerHTML = [...new Set(EXDS.map(([k]) => exGrp(k)))].map(g => `<optg
 async function exPick(name) {
   const d = await exLoad(name); if (!d) return; EX.ds = d;
   $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(exT(dm))}<select data-i="${i}">${d.dimValues[i].map(v => `<option value="${esc(v)}">${esc(exT(v))}</option>`).join("")}</select></label>`).join("");
-  // Анхны сонголт: Улаанбаатар + бензин гэх мэт ухаалаг утга
-  $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|Gasoline|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
+  // Анхны сонголт: Улаанбаатар + 1-р гурил (R13-1: тогтвортой үнэ; шатахуун шийдвэрээр өөрчлөгддөг) гэх мэт ухаалаг утга
+  $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|^Flour, first grade|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
 }
 $("ex-ds").onchange = async () => { await exPick($("ex-ds").value); exLive(); };   // өгөгдөл солиход шууд зурна
 $("ex-dims").addEventListener("change", () => exLive());                     // шүүлтүүр солиход шууд зурна (товч дарах шаардлагагүй)
@@ -3004,18 +3006,49 @@ $("ex-add").onclick = () => {                                               // �
 };
 $("ex-clear").onclick = () => { EX.sel = []; exLive(); };                  // тогтоосон цуваануудыг арилгаад одоогийн сонголтыг үлдээнэ
 $("ex-fc").onchange = exDraw; $("ex-idx").onchange = exDraw;
-function exForecast(times, v) {                                           // энгийн чигийн таамаг (лог)
-  const f = freqOf(times[0]), pts = times.map((t, i) => [t, v[i]]).filter(p => p[1] != null && p[1] > 0);
-  if (pts.length < f * 2 + 2) return null;
+function exForecast(times, v, s) {                                        // энгийн чигийн таамаг (лог); s = цуваа (шатахуун/тэнцэл таних)
+  const f = freqOf(times[0]), raw = times.map((t, i) => [t, v[i]]).filter(p => p[1] != null);   // хоосон утгыг хасна
+  if (raw.some(p => p[1] <= 0)) return {none: /тэнцэл/i.test(s?.name || "") ? "алдагдал (сөрөг) утгатай тул хувиар сунгах боломжгүй" : "тэг эсвэл сөрөг утгатай тул хувиар сунгах боломжгүй"};   // R13-4: лог таамаг зөвхөн эерэг цуваанд
+  const fu = s ? exFuel(s) : null;                                        // R13-1: сарын дунджаас хойш шатахууны үнэ өөрчлөгдсөн эсэх
+  if (fu) return {none: `сарын дунджаас хойш үнэ өөрчлөгдсөн (УБ-д одоо ${fmt(fu.price)}₮) тул хуучин хандлагыг сунгахгүй`};   // хуучирсан үнээс таамаглахгүй
+  const pts = raw;                                                        // эерэг утгууд
+  if (pts.length < f * 2 + 2) return {none: "өгөгдөл цөөн"};              // хэт цөөн цэг
   const lv = pts.map(p => Math.log(p[1])), n = lv.length, back = Math.min(n - 1, f * 3);
   const g = (lv[n - 1] - lv[n - 1 - back]) / back;                        // нэг үеийн дундаж өсөлт
   const ch = []; for (let i = f; i < n; i++) ch.push(lv[i] - lv[i - f]);
   const sd = Math.sqrt(ch.reduce((s, x) => s + (x - g * f) ** 2, 0) / Math.max(1, ch.length - 1));
-  const steps = f === 52 ? 52 : f === 12 ? 12 : f === 4 ? 4 : 3, last = pts[n - 1][1];
-  return {g, sd, steps, f, last, lastT: pts[n - 1][0], path: Array.from({length: steps}, (_, h) => {
+  const steps = f, last = pts[n - 1][1];                                  // R13-2: алхам = 1 жил (жил 1, улирал 4, сар 12, долоо хоног 52)
+  return {g, sd, steps, f, yrs: back / f, last, lastT: pts[n - 1][0], path: Array.from({length: steps}, (_, h) => {   // yrs = хэдэн жилийн хурдаар бодсон
     const k = h + 1, m = Math.exp(g * k), e = sd * Math.sqrt(k / f);
     return {mid: last * m, lo: last * m * Math.exp(-e), hi: last * m * Math.exp(e)};
   })};
+}
+function exFuel(s) {                                                      // R13-1: сарын шатахууны цуваа ба түүнээс хойших одоогийн үнэ (AN.fuel_now)
+  const key = s.key || [], k = key.some(v => /^Gasoline, AI-92/.test(v)) ? "ai92" : key.some(v => /^Diesel/.test(v)) ? "diesel" : null;   // АИ-92 эсвэл дизель
+  const N = k && AN?.fuel_now?.[k], lastT = s.times.filter((t, i) => s.v[i] != null).at(-1);   // одоогийн үнэ, цувааны сүүлийн сар
+  if (!N?.price || !N.since || freqOf(s.times[0]) !== 12 || !lastT) return null;   // зөвхөн сарын дундаж цуваанд
+  return N.since.slice(0, 7) > lastT ? {price: N.price, since: N.since, lastT} : null;   // одоогийн үнэ сүүлийн сараас хойших бол
+}
+function exYrAgo(pts, t, yrs) {                                           // R13-4: огноогоор yrs жилийн өмнөх утга (мөр тоолохгүй); байхгүй бол null
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {                                   // долоо хоног: ±3.5 өдрийн дотор хамгийн ойр огноо
+    const goal = Date.parse(t) - yrs * 365.25 * 864e5; let best = null, bd = 3.5 * 864e5;   // зорилтот огноо, зөвшөөрөх зөрүү
+    for (const [u, v] of pts) { const d = Math.abs(Date.parse(u) - goal); if (d <= bd) { bd = d; best = v; } }   // хамгийн ойрыг сонгоно
+    return best; }
+  const cl = x => String(x).replace(/\*$/, "").replace(".", "-"), c = cl(t);   // «2025*» (урьдчилсан) тэмдэг, «2026.02» цэгийг засна
+  const k = /^\d{4}$/.test(c) ? String(+c - yrs) : (+c.slice(0, 4) - yrs) + c.slice(4);   // он: 2025→2024; сар/улирал: 2026-09→2025-09
+  const p = pts.find(p => cl(p[0]) === k); return p ? p[1] : null;        // яг тэр сар байхгүй бол null («—»)
+}
+function exYrNum(t) {                                                     // хугацааг бутархай он болгоно (жилийн дундаж хурд бодоход)
+  const y = +t.slice(0, 4);                                               // он
+  return /^\d{4}-\d{2}-\d{2}$/.test(t) ? y + (Date.parse(t) - Date.parse(y + "-01-01")) / (365.25 * 864e5) : /^\d{4}-\d{2}$/.test(t) ? y + (+t.slice(5) - 1) / 12 : /^\d{4}-\d$/.test(t) ? y + (+t.slice(5) - 1) / 4 : y;   // өдөр/сар/улирал/он
+}
+function exChg(a, b, s) {                                                 // R13-4: өөрчлөлтийг тэмдгийг нь тайлбарлаж харуулна
+  if (a == null || b == null || b === 0) return "—";                      // харьцуулах утга алга
+  const bal = /тэнцэл/i.test(s.name || ""), pct = (a / b - 1) * 100;      // тэнцэл эсэх, өөрчлөлтийн хувь
+  if (a > 0 && b > 0) return sgn(pct) + "%";                              // энгийн эерэг цуваа
+  if (a < 0 && b < 0) return `${fmt(Math.abs(pct), 1)}%<div class="sub">${bal ? "алдагдал" : "сөрөг дүн"} ${pct > 0 ? "томорсон" : pct < 0 ? "багассан" : "өөрчлөгдөөгүй"}</div>`;   // сөрөг: «алдагдал 23% томорсон»
+  if (a === 0) return "—";                                                // тэг рүү буусан
+  return `—<div class="sub">${bal ? (a < 0 ? "ашгаас алдагдалд орсон" : "алдагдлаас ашигтай болсон") : "тэмдэг солигдсон"}</div>`;   // тэмдэг солигдсон үед хувь утгагүй
 }
 const COLORS = VZ.C;                                                        // судлаачийн цувааны өнгө = нэгдсэн 8 өнгө (тогтмол дараалал)
 function exDraw() {
@@ -3026,28 +3059,32 @@ function exDraw() {
   const ser = EX.sel.map((s, i) => {
     const m = Object.fromEntries(s.times.map((t, j) => [t, s.v[j]]));
     let y = T.map(t => m[t] ?? null);
-    if (idx) { const b = y.find(v => v != null); y = y.map(v => v == null ? null : v / b * 100); }
-    return {name: s.name, y, color: COLORS[i]};
+    let ib = 1;                                                           // R13-3: индексийн үржүүлэгч (таамагт мөн хэрэглэнэ)
+    if (idx) { const b = y.find(v => v != null); ib = 100 / b; y = y.map(v => v == null ? null : v * ib); }   // эхний утга = 100
+    return {name: s.name, y, color: COLORS[i], ib};
   });
   let xs = T, band = null;
-  const fc = useFc ? exForecast(EX.sel[0].times, EX.sel[0].v) : null;
+  const fc0 = useFc ? exForecast(EX.sel[0].times, EX.sel[0].v, EX.sel[0]) : null, fc = fc0 && !fc0.none ? fc0 : null;   // fc0.none = таамаг бодоогүй шалтгаан
   if (fc) {                                                               // таамгийн цэгүүдийг нэмнэ
-    const ext = Array.from({length: fc.steps}, (_, h) => "→" + (h + 1));
+    const ib = ser[0].ib, ext = Array.from({length: fc.steps}, (_, h) => "→" + (h + 1));   // R13-3: таамгийг цуваатай ижил суурьт хувиргана
     xs = T.concat(ext); ser.forEach(s => s.y = s.y.concat(ext.map(() => null)));
-    ser.push({name: "Таамаг", y: T.map((t, i) => t === fc.lastT ? fc.last : null).concat(fc.path.map(p => p.mid)), color: "var(--bad)", dash: "6 4"});
-    band = {lo: T.map(() => null).concat(fc.path.map(p => p.lo)), hi: T.map(() => null).concat(fc.path.map(p => p.hi))};
+    ser.push({name: "Таамаг", y: T.map((t, i) => t === fc.lastT ? fc.last * ib : null).concat(fc.path.map(p => p.mid * ib)), color: "var(--bad)", dash: "6 4"});   // индекс горимд мөн ×(100/эхний утга)
+    band = {lo: T.map(t => t === fc.lastT ? fc.last * ib : null).concat(fc.path.map(p => p.lo * ib)), hi: T.map(t => t === fc.lastT ? fc.last * ib : null).concat(fc.path.map(p => p.hi * ib))};   // хүрээ сүүлийн цэгээс эхэлнэ (жилийн цуваанд 1 алхамтай ч харагдана)
   }
   exChart($("ex-chart"), xs, ser, band);
-  const mg = fc ? (AN?.goods || []).find(g => g.fc_price != null && (EX.sel[0].key || []).some(v => v === g.key || String(v).startsWith(g.key + ","))) : null;   // N4: загварын таамагтай ижил бараа
-  $("ex-fcnote").innerHTML = fc ? `<b style="color:var(--bad)">┅</b> Тасархай шугам = <b>энгийн чиг таамаг</b> (өнгөрсөн хандлагыг сунгасан), загвар биш.${mg ? ` Сайтын <b>загварын таамаг</b> (${esc(mg.name)}): ≈<b>${fmt(mg.fc_price)}₮</b> — «Одоо» ${fmt(prNow(mg))}₮-өөс ${sgn(mg.fc_pct)}%, жилийн дараа — <a href="#" data-goprices="1">«Үнэ, инфляц» таб</a>.` : ""}` : "";   // тайлбар + холбоос
+  const mg = useFc ? (AN?.goods || []).find(g => g.fc_price != null && (EX.sel[0].key || []).some(v => v === g.key || String(v).startsWith(g.key + ","))) : null;   // N4: загварын таамагтай ижил бараа
+  const mgT = mg ? ` Сайтын <b>загварын таамаг</b> (${esc(mg.name)}): ≈<b>${fmt(mg.fc_price)}₮</b> — «Одоо» ${fmt(prNow(mg))}₮-өөс ${sgn(mg.fc_pct)}%, жилийн дараа — <a href="#" data-goprices="1">«Үнэ, инфляц» таб</a>.` : "";   // загварын таамгийн мөр
+  $("ex-fcnote").innerHTML = fc0?.none ? `Энгийн чиг таамаг харуулаагүй: ${esc(fc0.none)}.${mgT}` : fc ? `<b style="color:var(--bad)">┅</b> Тасархай шугам = <b>энгийн чиг таамаг</b> (өнгөрсөн хандлагыг сунгасан), загвар биш.${mg ? ` Сайтын <b>загварын таамаг</b> (${esc(mg.name)}): ≈<b>${fmt(mg.fc_price)}₮</b> — «Одоо» ${fmt(prNow(mg))}₮-өөс ${sgn(mg.fc_pct)}%, жилийн дараа — <a href="#" data-goprices="1">«Үнэ, инфляц» таб</a>.` : ""}` : "";   // тайлбар + холбоос
   $("ex-fcnote").querySelector("[data-goprices]")?.addEventListener("click", e => { e.preventDefault(); goTab("prices"); });   // Үнэ таб руу
   $("ex-leg").innerHTML = ser.map(s => `<span style="--c:${s.color}">${esc(s.name)}</span>`).join("");
   $("ex-stats").innerHTML = "<tr><th>Цуваа</th><th class='n'>Сүүлийн</th><th class='n'>1 жилд</th><th class='n'>5 жилд/жил</th><th class='n'>Таамаг (1 жил)</th></tr>" + EX.sel.map(s => {
     const pts = s.times.map((t, i) => [t, s.v[i]]).filter(p => p[1] != null), f = freqOf(s.times[0]), n = pts.length;
-    const last = pts[n - 1], y1 = n > f ? (last[1] / pts[n - 1 - f][1] - 1) * 100 : null;
-    const k5 = Math.min(n - 1, f * 5), c5 = k5 > 0 ? (Math.pow(last[1] / pts[n - 1 - k5][1], f / k5) - 1) * 100 : null, fx = exForecast(s.times, s.v);
-    return `<tr><td>${esc(s.name)}<div class="sub" title="${esc(s.src)}">${esc(String(s.src || "").replace(/\s*·\s*DT_NSO_\w+/g, ""))}${/бензин|дизель|шатахуун/i.test(s.name) ? ` · <span title="Одоогийн (долоо хоногийн) үнийг «Үнэ, инфляц» табаас үзнэ">сарын дундаж</span>` : ""}</div></td><td class="n"><b>${fmt(last[1], last[1] < 100 ? 2 : 0)}</b><span class="sub">${s.unit === "₮" ? "" : " "}${esc(s.unit)} · ${esc(last[0])}</span></td>
-      <td class="n">${sgn(y1)}%</td><td class="n">${sgn(c5)}%</td><td class="n">${fx ? `≈${fmt(fx.path[fx.steps - 1].mid, last[1] < 100 ? 2 : 0)} (${sgn((Math.exp(fx.g * fx.steps) - 1) * 100)}%)` : "—"}</td></tr>`;
+    const last = pts[n - 1], y1 = exChg(last[1], exYrAgo(pts, last[0], 1), s);   // R13-4: 1 жилийн өмнөх ижил сартай огноогоор харьцуулна
+    const p5 = exYrAgo(pts, last[0], 5), b5 = p5 != null ? [null, p5] : pts[0], yr5 = p5 != null ? 5 : exYrNum(last[0]) - exYrNum(pts[0][0]);   // 5 жилийн өмнөх утга; байхгүй бол эхний утга
+    const c5 = yr5 >= 1 && last[1] > 0 && b5[1] > 0 ? (Math.pow(last[1] / b5[1], 1 / yr5) - 1) * 100 : null, fx = exForecast(s.times, s.v, s), fu = exFuel(s);   // сөрөг цуваанд жилийн дундаж хурд утгагүй
+    const fcTd = fx && !fx.none ? `≈${fmt(fx.path[fx.steps - 1].mid, last[1] < 100 ? 2 : 0)} (${sgn((Math.exp(fx.g * fx.steps) - 1) * 100)}%)<div class="sub">сүүлийн ${fmt(fx.yrs, fx.yrs % 1 ? 1 : 0)} жилийн дундаж хурдаар</div>` : `—${fx?.none ? `<div class="sub">${esc(fx.none)}</div>` : ""}`;   // таамаг эсвэл «—» + шалтгаан
+    return `<tr><td>${esc(s.name)}<div class="sub" title="${esc(s.src)}">${esc(String(s.src || "").replace(/\s*·\s*DT_NSO_\w+/g, ""))}${/бензин|дизель|шатахуун/i.test(s.name) && !fu ? ` · <span title="Одоогийн (долоо хоногийн) үнийг «Үнэ, инфляц» табаас үзнэ">сарын дундаж</span>` : ""}</div></td><td class="n"><b>${fmt(last[1], Math.abs(last[1]) < 100 ? 2 : 0)}</b><span class="sub">${s.unit === "₮" ? "" : " "}${esc(s.unit)} · ${esc(last[0])}</span>${fu ? `<div class="sub">${esc(fu.lastT)} сарын дундаж · УБ-д одоо <b>${fmt(fu.price)}₮</b> (${esc(fu.since)} байдлаар)</div>` : ""}</td>
+      <td class="n">${y1}</td><td class="n">${c5 == null ? "—" : sgn(c5) + "%"}</td><td class="n">${fcTd}</td></tr>`;   // R13-1: шатахуунд одоогийн үнийг нэмж харуулна
   }).join("");
 }
 function exChart(el, xs, series, band) {                                  // олон цуваатай SVG график

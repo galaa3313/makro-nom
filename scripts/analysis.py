@@ -491,9 +491,10 @@ if pl_:
         v_ = PLm.get(r["region"]) or PLm.get(re.sub(r"^\(\d+\)\s*", "", r["region"]))   # «(5) Ulaanbaatar» → «Ulaanbaatar»
         if v_ and v_[-1][0] == r["year"]:                                   # ижил оных бол л солино
             r["pop_avg"], r["pop"], r["pop_def"] = r["pop"], v_[-1][1], "оны эцсийн хүн ам (ҮСХ)"   # дундаж → pop_avg, оны эцэс → pop
+            r["pop_avg_def"] = "жилийн дундаж нийт хүн ам (ҮСХ)"            # R13-5: pop_avg-ийн тодорхойлолт
             r["pop_chg"] = round((v_[-1][1] / v_[-6][1] - 1) * 100, 1) if len(v_) > 5 else r.get("pop_chg")   # 5 жилийн өөрчлөлт (оны эцсээр)
         else:
-            r["pop_def"] = "жилийн дундаж хүн ам (ҮСХ)"                      # оны эцсийнх олдоогүй
+            r["pop_def"] = "жилийн дундаж нийт хүн ам (ҮСХ)"                 # оны эцсийнх олдоогүй (R13-5: «нийт» = MID-YEAR TOTAL)
 if wa:
     wmap = {}
     for s in wa["series"]:
@@ -652,7 +653,7 @@ sector("📦", "Импортлогч", f"Ханшийн эрсдэл {risk}: 12 
     it("Долларын хэрэгцээгээ сар бүр тэнцүү хэмжээгээр хувааж ав (тогтмол дүнгээр худалдан авах арга)", "Сар бүр",
        f"Төв таамаг ≈{p12['center']:,}₮; хэлбэлзэл ±{RMSE:.0f}%. Нэг дор авах нь таамаглал, хуваах нь хамгаалалт.", "hiih"),
     it("Банкнаас форвард/ханш түгжих гэрээ асуу", "Том захиалга бүрт", "Ханшийг урьдчилж түгжвэл маржин тодорхой болно.", "anhaar"),
-    it("Үнийн жагсаалтаа ханшид уясан томьёогоор шинэчил", "Сар бүр", "Шинэ үнэ = өртөг(USD) × тухайн өдрийн ханш × (1 + маржин).", "anhaar"),
+    it("Үнийн жагсаалтаа ханшид уясан томьёогоор шинэчил", "Сар бүр", "Шинэ үнэ = өртөг (USD) × тухайн өдрийн ханш × (1 + маржин).", "anhaar"),   # R9-12: «өртөг (USD)» хаалтын өмнө зай
 ])
 sector("⛏", "Экспортлогч, уул уурхай", "Төгрөг сулрах нь орлогыг төгрөгөөр өсгөнө, гэхдээ дотоод зардал (шатахуун, цалин) ч өснө.", [
     it("Долларын орлогоо бүгдийг нэг дор бүү хөрвүүл, хэрэгцээгээрээ үе шаттай", "Сар бүр",
@@ -896,7 +897,7 @@ if "deposit" in FIN:
                                 f"Доллар ашигтай байхын тулд ханш өнөөдрийн {SPOT:,.0f}₮-өөс {D_['breakeven_fx']:.1f}%-иас их сулрах ёстой; таамаг +{FC_SPOT:.1f}%, "
                                 f"тийм болох магадлал ≈{D_['p_fx_wins']:.0f}%.")
                     x["level"] = "hiih"
-    OUT["advice_top"].append(f"12 сарын хадгаламж: төгрөг {D_['mnt12']:.1f}% vs доллар {D_['fx12']:.1f}% + ханш → ханш {D_['breakeven_fx']:.1f}%-иас бага сулрах бол төгрөг ашигтай.")
+    OUT["advice_top"].append(f"12 сарын хадгаламж: төгрөг {D_['mnt12']:.1f}% эсвэл доллар {D_['fx12']:.1f}% + ханш → ханш {D_['breakeven_fx']:.1f}%-иас бага сулрах бол төгрөг ашигтай.")   # R9-12: «vs» → «эсвэл»
 
 # ---------------------------------------------------------------- 11. Гадаад бондын бүртгэл ба төлөлтийн хуанли
 bp = os.path.join(D, "bonds.json")
@@ -1147,7 +1148,8 @@ def _debt_pc():                                                          # нэ�
         q = next((q_ for q_ in (4, 3, 2, 1) if T.get(f"{y}-{q_}") is not None), None)
         if not q: continue
         pop = P.get(str(y)) or P.get(str(y - 1))                              # тухайн оны хүн ам (байхгүй бол өмнөх он)
-        if pop: out.append({"year": str(y), "q": q, "debt": T[f"{y}-{q}"], "pop": pop, "pc": round(T[f"{y}-{q}"] * 1e9 / pop), "pop_y": str(y) if P.get(str(y)) else str(y - 1)})   # ₮ / хүн
+        if pop: out.append({"year": str(y), "q": q, "debt": T[f"{y}-{q}"], "pop": pop, "pc": round(T[f"{y}-{q}"] * 1e9 / pop), "pop_y": str(y) if P.get(str(y)) else str(y - 1),
+                            "pop_def": "жилийн дундаж нийт хүн ам (ҮСХ)"})   # ₮ / хүн; R13-5: хүн амын тодорхойлолт
     return out
 try:
     DEBT_PC = _debt_pc()
@@ -1339,7 +1341,7 @@ for y in sorted(set(_R.get("Total revenue and grants", {})) | set(_E.get("Total 
            "rev_c": _cats(_R, REV_CATS, y, rt, "Бусад (тусгай сан, зориулалттай орлого)"),
            "econ_c": _cats(_E, ECON_CATS, y, et, "Бусад"),
            "func_c": _cats(_F, FUNC_CATS, y, ft, "Бусад (гадаад харилцаа, хууль, хөдөлмөр г.м.)") if ft else [],
-           "pop": _popy.get(y), "hh": _hhy.get(y)}
+           "pop": _popy.get(y), "pop_def": "жилийн дундаж нийт хүн ам (ҮСХ)", "hh": _hhy.get(y)}   # R13-5: хүн амын тодорхойлолт
     HHY.append(rec)
 OUT_STATE["hh"] = HHY
 print("14б. Өрхийн төсөв:", len(HHY), "жил", HHY[-1]["year"] if HHY else "")
@@ -1366,7 +1368,8 @@ if PL:
     urb, _y = _last(PL, ("Urban", "Total"))
     fem, _y = _last(PU, ("Female",)); mal, _y = _last(PU, ("Male",))
     b_, by = _last(BR, ("Total",)); d_, _y = _last(DT, ("Total",))
-    DEMO = {"year": py, "pop": pop, "urban_pct": round(100 * urb / pop, 1) if urb and pop else None,
+    DEMO = {"year": py, "pop": pop, "pop_def": "оны эцсийн хүн ам (ҮСХ)",   # R13-5: DEMO.pop = оны эцсийнх (pop_location)
+            "urban_pct": round(100 * urb / pop, 1) if urb and pop else None,
             "ub": _last(PL, ("Total", "Ulaanbaatar"))[0], "female": fem, "male": mal,
             "households": _last(HHd, ("Total",))[0], "births": b_, "deaths": d_, "births_year": by,
             "life": _last(LEx, ("Total", "Total"))[0], "life_f": _last(LEx, ("Female", "Total"))[0], "life_m": _last(LEx, ("Male", "Total"))[0],
