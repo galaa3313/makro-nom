@@ -414,6 +414,30 @@ async def worker_prices(browser, tabs, store):
             add("PASS", chk, f"{n} мөр: «12 сарын дараа» ÷ «Одоо» = «Таамаг %» (±1 пп)")   # PASS
         else:
             add("WARN", chk, "«Үнэ» хүснэгтээс шалгах мөр олдсонгүй")       # хоосон
+        # 17.fuel-gap: шатахууны «Одоо» (долоо хоног) ба сарын дундаж 12%-иас их зөрвөл тайлбар (m_vs_w.explained) заавал байх
+        chk2 = "17.fuel-gap"                                                 # шалгалтын нэр
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                 # analysis.json
+        gx = await page.evaluate("()=>[...document.querySelectorAll('#pr-tab [data-gapx]')].map(e=>e.dataset.gapx)")   # хуудсан дээрх зөрүүний тэмдэг
+        warn, okn = [], 0                                                    # тайлбаргүй мөр, тайлбартай мөрийн тоо
+        for g in A.get("goods", []):                                         # бараа бүр
+            if g.get("group") != "fuel" or g.get("weekly_only"):            # зөвхөн сарын дундажтай шатахуун
+                continue
+            show = g.get("now") if g.get("now") is not None else g.get("week")   # «Одоо» баганын үнэ
+            if not show or not g.get("last"):                                # хоёр тоо байхгүй бол алгасна
+                continue
+            gap = (show / g["last"] - 1) * 100                               # зөрүү %
+            if abs(gap) <= 12:                                               # 12%-иас бага бол хэвийн
+                continue
+            if (g.get("m_vs_w") or {}).get("explained"):                     # долоо хоногийн өөрчлөлтөөр тайлбарласан
+                okn += 1                                                     # тоолно
+            else:
+                warn.append(f"{g['name']}: {show:,.0f}₮ ÷ {g['last']:,.0f}₮ ({g['period']}) = {gap:+.1f}%")   # тайлбаргүй
+        if okn and gx.count("1") < okn:                                      # өгөгдөлд тайлбар бий ч хуудсанд харагдахгүй
+            warn.append(f"хуудсанд зөрүүний тэмдэг {gx.count('1')}/{okn}")   # тэмдэг дутуу
+        if warn:
+            add("WARN", chk2, "сар ↔ долоо хоногийн үнэ >12% зөрүүтэй, тайлбаргүй: " + " | ".join(warn[:4]))   # WARN
+        else:
+            add("PASS", chk2, f"шатахууны сар ↔ долоо хоногийн зөрүү: {okn} мөр >12%, бүгд тайлбартай")   # PASS
     except Exception as e:
         add("WARN", chk, f"шалгагч алдаа: {type(e).__name__}: {str(e)[:120]}")   # шалгагчийн алдаа → WARN
     finally:

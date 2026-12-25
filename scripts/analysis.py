@@ -232,7 +232,7 @@ if os.path.exists(_wub):
     for _s in _d["series"]:
         if _s["k"][0] != "Аи-92, Евро, автобензин, л":               # зөвхөн Евро АИ-92
             continue
-        _pts = [(t, v) for t, v in zip(_d["times"], _s["v"]) if v is not None]   # хоосон долоо хоногийг хасна
+        _pts = [(t, v) for t, v in zip(_d["times"], _s["v"]) if v is not None and re.match(r"^\d{4}-\d\d-\d\d$", t)]   # хоосон долоо хоног, буруу хэлбэрийн огноог хасна
         if len(_pts) < 2:                                             # хангалттай өгөгдөлгүй бол алгасна
             break
         _t0 = _pts[-1][0]                                             # сүүлийн долоо хоног
@@ -402,7 +402,7 @@ _WS = {}                                                              # ҮСХ-�
 if os.path.exists(_wub):
     _dw = json.load(open(_wub, encoding="utf-8"))                     # УБ-ын долоо хоногийн хүснэгт
     for _s in _dw["series"]:
-        _WS[_s["k"][0]] = [(t, v) for t, v in zip(_dw["times"], _s["v"]) if v is not None]   # хоосон долоо хоногийг хасна
+        _WS[_s["k"][0]] = [(t, v) for t, v in zip(_dw["times"], _s["v"]) if v is not None and re.match(r"^\d{4}-\d\d-\d\d$", t)]   # хоосон долоо хоног, ҮСХ-ны буруу огноо («2025.10.06» г.м.)-г хасна
 def _wk_yoy(pts, d0):
     """d0 огнооны үнийг 1 жилийн өмнөх ижил долоо хоногтой (±10 хоног) харьцуулна; олдохгүй бол None."""
     from datetime import date as _dt, timedelta as _td                # огнооны тооцоо
@@ -429,6 +429,19 @@ for g in goods:
             g["fc_price_m"] = g["fc_price"]                            # мэдээлэл: сарын дунджаас бодсон 12 сарын үнэ (хуучин утгыг хадгална)
             g["fc_price"] = round(show * (1 + g["fc_pct"] / 100))      # харагдах үнэ × (1 + таамаг %)
         g["wk_hist"] = [[t, v] for t, v in pts[-10:]]                 # сүүлийн 10 долоо хоног (сарын дундаж яагаад өөр вэ гэдгийг тайлбарлах)
+        _inm = [(t, v) for t, v in pts if t[:7] == g["period"]]       # сарын дунджийн сарын долоо хоногууд (ҮСХ-ны долоо хоногийн цуваанаас)
+        if _inm and g.get("last"):                                    # сар ба долоо хоногийн өгөгдөл хоёулаа байвал
+            _wm = sum(v for _, v in _inm) / len(_inm)                 # тэр сарын долоо хоногуудын энгийн дундаж
+            _aft = [p for p in pts if p[0] > _inm[-1][0]]             # сарын дараах долоо хоногууд
+            _chg = [[t, pv, v] for (t, v), (_, pv) in zip(_aft, [_inm[-1]] + _aft[:-1]) if v != pv]   # сарын дараа үнэ өөрчлөгдсөн долоо хоног: [огноо, өмнөх, шинэ]
+            _nd = g.get("now_since") or g.get("week_date")            # «Одоо» үнийн огноо
+            g["m_vs_w"] = {"month": g["period"], "m_avg": g["last"],  # ҮСХ-ны сарын дундаж
+                           "weeks": [[t, v] for t, v in _inm], "w_mean": round(_wm),   # тэр сарын долоо хоногийн үнэ, тэдгээрийн дундаж
+                           "match": abs(_wm / g["last"] - 1) <= 0.01,  # долоо хоногийн дундаж ≈ сарын дундаж (±1%) эсэх
+                           "now": show, "now_date": _nd,               # «Одоо» баганын үнэ ба огноо
+                           "gap_abs": round(show - g["last"]), "gap_pct": round((show / g["last"] - 1) * 100, 1),   # зөрүү ₮ ба %
+                           "changes": _chg,                            # сарын дараах үнийн өөрчлөлтүүд
+                           "explained": bool(_chg) and pts[-1][1] == show}   # тайлбар бүрэн: сарын дараа үнэ өөрчлөгдсөн, сүүлийн долоо хоног = «Одоо»
     else:
         g["base"] = "month"                                           # долоо хоногийн үнэгүй: бүгд сарын дунджаар
 if "fuel" in OUT:                                                     # АИ-92-ын картад ч мөн адил долоо хоногийн жилийн %
