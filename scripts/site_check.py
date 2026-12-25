@@ -1160,6 +1160,10 @@ def text_hygiene(store):
                 found += 1
                 ex = re.sub(r"\s+", " ", t[max(0, ms[0].start() - 35):ms[0].end() + 15])   # эхний жишээ
                 add("WARN", "15.text", f"{p}: {name} ×{len(ms)} — «…{ex}…»")
+        cm = re.findall(r"(?:^|\s)//\s?(?:R\d|[А-Яа-яӨөҮү])", t)                      # JS тайлбар (// …) текст болж гарсан эсэх
+        if cm:
+            found += 1
+            add("FAIL", "15.text", f"{p}: кодын тайлбар «// …» дэлгэцэнд харагдаж байна ×{len(cm)} (template literal дотор // бичсэн)")
         for m in SHARE_RE.finditer(t):                                       # 2 хэсгийн хувь 100 болох ёстой
             a, b = float(m.group(1)), float(m.group(2))
             if 60 <= a + b <= 140 and abs(a + b - 100) > 0.6:                # хуваарилалт гэж үзэх хүрээ
