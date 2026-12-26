@@ -458,7 +458,18 @@
    "income": 196180250,
    "assets_chg": 15,
    "income_chg": -53,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 34600000,
+    "transport": 0,
+    "land": -1100000000,
+    "savings": -2372021740,
+    "receivables": 5377429460,
+    "other": 31200000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 2,
@@ -588,7 +599,18 @@
    "income": 161264120,
    "assets_chg": 106,
    "income_chg": -63,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 330235200,
+    "transport": -29000000,
+    "land": 18000000,
+    "savings": -5009540,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 3,
@@ -678,7 +700,18 @@
    "income": 395234990,
    "assets_chg": -17,
    "income_chg": -15,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 384967000,
+    "transport": -585000000,
+    "land": 90000000,
+    "savings": -29560940,
+    "receivables": -523180000,
+    "other": 4000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 4,
@@ -978,7 +1011,26 @@
    "income": 294434160,
    "assets_chg": -41,
    "income_chg": 16,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": -6169920,
+    "receivables": 0,
+    "other": -577490000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 577490000,
+    "to": 0,
+    "share_of_drop": 0.99
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 5,
@@ -1223,7 +1275,18 @@
    "income": 132321000,
    "assets_chg": 16,
    "income_chg": 20,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 100000000,
+    "transport": 0,
+    "land": 0,
+    "savings": 5065070,
+    "receivables": 0,
+    "other": 37000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 6,
@@ -1405,7 +1468,18 @@
    "income": 310071450,
    "assets_chg": 0,
    "income_chg": -73,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 163224850,
+    "transport": 40000000,
+    "land": 0,
+    "savings": -124043470,
+    "receivables": -27900770,
+    "other": -42996080
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 7,
@@ -1630,7 +1704,26 @@
    "income": 526728450,
    "assets_chg": -70,
    "income_chg": -77,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": -563668820,
+    "receivables": 0,
+    "other": -37052460000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 37277460000,
+    "to": 225000000,
+    "share_of_drop": 0.99
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 8,
@@ -1760,7 +1853,18 @@
    "income": 79000000,
    "assets_chg": 39,
    "income_chg": -52,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 163224000,
+    "transport": 0,
+    "land": 0,
+    "savings": -453150,
+    "receivables": 0,
+    "other": 13400000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 9,
@@ -1856,7 +1960,18 @@
    "income": 47495000,
    "assets_chg": -1,
    "income_chg": -81,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 60000000,
+    "transport": -870000000,
+    "land": 40000000,
+    "savings": -7516570,
+    "receivables": 0,
+    "other": 10581100
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 10,
@@ -2015,7 +2130,18 @@
    "income": 153698690,
    "assets_chg": -1,
    "income_chg": 31,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -15500000,
+    "land": 10000000,
+    "savings": -6323060,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 11,
@@ -2275,7 +2401,18 @@
    "income": 91466020,
    "assets_chg": 6,
    "income_chg": -45,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 230000000,
+    "transport": 0,
+    "land": 0,
+    "savings": 50918820,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 12,
@@ -2481,7 +2618,18 @@
    "income": 225140530,
    "assets_chg": 43,
    "income_chg": 35,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 87960000,
+    "transport": 21400000,
+    "land": -12000000,
+    "savings": -9347900,
+    "receivables": -4500000,
+    "other": 210263080
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 13,
@@ -2567,7 +2715,18 @@
    "income": 376079340,
    "assets_chg": 40,
    "income_chg": 0,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 122800000,
+    "transport": 221600000,
+    "land": 0,
+    "savings": 117137490,
+    "receivables": 0,
+    "other": 179764000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 14,
@@ -2772,7 +2931,18 @@
    "income": 129094780,
    "assets_chg": -11,
    "income_chg": -13,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 80000000,
+    "transport": -55000000,
+    "land": 0,
+    "savings": -17793780,
+    "receivables": -300000000,
+    "other": 54400000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 15,
@@ -2920,7 +3090,18 @@
    "income": 320873710,
    "assets_chg": 4,
    "income_chg": -49,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 129500000,
+    "land": 0,
+    "savings": 193240,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 16,
@@ -2990,7 +3171,18 @@
    "income": 65785270,
    "assets_chg": null,
    "income_chg": -80,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 38000000,
+    "land": 0,
+    "savings": 49399350,
+    "receivables": 6400000,
+    "other": 1500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 17,
@@ -3201,7 +3393,18 @@
    "income": 40000000,
    "assets_chg": -7,
    "income_chg": -96,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -2300000,
+    "transport": -187000000,
+    "land": 0,
+    "savings": -29579830,
+    "receivables": -125756260,
+    "other": -595350000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 18,
@@ -3297,7 +3500,18 @@
    "income": 256369660,
    "assets_chg": 11,
    "income_chg": 85,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 80000000,
+    "transport": 0,
+    "land": 10000000,
+    "savings": 5251530,
+    "receivables": 0,
+    "other": -2010000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 19,
@@ -3482,7 +3696,18 @@
    "income": 123398900,
    "assets_chg": 5,
    "income_chg": -85,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": 4732540,
+    "receivables": 0,
+    "other": 9525000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 20,
@@ -3717,7 +3942,18 @@
    "income": 161843660,
    "assets_chg": 108,
    "income_chg": -73,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 327000000,
+    "transport": 10000000,
+    "land": 1500000,
+    "savings": -23328530,
+    "receivables": 0,
+    "other": 135400000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 21,
@@ -3841,7 +4077,18 @@
    "income": 89138540,
    "assets_chg": 32,
    "income_chg": -76,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 314000000,
+    "transport": -15000000,
+    "land": 0,
+    "savings": 1380930,
+    "receivables": 0,
+    "other": 24800000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 22,
@@ -4001,7 +4248,18 @@
    "income": 93896080,
    "assets_chg": 97,
    "income_chg": -84,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 1018108600,
+    "transport": -30000000,
+    "land": 0,
+    "savings": -164870910,
+    "receivables": -15000000,
+    "other": -21000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 23,
@@ -4161,7 +4419,18 @@
    "income": 182864470,
    "assets_chg": -8,
    "income_chg": 69,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 120000000,
+    "transport": -150000000,
+    "land": 6800000,
+    "savings": -140000000,
+    "receivables": 0,
+    "other": -91000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 24,
@@ -4251,7 +4520,18 @@
      ],
      "lenders": "Х.Цэндбаяр",
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 11742784100,
+       "ref": 25000000,
+       "ratio": 470,
+       "value_if_thousand": 11742784
+      }
+     ],
+     "value_if_thousand": 1419602654
     },
     {
      "year": 2025,
@@ -4330,9 +4610,15 @@
    "last_year": 2025,
    "assets": 2952830980,
    "income": 170825220,
-   "assets_chg": -78,
-   "income_chg": -56,
-   "flags": []
+   "assets_chg": null,
+   "income_chg": null,
+   "flags": [
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 470 дахин их (11.74 тэрбум ₮ ↔ бусад онд ихэвчлэн 25.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 25,
@@ -4707,7 +4993,26 @@
    "income": 876629060,
    "assets_chg": -71,
    "income_chg": -28,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 74000000,
+    "transport": 0,
+    "land": 0,
+    "savings": 28072010,
+    "receivables": 0,
+    "other": -1824086700
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 2119086700,
+    "to": 295000000,
+    "share_of_drop": 1.06
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 26,
@@ -4823,7 +5128,18 @@
    "income": 3943901930,
    "assets_chg": 10,
    "income_chg": 16,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": 339981250,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 27,
@@ -5368,7 +5684,26 @@
    "income": 1475371850,
    "assets_chg": -73,
    "income_chg": -34,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -110000000,
+    "transport": 265000000,
+    "land": 0,
+    "savings": 80275260,
+    "receivables": 0,
+    "other": -10751177030
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 10751177030,
+    "to": 0,
+    "share_of_drop": 1.02
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 28,
@@ -5498,7 +5833,18 @@
    "income": 219294690,
    "assets_chg": 20,
    "income_chg": 3,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 255000000,
+    "land": 0,
+    "savings": 179228640,
+    "receivables": -168000000,
+    "other": 231500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 29,
@@ -5728,7 +6074,18 @@
    "income": 104800590,
    "assets_chg": -20,
    "income_chg": 26,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": 6368880,
+    "receivables": 0,
+    "other": -150020000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 30,
@@ -5783,7 +6140,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 400589300000,
+       "ref": 577000000,
+       "ratio": 694,
+       "value_if_thousand": 400589300
+      }
+     ],
+     "value_if_thousand": 1906434280
     },
     {
      "year": 2025,
@@ -5826,7 +6194,7 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": false
     }
    ],
    "last_year": 2025,
@@ -5835,9 +6203,12 @@
    "assets_chg": null,
    "income_chg": null,
    "flags": [
-    "2024 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу.",
-    "2025 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу."
-   ]
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 694 дахин их (400.59 тэрбум ₮ ↔ бусад онд ихэвчлэн 577.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 31,
@@ -5938,7 +6309,18 @@
    "income": 235058360,
    "assets_chg": -33,
    "income_chg": 58,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -700000000,
+    "transport": -13750000,
+    "land": -450000000,
+    "savings": -199640,
+    "receivables": -132500000,
+    "other": -30000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 32,
@@ -6059,7 +6441,18 @@
    "income": 168668410,
    "assets_chg": 18,
    "income_chg": 83,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 200000000,
+    "transport": 140000000,
+    "land": 20000000,
+    "savings": -63415800,
+    "receivables": 0,
+    "other": 638276000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 33,
@@ -6213,7 +6606,18 @@
    "income": 114595390,
    "assets_chg": 108,
    "income_chg": -68,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 1351500000,
+    "transport": 180100000,
+    "land": -5000000,
+    "savings": -8708290,
+    "receivables": 0,
+    "other": -81900000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 34,
@@ -6593,7 +6997,18 @@
    "income": 370309740,
    "assets_chg": 29,
    "income_chg": -36,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 1009160000,
+    "transport": 5000000,
+    "land": -20000000,
+    "savings": 515779590,
+    "receivables": 0,
+    "other": -156020000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 35,
@@ -6723,7 +7138,18 @@
    "income": 143572070,
    "assets_chg": -1,
    "income_chg": 1,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -87284000,
+    "transport": 0,
+    "land": 0,
+    "savings": 77509450,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 36,
@@ -6859,7 +7285,18 @@
    "income": 437598300,
    "assets_chg": 78,
    "income_chg": 393,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 300000000,
+    "transport": 0,
+    "land": 20000000,
+    "savings": 354301510,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 37,
@@ -6995,7 +7432,18 @@
    "income": 101337290,
    "assets_chg": 43,
    "income_chg": -16,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 200000000,
+    "transport": -7000000,
+    "land": 0,
+    "savings": 1106510,
+    "receivables": 21550000,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 38,
@@ -7149,7 +7597,18 @@
    "income": 109925610,
    "assets_chg": -19,
    "income_chg": -13,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 40000000,
+    "transport": -144000000,
+    "land": 0,
+    "savings": 14118300,
+    "receivables": 0,
+    "other": -38500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 39,
@@ -7364,7 +7823,26 @@
    "income": 363797900,
    "assets_chg": -43,
    "income_chg": -24,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 1061000000,
+    "transport": 189000000,
+    "land": -500000,
+    "savings": 145146450,
+    "receivables": 0,
+    "other": -3686564800
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 3986564800,
+    "to": 300000000,
+    "share_of_drop": 1.61
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 40,
@@ -7414,7 +7892,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 8013000000,
+       "ref": 15000000,
+       "ratio": 534,
+       "value_if_thousand": 8013000
+      }
+     ],
+     "value_if_thousand": 5652852770
     },
     {
      "year": 2025,
@@ -7458,9 +7947,15 @@
    "last_year": 2025,
    "assets": 6676911620,
    "income": 193211680,
-   "assets_chg": -51,
-   "income_chg": 88,
-   "flags": []
+   "assets_chg": null,
+   "income_chg": null,
+   "flags": [
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 534 дахин их (8.01 тэрбум ₮ ↔ бусад онд ихэвчлэн 15.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 41,
@@ -7561,7 +8056,18 @@
    "income": 461405760,
    "assets_chg": -3,
    "income_chg": 1,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": 30174130,
+    "receivables": 0,
+    "other": -152710000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 42,
@@ -7652,7 +8158,18 @@
    "income": 104582750,
    "assets_chg": -34,
    "income_chg": -60,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -50000000,
+    "transport": -16000000,
+    "land": -10000000,
+    "savings": -18972470,
+    "receivables": -130000000,
+    "other": -339571980
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 43,
@@ -7912,7 +8429,18 @@
    "income": 2468635650,
    "assets_chg": 191,
    "income_chg": 170,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -100000000,
+    "land": 1464486720,
+    "savings": 20862571770,
+    "receivables": 0,
+    "other": -1267465770
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 44,
@@ -8092,7 +8620,18 @@
    "income": 151777450,
    "assets_chg": 33,
    "income_chg": -1,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 126000000,
+    "transport": 40000000,
+    "land": 0,
+    "savings": 12768360,
+    "receivables": 0,
+    "other": 3400000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 45,
@@ -8397,7 +8936,26 @@
    "income": 172761650,
    "assets_chg": -66,
    "income_chg": -74,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -600500000,
+    "transport": 0,
+    "land": 0,
+    "savings": -28286350,
+    "receivables": 0,
+    "other": -2704386420
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 2704386420,
+    "to": 0,
+    "share_of_drop": 0.81
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 46,
@@ -8702,7 +9260,26 @@
    "income": 166532360,
    "assets_chg": -49,
    "income_chg": 8,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": -104550390,
+    "receivables": 0,
+    "other": -4734000000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 5921600000,
+    "to": 1187600000,
+    "share_of_drop": 0.98
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 47,
@@ -8742,7 +9319,7 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": false
     },
     {
      "year": 2025,
@@ -8770,7 +9347,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "savings",
+       "label": "Хадгаламж",
+       "value": 320354271370,
+       "ref": 571941510,
+       "ratio": 560,
+       "value_if_thousand": 320354271
+      }
+     ],
+     "value_if_thousand": 3926354271
     }
    ],
    "last_year": 2025,
@@ -8779,9 +9367,12 @@
    "assets_chg": null,
    "income_chg": null,
    "flags": [
-    "2024 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу.",
-    "2025 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу."
-   ]
+    "2025 оны «Хадгаламж» мөр бусад жилийнхээсээ 560 дахин их (320.35 тэрбум ₮ ↔ бусад онд ихэвчлэн 571.9 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": true
   },
   {
    "id": 48,
@@ -8856,7 +9447,18 @@
    "income": 91771000,
    "assets_chg": -16,
    "income_chg": 25,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -225000000,
+    "transport": 0,
+    "land": 0,
+    "savings": 38624410,
+    "receivables": 0,
+    "other": -30000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 49,
@@ -9021,7 +9623,18 @@
    "income": 180197900,
    "assets_chg": 19,
    "income_chg": 40,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 119345000,
+    "transport": 3000000,
+    "land": 0,
+    "savings": 10131690,
+    "receivables": 0,
+    "other": 28990000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 50,
@@ -9581,7 +10194,26 @@
    "income": 1761188770,
    "assets_chg": -42,
    "income_chg": 56,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 1130000000,
+    "transport": -505000000,
+    "land": -17000000,
+    "savings": -20243480,
+    "receivables": -230682200,
+    "other": -7741914640
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 8348914640,
+    "to": 607000000,
+    "share_of_drop": 1.05
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 51,
@@ -9791,7 +10423,18 @@
    "income": 212598320,
    "assets_chg": 3,
    "income_chg": 5,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -19000000,
+    "land": 0,
+    "savings": 15997200,
+    "receivables": 0,
+    "other": 38650000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 52,
@@ -10026,7 +10669,18 @@
    "income": 281195140,
    "assets_chg": -24,
    "income_chg": -75,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 83867200,
+    "transport": -299000000,
+    "land": 0,
+    "savings": 52569970,
+    "receivables": -1018257230,
+    "other": -1000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 53,
@@ -10121,7 +10775,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 13634972480,
+       "ref": 10000000,
+       "ratio": 1363,
+       "value_if_thousand": 13634972
+      }
+     ],
+     "value_if_thousand": 2288397732
     },
     {
      "year": 2022,
@@ -10204,7 +10869,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 13634972480,
+       "ref": 10000000,
+       "ratio": 1363,
+       "value_if_thousand": 13634972
+      }
+     ],
+     "value_if_thousand": 2288108572
     },
     {
      "year": 2023,
@@ -10287,7 +10963,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 13634972480,
+       "ref": 10000000,
+       "ratio": 1363,
+       "value_if_thousand": 13634972
+      }
+     ],
+     "value_if_thousand": 2281020482
     },
     {
      "year": 2024,
@@ -10370,7 +11057,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 13634972480,
+       "ref": 10000000,
+       "ratio": 1363,
+       "value_if_thousand": 13634972
+      }
+     ],
+     "value_if_thousand": 2303641852
     },
     {
      "year": 2025,
@@ -10424,9 +11122,15 @@
    "last_year": 2025,
    "assets": 2165400000,
    "income": 204073180,
-   "assets_chg": -86,
-   "income_chg": -2,
-   "flags": []
+   "assets_chg": null,
+   "income_chg": null,
+   "flags": [
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 1,363 дахин их (13.63 тэрбум ₮ ↔ бусад онд ихэвчлэн 10.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 54,
@@ -10591,7 +11295,26 @@
    "income": 619286510,
    "assets_chg": -39,
    "income_chg": -80,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": 913086740,
+    "receivables": 0,
+    "other": -6317882210
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 6317882210,
+    "to": 0,
+    "share_of_drop": 1.17
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 55,
@@ -10745,7 +11468,18 @@
    "income": 192474000,
    "assets_chg": -12,
    "income_chg": 14,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -14800000,
+    "land": 10000000,
+    "savings": -1544000,
+    "receivables": 0,
+    "other": -272950000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 56,
@@ -10881,7 +11615,18 @@
    "income": 344187290,
    "assets_chg": -4,
    "income_chg": 10,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -110000000,
+    "land": 0,
+    "savings": -20360860,
+    "receivables": 0,
+    "other": 34309000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 57,
@@ -10983,7 +11728,18 @@
    "income": 206548400,
    "assets_chg": -1,
    "income_chg": -29,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": -15598580,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 58,
@@ -11059,7 +11815,18 @@
    "income": 164580000,
    "assets_chg": 10,
    "income_chg": -72,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 90000000,
+    "transport": -68468000,
+    "land": 0,
+    "savings": 12496600,
+    "receivables": 0,
+    "other": 85000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 59,
@@ -11145,7 +11912,18 @@
    "income": 254491420,
    "assets_chg": -17,
    "income_chg": 138,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 90000000,
+    "transport": 47000000,
+    "land": 24990000,
+    "savings": 2773110,
+    "receivables": 0,
+    "other": -680800000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 60,
@@ -11277,7 +12055,26 @@
    "income": 191788120,
    "assets_chg": -85,
    "income_chg": 103,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 455000000,
+    "transport": 0,
+    "land": 5000000,
+    "savings": 53492630,
+    "receivables": 0,
+    "other": -9940000000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 10050000000,
+    "to": 110000000,
+    "share_of_drop": 1.05
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 61,
@@ -11383,7 +12180,18 @@
    "income": 594910120,
    "assets_chg": -4,
    "income_chg": 91,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -17000000,
+    "land": 0,
+    "savings": -25251000,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 62,
@@ -11628,7 +12436,18 @@
    "income": 427169050,
    "assets_chg": 76,
    "income_chg": 160,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 98000000,
+    "transport": 214900000,
+    "land": 0,
+    "savings": 179092050,
+    "receivables": -60000000,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 63,
@@ -11776,7 +12595,18 @@
    "income": 155438400,
    "assets_chg": 74,
    "income_chg": -36,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 621000000,
+    "transport": -4000000,
+    "land": 10000000,
+    "savings": 53998330,
+    "receivables": 0,
+    "other": -20000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 64,
@@ -11840,7 +12670,18 @@
    "income": 90000000,
    "assets_chg": -40,
    "income_chg": 63,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -140000000,
+    "land": 0,
+    "savings": -101045020,
+    "receivables": 0,
+    "other": -500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 65,
@@ -11931,7 +12772,26 @@
    "income": 220223800,
    "assets_chg": -56,
    "income_chg": 88,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -81584150,
+    "transport": -25000000,
+    "land": 0,
+    "savings": -410708300,
+    "receivables": -2500000,
+    "other": -31773000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "savings",
+    "label": "Хадгаламж",
+    "from": 459275000,
+    "to": 48566700,
+    "share_of_drop": 0.74
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 66,
@@ -12131,7 +12991,18 @@
    "income": 190106250,
    "assets_chg": 414,
    "income_chg": -38,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 2661000000,
+    "transport": -20000000,
+    "land": 1100000000,
+    "savings": 281153470,
+    "receivables": 0,
+    "other": 26000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 67,
@@ -12239,7 +13110,18 @@
    "income": 149585380,
    "assets_chg": -14,
    "income_chg": 81,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -154000000,
+    "transport": 31482230,
+    "land": 0,
+    "savings": 0,
+    "receivables": -20000000,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 68,
@@ -12454,7 +13336,18 @@
    "income": 94782770,
    "assets_chg": 28,
    "income_chg": -82,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 112000000,
+    "transport": 210000000,
+    "land": 0,
+    "savings": -14101130,
+    "receivables": 0,
+    "other": 19000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 69,
@@ -12714,7 +13607,26 @@
    "income": 133540750,
    "assets_chg": -35,
    "income_chg": -56,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 187000000,
+    "transport": -40000000,
+    "land": 0,
+    "savings": -23213910,
+    "receivables": 0,
+    "other": -672350000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 759500000,
+    "to": 87150000,
+    "share_of_drop": 1.23
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 70,
@@ -12790,7 +13702,18 @@
    "income": 222679400,
    "assets_chg": 1,
    "income_chg": -78,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -580000000,
+    "transport": 233400000,
+    "land": 0,
+    "savings": 356197580,
+    "receivables": 50000000,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 71,
@@ -12992,17 +13915,26 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": false
     }
    ],
    "last_year": 2025,
    "assets": 14864850,
    "income": 79341020,
-   "assets_chg": null,
-   "income_chg": null,
-   "flags": [
-    "2025 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу."
-   ]
+   "assets_chg": -100,
+   "income_chg": -85,
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -4040000000,
+    "transport": 0,
+    "land": -1500000000,
+    "savings": 8312440,
+    "receivables": -5800000,
+    "other": -468486290
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 72,
@@ -13113,7 +14045,18 @@
    "income": 306303250,
    "assets_chg": -2,
    "income_chg": 70,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -272900000,
+    "land": -1000,
+    "savings": 552440440,
+    "receivables": 112000000,
+    "other": -651920860
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 73,
@@ -13239,7 +14182,18 @@
    "income": 42262420,
    "assets_chg": -8,
    "income_chg": -21,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 350000000,
+    "transport": -300000000,
+    "land": 0,
+    "savings": -1900000,
+    "receivables": 0,
+    "other": -861938500
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 74,
@@ -13335,7 +14289,18 @@
    "income": 139662640,
    "assets_chg": 12,
    "income_chg": 74,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -5000000,
+    "land": 0,
+    "savings": -1638540,
+    "receivables": 0,
+    "other": 18000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 75,
@@ -13545,7 +14510,18 @@
    "income": 108080360,
    "assets_chg": -9,
    "income_chg": -2,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -20000000,
+    "transport": 0,
+    "land": 5000000,
+    "savings": 26161550,
+    "receivables": 0,
+    "other": -418000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 76,
@@ -13755,7 +14731,18 @@
    "income": 126174910,
    "assets_chg": 31,
    "income_chg": 0,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 280000000,
+    "transport": -1000000,
+    "land": 30000000,
+    "savings": 17698580,
+    "receivables": 15000000,
+    "other": 5200000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 77,
@@ -13945,7 +14932,18 @@
    "income": 243695540,
    "assets_chg": 54,
    "income_chg": -9,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 610000000,
+    "transport": -10900000,
+    "land": 6000000,
+    "savings": -19198470,
+    "receivables": 0,
+    "other": -1600000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 78,
@@ -14035,7 +15033,16 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 60023230000,
+       "ref": 16500000,
+       "ratio": 3638
+      }
+     ]
     },
     {
      "year": 2022,
@@ -14113,7 +15120,16 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 60023230000,
+       "ref": 16500000,
+       "ratio": 3638
+      }
+     ]
     },
     {
      "year": 2023,
@@ -14186,7 +15202,16 @@
      ],
      "lenders": null,
      "gift_type": "Бэлэг - 1",
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 60021980000,
+       "ref": 16500000,
+       "ratio": 3638
+      }
+     ]
     },
     {
      "year": 2024,
@@ -14249,7 +15274,16 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 60019980000,
+       "ref": 16500000,
+       "ratio": 3638
+      }
+     ]
     },
     {
      "year": 2025,
@@ -14307,7 +15341,7 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": false
     }
    ],
    "last_year": 2025,
@@ -14316,8 +15350,12 @@
    "assets_chg": null,
    "income_chg": null,
    "flags": [
-    "2025 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу."
-   ]
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 3,638 дахин их (60.02 тэрбум ₮ ↔ бусад онд ихэвчлэн 16.5 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 79,
@@ -14393,7 +15431,18 @@
    "income": 294159370,
    "assets_chg": -19,
    "income_chg": -34,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 12600000,
+    "transport": -10000000,
+    "land": 35000000,
+    "savings": -94543540,
+    "receivables": 0,
+    "other": -610500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 80,
@@ -15323,7 +16372,18 @@
    "income": 1218792890,
    "assets_chg": 2,
    "income_chg": 27,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 100,
+    "transport": 0,
+    "land": 0,
+    "savings": -1168342070,
+    "receivables": 1592411890,
+    "other": 337634700
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 81,
@@ -15413,7 +16473,16 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 161277733000,
+       "ref": 22200000,
+       "ratio": 7265
+      }
+     ]
     },
     {
      "year": 2022,
@@ -15491,7 +16560,16 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 161277733000,
+       "ref": 22200000,
+       "ratio": 7265
+      }
+     ]
     },
     {
      "year": 2023,
@@ -15579,7 +16657,16 @@
      ],
      "lenders": "Заяа",
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 266547733100,
+       "ref": 22200000,
+       "ratio": 12007
+      }
+     ]
     },
     {
      "year": 2024,
@@ -15662,7 +16749,16 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 266325783100,
+       "ref": 22200000,
+       "ratio": 11997
+      }
+     ]
     },
     {
      "year": 2025,
@@ -15745,7 +16841,7 @@
      ],
      "lenders": "Худалдаа хөгжлийн банк",
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": false
     }
    ],
    "last_year": 2025,
@@ -15754,8 +16850,12 @@
    "assets_chg": null,
    "income_chg": null,
    "flags": [
-    "2025 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу."
-   ]
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 7,265–12,007 дахин их (161.28 тэрбум ₮–266.55 тэрбум ₮ ↔ бусад онд ихэвчлэн 22.2 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 82,
@@ -15871,7 +16971,26 @@
    "income": 3681391300,
    "assets_chg": -89,
    "income_chg": 67,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 1024021950,
+    "land": 0,
+    "savings": 953523850,
+    "receivables": 0,
+    "other": -85445258390
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 85445258390,
+    "to": 0,
+    "share_of_drop": 1.02
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 83,
@@ -16002,7 +17121,18 @@
    "income": 256525780,
    "assets_chg": 41,
    "income_chg": 9,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 1065000000,
+    "transport": -11000000,
+    "land": 5000000,
+    "savings": -59969650,
+    "receivables": 0,
+    "other": 63300000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 84,
@@ -16162,7 +17292,26 @@
    "income": 192465040,
    "assets_chg": -51,
    "income_chg": 174,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -195000000,
+    "transport": 25000000,
+    "land": 979290,
+    "savings": -7662370,
+    "receivables": 0,
+    "other": -500000000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 500000000,
+    "to": 0,
+    "share_of_drop": 0.74
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 85,
@@ -16181,7 +17330,11 @@
    "income": null,
    "assets_chg": null,
    "income_chg": null,
-   "flags": []
+   "flags": [],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 86,
@@ -16377,7 +17530,18 @@
    "income": 5994478690,
    "assets_chg": 23,
    "income_chg": 52,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -46000000,
+    "transport": -217000000,
+    "land": 0,
+    "savings": 6185035130,
+    "receivables": 0,
+    "other": -4190000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 87,
@@ -16562,7 +17726,18 @@
    "income": 248415990,
    "assets_chg": 29,
    "income_chg": 0,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 121860000,
+    "transport": 6000000,
+    "land": 0,
+    "savings": 11103700,
+    "receivables": 0,
+    "other": 79900000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 88,
@@ -16758,7 +17933,18 @@
    "income": 315668280,
    "assets_chg": -26,
    "income_chg": 87,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 101530000,
+    "transport": 0,
+    "land": -250000000,
+    "savings": 458615340,
+    "receivables": 0,
+    "other": -2515000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 89,
@@ -16983,7 +18169,18 @@
    "income": 196534680,
    "assets_chg": 24,
    "income_chg": 90,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 786240000,
+    "transport": -46000000,
+    "land": 50020000,
+    "savings": -29736540,
+    "receivables": -150000000,
+    "other": -24751500
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 90,
@@ -17148,7 +18345,18 @@
    "income": 178139470,
    "assets_chg": 23,
    "income_chg": -1,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 110000000,
+    "transport": 0,
+    "land": 10000000,
+    "savings": -27114360,
+    "receivables": 50000000,
+    "other": 29000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 91,
@@ -17383,7 +18591,18 @@
    "income": 362749620,
    "assets_chg": 18,
    "income_chg": -35,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 188800000,
+    "land": 62200000,
+    "savings": -84972710,
+    "receivables": 0,
+    "other": 2900000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 92,
@@ -17658,7 +18877,18 @@
    "income": 180968690,
    "assets_chg": 29,
    "income_chg": -11,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 140000000,
+    "transport": 0,
+    "land": 43000000,
+    "savings": 11783820,
+    "receivables": 0,
+    "other": 19879910
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 93,
@@ -17744,7 +18974,18 @@
    "income": 137104770,
    "assets_chg": 15,
    "income_chg": 20,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 50000000,
+    "transport": 22000000,
+    "land": 0,
+    "savings": -5515770,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 94,
@@ -17840,7 +19081,18 @@
    "income": 222392240,
    "assets_chg": 4,
    "income_chg": null,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 57300000,
+    "transport": 92000000,
+    "land": 0,
+    "savings": -29972270,
+    "receivables": -32000000,
+    "other": -5040000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 95,
@@ -18011,7 +19263,26 @@
    "income": 359994590,
    "assets_chg": -87,
    "income_chg": -76,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -310000000,
+    "transport": -19000000,
+    "land": 0,
+    "savings": -101982310,
+    "receivables": 150000000,
+    "other": -37310424390
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 37639436800,
+    "to": 329012410,
+    "share_of_drop": 0.99
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 96,
@@ -18221,7 +19492,18 @@
    "income": 197259400,
    "assets_chg": 84,
    "income_chg": -4,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 400000000,
+    "transport": 0,
+    "land": 0,
+    "savings": 77687810,
+    "receivables": 930000000,
+    "other": -1250000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 97,
@@ -18368,7 +19650,18 @@
    "income": 43504900,
    "assets_chg": -3,
    "income_chg": null,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 565100000,
+    "transport": -10000000,
+    "land": 31500000,
+    "savings": 12823160,
+    "receivables": 0,
+    "other": -646610000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 98,
@@ -19043,7 +20336,26 @@
    "income": 3027444890,
    "assets_chg": -68,
    "income_chg": 11,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 5836563750,
+    "transport": 0,
+    "land": 0,
+    "savings": 1724872960,
+    "receivables": -7293988380,
+    "other": -53810540010
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 53810540010,
+    "to": 0,
+    "share_of_drop": 1.0
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 99,
@@ -19129,7 +20441,18 @@
    "income": 805404770,
    "assets_chg": 18,
    "income_chg": 11,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": 44565080,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 100,
@@ -19204,7 +20527,26 @@
    "income": 84089180,
    "assets_chg": -49,
    "income_chg": 30,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -200000000,
+    "transport": -23500000,
+    "land": 35000000,
+    "savings": 0,
+    "receivables": 0,
+    "other": -40000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 200000000,
+    "to": 0,
+    "share_of_drop": 1.06
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 101,
@@ -19454,7 +20796,18 @@
    "income": 210088920,
    "assets_chg": -23,
    "income_chg": 33,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -323600000,
+    "land": 0,
+    "savings": 34560220,
+    "receivables": 0,
+    "other": -961114000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 102,
@@ -19539,7 +20892,18 @@
    "income": 132150000,
    "assets_chg": -22,
    "income_chg": null,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 59000000,
+    "transport": -88000000,
+    "land": 32500000,
+    "savings": -57568010,
+    "receivables": 0,
+    "other": -460000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 103,
@@ -19717,7 +21081,18 @@
    "income": 265344000,
    "assets_chg": 24,
    "income_chg": 0,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 20000000,
+    "transport": 85000000,
+    "land": 50000000,
+    "savings": 823714050,
+    "receivables": 0,
+    "other": 16000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 104,
@@ -19787,7 +21162,7 @@
      ],
      "lenders": "Голомт банк, Голомт банк, Голомт банк, ХААН банк",
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": false
     },
     {
      "year": 2022,
@@ -19850,7 +21225,16 @@
      ],
      "lenders": "Голомт банк, Голомт банк, ХААН банк",
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 918412050000,
+       "ref": 14574500,
+       "ratio": 63015
+      }
+     ]
     },
     {
      "year": 2023,
@@ -19913,7 +21297,16 @@
      ],
      "lenders": "Голомт банк, Голомт банк, ХААН банк, Голомт, Капитрон банк",
      "gift_type": "Бэлэг - 3",
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 918412050000,
+       "ref": 14574500,
+       "ratio": 63015
+      }
+     ]
     },
     {
      "year": 2024,
@@ -19976,7 +21369,16 @@
      ],
      "lenders": "Голомт банк, Голомт банк, Голомт, Капитрон банк",
      "gift_type": "Бэлэг - 4, Хандив - 6",
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 918425149000,
+       "ref": 14574500,
+       "ratio": 63016
+      }
+     ]
     },
     {
      "year": 2025,
@@ -20039,7 +21441,7 @@
      ],
      "lenders": "Голомт банк, Голомт банк",
      "gift_type": null,
-     "unit_suspect": true
+     "unit_suspect": false
     }
    ],
    "last_year": 2025,
@@ -20048,9 +21450,12 @@
    "assets_chg": null,
    "income_chg": null,
    "flags": [
-    "2021 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу.",
-    "2025 оны нийт дүн бусад жилээсээ 20 дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу."
-   ]
+    "2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 63,015 дахин их (918.41 тэрбум ₮ ↔ бусад онд ихэвчлэн 14.6 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 105,
@@ -20340,7 +21745,26 @@
    "income": 279302930,
    "assets_chg": -39,
    "income_chg": -85,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -750000000,
+    "transport": -12000000,
+    "land": 0,
+    "savings": 544491950,
+    "receivables": 234000000,
+    "other": -5518000000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 5623000000,
+    "to": 105000000,
+    "share_of_drop": 1.0
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 106,
@@ -20550,7 +21974,18 @@
    "income": 315293380,
    "assets_chg": 52,
    "income_chg": -21,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 170307490,
+    "transport": 122000000,
+    "land": 500000,
+    "savings": 904974140,
+    "receivables": 0,
+    "other": -10000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 107,
@@ -20681,7 +22116,18 @@
    "income": 177868700,
    "assets_chg": -1,
    "income_chg": -61,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -10000000,
+    "land": 0,
+    "savings": 0,
+    "receivables": 0,
+    "other": -100000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 108,
@@ -20837,7 +22283,18 @@
    "income": 1291487780,
    "assets_chg": 100,
    "income_chg": -38,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 125000000,
+    "transport": 370000000,
+    "land": 0,
+    "savings": 368511590,
+    "receivables": 4467623360,
+    "other": -965500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 109,
@@ -20923,7 +22380,18 @@
    "income": 117717600,
    "assets_chg": 17,
    "income_chg": 108,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 100200000,
+    "land": 0,
+    "savings": 4300030,
+    "receivables": 0,
+    "other": 8000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 110,
@@ -21122,7 +22590,18 @@
    "income": 184803950,
    "assets_chg": 44,
    "income_chg": -65,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 152125000,
+    "transport": 319100000,
+    "land": 0,
+    "savings": 39806790,
+    "receivables": 0,
+    "other": 0
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 111,
@@ -21552,7 +23031,26 @@
    "income": 819825340,
    "assets_chg": -42,
    "income_chg": -25,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 791276000,
+    "transport": 0,
+    "land": -5000000,
+    "savings": 39986850,
+    "receivables": -180000000,
+    "other": -3013159390
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 3165119600,
+    "to": 151960210,
+    "share_of_drop": 1.27
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 112,
@@ -21827,7 +23325,18 @@
    "income": 1959267150,
    "assets_chg": -1,
    "income_chg": 500,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -70000000,
+    "transport": 77000000,
+    "land": 0,
+    "savings": -57593490,
+    "receivables": 0,
+    "other": -10546000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 113,
@@ -21903,7 +23412,18 @@
    "income": 563967280,
    "assets_chg": 43,
    "income_chg": -7,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 75000000,
+    "transport": 149000000,
+    "land": 5618000,
+    "savings": -12216580,
+    "receivables": 0,
+    "other": 9955070
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 114,
@@ -22068,7 +23588,18 @@
    "income": 138372880,
    "assets_chg": 21,
    "income_chg": -6,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 160000000,
+    "land": 0,
+    "savings": -2570270,
+    "receivables": 0,
+    "other": 22492270
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 115,
@@ -22263,7 +23794,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 2034780000,
+       "ref": 4000000,
+       "ratio": 509,
+       "value_if_thousand": 2034780
+      }
+     ],
+     "value_if_thousand": 772723310
     },
     {
      "year": 2022,
@@ -22501,7 +24043,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 2034864000,
+       "ref": 4000000,
+       "ratio": 509,
+       "value_if_thousand": 2034864
+      }
+     ],
+     "value_if_thousand": 1761901814
     },
     {
      "year": 2023,
@@ -22734,7 +24287,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 2034820000,
+       "ref": 4000000,
+       "ratio": 509,
+       "value_if_thousand": 2034820
+      }
+     ],
+     "value_if_thousand": 9192152000
     },
     {
      "year": 2024,
@@ -22977,7 +24541,18 @@
      ],
      "lenders": null,
      "gift_type": null,
-     "unit_suspect": false
+     "unit_suspect": true,
+     "suspect_rows": [
+      {
+       "row": "other",
+       "label": "Хувьцаа, зөвшөөрөл, бусад",
+       "value": 2034820000,
+       "ref": 4000000,
+       "ratio": 509,
+       "value_if_thousand": 2034820
+      }
+     ],
+     "value_if_thousand": 1280539860
     },
     {
      "year": 2025,
@@ -23246,9 +24821,15 @@
    "last_year": 2025,
    "assets": 1267921220,
    "income": 2131216610,
-   "assets_chg": -62,
-   "income_chg": -58,
-   "flags": []
+   "assets_chg": null,
+   "income_chg": null,
+   "flags": [
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 509 дахин их (2.03 тэрбум ₮ ↔ бусад онд ихэвчлэн 4.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "chg_base_year": null,
+   "chg_by_part": null,
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 116,
@@ -23374,7 +24955,18 @@
    "income": 204021490,
    "assets_chg": 1,
    "income_chg": 108,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 550000000,
+    "transport": -60000000,
+    "land": -188497600,
+    "savings": -2198240,
+    "receivables": 0,
+    "other": -273160000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 117,
@@ -23548,7 +25140,18 @@
    "income": 147613970,
    "assets_chg": -5,
    "income_chg": -76,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -100000000,
+    "land": 0,
+    "savings": 8215740,
+    "receivables": -500000000,
+    "other": -1000000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 118,
@@ -23718,7 +25321,18 @@
    "income": 80749630,
    "assets_chg": 9,
    "income_chg": -6,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 50000000,
+    "transport": 0,
+    "land": 0,
+    "savings": -25948850,
+    "receivables": 0,
+    "other": 8300000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 119,
@@ -23903,7 +25517,26 @@
    "income": 2351067640,
    "assets_chg": -43,
    "income_chg": -8,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -131244000,
+    "transport": -250000000,
+    "land": 1500000,
+    "savings": 944024790,
+    "receivables": -2269575060,
+    "other": -13011000000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "other",
+    "label": "Хувьцаа, зөвшөөрөл, бусад",
+    "from": 13211000000,
+    "to": 200000000,
+    "share_of_drop": 0.88
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 120,
@@ -24039,7 +25672,18 @@
    "income": 198517380,
    "assets_chg": -16,
    "income_chg": -77,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": -225000000,
+    "transport": 83000000,
+    "land": -30000000,
+    "savings": -721161370,
+    "receivables": 500000000,
+    "other": -220037140
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 121,
@@ -24135,7 +25779,26 @@
    "income": 134500000,
    "assets_chg": -33,
    "income_chg": -5,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": 0,
+    "land": 0,
+    "savings": 0,
+    "receivables": -10000000000,
+    "other": -21000000
+   },
+   "drop_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "receivables",
+    "label": "Авлага",
+    "from": 15000000000,
+    "to": 5000000000,
+    "share_of_drop": 1.0
+   },
+   "last_unit_suspect": false
   },
   {
    "id": 122,
@@ -24265,7 +25928,18 @@
    "income": 138702590,
    "assets_chg": 2,
    "income_chg": 165,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 50000000,
+    "transport": -20000000,
+    "land": 0,
+    "savings": 200000,
+    "receivables": 0,
+    "other": 7500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 123,
@@ -24411,7 +26085,18 @@
    "income": 251952150,
    "assets_chg": 4,
    "income_chg": -41,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 128278380,
+    "transport": -16200000,
+    "land": -7485000,
+    "savings": 67884460,
+    "receivables": 0,
+    "other": 12500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 124,
@@ -24539,7 +26224,18 @@
    "income": 106000000,
    "assets_chg": 5,
    "income_chg": 8,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -1000000,
+    "land": 0,
+    "savings": 29221200,
+    "receivables": 0,
+    "other": 6500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 125,
@@ -24631,7 +26327,18 @@
    "income": 113445730,
    "assets_chg": 6,
    "income_chg": 10,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 253735000,
+    "transport": 21200000,
+    "land": -14704700,
+    "savings": -114697020,
+    "receivables": 0,
+    "other": 6500000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
   },
   {
    "id": 126,
@@ -24717,7 +26424,27 @@
    "income": 282175510,
    "assets_chg": -4,
    "income_chg": 186,
-   "flags": []
+   "flags": [],
+   "chg_base_year": 2024,
+   "chg_by_part": {
+    "buildings": 0,
+    "transport": -80000000,
+    "land": 0,
+    "savings": -18649400,
+    "receivables": -90138500,
+    "other": -20000
+   },
+   "drop_reason": null,
+   "last_unit_suspect": false
+  }
+ ],
+ "drop_pattern": [
+  {
+   "year": 2025,
+   "row": "other",
+   "label": "Хувьцаа, зөвшөөрөл, бусад",
+   "n_members": 18,
+   "note": "2025 онд 18 гишүүний хөрөнгийн буурлтын 70%+ нь «Хувьцаа, зөвшөөрөл, бусад» мөрөөс. Олон гишүүнд нэгэн зэрэг давтагдсан тул мэдүүлгийн маягт/бүртгэлийн аргын өөрчлөлттэй холбоотой байж болзошгүй — АТГ-аас шалгаагүй, дүгнэлт биш."
   }
  ]
 }

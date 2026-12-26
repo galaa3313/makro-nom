@@ -774,6 +774,7 @@
 <section class="pane" id="pane-mps"><main>
   <h2>🏛 УИХ-ын гишүүдийн хөрөнгө, орлого</h2>
   <p class="sub" id="mp-sub"></p>
+  <div id="mp-pat"></div>                                                   <!-- олон гишүүнд давтагдсан буурлтын хэв маяг (MPS.drop_pattern, JS бөглөнө) -->
   <div class="card" style="border-left:4px solid #c79a1c;font-size:14px">⚖️ <b>Мэдүүлэг бол буруутгал биш.</b> Тоо бүр гишүүний өөрөө Авлигатай тэмцэх газрын ХАСХОМ системд гаргасан албан мэдүүлгээс. Өөрчлөлтийн шалтгааныг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу. Сум ▲▼ нь тоог л заана, үнэлгээ биш.</div>
   <input id="mp-q" placeholder="Нэр, тойргоор хайх… (жишээ: Баянгол, Ганбаатар)" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
   <div class="sortbar" id="mp-party"></div>
@@ -1070,9 +1071,16 @@ const fmtUpd = t => { const x = String(t || ""); return x ? x.replace("T", " ").
 $("upd").textContent = `Загвар тооцсон: ${fmtUpd(MODEL.updated)} · өгөгдөл ${MODEL.as_of} хүртэл`;
 const mrow = MODEL.backtest.find(b => b["арга"].startsWith("4")) || {};
 const drow = MODEL.backtest.find(b => b["арга"].startsWith("5")) || {};
+function erfA(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x); return x < 0 ? -y : y; }   // R17-5: erf-ийн ойролцоо (хэвийн тархалт, Магадлал табын адил таамаглал)
+function fxBand(k) {                                                       // R17-5: ханшийн хүрээ ± k түүхэн алдаа — Ханш таб, хичээл, толь НЭГ эх (MODEL)
+  const p = Math.round(erfA(k / Math.SQRT2) * 100);                         // ± k алдааны доторх магадлал % (k=1 → 68, k=2 → 95)
+  if (k === 1) return {lo: MODEL.low_usd, hi: MODEL.high_usd, p};           // ±1 алдаа = model.json-ийн low_usd/high_usd (Ханш табын хавтан)
+  const b = MODEL.usd_base, f = MODEL.forecast_pct, e = MODEL.rmse_pct;     // суурь ханш, таамаг %, түүхэн алдаа %
+  return {lo: Math.round(b * (1 + (f - k * e) / 100) / 100) * 100, hi: Math.round(b * (1 + (f + k * e) / 100) / 100) * 100, p};   // model.py-ийн томьёо, 100₮-өөр бөөрөнхийлсөн
+}
 const kpis = [
   [`≈${fmt(MODEL.forecast_usd)}₮`, `${MODEL.horizon}-ны таамаг (${MODEL.base_period || ((+String(MODEL.horizon).slice(0, 4) - 1) + String(MODEL.horizon).slice(4))} сарын дундаж ${fmt(MODEL.usd_base, 0)}₮-өөс ${why(sgn(MODEL.forecast_pct, 1) + "%", {t: "Ханшийн таамаг суурь үеэс хэдэн хувь вэ", k: "yoy", cur: MODEL.forecast_usd, prev: MODEL.usd_base, per: MODEL.horizon + " (таамаг)", pper: (MODEL.base_period || "суурь") + " сарын дундаж", u: "₮", src: "Монголбанкны ханш + сайтын загвар (model.json)"})})`],   // суурь → таамаг
-  [`${fmt(MODEL.low_usd)}–${fmt(MODEL.high_usd)}₮`, `Хүрээ (± түүхэн алдаа ${fmt(MODEL.rmse_pct, 1)}%)`],
+  [`${fmt(MODEL.low_usd)}–${fmt(MODEL.high_usd)}₮`, `Хүрээ ≈${fxBand(1).p}% магадлалтай (± түүхэн алдаа ${fmt(MODEL.rmse_pct, 1)}%)`],   // R17-5: хүрээний магадлалыг тодорхой бичнэ (хичээл, толь ижил)
   [`${MODEL.index > 0 ? "+" : ""}${fmt(MODEL.index, 2)}`, "Загварын индекс (+ = төгрөгт сайн)"],
   [`${fmt(mrow["чиглэл_зөв_%"], 0)}%`, `Чиглэл зөв таасан · алдаа ${fmt(mrow["RMSE_%"], 1)}% (загвар), чиг ${fmt(drow["RMSE_%"], 1)}%`],
 ];
@@ -3221,6 +3229,19 @@ document.querySelector('.tab[data-p="ex"]').addEventListener("click", async () =
 // ===== 15. СУРАХ ТАБ: хичээл (амьд тоотой), нэр томьёо, танилцуулга =====
 // ======================================================================
 const GLOSS = /*GLOSS*/[];                                                 // data/glossary.json
+// R17-3/4/5: толийн жишээ тоог хуучин хатуу бичвэрээс биш, сайтын өгөгдлөөс (AN, MODEL) — Ханш, Үнэ, Улсын санхүү табтай нэг тоо
+(() => {
+  const F = AN?.fuel || {}, B1 = fxBand(1), B2 = fxBand(2);                // АИ-92 загвар, ханшийн ±1/±2 алдааны хүрээ
+  const gx = re => GLOSS.find(g => re.test(g.t));                           // нэр томьёог нэрээр нь олно
+  const pt = gx(/^Нэвтрүүлэлт|^Дамжих нөлөө/);                              // R17-4: «Үнэ» табын нэрээр нэг болгоно
+  if (pt && F.beta != null) Object.assign(pt, {t: "Дамжих нөлөө", m: `Жишээ: Brent×ханш (Brent төгрөгөөр) 10% өсөхөд АИ-92 ойролцоогоор ${fmt(F.beta * 10, 1)}% өсдөг (β ${fmt(F.beta, 2)}, ${F.lag} сарын дараа) — учир нь жижиглэнгийн үнэд татвар, тээвэр, ашиг зэрэг нефтээс хамааралгүй хэсэг их. Brent хэвээр, ханш л өсөхөд ч үнэ өснө.`, f: "Үнийн өөрчлөлт % ≈ β × (Brent×ханш)-ийн өөрчлөлт %"});   // R17-4: «Үнэ» табын β, томьёо
+  const r2 = gx(/^R²/);                                                      // R17-4: R²-ийн жишээ ч Brent×ханш
+  if (r2 && F.r2 != null) r2.m = `R² ${fmt(F.r2, 2)} гэдэг нь АИ-92 үнийн хэлбэлзлийн ${fmt(F.r2 * 100)}%-ийг Brent×ханш тайлбарлана, үлдсэн ${fmt(100 - F.r2 * 100)}% нь бусад хүчин зүйл (засгийн газрын шийдвэр, татвар, нийлүүлэлт).`;   // R17-4: AN.fuel.r2-оос
+  const rm = gx(/^RMSE/);                                                    // R17-5: ханшийн хүрээ Ханш табынхтай ижил
+  if (rm && MODEL) rm.m = `Ханшийн загварын RMSE ${fmt(MODEL.rmse_pct, 1)}% бол таамаг ${fmt(MODEL.forecast_usd)}₮ үед бодит ханш ≈${B1.p}% магадлалтай ${fmt(B1.lo)}–${fmt(B1.hi)}₮-ийн хооронд (Ханш таб, ± 1 алдаа), ≈${B2.p}% магадлалтай ${fmt(B2.lo)}–${fmt(B2.hi)}₮ (± 2 алдаа) байна гэсэн үг.`;   // R17-5: fxBand (MODEL)
+  const bt = gx(/^Төсөв ба тэнцэл/);                                         // R17-3: алдагдлыг зөвхөн зээлээр нөхдөггүй
+  if (bt) bt.m = bt.m.replace("зээл авах эсвэл бонд гаргаж нөхнө.", "зээл авах, бонд гаргах эсвэл дансны мөнгө, сангийн хуримтлалаасаа гаргаж нөхнө. Өр нь шинэ зээл + ханшийн нөлөөгөөр өөрчлөгдөнө («Улсын санхүү» таб).");   // R17-3: «Улсын санхүү» табын үгээр
+})();
 const TG = /*TG*/{};
 const TGUIDE = /*TGUIDE*/{};                                                // data/tender_guide.json (гарын авлага)
 const TLATEST = /*TLATEST*/{};
@@ -3242,6 +3263,11 @@ function lessons() {
   const F = AN?.fuel || {}, Dz = AN?.diesel || {}, S = AN?.state || {}, P = AN?.policy || {};
   const r25 = (S.rows || []).find(r => r.year === S.fy) || {};             // сүүлийн бүтэн жил (харьцаанууд мөрөнд нь)
   const rat = r25;
+  const fh = (AN?.state?.fin_hist || []).find(x => +x.year === +S.fy && x.q === 4);   // R17-3: «Улсын санхүү» табын дэвтэр (stLedger)-тэй ижил мөр
+  const d0 = (S.debt_pc || []).find(x => +x.year === +S.fy - 1)?.debt;     // R17-3: өмнөх оны эцсийн өр (тэрбум ₮)
+  const tz = v => fmt(Math.abs(v) / 1000, 2), sz = v => v < 0 ? "−" : "+"; // R17-3: тэрбум → их наяд, тэмдэг (stLedger-ийн адил)
+  const fbN = fh ? Math.min(Math.max(fh.net_borrow, 0), fh.deficit) : 0, fbO = fh ? fh.deficit - fh.net_borrow : 0;   // R17-3: зээлээр нөхсөн, хадгаламж/сангаас нөхсөн (сөрөг = илүү зээлсэн)
+  const finP = fh && fh.deficit > 0 ? `<p><b>${fh.year}: алдагдал ≠ өрийн өсөлт.</b> Алдагдал <b>${tz(fh.deficit)}</b> = шинэ зээл <b>${tz(fbN)}</b>${fbO > 0.5 ? ` + дансны мөнгө, сангийн хуримтлалаас <b>${tz(fbO)}</b>` : ""} их наяд ₮${fbO < -0.5 ? ` (алдагдлаас ${tz(-fbO)}-аар илүү зээлсэн)` : ""}. Харин өр: ${d0 != null ? `${tz(d0)} ${sz(fh.net_borrow)} ${tz(fh.net_borrow)} (шинэ зээл) ${sz(fh.fx_reval || 0)} ${tz(fh.fx_reval || 0)} (ханшийн нөлөө: доллар ${fmt(fh.fx0)} → ${fmt(fh.fx1)}₮) = <b>${tz(d0 + fh.d_debt)}</b> их наяд ₮ — ${sz(fh.d_debt)}${tz(fh.d_debt)}-аар өөрчлөгдсөн` : `${sz(fh.d_debt)}${tz(fh.d_debt)} их наяд ₮-өөр өөрчлөгдсөн`}.</p>` : "";   // R17-3: «Улсын санхүү»-гийн А/Б дэвтрийг өгөгдлөөс давтана
   return [
     {l: 1, t: "Эдийн засгийн 3 гол тоо: ДНБ, инфляц, ханш", s: "Эдгээр гурав хоорондоо хэрхэн холбогддогийг ойлговол мэдээг уншиж чадна.",
      f: "Ханш ↑ = Импортын үнэ ↑ = Инфляц ↑ = Бодлогын хүү ↑",
@@ -3250,27 +3276,28 @@ function lessons() {
     {l: 1, t: "Инфляц таны халаасанд", s: "Цалин 10% өсөөд үнэ 14% өсвөл та бодитоор ядуурсан.",
      f: "Бодит цалингийн өсөлт ≈ Цалингийн өсөлт − Инфляц",
      b: `<p>Хадгаламжийн хүү инфляцаас бага бол мөнгө тань бодитоор хорогдоно. Тиймээс хүмүүс инфляц өндөр үед байр, алт, валют зэрэг «үнэ цэнээ хадгалах» хөрөнгө рүү шилждэг.</p><p>Аль бараа хамгийн хурдан үнэтэй болж байгааг «🛒 Үнэ» табаас харна.</p>`, go: "prices"},
-    {l: 1, t: "Улсын төсөв = том гэр бүлийн төсөв", s: "Орлогоосоо их зарцуулбал зээл авна, зээл нь өр болно.",
-     f: "Орлого − Зарлага = Тэнцэл → Алдагдал = Шинэ өр",
-     b: `<p>${S.fy || ""} онд улс <b>${fmt(r25.revenue / 1e6, 1)} их наяд</b>₮ <b>тэнцвэржүүлсэн</b> орлого олж (сангуудад хуримтлуулсныг оруулбал нийт орлого илүү — «Төр» таб), <b>${fmt(r25.expenditure / 1e6, 1)} их наяд</b>₮ зарцуулсан. Засгийн газрын өр ${S.fy || ""} оны эцэст ДНБ-ий <b>${fmt(rat.debt_gdp, 1)}%</b> (хуулийн хязгаар 50%).</p><p>Өрийн хүүнд орлогынхоо <b>${fmt(rat.int_rev, 1)}%</b>-ийг зарцуулж байна — энэ мөнгө сургууль, эмнэлэгт очих боломжгүй.</p>`, go: "state"},
+    {l: 1, t: "Улсын төсөв = том гэр бүлийн төсөв", s: "Орлогоосоо их зарцуулбал зээл авна эсвэл хадгаламжаасаа гаргана; өрийг ханш ч өөрчилнө.",   // R17-3: алдагдал зөвхөн зээлээр нөхөгддөггүй
+     f: "Орлого − Зарлага = Тэнцэл · Алдагдал = Шинэ зээл + Хадгаламж, сангаас гаргасан · Өрийн өөрчлөлт = Шинэ зээл (цэвэр) + Ханшийн нөлөө",   // R17-3: «Улсын санхүү» табын томьёотой ижил
+     b: `<p>${S.fy || ""} онд улс <b>${fmt(r25.revenue / 1e6, 1)} их наяд</b>₮ <b>тэнцвэржүүлсэн</b> орлого олж (сангуудад хуримтлуулсныг оруулбал нийт орлого илүү — «Төр» таб), <b>${fmt(r25.expenditure / 1e6, 1)} их наяд</b>₮ зарцуулсан.</p>${finP}<p>Засгийн газрын өр ${S.fy || ""} оны эцэст ДНБ-ий <b>${fmt(rat.debt_gdp, 1)}%</b> (хуулийн хязгаар 50%).</p><p>Өрийн хүүнд орлогынхоо <b>${fmt(rat.int_rev, 1)}%</b>-ийг зарцуулж байна — энэ мөнгө сургууль, эмнэлэгт очих боломжгүй.</p>`, go: "state"},
     {l: 2, t: "Бензиний үнэ хэрхэн тогтдог вэ?", s: "Хилийн үнэ + тээвэр + татвар + ашиг = колонкийн үнэ.",
      f: "Жижиглэн ₮/л = (Хилийн үнэ $/т × Ханш ÷ л/т + Тээвэр, ашиг + Онцгой албан татвар) × 1.1 (НӨАТ)",
      b: `<p>1 тонн бензин ≈ 1,316 л (нягт 0.760, АМГТГ), дизель ≈ 1,190 л. Хилийн үнийг гаалийн импортын мэдээгээр тооцдог (импортын $ ÷ тонн).</p>
          <p>Одоо АИ-92: <b>${fmt(F.now)}₮</b> (${esc(F.now_since || "")}), дизель: <b>${fmt(Dz.now)}₮</b>. Дизелийн хилийн үнэ ${esc(Dz.border_last_t || "")}: <b>${fmt(Dz.border_last)} $/т</b> (хэвийн үеийн нэмэгдэл ${fmt(Dz.prem_norm)} $/т, одоо ${fmt(Dz.prem_crisis)} $/т).</p>
          <p>Засгийн газар татвараа бууруулж, эсвэл импортлогчидтой тохиролцож үнийг барьж болно — гэхдээ хилийн үнэ өндөр хэвээр бол импортлогч алдагдалд орж нийлүүлэлт тасрах эрсдэлтэй.</p>`, go: "prices"},
-    {l: 2, t: "Дэлхийн үнэ Монголд хэдэн сарын дараа мэдрэгддэг вэ?", s: `Brent өөрчлөгдөхөд АИ-92 ~${F.lag ?? "—"} сар, дизель ~${Dz.reg?.lag ?? "—"} сарын дараа хөдөлдөг.`,
-     f: `АИ-92 % ≈ ${fmt(F.beta, 2)} × Brent % (${F.lag ?? "—"} сарын дараа) · Дизель % ≈ ${fmt(Dz.reg?.beta, 2)} × Brent % (${Dz.reg?.lag ?? "—"} сар)`,
+    {l: 2, t: "Дэлхийн үнэ Монголд хэдэн сарын дараа мэдрэгддэг вэ?", s: `Brent×ханш (Brent төгрөгөөр) өөрчлөгдөхөд АИ-92 ~${F.lag ?? "—"} сар, дизель ~${Dz.reg?.lag ?? "—"} сарын дараа хөдөлдөг.`,   // R17-4: «Үнэ» табын адил Brent×ханш
+     f: `АИ-92 % ≈ ${fmt(F.beta, 2)} × (Brent×ханш) % (${F.lag ?? "—"} сарын дараа) · Дизель % ≈ ${fmt(Dz.reg?.beta, 2)} × (Brent×ханш) % (${Dz.reg?.lag ?? "—"} сар)`,   // R17-4: β = дамжих нөлөө (analysis.py: Brent төгрөгөөр)
      b: `<p>Яагаад шууд биш вэ? Гэрээний үнэ сар бүр тохирогддог, агуулахад хуучин үнээр авсан нөөц байдаг, тээвэрт 2–4 долоо хоног ордог, засгийн газар үнийг барьдаг.</p>
-         <p>${fccTxt(false)}; Brent 10% өсөхөд ≈<b>${sgn(fcc()?.brent10, 1)} пп</b> (шатахуун тээвэр, хүнсний үнээр дамжина). Графикийн «хоцрогдлоор шилжүүлэх» товчийг дарж өөрөө шалгаарай.</p>`, go: "prices"},
+         <p><b>Brent×ханш</b> = Brent-ийн долларын үнэ × ханш, өөрөөр хэлбэл Brent төгрөгөөр. Тиймээс Brent хэвээр байхад ханш л өсөхөд ч бензин үнэтэй болно. Тоо <b>${fmt(F.beta, 2)}</b>-ийг «🛒 Үнэ» табад <b>дамжих нөлөө</b> гэж бичсэн. Жишээ: Brent +10%, ханш ${sgn(MODEL.forecast_pct, 1)}% (Ханш табын таамаг) → Brent×ханш (1.10 × ${fmt(1 + MODEL.forecast_pct / 100, 3)} − 1) = <b>${sgn((1.1 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> → АИ-92 ≈ ${fmt(F.beta, 2)} × ${fmt((1.1 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)} = <b>${sgn(F.beta * (1.1 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b>; зөвхөн ханш ${sgn(MODEL.forecast_pct, 1)}% бол ≈${sgn(F.beta * MODEL.forecast_pct, 1)}%.</p>   <!-- R17-4: ханшийн нөлөөг тоогоор (F.beta, MODEL.forecast_pct) -->
+         <p>${fccTxt(false)}; Brent×ханш 10% өсөхөд (ханш тогтмол бол Brent 10%) ≈<b>${sgn(fcc()?.brent10, 1)} пп</b> (шатахуун тээвэр, хүнсний үнээр дамжина). Графикийн «хоцрогдлоор шилжүүлэх» товчийг дарж өөрөө шалгаарай.</p>`, go: "prices"},   // R17-4: brent10 нь Brent×ханшийн β-гаас
     {l: 2, t: "Бодлогын хүү яагаад өсдөг/буурдаг вэ?", s: "Инфляц зорилтоос дээш бол Монголбанк хүүгээ өсгөнө.",
      f: "Тейлорын дүрэм: Хүү = 2 + Инфляц + 0.5 × (Инфляц − 6)",
      b: `<p>Монголбанкны инфляцын зорилт 6% (±2). Одоогийн бодлогын хүү <b>${fmt(P.current, 1)}%</b>, Тейлорын дүрмээр «байх ёстой» хүү <b>${fmt(P.taylor, 1)}%</b>.</p><p>Хүү өсөх нь зээлдэгчдэд муу, хадгаламж эзэмшигчдэд сайн. Хэрэв та зээл авах гэж байгаа бол хүүгийн чиглэлийг «🎲 Магадлал, хүү» табаас хараарай.</p>`, go: "prob"},
     {l: 3, t: "Таамаг ба магадлалыг унших", s: "Таамаг = нэг тоо биш, боломжит хүрээ.",
-     f: "Хүрээ ≈ Таамаг × (1 ± 2 × RMSE) → 95% магадлал",
-     b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (backtest): дундаж алдаа (RMSE) ~${fmt(MODEL.rmse_pct, 0)}%. Тиймээс «ханш ${fmt(MODEL.forecast_usd)}₮ болно» гэхээс илүү «${fmt(Math.round(MODEL.forecast_usd * (1 - 2 * MODEL.rmse_pct / 100) / 100) * 100)}–${fmt(Math.round(MODEL.forecast_usd * (1 + 2 * MODEL.rmse_pct / 100) / 100) * 100)}₮-ийн хооронд байх магадлал 95%» гэж унших нь зөв.</p><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
+     f: `Хүрээ = Одоогийн ханш × (1 + (Таамаг % ± k × RMSE %) ÷ 100) · k = 1 → ≈${fxBand(1).p}% · k = 2 → ≈${fxBand(2).p}%`,   // R17-5: Ханш табын томьёо (model.py), магадлалын шошготой
+     b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (backtest): дундаж алдаа (RMSE) ${fmt(MODEL.rmse_pct, 1)}%. Тиймээс «ханш ${fmt(MODEL.forecast_usd)}₮ болно» гэхээс илүү «<b>${fmt(fxBand(1).lo)}–${fmt(fxBand(1).hi)}₮</b>-ийн хооронд байх магадлал ≈${fxBand(1).p}%» (Ханш табын хүрээ, ± 1 алдаа) гэж унших нь зөв. Илүү болгоомжтой төлөвлөхөд ± 2 алдаа: ${fmt(fxBand(2).lo)}–${fmt(fxBand(2).hi)}₮ ≈${fxBand(2).p}%.</p>   <!-- R17-5: хүрээ fxBand (MODEL)-аас — Ханш таб, толь ижил --><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
     {l: 3, t: "Регресс, β, R², хоцрогдлыг унших", s: "β = хэр хүчтэй нөлөөлөх, R² = хэр найдвартай, lag = хэзээ.",
      f: "Y(t) = α + β × X(t − lag) + алдаа",
-     b: `<p>Жишээ: АИ-92 β ${fmt(F.beta, 2)}, R² ${fmt(F.r2, 2)}. Brent-ийн нөлөө бодитой ч үнийн хэлбэлзлийн ${fmt((F.r2 || 0) * 100)}%-ийг л тайлбарлана — үлдсэн нь ханш, засгийн газрын шийдвэр, нийлүүлэлт.</p><p>R² бага загварт хэт итгэж болохгүй: чиглэлийг харуулна, яг тоог биш.</p>`, go: "docs"},
+     b: `<p>Жишээ: АИ-92 β ${fmt(F.beta, 2)}, R² ${fmt(F.r2, 2)}. Brent×ханшийн нөлөө бодитой ч үнийн хэлбэлзлийн ${fmt((F.r2 || 0) * 100)}%-ийг л тайлбарлана — үлдсэн нь засгийн газрын шийдвэр, татвар, нийлүүлэлт.</p>   <!-- R17-4: X = Brent×ханш тул ханш «үлдсэн»-д орохгүй --><p>R² бага загварт хэт итгэж болохгүй: чиглэлийг харуулна, яг тоог биш.</p>`, go: "docs"},
     {l: 3, t: "Өр тогтвортой юу? (r − g)", s: "Өрийн хүү өсөлтөөс бага бол өр/ДНБ аяндаа буурна.",
      f: "Δ(Өр/ДНБ) ≈ (r − g) × Өр/ДНБ − Анхдагч тэнцэл/ДНБ",
      b: `<p>Монголын нэрлэсэн ДНБ өндөр инфляцаас болж хурдан өсдөг тул өр/ДНБ буурсан мэт харагддаг. Гэвч долларын өр нь ханш суларвал ₮-өөр өсдөг — энэ бол нуугдмал эрсдэл.</p><p>«🇲🇳 Улсын санхүү» табын жил сонгогчоор ирэх жилийн батлагдсан төсвийг харж, алдагдал хуулийн 2%-ийн хязгаараас давж байгаа эсэхийг шалгаарай.</p>`, go: "state"},
@@ -3738,6 +3765,7 @@ const MP_KEYS = [["assets", "Хөрөнгө"], ["income", "Орлого"], ["ass
 function renderMps() {
   const M = MPS.members || []; if (!M.length) { $("mp-sub").textContent = "Өгөгдөл хараахан ороогүй."; return; }
   $("mp-sub").textContent = `${M.length} гишүүн · ${MPS.source} · шинэчилсэн ${MPS.updated} · мэдүүлэг жилд 1 удаа`;
+  $("mp-pat").innerHTML = (MPS.drop_pattern || []).filter(d => d.note).map(d => `<div class="box wrn tight u-f13">⚠ ${esc(d.note)}</div>`).join("");   // хэв маягийн тэмдэглэл (өгөгдлийн инженерийн бичсэн баримт) нэг удаа
   const P = {}; M.forEach(m => P[m.party || "?"] = (P[m.party || "?"] || 0) + 1);   // нам бүрийн тоо
   $("mp-party").innerHTML = [["", `Бүгд ${M.length}`], ...Object.entries(P).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, `${k} ${v}`])]
     .map(([k, l]) => `<button class="chip${k === MP_P ? " on" : ""}" data-mp="${esc(k)}">${k ? `<span style="color:${PCOL[k] || "#999"}">●</span> ` : ""}${esc(l)}</button>`).join("");
@@ -3746,7 +3774,7 @@ function renderMps() {
   $("mp-sort").innerHTML = `<span class="lbl">Эрэмбэ:</span>` + MP_KEYS.map(([k, l]) => `<button class="chip${k === MP_S ? " on" : ""}" data-ms="${k}">${l}</button>`).join("") +
     `<button class="chip" id="mp-dir" title="Чиглэл солих" style="border-color:var(--acc);color:var(--acc);font-weight:600">${isName ? (MP_D < 0 ? "А → Я" : "Я → А") : (MP_D < 0 ? "↓ Ихээс бага" : "↑ Багаас их")}</button>`;
   const q = ($("mp-q").value || "").toLowerCase();
-  const odd = m => m.flags?.length > 0;                                            // олон жилийн мэдүүлэг 20×-ээс их зөрсөн
+  const odd = m => !!m.last_unit_suspect;                                          // зөвхөн сүүлийн оны гол дүн (хөрөнгө) нэгжийн сэжигтэй бол төгсгөлд, ⚠
   const get = m => MP_S === "loans" ? mpLoans(m) : m[MP_S];
   const L = M.filter(m => (!MP_P || m.party === MP_P) && (!q || (m.name + " " + (m.constituency || "")).toLowerCase().includes(q)))
     .sort((a, b) => {
@@ -3759,15 +3787,16 @@ function renderMps() {
   const LS = L.slice(0, MP_N);                                                      // эхний MP_N гишүүнийг л зурна
   $("mp-list").innerHTML = `<p class="sub">${L.length} гишүүнээс ${LS.length}-г харуулж байна</p>` + LS.map((m, i) => {
     const o = odd(m), pc = PCOL[m.party] || "#999";
-    const yrs = (m.years || []).map(y => `<tr${y.unit_suspect ? ' style="opacity:.6"' : ""}><td>${y.year}${y.unit_suspect ? " ⚠" : ""}</td><td>${mpAmt(y.assets)}</td><td>${mpAmt((y.income_own || 0) + (y.income_family || 0))}</td><td>${mpAmt(y.loans)}</td></tr>`).join("");
+    const yrs = (m.years || []).map(y => `<tr><td>${y.year}${y.unit_suspect ? " ⚠" : ""}</td><td>${mpAmt(y.assets)}</td><td>${mpAmt((y.income_own || 0) + (y.income_family || 0))}</td><td>${mpAmt(y.loans)}</td></tr>`).join("");   // сэжигтэй оныг бүдгэрүүлэхгүй (тодрол 4.5:1 алдагдана) — «⚠» тэмдэг хангалттай
     // Нэрийн үсэг: «Сандаг Бямбацогт» → «СБ» (овог + нэрийн эхний үсэг)
     const ini = (m.name || "?").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
     return `<div class="mp" style="--pc:${pc};--pct:${inkOn(pc)}"><div class="rk">${i + 1}</div>
       <a class="av" href="${safeHref(m.profile)}" target="_blank" rel="noopener" title="parliament.mn дээрх албан ёсны зураг, танилцуулга">${esc(ini)}</a><div>
       <div class="nm"><a href="#" data-mpd="${m.id}" style="color:inherit">${esc(m.name)}</a></div>
       <div class="meta">${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) : "намын жагсаалт"}${m.last_year ? " · " + m.last_year + " оны мэдүүлэг" : " · мэдүүлэг олдсонгүй"}${o ? " · ⚠ нэгж шалгах" : ""}</div>
-      <div class="nums"><div><div class="k">Хөрөнгө</div><div class="v">${mpAmt(m.assets)}${chg(m.assets_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.assets || 0) / mxA * 100)}%"></i></div></div>
+      <div class="nums"><div><div class="k">Хөрөнгө</div><div class="v">${o ? "— ⚠ шалгах" : mpAmt(m.assets) + chg(m.assets_chg)}</div>${o && (m.years || []).at(-1)?.value_if_thousand != null ? `<div class="sub u-sm">сэжигтэй мөрийг мянгад хуваавал ≈ ${mpAmt(m.years.at(-1).value_if_thousand)}</div>` : ""}<div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.assets || 0) / mxA * 100)}%"></i></div></div>   <!-- сэжигтэй гол дүнгийн оронд «— ⚠ шалгах» + мянгад хуваасан ойролцоо -->
         <div><div class="k">Орлого (гэр бүлийн хамт)</div><div class="v">${mpAmt(m.income)}${chg(m.income_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.income || 0) / mxI * 100)}%"></i></div></div></div>
+      ${m.drop_reason ? `<div class="sub u-sm">Буурлтын гол нь: «${esc(m.drop_reason.label)}» ${mpAmt(m.drop_reason.from)} → ${mpAmt(m.drop_reason.to)} (${m.drop_reason.prev_year}→${m.drop_reason.year})</div>` : ""}   <!-- хөрөнгө буурсан бол аль мөрөөс голлон буурсныг (drop_reason) -->
       <button class="pl" type="button" data-mpd="${m.id}" style="cursor:pointer;background:var(--card);font:inherit;font-size:12px">📋 Дэлгэрэнгүй профайл</button> <a class="pl" href="${safeHref(m.profile)}" target="_blank" rel="noopener">👤 Зураг — parliament.mn ↗</a></div>
       <details><summary>Он бүрээр, эх сурвалж</summary>
         ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
@@ -3815,11 +3844,11 @@ function mpProfile(id) {
   h += `<h3>📊 Нийт хөрөнгө жилээр</h3><div style="display:flex;align-items:flex-end;gap:8px;height:150px;margin:8px 0 4px">${Y.map(y => `<div style="flex:1;text-align:center;font-size:11.5px;color:var(--mut)"><div style="font-weight:600;color:var(--ink)">${mpAmt(y.assets)}</div><div style="height:${Math.max(3, y.assets / mx * 110)}px;background:var(--good);opacity:${y.unit_suspect ? .35 : .85};border-radius:6px 6px 0 0;margin-top:3px"></div>${y.year}</div>`).join("")}</div>`;   // багана ногоон: намын улаан өнгө «муу» гэж ойлгогдохоос сэргийлэв
   // 6) Задаргаа: ангилал × он
   const R = [["Албан тушаал", y => `<span class="sub">${esc(y.position || "")}</span>`], ["Өөрийн орлого", y => mpAmt(y.income_own)], ["Гэр бүлийн орлого", y => mpAmt(y.income_family)],
-    ["Үл хөдлөх (барилга)", y => mpAmt(y.buildings) + (y.buildings_n ? ` <span class="sub">· ${y.buildings_n} ш</span>` : "")], ["Тээврийн хэрэгсэл", y => mpAmt(y.transport)], ["Газар", y => mpAmt(y.land)],
-    ["Хадгаламж", y => mpAmt(y.savings)], ["Авлага", y => mpAmt(y.receivables)], ["Хувьцаа, зөвшөөрөл, бусад", y => mpAmt(y.other)], ["<b>Нийт хөрөнгө</b>", y => `<b>${mpAmt(y.assets)}</b>`],
+    ["Үл хөдлөх (барилга)", y => mpAmt(y.buildings) + (y.buildings_n ? ` <span class="sub">· ${y.buildings_n} ш</span>` : ""), "buildings"], ["Тээврийн хэрэгсэл", y => mpAmt(y.transport), "transport"], ["Газар", y => mpAmt(y.land), "land"],
+    ["Хадгаламж", y => mpAmt(y.savings), "savings"], ["Авлага", y => mpAmt(y.receivables), "receivables"], ["Хувьцаа, зөвшөөрөл, бусад", y => mpAmt(y.other), "other"], ["<b>Нийт хөрөнгө</b>", y => `<b>${mpAmt(y.assets)}</b>`],
     ["Зээл (өр)", y => mpAmt(y.loans || 0)], ["Бэлэг", y => mpAmt(y.gift || 0)]];
   h += `<h3>🧾 Задаргаа</h3><div style="overflow-x:auto"><table class="ttb"><tr><th>Үзүүлэлт</th>${Y.map(y => `<th>${y.year}${y.unit_suspect ? " ⚠" : ""}</th>`).join("")}</tr>
-    ${R.map(([k, f]) => `<tr><td>${k}</td>${Y.map(y => `<td>${f(y)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+    ${R.map(([k, f, rk]) => `<tr><td>${k}</td>${Y.map(y => `<td>${f(y)}${rk && (y.suspect_rows || []).some(r => r.row === rk) ? ' <span title="нэгжийн алдаа байж болзошгүй (бусад жилээс олон дахин зөрсөн)">⚠</span>' : ""}</td>`).join("")}</tr>`).join("")}</table></div>`;   // ⚠ = тухайн оны сэжигтэй мөр (suspect_rows)
   // 7) Сүүлийн оны жагсаалтууд (гишүүний өөрийн бичсэнээр)
   const li = (t, v, x = "") => v ? `<p><b>${t} (${last.year}):</b> ${esc(v)}${x}</p>` : "";   // x = мөрийн төгсгөлийн нэмэлт тайлбар (HTML)
   const lnPriv = /хувь хүн \(\d+\)/.test(last.lenders || "") ? ` <span class="sub">(хувь хүний нэрийг нууцлав)</span>` : "";   // дүрэм 4: хувь хүний нэрийг нуусан бол тэмдэглэнэ

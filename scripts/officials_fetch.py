@@ -8,8 +8,11 @@
 
 Дүрэм (буруутгахгүй, зөвхөн тоо):
   • Мэдүүлэг бол буруутгал биш; өөрчлөлтийн шалтгааныг (өв, худалдаа, цалин) эх мэдүүлгээс шалгана.
-  • Жилийн нийт дүн бусад жилээсээ 20 дахинаас их зөрвөл нэгжийн (мянган ₮ / ₮) алдаа гэж тэмдэглэж,
-    харьцуулалтад оруулахгүй.
+  • Мөр бүрийг (барилга, тээвэр, газар, хадгаламж, авлага, бусад) тухайн гишүүний бусад онуудтай нь харьцуулна:
+    нэг мөрийн утга бусад жилийнхээсээ 300 дахинаас их үсэрвэл ТОМ талын оныг «⚠ нэгж шалгах» гэж тэмдэглэж,
+    харьцуулалтад оруулахгүй (≈1000× буюу 300–3000 бол «мянган ₮ / ₮» алдаа байж болзошгүй → value_if_thousand).
+  • Хөрөнгө 30%-иас их буурч, буурлтын 70%+ нь нэг мөрөөс бол drop_reason-д тэр мөрийг бичнэ (баримт, дүгнэлт биш).
+  • `python3 scripts/officials_fetch.py --offline` — сүлжээгүйгээр одоо байгаа data/officials.json-ийг дахин тэмдэглэнэ.
   • 50 сая ₮-өөс бага суурьтай өөрчлөлтийн хувийг харуулахгүй; 500%-иас их бол «500%+».
   • Гишүүдийн зургийг татахгүй, хадгалахгүй.
 """
@@ -34,6 +37,11 @@ XAC_PAGE = "https://xacxom.iaac.mn/xacxom/{}"
 XAC_SEARCH = "https://xacxom.iaac.mn/api/public/xacxom/search"
 PAUSE = 2.5                                        # хүсэлт хооронд (эелдэг)
 UNIT_GAP, MIN_CMP, MIN_BASE, PCT_CAP = 20, 10_000_000, 50_000_000, 500
+ROW_GAP, ROW_MIN, K_LO, K_HI = 300, 1_000_000_000, 300, 3000   # мөрийн үсрэлт ≥300×, том тал ≥1 тэрбум ₮; 300–3000× = «мянга дахин» муж
+DROP_MIN, DROP_SHARE = 30, 0.70                                  # ≥30% буурсан, нэг мөр буурлтын ≥70%-ийг тайлбарлавал drop_reason
+PARTS = [("buildings", "Барилга, байр"), ("transport", "Тээврийн хэрэгсэл"), ("land", "Газар"),   # мөрийн түлхүүр → картын нэр (template-тэй ижил)
+         ("savings", "Хадгаламж"), ("receivables", "Авлага"), ("other", "Хувьцаа, зөвшөөрөл, бусад")]   # 6 мөр
+LABEL = dict(PARTS)                                              # түлхүүр → монгол нэр
 
 S = requests.Session(); S.headers.update(UA)
 def get(url, **kw):
@@ -92,20 +100,112 @@ def declarations(xid):
         }
     return [by[y] for y in sorted(by)]
 
-def suspect_years(rows):
-    """Бусад жилээсээ 20×-ээс их зөрсөн нийт дүнтэй он (нэгжийн алдаа байж болзошгүй)."""
-    v = [(r["year"], r["assets"]) for r in rows if r["assets"] and r["assets"] >= MIN_CMP]
-    if len(v) < 2: return set()
-    t = sorted(a for _, a in v)
-    if len(v) == 2: return {y for y, _ in v} if t[1] > t[0] * UNIT_GAP else set()
-    med = statistics.median(t)
-    return {y for y, a in v if a > med * UNIT_GAP or a < med / UNIT_GAP}
+def suspect_rows(rows):
+    """Мөр бүрээр: нэг мөрийн утгууд ≥300×-ийн цоорхойгоор хоёр бүлэгт хуваагдвал ТОМ бүлгийн онуудыг тэмдэглэнэ.
+    Буцаах: {он: [{row, label, value, ref, ratio, value_if_thousand?}]} — ref = жижиг (хэвийн) бүлгийн медиан."""
+    out = {}                                                     # он → сэжигтэй мөрүүд
+    for key, label in PARTS:                                     # мөр бүрийг тусад нь шалгана
+        v = sorted((r.get(key), r["year"]) for r in rows if (r.get(key) or 0) > 0)   # 0/хоосныг харьцуулахгүй (суурь алга)
+        if len(v) < 2: continue                                  # харьцуулах он алга
+        cut = next((i for i in range(1, len(v)) if v[i][0] >= v[i - 1][0] * ROW_GAP), None)   # эхний ≥300× цоорхой
+        if cut is None or v[cut][0] < ROW_MIN: continue          # цоорхой алга эсвэл том тал нь жижиг дүн
+        ref = statistics.median(a for a, _ in v[:cut])           # хэвийн (жижиг) бүлгийн медиан
+        for a, y in v[cut:]:                                     # том бүлгийн он бүр
+            ratio = a / ref                                      # хэдэн дахин их
+            e = {"row": key, "label": label, "value": a, "ref": round(ref), "ratio": round(ratio)}   # баримт: утга, жишиг, харьцаа
+            if K_LO <= ratio <= K_HI: e["value_if_thousand"] = round(a / 1000)   # ≈1000× бол «мянган ₮ гэж бичсэн бол» утга
+            out.setdefault(y, []).append(e)                      # тухайн онд нэмнэ
+    return out                                                   # {он: [мөр]}
+
+def amt(v):                                         # ₮ → «1.23 тэрбум ₮» / «25.0 сая ₮»
+    return f"{v / 1e9:,.2f} тэрбум ₮" if abs(v) >= 1e9 else f"{v / 1e6:,.1f} сая ₮"   # 1 тэрбумаас бага бол сая
+
+def flag_texts(bad):
+    """Сэжигтэй мөр бүрийн тайлбар — ижил мөрийн онуудыг нэг өгүүлбэрт нэгтгэнэ (буруутгалгүй, баримт)."""
+    g = {}                                                       # мөр → [(он, мөрийн мэдээлэл)]
+    for y in sorted(bad):                                        # он бүрээр
+        for e in bad[y]: g.setdefault(e["row"], []).append((y, e))   # мөрөөр бүлэглэнэ
+    out = []                                                     # тайлбарууд
+    for key, ys in g.items():                                    # мөр бүрт нэг өгүүлбэр
+        e0, yrs = ys[0][1], [y for y, _ in ys]                   # эхний мөр, онуудын жагсаалт
+        lo, hi = min(e["ratio"] for _, e in ys), max(e["ratio"] for _, e in ys)   # харьцааны муж
+        vlo, vhi = min(e["value"] for _, e in ys), max(e["value"] for _, e in ys)   # утгын муж
+        yt = f"{yrs[0]} оны" if len(yrs) == 1 else f"{', '.join(map(str, yrs))} онуудын"   # он(ууд)
+        rt = f"{lo:,}" if hi <= lo * 1.01 else f"{lo:,}–{hi:,}"   # харьцаа (1%-иас бага ялгаатай бол нэг тоо)
+        vt = amt(vlo) if vhi <= vlo * 1.01 else f"{amt(vlo)}–{amt(vhi)}"   # утга (1%-иас бага ялгаатай бол нэг тоо)
+        t = f"{yt} «{e0['label']}» мөр бусад жилийнхээсээ {rt} дахин их ({vt} ↔ бусад онд ихэвчлэн {amt(e0['ref'])})"   # харьцаа
+        if all("value_if_thousand" in e for _, e in ys): t += " — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй"   # нэгжийн хувилбар
+        else: t += " — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно"   # 1000×-тэй таарахгүй
+        out.append(t + ". Тиймээс " + ("энэ оныг" if len(yrs) == 1 else "эдгээр оныг") + " харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу.")   # дүгнэлт хийхгүй
+    return out                                                   # картын ⚠ мөрүүд
+
+def drop_reason(prev, cur):
+    """Хөрөнгө ≥30% буурсан бөгөөд нэг мөр буурлтын ≥70%-ийг тайлбарлавал тэр мөрийн баримт."""
+    if not prev or not cur or prev.get("assets") is None or cur.get("assets") is None or prev["assets"] < MIN_BASE: return None   # суурь алга
+    drop = prev["assets"] - cur["assets"]                        # нийт буурсан дүн (₮)
+    if drop <= 0 or drop / prev["assets"] * 100 < DROP_MIN: return None   # 30%-иас бага бол тайлбар хэрэггүй
+    d = {k: (prev.get(k) or 0) - (cur.get(k) or 0) for k, _ in PARTS}   # мөр бүрийн буурсан дүн
+    k = max(d, key=d.get)                                        # хамгийн их буурсан мөр
+    if d[k] / drop < DROP_SHARE: return None                     # нэг мөр голлохгүй бол бичихгүй
+    return {"year": cur["year"], "prev_year": prev["year"], "row": k, "label": LABEL[k],   # аль оноос аль он, аль мөр
+            "from": prev.get(k) or 0, "to": cur.get(k) or 0, "share_of_drop": round(d[k] / drop, 2)}   # >1 бол бусад мөр өссөн
+
+def chg_by_part(prev, cur):
+    """Сүүлийн хоёр харьцуулах оны мөр бүрийн өөрчлөлт (₮)."""
+    if not prev or not cur: return None                          # харьцуулах он алга
+    return {k: (cur.get(k) or 0) - (prev.get(k) or 0) for k, _ in PARTS}   # + өссөн, − буурсан
 
 def change(prev, cur):
     """Өөрчлөлтийн хувь: суурь < 50 сая бол None; 500%-иас их бол 500."""
     if prev is None or cur is None or prev < MIN_BASE: return None
     p = (cur - prev) / prev * 100
     return max(-100, min(PCT_CAP, round(p)))
+
+def annotate(rec, rows):
+    """Гишүүний он бүрийн мөрүүдээс: unit_suspect, suspect_rows, flags, assets/income_chg, drop_reason."""
+    bad = suspect_rows(rows)                                     # {он: [сэжигтэй мөр]}
+    for r in rows:
+        r["unit_suspect"] = r["year"] in bad                     # тухайн он харьцуулалтаас гадуур
+        r.pop("suspect_rows", None); r.pop("value_if_thousand", None)   # хуучин тэмдэглэгээг цэвэрлэнэ (дахин бодох үед)
+        if r["unit_suspect"]:
+            r["suspect_rows"] = bad[r["year"]]                   # аль мөр, хэдэн дахин
+            if all("value_if_thousand" in e for e in bad[r["year"]]):   # бүх сэжигтэй мөр ≈1000× бол
+                r["value_if_thousand"] = r["assets"] - sum(e["value"] - e["value_if_thousand"] for e in bad[r["year"]])   # нийт дүн, мөрийг мянга хуваасан бол
+    last = rows[-1] if rows else None                            # сүүлийн он
+    prev = rows[-2] if len(rows) >= 2 and not rows[-2]["unit_suspect"] else None   # шууд өмнөх он хэвийн бол л харьцуулна (⚠ оныг алгасаж олон жилийн зөрүү үүсгэхгүй)
+    ok = last and not last["unit_suspect"]                       # сүүлийн он хэвийн эсэх
+    inc = lambda r: None if r is None or (r["income_own"] is None and r["income_family"] is None) else (r["income_own"] or 0) + (r["income_family"] or 0)
+    rec.update(years=rows, last_year=last and last["year"], assets=last and last["assets"], income=inc(last),
+               assets_chg=change(prev and prev["assets"], last["assets"]) if ok and prev else None,
+               income_chg=change(inc(prev), inc(last)) if ok and prev else None,
+               chg_base_year=prev["year"] if ok and prev else None,   # ▲▼ аль онтой харьцуулсан
+               chg_by_part=chg_by_part(prev, last) if ok and prev else None,   # мөр бүрийн өөрчлөлт (₮)
+               drop_reason=drop_reason(prev, last) if ok and prev else None,   # буурлтын гол мөр
+               last_unit_suspect=bool(last and last["unit_suspect"]),   # картын гол тоо (сүүлийн он) ⚠ эсэх
+               flags=flag_texts(bad))                            # картын ⚠ тайлбар (мөрөөр нэгтгэсэн)
+    return rec
+
+def drop_pattern(members):
+    """Олон гишүүнд нэг онд нэг мөр голлон буурсан эсэх (маягт/бүртгэлийн өөрчлөлт байж болзошгүй — шалгаагүй)."""
+    c = {}                                                       # (он, мөр) → гишүүний тоо
+    for m in members:
+        d = m.get("drop_reason")
+        if d: c[(d["year"], d["row"])] = c.get((d["year"], d["row"]), 0) + 1   # тоолно
+    return [{"year": y, "row": k, "label": LABEL[k], "n_members": v,   # баримт: хэдэн гишүүн
+             "note": f"{y} онд {v} гишүүний хөрөнгийн буурлтын 70%+ нь «{LABEL[k]}» мөрөөс. Олон гишүүнд нэгэн зэрэг давтагдсан тул мэдүүлгийн маягт/бүртгэлийн аргын өөрчлөлттэй холбоотой байж болзошгүй — АТГ-аас шалгаагүй, дүгнэлт биш."}
+            for (y, k), v in sorted(c.items()) if v >= 5]          # 5+ гишүүнд давтагдвал л
+
+def save(obj):
+    """officials.json бичнэ (drop_pattern-ыг нэмж)."""
+    obj["drop_pattern"] = drop_pattern(obj.get("members") or [])   # олон гишүүний давтагдсан хэв маяг
+    json.dump(obj, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)   # хадгална
+
+def offline():
+    """Сүлжээгүй: одоо байгаа data/officials.json-ийг шинэ дүрмээр дахин тэмдэглэнэ (тоог өөрчлөхгүй)."""
+    d = json.load(open(OUT, encoding="utf-8"))                   # одоогийн өгөгдөл
+    for m in d.get("members") or []: annotate(m, m.get("years") or [])   # гишүүн бүрийг дахин бодно
+    save(d)                                                      # хадгална
+    print("OK offline", len(d.get("members") or []), "гишүүн, ⚠ он", sum(y.get("unit_suspect", False) for m in d["members"] for y in m.get("years") or []))   # тайлан
 
 def main():
     roster = get(ROSTER).get("members") or []
@@ -144,26 +244,17 @@ def main():
             except SystemExit: raise
             except Exception as e: print("ХАСХОМ алдаа", mid, str(e)[:80])
         if not rows: miss += 1
-        bad = suspect_years(rows)
-        for r in rows: r["unit_suspect"] = r["year"] in bad
-        last = rows[-1] if rows else None
-        prev = next((r for r in reversed(rows[:-1]) if not r["unit_suspect"]), None) if rows else None
-        ok = last and not last["unit_suspect"]
-        inc = lambda r: None if r is None or (r["income_own"] is None and r["income_family"] is None) else (r["income_own"] or 0) + (r["income_family"] or 0)
-        rec.update(xacxom=XAC_PAGE.format(xid) if xid else None, years=rows,
-                   last_year=last and last["year"], assets=last and last["assets"], income=inc(last),
-                   assets_chg=change(prev and prev["assets"], last["assets"]) if ok and prev else None,
-                   income_chg=change(inc(prev), inc(last)) if ok and prev else None,
-                   flags=[f"{y} оны нийт дүн бусад жилээсээ {UNIT_GAP} дахинаас их зөрүүтэй: эх мэдүүлэгт нэгжийн (мянган ₮ / ₮) алдаа байж болзошгүй тул харьцуулалтад оруулаагүй. ХАСХОМ-оос шалгана уу." for y in sorted(bad)])
+        annotate(rec, rows)                           # тэмдэглэгээ, өөрчлөлт, drop_reason
+        rec["xacxom"] = XAC_PAGE.format(xid) if xid else None   # ХАСХОМ хуудас
         out.append(rec)
-        print(rec["short"], rec.get("party"), rec["last_year"], rec["assets"], "⚠" if bad else "")
+        print(rec["short"], rec.get("party"), rec["last_year"], rec["assets"], "⚠" if rec["flags"] else "")
     if len(out) < 50:
         sys.exit(f"Гишүүд дутуу ({len(out)}) — хуучин файлыг хэвээр үлдээв")
-    json.dump({"updated": dt.date.today().isoformat(), "count": len(out), "missing": miss,
+    save({"updated": dt.date.today().isoformat(), "count": len(out), "missing": miss,
                "source": "parliament.mn (гишүүд) · Авлигатай тэмцэх газрын ХАСХОМ (xacxom.iaac.mn) мэдүүлэг",
                "note": "Мэдүүлэг бол буруутгал биш. Тоо бүр гишүүний өөрийн гаргасан албан мэдүүлгээс; өөрчлөлтийн шалтгааныг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу.",
-               "members": out}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+               "members": out})
     print("OK", len(out), "гишүүн, мэдүүлэггүй", miss)
 
 if __name__ == "__main__":
-    main()
+    offline() if "--offline" in sys.argv else main()   # --offline: сүлжээгүй дахин тэмдэглэх
