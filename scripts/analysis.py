@@ -42,10 +42,34 @@ except Exception:
     _mx = {}                                                          # файл байхгүй бол хоосон
 SPOT = float(_mx.get("usd") or BASE)                                  # өнөөдрийн USD/MNT (байхгүй бол суурь сарын дундаж)
 SPOT_DATE = _mx.get("date")                                           # ханшийн огноо (жнь 2026-12-23)
+SPOT_FROM = None                                                      # R18-1: энэ ханш хэдний өдрөөс хүчинтэй болсон (Баасан → амралтын өдрүүд)
+# R18-1: өдрийн цуваа (fx_daily.json, Монголбанк) байвал түүнээс өнөөдөр (УБ цаг)-өөс хойш биш хамгийн сүүлийн албан ханшийг авна
+try:
+    _fxu = json.load(open(os.path.join(D, "fx_daily.json"), encoding="utf-8"))["series"]["USD"]   # [[огноо, ханш], ...]
+except Exception:
+    _fxu = []                                                         # файл байхгүй бол macro.json-оор үлдэнэ
+_today = datetime.now(UB).date().isoformat()                          # өнөөдөр, Улаанбаатарын цагаар
+_past = [r for r in _fxu if r[0] <= _today]                           # ирээдүйн огноотой мөрийг (урьдчилан зарласан) хасна
+if _past:
+    SPOT_DATE, SPOT = _past[-1][0], float(_past[-1][1])               # өнөөдөр хүчинтэй албан ханш ба огноо
+    SPOT_FROM = SPOT_DATE                                             # ижил ханш үргэлжилсэн эхний өдрийг хайна
+    for _d, _v in reversed(_past):                                    # хойноос нь урагш
+        if float(_v) != SPOT:
+            break                                                     # өөр ханш таарвал зогсоно
+        SPOT_FROM = _d                                                # ижил ханштай өдөр
+FC_LEVEL = round(BASE * (1 + FC / 100), 1)                            # R18-1: 12 сарын төв таамгийн түвшин (₮), 2 суурьт ижил
 FC_SPOT = round((BASE * (1 + FC / 100) / SPOT - 1) * 100, 2)          # 12 сарын таамаг — өнөөдрийн ханшаас хэдэн %
+_vnote = f"Монголбанкны албан ханш, {SPOT_DATE}-нд хүчинтэй"         # R18-1: ханшийн хүчинтэй өдрийн тайлбар
+if SPOT_FROM and SPOT_FROM != SPOT_DATE:
+    _vnote += f"; {SPOT_FROM}-нээс хойш өөрчлөгдөөгүй"               # ижил ханш хэд хоног үргэлжилсэн
+    if datetime.fromisoformat(SPOT_FROM).weekday() == 4:
+        _vnote += " (Баасан гаригийн ханш амралтын өдрүүдэд үйлчилнэ)"  # Баасан бол амралтын өдрийн тайлбар
 OUT = {"updated": datetime.now(UB).isoformat(timespec="minutes"), "fx_fc_pct": FC,
        # QA: ханшийн таамгийн 2 суурь — «fx_fc_pct» = суурь сарын дунджаас, «fc_pct_spot» = өнөөдрийн ханшаас (холихгүй байх)
-       "fx_spot": {"usd": SPOT, "date": SPOT_DATE, "base": BASE, "base_period": model.get("as_of"), "fc_pct_base": FC, "fc_pct_spot": FC_SPOT}}
+       "fx_spot": {"usd": SPOT, "date": SPOT_DATE, "base": BASE, "base_period": model.get("as_of"), "fc_pct_base": FC, "fc_pct_spot": FC_SPOT,
+                   "fc_level": FC_LEVEL,                              # R18-1: төв таамаг ₮ (usd×(1+fc_pct_spot%) ≈ base×(1+fc_pct_base%))
+                   "valid_from": SPOT_FROM,                           # R18-1: энэ ханш хүчинтэй болсон эхний өдөр
+                   "valid_note": _vnote}}                             # R18-1: уншигчид харуулах тайлбар
 
 sgnf = lambda v: "—" if v is None else f"{v:+.1f}"                   # тэмдэгтэй тоо (текстэд)
 Phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))                # стандарт хэвийн тархалтын CDF

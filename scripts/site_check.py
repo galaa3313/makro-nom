@@ -1698,6 +1698,105 @@ async def worker_whypct(browser, tabs, store):                                 #
         await ctx.close()                                                      # context хаана
 
 
+# ---------- 27. Тооцоолуурт бодит бус (сөрөг) үнэ оруулахад ----------
+SIM_BAD_VAL = -500                                                             # туршиж оруулах сөрөг үнэ (₮/литр)
+SIM_PCT_RE = re.compile(r"[−\-–]\s?(\d[\d,]*(?:\.\d+)?)\s*%")                 # сөрөг хувь «−117.6%»
+SIM_RES_RE = re.compile(r"Нийт инфляц\s*\n?\s*[+−\-–]?\d+(?:\.\d+)?\s*пп")     # тооцоолсон «Нийт инфляц ±X пп» үр дүн
+SIM_SET_JS = """([id, v]) => {                                                 // утга оруулж, үйл явдал илгээнэ
+    const e = document.getElementById(id); if (!e) return null;               // hook алга → null
+    const old = e.value; e.value = String(v);                                  // хуучин утгыг хадгалж, шинийг тавина
+    e.dispatchEvent(new Event('input', {bubbles: true}));                      // input үйл явдал
+    e.dispatchEvent(new Event('change', {bubbles: true}));                     // change үйл явдал
+    return old;                                                                // хуучин утгыг буцаана (сэргээхэд)
+}"""                                                                           # JS төгсгөл
+SIM_WRN_JS = """() => [...document.querySelectorAll('#pane-sim .box.wrn, #pane-sim .wrn, #pane-sim [role=alert], #pane-sim .warn')]   // анхааруулгын элементүүд
+    .filter(e => e.offsetParent && /бодит|сөрөг|0-ээс|тэгээс|буруу/i.test(e.innerText)).map(e => e.innerText.trim().slice(0, 80))"""   # харагдах ба «бодит»-той
+
+
+async def worker_siminput(browser, tabs, store):                               # 27 + 28: тооцоолуурын оролт, ханшийн суурь
+    """27. pane-sim-д #sim-ai = −500 оруулж, анхааруулга гарч, −100%-иас доош хувьтай «Нийт инфляц» үр дүн гарахгүй байгааг шалгана. 28-д зориулж pane-sim-ийн текстийг хадгална."""
+    chk = "27.siminput"                                                        # шалгалтын нэр
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "sim"), None)                     # sim табын бүлэг
+        if not await goto_tab(page, "sim", g):                                 # таб нээгдээгүй бол
+            add("WARN", chk, "hooks not found: pane-sim (.tab[data-p=sim])"); return   # WARN, цааш шалгахгүй
+        pane_js = "()=>{const e=document.getElementById('pane-sim');return e?e.innerText:''}"   # pane-ийн текст авах JS
+        store["sim_txt"] = await page.evaluate(pane_js)                        # 28-д: өөрчлөхөөс өмнөх текст
+        old = await page.evaluate(SIM_SET_JS, ["sim-ai", SIM_BAD_VAL])         # сөрөг үнэ оруулна
+        if old is None:                                                        # #sim-ai алга
+            add("WARN", chk, "hooks not found: #sim-ai (АИ-92 оролт)"); return   # WARN
+        await page.wait_for_timeout(300)                                       # дахин тооцоолохыг хүлээнэ
+        txt = await page.evaluate(pane_js)                                     # өөрчилсний дараах текст
+        wrn = await page.evaluate(SIM_WRN_JS)                                  # харагдах анхааруулга
+        await page.evaluate(SIM_SET_JS, ["sim-ai", old])                       # оролтыг сэргээнэ
+        i0 = min([i for i in (txt.find("Оролт:"), txt.find("Нийт инфляц")) if i >= 0] or [len(txt)])   # үр дүнгийн хэсгийн эхлэл
+        res = txt[i0:]                                                         # зөвхөн үр дүнгийн хэсэг
+        low = [m.group(0) for m in SIM_PCT_RE.finditer(res) if float(m.group(1).replace(",", "")) > 100]   # −100%-иас доош хувь
+        shown = bool(SIM_RES_RE.search(res))                                   # «Нийт инфляц ±X пп» тооцоолсон эсэх
+        if shown and low:                                                      # сөрөг үнээр тооцоолсон үр дүн
+            m = SIM_RES_RE.search(res).group(0).replace("\n", " ")             # үр дүнгийн жишээ
+            add("FAIL", chk, f"АИ-92 = {SIM_BAD_VAL}₮ оруулахад «{low[0]}» (−100%-иас доош) хувиар «{m}» тооцоолж харуулсан — бодит бус үнэд анхааруулаад тооцоог зогсоох ёстой")   # FAIL
+        if not wrn:                                                            # анхааруулга харагдсангүй
+            add("WARN", chk, f"АИ-92 = {SIM_BAD_VAL}₮ оруулахад «бодит» гэсэн харагдах анхааруулга (.box.wrn) алга")   # WARN
+        if wrn and not (shown and low):                                        # бүх зүйл зөв
+            add("PASS", chk, f"АИ-92 = {SIM_BAD_VAL}₮: анхааруулга «{wrn[0][:50]}», −100%-иас доош хувьтай үр дүн алга")   # PASS
+    except Exception as e:                                                     # шалгагчийн алдаа → WARN
+        add("WARN", chk, f"шалгагч алдаа: {type(e).__name__}: {str(e)[:120]}")   # WARN
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+# ---------- 28. Ханшийн суурийн огноо ба таамгийн хувь ----------
+FXB_DATE_RE = re.compile(r"(?:Суурь|суурь)[^\n]{0,40}?(?:USD|\$|ханш)[^\n]{0,60}?(20\d\d)[.\-/](\d\d)[.\-/](\d\d)")   # «Суурь: USD 3,628 (2026.12.27)»
+FXB_PCT_RE = re.compile(r"ханш\w*\s+(?:\w+\s+){0,2}таамаг\w*[^%\d\n]{0,20}([+−\-]?\d+(?:[.,]\d+)?)\s*%")   # «ханшийн загварын таамаг +6.5%»
+
+
+def fxbase2_check(store):                                                      # 28-р шалгалт
+    """28. (a) «Суурь: USD …»-ийн хажуудах огноо ≤ өнөөдөр (Улаанбаатар) байх; (b) pane-sim-ийн ханшийн таамгийн хувь = analysis.json fx_spot.fc_pct_spot (±0.1) эсвэл «дундаж» суурийг нэрлэсэн байх."""
+    chk = "28.fxbase"                                                          # шалгалтын нэр
+    from datetime import datetime                                              # огноо
+    from zoneinfo import ZoneInfo                                              # цагийн бүс
+    today = datetime.now(ZoneInfo("Asia/Ulaanbaatar")).strftime("%Y-%m-%d")    # өнөөдөр (УБ)
+    T = dict(store.get("text", {}))                                            # бүх pane текст
+    if store.get("sim_txt"):                                                   # 27-ийн хадгалсан sim текст
+        T["sim (27)"] = store["sim_txt"]                                       # нэмнэ
+    fut, nd = [], 0                                                            # ирээдүйн огноо, нийт олдсон
+    for p, t in T.items():                                                     # pane бүрээр
+        for m in FXB_DATE_RE.finditer(t or ""):                                # «Суурь … USD … огноо»
+            nd += 1                                                            # тоолно
+            d = "-".join(m.groups())                                           # YYYY-MM-DD
+            if d > today:                                                      # ирээдүйн огноо
+                fut.append((p, d, m.group(0)[:70]))                            # бүртгэнэ
+    seen = set()                                                               # давхардлыг хасна
+    for p, d, s in fut:                                                        # ирээдүйн огноо бүр
+        if (d, s) in seen:                                                     # ижил мөр (sim ба sim (27))
+            continue                                                           # алгасна
+        seen.add((d, s))                                                       # тэмдэглэнэ
+        add("FAIL", chk, f"{p}: ханшийн суурийн огноо {d} > өнөөдөр {today} (УБ) — «{s}»")   # FAIL
+    if not fut:                                                                # ирээдүйн огноо алга
+        add("PASS" if nd else "WARN", chk, f"«Суурь: USD …» огноо {nd} газар, бүгд ≤ {today}" if nd else "«Суурь: USD … (огноо)» шошго олдсонгүй (hook)")   # PASS / WARN
+    try:                                                                       # (b) хэсэг
+        fs = json.load(open(os.path.join(DATA_DIR, "analysis.json"), encoding="utf-8")).get("fx_spot") or {}   # fx_spot
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"data/analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    st = store.get("sim_txt") or T.get("sim", "")                              # pane-sim текст
+    ms = list(FXB_PCT_RE.finditer(st))                                         # ханшийн таамгийн хувь
+    sp = fs.get("fc_pct_spot")                                                 # өнөөдрөөс бодсон таамаг
+    if not ms or sp is None:                                                   # hook / өгөгдөл алга
+        add("WARN", chk, "hooks not found: pane-sim-д «ханшийн … таамаг ±X%» эсвэл fx_spot.fc_pct_spot алга"); return   # WARN
+    bad = []                                                                   # зөрсөн
+    for m in ms:                                                               # олдвор бүр
+        v = float(m.group(1).replace("−", "-").replace(",", "."))              # хувь
+        near = st[max(0, m.start() - 120):m.end() + 120]                       # орчны текст
+        if abs(v - sp) > 0.1 and "дундаж" not in near:                         # өөр суурь, тайлбаргүй
+            bad.append(f"«{m.group(0).strip()}» ≠ {sp:+.1f}% (өнөөдрийн {fs.get('usd')}₮-өөс)")   # бүртгэнэ
+    if bad:                                                                    # зөрүүтэй
+        add("WARN", chk, f"ханшийн таамаг 2 өөр суурьтай: pane-sim {bad[0]}; сарын дундаж ({fs.get('base_period')}) суурь гэж бичээгүй")   # WARN
+    else:                                                                      # таарсан
+        add("PASS", chk, f"pane-sim ханшийн таамаг {len(ms)} газар = fc_pct_spot {sp:+.1f}% эсвэл «дундаж» суурийг нэрлэсэн")   # PASS
+
+
 def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -2155,6 +2254,7 @@ async def main():
             worker_explorer(browser, tabs, store),                           # 23: Өгөгдөл судлаачийн таамаг, NaN, индекс
             worker_sign(browser, tabs, store),                               # 25: сэлгэх товч дарсны дараах буруу тэмдэг
             worker_whypct(browser, tabs, store),                             # 26: popup-ын хувь ↔ дарсан тооны хувь
+            worker_siminput(browser, tabs, store),                           # 27: тооцоолуурт сөрөг үнэ оруулах
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -2196,6 +2296,7 @@ async def main():
     arith_check(store)                                                       # 22-р шалгалт: бичсэн арифметик (A + B = C) зөв эсэх
     principal_check()                                                        # 24-р шалгалт: өрийн үндсэн төлбөрийн нийлбэр, задаргаа
     sign_check(store)                                                        # 25-р шалгалт: «+−», «--», «++» буруу тэмдэг
+    fxbase2_check(store)                                                     # 28-р шалгалт: ханшийн суурийн огноо, таамгийн хувь
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

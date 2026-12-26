@@ -646,13 +646,14 @@
       return r;                                                                  // буцаана
     }
     var SRCN = { path: "ирээдүйн замаас", trend: "тренд шугамаас" };             // эх сурвалжийн нэр
+    var BNOTE = opts.baseNote ? String(opts.baseNote).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }) : ""; // R18-1: суурь ханшийн хүчинтэй хугацааны тайлбар (HTML-ээс хамгаалсан)
     function emit() {                                                            // самбар шинэчилж, onForecast дуудна
       var r = compute(); lastRes = r;                                            // тооцоолно
       store("fxdraw:fc:" + cur, r);                                              // сайтын бусад хэсэгт зориулж хадгална
       if (!r) {                                                                  // таамаг алга
-        panel.innerHTML = "<div class='fxd-c' style='grid-column:1/-1'><span class='fxd-mut'>Таамаг гаргахын тулд «〰 Ирээдүйн зам» зурна уу (эсвэл тренд шугам). Суурь: " + cur + " " + fmtV(lastV) + " (" + fmtD(lastT, MON) + ")</span></div>"; // заавар
+        panel.innerHTML = "<div class='fxd-c' style='grid-column:1/-1'><span class='fxd-mut'>Таамаг гаргахын тулд «〰 Ирээдүйн зам» зурна уу (эсвэл тренд шугам). Суурь: " + cur + " " + fmtV(lastV) + " (" + fmtD(lastT, MON) + ")" + (BNOTE ? " · " + BNOTE : "") + "</span></div>"; // заавар (+ хүчинтэй хугацааны тайлбар)
       } else {                                                                   // таамагтай
-        var h = "<div class='fxd-c'><span class='fxd-mut'>Суурь " + cur + " · " + fmtD(lastT, MON) + "</span><b>" + fmtV(r.base) + "</b><span class='fxd-mut'>" + SRCN[r.src] + "</span></div>"; // суурь
+        var h = "<div class='fxd-c'><span class='fxd-mut'>Суурь " + cur + " · " + fmtD(lastT, MON) + "</span><b>" + fmtV(r.base) + "</b><span class='fxd-mut'>" + SRCN[r.src] + (BNOTE ? " · " + BNOTE : "") + "</span></div>"; // суурь (+ хүчинтэй хугацааны тайлбар)
         HZ.forEach(function (n) {                                                // хугацаа бүр
           var p = r["pct" + n], ex = r.ext.indexOf("h" + n) >= 0;                // хувь, сунгасан эсэх
           h += "<div class='fxd-c' data-h='" + n + "'><span class='fxd-mut'>+" + n + " сар" + (ex ? " *" : "") + "</span><b>" + fmtV(r["h" + n]) + "</b><span style='color:" + (p >= 0 ? "#dc2626" : "#16a34a") + "'>" + (p >= 0 ? "▲ +" : "▼ ") + p.toFixed(1) + "%</span></div>"; // карт

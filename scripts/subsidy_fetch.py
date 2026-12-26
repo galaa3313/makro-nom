@@ -196,6 +196,20 @@ def shilen(paths):
         B[(y, gov, t, k)] += v; names[k][rec] += v
     return {k: (names[k[3]].most_common(1)[0][0], v / 1e9) for k, v in B.items()}
 
+# R18-5: өмчийн хэлбэр албан эх сурвалжаар баталгаажаагүй хүлээн авагч (регистр → ⚠ тайлбар). type нь зөвхөн ЭЗА кодыг (2121/2122) заана
+OWN_UNVERIFIED = {
+    "6311709": "⚠ Өмчийн хэлбэр баталгаажаагүй: «private» нь Шилэн дансанд ЭЗА 2122 (хувийн хэвшилд олгох татаас) кодоор бүртгэгдсэнийг л заана. "
+               "«Таван толгой түлш ХХК» төрийн эсвэл хувийн өмчит эсэхийг улсын бүртгэлийн албан мэдээллээр шалгаагүй.",   # Таван толгой түлш
+}
+
+def own_note(reg, name, typ):
+    """R18-5: хүлээн авагчийн өмчийн хэлбэрийн ⚠ тайлбар (байхгүй бол None)."""
+    if reg in OWN_UNVERIFIED:
+        return OWN_UNVERIFIED[reg]                                      # гараар тэмдэглэсэн баталгаажаагүй мөр
+    if typ == "private" and re.search(r"ОНӨААТҮГ|ОНӨҮГ|ТӨААТҮГ|ТӨҮГ", name.upper()):
+        return "⚠ ЭЗА 2122 (хувийн хэвшил) кодоор бүртгэгдсэн ч албан нэрэнд нь төрийн/орон нутгийн өмчит үйлдвэрийн газар гэсэн хэлбэр бий"   # нэрэнд өмчийн хэлбэр
+    return None                                                          # тайлбаргүй
+
 def rows_for(S, y, local, gov_key=None, typ=None, min_v=MIN_SUB):
     """Тухайн оны Шилэн дансны мөрүүдийг (орон нутаг/улсын, захирагч, төрөл) шүүж буулгана."""
     out = []
@@ -205,6 +219,9 @@ def rows_for(S, y, local, gov_key=None, typ=None, min_v=MIN_SUB):
         if typ and t != typ: continue
         if v < min_v: continue
         out.append({"n": nm, "reg": k if REG7.match(k) else None, "v": round(v, 2), "type": t, "payer": gov, "cat": CAT[(yy, gov, t, k)].most_common(1)[0][0], "src": SSH})
+        _on = own_note(k, nm, t)                                          # R18-5: өмчийн хэлбэрийн ⚠ тайлбар
+        if _on:
+            out[-1]["own_note"] = _on                                     # мөрөнд хавсаргана
     return sorted(out, key=lambda r: -r["v"])
 
 def main(dirs):
@@ -227,6 +244,8 @@ def main(dirs):
             for r in rows_for(S, y, False, min_v=MIN_ITEM):
                 items.append({"n": r["n"], "ministry": r["payer"], "type": r["type"], "v": r["v"], "plan": None, "reg": r["reg"], "cat": r["cat"],
                               "note": "Шилэн данс 1116, 5 сая₮+ гүйлгээний жилийн нийлбэр"})
+                if r.get("own_note"):
+                    items[-1]["own_note"] = r["own_note"]                  # R18-5: өмчийн хэлбэрийн ⚠ тайлбарыг дамжуулна
         # Задлаагүй үлдэгдэл = албан нийт − мөрүүдийн нийлбэр (тоо зохиохгүй)
         sv = round(sum(x["v"] for x in items if x["type"] in ("state", "fund")), 2)
         pv = round(sum(x["v"] for x in items if x["type"] == "private"), 2)
