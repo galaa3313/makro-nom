@@ -5,7 +5,7 @@
 """
 import base64                                                         # Excel-ийг файл дотор суулгах
 import json                                                           # JSON
-import os                                                             # зам
+import os, re                                                             # зам
 
 import pandas as pd                                                   # хүснэгт
 
@@ -125,6 +125,19 @@ try:
     BUDHIST["pm"]["auto"] = _auto                                                          # автоматаар нөхсөн онууд
 except Exception as e:
     print("төсвийн түүх алгасав:", e); BUDHIST = {}
+# Хувийн нууц (дүрэм 4): зээлдүүлэгчийн жагсаалтаас зөвхөн байгууллагын нэрийг үлдээж, хувь хүнийг «хувь хүн (N)» гэж тоогоор харуулна
+_ORG = re.compile(r"(ХХК|ХК|ББСБ|ХЗХ|ТӨК|ТӨҮГ|ОНӨҮГ|банк|bank|кредит|финанс|санхүү|сан\b|ХХБ|ХАСБ|ТДБ|ҮХО|ГХО|компани|LLC|ХОРШОО|хоршоо|групп|холдинг|лизинг|капитал|Засгийн газар|яам|газар\b)", re.I)   # байгууллагын тэмдэг
+def _lenders_safe(v):                                                    # нэг мөр зээлдүүлэгчийг цэвэрлэнэ
+    if not isinstance(v, str) or not v.strip(): return v                 # хоосон бол хэвээр
+    parts = [x.strip() for x in re.split(r"[,;\n]+", v) if x.strip()]   # таслал, цэгтэй таслалаар салгана
+    orgs = [x for x in parts if _ORG.search(x)]                          # байгууллагууд
+    n = len(parts) - len(orgs)                                           # хувь хүний тоо
+    return ", ".join(orgs + ([f"хувь хүн ({n})"] if n else []))          # нэргүйгээр тоолно
+def _mps_safe(o):                                                        # officials.json-ыг бүхэлд нь гүйж lenders-ийг цэвэрлэнэ
+    if isinstance(o, dict): return {k: (_lenders_safe(v) if k == "lenders" else _mps_safe(v)) for k, v in o.items()}   # толь
+    if isinstance(o, list): return [_mps_safe(x) for x in o]              # жагсаалт
+    return o                                                             # бусад утга
+json.dump(_mps_safe(_j("officials.json", {})), open(os.path.join(ROOT, "data", "officials_public.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))   # хөнгөн хуудас татах нийтийн (нэргүй) хувилбар
 html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*COLS*/[]", json.dumps(cols))
             .replace("/*ROWS*/[]", json.dumps(rows, ensure_ascii=False))
@@ -141,7 +154,7 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*TAXRULES*/null", json.dumps(_j("tax_rules.json", {}), ensure_ascii=False).replace("</", "<\\/"))  # татварын дүрмийг хуудсанд шингээнэ (офлайн ажиллана)
             .replace("/*TLATEST*/{}", json.dumps(_j("tenders_latest.json", {}), ensure_ascii=False).replace("</", "<\\/"))
             .replace("/*BUDHIST*/{}", json.dumps(BUDHIST, ensure_ascii=False, separators=(",", ":")))
-            .replace("/*MPS*/{}", json.dumps(_j("officials.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+            .replace("/*MPS*/{}", json.dumps(_mps_safe(_j("officials.json", {})), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
             .replace("/*ODS*/{}", json.dumps(_j("opendata_summary.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
             .replace("/*SUPTOP*/{}", json.dumps(_j("shilen_suppliers_top.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
             .replace("/*SHTOP*/{}", json.dumps(_j("shilen_top.json", {}), ensure_ascii=False).replace("</", "<\\/"))

@@ -1644,7 +1644,61 @@ async def worker_sign(browser, tabs, store):                                   #
         await ctx.close()                                                      # context хаана
 
 
-def sign_check(store):                                                         # 25-р шалгалт
+# ---------- 26. «Яаж бодсон бэ?» popup-ын хувь ↔ дарсан тооны хувь ----------
+WHYPCT_MAX = {"house": 12, "prices": 8}                                        # pane бүрээс дарах дээд тоо (нийт ≈20, хурдан)
+WHYPCT_TOL = 0.05                                                              # зөвшөөрөх зөрүү (пп)
+WHYPCT_JS = """([p, n]) => {                                                   // нэг evaluate-д дарж уншина (хурдан)
+    const P = document.getElementById('gpop'), pane = document.getElementById('pane-' + p);   // popup, pane
+    if (!P || !pane || typeof window.whyHtml !== 'function') return null;     // hook алга → null
+    const num = s => { const m = String(s || '').replace(/−/g, '-').replace(/,/g, '').match(/[+-]?\\d+(?:\\.\\d+)?(?=\\s*%)/); return m ? parseFloat(m[0]) : null; };   // эхний «X%»
+    let els = [...pane.querySelectorAll('.pct-why')];                          // дарж болох бүх тоо
+    if (p === 'prices') els = els.filter(e => e.closest('#diesel-body') || /Бензин|Дизель|дизель|АИ-\\d|түлш/.test(e.closest('#pr-tab tr')?.querySelector('td')?.textContent || ''));   // зөвхөн шатахуун
+    els = els.filter(e => /^[+−-]?\\d[\\d,]*(?:\\.\\d+)?\\s*%$/.test(e.textContent.trim()));   // цэвэр «±X.X%» тексттэй
+    const out = [];                                                            // үр дүн
+    for (const e of els.slice(0, n)) {                                         // n хүртэл
+        e.click();                                                             // popup нээнэ (handler синхрон)
+        const t = P.innerText || '';                                           // popup текст
+        const ms = [...t.replace(/−/g, '-').replace(/,/g, '').matchAll(/=\\s*([+-]?\\d+(?:\\.\\d+)?)\\s*%/g)];   // «= ±X.X%» бүгд
+        const row = (e.closest('tr')?.querySelector('td')?.innerText || '').split('\\n')[0].trim().slice(0, 30);   // мөрийн нэр (эхний мөр л)
+        out.push({row, el: num(e.textContent), pop: ms.length ? parseFloat(ms[ms.length - 1][1]) : null, txt: e.textContent.trim()});   // элемент ба popup-ын хувь
+    }
+    P.style.display = 'none'; P.classList.remove('why');                       // popup хаана
+    return {total: els.length, out};                                           // нийт ба шалгасан
+}"""                                                                           # JS төгсгөл
+
+
+async def worker_whypct(browser, tabs, store):                                 # 26: popup-ын хувь картын хувьтай таарах эсэх
+    """26. pane-house болон «Үнэ»-ийн шатахууны мөрөнд дарж болох хувь (.pct-why)-ийг дарж, popup-ын эцсийн «= ±X.X%»-тэй харьцуулна → зөрүү > 0.05 бол WARN."""
+    chk = "26.whypct"                                                          # шалгалтын нэр
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        res, miss = [], []                                                     # үр дүн, hook олдоогүй pane
+        for p, nmax in WHYPCT_MAX.items():                                     # pane бүрээр
+            g = next((g for q, g in tabs if q == p), None)                     # табын бүлэг
+            if not await goto_tab(page, p, g):                                 # таб нээгдээгүй бол
+                miss.append(p); continue                                       # алгасна
+            r = await asyncio.wait_for(page.evaluate(WHYPCT_JS, [p, nmax]), 5)  # ≤5 с-д дарж уншина
+            if not r or not r["total"]:                                        # hook/элемент алга
+                miss.append(p); continue                                       # алгасна
+            res += [(p, x) for x in r["out"]]                                  # нэгтгэнэ
+        cmp_ = [(p, x) for p, x in res if x["el"] is not None and x["pop"] is not None]   # хоёулаа тоотой
+        bad = [(p, x) for p, x in cmp_ if abs(x["el"] - x["pop"]) > WHYPCT_TOL]   # зөрсөн
+        if miss:                                                               # hook олдоогүй
+            add("WARN", chk, f"hooks not found: {', '.join('pane-' + m for m in miss)} (.pct-why / #gpop / whyHtml)")   # WARN
+        if bad:                                                                # зөрүүтэй → одоохондоо WARN
+            ex = " | ".join(f"{p}: {x['row'] or '?'} «{x['txt']}» ≠ popup «= {x['pop']:+.1f}%»" for p, x in bad[:5])   # ≤5 жишээ
+            add("WARN", chk, f"{len(bad)}/{len(cmp_)} дарсан хувь popup-ын үр дүнгээс >{WHYPCT_TOL} зөрүүтэй — {ex}")   # WARN
+        elif cmp_:                                                             # бүгд таарсан
+            add("PASS", chk, f"{len(cmp_)} дарсан хувь (байр + шатахуун) popup-ын «= ±X.X%»-тэй таарсан")   # PASS
+        elif not miss:                                                         # харьцуулах зүйл алга
+            add("WARN", chk, f"{len(res)} хувь дарсан ч popup-д «= ±X.X%» олдсонгүй")   # WARN
+    except Exception as e:                                                     # шалгагчийн алдаа → WARN (бүхэлдээ унахгүй)
+        add("WARN", chk, f"шалгагч алдаа: {type(e).__name__}: {str(e)[:120]}")   # WARN
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
     T, X = store.get("text", {}), store.get("devx", {})                      # pane текст, popup
@@ -2100,6 +2154,7 @@ async def main():
             worker_prices(browser, tabs, store),                             # 17: «Үнэ» хүснэгтийн нэг суурь
             worker_explorer(browser, tabs, store),                           # 23: Өгөгдөл судлаачийн таамаг, NaN, индекс
             worker_sign(browser, tabs, store),                               # 25: сэлгэх товч дарсны дараах буруу тэмдэг
+            worker_whypct(browser, tabs, store),                             # 26: popup-ын хувь ↔ дарсан тооны хувь
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
