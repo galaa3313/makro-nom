@@ -31,6 +31,8 @@ from playwright.async_api import async_playwright   # хөтөч удирдах 
 # ---------- Тохиргоо ----------
 URL = os.environ.get("SITE_URL", "http://localhost:8765/index.html")       # шалгах хуудасны хаяг (орчноор сольж болно)
 HTML_PATH = os.environ.get("SITE_HTML", "/home/claude/app/index.html")     # бүтээгдсэн файл (хэмжээг нь шалгана)
+if "SITE_HTML" not in os.environ and not os.path.exists(HTML_PATH):          # орчны хувьсагчгүй, анхдагч зам байхгүй бол
+    HTML_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html")   # репогийн үндсэн index.html-ийг ашиглана
 SHOT_DIR = "/tmp/sc"                               # дэлгэцийн зургийн хавтас
 PHONE = {"width": 390, "height": 844}              # утасны дэлгэцийн хэмжээ
 DESK = {"width": 1300, "height": 950}              # компьютерийн дэлгэцийн хэмжээ
@@ -636,6 +638,7 @@ async def worker_drill(browser, tabs, store):
           T.wage_ods=q(()=>ODS.wage.national);
           T.wage_q=q(()=>(AN.regions||[]).find(r=>r.region==='Total').wq);   // AN цалингийн хугацаа (жнь 2026-3)
           T.wage_ods_q=q(()=>ODS.wage.q);                                       // ODS цалингийн хугацаа (жнь 2025-2)
+          T.spot=q(()=>AN.fx_spot.usd); T.spot_date=q(()=>AN.fx_spot.date);   // сайтын үндсэн «өнөөдрийн» ханш (fx_spot)
           T.an_rate=q(()=>AN.policy.current);                                  // хуудсанд суусан AN.policy.current (9-р шалгалтад)
           T.debt_gdp=q(()=>{const r=(AN.state.rows||[]).filter(x=>x.debt_gdp!=null);return r.length?r[r.length-1].debt_gdp:null});
           return T}""")
@@ -736,12 +739,73 @@ def other_period(t, m, truth_q):
     return None                                                              # бусад үед алгасахгүй
 
 
+FX_HOME_RE = re.compile(r"1 USD \(Монголбанк\)[^\n]{0,20}\n\s*" + N + r"\s?₮")     # нүүр карт «1 USD (Монголбанк)\n3,628.19₮»
+FX_DASH_RE = re.compile(r"USD/MNT ханш[^\n]{0,20}\n\s*" + N + r"\s?₮")              # Ханш таб «USD/MNT ханш\n3,628.19₮»
+ISO_D_RE = re.compile(r"(?<!\d)(20\d\d)-(\d\d)-(\d\d)(?!\d)")                       # YYYY-MM-DD огноо
+
+
+def fx_spot_truth(T):
+    """fx_spot (usd, date): эхлээд хуудсанд суусан AN.fx_spot, үгүй бол data/analysis.json."""
+    if T.get("spot") is not None:                                            # хуудаснаас авсан
+        return T.get("spot"), T.get("spot_date")                             # ханш, огноо
+    try:                                                                     # файлаас унших
+        fs = json.load(open(os.path.join(DATA_DIR, "analysis.json"), encoding="utf-8")).get("fx_spot") or {}   # fx_spot
+        return fs.get("usd"), fs.get("date")                                 # ханш, огноо
+    except Exception:                                                        # уншиж чадсангүй
+        return None, None                                                    # мэдэгдэхгүй
+
+
+def fx_today_check(T, texts):
+    """4.consistency: нүүр карт ба Ханш табын «өнөөдрийн» USD ханш хоорондоо, fx_spot-той таарах (FAIL); ирээдүйн огноотой ханш (WARN)."""
+    from datetime import date                                                # өнөөдрийн огноо
+    chk = "4.consistency"                                                    # шалгалтын нэр
+    spot, sdate = fx_spot_truth(T)                                           # fx_spot ханш ба огноо
+    shown = {}                                                               # pane → харагдсан ханш
+    for pane, rx in (("home", FX_HOME_RE), ("dash", FX_DASH_RE)):            # нүүр ба Ханш таб
+        m = rx.search(texts.get(pane, ""))                                   # эхний карт
+        if m:                                                                # олдсон
+            shown[pane] = (to_num(m.group("v")), m)                          # утга ба таарц
+    if len(shown) < 2:                                                       # аль нэг нь алга
+        add("WARN", chk, f"USD ханш (нүүр ↔ Ханш): карт олдсонгүй — {sorted(set(['home', 'dash']) - set(shown))}")   # hook алга
+    else:                                                                    # хоёулаа байна
+        h, d = shown["home"][0], shown["dash"][0]                            # нүүр, Ханш
+        if abs(h - d) > 0.005:                                               # хоорондоо зөрсөн
+            add("FAIL", chk, f"USD ханш: нүүр {h:,.2f}₮ ≠ Ханш таб {d:,.2f}₮ (fx_spot={spot})")   # FAIL
+        elif spot is not None and abs(h - spot) > 0.005:                     # хоёулаа fx_spot-оос зөрсөн
+            add("FAIL", chk, f"USD ханш: нүүр = Ханш = {h:,.2f}₮ ≠ fx_spot.usd {spot:,.2f}₮ ({sdate})")   # FAIL
+        elif spot is None:                                                   # fx_spot алга
+            add("WARN", chk, f"USD ханш: нүүр = Ханш = {h:,.2f}₮, гэхдээ fx_spot олдсонгүй")   # WARN
+        else:                                                                # бүгд таарсан
+            add("PASS", chk, f"USD ханш: нүүр = Ханш таб = fx_spot.usd = {spot:,.2f}₮ ({sdate})")   # PASS
+    today = date.today().isoformat()                                         # өнөөдөр (YYYY-MM-DD)
+    if sdate and str(sdate)[:10] > today:                                    # fx_spot өөрөө ирээдүйн огноотой
+        add("WARN", chk, f"fx_spot.date={sdate} өнөөдрөөс ({today}) хойш")    # WARN
+    fut = []                                                                 # ирээдүйн огноотой ханшийн шошго
+    vals = {round(v, 2) for v, _ in shown.values()} | ({round(spot, 2)} if spot else set())   # харагдах ханшууд
+    for pane, t in texts.items():                                            # бүх таб
+        if pane in CODE_PANES:                                               # код/баримт алгасна
+            continue
+        for m in re.finditer(N + r"\s?₮", t):                                # ₮-тэй тоо бүр
+            v = to_num(m.group("v"))                                         # утга
+            if round(v, 2) not in vals:                                      # «өнөөдрийн» ханш биш
+                continue
+            pre = "\n".join(t[max(0, m.start() - 100):m.start()].split("\n")[-1:])   # өмнөх мөр (ижил мөр)
+            post = "\n".join(t[m.end():m.end() + 100].split("\n")[:2])     # дараах ≤1 мөр
+            for dm in ISO_D_RE.finditer(pre + " | " + post):                 # ойрын огноонууд
+                if dm.group(0) > today:                                      # өнөөдрөөс хойш
+                    fut.append(f"{pane}: {v:,.2f}₮ ↔ {dm.group(0)}")         # бүртгэнэ
+    if fut:                                                                  # ирээдүйн огноотой
+        add("WARN", chk, f"USD ханш өнөөдрөөс ({today}) хойших огноотой шошготой: " + " | ".join(sorted(set(fut))[:6]))   # WARN
+    else:                                                                    # бүгд өнөөдөр хүртэл
+        add("PASS", chk, f"USD ханшийн огнооны шошго өнөөдрөөс ({today}) хойш биш")   # PASS
+
+
 def consistency(store):
     """Түлхүүр үзүүлэлт бүрийг pane-уудын текстээс (шошго+тоо+нэгж зэрэгцсэн газарт л) хайж үнэн утгатай харьцуулна → WARN."""
     T, texts = store.get("truth") or {}, store.get("text") or {}             # үнэн утга, текстүүд
     # (нэр, [regex...], үнэн утга(ууд), нэгжгүй үед үржүүлэгч, хүрээ) — тоо нь шошгын ЯГ дараа, нэгжтэйгээ байх ёстой (дуу чимээ бага)
     specs = [
-        ("USD/MNT өнөөдөр", [r"(?:1 USD[^\n\d]{0,20}|USD/MNT ханш|Долларын ханш|өнөөдрийн)" + SEP + N + r"\s?₮"], [T.get("usd")], 1, (2500, 6000)),
+        ("USD/MNT өнөөдөр", [r"(?:1 USD[^\n\d]{0,20}|USD/MNT ханш|Долларын ханш|өнөөдрийн)" + SEP + N + r"\s?₮"], [fx_spot_truth(T)[0]], 1, (2500, 6000)),   # үнэн = fx_spot (macro.json биш)
         ("12 сарын ханшийн таамаг", [r"12 сарын (?:дараа|таамаг)" + SEP + N + r"\s?₮"], [T.get("fc")], 1, (2500, 6000)),
         ("Инфляц (жилийн)", [r"(?<!\w)(?<!хүнсний )(?<!Хүнсний )(?<!ХҮНСНИЙ )Инфляц(?: \(жилийн\))?" + SEP + N + r"\s?%"], [T.get("cpi")], 1, (0.1, 80)),   # «Хүнсний инфляц» бол өөр үзүүлэлт — тооцохгүй
         ("Бодлогын хүү", [r"Бодлогын хүү" + SEP + N + r"\s?%"], [T.get("rate")], 1, (0.5, 40)),
@@ -751,6 +815,7 @@ def consistency(store):
         ("Дундаж цалин (мянган ₮)", [r"дундаж цалин" + SEP + N + r"\s?(?P<u>мянган|сая)"], [T.get("wage"), T.get("wage_ods")], 1, (300, 20000)),
         ("Өр / ДНБ % (дотоод зөвшилцөл)", [r"өр\s?/\s?ДНБ" + SEP + N + r"\s?%", r"өр[^\n]{0,60}ДНБ-ий \(тооцоо\)\s" + N + r"%"], None, 1, (5, 300)),
     ]
+    fx_today_check(T, texts)                                                 # нүүр ↔ Ханш табын «өнөөдрийн» ханш ↔ fx_spot, огноо
     periods = {"Засгийн газрын өр (тэрбум ₮)": T.get("debt_q")}              # үнэн утга ямар хугацааных (он/улирал)
     wage_periods(T, texts)                                                   # цалин: хугацаанд суурилсан харьцуулалт + шошго
     for name, regs, truths, _, (lo, hi) in specs:                            # үзүүлэлт бүрээр
@@ -1877,6 +1942,41 @@ def fxdate_check(store):                                                       #
         add("PASS", chk, f"pane-home 1 USD = {v:,.2f}₮ = fx_spot.usd, огноо {d} fx_daily-тай нийцсэн")   # PASS
 
 
+# ---------- 31. ФЕД-ийн хүүний хавтан: хугацааг «шийдвэрийн огноо» гэж харуулахгүй ----------
+FED_TILE_RE = re.compile(r"ФЕД-ийн хүү\n\s*" + N + r"\s?%[^\n]*((?:\n[^\n]*){0,3})")   # «АНУ-ын ФЕД-ийн хүү\n4.25%» + дараах ≤3 мөр
+
+
+def fed_check(store):                                                          # 31-р шалгалт
+    """31. macro.json fed-д `decided` байхгүй үед хавтан fed.period огноог «шийдвэрийн» огноо мэт харуулахгүй байх (WARN)."""
+    chk = "31.fed"                                                             # шалгалтын нэр
+    try:                                                                       # macro.json унших
+        fed = json.load(open(os.path.join(DATA_DIR, "macro.json"), encoding="utf-8")).get("fed") or {}   # fed хэсэг
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"macro.json уншсангүй: {type(e).__name__}"); return  # WARN
+    per, dec = str(fed.get("period") or ""), fed.get("decided")                # хугацаа, шийдвэрийн огноо
+    tiles = []                                                                 # (pane, хавтангийн текст)
+    for pane, t in (store.get("text") or {}).items():                          # бүх таб
+        for m in FED_TILE_RE.finditer(t):                                      # ФЕД хавтан бүр
+            tiles.append((pane, m.group(0)))                                   # бүртгэнэ
+    tiles = [(p, b) for p, b in tiles if ISO_D_RE.search(b)]                   # зөвхөн огноотой хавтан
+    if not tiles:                                                              # огноотой хавтан алга
+        add("PASS", chk, "ФЕД-ийн хүүний огноотой хавтан олдсонгүй — шалгах зүйлгүй"); return   # PASS
+    if dec:                                                                    # шийдвэрийн огноо мэдэгдэж байна
+        add("PASS", chk, f"fed.decided={dec} байгаа — {len(tiles)} хавтан шийдвэрийн огноо харуулж болно"); return   # PASS
+    bad = []                                                                   # буруу танилцуулсан хавтан
+    for pane, b in tiles:                                                      # хавтан бүр
+        if "шийдвэр" not in b:                                                 # «шийдвэр» гэж бичээгүй → зөв
+            continue
+        ds = set(ISO_D_RE.findall(b))                                          # хавтан дахь огноонууд
+        ds = {"-".join(x) for x in ds}                                         # «YYYY-MM-DD» болгох
+        if per[:10] in ds or not ds - {per[:10]}:                              # зөвхөн хугацааны огноо (шийдвэрийн биш)
+            bad.append(f"{pane}: «{b.replace(chr(10), '⏎')[:90]}»")            # бүртгэнэ
+    if bad:                                                                    # асуудалтай
+        add("WARN", chk, f"fed.decided алга, гэтэл «шийдвэр» гэсэн хавтанд зөвхөн fed.period={per} огноо (шийдвэрийн огноо мэт): " + " | ".join(bad[:4]))   # WARN
+    else:                                                                      # зөв
+        add("PASS", chk, f"{len(tiles)} ФЕД хавтан: fed.period={per}-ийг шийдвэрийн огноо мэт харуулаагүй")   # PASS
+
+
 def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -2379,6 +2479,7 @@ async def main():
     fxbase2_check(store)                                                     # 28-р шалгалт: ханшийн суурийн огноо, таамгийн хувь
     lenders_check()                                                          # 29-р шалгалт: зээлдүүлэгчид хувь хүний нэр
     fxdate_check(store)                                                      # 30-р шалгалт: нүүр табын USD ханш ↔ огноо
+    fed_check(store)                                                         # 31-р шалгалт: ФЕД хавтангийн огноо ↔ шийдвэр
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

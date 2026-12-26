@@ -297,11 +297,46 @@ def fed():
             raise ValueError("FRED хоосон хариу өглөө")
         last = rows[-1]                                                # сүүлийн өдөр
         month_ago = rows[-32] if len(rows) > 32 else rows[0]           # ~1 сарын өмнө
-        return {"value": float(last["DFEDTARU"]), "period": last["observation_date"] if "observation_date" in last else last.get("DATE"),
-                "prev": float(month_ago["DFEDTARU"]), "src": "fred.stlouisfed.org · DFEDTARU"}
+        out = {"value": float(last["DFEDTARU"]), "period": last["observation_date"] if "observation_date" in last else last.get("DATE"),
+               "prev": float(month_ago["DFEDTARU"]), "src": "fred.stlouisfed.org · DFEDTARU"}
+        out.update(fed_decided(rows, out["value"]))                     # шийдвэрийн (өөрчлөгдсөн) огноо нэмнэ
+        return out
     except Exception as e:
         print("FRED уншигдсангүй, federalreserve.gov руу шилжлээ:", e, file=sys.stderr)
     return fed_official()
+
+
+def fed_decided(rows, value):
+    """Хүү одоогийн түвшиндээ анх хүрсэн өдөр (= шийдвэрийн огноо)-г олно."""
+    dk = "observation_date" if "observation_date" in rows[-1] else "DATE"   # FRED-ийн огнооны баганын нэр
+    first = rows[-1][dk]                                                  # сүүлийн өдрөөс эхэлнэ
+    for r in reversed(rows):                                              # шинээс хуучин руу гүйнэ
+        if float(r["DFEDTARU"]) != value:                                 # өөр утга гарвал зогсоно
+            break
+        first = r[dk]                                                     # одоогийн утгатай хамгийн эртний өдөр
+    res = {"decided": first, "decided_how": "FRED DFEDTARU цувааны утга одоогийн түвшинд анх хүрсэн өдөр (хүчин төгөлдөр болсон өдөр)"}
+    off = fed_meeting_date(value, first)                                  # ХНС-ийн албан хүснэгтээр тулгана
+    if off:
+        res = {"decided": off, "decided_how": "federalreserve.gov FOMC шийдвэрийн хүснэгт (data/history/fed_changes.csv), FRED DFEDTARU-тай тулгав"}
+    if res["decided"] == rows[0][dk]:                                     # цувааны эхнээс өөрчлөгдөөгүй бол огноо тодорхойгүй
+        res = {"decided": None, "decided_note": "⚠ Шийдвэрийн огноо хараахан тодорхойлогдоогүй (FRED цуваанд өөрчлөлт олдсонгүй)"}
+    return res
+
+
+def fed_meeting_date(value, eff):
+    """data/history/fed_changes.csv (ХНС-ийн албан хүснэгт)-ийн хамгийн шинэ мөр одоогийн хүүтэй таарч,
+    FRED-ийн өөрчлөлтийн өдрөөс 0–3 хоногийн өмнө байвал FOMC хурлын огноог буцаана."""
+    try:
+        p = os.path.join(DATA, "history", "fed_changes.csv")              # backtest_fetch.py-ийн татсан хүснэгт
+        r0 = next(csv.DictReader(open(p, encoding="utf-8")))              # эхний мөр = хамгийн сүүлийн шийдвэр
+        if float(re.findall(r"\d+\.\d+", r0["level"])[-1]) != value:   # дээд хязгаар таарахгүй бол ашиглахгүй
+            return None
+        e = datetime.strptime(eff, "%Y-%m-%d")                            # FRED-ийн өөрчлөлтийн өдөр
+        yr = int(r0["year"]) if (r0.get("year") or "").strip() else e.year  # он байхгүй бол FRED-ийн он
+        m = datetime.strptime(f"{r0['date'].strip()} {yr}", "%B %d %Y")   # «December 10» → огноо
+        return m.strftime("%Y-%m-%d") if 0 <= (e - m).days <= 3 else None  # 0–3 хоногийн зөрүүтэй бол л итгэнэ
+    except Exception:
+        return None                                                       # уншиж чадахгүй бол FRED-ийн өдрийг үлдээнэ
 
 
 def fed_official():
@@ -328,7 +363,10 @@ def fed_official():
         recent = (NOW.replace(tzinfo=None) - date0).days <= 35          # сүүлийн 35 хоногт шийдвэр гарсан уу
         return {"value": upper(lv[0][1]), "period": lv[0][0],
                 "prev": upper(lv[1][1]) if recent and len(lv) > 1 else upper(lv[0][1]),
-                "src": "federalreserve.gov/monetarypolicy/openmarket.htm"}
+                "src": "federalreserve.gov/monetarypolicy/openmarket.htm",
+                "decided": date0.strftime("%Y-%m-%d"),                    # энэ хүснэгтийн огноо нь шийдвэрийн өдөр өөрөө
+                "decided_how": "federalreserve.gov FOMC шийдвэрийн хүснэгт",  # хэрхэн гаргасан
+                "src_name": "АНУ-ын Холбооны нөөцийн сан (federalreserve.gov), FRED DFEDTARU"}  # эх сурвалжийн бүтэн нэр
     except Exception as e:
         err("Fed (FRED ба federalreserve.gov)", e)
         return None
@@ -520,11 +558,14 @@ def main():
                   open(rp, "w", encoding="utf-8"), ensure_ascii=False)
         hp = os.path.join(DATA, "history.csv")
         new = not os.path.exists(hp)
+        last = [] if new else (list(csv.reader(open(hp, encoding="utf-8"))) or [[]])[-1]   # R20: сүүлийн мөр
+        same = len(last) >= 2 and last[0] == d["fx"]["date"] and last[1] == str(d["fx"]["usd"])  # ижил өдөр, ижил ханш уу
         with open(hp, "a", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             if new:
                 w.writerow(["date", "usd", "cny", "total_score"])
-            w.writerow([d["fx"]["date"], d["fx"]["usd"], d["fx"].get("cny"), total])
+            if not same:                                              # давхар мөр бичихгүй
+                w.writerow([d["fx"]["date"], d["fx"]["usd"], d["fx"].get("cny"), total])   # огноо = resolve_rate_date-ийн ханшийн өдөр (татсан өдөр биш)
 
     # Мэдэгдэл: сарын тайлангийн өдөр, эсвэл ханш 0.5%-иас их хөдөлсөн үед
     report_day = int(os.getenv("REPORT_DAY", "17"))

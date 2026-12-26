@@ -1391,11 +1391,14 @@ $("fac").innerHTML = "<tr><th>Хүчин зүйл ба тайлбар</th><th cl
   $("an").innerHTML = `<tr><th>Арга</th><th class="n">${H} гэхэд</th><th class="n">Өөрчлөлт</th><th>Яаж бодсон</th></tr>` + A.map(r =>
     `<tr${r.cls === "main" ? ' style="background:var(--bg)"' : ""}><td><b>${r.name}</b></td><td class="n"><b>${r.lo ? fmt(r.lo) + "–" + fmt(r.hi) : "≈" + fmt(r.usd)}₮</b></td>
      <td class="n ${(r.usd > B) ? "neg" : "pos"}">${r.pct == null ? (r.usd / B * 100 - 100 > 0 ? "+" : "") + fmt(r.usd / B * 100 - 100, 1) : (r.pct > 0 ? "+" : "") + fmt(r.pct, 1)}%</td><td class="sub" style="font-size:12.5px">${r.how}</td></tr>`).join("");
-  const vals = A.map(r => r.usd), avg = vals.reduce((s, v) => s + v, 0) / vals.length, mn = Math.min(...vals), mx = Math.max(...vals);
-  $("an-verdict").innerHTML = `<b>Нэгдсэн дүгнэлт:</b> 6 аргын <b>бүгд</b> төгрөг сулрана гэж үзэж байна (одоо ${fmt(B)}₮, ${MODEL.as_of}-ын дундаж).
+  const vals = A.map(r => r.usd), avg = vals.reduce((s, v) => s + v, 0) / vals.length;   // дундаж = арга бүрийн төв утгаар
+  const mn = Math.min(...A.map(r => r.lo ?? r.usd)), mx = Math.max(...A.map(r => r.hi ?? r.usd));   // R20-5: хүрээ = 6 аргын бодит доод/дээд (6-р аргын lo/hi багтана)
+  const bM = +String(MODEL.as_of).slice(5, 7);   // R20-5: загварын суурь сарын дугаар (2026-11 → 11)
+  queueMicrotask(() => { const today = fxNow().usd;   // R20-5: AN (fx_spot) доор тодорхойлогддог тул скрипт дуусахад өнөөдрийн ханшийг авна — дээд карттай ижил
+  $("an-verdict").innerHTML = `<b>Нэгдсэн дүгнэлт:</b> ${A.length} арга <b>бүгд</b> төгрөг сулрана гэж үзэж байна (${bM ? bM + "-р сарын" : MODEL.as_of + "-ын"} дундаж ${fmt(B)}₮${today ? "; өнөөдөр " + fmt(today, 2) + "₮" : ""}).   <!-- R20-5: «одоо» биш — сарын дундаж ба өнөөдрийн ханшийг ялгав -->
     ${H} гэхэд ханш ойролцоогоор <b>${fmt(mn)}–${fmt(mx)}₮</b>, дундаж нь <b>≈${fmt(avg)}₮</b> (${avg > B ? "+" : ""}${fmt((avg / B - 1) * 100, 1)}%).
     Хамгийн найдвартай гэж тооцогдсон загвар ≈<b>${fmt(MODEL.forecast_usd)}₮</b> гэж байна.<br>
-    <span class="sub">Утга нь: доллараар зээлтэй, импортын бараа авдаг бол эрт худалдан авах/хэдж хийх нь ашигтай; төгрөгийн хадгаламжийн бодит өгөөж инфляцаас бага.</span>`;
+    <span class="sub">Утга нь: доллараар зээлтэй, импортын бараа авдаг бол эрт худалдан авах/хэдж хийх нь ашигтай; төгрөгийн хадгаламжийн бодит өгөөж инфляцаас бага.</span>`; });   // R20-5: microtask-ийн төгсгөл
   // Сар сараар замнал (загварын шугаман хуваарилалт ба хүрээ)
   const steps = [3, 6, 9, 12], ym = m => { let [y, mo] = MODEL.as_of.split("-").map(Number); mo += m; while (mo > 12) { mo -= 12; y++; } return `${y}-${String(mo).padStart(2, "0")}`; };
   $("an-path").innerHTML = "<tr><th>Хэзээ</th><th class='n'>Төв таамаг</th><th class='n'>Хүрээ</th></tr>" + steps.map(s => {
@@ -1420,6 +1423,18 @@ function fxNow(m) {                                                        // {u
   const F = (m || (typeof MACRO !== "undefined" ? MACRO : null))?.fx;     // нөөц: macro.json-ийн ханш
   return F?.usd ? {usd: F.usd, date: F.date, lbl: F.date || "", full: F.date || "", note: ""} : {usd: null, date: "", lbl: "", full: "", note: ""};   // ханш огт алга бол хоосон
 }
+
+// R20-4: ФЕД-ийн огноо — fed.period нь цувааг сүүлд шалгасан өдөр, шийдвэрийн огноо биш
+function fedL(m) {                                                         // ФЕД-ийн хавтангийн огнооны шошго
+  const F = m?.fed; if (!F) return "";                                     // ФЕД-ийн өгөгдөл алга бол хоосон
+  if (F.decided) return `${String(F.decided).slice(0, 10)}-ны шийдвэр`;   // шийдвэр гарсан өдөр мэдэгдэж байвал
+  return `шийдвэрийн огноо ⚠ тодорхойгүй · сүүлд шалгасан ${String(F.period || "").slice(0, 10)}`;   // мэдэгдэхгүй бол шууд хэлнэ
+}
+const FED_SRC = "АНУ-ын Холбооны нөөцийн сан (federalreserve.gov)";        // R20-4: ФЕД-ийн албан эх сурвалж
+const fedSrc = m => FED_SRC + (m?.fed?.src ? " · " + m.fed.src : "");     // R20-4: өгөгдлийн цуваа (fed.src) байвал ард нь
+
+// R20-9: macro.errors-оос уншигдаагүй эх сурвалжийн нэр («Хятадын PMI (stats.gov.cn): …» → «Хятадын PMI»)
+const errNames = m => (m?.errors || []).map(e => String(e).split(":")[0].replace(/\s*\(.*?\)\s*$/, "").trim()).filter(Boolean);   // нэрсийн жагсаалт
 
 // ----- Үзүүлэлт бүрийн тодорхойлолт (ForexFactory-ийн мэдээ шиг) -----
 // impact: 3 = өндөр (улаан), 2 = дунд (улбар шар), 1 = бага (шар)
@@ -1512,9 +1527,9 @@ const IND = [
   why: "Хятадын үйлдвэр (ялангуяа ган) идэвхтэй бол Монголын нүүрс, төмрийн хүдэр, зэсийн эрэлт өснө. Нүүрсний экспортын «урьдчилсан дохио».",
   up: "Хятадын эрэлт сэргэж байна → 1–3 сарын дараа нүүрс, зэсийн экспортод эерэг.", down: "Хятадын эрэлт сулрах → экспорт, ханшид сөрөг.", factor: null},
  {k: "fed", name: "АНУ-ын ФЕД-ийн хүү", impact: 2, unit: "%", dec: 2, upGood: false, series: "fed_upper", seriesName: "ФЕД-ийн хүүний дээд хязгаар, %",
-  cur: m => m.fed?.value, curL: m => m.fed?.period,
+  cur: m => m.fed?.value, curL: m => fedL(m),   // R20-4: шийдвэрийн огноо (эсвэл «⚠ тодорхойгүй»)
   prev: m => m.fed?.prev, prevL: () => "өмнөх шийдвэр",
-  src: "federalreserve.gov · FOMC жилд 8 хурал", book: "в-төв-банкны-бодлого",
+  src: "АНУ-ын Холбооны нөөцийн сан (federalreserve.gov) · FOMC жилд 8 хурал", book: "в-төв-банкны-бодлого",   // R20-4: эх сурвалжийн бүтэн нэр
   what: "Дэлхийн долларын «үнэ». АНУ-ын төв банкны тогтоодог хүү.",
   why: "Fed хүүгээ өсгөвөл доллар хүчтэй болж, хөгжиж буй орнуудаас (Монгол орно) хөрөнгө гарах хандлагатай. Монголын гадаад бондын хүү ч өснө.",
   up: "Доллар хүчирхэгжинэ → төгрөг зэрэг жижиг валютад дарамт, гадаад зээл үнэтэй.", down: "Доллар суларна → төгрөгт амар, гадаад санхүүжилт хямдарна.", factor: null},
@@ -1562,7 +1577,7 @@ function renderLive() {
     // Хасах утгын хувь утгагүй → зөрүүгээр; оны эхнээсх нийлбэрт сарын өсөлт биш, жилийн өсөлт
     const neg = (c < 0 || (p != null && p < 0)), ytd = d.k === "imp";
     const yp = m.imports_cum?.yoy_pct;
-    const wo = {t: d.name + " — өөрчлөлт", cur: c, prev: p, per: d.curL ? d.curL(m) : "", pper: d.prevL ? d.prevL(m) : "", d: d.unit === "%" ? 2 : 1, F: v => fmt(v, d.dec) + (d.unit && d.unit !== "%" ? " " + d.unit : d.unit === "%" ? "%" : ""), src: "Монголбанк, ҮСХ"};   // тайлбарын өгөгдөл   // эх сурвалжид файлын нэр бичихгүй
+    const wo = {t: d.name + " — өөрчлөлт", cur: c, prev: p, per: d.curL ? d.curL(m) : "", pper: d.prevL ? d.prevL(m) : "", d: d.unit === "%" ? 2 : 1, F: v => fmt(v, d.dec) + (d.unit && d.unit !== "%" ? " " + d.unit : d.unit === "%" ? "%" : ""), src: d.k === "fed" ? fedSrc(m) : "Монголбанк, ҮСХ"};   // R20-4: ФЕД-ийнх federalreserve.gov   // тайлбарын өгөгдөл   // эх сурвалжид файлын нэр бичихгүй
     const chTxt = ytd ? `<span class="${(yp || 0) > 0 ? "neg" : "pos"}">жилд ${why((yp > 0 ? "+" : "") + fmt(yp, 1) + "%", {t: "Импорт (оны эхнээс) — өмнөх оны мөн үетэй", k: "yoy", pct: yp, cur: m.imports_cum?.value, per: m.imports_cum?.period, pper: "өмнөх оны мөн үе", u: "сая $", src: m.imports_cum?.src || "ҮСХ"})}</span>` : v.ch == null ? "" : `<span class="${v.cls}">${why(`${v.ch > 0 ? "▲" : v.ch < 0 ? "▼" : "■"} ${d.unit === "%" ? fmt(Math.abs(v.ch), 2) + " пп" : d.k === "pmi" ? fmt(Math.abs(v.ch), 1) + " нэгж" : neg ? fmt(Math.abs(c - p), d.dec) + " " + d.unit : fmt(Math.abs(v.pct ?? 0), 1) + "%"}`, d.unit === "%" ? {...wo, k: "pp"} : (d.k === "pmi" || neg) ? {...wo, k: "rel", note: `Өмнө ${fmt(p, d.dec)} → одоо ${fmt(c, d.dec)}; өөрчлөлт = ${fmt(c, d.dec)} − ${fmt(p, d.dec)} = ${sgn(c - p, d.dec)}.`} : {...wo, k: "yoy"})}</span>`;   // дарж томьёо харна   // хувьт үзүүлэлтэд пунктээр
     return `<button class="it ind" data-i="${i}">
       <div class="l">${impTag(d.impact)}${esc(d.name)}</div>
@@ -1573,7 +1588,7 @@ function renderLive() {
   document.querySelectorAll(".ind").forEach(b => b.onclick = () => openInd(+b.dataset.i));
   const age = (Date.now() - new Date(m.updated)) / 864e5;                // хэдэн өдрийн өмнө
   $("live-dot").classList.toggle("old", age > 3);
-  $("live-sub").textContent = `Сүүлд татсан: ${fmtUpd(m.updated)} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна · ■ өнгө = ханшид нөлөөлөх хүч (улаан — их, улбар — дунд, шар — бага)` + (m.errors?.length ? ` · ⚠ ${m.errors.length} эх сурвалж уншигдсангүй` : "");
+  $("live-sub").textContent = `Сүүлд татсан: ${fmtUpd(m.updated)} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна · ■ өнгө = ханшид нөлөөлөх хүч (улаан — их, улбар — дунд, шар — бага)` + (errNames(m).length ? ` · ⚠ ${errNames(m).join(", ")} уншигдсангүй` : "");   // R20-9: аль эх сурвалж уншигдаагүйг нэрээр
 }
 
 // ----- Дэлгэрэнгүй цонх (sheet) -----
@@ -4040,8 +4055,9 @@ function renderHome() {
       return W ? ["Дундаж цалин", n(W.wage, 0) + " мянган ₮", `${esc(qLbl(W.wq))} · жилд ${wy(W.wage_yoy, {t: "Дундаж цалин — жилийн өсөлт", cur: W.wage, per: qLbl(W.wq), pper: "өмнөх оны ижил улирал", u: "мянган ₮", src: "ҮСХ (1212.mn)"})} · ҮСХ`, "pop"]
                : ["Дундаж цалин", V ? n(V.v, 0) + " мянган ₮" : "—", V ? `${esc(qLbl(V.q))} · ҮСХ` : "", "pop"]; })(),
     ["Чанаргүй зээл", AN?.finance?.loans?.npl != null ? wr(n(AN.finance.loans.npl, 1) + "%", "Чанаргүй зээлийн хувь", "Чанаргүй зээл ÷ банкны нийт зээлийн үлдэгдэл × 100 (Монголбанкны тодорхойлолтоор).", "Монголбанк") : "—", AN?.finance?.loans ? `${esc(AN.finance.loan_tree?.period || AN.finance.loans.period || "")} · нийт зээлийн · Монголбанк` : "", "fin"],
-    ["АНУ-ын ФЕД-ийн хүү", M.fed ? n(M.fed.value, 2) + "%" : "—", M.fed ? `${esc(String(M.fed.period).slice(0, 10))} · АНУ-ын төв банк` : "", "dash"],
-    ["Хятадын үйлдвэрлэл (PMI)", M.china_pmi ? n(M.china_pmi.value, 1) : "—", M.china_pmi ? `${esc(normP(M.china_pmi.period))} · ${M.china_pmi.value >= 50 ? "50-аас дээш = тэлж" : "50-аас доош = агшиж"} байна` : "", "dash"],
+    ["АНУ-ын ФЕД-ийн хүү", M.fed ? n(M.fed.value, 2) + "%" : "—", M.fed ? `${esc(fedL(M))} · АНУ-ын төв банк` : "", "dash"],   // R20-4: шийдвэрийн огноо, эсвэл «⚠ тодорхойгүй · сүүлд шалгасан»
+    M.china_pmi?.value != null ? ["Хятадын үйлдвэрлэл (PMI)", n(M.china_pmi.value, 1), `${esc(normP(M.china_pmi.period))} · ${M.china_pmi.value >= 50 ? "50-аас дээш = тэлж" : "50-аас доош = агшиж"} байна`, "dash"]
+      : ["Хятадын үйлдвэрлэл (PMI)", wr("⏳ алга", "Хятадын PMI гэж юу вэ", "PMI > 50 бол үйлдвэрлэл өргөжиж, < 50 бол агшиж байна. Хятадын үйлдвэр идэвхтэй бол Монголын нүүрс, зэсийн эрэлт өснө.", "Хятадын Үндэсний статистикийн товчоо (stats.gov.cn)"), "⏳ Хятадын статистикийн газраас мэдээ ирээгүй", "dash"],   // R20-9: утгагүй бол хоосон зураас биш — шалтгаан ба дарж PMI-ийн тайлбар
   ];
   const SPK = {"1 USD": "usd", "Инфляц": "cpi", "Бодлогын": "rate", "Гадаад валютын": "res", "Нүүрсний": "coal", "Урсгал": "ca", "Зэсийн": "metal", "АНУ": "fed"};   // карт → цувааны түлхүүр
   const spk = k => { const key = Object.entries(SPK).find(([a]) => k.startsWith(a))?.[1], d = key && IND.find(x => x.k === key);   // тухайн картын цуваа

@@ -26,7 +26,9 @@
   "value": 4.25,
   "period": "2026-12-24",
   "prev": 4.0,
-  "src": "fred.stlouisfed.org · DFEDTARU"
+  "src": "fred.stlouisfed.org · DFEDTARU",
+  "decided": "2026-12-10",
+  "decided_how": "federalreserve.gov FOMC шийдвэрийн хүснэгт (data/history/fed_changes.csv), FRED DFEDTARU-тай тулгав"
  },
  "policy_rate": {
   "value": 12.5,
