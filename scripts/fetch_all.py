@@ -182,6 +182,62 @@ def nso():
 # --------------------------------------------------------------------
 # 3. Монголбанк: ханш, валютын нөөц (Playwright хөтчөөр)
 # --------------------------------------------------------------------
+# R20-1: монгол сарын нэр → дугаар (хуудсанд «арван хоёрдугаар сарын» гэж бичсэн тохиолдолд)
+MN_MONTHS = {"нэгдүгээр": 1, "хоёрдугаар": 2, "гуравдугаар": 3, "дөрөвдүгээр": 4,   # 1–4-р сар
+             "тавдугаар": 5, "зургаадугаар": 6, "долдугаар": 7, "наймдугаар": 8,      # 5–8-р сар
+             "есдүгээр": 9, "аравдугаар": 10, "арван нэгдүгээр": 11, "арван хоёрдугаар": 12}   # 9–12-р сар
+
+
+def parse_rate_date(text):
+    """R20-1: «2026 оны 12 сарын 24 өдрийн» → «2026-12-24» (танихгүй бол None)."""
+    m = re.search(r"(\d{4})\s*оны\s+(.+?)\s*сарын\s+(\d{1,2})", text or "")   # он, сар, өдөр
+    if not m:
+        return None                                                   # огнооны текст алга
+    mo_txt = m.group(2).strip().lower()                               # сарын хэсэг (тоо эсвэл үг)
+    mo = int(mo_txt) if mo_txt.isdigit() else MN_MONTHS.get(re.sub(r"\s+", " ", mo_txt))   # тоо эсвэл нэрээр
+    try:
+        return datetime(int(m.group(1)), int(mo), int(m.group(3))).strftime("%Y-%m-%d") if mo else None   # ISO огноо
+    except ValueError:
+        return None                                                   # хүчингүй огноо
+
+
+def fx_daily_date(usd):
+    """R20-1: data/fx_daily.json (Монголбанкны өдрийн цуваа)-д энэ USD ханш аль өдрийнх болохыг хайна.
+    Өнөөдрөөс хойшхи мөрийг хасаад, (утга яг таарсан хамгийн сүүлийн өдөр, өдрийн ханш харах функц)-ийг буцаана (олдохгүй бол None)."""
+    try:
+        ser = json.load(open(os.path.join(DATA, "fx_daily.json"), encoding="utf-8"))["series"]["USD"]   # [[огноо, ханш], ...]
+    except Exception:
+        return None                                                   # файл байхгүй/эвдэрсэн
+    past = [(d, float(v)) for d, v in ser if d <= TODAY]              # өнөөдрөөс хойшхийг хасна
+    hit = [d for d, v in past if abs(v - usd) < 0.005]                # яг ижил ханштай өдрүүд
+    if not hit:
+        return None                                                   # цуваанд энэ ханш алга
+    on = dict(past)                                                   # огноо → ханш
+    return hit[-1], (lambda p: on.get(p))                             # сүүлийн таарсан өдөр + өдрийн ханш харах функц
+
+
+def resolve_rate_date(res):
+    """R20-1: ханшийн огноог татсан өдрөөр (TODAY) биш, ханшийн өөрийнх нь өдрөөр тогтооно.
+    1) хуудсанд бичсэн огноо; 2) fx_daily.json-тэй тулгана; 3) аль нь ч үгүй бол TODAY + алдааны тэмдэглэл."""
+    page = parse_rate_date(res.get("rate_date_text"))                 # хуудсанд бичсэн огноо
+    fd = fx_daily_date(res["usd"]) if "usd" in res else None          # өдрийн цувааны (огноо, харах функц)
+    daily, at = fd if fd else (None, lambda p: None)                  # таарсан өдөр; өдрийн ханш харах
+    page_v = at(page) if page else None                               # цуваанд хуудасны өдрийн ханш
+    if page and daily and page_v is not None and abs(page_v - res["usd"]) >= 0.005:
+        # хуудасны өдөрт цуваа ӨӨР ханштай бол уг тоо тэр өдрийнх биш → тоо таарсан өдрийг авна
+        res["rate_date"], res["rate_date_basis"] = daily, f"fx_daily.json (хуудсанд {page} гэж бичсэн ч ханш {daily}-нийх)"
+        err("Монголбанк ханшийн огноо", f"хуудас {page} ↔ өдрийн цуваа {daily}; {daily}-г авлаа")   # анхааруулга
+    elif page:
+        res["rate_date"], res["rate_date_basis"] = page, "хуудсанд бичсэн огноо"   # хамгийн найдвартай
+    elif daily:
+        res["rate_date"], res["rate_date_basis"] = daily, "fx_daily.json-тэй тулгасан"   # цуваанаас
+    else:
+        res["rate_date"], res["rate_date_basis"] = TODAY, "⚠ огноо тодорхойгүй — татсан өдөр"   # чимээгүй биш: тэмдэглэнэ
+        err("Монголбанк ханшийн огноо", "хуудас ба fx_daily.json-оос огноо олдсонгүй, татсан өдрийг тавилаа")
+    res["fetched"] = NOW.isoformat(timespec="minutes")                # хэзээ татсан (ханшийн огнооноос тусдаа)
+    return res
+
+
 def mongolbank():
     res = {}
     try:
@@ -204,11 +260,11 @@ def mongolbank():
                 if m:
                     res[cur.lower()] = float(m.group(1).replace(",", ""))
             d = re.search(r"(\d{4}) оны (.+?) сарын (\d+) өдрийн", txt)  # огноо
-            res["rate_date_text"] = d.group(0) if d else TODAY
-            res["rate_date"] = TODAY
+            res["rate_date_text"] = d.group(0) if d else None         # R20-1: олдоогүй бол TODAY-ээр нөхөхгүй
             res["rate_src"] = "mongolbank.mn/mn/currency-rates"
             if "usd" not in res:
                 raise ValueError("USD олдсонгүй")
+            resolve_rate_date(res)                                    # R20-1: ханшийн өөрийн огноо (татсан өдөр биш)
         except Exception as e:
             err("Монголбанк ханш", e)
         # 3.2 Гадаад валютын улсын нөөц (сая $)
@@ -432,7 +488,8 @@ def main():
     d["metals"] = metals()                                            # Зэс, алт
     if "usd" in mb:
         d["fx"] = {k: mb[k] for k in ("usd", "cny", "eur", "rub", "krw", "jpy") if k in mb}
-        d["fx"].update(date=mb["rate_date"], src=mb["rate_src"])
+        d["fx"].update(date=mb["rate_date"], src=mb["rate_src"],
+                       date_basis=mb.get("rate_date_basis"), fetched=mb.get("fetched"))   # R20-1: огноо хаанаас, хэзээ татсан
     if "reserves" in mb:
         d["reserves"] = mb["reserves"]
 

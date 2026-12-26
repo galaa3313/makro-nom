@@ -51,8 +51,10 @@
   "rub": 44.22,
   "krw": 2.71,
   "jpy": 22.4,
-  "date": "2026-12-25",
-  "src": "mongolbank.mn/mn/currency-rates"
+  "date": "2026-12-24",
+  "src": "mongolbank.mn/mn/currency-rates",
+  "date_basis": "fx_daily.json-тэй тулгасан (R20-1: 2026-12-25-нд татсан, ханш 2026-12-24-нийх)",
+  "fetched": "2026-12-25T16:53+08:00"
  },
  "reserves": {
   "value": 8636.12,

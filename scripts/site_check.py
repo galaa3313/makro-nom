@@ -1797,6 +1797,86 @@ def fxbase2_check(store):                                                      #
         add("PASS", chk, f"pane-sim ханшийн таамаг {len(ms)} газар = fc_pct_spot {sp:+.1f}% эсвэл «дундаж» суурийг нэрлэсэн")   # PASS
 
 
+# ---------- 29. Гишүүдийн зээлдүүлэгчид хувь хүний нэр ----------
+LND_NAME_RE = re.compile(r"(?<![А-ЯЁӨҮа-яёөү])[А-ЯЁӨҮ]\.\s?[А-ЯЁӨҮ][а-яёөү]{2,}")   # «Б.Нэр» / «Б. Нэр» хувь хүний нэр
+LND_ORG_RE = re.compile(r"ХХК|ББСБ|ХК\b|ТӨК|LLC|банк|\bсан\b|ХЗХ|НӨҮГ", re.I)   # байгууллагын түлхүүр үг
+LND_KEY_RE = re.compile(r"lender|creditor|loan_from", re.I)                   # зээлдүүлэгчийн талбарын нэр
+
+
+def lnd_hits(path):                                                            # нэг файлаас хувь хүний нэр хайгч
+    """officials*.json-ийн members[].years[] доторх lender талбаруудаас «Б.Нэр» хэлбэрийн, байгууллага биш хэсгийг буцаана."""
+    d = json.load(open(path, encoding="utf-8"))                                # файлыг уншина
+    hits, nf = [], 0                                                           # олдвор, шалгасан талбарын тоо
+    for m in d.get("members", []):                                             # гишүүн бүр
+        for y in m.get("years", []):                                           # мэдүүлгийн он бүр
+            for k, v in y.items():                                             # талбар бүр
+                if not LND_KEY_RE.search(k) or not v:                          # зээлдүүлэгчийн талбар биш / хоосон
+                    continue                                                   # алгасна
+                nf += 1                                                        # тоолно
+                vals = v if isinstance(v, list) else [v]                       # жагсаалт эсвэл мөр
+                for s in vals:                                                 # утга бүр
+                    for part in re.split(r"[,;]", str(s)):                      # таслалаар хэсэглэнэ
+                        if LND_NAME_RE.search(part) and not LND_ORG_RE.search(part):   # хувь хүний нэр, байгууллага биш
+                            hits.append((m.get("id"), y.get("year"), part.strip()))     # бүртгэнэ
+    return hits, nf                                                            # буцаана
+
+
+def lenders_check():                                                           # 29-р шалгалт
+    """29. data/officials_public.json (сайт ачаалдаг) зээлдүүлэгчид «Б.Нэр» хувь хүний нэр байвал FAIL; түүхий officials.json-д байвал WARN (тоо)."""
+    chk = "29.lenders"                                                         # шалгалтын нэр
+    pub = os.path.join(DATA_DIR, "officials_public.json")                      # нийтийн (нэргүйжүүлсэн) файл
+    raw = os.path.join(DATA_DIR, "officials.json")                             # түүхий файл
+    try:                                                                       # нийтийн файл
+        hits, nf = lnd_hits(pub)                                               # хайна
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"officials_public.json уншсангүй: {type(e).__name__}"); hits, nf = None, 0   # WARN
+    if hits:                                                                   # хувь хүний нэр олдсон
+        ex = "; ".join(f"id{i} {yr}: «{p[:40]}»" for i, yr, p in hits[:3])     # жишээ (≤3)
+        add("FAIL", chk, f"officials_public.json зээлдүүлэгчид хувь хүний нэр {len(hits)} газар (дүрэм 4) — {ex}")   # FAIL
+    elif hits is not None:                                                     # цэвэр
+        add("PASS" if nf else "WARN", chk, f"officials_public.json: {nf} зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр 0" if nf else "officials_public.json-д lenders талбар олдсонгүй (hook)")   # PASS / WARN
+    try:                                                                       # түүхий файл
+        rh, _ = lnd_hits(raw)                                                  # хайна
+    except Exception:                                                          # байхгүй бол
+        rh = []                                                                # алгасна
+    if rh:                                                                     # түүхий файлд нэр байна
+        add("WARN", chk, f"аюулгүй байдал: түүхий data/officials.json (нийтэд нээлттэй) зээлдүүлэгчид хувь хүний нэр {len(rh)} газар — Galaa-гийн шийдвэр хүлээгдэж байна")   # WARN
+
+
+# ---------- 30. Нүүр табын USD ханш ба огноо ----------
+FXD_HOME_RE = re.compile(r"1 USD[^\n]{0,40}\n\s*([\d,]+(?:\.\d+)?)\s*₮[^\n]{0,10}\n\s*(20\d\d)[.\-/](\d\d)[.\-/](\d\d)")   # «1 USD (Монголбанк)\n3,627.61₮\n2026-12-25»
+
+
+def fxdate_check(store):                                                       # 30-р шалгалт
+    """30. Нүүр табын «1 USD» ханш = analysis.json fx_spot.usd; хажуудах огноонд fx_daily.json өөр USD ханш заагаагүй байх."""
+    chk = "30.fxdate"                                                          # шалгалтын нэр
+    t = (store.get("text") or {}).get("home", "")                              # нүүр табын текст (playwright)
+    m = FXD_HOME_RE.search(t)                                                  # ханш + огноо
+    if not m:                                                                  # олдсонгүй
+        add("WARN", chk, "hooks not found: pane-home-д «1 USD … ₮ \\n YYYY-MM-DD» алга"); return   # WARN
+    v = float(m.group(1).replace(",", ""))                                     # харагдсан ханш
+    d = "-".join(m.groups()[1:])                                               # харагдсан огноо
+    try:                                                                       # өгөгдөл унших
+        fs = json.load(open(os.path.join(DATA_DIR, "analysis.json"), encoding="utf-8")).get("fx_spot") or {}   # fx_spot
+        ser = json.load(open(os.path.join(DATA_DIR, "fx_daily.json"), encoding="utf-8"))["series"]["USD"]   # өдрийн USD цуваа
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json / fx_daily.json уншсангүй: {type(e).__name__}"); return   # WARN
+    daily = {a: b for a, b in ser}                                             # огноо → ханш
+    bad = []                                                                   # зөрүүнүүд
+    sp = fs.get("usd")                                                         # өнөөдрийн ханш
+    if sp is None:                                                             # fx_spot алга
+        add("WARN", chk, "analysis.json fx_spot.usd алга")                     # WARN
+    elif abs(v - sp) > 0.005:                                                  # ханш зөрсөн
+        bad.append(f"ханш {v:,.2f}₮ ≠ fx_spot.usd {sp:,.2f}₮ ({fs.get('date')})")   # бүртгэнэ
+    if d in daily and abs(daily[d] - v) > 0.005:                               # тэр огноонд өөр ханш
+        own = [a for a, b in ser if abs(b - v) <= 0.005]                       # энэ ханш үнэндээ аль өдрийнх
+        bad.append(f"огноо {d}: fx_daily {daily[d]:,.2f}₮ гэж заадаг, {v:,.2f}₮ бол {own[-1] if own else '?'}-ийн ханш")   # бүртгэнэ
+    if bad:                                                                    # зөрүүтэй
+        add("FAIL", chk, f"pane-home «{v:,.2f}₮ · {d}»: " + "; ".join(bad))     # FAIL
+    elif sp is not None:                                                       # таарсан
+        add("PASS", chk, f"pane-home 1 USD = {v:,.2f}₮ = fx_spot.usd, огноо {d} fx_daily-тай нийцсэн")   # PASS
+
+
 def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -2297,6 +2377,8 @@ async def main():
     principal_check()                                                        # 24-р шалгалт: өрийн үндсэн төлбөрийн нийлбэр, задаргаа
     sign_check(store)                                                        # 25-р шалгалт: «+−», «--», «++» буруу тэмдэг
     fxbase2_check(store)                                                     # 28-р шалгалт: ханшийн суурийн огноо, таамгийн хувь
+    lenders_check()                                                          # 29-р шалгалт: зээлдүүлэгчид хувь хүний нэр
+    fxdate_check(store)                                                      # 30-р шалгалт: нүүр табын USD ханш ↔ огноо
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
