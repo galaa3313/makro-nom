@@ -1977,6 +1977,67 @@ def fed_check(store):                                                          #
         add("PASS", chk, f"{len(tiles)} ФЕД хавтан: fed.period={per}-ийг шийдвэрийн огноо мэт харуулаагүй")   # PASS
 
 
+# ---------- 32. Санхүүжилтийн түүх: дутуу оны алдагдал = тэр сарын бодит өссөн дүн ----------
+FH_TOL = 1.0                                                                   # алдагдлын зөвшөөрөх зөрүү (тэрбум ₮)
+
+
+def finhist_check():                                                           # 32-р шалгалт
+    """32. state.fin_hist-ийн q<4 мөрийн алдагдал = budget_bal.json-ийн deficit_month сарын өссөн тэнцэл (−, сая→тэрбум ₮); оны эцсийн таамгийг хольсон бол FAIL. Мөн тухайн оны тооцоонд сангийн хуримтлал 0.0 бол WARN."""
+    chk = "32.finhist"                                                         # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        st = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("state") or {}   # analysis.json → state
+        bb = json.load(open(os.path.join(DATA_DIR, "explorer", "budget_bal.json"), encoding="utf-8"))   # сарын өссөн тэнцэл
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json / explorer/budget_bal.json уншсангүй: {type(e).__name__}"); return   # WARN
+    mult = 1e-3 if "сая" in str(bb.get("unit", "сая ₮")) else 1.0             # сая ₮ → тэрбум ₮ үржүүлэгч
+    ytd = dict(zip(bb.get("times") or [], ((bb.get("series") or [{}])[0].get("v") or [])))   # сар → өссөн тэнцэл (сая ₮)
+    rows = {str(r.get("year")): r for r in (st.get("rows") or [])}            # он → төсвийн мөр
+    fh = [r for r in (st.get("fin_hist") or []) if (r.get("q") or 4) < 4]     # дутуу оны (q<4) мөрүүд
+    if not fh:                                                                 # дутуу он алга
+        add("PASS", chk, "fin_hist-д q<4 (дутуу он) мөр алга — шалгах зүйлгүй")   # PASS
+    for r in fh:                                                               # мөр бүр
+        y, q, d = str(r.get("year")), r.get("q"), r.get("deficit")             # он, улирал, алдагдал (тэрбум ₮)
+        lab = f"{y} ({q}-р улирал)"                                             # мессежийн шошго
+        mon = r.get("deficit_month") or f"{y}-{3 * int(q):02d}"                # харьцуулах сар (алга бол улирлын сүүл сар)
+        tv = ytd.get(mon)                                                      # тэр сарын өссөн тэнцэл (сая ₮)
+        want = round(-tv * mult, 1) if tv is not None else None               # хүлээгдэх алдагдал (тэрбум ₮)
+        ms = f"1–{int(mon[5:7])} сар" if len(mon) >= 7 else mon               # «1–9 сар» хэлбэрийн хугацаа
+        if d is None:                                                          # алдагдал алга
+            add("WARN", chk, f"{lab}: deficit алга"); continue                 # WARN
+        src = r.get("deficit_src")                                             # алдагдлын эх (шинэ талбар)
+        if src is not None:                                                    # шинэ өгөгдөл
+            if src != "ytd":                                                   # бодит өссөн дүн биш
+                add("FAIL", chk, f"{lab}: deficit_src=«{src}» — дутуу онд {ms}ын бодит өссөн дүнг (ytd) ашигла"); continue   # FAIL
+            if want is None:                                                   # budget_bal-д тэр сар алга
+                add("FAIL", chk, f"{lab}: deficit_month={mon} budget_bal.json-д алга"); continue   # FAIL
+            if abs(d - want) <= FH_TOL:                                        # таарсан
+                add("PASS", chk, f"{lab}: алдагдал {d:,.1f} = {ms}ын бодит өссөн дүн {want:,.1f} тэрбум ₮ (budget_bal {mon})")   # PASS
+            else:                                                              # зөрсөн
+                add("FAIL", chk, f"{lab}: алдагдал {d:,.1f} ≠ {ms}ын бодит өссөн дүн {want:,.1f} тэрбум ₮ (budget_bal {mon}, зөрүү {f'{d - want:+,.1f}'.replace('-', '−')})")   # FAIL («−» тэмдэгтэй зөрүү)
+            continue                                                           # дараагийн мөр
+        rw = rows.get(y) or {}                                                 # тэр оны төсвийн мөр
+        est = rw.get("kind") in ("estimate", "approved") and rw.get("balance") is not None   # оны эцсийн таамаг/төлөвлөгөө эсэх
+        if est and abs(d - (-rw["balance"] / 1000)) <= 0.05:                   # алдагдал = оны эцсийн таамаг
+            hint = f" ({want:,.1f} тэрбум ₮, budget_bal {mon})" if want is not None else ""   # зөв утгын санамж
+            add("FAIL", chk, f"{y} ({q}-р улирал): алдагдал оны эцсийн таамгаас авсан ({d:,.1f}) — {ms}ын бодит өссөн дүнг ашигла{hint}")   # FAIL
+        elif want is not None and abs(d - want) <= FH_TOL:                     # хуучин өгөгдөл ч ytd-тэй таарсан
+            add("PASS", chk, f"{lab}: алдагдал {d:,.1f} = {ms}ын өссөн дүн (deficit_src талбар алга)")   # PASS
+        else:                                                                  # эх нь тодорхойгүй
+            add("WARN", chk, f"{lab}: алдагдал {d:,.1f}-ийн эх тодорхойгүй (deficit_src алга, {ms}ын өссөн дүн {want if want is None else f'{want:,.1f}'})")   # WARN
+    cy = str(st.get("cy") or "")                                               # тухайн он
+    rw = rows.get(cy) or {}                                                    # тухайн оны мөр
+    if rw.get("kind") == "estimate" and rw.get("revenue") is not None:         # оны эцсийн тооцоо байгаа
+        tot = rw.get("rev_total") or rw["revenue"]                             # сайтын модны нийт орлого (renderStTiles-тэй адил)
+        fund = (tot - rw["revenue"]) / 1000                                    # сангийн хуримтлал (тэрбум ₮)
+        ft = (st.get("ftree") or {}).get(rw.get("ytd_month") or "") or {}      # оны эхнээс хойших бодит мод
+        rv = ft.get("rev") or {}                                               # орлогын мод
+        yf = (rv.get("v") or 0) - (((rv.get("c") or [{}])[0]).get("v") or 0)  # бодит сангийн хуримтлал (тэрбум ₮)
+        if abs(fund) < 0.05 and yf > 0.05:                                     # таамагт 0.0, бодитоор > 0
+            add("WARN", chk, f"{cy}: сангийн хуримтлал 0.0 — оны эцсийн тооцоо алга бол ⚠ гэж харуул (бодит {rw.get('ytd_month')}: {yf:,.1f} тэрбум ₮)")   # WARN
+        else:                                                                  # зөв
+            add("PASS", chk, f"{cy} тооцоо: сангийн хуримтлал {fund:,.1f} тэрбум ₮ (бодит {rw.get('ytd_month')}: {yf:,.1f})")   # PASS
+
+
 def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -2480,6 +2541,7 @@ async def main():
     lenders_check()                                                          # 29-р шалгалт: зээлдүүлэгчид хувь хүний нэр
     fxdate_check(store)                                                      # 30-р шалгалт: нүүр табын USD ханш ↔ огноо
     fed_check(store)                                                         # 31-р шалгалт: ФЕД хавтангийн огноо ↔ шийдвэр
+    finhist_check()                                                          # 32-р шалгалт: дутуу оны алдагдал ↔ сарын өссөн дүн
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

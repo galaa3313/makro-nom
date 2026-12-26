@@ -1138,6 +1138,17 @@ if lastm:
                  "reserves_t": str(rvr.sort_values("time")["time"].iloc[-1]),   # P2-3: нөөцийн сүүлийн сар
                  "imports_usd": _imp12()})                                       # P2-3: сүүлийн 12 сарын импорт (сая $)
     rows[-1].update(ytd_rev=rv_m[lastm], ytd_exp=ex_m.get(lastm), k_r=round(k_r, 4), k_e=round(k_e, 4), k_year=py)   # R2: оны эхнээс бодит гүйцэтгэл + оны эцэс рүү өсгөсөн коэффициент (өмнөх оны 12 сар ÷ ижил сар)
+    rt_m = ytd("budget_rev", "Reporting period · Total revenue and grants")     # R21-2: нийт орлого (сангууд орно), ҮСХ DT_NSO_0800_002V1, өссөн дүн (сая ₮)
+    t_now, t_py12, t_pym = rt_m.get(lastm), rt_m.get(f"{py}-12"), rt_m.get(f"{py}-{mm}")   # R21-2: энэ оны сүүлийн сар, өмнөх оны 12 сар, өмнөх оны ижил сар
+    k_t = (t_py12 / t_pym) if t_py12 and t_pym else None                       # R21-2: тэнцвэржүүлсэн орлоготой ЯГ ижил арга (өмнөх оны 12 сар ÷ ижил сар)
+    rows[-1]["rev_total"] = t_now * k_t if t_now is not None and k_t else None  # R21-2: нийт орлогын оны эцсийн тооцоо (сая ₮); өгөгдөл дутвал None
+    rows[-1]["k_t"] = round(k_t, 4) if k_t else None                          # R21-2: нийт орлогын коэффициент
+    rows[-1]["rev_funds"] = rows[-1]["rev_total"] - r26 if rows[-1]["rev_total"] is not None else None   # R21-2: сангуудад (нийт − тэнцвэржүүлсэн), оны эцсийн тооцоо (сая ₮); 0.0 биш
+    rows[-1]["ytd"] = {"month": lastm, "total": round(t_now / 1000, 1) if t_now is not None else None,   # R21-2: оны эхнээс бодит гүйцэтгэл (тэрбум ₮) — нийт орлого
+                       "balanced": round(rv_m[lastm] / 1000, 1),                                            # R21-2: тэнцвэржүүлсэн орлого (тэрбум ₮)
+                       "funds": round((t_now - rv_m[lastm]) / 1000, 1) if t_now is not None else None,      # R21-2: сангуудад хуримтлуулсан = нийт − тэнцвэржүүлсэн (тэрбум ₮)
+                       "src": "ҮСХ · 1212.mn · DT_NSO_0800_002V1 (өссөн дүн)"}                              # R21-2: эх сурвалж
+    rows[-1]["rev_total_def"] = f"нийт орлого: {lastm} өссөн дүн × ({py}-12 ÷ {py}-{mm}) — тэнцвэржүүлсэн орлоготой ижил арга"   # R21-2: аргын тайлбар (UI-д харуулах)
     if isinstance(FIN.get("budget"), dict):                                    # R2: Мөнгө табын төсвийн хэсэгт оны эцсийн тооцоог ижил эх сурвалжаас холбоно
         FIN["budget"]["fy_est"] = {"year": cy, "rev_bn": round(r26 / 1000), "exp_bn": round(e26 / 1000), "bal_bn": round((r26 - e26) / 1000),   # R2: оны эцсийн тооцоо, тэрбум ₮
                                    "k_r": round(k_r, 4), "k_e": round(k_e, 4), "k_year": py, "ytd_month": lastm}   # R2: коэффициент ба суурь он
@@ -1192,7 +1203,10 @@ def _fin_hist():
         for q in (4, 3, 2, 1):
             if TOT.get(f"{y}-{q}") is not None: return q
     out = []
-    bal = {r_["year"]: r_.get("balance") for r_ in rows}                    # тэнцэл (мян ₮)
+    bal = {r_["year"]: r_.get("balance") for r_ in rows}                    # тэнцэл (сая ₮; оны мөр — 2026 бол оны эцсийн тооцоо)
+    _bb = load_ex("budget_bal") or {}                                       # R21-1: ҮСХ DT_NSO_0800_008V1, тэнцвэржүүлсэн тэнцэл, сараар өссөн дүн (сая ₮)
+    _bs = next((x for x in _bb.get("series", []) if x["k"] == ["Balance"]), None)   # R21-1: «Balance» цуваа
+    BB = {t_: v_ for t_, v_ in zip(_bb.get("times", []), _bs["v"]) if v_ is not None} if _bs else {}   # R21-1: {сар: өссөн дүн}
     for y in range(2016, int(cy) + 1):
         q, q0 = last_q(y), last_q(y - 1)
         if not q or q0 != 4: continue                                       # өмнөх оны эцэс заавал
@@ -1202,8 +1216,14 @@ def _fin_hist():
         reval = FOR[a] * (fx[m1] / fx[m0] - 1) if fx.get(m1) and fx.get(m0) and FOR.get(a) else None   # ханшийн нөлөө (гадаад өрийг ₮-өөр дахин үнэлэх)
         net = d_tot - (reval or 0)                                          # ханшийг хассан цэвэр шинэ зээллэг
         bl = bal.get(str(y)); dfc = -bl / 1000 if bl is not None else None  # алдагдал (тэрбум ₮, эерэг = алдагдал)
+        d_src, d_mon = "year", None                                         # R21-1: алдагдлын эх — бүтэн оны мөр
+        if q < 4:                                                           # R21-1: өр нь оны дунд (q-р улирал) хүртэл бол алдагдлыг ч мөн тэр сар хүртэл
+            d_mon = m1                                                      # R21-1: улирлын сүүлийн сар (жишээ нь 2026-09)
+            bv = BB.get(d_mon)                                              # R21-1: тухайн сарын өссөн дүнгийн тэнцэл (сая ₮)
+            dfc = -bv / 1000 if bv is not None else None                    # R21-1: байхгүй бол None (оны эцсийн таамагтай хольж тулгахгүй)
+            d_src = "ytd"                                                   # R21-1: оны эхнээс тухайн сар хүртэлх бодит гүйцэтгэл
         prn = PR.get(f"{y}-{q}") or None                                    # R15-1: ҮСХ-ны цуваа оны эхнээс хуримтлагдсан тул сүүлийн улирлын утга = тухайн онд төлсөн үндсэн төлбөр (улирлуудыг нэмбэл давхар тоологдоно)
-        out.append({"year": str(y), "q": q, "deficit": round(dfc, 1) if dfc is not None else None, "d_debt": round(d_tot, 1), "fx_reval": round(reval, 1) if reval is not None else None,
+        out.append({"year": str(y), "q": q, "deficit": round(dfc, 1) if dfc is not None else None, "deficit_src": d_src, "deficit_month": d_mon, "d_debt": round(d_tot, 1), "fx_reval": round(reval, 1) if reval is not None else None,
                     "net_borrow": round(net, 1), "d_dom": round(DOM[b] - DOM[a], 1) if DOM.get(a) is not None and DOM.get(b) is not None else None,
                     "d_bond": round(BND[b] - BND[a], 1) if BND.get(a) and BND.get(b) else None, "d_loan": round(LN[b] - LN[a], 1) if LN.get(a) and LN.get(b) else None,
                     "principal": round(prn, 1) if prn else None, "fx0": round(fx.get(m0, 0)), "fx1": round(fx.get(m1, 0)),

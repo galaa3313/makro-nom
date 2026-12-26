@@ -979,7 +979,8 @@
   <h2 style="margin-top:16px">🗺 Аймаг, нийслэлээр</h2>
   <div class="sub">ҮСХ · хүн ам, өрх, хот %, шилжилт, наслалт, ажилгүйдэл, цалин. Баганын нэр дээр дарж эрэмбэлнэ.</div>
   <div class="card"><input id="pop-q" placeholder="Аймаг хайх…" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px">
-    <div class="scroll"><table id="pop-tab"></table></div></div>
+    <div class="scroll"><table id="pop-tab"></table></div>
+    <div id="pop-real"></div></div><!-- R21-7: улсын дундаж бодит цалин (цалин − инфляц) ба айлын жишээ -->
   <div class="card" style="margin-top:12px"><h2>Сум, дүүргээр</h2><div class="sub">Сум бүрийн хүн амын түүхийг «📈 Өгөгдөл судлаач» табын «Хүн ам (сум, дүүрэг)» өгөгдлөөс график, таамагтай харна.</div>
     <button class="btn pri" onclick="openExplorer('pop_soum')">📈 Сумын өгөгдлийг нээх</button></div>
 </main></section>
@@ -2988,12 +2989,31 @@ function renderPop() {
   const q = ($("pop-q").value || "").toLowerCase();
   const rows = R.filter(r => r.region !== "(5) Ulaanbaatar").filter(r => !q || (r.region + " " + (AIM[r.region] || "")).toLowerCase().includes(q)).sort((a, b) => ((a[popSort[0]] ?? -1e18) - (b[popSort[0]] ?? -1e18)) * popSort[1]);
   const th = (k, l) => `<th class="n sort" onclick="popSort=['${k}',popSort[0]==='${k}'?-popSort[1]:-1];renderPop()">${l}${popSort[0] === k ? (popSort[1] < 0 ? " ▼" : " ▲") : ""}</th>`;
-  $("pop-tab").innerHTML = `<tr><th>Аймаг / бүс</th>${th("pop", "Хүн ам (оны эцэс)")}${th("pop_chg", "5 жилд")}${th("hh", "Өрх")}${th("urban_pct", "Хот %")}${th("net_mig", "Шилжилт (цэвэр)")}${th("births", "Төрөлт")}${th("life", "Наслалт")}${th("unemp", "Ажилгүйдэл %")}${th("wage", "Дундаж цалин")}${th("wage_yoy", "Цалин жилд")}</tr>` +
+  const T = R.find(r => r.region === "Total");                              // R21-7: улсын дүнгийн мөр
+  const wq = T?.wq || R.find(r => r.wq)?.wq, qm = String(wq || "").match(/^(\d{4})-([1-4])$/);   // R21-7: цалингийн улирал («2026-3»)
+  const cm = qm ? `${qm[1]}-${String(qm[2] * 3).padStart(2, "0")}` : null; // R21-7: улирлын сүүлийн сар («2026-09»)
+  const HT = AN?.hist?.times || [], HC = AN?.hist?.cpi || [];              // R21-7: ҮСХ-ны сарын инфляц (жилийн, %)
+  let ci = cm ? HT.indexOf(cm) : -1, cSame = ci >= 0 && HC[ci] != null;    // R21-7: цалингийн улиралтай ижил сарын инфляц байгаа эсэх
+  if (!cSame) { ci = -1; for (let i = HC.length - 1; i >= 0; i--) if (HC[i] != null) { ci = i; break; } }   // R21-7: байхгүй бол хамгийн сүүлийн сарыг авна
+  const cpi = ci >= 0 ? HC[ci] : null, cMon = ci >= 0 ? HT[ci] : null;     // R21-7: хэрэглэх инфляц ба түүний сар
+  const realW = w => w != null && cpi != null ? ((1 + w / 100) / (1 + cpi / 100) - 1) * 100 : null;   // R21-7: бодит цалин = (1 + цалин) ÷ (1 + инфляц) − 1
+  $("pop-tab").innerHTML = `<tr><th>Аймаг / бүс</th>${th("pop", "Хүн ам (оны эцэс)")}${th("pop_chg", "5 жилд")}${th("hh", "Өрх")}${th("urban_pct", "Хот %")}${th("net_mig", "Шилжилт (цэвэр)")}${th("births", "Төрөлт")}${th("life", "Наслалт")}${th("unemp", "Ажилгүйдэл %")}${th("wage", "Дундаж цалин")}${th("wage_yoy", "Цалин жилд")}<th class="n">Бодит цалин</th></tr>` +
     rows.map(r => `<tr><td>${esc(AIM[r.region] || r.region)}</td><td class="n">${r.pop != null ? fmt(r.pop) : "—"}</td><td class="n ${r.pop_chg < 0 ? "neg" : "pos"}">${sgn(r.pop_chg)}%</td>
       <td class="n">${fmt(r.hh)}</td><td class="n">${r.urban_pct != null ? fmt(r.urban_pct, 0) + "%" : "—"}</td>
       <td class="n ${r.net_mig < 0 ? "neg" : "pos"}">${r.net_mig != null ? (r.net_mig > 0 ? "+" : "") + fmt(r.net_mig) : "—"}</td><td class="n">${fmt(r.births)}</td>
       <td class="n">${fmt(r.life, 1)}</td><td class="n">${fmt(r.unemp, 1)}</td>
-      <td class="n">${r.wage != null ? fmt(r.wage * 1000) + "₮" : "—"}<div class="sub">${esc(qLbl(r.wq))}</div></td><td class="n">${sgn(r.wage_yoy)}%</td></tr>`).join("");
+      <td class="n">${r.wage != null ? fmt(r.wage * 1000) + "₮" : "—"}<div class="sub">${esc(qLbl(r.wq))}</div></td><td class="n">${sgn(r.wage_yoy)}%</td>
+      <td class="n ${realW(r.wage_yoy) == null ? "" : realW(r.wage_yoy) < 0 ? "neg" : "pos"}">${realW(r.wage_yoy) != null ? sgn(realW(r.wage_yoy)) + "%" : "—"}</td></tr>`).join("");   // R21-7: аймаг бүрийн бодит цалин (улсын инфляцаар)
+  const el = $("pop-real"); if (!el) return;                               // R21-7: хүснэгтийн доорх бодит цалингийн мөр
+  if (T?.wage_yoy == null) { el.innerHTML = `<div class="note">⚠ Улсын дундаж цалингийн өсөлтийн мэдээ алга — бодит цалинг бодох боломжгүй.</div>`; return; }   // R21-7: цалин байхгүй
+  if (cpi == null) { el.innerHTML = `<div class="note">⚠ Инфляцын (ХҮИ) мэдээ алга — бодит цалинг бодох боломжгүй.</div>`; return; }   // R21-7: инфляц байхгүй
+  const rw = realW(T.wage_yoy), wN = T.wage, wP = T.wage_prev ?? (wN != null ? wN / (1 + T.wage_yoy / 100) : null);   // R21-7: бодит өсөлт, одоогийн ба өмнөх оны цалин (мянган ₮)
+  const kW = fmt(1 + T.wage_yoy / 100, 3), kC = fmt(1 + cpi / 100, 3), bP = wP != null ? +(wP / 1000).toFixed(2) : null, bask = bP != null ? bP * (1 + cpi / 100) : null;   // R21-7: коэффициентууд, өнгөрсөн жилийн цалин (сая ₮), сагсны өнөөгийн үнэ
+  const monTxt = cSame ? `${mnName(cMon)} — цалингийн улиралтай ижил сар` : `${mnName(cMon)} — сүүлийн мэдээ; цалингийн улирлын сарын инфляц алга`;   // R21-7: аль сарын инфляц хэрэглэснийг бичнэ
+  el.innerHTML = `<div class="formula"><b>Улсын дундаж:</b> цалин жилд ${sgn(T.wage_yoy)}%, инфляц ${fmt(cpi, 1)}% (${monTxt}) → <b>бодит цалин ≈ ${sgn(rw)}%</b> (${rw < 0 ? "худалдан авах чадвар буурсан" : "худалдан авах чадвар өссөн"})</div>` +   // R21-7: гол мөр
+    `<div class="formula">Бодит цалин = (1 + цалингийн өсөлт) ÷ (1 + инфляц) − 1 = ${kW} ÷ ${kC} − 1 = ${sgn(rw)}%</div>` +   // R21-7: нарийн томьёо (тоо нь төгсгөлд)
+    (bask != null && wN != null ? `<div class="sub">🏠 Жишээ: өнгөрсөн жилийн ижил улиралд (${esc(qLbl(T.wq_prev || ""))}) ${fmt(bP, 2)} сая ₮ цалинтай байсан хүн одоо ${fmt(wN / 1000, 2)} сая авч байна. Гэвч өнгөрсөн жил ${fmt(bP, 2)} саяар авдаг байсан сагс одоо ${fmt(bP, 2)} × ${kC} ≈ ${fmt(bask, 2)} сая ₮ болсон — ${bask > wN / 1000 ? "цалин нэмэгдсэн ч сагсаа бүтэн авч чадахгүй" : "цалин сагсны үнээс хурдан өссөн тул сагсаа авчаад мөнгө үлдэнэ"}.</div>` : "") +   // R21-7: айлын жишээ (өгөгдлөөс бодсон)
+    `<div class="sub">«Бодит цалин» баганад аймаг бүрт улсын инфляцыг (${fmt(cpi, 1)}%) хэрэглэв — аймгийн үнийн өсөлт өөр байж болно. Эх сурвалж: ҮСХ (цалин, ХҮИ).</div>`;   // R21-7: баганын тайлбар, эх сурвалж
 }
 $("pop-q").oninput = renderPop;
 
@@ -4898,9 +4918,11 @@ function extNamed(sec, tot, G, usd, X) {
 function yoyExplain(v, yoy, F, pv, noReal) {
   if (v == null || yoy == null) return "";
   const prev = pv ?? v / (1 + yoy / 100), d = v - prev, inf = noReal || /\$/.test(String(F(v))) ? null : MACRO?.cpi_yoy?.value, real = inf != null ? ((1 + yoy / 100) / (1 + inf / 100) - 1) * 100 : null;
-  return `<div class="formula" style="margin-top:8px;font-size:13px"><b>«Жилд ${sgn(yoy)}%» гэж юу гэсэн үг вэ?</b><br>
+  const rr = real != null ? +real.toFixed(1) : null, rx = rr != null ? fmt(Math.abs(rr), 1) : "";   // R21-8: харагдах (бүхэлтгэсэн) бодит өсөлтөөр ангилна; X = зөрүүний хэмжээ
+  const rTxt = rr == null ? "" : rr > 1 ? `үнийн өсөлтөөс <b>${rx}%-иар хурдан</b> өсөж байна` : rr < -1 ? `үнийн өсөлтөөс <b>${rx}%-иар удаан</b> (бодит утгаараа багассан)` : "үнийн өсөлттэй бараг <b>ижил</b>";   // R21-8: 5%-ийн тайлбаргүй босгыг ±1%-иар солив
+  return `<div class="formula"><b>«Жилд ${sgn(yoy)}%» гэж юу гэсэн үг вэ?</b><br>
     1 жилийн өмнө <b>${F(prev)}</b> байсан → одоо <b>${F(v)}</b>. Өөрөөр хэлбэл 1 жилд <b>${d >= 0 ? "+" : "−"}${F(Math.abs(d))}</b> ${d >= 0 ? "нэмэгдсэн" : "буурсан"}.
-    ${real != null ? `<br>Үнэ (инфляц) жилд ${fmt(inf, 1)}% өссөн тул үнийн өсөлтийг хассан <b>бодит өсөлт ≈ ${sgn(real)}%</b> — ${real > 5 ? "үнийн өсөлтөөс <b>хурдан</b> өсөж байна" : real < -1 ? "бодит утгаараа <b>багассан</b>" : "үнийн өсөлттэй бараг <b>ижил</b>"}.` : ""}</div>`;
+    ${real != null ? `<br>Үнэ (инфляц) жилд ${fmt(inf, 1)}% өссөн тул үнийн өсөлтийг хассан <b>бодит өсөлт ≈ ${sgn(real)}%</b> — ${rTxt}.` : ""}</div>`;
 }
 // ===== Задрах цонх: мод хэлбэрийн өгөгдлийг шат шатаар харуулна =====
 // node = {n: нэр, v: дүн, yoy?: жилийн өсөлт %, c?: [хүүхдүүд], note?: тайлбар}; fmtV = дүнг хэвлэх функц
@@ -5027,7 +5049,7 @@ function renderStTiles() {
     <div class="dtiles">${dtile("rev", "⬇ Нийт орлого (сангууд орно)", bnF(S.tree_rev.v), `үүнээс зарцуулж болох (тэнцвэржүүлсэн) ${bnF(S.tree_rev.c[0].v)} — «Нүүр», «Сурах» табын «${tn(S.tree_rev.c[0].v)} орлого» нь энэ`)}${dtile("exp", "⬆ Нийт зарлага", bnF(S.tree_exp.v), "тэтгэвэр, цалин, хөрөнгө оруулалт")}
       <div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">⚖ Тэнцэл (тэнцвэржүүлсэн орлого − зарлага)</div><div class="v" style="color:${fr.balance < 0 ? "var(--bad)" : "var(--good)"}">${bnF((fr.balance || 0) / 1000)}</div><div class="s">ДНБ-ий ${why(fmt(fr.bal_gdp, 1) + "%", {t: "Төсвийн тэнцэл / ДНБ", k: "share", cur: (fr.balance || 0) / 1000, tot: (fr.gdp || 0) / 1000, base: S.fy + " оны ДНБ", F: bnF, src: "ҮСХ"})} · хасах = алдагдал → зээлнэ</div></div>
       ${fr.gov_debt != null || X ? `<div class="dtile" data-go2="fin" style="padding-bottom:12px"><div class="k">📉 Засгийн газрын өр${fr.gov_debt != null ? ` (${esc(S.fy)} оны эцэс)` : ""}</div><div class="v">${fr.gov_debt != null ? tnn(fr.gov_debt) : tn(X.gov.Total)}</div><div class="s">${fr.debt_gdp != null ? `ДНБ-ий ${fmt(fr.debt_gdp, 1)}% · ` : ""}${X ? `одоо ${tn(X.gov.Total)} (${esc(qLbl(X.period).replace(/улирал$/, "улирлын эцэс"))}) · ` : ""}алдагдлаас хуримтлагдсан · дарж «Өр» хэсэг рүү</div></div>` : ""}</div>
-    <div class="formula">Тэнцэл = Тэнцвэржүүлсэн орлого ${bnF(S.tree_rev.c[0].v)} − Нийт зарлага ${bnF(S.tree_exp.v)} = <b>${bnF(S.tree_rev.c[0].v - S.tree_exp.v)}</b>. Нийт орлогын үлдсэн хэсгийг (${bnF(S.tree_rev.v - S.tree_rev.c[0].v)}) хуулиар сангуудад хуримтлуулдаг тул зарцуулахгүй.</div>`;
+    <div class="formula">Тэнцэл = Тэнцвэржүүлсэн орлого ${bnF(S.tree_rev.c[0].v)} − Нийт зарлага ${bnF(S.tree_exp.v)} = <b>${bnF(S.tree_rev.c[0].v - S.tree_exp.v)}</b>. Нийт орлогын үлдсэн хэсгийг (${bnF(S.tree_rev.v - S.tree_rev.c[0].v)}) хуулиар сангуудад хуримтлуулдаг тул зарцуулахгүй.</div>${fr.ytd?.total != null ? `<div class="sub">⚠ ${esc(Y)} оны нийт орлого ба сангийн дүн нь <b>тооцоо</b> (${esc(fr.rev_total_def || "")}). Бодит гүйцэтгэл (${esc(fr.ytd.month)} хүртэл): нийт ${bnF(fr.ytd.total)} = зарцуулж болох ${bnF(fr.ytd.balanced)} + сангуудад ${bnF(fr.ytd.funds)}. Эх сурвалж: ${esc(fr.ytd.src || "ҮСХ")}.</div>` : ""}`;   // R21-2: тооцоот оны бодит өссөн дүнг (нийт = тэнцвэржүүлсэн + сан) тусад нь харуулна
   const T0 = S.ftree?.[S.struct_tot?.per], cx = T0 ? {per: T0.label, pper: `${T0.pper.slice(0, 4)} он`, src: T0.src} : null;   // харьцуулах үе, эх сурвалж
   const D = {rev: {...stCtx(JSON.parse(JSON.stringify(S.tree_rev)), cx), F: bnF}, exp: {...stCtx(JSON.parse(JSON.stringify(S.tree_exp)), cx), F: bnF}};   // «%» дарахад тайлбар гарна
   el.querySelectorAll("[data-dt]").forEach(t => t.onclick = () => drillOpen(D[t.dataset.dt], bnF));
