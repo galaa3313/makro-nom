@@ -1224,10 +1224,12 @@ DEVX_JS = """()=>{                                                           // 
         d.querySelectorAll('br').forEach(b=>b.replaceWith('\\n'));             // <br>-ийг мөр болгоно («× 100» ба дараагийн тоо наалдахгүй)
         why.push(d.textContent||'');}catch(e){}                              // текстийг нь авна (алдааг алгасна)
   }   // давталт төгсөв
-  const btn=[...pane.querySelectorAll('button,a,[role=button]')].map(b=>(b.innerText||b.textContent||'').trim()).filter(Boolean);  // товч, холбоосын шошго
+  const srcOk=b=>b.id==='lrn-src-a'&&/^https:\\/\\/github\\.com\\/[\\w.\\-]+\\/[\\w.\\-]+\\/?$/.test(b.href||'')&&/Код, аргачлал/.test(b.parentElement?.textContent||'');   // Сурах табын «Код, аргачлал: GitHub ↗» — нээлттэй эх кодын зориудын холбоос (дүрэм 9: «яаж бодсон»), href нь репо байвал л зөвшөөрнө
+  const btn=[...pane.querySelectorAll('button,a,[role=button]')].filter(b=>!srcOk(b)).map(b=>(b.innerText||b.textContent||'').trim()).filter(Boolean);  // товч, холбоосын шошго (зөвшөөрсөн эх кодын холбоосыг хасна)
+  const rows=[...pane.querySelectorAll('tr')].map(r=>[...r.cells].map(c=>(c.textContent||'').replace(/\\s+/g,' ').trim()));   // 38: хүснэгтийн мөр бүрийн нүднүүд (хаалттай <details> доторх ч textContent-оор орно)
   const c=pane.cloneNode(true); c.querySelectorAll('script,style,template,svg').forEach(e=>e.remove());   // хуулбараас код/зургийг хасна
   const all=c.textContent||'';                                               // хаалттай <details>, далд хэсгийн текст ч орно
-  return {why,btn,all};                                                      // буцаана
+  return {why,btn,all,rows};                                                 // буцаана (+ хүснэгтийн мөрүүд)
 }"""   # JS төгсгөл
 URL_MASK_RE = re.compile(r"https?://\S+|\b[\w\-]+(?:\.[\w\-]+)*\.(?:mn|com|org|net|int|gov|io)\b(?:/\S*)?", re.I)   # холбоос, домэйн (1212.mn, mongolbank.mn, tender.gov.mn) — эх сурвалжийн ишлэл
 DEVX_RES = [                                                                 # (нэр, хэв маяг) — иргэнд харагдах ёсгүй зүйлс
@@ -2438,6 +2440,7 @@ def ministry_check(store):                                                     #
         add("WARN", chk, f"budget2027.json уншсангүй: {type(e).__name__}"); return   # WARN
     T, X = store.get("text") or {}, store.get("devx") or {}                    # pane текст, popup
     txt = "\n".join([T.get("state", "")] + list((X.get("state") or {}).get("why", [])))   # Төр таб + тайлбар цонх
+    trows = (X.get("state") or {}).get("rows") or []                           # Төр табын хүснэгтийн мөрүүд (нүднүүдийн textContent)
     bad, ok, nchk = [], [], 0                                                  # тайлбаргүй, тайлбартай, шалгасан мөр
     for r in rows:                                                             # мөр бүр
         try:                                                                   # тоо болгоно
@@ -2450,8 +2453,8 @@ def ministry_check(store):                                                     #
             continue                                                           # дараагийн мөр
         key = name.split("(")[0].strip()                                       # «Сангийн сайд» мэт түлхүүр (хаалтгүй)
         others = [str(o[0]).split("(")[0].strip() for o in rows if o is not r and o and str(o[0]).split("(")[0].strip()]   # бусад яамны нэр
-        near = []                                                              # тэр яамны мөрийн хэсгүүд
-        for m in re.finditer(re.escape(key), txt) if key else []:              # нэр гарсан газар бүр
+        near = [" | ".join(c) for c in trows if c and key and c[0].startswith(key)]   # хүснэгтийн мөр: эхний нүд нь яамны нэрээр эхэлсэн (хаалттай <details> доторх тайлбар ч орно)
+        for m in (re.finditer(re.escape(key), txt) if key and not near else []):   # мөр олдоогүй бол л харагдах текстээс нэрийн ойролцоог хайна
             seg = txt[m.start():m.start() + 300]                               # нэрээс хойш 300 тэмдэгт
             cut = [seg.find(o, len(key)) for o in others if seg.find(o, len(key)) > 0]   # дараагийн яамны нэр хаана
             near.append(seg[:min(cut)] if cut else seg)                        # дараагийн яам хүртэл тасална
@@ -2468,6 +2471,98 @@ def ministry_check(store):                                                     #
         add("WARN", chk, f"{len(bad)}/{nchk} яамны мөрөнд урсгал + хөрөнгө ≠ нийт, «бусад» тайлбаргүй: " + "; ".join(bad))   # WARN
     else:                                                                      # бүгд зүгээр
         add("PASS", chk, f"{nchk} яамны мөр: урсгал + хөрөнгө ≈ нийт (±{MIN_GAP} тэрбум)" + (f", зөрүүтэй нь «бусад»-аар тайлбарлагдсан: " + "; ".join(ok) if ok else ""))   # PASS
+
+
+# ---------- 39. Тендер: «🆕 Сүүлийн тендерүүд» — «Шинэ эхэндээ» эрэмбэд огноо буурах дарааллаар ----------
+TND_LIST_JS = """()=>{                                                        // идэвхтэй салбарын «Сүүлийн тендерүүд» жагсаалтыг уншина
+  const box=document.getElementById('td-cats'); if(!box) return null;         // тендерийн сав алга
+  const card=[...box.querySelectorAll('.card')].find(c=>/Сүүлийн тендер/.test(c.querySelector('b')?.textContent||''));   // «🆕 Сүүлийн тендерүүд» карт
+  if(!card) return null;                                                     // карт алга
+  const on=card.querySelector('[data-ts].on');                               // идэвхтэй эрэмбийн товч
+  const cat=box.querySelector('[data-tk].on');                               // идэвхтэй салбарын товч
+  const rows=[...card.querySelectorAll('li')].map(li=>{                      // мөр бүр
+    const c=li.cloneNode(true); c.querySelectorAll('button,script,style').forEach(e=>e.remove());   // «Код хуулах» товчийг хасна
+    const tm=[...li.querySelectorAll('time')].map(t=>(t.textContent||'').trim()).filter(Boolean);   // <time> доторх харагдах огноо
+    return {t:(c.textContent||'').replace(/\\s+/g,' ').trim(), tm};            // мөрийн текст + <time>
+  });
+  return {sort:on?.dataset.ts||null, sortl:(on?.textContent||'').trim(), cat:(cat?.textContent||'').trim(), rows};   // буцаана
+}"""   # JS төгсгөл
+TND_DATE_RES = [                                                               # харагдах огнооны хэлбэрүүд (эхний таарсныг авна)
+    re.compile(r"(?<!\d)(20\d\d)[-./](\d{1,2})[-./](\d{1,2})(?!\d)"),           # 2026-10-13, 2026.10.13, 2026/10/13
+    re.compile(r"(?<!\d)(20\d\d)\s*оны\s*(\d{1,2})\s*(?:-р\s*)?сарын\s*(\d{1,2})"),   # «2026 оны 10 сарын 13»
+    re.compile(r"(?<!\d)(\d{1,2})[./](\d{1,2})[./](20\d\d)(?!\d)"),              # 13.10.2026 (өдөр.сар.он)
+]
+
+
+def tnd_date(row):                                                             # мөрөөс харагдах огноог (он, сар, өдөр) болгоно
+    for src in list(row.get("tm") or []) + [row.get("t") or ""]:               # эхлээд <time>, дараа нь мөрийн текст
+        for i, rg in enumerate(TND_DATE_RES):                                  # хэлбэр бүр
+            m = rg.search(src)                                                 # хайна
+            if not m:                                                          # таарсангүй
+                continue                                                       # дараагийн хэлбэр
+            a, b, c = (int(x) for x in m.groups())                             # гурван тоо
+            y, mo, d = (c, b, a) if i == 2 else (a, b, c)                      # өдөр.сар.он бол эргүүлнэ
+            if 1 <= mo <= 12 and 1 <= d <= 31:                                 # үнэмшилтэй огноо
+                return (y, mo, d), m.group(0)                                  # огноо + харагдсан текст
+    return None, None                                                          # огноо алга
+
+
+async def worker_tenderdate(browser, tabs, store):                             # 39: салбар бүрээр «Шинэ эхэндээ» жагсаалтыг уншина
+    """39. Тендер таб: салбар бүрийн товчийг дарж, «Шинэ эхэндээ» эрэмбийг идэвхжүүлээд жагсаалтын мөрүүдийг store['tnd']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    out = []                                                                   # салбар бүрийн үр дүн
+    try:
+        g = next((g for q, g in tabs if q == "tender"), None)                  # тендер табын бүлэг
+        if not await goto_tab(page, "tender", g):                              # таб нээгдсэнгүй
+            store["tnd_err"] = "Тендер таб нээгдсэнгүй"; return                # дараа нь WARN
+        cats = await page.evaluate("()=>[...document.querySelectorAll('#td-cats [data-tk]')].map(b=>b.dataset.tk)")   # салбарын түлхүүрүүд
+        for k in cats or [None]:                                               # салбар бүр (товч алга бол одоогийнхыг)
+            if k:                                                              # салбарын товч дарна (innerHTML дахин бүтээгддэг тул шинээр хайна)
+                await page.evaluate("k=>document.querySelector('#td-cats [data-tk=\"'+k+'\"]')?.click()", k)
+            await page.evaluate("()=>{const b=document.querySelector('#td-cats [data-ts=\"new\"]'); if(b&&!b.classList.contains('on')) b.click();}")   # «Шинэ эхэндээ»-г идэвхжүүлнэ
+            await page.wait_for_timeout(150)                                   # дахин зурагдахыг хүлээнэ
+            r = await asyncio.wait_for(page.evaluate(TND_LIST_JS), 5)          # жагсаалт уншина
+            if r is not None:                                                  # карт олдсон
+                r["k"] = k                                                     # салбарын түлхүүр
+            out.append(r)                                                      # хадгална
+        store["tnd"] = out                                                     # бүх салбар
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["tnd_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def tenderdate_check(store):                                                   # 39-р шалгалт
+    """39. «Шинэ эхэндээ» идэвхтэй үед мөрүүдийн харагдах огноо буурахгүй (non-increasing) байх: огноо харагдахгүй → WARN, дараалал зөрвөл → FAIL."""
+    chk = "39.tenderdate"                                                      # шалгалтын нэр
+    if store.get("tnd_err"):                                                   # ажилчин алдсан
+        add("WARN", chk, f"тендерийн жагсаалт уншсангүй: {store['tnd_err']}"); return   # WARN
+    L = [r for r in (store.get("tnd") or []) if r]                             # карт олдсон салбарууд
+    if not L:                                                                  # «Сүүлийн тендерүүд» карт алга
+        add("WARN", chk, "«🆕 Сүүлийн тендерүүд» карт олдсонгүй (өгөгдөл ороогүй?)"); return   # WARN
+    bad, nodate, okc, nrows, ndated = [], [], [], 0, 0                         # зөрсөн, огноогүй, зөв салбар, мөр, огноотой мөр
+    for r in L:                                                                # салбар бүр
+        cat = r.get("cat") or r.get("k") or "?"                                # салбарын нэр
+        if r.get("sort") != "new":                                             # «Шинэ эхэндээ» идэвхжээгүй
+            bad.append(f"{cat}: «Шинэ эхэндээ» товч идэвхжсэнгүй (идэвхтэй: «{r.get('sortl') or '—'}»)"); continue   # FAIL болгоно
+        ds = [tnd_date(x) for x in r.get("rows") or []]                        # мөр бүрийн огноо
+        nrows += len(ds)                                                       # мөрийг тоолно
+        dated = [(i, d, s) for i, (d, s) in enumerate(ds) if d]                # огноотой мөрүүд (байрлал, огноо, текст)
+        ndated += len(dated)                                                   # огноотойг тоолно
+        if not dated:                                                          # огноо огт харагдахгүй
+            nodate.append(f"{cat} ({len(ds)} мөр)"); continue                  # WARN болгоно
+        inv = [(a, b) for a, b in zip(dated, dated[1:]) if b[1] > a[1]]        # дараагийнх нь шинэ → дараалал эвдэрсэн
+        if inv:                                                                # зөрсөн
+            a, b = inv[0]                                                      # эхний жишээ
+            bad.append(f"{cat}: {len(inv)} газар дараалал зөрсөн — {a[0] + 1}-р мөр «{a[2]}» < {b[0] + 1}-р мөр «{b[2]}»")   # бүртгэнэ
+        else:                                                                  # зөв
+            okc.append(f"{cat} {len(dated)}/{len(ds)}")                        # тэмдэглэнэ
+    if bad:                                                                    # огноо харагдаж байгаа ч дараалал буруу
+        add("FAIL", chk, "«Шинэ эхэндээ» эрэмбэд огноо буурах дараалалгүй: " + "; ".join(bad))   # FAIL
+    if nodate:                                                                 # огноо харагдахгүй салбар
+        add("WARN", chk, "«🆕 Сүүлийн тендерүүд» мөрөнд огноо харагдахгүй (шинэ эхэндээ гэдгийг шалгах боломжгүй): " + ", ".join(nodate))   # WARN
+    if not bad and not nodate:                                                 # бүгд зөв
+        add("PASS", chk, f"{len(okc)} салбарт «Шинэ эхэндээ» огноо буурах дараалалтай (огноотой мөр/нийт: " + ", ".join(okc) + ")")   # PASS
 
 
 def sign_check(store):                                                       # 25-р шалгалт
@@ -2929,6 +3024,7 @@ async def main():
             worker_whypct(browser, tabs, store),                             # 26: popup-ын хувь ↔ дарсан тооны хувь
             worker_siminput(browser, tabs, store),                           # 27: тооцоолуурт сөрөг үнэ оруулах
             worker_fxsrc(browser, tabs, store),                              # 34: «📋 Эх сурвалж» хүснэгтийн ханшийн мөр
+            worker_tenderdate(browser, tabs, store),                         # 39: «🆕 Сүүлийн тендерүүд» огнооны дараалал
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -2981,6 +3077,7 @@ async def main():
     qlabel_check(store)                                                      # 36-р шалгалт: «(2026-3)» мэт түүхий улирлын шошго
     births_check()                                                           # 37-р шалгалт: төрөлтийн жилийн тооцоо ↔ сүүлийн 4 жилийн дээд
     ministry_check(store)                                                    # 38-р шалгалт: яамны урсгал + хөрөнгө ≠ нийт бол «бусад»
+    tenderdate_check(store)                                                  # 39-р шалгалт: «Шинэ эхэндээ» тендерийн огноо буурах дараалал
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

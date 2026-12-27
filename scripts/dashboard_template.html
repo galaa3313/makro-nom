@@ -3378,6 +3378,10 @@ const FXDAILY = /*FXDAILY*/null;                                          // ө�
 const B27 = /*B27*/{};                                                    // data/budget2027.json (2027 оны батлагдсан төсөв)                                                  // data/shilen_top.json (Шилэн данс топ-10)                                              // data/tenders_latest.json (салбар бүрийн сүүлийн тендер)                                                       // data/telegram.json (группийн линк)
 const TABN = Object.fromEntries([...document.querySelectorAll(".tab[data-p]")].map(b => [b.dataset.p, b.textContent.trim()]));  // табын нэрийг цэснээс шууд авна → нэр хаа сайгүй ижил
 const goTab = p => { const b = document.querySelector(`.tab[data-p="${p}"]`); if (b) b.click(); };  // өөр таб руу шилжих
+const TABFB = {docs: "prices#fuel-card", code: "learn"};                   // R25-6: нийтийн хувилбарт хасагдсан таб → β, R²-ийн жишээтэй таб#хэсэг
+const goRes = s => { let [p, id] = String(s || "").split("#"); if (!TABN[p] && TABFB[p]) [p, id] = TABFB[p].split("#"); return TABN[p] ? [p, id] : []; };   // «таб#хэсэг»-ийг одоо байгаа таб руу шийднэ (байхгүй бол хоосон)
+const goSec = s => { const [p, id] = goRes(s); if (!p) return; goTab(p); if (id) setTimeout(() => $(id)?.scrollIntoView({behavior: "smooth", block: "start"}), 250); };   // таб нээгээд тухайн хэсэг рүү гүйлгэнэ
+const tabBtn = (s, txt) => { const [p] = goRes(s); return p ? `<button class="btn" data-go="${esc(s)}">→ ${esc(TABN[p])} ${txt}</button>` : ""; };   // табын нэртэй товч; таб олдохгүй бол товч гаргахгүй
 const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
 const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span> `;              // түвшний шошго (ард нь зай → дэлгэц уншигчид нийлэхгүй)
 // Хичээлүүд: тоонууд AN (шинэ өгөгдөл)-өөс шууд авна → сайт шинэчлэгдэхэд хичээл ч шинэчлэгдэнэ
@@ -3419,7 +3423,7 @@ function lessons() {
      b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (backtest): дундаж алдаа (RMSE) ${fmt(MODEL.rmse_pct, 1)}%. Тиймээс «ханш ${fmt(MODEL.forecast_usd)}₮ болно» гэхээс илүү «<b>${fmt(fxBand(1).lo)}–${fmt(fxBand(1).hi)}₮</b>-ийн хооронд байх магадлал ≈${fxBand(1).p}%» (Ханш табын хүрээ, ± 1 алдаа) гэж унших нь зөв. Илүү болгоомжтой төлөвлөхөд ± 2 алдаа: ${fmt(fxBand(2).lo)}–${fmt(fxBand(2).hi)}₮ ≈${fxBand(2).p}%.</p>   <!-- R17-5: хүрээ fxBand (MODEL)-аас — Ханш таб, толь ижил --><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
     {l: 3, t: "Регресс, β, R², хоцрогдлыг унших", s: "β = хэр хүчтэй нөлөөлөх, R² = хэр найдвартай, lag = хэзээ.",
      f: "Y(t) = α + β × X(t − lag) + алдаа",
-     b: `<p>Жишээ: АИ-92 β ${fmt(F.beta, 2)}, R² ${fmt(F.r2, 2)}. Brent×ханшийн нөлөө бодитой ч үнийн хэлбэлзлийн ${fmt((F.r2 || 0) * 100)}%-ийг л тайлбарлана — үлдсэн нь засгийн газрын шийдвэр, татвар, нийлүүлэлт.</p>   <!-- R17-4: X = Brent×ханш тул ханш «үлдсэн»-д орохгүй --><p>R² бага загварт хэт итгэж болохгүй: чиглэлийг харуулна, яг тоог биш.</p>`, go: "docs"},
+     b: `<p>Жишээ: АИ-92 β ${fmt(F.beta, 2)}, R² ${fmt(F.r2, 2)}. Brent×ханшийн нөлөө бодитой ч үнийн хэлбэлзлийн ${fmt((F.r2 || 0) * 100)}%-ийг л тайлбарлана — үлдсэн нь засгийн газрын шийдвэр, татвар, нийлүүлэлт.</p>   <!-- R17-4: X = Brent×ханш тул ханш «үлдсэн»-д орохгүй --><p>R² бага загварт хэт итгэж болохгүй: чиглэлийг харуулна, яг тоог биш.</p>`, go: "prices#fuel-card"},   // R25-6: «Арга зүй» нийтийн хувилбарт алга → АИ-92 β, R² бүхий шатахууны хэсэг
     {l: 3, t: "Өр тогтвортой юу? (r − g)", s: "Өрийн хүү өсөлтөөс бага бол өр/ДНБ аяндаа буурна.",
      f: "Δ(Өр/ДНБ) ≈ (r − g) × Өр/ДНБ − Анхдагч тэнцэл/ДНБ",
      b: `<p>Монголын нэрлэсэн ДНБ өндөр инфляцаас болж хурдан өсдөг тул өр/ДНБ буурсан мэт харагддаг. Гэвч долларын өр нь ханш суларвал ₮-өөр өсдөг — энэ бол нуугдмал эрсдэл.</p><p>«🇲🇳 Улсын санхүү» табын жил сонгогчоор ирэх жилийн батлагдсан төсвийг харж, алдагдал хуулийн 2%-ийн хязгаараас давж байгаа эсэхийг шалгаарай.</p>`, go: "state"},
@@ -3433,8 +3437,8 @@ function renderLearn() {
   $("le-lv").querySelectorAll("button").forEach(b => b.onclick = () => { LE_LV = +b.dataset.l; renderLearn(); });
   $("le-list").innerHTML = lessons().filter(x => !LE_LV || x.l === LE_LV).map((x, i) =>
     `<details class="les"><summary><b>${lvb(x.l)}${esc(x.t)}</b><span class="s">${esc(x.s)}</span></summary>
-      <div class="fx">${esc(x.f)}</div>${x.b}<button class="btn" data-go="${x.go}">→ ${TABN[x.go] || ""} табаас харах</button></details>`).join("");
-  $("le-list").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goTab(b.dataset.go));
+      <div class="fx">${esc(x.f)}</div>${x.b}${tabBtn(x.go, "табаас харах")}</details>`).join("");   // R25-6: товч дээр табын нэр, таб байхгүй бол товчгүй
+  $("le-list").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goSec(b.dataset.go));   // R25-6: таб + хэсэг рүү
   const cats = [...new Set(GLOSS.map(g => g.c))];
   $("gl-cat").innerHTML = ["", ...cats].map(c => `<button class="btn${c === GL_CAT ? " on" : ""}" data-c="${esc(c)}">${c || "Бүгд"}</button>`).join("");
   $("gl-cat").querySelectorAll("button").forEach(b => b.onclick = () => { GL_CAT = b.dataset.c; renderLearn(); });
@@ -3444,8 +3448,8 @@ function renderGloss() {
   const q = ($("gl-q").value || "").trim().toLowerCase();                  // хайлтын үг
   const L = GLOSS.filter(g => (!GL_CAT || g.c === GL_CAT) && (!LE_LV || g.l === LE_LV) && (!q || (g.t + g.s + g.m).toLowerCase().includes(q)));
   $("gl-list").innerHTML = L.map(g => `<details class="gl"><summary><b>${lvb(g.l)}${esc(g.t)}</b><span class="s">${esc(g.s)}</span></summary>
-    <p>${esc(g.m)}</p>${g.f ? `<div class="fx">${esc(g.f)}</div>` : ""}${g.p ? `<button class="btn" data-go="${g.p}">→ ${TABN[g.p] || ""}</button>` : ""}</details>`).join("") || `<p class="sub">Олдсонгүй.</p>`;
-  $("gl-list").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goTab(b.dataset.go));
+    <p>${esc(g.m)}</p>${g.f ? `<div class="fx">${esc(g.f)}</div>` : ""}${g.p ? tabBtn(g.p, "табаас харах") : ""}</details>`).join("") || `<p class="sub">Олдсонгүй.</p>`;   // R25-6: толийн товч табын нэртэй
+  $("gl-list").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goSec(b.dataset.go));   // R25-6: толиос таб + хэсэг рүү
 }
 $("gl-q").oninput = renderGloss;
 // Таб бүрийн дээд талд: 1 мөр богино тайлбар, дарвал дэлгэрэнгүй
@@ -3818,7 +3822,8 @@ function renderTender() {
     $("td-cats").innerHTML = `<div class="card">${Object.values(TCAT).join(" · ")} — <a href="https://www.tender.gov.mn" target="_blank" rel="noopener">tender.gov.mn</a></div>`; return renderTGuide();
   }
   $("td-upd").textContent = `Шинэчилсэн: ${TLATEST.updated} · ${(TLATEST.months || []).join(", ")} сарын тайлан · эх сурвалж: ${String(TLATEST.source || "").replace(/\s*·\s*\d+-р маягт[^·]*/, " — тендерийн мэдээлэл")}`;
-  const TSORT = {new: ["Шинэ эхэндээ", () => 0], bud: ["Төсөв ↓ ихээс бага", (a, b) => (b.budget || 0) - (a.budget || 0)], budu: ["Төсөв ↑ багаас их", (a, b) => (a.budget || 0) - (b.budget || 0)], az: ["Нэр А–Я", (a, b) => a.name.localeCompare(b.name, "mn")], open: ["Явагдаж буй эхэндээ", (a, b) => (a.winner ? 1 : 0) - (b.winner ? 1 : 0)]};
+  const tDt = t => /^\d{4}-\d{2}-\d{2}/.test(t.date || "") ? t.date.slice(0, 10) : "";   // R25-1: мөрийн огноо (Шилэн дансны `date`), буруу/хоосон бол ""
+  const TSORT = {new: ["Шинэ эхэндээ", (a, b) => (tDt(b) ? 1 : 0) - (tDt(a) ? 1 : 0) || tDt(b).localeCompare(tDt(a))], bud: ["Төсөв ↓ ихээс бага", (a, b) => (b.budget || 0) - (a.budget || 0)], budu: ["Төсөв ↑ багаас их", (a, b) => (a.budget || 0) - (b.budget || 0)], az: ["Нэр А–Я", (a, b) => a.name.localeCompare(b.name, "mn")], open: ["Явагдаж буй эхэндээ", (a, b) => (a.winner ? 1 : 0) - (b.winner ? 1 : 0)]};
   const st = S[TK] || {}, L = [...new Map((C[TK] || []).map(t => [t.code || t.name, t])).values()].sort(TSORT[TS][1]);   // ижил кодтой давхардлыг хасна                                       // сонгосон салбарын тоо, жагсаалт
   const bar = (n, max) => `<span style="display:inline-block;height:8px;border-radius:4px;background:var(--vz-base);width:${Math.max(4, n / max * 100)}%"></span>`;   // D16: саарал (тоон хэмжээ — сөрөг утга биш)
   const rrest = Number(st.reasons_rest) > 0 ? Number(st.reasons_rest) : 0;          // R11-1: 12 шалтгаанд ороогүй үлдэгдэл (талбар байхгүй бол 0)
@@ -3832,7 +3837,7 @@ function renderTender() {
       ${(st.reasons || []).length && rrest ? rrow("Бусад жижиг ангилал", rrest, [], "Дээрх шалтгаануудад ороогүй, цөөн давтагдсан ангиллуудын нийлбэр — бүх мөрийг нэмэхэд гарчгийн нийт тоо гарна.") : ""}<!-- R11-1: үлдэгдэл мөр, мөрүүдийн нийлбэр = гарчгийн тоо -->
       ${(st.reasons || []).length ? how("Энэ салбарын тендерт оролцогчийг <b>яагаад хассан</b> бэ — захиалагчийн Шилэн дансанд бичсэн албан тайлбарыг шалтгаанаар бүлэглэсэн.", "Мөр бүр = нэг шалтгаан, тоо = хэдэн удаа тохиолдсон. Саарал зураас = хамгийн их давтагдсан шалтгаантай харьцуулсан урт. Мөр дээр дарвал жинхэнэ тайлбарын жишээнүүд нээгдэнэ.", "Зураасын урт = тухайн шалтгааны тоо ÷ хамгийн олон давтагдсан шалтгааны тоо × 100%", "", "ℹ️ Энэ жагсаалтыг яаж унших вэ?") : ""}
       <p class="sub">Хасагдсан компани, хүний нэрийг нууцалсан. Зорилго: ижил алдаа давтахгүй байх.</p></div>
-    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><div class="sortbar"><span class="lbl">Эрэмбэ:</span>${Object.entries(TSORT).map(([k, [l]]) => `<button class="chip${k === TS ? " on" : ""}" data-ts="${k}">${l}</button>`).join("")}</div><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? '<i class="sdot" style="--c:var(--hl)"></i>' : '<i class="sdot" style="--c:var(--good)"></i>'} ${esc(t.name)}<br><span class="sub">${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span><br><button class="btn" style="padding:3px 9px;font-size:12.5px;margin-top:3px" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>
+    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><div class="sortbar"><span class="lbl">Эрэмбэ:</span>${Object.entries(TSORT).map(([k, [l]]) => `<button class="chip${k === TS ? " on" : ""}" data-ts="${k}">${l}</button>`).join("")}</div><!-- R25-1: жагсаалт юу болох, эрэмбийг шударгаар бичнэ --><p class="fnote">Жагсаалт = ${L.length} мөрийн түүвэр (шалгарсан нь тайлагнагдаагүй ${L.filter(t => !t.winner).length} + шалгарсан ${L.filter(t => t.winner).length}), салбарын бүх тендер биш. «Шинэ эхэндээ» = 📅 огноогоор (Шилэн дансны мөрд бичсэн огноо), шинээс хуучин руу${L.some(t => !tDt(t)) ? ` · огноогүй ${L.filter(t => !tDt(t)).length} мөр хамгийн сүүлд` : ""}.</p><ul style="padding-left:18px;margin:6px 0">${L.map(t => `<li>${t.status === "явагдаж буй" ? '<i class="sdot" style="--c:var(--hl)"></i>' : '<i class="sdot" style="--c:var(--good)"></i>'} ${esc(t.name)}<br><span class="sub">${tDt(t) ? "📅 " + tDt(t) : "📅 огноо тайлагнаагүй"} · ${esc(t.org || "")} · ${esc(t.code)}${t.budget ? " · " + fmt(t.budget / 1e6, 1) + " сая₮" : ""}${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}</span><br><button class="btn" style="padding:3px 9px;font-size:12.5px;margin-top:3px" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>
       <div class="legend"><span class="sq" style="--c:var(--hl)">шалгарсан нь хараахан тайлагнагдаагүй</span><span class="sq" style="--c:var(--good)">шалгарсан</span></div><p class="sub"> Товч дарахад код хуулагдаж tender.gov.mn нээгдэнэ — хайлтын талбарт буулгана. Шалгарсан компанийн нэр нь захиалагчийн Шилэн дансанд тайлагнасан албан мэдээлэл.</p></div>`;
   $("td-cats").querySelectorAll("[data-tcode]").forEach(b => b.onclick = () => {   // кодыг хуулж, хайлтын хуудсыг нээнэ
     try { navigator.clipboard?.writeText(b.dataset.tcode); } catch (e) {}

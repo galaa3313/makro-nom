@@ -1078,7 +1078,17 @@ if os.path.exists(bp):
     nxt = min((y for y in years if y > datetime.now(UB).year), default=None)   # дараагийн жилийн төлөлт
     OUT["bonds"]["next"] = {"year": nxt, "total": round(years[nxt]["total"], 1)} if nxt else None
     if nxt and res_musd:
-        OUT["advice_top"].append(f"Гадаад бондын төлөлт {nxt} онд ≈{years[nxt]['total'] / 1000:.1f} тэрбум $ (валютын нөөцийн {100 * years[nxt]['total'] / res_musd:.0f}%) → дахин санхүүжүүлж чадахгүй бол төгрөгт дарамт.")
+        # R25: дүнг гаргагчаар, дуусах сараар нь задална (бүгд bonds.json-оос — зохиохгүй)
+        def _blbl(b):                                                    # гаргагчийн богино нэр
+            if b["type"] == "gov": return "Засгийн газар"                # ЗГ-ын бонд
+            if "Нийслэл" in (b.get("issuer") or ""): return "Нийслэл"   # нийслэлийн бонд
+            _m = re.search(r"\(([^)]+)\)", b.get("issuer") or "")       # хаалтан дахь товчлол (МИК г.м.)
+            return _m.group(1) if _m else (b.get("issuer") or "—")       # товчлол эсвэл бүтэн нэр
+        _nb = sorted([b for b in live if (b.get("maturity") or "")[:4] == str(nxt)], key=lambda b: b["maturity"])   # тухайн оны бондууд, сараар
+        _parts = [f"{_blbl(b)} {b['outstanding'] / 1000:.2f} ({int(b['maturity'][5:7])}-р сар)" for b in _nb if b["type"] != "bank"]   # банкнаас бусад нь тус бүр
+        _bk = [b for b in _nb if b["type"] == "bank"]                    # арилжааны банкуудыг нэгтгэнэ
+        if _bk: _parts.append(f"банк {sum(b['outstanding'] for b in _bk) / 1000:.2f} ({', '.join(str(int(b['maturity'][5:7])) for b in _bk)}-р сар)")   # банкны нийлбэр, сарууд
+        OUT["advice_top"].append(f"{nxt} онд гадаад бонд ≈{years[nxt]['total'] / 1000:.1f} тэрбум $: {', '.join(_parts)} · валютын нөөц {res_musd / 1000:.1f} тэрбум $-ын {100 * years[nxt]['total'] / res_musd:.0f}% → дахин санхүүжүүлж чадахгүй бол төгрөгт дарамт.")   # R25: задаргаатай өгүүлбэр
 
 # ---------------------------------------------------------------- 13. Графикт зориулсан түүх (2019 оноос, сараар) + жижиг графикууд
 def tolist(s, idx):
@@ -1435,6 +1445,10 @@ if rs_:
 dep_hi = sorted([l for l in loc if l["region"] not in ("Total", "Ulaanbaatar") and l["dep"]], key=lambda x: -x["dep"])[:3]
 if dep_hi:
     recs.append("Хамгийн их төвөөс хамааралтай аймгууд: " + ", ".join(f"{AIM_MN.get(l['region'], l['region'])} ({l['dep']:.0f}%)" for l in dep_hi) + " — зарлагынхаа энэ хувийг төвийн төсвийн дэмжлэгээр санхүүжүүлдэг. Орон нутгийн өөрийн орлогын бааз (татвар, бизнес) сул.")
+_b27l = BL["years"].get("2027", {})                                    # R25: 2027 оны хуулийн нэмэлт талбарууд
+if _b27l.get("bal_gdp_official") is not None and _b27l.get("balance_official_bn") and _b27l.get("gdp_fsc_2027"):   # ЗГ-ын хувь, тэнцэл, ТТБЗ-ийн ДНБ бүгд байвал
+    _fsc = [abs(_b27l["balance_official_bn"]) / 10 / g_ for g_ in _b27l["gdp_fsc_2027"]]   # тэрбум ₮ ÷ их наяд ₮ → % (÷1000 ×100 = ÷10)
+    recs.append(f"2027 оны алдагдал Засгийн газрын тооцоогоор ДНБ-ий {abs(_b27l['bal_gdp_official']):.1f}% — хуулийн хязгаарт ({RU.get('deficit_gdp_max', 2):.1f}%) тулсан; ДНБ Төсвийн тогтвортой байдлын зөвлөлийн таамгаар ({_b27l['gdp_fsc_2027'][0]}–{_b27l['gdp_fsc_2027'][1]} их наяд ₮) гарвал {min(_fsc):.2f}–{max(_fsc):.2f}% болж хязгаараас хэтэрнэ.")   # R25: 1 мөр дүгнэлт
 OUT_STATE["checks"], OUT_STATE["recs"] = checks, recs
 # P2-4: 2027 оны KPI-ийн тоог нэг эх үүсвэрээс (budget_law.json + сайтын ДНБ-ий тооцоо) гаргана — budget2027.json-ийн текст үүнтэй таарах ёстой
 if apr and est.get("expenditure"):
