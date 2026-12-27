@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T21:17+08:00",
+ "updated": "2026-12-28T01:13+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3628.19,
@@ -24,7 +24,7 @@
    "rub": 44.25,
    "rub_prev": 44.22
   },
-  "fetched": "2026-12-26T15:55:01Z"
+  "fetched": "2026-12-27T16:38:33Z"
  },
  "fx_prob": [
   {
@@ -6711,7 +6711,33 @@
    "indiv_share": 58.7,
    "indiv_nso_bn": 30159,
    "indiv_nso_src": "ҮСХ · DT_NSO_0700_002V2 (банкны зээлийн үлдэгдэл, ангиллаар) · 2026-11",
-   "indiv_src": "Монголбанк · stat.mongolbank.mn · тайлан 103 (иргэдийн зээлийн үлдэгдэл) · 2026-11"
+   "indiv_src": "Монголбанк · stat.mongolbank.mn · тайлан 103 (иргэдийн зээлийн үлдэгдэл) · 2026-11",
+   "indiv_split": {
+    "period": "2026-11",
+    "total_bn": 29829.2,
+    "consumer_bn": 13604.4,
+    "realestate_bn": 7809.2,
+    "business_bn": 8415.6,
+    "business_top": [
+     [
+      "Худалдаа",
+      4143.9
+     ],
+     [
+      "Үйлчилгээний бусад",
+      957.0
+     ],
+     [
+      "ХАА",
+      823.2
+     ]
+    ],
+    "mortgage_total_bn": 13150.5,
+    "mortgage_mik_bn": 5625.3,
+    "mortgage_onbank_bn": 7525.2,
+    "src": "Монголбанк · stat.mongolbank.mn",
+    "note": "бизнес = нийт − хэрэглээ − үл хөдлөх (бүлэглэл)"
+   }
   },
   "loan_tree": {
    "period": "2026-11",

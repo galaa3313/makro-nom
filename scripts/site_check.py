@@ -2565,7 +2565,162 @@ def tenderdate_check(store):                                                   #
         add("PASS", chk, f"{len(okc)} салбарт «Шинэ эхэндээ» огноо буурах дараалалтай (огноотой мөр/нийт: " + ", ".join(okc) + ")")   # PASS
 
 
-def sign_check(store):                                                       # 25-р шалгалт
+# ---------- 40. Шатахуун → үнэ: бэлэн хувилбар / «↺ Одоогийн үнэ» дарахад ханшийн нэмэлт % 0 болох ----------
+SR_FX_VAL = "10"                                                               # #sim-fx-д бичих туршилтын утга (%)
+
+
+def num_in(s):                                                                 # текстээс эхний тоог аюулгүй уншина (алга бол None)
+    m = re.search(r"[+−\-]?\d[\d,]*(?:\.\d+)?", s or "")                       # «17.3%», «−0.0», «0» мэт
+    return to_num(m.group(0)) if m else None                                   # тоо эсвэл None
+
+
+async def worker_simreset(browser, tabs, store):                               # 40: чип дарсны дараах #sim-fx утгыг уншина
+    """40. pane-sim: #sim-fx-д 10 бичээд (а) нэг бэлэн хувилбарын чип, (б) «↺ Одоогийн үнэ»-г дарж, тус бүрийн дараах #sim-fx утгыг store['simreset']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    out = []                                                                   # (товчны нэр, дарсны дараах утга)
+    try:
+        g = next((g for q, g in tabs if q == "sim"), None)                     # sim табын бүлэг
+        if not await goto_tab(page, "sim", g):                                 # таб нээгдсэнгүй
+            store["simreset_err"] = "pane-sim нээгдсэнгүй"; return             # дараа нь WARN
+        pres = await page.evaluate("()=>[...document.querySelectorAll('#sim-pre [data-pre]')].map(b=>[b.dataset.pre,(b.textContent||'').trim()])")   # чипүүдийн жагсаалт
+        if not pres or not await page.query_selector("#sim-fx"):               # hook алга
+            store["simreset_err"] = "hooks not found: #sim-fx эсвэл [data-pre] чип"; return   # дараа нь WARN
+        pick = next((p for p in pres if p[0] != "reset"), None)                # эхний бэлэн хувилбар (reset биш)
+        reset = next((p for p in pres if p[0] == "reset"), None)               # «↺ Одоогийн үнэ» товч
+        for p in (pick, reset):                                                # хоёр товчийг ээлжлэн
+            if not p:                                                          # товч алга
+                out.append((None, None)); continue                             # дараа нь WARN
+            await page.fill("#sim-fx", SR_FX_VAL)                              # хэрэглэгч шиг 10 бичнэ (input үйл явдал)
+            await page.wait_for_timeout(100)                                   # тооцоог хүлээнэ
+            before = await page.input_value("#sim-fx")                         # бичигдсэн эсэх
+            await page.click(f'#sim-pre [data-pre="{p[0]}"]', timeout=5000)    # жинхэнэ товшилт
+            await page.wait_for_timeout(200)                                   # дахин зурагдахыг хүлээнэ
+            after = await page.input_value("#sim-fx")                          # дарсны дараах утга
+            out.append((p[1] or p[0], before, after))                          # хадгална
+        store["simreset"] = out                                                # үр дүн
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["simreset_err"] = f"{type(e).__name__}: {str(e)[:100]}"          # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def simreset_check(store):                                                     # 40-р шалгалт
+    """40. #sim-fx = 10 байхад чип эсвэл «↺ Одоогийн үнэ» дарахад #sim-fx 0 (эсвэл хоосон) болох ёстой — үгүй бол FAIL (хуучин ханшийн % үр дүнд нууцаар үлдэнэ)."""
+    chk = "40.simreset"                                                        # шалгалтын нэр
+    if store.get("simreset_err"):                                              # ажилчин алдсан
+        add("WARN", chk, f"тооцоолуурын товчийг шалгасангүй: {store['simreset_err']}"); return   # WARN
+    R = store.get("simreset")                                                  # үр дүн
+    if R is None:                                                              # ажилчин дуусаагүй
+        add("WARN", chk, "тооцоолуурын ажилчин үр дүн өгсөнгүй"); return     # WARN
+    zero = lambda v: (v or "").strip() in ("", "0") or (lambda f: f is not None and abs(f) < 1e-9)(num_in(v))   # 0, «0.0», хоосон → тэг
+    bad, ok = [], []                                                           # тэглээгүй, тэгэлсэн
+    for i, r in enumerate(R):                                                  # товч бүр
+        lab = ("бэлэн хувилбар", "«↺ Одоогийн үнэ»")[min(i, 1)]               # аль товч
+        if r[0] is None:                                                       # товч олдсонгүй
+            add("WARN", chk, f"{lab} товч ([data-pre]) олдсонгүй"); continue   # WARN
+        name, before, after = r                                                # товчны нэр, өмнөх, дараах
+        if (before or "").strip() != SR_FX_VAL:                                # 10 бичигдээгүй → туршилт хүчингүй
+            add("WARN", chk, f"#sim-fx-д {SR_FX_VAL} бичигдсэнгүй (утга «{before}») — {lab}-ыг шалгасангүй"); continue   # WARN
+        (ok if zero(after) else bad).append(f"{lab} «{name}» → #sim-fx «{after}»")   # ангилна
+    if bad:                                                                    # тэглээгүй
+        add("FAIL", chk, f"#sim-fx = {SR_FX_VAL}% байхад товч дарсны дараа ханшийн нэмэлт % 0 болсонгүй (үр дүнд хуучин % нууцаар орно): " + "; ".join(bad))   # FAIL
+    if ok and not bad:                                                         # бүгд тэгэлсэн
+        add("PASS", chk, f"#sim-fx = {SR_FX_VAL}% → " + "; ".join(ok))        # PASS
+
+
+# ---------- 41. Магадлал, хүү: «хүү өсвөл → зээлийн хүү ≈ X%» = харагдах зээлийн хүү + avg_up ----------
+LR_TOL = 0.15                                                                  # зөвшөөрөх зөрүү (пп)
+LR_JS = """()=>{const b=document.getElementById('rate-body'); if(!b) return null;   // #rate-body сав
+  const v=b.querySelector('.it .v'); const f=b.querySelector('.formula');     // эхний харагдах хүү, томьёо
+  return {v:(v?.textContent||'').trim(), f:f?f.innerHTML:'', ft:(f?.textContent||'').replace(/\\s+/g,' ').trim()}}"""   # буцаана
+LR_RE = re.compile(r"өсвөл[^≈<]{0,120}≈[^<≈]{0,40}<b>\s*([\d.,]+)\s*%\s*</b>")   # «өсвөл → зээлийн хүү ≈ <b>19.9%</b>» ба «≈ 17.3 + 1.9 = <b>19.2%</b>»
+LR_ANY_RE = re.compile(r"≈[^<≈]{0,40}<b>\s*([\d.,]+)\s*%\s*</b>")                # нөөц: дурын «≈ … <b>X%</b>»
+
+
+async def worker_loanrate(browser, tabs, store):                               # 41: #rate-body-г уншина
+    """41. Магадлал табыг нээж #rate-body-ийн эхний .it .v ба .formula-г store['lrate']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "prob"), None)                    # prob табын бүлэг
+        if not await goto_tab(page, "prob", g):                                # таб нээгдсэнгүй
+            store["lrate_err"] = "pane-prob нээгдсэнгүй"; return               # дараа нь WARN
+        store["lrate"] = await asyncio.wait_for(page.evaluate(LR_JS), 5)       # уншина
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["lrate_err"] = f"{type(e).__name__}: {str(e)[:100]}"             # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def loanrate_check(store):                                                     # 41-р шалгалт
+    """41. «Хүү +avg_up пп өсвөл → зээлийн хүү ≈ X%»: X ≈ харагдах зээлийн хүү (#rate-body эхний .it .v) + policy.avg_up (±0.15) → PASS; X ≈ бодлогын хүү + avg_up + 2 жилийн дундаж зөрүү (loan_rates.spread) бол FAIL; хэлбэр олдохгүй бол WARN."""
+    chk = "41.loanrate"                                                        # шалгалтын нэр
+    if store.get("lrate_err"):                                                 # ажилчин алдсан
+        add("WARN", chk, f"#rate-body уншсангүй: {store['lrate_err']}"); return   # WARN
+    R = store.get("lrate")                                                     # уншсан үр дүн
+    if not R:                                                                  # сав алга
+        add("WARN", chk, "hooks not found: #rate-body"); return                # WARN
+    try:                                                                       # өгөгдөл унших
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                   # analysis.json
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    P, L = A.get("policy") or {}, A.get("loan_rates") or {}                    # бодлогын хүү, зээлийн хүү
+    up = P.get("avg_up")                                                       # өссөн үеийн дундаж өсөлт (пп)
+    up = 1.0 if up is None else float(up)                                      # загвар шиг: алга бол 1 пп
+    m = LR_RE.search(R.get("f") or "") or LR_ANY_RE.search(R.get("f") or "")   # «≈ <b>X%</b>» хайна
+    cur = num_in(R.get("v"))                                                   # харагдах одоогийн зээлийн хүү
+    if not m or cur is None:                                                   # хэлбэр олдсонгүй
+        add("WARN", chk, f"#rate-body-д «≈ <b>X%</b>» эсвэл эхний .it .v тоо олдсонгүй (v «{R.get('v')}», томьёо «{(R.get('ft') or '')[:90]}»)"); return   # WARN
+    x = float(m.group(1).replace(",", ""))                                     # харагдсан өсөлтийн дараах хүү
+    exp = cur + up                                                             # хүлээгдэх: одоогийн зээлийн хүү + avg_up
+    msg = f"«≈ {x:g}%» ↔ харагдах зээлийн хүү {cur:g}% + avg_up {up:g} пп = {exp:.2f}%"   # тайлбар
+    alt = None                                                                 # 2 жилийн дундаж зөрүүгээр бодсон хувилбар
+    if P.get("current") is not None and L.get("spread") is not None:           # өгөгдөл бүрэн
+        alt = float(P["current"]) + up + float(L["spread"])                    # бодлогын хүү + avg_up + дундаж зөрүү
+    if abs(x - exp) <= LR_TOL:                                                 # таарсан
+        add("PASS", chk, msg + f" (±{LR_TOL})")                               # PASS
+    elif alt is not None and abs(x - alt) <= LR_TOL:                           # 2 жилийн дунджаас бодсон
+        add("FAIL", chk, msg + f" — харин {P['current']:g} + {up:g} + {L['spread']:g} (2 жилийн дундаж зөрүү) = {alt:.2f}%-иар бодсон; одоогийн харагдах хүүнээс бодно")   # FAIL
+    else:                                                                      # өөр зүйлээр бодсон
+        add("FAIL", chk, msg + f" — зөрүү {x - exp:+.2f} пп > {LR_TOL}")       # FAIL
+
+
+# ---------- 42. Иргэдийн зээлийн задаргаа: хэрэглээ + үл хөдлөх + бизнес = нийт ≈ indiv_mb_bn ----------
+IS_TOL = 1                                                                     # зөвшөөрөх зөрүү (тэрбум ₮, бүхэлтгэл)
+
+
+def indivsplit_check():                                                        # 42-р шалгалт
+    """42. finance.loans.indiv_split: consumer_bn + realestate_bn + business_bn = total_bn (±1), total_bn ≈ finance.loans.indiv_mb_bn (±1); талбар алга бол WARN."""
+    chk = "42.indivsplit"                                                      # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                   # analysis.json
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    Ln = (A.get("finance") or {}).get("loans") or {}                           # зээлийн хэсэг
+    S = Ln.get("indiv_split")                                                  # иргэдийн зээлийн задаргаа
+    if not isinstance(S, dict) or not S:                                       # алга
+        add("WARN", chk, "finance.loans.indiv_split алга — иргэдийн зээлийн задаргааг шалгасангүй"); return   # WARN
+    keys = ("consumer_bn", "realestate_bn", "business_bn", "total_bn")         # шаардлагатай талбарууд
+    try:                                                                       # тоо болгоно
+        c, r, b, t = (float(S[k]) for k in keys)                               # хэрэглээ, үл хөдлөх, бизнес, нийт
+    except Exception:                                                          # талбар дутуу/буруу
+        add("WARN", chk, f"indiv_split-д {', '.join(k for k in keys if not isinstance(S.get(k), (int, float)))} алга/тоо биш"); return   # WARN
+    bad = []                                                                   # алдаанууд
+    s = c + r + b                                                              # хэсгүүдийн нийлбэр
+    msg = f"{c:,.0f} + {r:,.0f} + {b:,.0f} = {s:,.0f} ↔ total_bn {t:,.0f}"     # тайлбар
+    if abs(s - t) > IS_TOL:                                                    # нийлбэр зөрсөн
+        bad.append(msg + f" (зөрүү {s - t:+,.0f})")                            # бүртгэнэ
+    mb = Ln.get("indiv_mb_bn")                                                 # Монголбанкны иргэдийн зээлийн нийт
+    if not isinstance(mb, (int, float)):                                       # алга
+        add("WARN", chk, "finance.loans.indiv_mb_bn алга — total_bn-ийг харьцуулсангүй")   # WARN
+    elif abs(t - mb) > IS_TOL:                                                 # нийт зөрсөн
+        bad.append(f"total_bn {t:,.0f} ≠ indiv_mb_bn {mb:,.0f} (зөрүү {t - mb:+,.0f})")   # бүртгэнэ
+    if bad:                                                                    # алдаатай
+        add("FAIL", chk, "иргэдийн зээлийн задаргаа таарахгүй: " + "; ".join(bad))   # FAIL
+    else:                                                                      # зөв
+        add("PASS", chk, msg + (f", indiv_mb_bn {mb:,.0f}" if isinstance(mb, (int, float)) else "") + f" (±{IS_TOL} тэрбум)")   # PASS
+
+
+def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
     T, X = store.get("text", {}), store.get("devx", {})                      # pane текст, popup
@@ -3025,6 +3180,8 @@ async def main():
             worker_siminput(browser, tabs, store),                           # 27: тооцоолуурт сөрөг үнэ оруулах
             worker_fxsrc(browser, tabs, store),                              # 34: «📋 Эх сурвалж» хүснэгтийн ханшийн мөр
             worker_tenderdate(browser, tabs, store),                         # 39: «🆕 Сүүлийн тендерүүд» огнооны дараалал
+            worker_simreset(browser, tabs, store),                           # 40: чип / «↺ Одоогийн үнэ» дарахад #sim-fx тэглэгдэх
+            worker_loanrate(browser, tabs, store),                           # 41: «хүү өсвөл → зээлийн хүү ≈ X%»
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -3078,6 +3235,9 @@ async def main():
     births_check()                                                           # 37-р шалгалт: төрөлтийн жилийн тооцоо ↔ сүүлийн 4 жилийн дээд
     ministry_check(store)                                                    # 38-р шалгалт: яамны урсгал + хөрөнгө ≠ нийт бол «бусад»
     tenderdate_check(store)                                                  # 39-р шалгалт: «Шинэ эхэндээ» тендерийн огноо буурах дараалал
+    simreset_check(store)                                                    # 40-р шалгалт: тооцоолуурын товч дарахад ханшийн % 0 болох
+    loanrate_check(store)                                                    # 41-р шалгалт: өсөлтийн дараах зээлийн хүү = харагдах хүү + avg_up
+    indivsplit_check()                                                       # 42-р шалгалт: иргэдийн зээлийн задаргааны нийлбэр
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

@@ -968,6 +968,34 @@ FIN["mortgage"] = {"period": mo[-1][0] if mo else None, "total_bn": round(last(m
 _mik = sum(last(x) or 0 for x in (ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › ОСИСТТБ Хөтөлбөрийн эх үүсвэр › МИК ТЗК-д шилжсэн зээл"), ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › Бусад эх үүсвэр › МИК-д шилжсэн зээл")) if x)
 if mo and tot:   # засвар: МИК-д шилжсэн зээл банкны 50.8 их наядад ороогүй тул хасаж харьцуулна
     FIN["mortgage"].update(mik_bn=round(_mik / 1000), onbal_bn=round((last(mo) - _mik) / 1000), share_of_loans=round(100 * (last(mo) - _mik) / last(tot), 1))
+# R24-5: Иргэдийн 29.8 их наядыг 3 бүлэгт задлах (хэрэглээ + үл хөдлөх + бизнес) — T_ind модноос (mb_loans_indiv), гараар тоо бичихгүй
+if T_ind and T_ind.get("c"):                                           # иргэдийн мод ачаалагдсан үед л бодно
+    _ic = T_ind["c"]                                                    # иргэдийн 1-р шатны салбар/төрлүүд
+    _cons = next((c for c in _ic if c["n"] in ("Салбар заагаагүй — хэрэглээний зээлүүд", "Бусад")), None)   # «Бусад*» = төрлөөр задарсан хэрэглээний бүлэг
+    _re = next((c for c in _ic if c["n"] == "Үл хөдлөх хөрөнгийн үйл ажиллагаа"), None)   # үл хөдлөх хөрөнгийн салбар
+    if _cons and _re:                                                   # хоёр бүлэг хоёулаа олдвол
+        _tot_b = round(T_ind["v"], 1)                                   # иргэдийн нийт, тэрбум ₮ (1 орон)
+        _cons_b = round(_cons["v"], 1)                                  # хэрэглээний бүлэг, тэрбум ₮
+        _re_b = round(_re["v"], 1)                                      # үл хөдлөх, тэрбум ₮
+        _bus_b = round(_tot_b - _cons_b - _re_b, 1)                     # бизнес = нийт − хэрэглээ − үл хөдлөх (бүхэлтгэлийн дараа хасч нийлбэрийг яг тааруулна)
+        _bus = sorted([c for c in _ic if c is not _cons and c is not _re and not c.get("rest")], key=lambda c: -c["v"])   # үлдсэн салбарууд, ихээс бага
+        _short = {"Бөөний болон жижиглэн худалдаа, машин, мотоциклийн засвар, үйлчилгээ": "Худалдаа",   # урт нэрийг утсанд тохируулж богиносгох
+                  "Үйлчилгээний бусад үйл ажиллагаа": "Үйлчилгээний бусад",                          # богино нэр
+                  "Хөдөө аж ахуй, ойн аж ахуй, загас барилт, ан агнуур": "ХАА"}                    # богино нэр
+        _mtot = last(mo) / 1000 if mo else None                         # ипотекийн нийт үлдэгдэл (МИК-д шилжсэнийг оруулсан), сая → тэрбум ₮
+        FIN["loans"]["indiv_split"] = {
+            "period": (load_ex("mb_loans_indiv") or {}).get("times", [None])[-1],   # иргэдийн зээлийн хүснэгтийн сүүлийн сар
+            "total_bn": _tot_b, "consumer_bn": _cons_b, "realestate_bn": _re_b, "business_bn": _bus_b,   # 3 бүлэг ба нийт, тэрбум ₮
+            "business_top": [[_short.get(c["n"], c["n"]), round(c["v"], 1)] for c in _bus[:3]],   # бизнесийн дээд 3 салбар
+            "mortgage_total_bn": round(_mtot, 1) if _mtot else None,    # ипотекийн нийт (mb_mortgage_out), тэрбум ₮
+            "mortgage_mik_bn": round(_mik / 1000, 1) if _mtot and _mik else None,   # МИК-д шилжсэн (ОСИСТТБ + бусад эх үүсвэр), тэрбум ₮
+            "mortgage_onbank_bn": round(_mtot - _mik / 1000, 1) if _mtot and _mik else None,   # банкны балансад үлдсэн ипотек = нийт − МИК
+            "src": "Монголбанк · stat.mongolbank.mn",                    # эх сурвалж
+            "note": "бизнес = нийт − хэрэглээ − үл хөдлөх (бүлэглэл)"}   # тооцооны тайлбар
+        _sp = FIN["loans"]["indiv_split"]                               # шалгалтад богино нэр
+        assert abs(_sp["consumer_bn"] + _sp["realestate_bn"] + _sp["business_bn"] - _sp["total_bn"]) < 0.05, "indiv_split нийлбэр таарахгүй"   # хэрэглээ+үл хөдлөх+бизнес = нийт
+        assert abs(_bus_b - sum(c["v"] for c in _bus)) < 1, "бизнесийн салбаруудын нийлбэр зөрөв"   # бизнес = үлдсэн салбаруудын нийлбэр (модноос)
+        print(f"  indiv_split: {_sp['consumer_bn']} + {_sp['realestate_bn']} + {_sp['business_bn']} = {_sp['total_bn']} ✓")   # нийлбэрийг хэвлэх
 # 10.5 Засгийн газрын өр, гадаад өр (улирлаар)
 gd = {k: ser("gov_debt", k) for k in ("Total", "General government domestic debt", "General government foreign debt1", "Debt securities", "Loans", "Government guarantee")}
 ed = {k: ser("ext_debt", k) for k in ("Total", "General government", "Central Bank", "Deposit-taking corporations, except the Central Bank", "Other sectors", "Direct investment: Intercompany lending")}

@@ -1,8 +1,51 @@
 # Аюулгүй байдлын тайлан
 
-Огноо: 2026-12-27 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
+Огноо: 2026-12-28 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
 
-> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22) доор хадгалагдсан.
+> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24) доор хадгалагдсан.
+
+## Мөчлөг 28 — 2026-12-28
+
+Шалгасан: Аюулгүй байдлын ажилтан · Хамрах хүрээ: мөчлөг 24-ийн аудит (`23ae79f`)-аас `59644ef` хүртэлх **16 commit** (мөчлөг 24 `75b4002`, мөчлөг 25 `dfea944`, мөчлөг 27 `708ea0a` + Шилэн данс архив ×6, архив ×2, түүх+загвар ×3, шатахуун, өдрийн ханш; 24 файл, +1481/−146). Өөрчлөгдсөн скрипт: `scripts/site_check.py` (+395), `scripts/dashboard_template.html` (+110), `scripts/analysis.py` (+83). Ажлын модны commit хийгдээгүй өөрчлөлт (`index.html`, `dashboard.html`, `data/analysis.json`, `data/bx.json`, `data/glossary.json`, `data/makro_panel.csv`, `scripts/analysis.py`, `scripts/dashboard_template.html`, `scripts/site_check.py`)-ийг зөвхөн уншив. GitHub REST API-гаар (зөвхөн унших) тохиргоог шалгав. Хувь хүний нэр, нууцын утгыг энд хуулаагүй — зөвхөн файл, мөр, тоо.
+
+### Дүн: өндөр 0 · дунд 0 · бага 0 (энэ мөчлөгийн шинэ) — нээлттэй хуучин: дунд 2 · бага 8 · мэдээлэл 2
+
+### Шалгасан зүйл ба үр дүн
+1. **Нууц түлхүүр** — бүх мод (`.git`-ээс бусад, commit хийгдээгүй файл орно), `git log -p --since=2026-12-26`-ийн нэмэгдсэн мөр, ажлын модны `git diff`: `ghp_`, `github_pat_`, `gho_/ghs_/ghu_`, `AKIA…`, `sk-…`, `xox[bp]-`, `PRIVATE KEY`, Telegram бот токен (`\d{8,10}:[A-Za-z0-9_-]{35}`), `Bearer …`, `api_key/password/secret/token = "…"` — **0**. `.env`/`.pem`/`*.key`/`id_rsa`/`credentials` файл **0**. `token=` хэлбэрийн таарц нь зөвхөн `migrate-archive.yml`-ийн `GH_TOKEN=$ARC_TOKEN` (орчны хувьсагч, утга биш) ба docs-ийн тайлбар. Шинэ скрипт мөрөнд `subprocess`/`eval`/`exec`/`urlopen`/`requests`/`socket`/`os.environ` **0**; шинэ гадны URL зөвхөн `mongolbank.mn` (албан). → **Цэвэр.**
+2. **Workflow (11 файл)** — сүүлийн өөрчлөлт `2758628` (мөчлөг 24-өөс өмнө) → `23ae79f`-аас хойш **0 өөрчлөлт**. Дээд түвшний `permissions:` 11/11 (telegram `contents: read`, `archive.yml` `contents+actions: write`, бусад `contents: write`); SHA-аар бэхлээгүй `uses:` **0** (бүгд 40 тэмдэгт SHA); `pull_request_target`/`pull_request`/`workflow_run`/`write-all` **0**; `run:` дотор `${{ github.event.* }}` **0** (3 оролт бүгд `env:`-ээр: `archive.yml:32`, `macro-data.yml:46`, `migrate-archive.yml:24`); нууц бүгд `${{ secrets.* }}` → `env:`, `echo`/`set -x`-ээр хэвлэгдэхгүй (`echo` нь зөвхөн «токен алга» гэсэн алдаа). `persist-credentials: false` 0/11, `.github/dependabot.yml` алга — хэвээр.
+3. **GitHub тохиргоо (REST, зөвхөн унших)** — `public`; Secret scanning + Push protection **enabled**; `non_provider_patterns`, `validity_checks`, `dependabot_security_updates` **disabled**; `main` branch protection **байхгүй** (404), ruleset **0**; 11 workflow + `pages-build-deployment` бүгд **active** (`migrate-archive.yml` орно). → Мөчлөг 24-тэй ижил.
+4. **Хувь хүн зээлдүүлэгч (29.lenders)** — `data/officials_public.json` (сайт ачаалдаг): 275 зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр **0** ✅. Түүхий `data/officials.json`: **83** таарц (34 өвөрмөц) — md5 өөрчлөгдөөгүй, сүүлд `8e846a2`. Түүхий файлын 34 нэрийг нийтлэгдсэн файлтай тулгав: `index.html`, `dashboard.html`, `data/officials_public.json`-д тус **1** давхцал — шалгахад энэ нь **УИХ-ын гишүүний товч нэртэй адил нэр** (гишүүний өөрийн мөр, зээлдүүлэгчийн талбар биш) → алдагдал биш. `tender.html`, `book.html`-д **0**. Зээлдүүлэгчийн нэр сайт руу **гоожоогүй**; нээлттэй репогоор (raw URL) л татагдана.
+5. **Эцсийн өмчлөгч (EITI, `data/opendata/250.json`, 682 мөр, 456 өвөрмөц нэр)** — энэ мөчлөгт **0 өөрчлөлт** (сүүлд `8e846a2`). HTML-ээс `opendata/250.json` руу ачаалах дуудлага **0**. Нийтлэгдсэн файлтай тулгахад `index.html` 5, `dashboard.html` 6, `data/officials_public.json` 5 давхцал — бүгд **УИХ-ын гишүүдийн нэр** (нийтийн албан тушаалтан) эсвэл тендерийн шалгарсан оролцогчийн нэр (1, `dashboard.html` + `data/tenders_latest.json`; Galaa-гийн 2026-12-24-ний «тендерийн нэрийг нуухгүй» шийдвэрт хамаарна). Эцсийн өмчлөгчийн хувьцааны хувь, харьяалал, хаяг сайтад **0**.
+6. **РД / утас / имэйл / гэрийн хаяг** — `index.html`, `dashboard.html`, `tender.html`, `book.html`, `data/*_public.json`: РД (2 кирилл үсэг + 8 орон) **0**, имэйл **0**, «утас/tel + 8 орон» **0**; утас хэлбэрийн 8 оронтой тоо 17 — бүгд тоон утга, UUID/base64-ийн хэсэг (худал таарц). Хаяг: `index.html`, `dashboard.html`-д тус **1** — тендерийн ялагч **компанийн** оффисын хаяг (гэрийн хаяг биш). Репо даяар РД хэв маяг зөвхөн `data/co/24.json`, `69.json`, `82.json` (гэрээний дугаар — мөчлөг 12-т баталсан); `--since=2026-12-26` нэмэгдсэн мөрөнд 3 таарц — бүгд Шилэн дансны гүйлгээний баримтын дугаар, РД биш.
+7. **Гадны скрипт / CDN** — 4 HTML-д гадны `<script src>` **0**, `<iframe>` **0**, гадны stylesheet/фонт/зураг **0**, `integrity=` хэрэггүй (CDN байхгүй). Цорын ганц `<link rel="preload">` нь өөрийн `fonts/inter-cyrillic-wght-normal.woff2`. `fetch()` 10 дуудлага бүгд өөрийн `data/…` (same-origin); `WebSocket`/`sendBeacon`/аналитик/`googletagmanager`/`jsdelivr`/`unpkg`/`cdnjs` **0**. `target="_blank"` 65+65 — `noopener`-гүй **0**; `href="http://"` **0**. `Content-Security-Policy` / `referrer` meta **0** (хуучин олдвор). XSS spot-check: шинэ template мөрүүд (өрийн ханшийн нөлөө, ашигтай оны өгүүлбэр, «Ханш татсан» мөр, 2027 яамны хүснэгт) — өөрийн JSON-ийн тоог `tb()/fmt()`-ээр, текстийг `textContent`-оор → шинэ XSS эрсдэл **илрээгүй**.
+
+### Олдвор (энэ мөчлөгийн шинэ)
+| # | Түвшин | Файл | Юу | Төлөв |
+|---|---|---|---|---|
+| — | — | — | Шинэ олдвор **алга**. | — |
+| М1 | Мэдээлэл | `scripts/site_check.py` 29.lenders | Шалгалт `officials_public.json`-ыг л хардаг; `dashboard.html`/`index.html`-д шингэсэн өгөгдлийг шууд шалгадаггүй (мөчлөг 22 #1). Энэ мөчлөгт гараар тулгахад 0 бодит алдагдал. | Нээлттэй → QA |
+
+### Мөчлөг 24-өөс хойш өөрчлөгдөөгүй
+- `data/officials.json` (83), `data/opendata/250.json` — md5 / commit ижил → **дунд** 2 олдвор нээлттэй.
+- Workflow 11/11 өөрчлөгдөөгүй; `archive.yml` workflow түвшний `actions: write`, `persist-credentials` 0/11, `dependabot.yml` алга, `migrate-archive.yml` active, `git pull --rebase -X theirs` — **бага**, нээлттэй.
+- GitHub: branch protection/ruleset 0, Dependabot security updates + non-provider patterns + validity checks disabled — **бага**, нээлттэй.
+- CSP/referrer meta 0 (**бага**), `data/co/28.json` байгууллагын утас (мэдээлэл), `_ORG` regex (бага) — нээлттэй.
+
+Хязгаарлалт: Pages URL-ыг нээгээгүй; Dependabot/secret scanning alert-ын жагсаалт, Actions-ийн анхдагч `GITHUB_TOKEN` эрхийг шалгаагүй. Түүхийн хайлт `--since=2026-12-26` + `23ae79f..HEAD`-ээр хязгаарлагдсан.
+
+### Энэ мөчлөгт засварласан
+- Юу ч засаагүй (зөвхөн `docs/security.md`). Код, workflow, GitHub тохиргоо, нууц, репогийн нээлттэй байдалд хүрээгүй; commit/push хийгээгүй.
+
+### Galaa-д санал (тийм/үгүй) — мөчлөг 28
+1. **(5 дахь удаагаа, 29.lenders WARN)** `officials_fetch.py`-д хувь хүн зээлдүүлэгчийн нэрийг эх үүсвэр дээр нь «хувь хүн» болгож, нээлттэй репогийн `data/officials.json`-д нэр огт хадгалахгүй болгох уу? (тийм / үгүй)
+2. `data/opendata/250.json`-оос эцсийн өмчлөгчийн хувь хүний нэрийг хасаж (компани, тоо л үлдээж) репод хадгалах уу? (тийм / үгүй)
+3. Архивын шилжүүлэлт дууссан бол `migrate-archive.yml`-г Disable хийх үү? (`ARCHIVE_TOKEN` + `delete_public` оролттой, одоо active) (тийм / үгүй)
+4. `main` салбарт force-push ба устгалтыг хориглох ruleset (ботын push-д саадгүй) асаах уу? (тийм / үгүй)
+5. Settings → Code security-д **Dependabot security updates** ба **Secret scanning non-provider patterns** асаах уу? (тийм / үгүй)
+
+Зөвшөөрөл шаардахгүй даалгавар (Удирдагчаар дамжуулна): **QA** — 29.lenders-ийг `dashboard.html`-д шингэсэн `MPS.lenders`-д мөн ажиллуулах (М1); **UX дизайнер** — CSP/referrer meta.
+
+---
 
 ## Мөчлөг 24 — 2026-12-27
 

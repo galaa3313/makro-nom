@@ -1845,9 +1845,10 @@ function renderFin() {
   // Зээл: эхлээд нийт дүн, дараа нь 2 өөр огтлолоор задлах (renderLoans)
   if (L) renderLoans(L, M, R);
   // Ипотек
+  const MO = M ? M.other_bn ?? (M.total_bn - M.prog_bn - M.bank_bn) : 0;   // R24-5: бусад эх үүсвэр = нийт − хөтөлбөр − банкны (тэрбум ₮)
   if (M) $("fin-mort").innerHTML = `<div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Нийт үлдэгдэл</div><div class="v">${tn(M.total_bn)}</div><div class="s">${mnName(M.period)} · жилд ${wy(M.yoy, {t: "Ипотекийн зээл — жилийн өсөлт", cur: M.total_bn, per: M.period, F: tn, src: "Монголбанк"})}</div></div>
-      <div class="it"><div class="l">6%-ийн хөтөлбөр / банкны эх үүсвэр</div><div class="v">${tn(M.prog_bn)}</div><div class="s">банкны ${tn(M.bank_bn)}</div></div>
+      <div class="it"><div class="l">6%-ийн хөтөлбөр / банкны эх үүсвэр</div><div class="v">${fmt(M.prog_bn / 1000, 2)} их наяд ₮</div><div class="s">банкны ${fmt(M.bank_bn / 1000, 2)}${MO > 0.5 ? ` · бусад ${fmt(MO / 1000, 2)}` : ""} · нийт ${fmt(M.total_bn / 1000, 2)}</div></div>   <!-- R24-5: 2 оронтой, үлдэгдэл «бусад»-тай → нэмэхэд таарна -->
       <div class="it"><div class="l">Хүү (шинэ / үлдэгдэл)</div><div class="v">${fmt(R.mortgage_new, 1)}%</div><div class="s">үлдэгдлийн дундаж ${fmt(R.mortgage_stock, 1)}%</div></div>
       <div class="it"><div class="l">Хугацаа хэтэрсэн / чанаргүй</div><div class="v">${fmt(M.overdue_pct, 2)}%</div><div class="s">чанаргүй ${fmt(M.npl_pct, 2)}%</div></div></div>
     <div class="formula">Сарын төлбөр ≈ зээл × r ÷ (1 − (1 + r)<sup>−n</sup>), r = жилийн хүү ÷ 12, n = сар. Жишээ: 100 сая, ${fmt(R.mortgage_new, 1)}%, 20 жил → ≈<b>${fmt(1e8 * (R.mortgage_new / 1200) / (1 - Math.pow(1 + R.mortgage_new / 1200, -240)), 0)}₮</b>/сар.</div>`;
@@ -2964,14 +2965,17 @@ function renderPolicy() {
     <p class="fnote">Хувийг бүхэл тоо болгон бүхэлтгэсэн тул нийлбэр нь 100% биш байж болно${PRS !== 100 ? ` (энд ${fmt(PRS, 0)}%)` : ""}. Энэ нь өнгөрсөн ${p.similar_months} сарын түүх — энэ удаагийн шийдвэрийн таамаг биш.${heldOn ? ` Монголбанк ${esc(setOn)}-наас хойш хүүг ${fmt(p.current, 2)}%-д хэвээр барьж байна.` : ""}</p>
     <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> Хамгийн магадлалтай нь хүүг <b>өсгөх</b> (${fmt(p.p_up, 0)}%). Өссөн тохиолдолд дунджаар <b>+${fmt(p.avg_up, 1)} пп</b>
       → ${fmt(p.current + (p.avg_up || 0), 1)}% орчим. Ханш огцом сулрах (&gt;4,000₮) үед өсгөх магадлал улам нэмэгдэнэ.</div>` : ""}`;
-  const L = AN.loan_rates;
+  const L = AN.loan_rates, r1 = x => Math.round(x * 10) / 10;             // R27-3: 1 оронтой бүхэлтгэл (харагдах тоогоор нэмэхэд таарна)
+  const LR = r1(AN.finance?.loan_rate?.mnt_new ?? L?.mnt ?? NaN), PC = r1(p.current);   // R27-3: картад харагдах зээлийн хүү ба бодлогын хүү
+  const SPn = r1(LR - PC), UP = p.avg_up != null ? r1(p.avg_up) : null;    // R27-3: одоогийн зөрүү = зээлийн хүү − бодлогын хүү; өсөлтийн дундаж (байхгүй бол null)
   $("rate-body").innerHTML = L ? `
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Төгрөгийн зээлийн дундаж хүү</div><div class="v">${fmt(AN.finance?.loan_rate?.mnt_new ?? L.mnt, 1)}%</div><div class="s">${AN.finance?.loan_rate ? mnName(AN.finance.loan_rate.period) + " · Монголбанк, шинэ зээл" : mnName(L.mnt_period) + " · ҮСХ/Монголбанк"}</div></div>
       <div class="it"><div class="l">Валютын (долларын) зээлийн хүү</div><div class="v">${fmt(L.fx, 1)}%</div><div class="s">${mnName(L.mnt_period)}</div></div>
-      <div class="it"><div class="l">Бодлогын хүүнээс зөрүү</div><div class="v">+${fmt(L.spread, 1)} пп</div><div class="s">сүүлийн 2 жилийн дундаж</div></div>
+      <div class="it"><div class="l">Бодлогын хүүнээс зөрүү (одоо)</div><div class="v">${isFinite(SPn) ? sgn(SPn, 1) + " пп" : "—"}</div><div class="s">${fmt(LR, 1)} − ${fmt(PC, 1)}${L.spread != null ? ` · 2 жилийн дундаж +${fmt(L.spread, 1)} пп` : ""}</div></div>   <!-- R27-3: гол тоо = одоогийн зөрүү, 2 жилийн дундаж нь туслах -->
     </div>
-    <div class="formula"><b>Төгрөгийн зээлийн хүү ≈ бодлогын хүү + ${fmt(L.spread, 1)} пп.</b> Хүү +${fmt(p.avg_up || 1, 1)} пп өсвөл → зээлийн хүү ≈ <b>${fmt(p.current + (p.avg_up || 1) + L.spread, 1)}%</b>.
+    <div class="formula"><b>Төгрөгийн зээлийн хүү = бодлогын хүү + зөрүү:</b> ${fmt(PC, 1)} + ${fmt(SPn, 1)} = <b>${fmt(LR, 1)}%</b>${L.spread != null ? ` <span class="sub">(сүүлийн 2 жилийн дундаж зөрүү ${fmt(L.spread, 1)} пп — одоо түүнээс ${fmt(Math.abs(r1(L.spread - SPn)), 1)} пп ${SPn < L.spread ? "бага" : "их"})</span>` : ""}.   <!-- R27-3: одоогийн зөрүүгээр бичсэн томьёо -->
+    ${UP != null ? `Бодлогын хүү +${fmt(UP, 1)} пп өсвөл (өсгөсөн үеийн дундаж) → зээлийн хүү ≈ ${fmt(LR, 1)} + ${fmt(UP, 1)} = <b>${fmt(r1(LR + UP), 1)}%</b>.` : ""}   <!-- R27-3: өсөлтийг картын бодит хүүнээс бодно -->
     Хадгаламжийн хүү ихэвчлэн бодлогын хүүтэй ойролцоо хөдөлдөг. Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>
     <div class="box" style="font-size:13.5px"><b>Төгрөг ба доллар хадгаламжийн харьцуулалт (томьёо):</b><br>
       Долларын хадгаламжийн төгрөгөөрх өгөөж = (1 + долларын хүү) × (1 + ханшийн өсөлт) − 1 (хүүгийн хүү шиг үржинэ). Жишээ нь (1 + ${fmt(AN.finance?.deposit?.fx12 ?? 4, 0)}%) × (1 + ${fmt(AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}%) − 1 ≈ <b>${fmt(AN.finance?.deposit?.fx_total ?? (1.04 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> (ханшийн өсөлтийг ${AN.fx_spot?.usd && AN.fx_spot?.date ? `${esc(AN.fx_spot.date)}-ны албан ханш ${fmt(AN.fx_spot.usd)}₮` : `сүүлийн албан ханш ${fmt(AN.fx_spot?.usd ?? MODEL.usd_base)}₮`}-өөс бодсон).<br>   <!-- R12-5: нэмэх биш үржих томьёо; ханшийн огноо өгөгдлөөс -->
@@ -4366,11 +4370,13 @@ function renderSim() {                                                     // т
       <button class="chip" data-pre="dz:-10">Дизель −10%</button><button class="chip" data-pre="dz:10">Дизель +10%</button><button class="chip" data-pre="both:10">Хоёулаа +10%</button>
       <button class="chip" data-pre="both:20">Хоёулаа +20%</button><button class="chip" data-pre="ai:300t">Бензин +300₮</button><button class="chip" data-pre="dz:-400t">Дизель ${simPend() ? "дахин " : ""}−400₮ (→ ${fmt(Math.round(B.dz) - 400)}₮)</button><button class="chip" data-pre="reset">↺ Одоогийн үнэ</button></div>   <!-- R22-1: «дахин» = болсон бууралтаас тусдаа 2 дахь бууралт; зорилтот үнэ = суурь − 400₮ (өгөгдлөөс) -->
     <p class="sub" id="sim-fxsrc" style="margin:4px 0 0"></p>`;
-  SIM.fxSrc = `0 = зөвхөн шатахууны нөлөө${simFxTxt() ? ` (ханшийн загварын таамаг ${simFxTxt()} — нэмэх бол ${sgn(simFx0().p, 1)} гэж бичнэ эсвэл доор зурна)` : ""}`;   // R18-1: таамгийг өнөөдрийн ханшаас (fc_pct_spot), суурийг тодорхой бичнэ
+  SIM.fxDef = `0 = зөвхөн шатахууны нөлөө${simFxTxt() ? ` (ханшийн загварын таамаг ${simFxTxt()} — нэмэх бол ${sgn(simFx0().p, 1)} гэж бичнэ эсвэл доор зурна)` : ""}`;   // R27-1: анхдагч тайлбарыг хадгална (бэлэн товч дарахад буцааж тавина)
+  SIM.fxSrc = SIM.fxDef;                                                   // R18-1: таамгийг өнөөдрийн ханшаас (fc_pct_spot), суурийг тодорхой бичнэ
   $("sim-pre").querySelectorAll("[data-pre]").forEach(b => b.onclick = () => {   // бэлэн хувилбарууд
     const [k, v] = b.dataset.pre.split(":"), n = parseFloat(v), abs = /t$/.test(v || "");   // төрөл, хэмжээ, ₮ эсэх
     const set = (id, base) => { $(id).value = Math.round(abs ? base + n : base * (1 + n / 100)); };   // шинэ утга
     $("sim-ai").value = Math.round(B.ai); $("sim-dz").value = Math.round(B.dz);   // эхлээд суурь руу буцаана
+    $("sim-fx").value = 0; SIM.fxSrc = SIM.fxDef;                          // R27-1: бэлэн товч = зөвхөн шатахуун → ханшийн нэмэлтийг 0 болгож, анхдагч тайлбарыг буцаана
     if (k === "ai" || k === "both") set("sim-ai", B.ai);                   // бензин
     if (k === "dz" || k === "both") set("sim-dz", B.dz);                   // дизель
     simCalc();                                                             // дахин тооцно
@@ -4931,14 +4937,19 @@ function renderLoans(L, M, R) {
   const mort = Mo && addNote({...Mo, note: `Орон сууцны зээл, эх үүсвэрээр. Үүний МИК-д шилжсэн ${bnF(mik)} нь Монголын ипотекийн корпорацид зарагдаж банкны балансаас гарсан тул нийт ${tr(T.v)}-д ороогүй.`});
   const [ind, pri, oth] = T.c, cons = ind?.c?.find(x => /Салбар заагаагүй/.test(x.n));
   const nplAmt = T.v * L.npl / 100;
+  const S = AN?.finance?.loans?.indiv_split, S3 = [S?.consumer_bn, S?.realestate_bn, S?.business_bn];   // R24-5: иргэдийн зээлийн 3 бүлэг (тэрбум ₮; байхгүй бол undefined)
+  const SP = S3.every(Number.isFinite) ? roundTo(S3.map(v => v / 1000), (S.total_bn ?? S3.reduce((a, b) => a + b, 0)) / 1000, 1) : null;   // R24-5: их наяд, 1 орон — нийлбэр нь хавтангийн тоотой таарахаар
+  const indSub = SP ? `<br>= хэрэглээ ${fmt(SP[0], 1)} + үл хөдлөх (ипотек) ${fmt(SP[1], 1)} + бизнес ${fmt(SP[2], 1)}` : "";   // R24-5: «Иргэд» хавтангийн задаргааны мөр
+  const mikV = S?.mortgage_mik_bn ?? M?.mik_bn;                            // R24-5: МИК-д шилжсэн ипотек (тэрбум ₮)
+  const mortSub = Number.isFinite(mikV) ? `<br>үүнээс ${fmt(mikV / 1000, 1)} нь МИК-д шилжсэн — банкны зээлд ороогүй` : "";   // R24-5: ипотекийн хавтангийн тэмдэглэл
   const D = {all: root, ind: root.c[0], pri: root.c[1], sec, mort, cons: cons && addNote(cons)};
   $("fin-loans").innerHTML = `<p class="sub">${mnName(LT.period)} · Монголбанк · хавтан дээр дарж шат шатаар задлана</p>
   <div class="dtiles">
     ${dtile("all", "Нийт зээлийн үлдэгдэл", tr(T.v), `1 жилд ${wy(T.yoy, {t: "Нийт зээл — жилийн өсөлт", cur: T.v, per: LT.period, F: tr, src: "Монголбанк"})} өссөн (${tr(T.v / (1 + T.yoy / 100))} → ${tr(T.v)})${AN?.demo?.pop ? ` · хүн бүрт ≈ ${fmt(T.v * 1e9 / AN.demo.pop / 1e6, 1)} сая ₮` : ""} · дарж тайлбар харна`, "big")}
-    ${dtile("ind", "Иргэд", tr(ind.v), `${why(fmt(100 * ind.v / T.v, 0) + "%", {t: "Иргэдийн зээлийн эзлэх хувь", k: "share", cur: ind.v, tot: T.v, base: "нийт зээл", F: tr, d: 0, src: "Монголбанк"})} · жилд ${wy(ind.yoy, {t: "Иргэдийн зээл — жилийн өсөлт", cur: ind.v, per: LT.period, F: tr, src: "Монголбанк"})}`)}
+    ${dtile("ind", "Иргэд", tr(ind.v), `${why(fmt(100 * ind.v / T.v, 0) + "%", {t: "Иргэдийн зээлийн эзлэх хувь", k: "share", cur: ind.v, tot: T.v, base: "нийт зээл", F: tr, d: 0, src: "Монголбанк"})} · жилд ${wy(ind.yoy, {t: "Иргэдийн зээл — жилийн өсөлт", cur: ind.v, per: LT.period, F: tr, src: "Монголбанк"})}${indSub}`)}<!-- R24-5: задаргааны мөр -->
     ${dtile("pri", "Хувийн байгууллага", tr(pri.v), `${why(fmt(100 * pri.v / T.v, 0) + "%", {t: "Хувийн байгууллагын зээлийн эзлэх хувь", k: "share", cur: pri.v, tot: T.v, base: "нийт зээл", F: tr, d: 0, src: "Монголбанк"})} · жилд ${wy(pri.yoy, {t: "Хувийн байгууллагын зээл — жилийн өсөлт", cur: pri.v, per: LT.period, F: tr, src: "Монголбанк"})}`)}
     ${cons ? dtile("cons", "Хэрэглээний зээлүүд", tr(cons.v), "цалин, тэтгэвэр, карт, малчны…") : ""}
-    ${mort ? dtile("mort", "Ипотек", tr(Mo.v), "6%-ийн хөтөлбөр + банкны эх үүсвэр") : ""}
+    ${mort ? dtile("mort", "Ипотек", tr(Mo.v), "6%-ийн хөтөлбөр + банкны эх үүсвэр" + mortSub) : ""}
     ${dtile("sec", "Салбараар", (T.sectors?.length || 0) + " салбар", "юунд зарцуулсан бэ?")}
   </div>
   <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0">${T.c.map((c, i) => `<i title="${esc(c.n)}" style="flex:${c.v};background:${DRC[i]}"></i>`).join("")}</div>
