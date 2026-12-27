@@ -922,6 +922,7 @@
   <h1>Орон сууцны үнэ: дүүрэг бүрээр таамаг</h1>
   <div class="box" id="hs-sum"></div>
   <div class="card"><p class="sub" id="hs-per" style="margin:0 0 6px"></p><div class="scroll"><table id="hs-tab" class="stk"></table></div>
+  <div class="box tight" id="hs-avg" hidden></div>   <!-- R22-3: «Дундаж» мөр яагаад дүүргүүдтэй таардаггүй вэ (JS бөглөнө) -->
   <details style="margin-top:8px"><summary><b>Хэрхэн тооцсон бэ?</b></summary><div class="box" style="font-size:13.5px">
     <b>12 сарын таамаг = (2022 оноос хойших жилийн дундаж өсөлт + сүүлийн 12 сарын өсөлт) ÷ 2</b><br>
     • ҮСХ-ны дүүргийн цуврал 2022 оноос эхэлдэг тул урт хугацааны регресс хийх боломжгүй. Иймээс 2 чигийг дундажлав.<br>
@@ -1998,13 +1999,13 @@ function renderDiesel() {
   $("diesel-body").innerHTML = `
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Одоо (УБ)</div><div class="v">${fmt(Z.now)}₮</div><div class="s">${Z.now_since ? esc(Z.now_since) + "-наас · " : ""}ҮСХ ${mnName(Z.period)}: ${fmt(Z.ussx)}₮ (жилд ${wy(Z.yoy, {t: "Дизель (ҮСХ сарын үнэ) — жилийн өсөлт", cur: Z.ussx, per: Z.period, u: "₮", note: "ҮСХ-ны сарын дундаж үнээр; «Одоо» дахь өдрийн үнээр биш.", src: "ҮСХ (1212.mn)"})})</div></div>
-      <div class="it"><div class="l">12 сарын төв таамаг</div><div class="v">≈${fmt(c.price)}₮</div><div class="s">${why(sgn(dzP(c)) + "%", {t: "Дизелийн 12 сарын төв таамаг", k: "yoy", cur: c.price, prev: dzPrev(c), per: "12 сарын дараа (таамаг)", pper: dzPer(c), u: "₮", note: `${dzNote(c)} Хилийн үнэ ≈${fmt(c.border)} $/т, ханш ${fmt(Z.fx_fc)}₮ гэж тооцов.`, src: "Сайтын тооцоо: ҮСХ-ны гаалийн хилийн үнэ, Brent"})} · хилийн үнэ ≈${fmt(c.border)} $/т</div></div>   <!-- эх сурвалжид программын нэр бичихгүй -->
+      <div class="it"><div class="l">12 сарын төв хувилбар</div><div class="v">≈${fmt(c.price)}₮</div><div class="s">${why(sgn(dzP(c)) + "%", {t: "Дизелийн 12 сарын төв хувилбар", k: "yoy", cur: c.price, prev: dzPrev(c), per: "12 сарын дараа (таамаг)", pper: dzPer(c), u: "₮", note: `${dzNote(c)} Хилийн үнэ ≈${fmt(c.border)} $/т, ханш ${fmt(Z.fx_fc)}₮ гэж тооцов.`, src: "Сайтын тооцоо: ҮСХ-ны гаалийн хилийн үнэ, Brent"})} · хилийн үнэ ≈${fmt(c.border)} $/т</div></div>   <!-- эх сурвалжид программын нэр бичихгүй -->
       <div class="it"><div class="l">Одоогийн үнэ даах хилийн үнэ</div><div class="v">${fmt(Z.breakeven_border)} $/т</div><div class="s">${Z.be_fx_label ? "Тооцоонд: " + esc(Z.be_fx_label) : `ҮСХ-ны гаалийн мэдээгээр ${esc(Z.border_last_t)}-д ${fmt(Z.border_last)} $/т байсан`}</div></div>
       ${fcc() ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(fcc().dz10, 1)} пп</div><div class="s">зөвхөн дизель 10% өсөхөд ~${fcc().lag} сарын дараа (хоёулаа 10% бол ${sgn(fcc().both10, 1)} пп) · нэгдсэн индексийн загвар</div></div>` : ""}</div>
     ${dzBelow(Z)}   <!-- R20-3: өртгөөс доогуур зарагдаж буй мөр (өгөгдөлгүй бол хоосон) -->
     <div class="formula"><b>1. Хилийн үнэ</b> ($/т) = Brent ${fmt(Z.brent, 1)} $ × 7.45 баррель + <b>нэмэгдэл</b> (дизелийн хомсдол, өвлийн дизель, тээвэр).<br>
       Нэмэгдэл = ҮСХ-ны гаалийн хилийн үнэ − 7.45 × Brent (өмнөх 2 сарын дундаж). Хямралаас өмнө (2024.07–2025.12) дунджаар ≈<b>${fmt(Z.prem_norm)} $/т</b> → ${esc(Z.border_last_t)}-д ≈<b>${fmt(Z.prem_crisis)} $/т</b>.<br>
-      <b>2. Жижиглэнгийн үнэ</b> = (хилийн үнэ × ханш ${fmt(Z.fx_fc)} ÷ 1,190 л + 400₮ зардал + татвар) × 1.1 НӨАТ.</div>
+      <b>2. Жижиглэнгийн үнэ</b> = (хилийн үнэ × ханш ${fmt(Z.fx_fc)} ÷ 1,190 л ${Number.isFinite(Z.cost_dom) && Number.isFinite(Z.cost_tax) ? `+ ${fmt(Z.cost_dom)}₮ дотоод зардал + ${fmt(Z.cost_tax)}₮ замын татвар` : "+ 400₮ зардал + татвар"}) × 1.1 НӨАТ.</div>   <!-- R22-2: зардал, замын татварыг өгөгдлөөс (байхгүй бол хуучин бичиг) -->
     <table><tr><th>Хувилбар (12 сарын дараа)</th><th class="n">Хилийн үнэ</th><th class="n">Үнэ</th><th class="n">Одооноос</th></tr>
       ${Z.scenarios.map((s, i) => `<tr${(s.is_central || (s.is_central === undefined && i === 1)) ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${esc(s.name)}</td><td class="n">${fmt(s.border)} $/т</td><td class="n"><b>≈${fmt(s.price)}₮</b></td><td class="n ${dzP(s) > 0 ? "neg" : "pos"}">${why(sgn(dzP(s)) + "%", {t: s.name + " — одооноос", k: "yoy", cur: s.price, prev: dzPrev(s), per: "12 сарын дараа", pper: dzPer(s), u: "₮", note: dzNote(s), src: "Сайтын тооцоо: ҮСХ-ны өгөгдлөөр"})}</td></tr>`).join("")}</table>   <!-- төв хувилбарыг is_central-аар тодруулна; эх сурвалж: «Сайтын тооцоо»; R14-2: хувь бүгд нэг суурьтай -->
     <div class="box" style="font-size:13.5px"><b>Яагаад тусдаа загвар хэрэгтэй вэ?</b> Энгийн регресс (дизель ↔ Brent×ханш, β ${fmt(Z.reg.beta, 2)}, ${Z.reg.lag} сар хоцорно, R² ${fmt(Z.reg.r2, 2)}) 2026 оны өсөлтийг <b>${sgn(Z.reg.pred_2026)}%</b> гэж тооцох байсан, бодит нь <b>${sgn(Z.yoy)}%</b>.
@@ -2977,6 +2978,16 @@ function renderHouse() {
   if (hp && $("hs-per")) $("hs-per").textContent = `${mnName(hp)} · ҮСХ · 1 м²-ийн дундаж үнэ, сая ₮ · утсан дээр дүүрэг бүр карт болж харагдана`;   // хугацаа, эх сурвалж
   const av = H.find(x => x.district === "Average" && x.type === "Хуучин"), nw = H.find(x => x.district === "Average" && x.type === "Шинэ");
   const best = [...H].filter(x => x.district !== "Average").sort((a, b) => b.fc_pct - a.fc_pct)[0];
+  const hsAvg = $("hs-avg");                                                // R22-3: «яагаад?» тайлбарын хайрцаг
+  if (hsAvg && nw && av) {                                                 // ҮСХ-ны «Average» мөр байвал л
+    const sm = (ty, k) => { const L = H.filter(x => x.type === ty && x.district !== "Average" && Number.isFinite(x[k])); return L.length ? [L.reduce((a, x) => a + x[k], 0) / L.length, L.length] : [null, 0]; };   // 6 дүүргийн энгийн дундаж ба тоо
+    const [sn, n1] = sm("Шинэ", "last"), [so] = sm("Хуучин", "last"), [sy] = sm("Хуучин", "yoy");   // шинэ үнэ, хуучин үнэ, хуучны жилийн өсөлт
+    hsAvg.hidden = false;                                                  // хайрцгийг харуулна
+    hsAvg.innerHTML = `<b>«Дундаж» мөр яагаад дүүргүүдтэй таардаггүй вэ?</b> Энэ мөрийг сайт ${n1} дүүргээс бодоогүй — ҮСХ-ны хүснэгтэд (1 м²-ийн дундаж үнэ, дүүргээр) <b>тусад нь нийтэлдэг</b> УБ хотын дундаж. ` +   // юу болох
+      `⚠ ҮСХ үүнийг ямар жингээр (жишээ нь, зарагдсан байрны тоогоор) болон ямар хамрах хүрээгээр (бусад дүүрэг орсон эсэх) бодсон тодорхойлолт шалгагдаж байна.` +   // мэдэхгүй зүйлээ шууд хэлнэ
+      `<div class="formula">${n1} дүүргийн энгийн дундаж = дүүргүүдийн нийлбэр ÷ ${n1}<br>Шинэ: ≈${fmt(sn, 2)} сая (ҮСХ-ны «Дундаж» ${fmt(nw.last, 2)}) · Хуучин: ≈${fmt(so, 2)} сая (${fmt(av.last, 2)}) · Хуучны жилийн өсөлт: ≈${sgn(sy)}% (${sgn(av.yoy)}%)</div>` +   // 6 дүүргийн дундажтай харьцуулалт (өгөгдлөөс)
+      `<div class="u-sm">ҮСХ-ны дунджаар шинэ байр хуучнаас ${fmt(Math.abs(nw.last / av.last - 1) * 100, 0)}% ${nw.last < av.last ? "хямд" : "үнэтэй"} — шалтгааныг (байршил, талбай, ямар байр зарагдсан) аргачлалгүйгээр хэлэх боломжгүй. Дүүргээ «Дундаж»-тай биш, бусад дүүрэгтэй нь харьцуулбал илүү зөв.</div>`;   // зөвлөмж
+  }
   $("hs-sum").innerHTML = `<b>Дүгнэлт:</b> УБ-ын дундаж 1 м² үнэ шинэ байранд ${fmt(nw?.last, 2)} сая (таамаг ${sgn(nw?.fc_pct)}%), хуучин байранд ${fmt(av?.last, 2)} сая (${sgn(av?.fc_pct)}%).
     Хамгийн хурдан өсөх төлөвтэй нь <b>${DIST[best.district]} (${best.type.toLowerCase()})</b> ${sgn(best.fc_pct)}%.
     Ирэх 12 сарын инфляцын таамаг ${fmt(AN.inflation?.fc ?? AN.policy.cpi, 1)}% тул ихэнх дүүрэгт <b>бодит үнэ буурах</b> төлөвтэй. Нэрлэсэн үнэ өснө, гэхдээ инфляцаас удаан. Ханшийн сулрал барилгын материалаар дамжиж шинэ байрны үнийг дэмжинэ.`;
@@ -4262,6 +4273,25 @@ function simWhy(x, d, e, unit) {                                          // с�
 const simCol = v => v > 0.05 ? "var(--bad)" : v < -0.05 ? "var(--good)" : "var(--mut)";   // өсөлт = улаан, бууралт = ногоон
 const simPick = re => simGroups().find(g => re.test(`${g.key} ${g.name}`));   // нэрээр бүлэг хайх
 const RE_TOT = /нийт|overall|total/i, RE_FOOD = /хүнс|food/i, RE_TR = /тээвэр|transport/i;   // гол 3 бүлгийн хэв
+function simPend() {                                                       // R22-1: болсон боловч ХҮИ-д ороогүй бууралт (analysis.json `fuel_cpi_pending`)
+  const P = AN?.fuel_cpi_pending;                                          // өгөгдлийн инженерийн талбар
+  return P && Number.isFinite(P.total_pp) ? P : null;                             // нийт пп байхгүй бол юу ч харуулахгүй
+}
+function simPendMo(P) {                                                    // бууралтын сар ба ХҮИ-д орох сар («12», «1»)
+  const m = +String(P.price_date || "").slice(5, 7) || +String(P.base_month || "").slice(5, 7) % 12 + 1;   // үнийн огнооны сар (байхгүй бол суурийн дараах сар)
+  return {cut: m, cpi: m % 12 + 1};                                        // ХҮИ дараагийн сард нийтлэгдэнэ
+}
+function simPendTxt() {                                                    // §1-ийн тайлбар мөр: нийт, хүнс, тээврийн пп
+  const P = simPend(); if (!P) return "";                                  // өгөгдөлгүй бол хоосон
+  const M = simPendMo(P), w = P.mix_w ?? FP()?.mix_w ?? 0.71;              // сарууд; дизелийн жин
+  const pp = v => Number.isFinite(v) ? sgn(v, 1) : null;                          // пп-г тэмдэгтэй бичнэ
+  const parts = [["хүнс", P.food_pp], ["тээвэр", P.transport_pp]].filter(([, v]) => pp(v) != null).map(([n, v]) => `${n} ${pp(v)}`);   // бүлэг бүрийн пп
+  const src = [Number.isFinite(P.ai92_pct) ? `АИ-92 ${sgn(P.ai92_pct, 1)}%` : "", Number.isFinite(P.diesel_pct) ? `дизель ${sgn(P.diesel_pct, 1)}%` : ""].filter(Boolean).join(", ");   // үнийн өөрчлөлт
+  const note = `${P.base_month ? esc(P.base_month) + " сарын дундаж үнээс" : "ХҮИ-д орсон үнээс"} ${P.price_date ? esc(P.price_date) + "-ны" : "одоогийн"} үнэ хүртэлх өөрчлөлт: ${src || "—"}.` +   // юуг харьцуулсан
+    (Number.isFinite(P.idx_pct) ? `<div class="wf">Шатахууны индекс = ${fmt(w, 2)} × дизель + ${fmt(1 - w, 2)} × АИ-92 = <b>${sgn(P.idx_pct, 1)}%</b><br>Нийт инфляцад ≈ ${Number.isFinite(P.b_total) ? fmt(P.b_total, 3) : "β"} × (${sgn(P.idx_pct, 1)}) = <b>${sgn(P.total_pp, 1)} пп</b></div>` : "") +   // томьёо
+    (P.note ? `<div class="u-sm">${esc(P.note)}</div>` : "");               // өгөгдлийн тайлбар
+  return `<p class="sub">📉 ${M.cut}-р сарын бууралтын нөлөө (аль хэдийн болсон, ХҮИ-д ${M.cpi}-р сард орно): нийт ${why("≈" + sgn(P.total_pp, 1) + " пп", {k: "rel", t: `${M.cut}-р сарын шатахууны бууралт — инфляцад`, note, src: "Сайтын тооцоо: ҮСХ-ны шатахууны үнэ, ИҮИ"})}${parts.length ? ", " + parts.join(", ") : ""}${src ? ` (${src})` : ""}. Доорх хувилбар энэ бууралтаас <b>нэмэлт</b> өөрчлөлтийг тооцно.</p>`;   // нэг мөр
+}
 function simD() {                                                          // оролтоос Δ%-ийг уншина
   const B = simBase(), ai = +$("sim-ai").value, dz = +$("sim-dz").value, fx = parseFloat($("sim-fx").value);   // оруулсан утгууд
   return {m: $("sim-m").value || ymNext(), ai: B.ai && ai ? 100 * (ai / B.ai - 1) : 0, dz: B.dz && dz ? 100 * (dz / B.dz - 1) : 0, fx: isFinite(fx) ? fx : 0};   // сар, Δ АИ-92, Δ дизель, Δ ханш
@@ -4273,6 +4303,7 @@ function renderSim() {                                                     // т
   if (B.ai == null || B.dz == null) { $("sim-in").innerHTML = `<p class="sub">Шатахууны суурь үнийн өгөгдөл хараахан бэлэн болоогүй байна.</p>`; return; }   // өгөгдөлгүй бол
   $("sim-in").innerHTML = `<h2>⛽ 1. Шатахууны үнээ оруулна уу</h2>
     <p class="sub">Суурь (одоогийн) үнэ: <b>АИ-92 ${fmt(B.ai)}₮</b>, <b>дизель ${fmt(B.dz)}₮</b>${B.date ? " · " + esc(B.date) : ""} · ҮСХ-ны долоо хоногийн үнэ${PB.ai92_month ? ` (харьцуулахад ${esc(PB.month || "")} сарын дундаж: АИ-92 ${fmt(PB.ai92_month)}₮, дизель ${fmt(PB.dt_month)}₮)` : ""}. Δ% = таны оруулсан үнэ ÷ суурь үнэ − 1.</p>
+    ${simPendTxt()}   <!-- R22-1: болсон боловч ХҮИ-д ороогүй бууралтын мөр (өгөгдөлгүй бол хоосон) -->
     <div class="simg">
       <label><span>Хэзээнээс (он, сар)</span><select id="sim-m">${Array.from({length: 24}, (_, i) => ymAdd(ymNext(), i)).map(m => `<option value="${m}" title="${mnName(m)}">${m.slice(0, 4)} · ${+m.slice(5, 7)}-р сар</option>`).join("")}</select></label>   <!-- монгол сарын нэртэй сонголт (хөтчийн англи «January 2027»-ийн оронд) -->
       <label><span>АИ-92, ₮/литр</span><input type="number" id="sim-ai" inputmode="numeric" step="10" min="1" value="${Math.round(B.ai)}"><span class="d" id="sim-dai"></span></label>
@@ -4281,7 +4312,7 @@ function renderSim() {                                                     // т
     <div id="sim-warn"></div>   <!-- R18-11: бодит бус үнийн анхааруулга энд гарна -->
     <div class="btns" id="sim-pre" style="gap:6px;flex-wrap:wrap">
       <button class="chip" data-pre="dz:-10">Дизель −10%</button><button class="chip" data-pre="dz:10">Дизель +10%</button><button class="chip" data-pre="both:10">Хоёулаа +10%</button>
-      <button class="chip" data-pre="both:20">Хоёулаа +20%</button><button class="chip" data-pre="ai:300t">Бензин +300₮</button><button class="chip" data-pre="dz:-400t">Дизель −400₮</button><button class="chip" data-pre="reset">↺ Одоогийн үнэ</button></div>
+      <button class="chip" data-pre="both:20">Хоёулаа +20%</button><button class="chip" data-pre="ai:300t">Бензин +300₮</button><button class="chip" data-pre="dz:-400t">Дизель ${simPend() ? "дахин " : ""}−400₮ (→ ${fmt(Math.round(B.dz) - 400)}₮)</button><button class="chip" data-pre="reset">↺ Одоогийн үнэ</button></div>   <!-- R22-1: «дахин» = болсон бууралтаас тусдаа 2 дахь бууралт; зорилтот үнэ = суурь − 400₮ (өгөгдлөөс) -->
     <p class="sub" id="sim-fxsrc" style="margin:4px 0 0"></p>`;
   SIM.fxSrc = `0 = зөвхөн шатахууны нөлөө${simFxTxt() ? ` (ханшийн загварын таамаг ${simFxTxt()} — нэмэх бол ${sgn(simFx0().p, 1)} гэж бичнэ эсвэл доор зурна)` : ""}`;   // R18-1: таамгийг өнөөдрийн ханшаас (fc_pct_spot), суурийг тодорхой бичнэ
   $("sim-pre").querySelectorAll("[data-pre]").forEach(b => b.onclick = () => {   // бэлэн хувилбарууд
@@ -4325,13 +4356,17 @@ function simCalc() {                                                       // ү
   const dl = (id, v) => { const e = $(id); if (e) { e.textContent = `суурьтай харьцуулахад ${sgn(v, 1)}%`; e.style.color = simCol(v); } };   // Δ% тэмдэглэгээ
   dl("sim-dai", d.ai); dl("sim-ddz", d.dz); dl("sim-dfx", d.fx);           // гурван оролтын доор
   if ($("sim-fxsrc")) $("sim-fxsrc").innerHTML = SIM.fxSrc ? `Ханшийн өөрчлөлтийн эх үүсвэр: <b>${esc(SIM.fxSrc)}</b>. Доорх «✏️ Ханшийн таамгаа зурах» хэсэгт зурвал энд автоматаар орно.` : "";
-  const tile = (re, lbl) => { const g = simPick(re); if (!g) return ""; const e = simEff(g, d);   // гол хавтан
-    return `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${lbl}</div><div class="v" style="color:${simCol(e)}">${simWhy(g, d, e, " пп")}</div><div class="s">жилийн инфляцад · <b>${ymAdd(d.m, g.lag || 0)}</b>-аас (${lagT(g.lag)}) ${simConf(g)}${g.last != null ? `<br>одоо ${fmt(g.last, 1)}% → ≈${fmt(g.last + e, 1)}%` : ""}</div></div>`; };
+  const PD = simPend();                                                    // R22-1: болсон бууралт (байхгүй бол null)
+  const now = (g, e, pk) => { if (g.last == null) return ""; const p = PD?.[pk];   // «одоо → …» мөр; тухайн бүлгийн хүлээгдэж буй пп
+    if (!Number.isFinite(p)) return `<br>одоо ${fmt(g.last, 1)}% → ≈${fmt(g.last + e, 1)}%`;   // талбаргүй бол хуучин хэвээр
+    return `<br>одоо ${fmt(g.last, 1)}% → бууралт орсны дараа ≈${fmt(g.last + p, 1)}%<br>таны хувилбараар ≈${fmt(g.last + p + e, 1)}%`; };   // болсон бууралт + хувилбар
+  const tile = (re, lbl, pk) => { const g = simPick(re); if (!g) return ""; const e = simEff(g, d);   // гол хавтан (pk = fuel_cpi_pending-ийн түлхүүр)
+    return `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${lbl}</div><div class="v" style="color:${simCol(e)}">${simWhy(g, d, e, " пп")}</div><div class="s">жилийн инфляцад · <b>${ymAdd(d.m, g.lag || 0)}</b>-аас (${lagT(g.lag)}) ${simConf(g)}${now(g, e, pk)}</div></div>`; };   // хавтангийн HTML (хуучин хэв маяг)
   const tops = goods.filter(x => !x.weak).map(x => ({x, e: simEff(x, d)})).filter(r => isFinite(r.e)).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));   // хамгийн их нөлөөтэй бараа
   const tg = tops[0], nw = goods.filter(x => x.weak).length + G.filter(x => x.weak).length;   // №1 бараа, сул мөрийн тоо
   $("sim-res").innerHTML = `<h2>📊 2. Юу, хэзээ, хэдэн хувиар өөрчлөгдөх вэ?</h2>
     <p class="sub">Оролт: ${esc(d.m)}-аас АИ-92 <b>${sgn(d.ai, 1)}%</b>, дизель <b>${sgn(d.dz, 1)}%</b>, ханш <b>${sgn(d.fx, 1)}%</b>. «пп» = нэгж хувь (жишээ: жилийн өсөлт 12%-иас 13% болбол +1 пп).</p>
-    <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${tile(RE_TOT, "📈 Нийт инфляц")}${tile(RE_FOOD, "🍞 Хүнсний инфляц")}${tile(RE_TR, "🚌 Тээврийн үнэ")}
+    <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${tile(RE_TOT, "📈 Нийт инфляц", "total_pp")}${tile(RE_FOOD, "🍞 Хүнсний инфляц", "food_pp")}${tile(RE_TR, "🚌 Тээврийн үнэ", "transport_pp")}   <!-- R22-1: бүлэг бүрийн хүлээгдэж буй пп-ийн түлхүүр -->
       ${tg ? `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">🛒 Хамгийн их нөлөөтэй бараа</div><div class="v" style="color:${simCol(tg.e)}">${Math.abs(tg.e) < 0.05 ? "—" : simWhy(tg.x, d, tg.e, "%")}</div><div class="s">${Math.abs(tg.e) < 0.05 ? "оролт өөрчлөлтгүй тул нөлөөгүй" : `${esc(tg.x.name || tg.x.key)} · ${ymAdd(d.m, tg.x.lag || 0)} ${simConf(tg.x)}`}</div></div>` : ""}</div>
     <h3 style="font-size:15px;margin:12px 0 4px">⏱ Нөлөө хэзээ ирэх вэ? (сонгосон сараас хойш)</h3><div id="sim-tl"></div><div class="legend" id="sim-tl-leg"></div>
     ${goods.length ? `<h4 style="margin:10px 0 2px;font-size:13.5px">Сар бүр нөлөө нь ирж эхлэх барааны тоо</h4>` : ""}<div id="sim-tlb"></div>
@@ -4485,14 +4520,23 @@ function simFxMount() {                                                    // з
   } catch (e) { console.error(e); el.innerHTML = `<p class="sub">Зурах хэрэгслийг ачаалж чадсангүй.</p>`; }   // алдаа гарвал
 }
 // ----- Холбоотой хэсгүүд: өмнө хийсэн шатахууны бүх ажил нэг дор -----
+function dzGapTxt(z) {                                                     // R22-2: өнөөдрийн ханш, хилийн үнээр дизелийн өртөг ↔ одоогийн үнэ
+  const C = z?.cost_now, N = z?.now; if (!Number.isFinite(C) || !Number.isFinite(N)) return "";   // өртөг эсвэл үнэ алга бол юу ч харуулахгүй
+  const g = z.gap_now, go = g && typeof g === "object";                    // зөрүү: тоо эсвэл {per_l, pct}
+  const gl = Math.abs((go ? (g.per_l ?? g.tl ?? g.l) : g) ?? (C - N));     // ₮/л (талбаргүй бол өртөг − үнэ)
+  const gp = Math.abs((go ? g.pct_of_cost : null) ?? 100 * gl / C);        // хувь = зөрүү ÷ өртөг (талбаргүй бол өөрөө бодно)
+  if (!(gl > 0)) return "";                                                // зөрүү 0 бол бичихгүй
+  return ` Өнөөдрийн ханш, хилийн үнээр дизелийн өртөг ≈${fmt(C)}₮ — одоогийн ${fmt(N)}₮ нь ≈${fmt(gl)}₮/л (≈${fmt(gp, 0)}%) ${C > N ? "доогуур" : "дээгүүр"}.` +   // нэг өгүүлбэр
+    (z.basis_note ? `<br><span class="sub u-sm">${esc(z.basis_note)}</span>` : "");   // тооцооны суурийн тайлбар (саарал мөр)
+}
 function simHub() {
   const f = AN?.fuel, z = AN?.diesel, c = AN?.fuel_cpi;                    // өгөгдөл
-  const row = (t, s, id) => `<div class="dtile" data-sid="${id}" style="padding-bottom:12px"><div class="k">${t}</div><div class="s" style="margin-top:4px">${s} <b>↗</b></div></div>`;   // нэг хавтан
+  const row = (t, s, id, w) => `<div class="dtile" data-sid="${id}" style="padding-bottom:12px${w ? ";grid-column:1/-1" : ""}"><div class="k">${t}</div><div class="s" style="margin-top:4px">${s} <b>↗</b></div></div>`;   // нэг хавтан (w = бүтэн өргөнөөр, grid-column)
   $("sim-hub").innerHTML = `<h2>🔗 4. Шатахууны бусад тооцоо (нэг дор)</h2><p class="sub">Хавтан дээр дарж «🛒 Үнэ, инфляц» табын тухайн хэсэг рүү очно.</p>
     <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
       ${f ? row("🛢 Brent → АИ-92 дамжих нөлөө", `Brent×ханш 10% өсөхөд АИ-92 ≈ <b>${fmt(f.beta * 10, 1)}%</b>, ${f.lag} сарын дараа (R² ${fmt(f.r2, 2)}). Brent $${fmt(f.brent, 1)} (${esc(f.brent_period)}).`, "fuel-card") : ""}
       ${f?.scenarios?.length ? row("⛽ АИ-92: 12 сарын хувилбар", f.scenarios.map(s => `${esc(s.name)}: ≈${fmt(s.price)}₮`).join(" · "), "fuel-card") : ""}
-      ${z?.scenarios?.length ? row("🚛 Дизелийн тусдаа загвар", `${z.scenarios.map(s => `${esc(s.name)}: ≈${fmt(s.price)}₮`).join(" · ")}. Одоогийн үнэ даах хилийн үнэ ${fmt(z.breakeven_border)} $/т.`, "diesel-card") : ""}
+      ${z?.scenarios?.length ? row("🚛 Дизелийн тусдаа загвар", `${z.scenarios.map(s => `${esc(s.name)}: ≈${fmt(s.price)}₮`).join(" · ")}. Одоогийн үнэ даах хилийн үнэ ${fmt(z.breakeven_border)} $/т.${dzGapTxt(z)}`, "diesel-card", !!dzGapTxt(z)) : ""}   <!-- R22-2: урт тайлбартай бол бүтэн өргөнөөр; өнөөдрийн өртөг ба зөрүү (өгөгдөлгүй бол хоосон) -->
       ${row("💡 Бодит өртгийн тооцоолуур", "Хилийн үнэ × ханш ÷ литр + зардал + татвар → алдагдалгүй үнэ, сар бүрийн импортлогчийн зөрүү.", "fc-box")}
       ${c ? row("🧩 Инфляцыг юу үүсгэж байна", `Импортын ${fmt(c.imp_share, 0)}% нь дизель. Жилийн өсөлт: дизель ${sgn(c.dz_yoy, 1)}%, АИ-92 ${sgn(c.ai_yoy, 1)}% (${esc(c.yoy_period)} сарын дундаж үнээр; ${+String(c.yoy_period).slice(5) % 12 + 1}-р сарын өөрчлөлт ороогүй).`, "fuel-cpi") : ""}
       ${fcc() ? row("📈 Инфляцад үзүүлэх нөлөө", `${fccTxt(false)} — дээрх §2 симулятортой ижил загвар.${fcc().old_ai10 != null && fcc().old_dz10 != null ? ` <span class="sub">(Хуучин нэг түлшний регресс — бензин эсвэл дизелийг ганцаар нь бүх шатахууны төлөөлөл болгосон, 3 сар — ${sgn(fcc().old_ai10, 1)} / ${sgn(fcc().old_dz10, 1)} пп гарна; энэ нь хоёулаа өссөн үеийг ганц түлшинд оноодог тул нэгдсэн загварын «хоёулаа» дүнтэй (${sgn(fcc().both10, 1)} пп) харьцуулна.)</span>` : ""}`, "fuel-card") : ""}

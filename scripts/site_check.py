@@ -640,6 +640,8 @@ async def worker_drill(browser, tabs, store):
           T.wage_ods_q=q(()=>ODS.wage.q);                                       // ODS цалингийн хугацаа (жнь 2025-2)
           T.spot=q(()=>AN.fx_spot.usd); T.spot_date=q(()=>AN.fx_spot.date);   // сайтын үндсэн «өнөөдрийн» ханш (fx_spot)
           T.an_rate=q(()=>AN.policy.current);                                  // хуудсанд суусан AN.policy.current (9-р шалгалтад)
+          T.cpi_p=q(()=>MACRO.cpi_yoy.period);                                // үнэн инфляцын сар (жнь 2026-11)
+          T.cpi_hist=q(()=>{const o={};(AN.hist.times||[]).forEach((t,i)=>{if(AN.hist.cpi[i]!=null)o[t]=AN.hist.cpi[i]});return o});   // сар → ҮСХ-ны жилийн инфляц (өөр сарын шошготой тоог шалгахад)
           T.debt_gdp=q(()=>{const r=(AN.state.rows||[]).filter(x=>x.debt_gdp!=null);return r.length?r[r.length-1].debt_gdp:null});
           return T}""")
     finally:
@@ -744,6 +746,24 @@ FX_DASH_RE = re.compile(r"USD/MNT ханш[^\n]{0,20}\n\s*" + N + r"\s?₮")    
 ISO_D_RE = re.compile(r"(?<!\d)(20\d\d)-(\d\d)-(\d\d)(?!\d)")                       # YYYY-MM-DD огноо
 
 
+MON_LBL_RE = re.compile(r"((?:19|20)\d{2}) оны (\d{1,2})-р сар")              # «2026 оны 9-р сар» хэлбэрийн сарын шошго
+
+
+def cpi_other_month(t, m, T):
+    """Инфляцын тоо үнэн сараас ӨӨР сарын шошготой бөгөөд тэр сарын ҮСХ-ны утгатай таарвал шошгыг буцаана, үгүй бол None."""
+    post = t[m.end():m.end() + 60].split("\n")[0]                             # тооны дараах ≤60 тэмдэгт (тэр мөрөнд)
+    lm = MON_LBL_RE.search(post)                                             # сарын шошго
+    if not lm:                                                               # шошгогүй → зөрүү хэвээр
+        return None
+    mon = f"{lm.group(1)}-{int(lm.group(2)):02d}"                            # «2026-09»
+    if mon == str(T.get("cpi_p") or "")[:7]:                                 # үнэн утгын сар → алгасахгүй
+        return None
+    hv = (T.get("cpi_hist") or {}).get(mon)                                  # тэр сарын бодит инфляц
+    if hv is None or not rounding_match(m.group("v"), 1, hv)[0]:             # тэр сарын утгатай таарахгүй → зөрүү хэвээр
+        return None
+    return f"{mon} сарын инфляц {hv}"                                        # алгассан шалтгаан
+
+
 def fx_spot_truth(T):
     """fx_spot (usd, date): эхлээд хуудсанд суусан AN.fx_spot, үгүй бол data/analysis.json."""
     if T.get("spot") is not None:                                            # хуудаснаас авсан
@@ -836,6 +856,8 @@ def consistency(store):
                         continue
                     ok = any(tr is not None and rounding_match(m.group("v"), mult, tr)[0] for tr in (truths or []))
                     op = None if ok else other_period(t, m, periods.get(name))  # зөрсөн бол: өөр он/хугацаа гэж бичигдсэн эсэх
+                    if not ok and not op and name.startswith("Инфляц"):     # инфляц: өөр сарын шошготой эсэхийг тусад нь шалгана
+                        op = cpi_other_month(t, m, T)                        # «12.9% (2026 оны 9-р сар …)» → тэр сарын бодит утгатай таарвал алгасна
                     if op:                                                   # өөр хугацааны (жнь 2025 оны эцэс) зөв шошготой тоо → зөрүү биш
                         skipped.append(f"{p}: {op}")
                         continue
@@ -2038,6 +2060,128 @@ def finhist_check():                                                           #
             add("PASS", chk, f"{cy} тооцоо: сангийн хуримтлал {fund:,.1f} тэрбум ₮ (бодит {rw.get('ytd_month')}: {yf:,.1f})")   # PASS
 
 
+# ---------- 33. Шатахууны суурь: ХҮИ-д ороогүй бууралт (R22-1) ба дизелийн өртгийн нэг суурь (R22-2) ----------
+FB_PP_TOL = 0.15                                                               # пп / % зөвшөөрөх зөрүү
+FB_TG_TOL = 5                                                                  # ₮/л зөвшөөрөх зөрүү
+FB_BE_TOL = 3                                                                  # даах хилийн үнийн зөрүү ($/т)
+
+
+def fb_num(v):                                                                 # тоо эсэхийг шалгаж float буцаана
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None   # тоо биш бол None
+
+
+def fb_shown(txt, v):                                                          # хуудсанд «−1.7» / «1.7» хэлбэрээр бичигдсэн эсэх
+    s = f"{abs(v):.1f}"                                                        # нэг оронтой бутархай
+    return re.search(r"(?<![\d.,])" + re.escape(s) + r"\s?(?:пп|%)", txt) is not None   # тоо бүхлээрээ, ард нь «пп»/«%» (санамсаргүй тоог тоолохгүй)
+
+
+def fuelbase_check(store):                                                     # 33-р шалгалт
+    """33. analysis.json fuel_cpi_pending: total_pp ≈ дамжуулалт × idx_pct, idx_pct ≈ w×дизель + (1−w)×бензин, pane-sim-д total_pp харагдах; diesel.cost_now/gap_now: gap = өртөг − одоогийн үнэ, өртөг ба даах хилийн үнэ нэг суурьтай. Талбар алга → WARN, тоо зөрвөл → FAIL."""
+    chk = "33.fuelbase"                                                        # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                   # analysis.json
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    TX, DX = store.get("text") or {}, store.get("devx") or {}                 # pane текст, popup (түлхүүр «sim» эсвэл «pane-sim»)
+    sim = TX.get("sim") or TX.get("pane-sim") or ""                            # 🔮 Шатахуун → үнэ табын текст
+    sim += "\n" + "\n".join((DX.get("sim") or DX.get("pane-sim") or {}).get("why", []))   # + тайлбар цонхнууд
+    can = A.get("fuel_cpi_canon") or {}                                        # симуляторын каноник коэффициент
+    grp = (A.get("fuel_cpi") or {}).get("groups") or {}                        # бүлэг бүрийн загвар
+    # --- R22-1: ХҮИ-д хараахан ороогүй шатахууны бууралт ---
+    P = A.get("fuel_cpi_pending")                                              # хүлээгдэж буй нөлөө
+    if not isinstance(P, dict):                                                # талбар алга
+        add("WARN", chk, "fuel_cpi_pending алга — 12-р сарын (ХҮИ-д ороогүй) шатахууны бууралтын нөлөөг шалгаж чадсангүй (R22-1)")   # WARN
+    else:                                                                      # талбар байна
+        miss = [k for k in ("ai92_pct", "diesel_pct", "idx_pct", "total_pp") if fb_num(P.get(k)) is None]   # заавал тоон талбарууд
+        if miss:                                                               # дутуу
+            add("WARN", chk, f"fuel_cpi_pending-д тоон талбар алга: {', '.join(miss)}")   # WARN
+        else:                                                                  # бүгд байна
+            ai, dz, ix, tp = (float(P[k]) for k in ("ai92_pct", "diesel_pct", "idx_pct", "total_pp"))   # утгууд
+            w = next((fb_num(x) for x in (P.get("mix_w"), P.get("w_dz"), can.get("mix_w"), (grp.get("Нийт инфляц") or {}).get("mix_w")) if fb_num(x) is not None), 0.71)   # дизелийн жин (өгөгдлөөс, алга бол 0.71)
+            ix_exp = w * dz + (1 - w) * ai                                     # хүлээгдэх индексийн %
+            bad = []                                                           # зөрүүнүүд
+            if abs(ix - ix_exp) > FB_PP_TOL:                                   # индекс зөрсөн
+                bad.append(f"idx_pct {ix:+.1f} ≠ {w:.2f}×{dz:+.1f} + {1 - w:.2f}×{ai:+.1f} = {ix_exp:+.1f}")   # бүртгэнэ
+            pairs = [("total_pp", "Нийт инфляц", P.get("beta") or can.get("beta"))]   # (талбар, бүлэг, дамжуулалт)
+            pairs += [("food_pp", "Хүнс", None), ("transport_pp", "Тээвэр", None)]   # хүнс, тээвэр
+            ok_txt = []                                                        # PASS мессежийн хэсэг
+            for key, gname, b in pairs:                                        # бүлэг бүр
+                v = fb_num(P.get(key))                                         # тухайн пп
+                b = fb_num(b) if b is not None else fb_num((grp.get(gname) or {}).get("b_mix"))   # дамжуулалт (b_mix)
+                if v is None:                                                  # талбар алга
+                    if key != "total_pp":                                      # нэмэлт талбар → WARN
+                        add("WARN", chk, f"fuel_cpi_pending.{key} алга")       # WARN
+                    continue                                                   # дараагийнх
+                if b is None:                                                  # коэффициент олдсонгүй
+                    add("WARN", chk, f"{gname}: дамжуулалтын коэффициент (b_mix) олдсонгүй — {key} шалгагдсангүй"); continue   # WARN
+                if abs(v - b * ix) > FB_PP_TOL:                                # пп зөрсөн
+                    bad.append(f"{key} {v:+.1f} ≠ {b:.3f} × {ix:+.1f} = {b * ix:+.1f}")   # бүртгэнэ
+                else:                                                          # таарсан
+                    ok_txt.append(f"{key} {v:+.1f} = {b:.3f}×{ix:+.1f}")       # тэмдэглэнэ
+            if bad:                                                            # тоо зөрсөн
+                add("FAIL", chk, "fuel_cpi_pending тоо зөрсөн: " + "; ".join(bad))   # FAIL
+            else:                                                              # тоо зөв
+                add("PASS", chk, f"fuel_cpi_pending: idx {ix:+.1f}% = {w:.2f}×дизель {dz:+.1f} + {1 - w:.2f}×бензин {ai:+.1f}; " + "; ".join(ok_txt) + f" (суурь {P.get('base_month')}, үнэ {P.get('price_date')})")   # PASS
+            if not sim.strip():                                                # таб уншигдаагүй
+                add("WARN", chk, "pane-sim текст уншигдсангүй — total_pp харагдаж буйг шалгаж чадсангүй")   # WARN
+            elif fb_shown(sim, tp):                                            # хуудсанд бий
+                add("PASS", chk, f"pane-sim-д fuel_cpi_pending.total_pp «{abs(tp):.1f}» харагдаж байна")   # PASS
+            else:                                                              # хуудсанд алга
+                add("FAIL", chk, f"pane-sim-д fuel_cpi_pending.total_pp «{tp:+.1f}» (1 оронтой) харагдахгүй байна — 🔮 Шатахуун → үнэ табд ХҮИ-д ороогүй бууралтыг харуул (R22-1)")   # FAIL
+    # --- R22-2: дизелийн өртөг ба даах хилийн үнэ нэг суурьтай ---
+    D = A.get("diesel") or {}                                                  # дизелийн хэсэг
+    cn, gn = fb_num(D.get("cost_now")), fb_num(D.get("gap_now"))               # өртөг, зөрүү
+    if cn is None:                                                             # талбар алга
+        add("WARN", chk, "diesel.cost_now алга — дизель өртгөөсөө хэд доогуур зарагдаж буйг шалгаж чадсангүй (R22-2)"); return   # WARN
+    now = fb_num(((A.get("fuel_now") or {}).get("diesel") or {}).get("price")) or fb_num(D.get("now"))   # одоогийн жижиглэн үнэ
+    bad, ok_txt = [], []                                                       # зөрүү, PASS хэсэг
+    if gn is None:                                                             # зөрүү алга
+        add("WARN", chk, "diesel.gap_now алга")                                # WARN
+    elif now is None:                                                          # одоогийн үнэ алга
+        add("WARN", chk, "fuel_now.diesel.price / diesel.now алга — gap_now шалгагдсангүй")   # WARN
+    elif abs(gn - (cn - now)) > FB_TG_TOL:                                     # зөрүү буруу
+        bad.append(f"gap_now {gn:,.0f} ≠ cost_now {cn:,.0f} − одоогийн {now:,.0f} = {cn - now:,.0f}₮")   # бүртгэнэ
+    else:                                                                      # зөв
+        ok_txt.append(f"gap_now {gn:,.0f} = {cn:,.0f} − {now:,.0f}")           # тэмдэглэнэ
+    B = D.get("cost_basis") if isinstance(D.get("cost_basis"), dict) else (D.get("below_cost") or {})   # өртгийн бүтэц (ханш, зардал, татвар, т→л)
+    fx, dom, tax, lt = (fb_num(B.get(k)) for k in ("fx", "dom", "tax", "lt"))  # суурийн бүрэлдэхүүн
+    brd = fb_num(B.get("border")) or fb_num(D.get("border_last"))              # хилийн үнэ ($/т)
+    bfx, be = fb_num(D.get("be_fx")), fb_num(D.get("breakeven_border"))        # даах үнийн ханш, даах хилийн үнэ
+    if None in (fx, dom, tax, lt, brd):                                        # бүтэц дутуу
+        add("WARN", chk, "diesel өртгийн бүтэц (below_cost/cost_basis: fx, dom, tax, lt, border) дутуу — суурийн нийцлийг шалгаж чадсангүй")   # WARN
+    else:                                                                      # бүтэц бүрэн
+        c_exp = (brd * fx / lt + dom + tax) * 1.1                              # тэр суурийн өртөг (НӨАТ-тай)
+        if abs(cn - c_exp) > FB_TG_TOL:                                        # өртөг өөр суурьтай
+            sc = (brd * fb_num(D.get("fx_fc")) / lt + 400) * 1.1 if fb_num(D.get("fx_fc")) else None   # хувилбарын суурь (таамаг ханш, 400₮)
+            hint = f" (хувилбарын суурь ханш {D.get('fx_fc')}₮ + 400₮-өөр {sc:,.0f}₮)" if sc and abs(cn - sc) <= FB_TG_TOL else ""   # аль суурьтай таарсныг хэлнэ
+            bad.append(f"cost_now {cn:,.0f} ≠ ({brd:,.0f} × {fx:,.2f} ÷ {lt:,.0f} + {dom:,.0f} + {tax:,.0f}) × 1.1 = {c_exp:,.0f}₮{hint}")   # бүртгэнэ
+        else:                                                                  # таарсан
+            ok_txt.append(f"cost_now {cn:,.0f} = ({brd:,.0f}×{fx:,.2f}÷{lt:,.0f} + {dom:,.0f} + {tax:,.0f})×1.1")   # тэмдэглэнэ
+        if bfx is not None and abs(bfx - fx) > 0.01:                           # даах үнэ өөр ханштай
+            bad.append(f"даах хилийн үнийн ханш be_fx {bfx:,.2f} ≠ өртгийн ханш {fx:,.2f}")   # бүртгэнэ
+        if be is not None and now is not None:                                 # даах хилийн үнийг буцааж бодно
+            be_exp = (now / 1.1 - dom - tax) * lt / (bfx or fx)                # (үнэ ÷ 1.1 − зардал − татвар) × т→л ÷ ханш
+            if abs(be - be_exp) > FB_BE_TOL:                                   # өөр зардлаар бодсон
+                bad.append(f"breakeven_border {be:,.0f} ≠ ({now:,.0f} ÷ 1.1 − {dom:,.0f} − {tax:,.0f}) × {lt:,.0f} ÷ {bfx or fx:,.2f} = {be_exp:,.0f} $/т")   # бүртгэнэ
+            else:                                                              # таарсан
+                ok_txt.append(f"даах хил {be:,.0f} $/т ижил суурь")             # тэмдэглэнэ
+        bs = str(D.get("be_basis") or "")                                      # даах үнийн суурийн тайлбар
+        if bs and not (f"{fx:,.2f}" in bs and re.search(rf"(?<!\d){dom:.0f}₮", bs)):   # тайлбарт өөр ханш/зардал
+            bad.append(f"be_basis «{bs[:70]}» ханш {fx:,.2f} / зардал {dom:.0f}₮-ийг заагаагүй")   # бүртгэнэ
+    if not D.get("basis_note"):                                                # суурийн тайлбар алга
+        add("WARN", chk, "diesel.basis_note алга — хувилбар (таамаг ханш) ба өртөг (өнөөдрийн ханш)-ийн суурийн ялгааг тайлбарла")   # WARN
+    if bad:                                                                    # суурь зөрсөн
+        add("FAIL", chk, "дизелийн өртгийн суурь зөрсөн: " + "; ".join(bad))  # FAIL
+    elif ok_txt:                                                               # бүгд нийцсэн
+        add("PASS", chk, "дизель: " + "; ".join(ok_txt))                       # PASS
+    if sim.strip() and gn is not None:                                         # хуудсанд зөрүү харагдаж буйг шалгана
+        gs = f"{abs(gn):,.0f}"                                                 # «530»
+        if not re.search(r"(?<![\d,])" + re.escape(gs) + r"\s?₮", sim):     # хуудсанд алга
+            add("WARN", chk, f"pane-sim-д diesel.gap_now «{gs}₮» харагдахгүй байна (R22-2)")   # WARN
+        else:                                                                  # хуудсанд бий
+            add("PASS", chk, f"pane-sim-д diesel.gap_now «{gs}₮» харагдаж байна")   # PASS
+
+
 def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -2542,6 +2686,7 @@ async def main():
     fxdate_check(store)                                                      # 30-р шалгалт: нүүр табын USD ханш ↔ огноо
     fed_check(store)                                                         # 31-р шалгалт: ФЕД хавтангийн огноо ↔ шийдвэр
     finhist_check()                                                          # 32-р шалгалт: дутуу оны алдагдал ↔ сарын өссөн дүн
+    fuelbase_check(store)                                                    # 33-р шалгалт: шатахууны ХҮИ-д ороогүй нөлөө, дизелийн өртгийн суурь
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
