@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T13:26+08:00",
+ "updated": "2026-12-27T17:11+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3628.19,
@@ -3097,7 +3097,7 @@
   }
  },
  "fuel_st": {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "source": "Шунхлай ХХК — ШТС-уудад мөрдөгдөж буй үнийн жагсаалт",
   "url": "https://www.shunkhlai.mn/prices",
   "n_stations": 106,
@@ -42885,7 +42885,11 @@
    "ytd": 47618.0,
    "ytd_prev": 49701.0,
    "pct": -4.2,
-   "est_full": 53866,
+   "est_full": 51868,
+   "est_basis": "сарын цуваа",
+   "prev_monthly_sum": 54137.0,
+   "prev_annual": 56222.0,
+   "annual_gap": 2085.0,
    "monthly": [
     [
      "2022-01",

@@ -1695,8 +1695,19 @@ if BM:
     ytd = lambda y: sum(v for k, v in bmT.items() if v and k[:4] == y and k[5:] <= mm)   # оны эхнээс тухайн сар хүртэл
     a_, b_ = ytd(cy_), ytd(str(int(cy_) - 1))
     full = (BR.get(("Total",)) or {}).get(str(int(cy_) - 1))                        # өмнөх оны бүтэн төрөлт
+    py_ = str(int(cy_) - 1)                                                         # өмнөх он
+    pm_ = [v for k, v in bmT.items() if k[:4] == py_ and v is not None]             # өмнөх оны сарын утгууд
+    pms = sum(pm_) if len(pm_) == 12 else None                                      # 12 сар бүрэн бол сарын цувааны жилийн нийлбэр
+    if pms and b_:
+        est_, basis_ = round(pms * a_ / b_), "сарын цуваа"                          # нэг цуваагаар: ytd × (өмнөх 12 сар ÷ өмнөх ytd)
+    else:
+        est_, basis_ = (round(full * a_ / b_) if full and b_ else None), "жилийн тоо (сарын цуваа дутуу)"   # хуучин аргачлал руу буцна
     SOC["births_now"] = {"year": cy_, "month": mm, "ytd": a_, "ytd_prev": b_, "pct": round(100 * (a_ / b_ - 1), 1) if b_ else None,
-                         "est_full": round(full * a_ / b_) if full and b_ else None,
+                         "est_full": est_,                                          # оны эцсийн тооцоолол
+                         "est_basis": basis_,                                       # тооцооллын суурь
+                         "prev_monthly_sum": pms,                                   # өмнөх оны сарын цувааны 12 сарын нийлбэр
+                         "prev_annual": full,                                       # ҮСХ-ны өмнөх оны жилийн албан тоо
+                         "annual_gap": (full - pms) if full and pms else None,      # жилийн ба сарын цувааны зөрүү
                          "monthly": [[k, v] for k, v in sorted(bmT.items()) if v is not None and k >= str(int(cy_) - 4)]}
 OUT["social"] = SOC
 # ── 16б. Төсвийн бүрэн мод (ҮСХ сарын өссөн дүн «Reporting period» + жилийн хүснэгт) — шат бүрийн нийлбэр эцэгтэйгээ яг тэнцэнэ ──

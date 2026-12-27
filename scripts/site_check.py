@@ -2360,6 +2360,116 @@ def fuelgap_check(store):                                                      #
         add("WARN", chk, f"{len(sc) - len(dec)}/{len(sc)} хувилбарт decomp алга")   # WARN
 
 
+# ---------- 36. Харагдах текстэд «(2026-3)», «2026-3-ийн» мэт түүхий улирлын шошго ----------
+QL_RE = re.compile(r"(?<![\d/.\-])(20\d\d)-([1-4])(?!\d)(?!-\d)(?!\s?-?р\s?сар)")   # «2026-3» (огноо 2026-12-17, сар 2026-11, «1-р сар»-ыг алгасна)
+
+
+def qlabel_check(store):                                                       # 36-р шалгалт
+    """36. Таб бүрийн харагдах текст (+ popup)-д «(2026-3)», «2026-3-ийн» хэлбэрийн улирлын түүхий шошго байвал FAIL («2026 оны III улирал» гэж бичих ёстой)."""
+    chk = "36.qlabel"                                                          # шалгалтын нэр
+    T, X = store.get("text") or {}, store.get("devx") or {}                    # pane текст, popup
+    if not T:                                                                  # текст уншаагүй
+        add("WARN", chk, "pane текст алга — улирлын шошгыг шалгаж чадсангүй"); return   # WARN
+    hits = []                                                                  # (pane, жишээ)
+    for p, t in T.items():                                                     # pane бүрээр
+        if p in CODE_PANES:                                                    # код/баримт табыг алгасна
+            continue                                                           # алгасна
+        for src, body in (("", t), (" (popup)", "\n".join((X.get(p) or {}).get("why", [])))):   # текст ба popup
+            for m in QL_RE.finditer(body or ""):                               # олдвор бүр
+                e = re.sub(r"\s+", " ", body[max(0, m.start() - 30):m.end() + 12]).strip()   # эргэн тойрны текст
+                hits.append((p + src, e))                                      # бүртгэнэ
+    if not hits:                                                               # олдсонгүй
+        add("PASS", chk, f"{len(T)} pane-ийн харагдах текстэд «2026-3» мэт түүхий улирлын шошго алга"); return   # PASS
+    panes = sorted({p for p, _ in hits})                                       # аль pane-д
+    ex = " | ".join(f"{p}: «…{e}…»" for p, e in hits[:6])                       # ихдээ 6 жишээ
+    add("FAIL", chk, f"түүхий улирлын шошго {len(hits)} газар ({', '.join(panes)}) — «2026 оны III улирал» гэж бичнэ: {ex}")   # FAIL
+
+
+# ---------- 37. Төрөлтийн жилийн тооцоо: үлдсэн сарын далд тоо ≤ сүүлийн 4 жилийн дээд ----------
+BR_TOL = 0.03                                                                  # зөвшөөрөх илүүдэл (3%)
+
+
+def births_check():                                                            # 37-р шалгалт
+    """37. social.births_now: est_full − ytd (үлдсэн саруудын далд төрөлт) ≤ Σ (үлдсэн сар бүрийн сүүлийн 4 жилийн дээд утга) × (1+3%) → үгүй бол FAIL."""
+    chk = "37.births"                                                          # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                   # analysis.json
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    B = (A.get("social") or {}).get("births_now") or {}                        # төрөлтийн өссөн дүн
+    est, ytd, mon, mo = B.get("est_full"), B.get("ytd"), B.get("month"), B.get("monthly")   # талбарууд
+    try:                                                                       # тоо болгоно
+        est, ytd, mon, yr = float(est), float(ytd), int(mon), int(B.get("year"))   # жилийн тооцоо, өссөн дүн, сар, он
+        ser = {str(k): float(v) for k, v in mo}                                # «YYYY-MM» → тоо
+    except Exception:                                                          # талбар дутуу/буруу
+        add("WARN", chk, "social.births_now.est_full/ytd/month/year/monthly дутуу — жилийн тооцоог шалгаж чадсангүй"); return   # WARN
+    rem = list(range(mon + 1, 13))                                             # үлдсэн сарууд
+    if not rem:                                                                # жил дууссан
+        gap = est - ytd                                                        # зөрүү (0 байх ёстой)
+        add("PASS" if abs(gap) <= BR_TOL * est else "FAIL", chk, f"12 сарын дүн бүрэн: est_full {est:,.0f} − ytd {ytd:,.0f} = {gap:,.0f}"); return   # бүтэн жил
+    caps, miss = [], []                                                        # сар бүрийн дээд, дутуу сар
+    for m in rem:                                                              # үлдсэн сар бүр
+        vals = [ser[k] for k in (f"{y}-{m:02d}" for y in range(yr - 4, yr)) if k in ser]   # сүүлийн 4 жилийн тэр сар
+        if not vals:                                                           # түүх алга
+            miss.append(m); continue                                           # бүртгэнэ
+        caps.append(max(vals))                                                 # дээд утга
+    if miss:                                                                   # түүх дутуу
+        add("WARN", chk, f"births_now.monthly-д {miss}-р сарын сүүлийн 4 жилийн тоо алга — шалгаж чадсангүй"); return   # WARN
+    gap, cap = est - ytd, sum(caps)                                            # далд үлдэгдэл, дээд хязгаар
+    msg = f"{yr} он: est_full {est:,.0f} − ytd {ytd:,.0f} (1–{mon} сар) = {gap:,.0f} үлдсэн {len(rem)} сард; сүүлийн 4 жилийн дээд {cap:,.0f}"   # тайлбар
+    if gap > cap * (1 + BR_TOL):                                               # хэтэрсэн
+        add("FAIL", chk, msg + f" → {gap / cap - 1:+.0%} хэтэрсэн (жилийн тооцоо хэт өндөр)")   # FAIL
+    elif gap < 0:                                                              # сөрөг үлдэгдэл
+        add("FAIL", chk, msg + " → жилийн тооцоо өссөн дүнгээс бага")         # FAIL
+    else:                                                                      # хэвийн
+        add("PASS", chk, msg)                                                  # PASS
+
+
+# ---------- 38. Яамны мөр: урсгал + хөрөнгө ≠ нийт бол «бусад»-ыг тайлбарласан эсэх ----------
+MIN_GAP = 50                                                                   # зөвшөөрөх зөрүү (тэрбум ₮)
+
+
+def ministry_check(store):                                                     # 38-р шалгалт
+    """38. data/budget2027.json min[]: [нэр, урсгал, хөрөнгө, нийт, %] — |урсгал + хөрөнгө − нийт| > 50 тэрбум бол Төр табын текстэд тэр яамны ойролцоо «бусад» байх ёстой; үгүй бол WARN."""
+    chk = "38.ministry"                                                        # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        rows = json.load(open(os.path.join(DATA_DIR, "budget2027.json"), encoding="utf-8")).get("min") or []   # яамны мөрүүд
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"budget2027.json уншсангүй: {type(e).__name__}"); return   # WARN
+    T, X = store.get("text") or {}, store.get("devx") or {}                    # pane текст, popup
+    txt = "\n".join([T.get("state", "")] + list((X.get("state") or {}).get("why", [])))   # Төр таб + тайлбар цонх
+    bad, ok, nchk = [], [], 0                                                  # тайлбаргүй, тайлбартай, шалгасан мөр
+    for r in rows:                                                             # мөр бүр
+        try:                                                                   # тоо болгоно
+            name, cur, cap, tot = str(r[0]), float(r[1]), float(r[2]), float(r[3])   # нэр, урсгал, хөрөнгө, нийт
+        except Exception:                                                      # буруу мөр
+            continue                                                           # алгасна
+        nchk += 1                                                              # тоолно
+        d = tot - cur - cap                                                    # зөрүү
+        if abs(d) <= MIN_GAP:                                                  # таарч байна
+            continue                                                           # дараагийн мөр
+        key = name.split("(")[0].strip()                                       # «Сангийн сайд» мэт түлхүүр (хаалтгүй)
+        others = [str(o[0]).split("(")[0].strip() for o in rows if o is not r and o and str(o[0]).split("(")[0].strip()]   # бусад яамны нэр
+        near = []                                                              # тэр яамны мөрийн хэсгүүд
+        for m in re.finditer(re.escape(key), txt) if key else []:              # нэр гарсан газар бүр
+            seg = txt[m.start():m.start() + 300]                               # нэрээс хойш 300 тэмдэгт
+            cut = [seg.find(o, len(key)) for o in others if seg.find(o, len(key)) > 0]   # дараагийн яамны нэр хаана
+            near.append(seg[:min(cut)] if cut else seg)                        # дараагийн яам хүртэл тасална
+        lab = f"«{name}»: {cur:,.1f} + {cap:,.1f} = {cur + cap:,.1f} ≠ {tot:,.1f} (зөрүү {d:+,.0f} тэрбум)"   # тайлбар
+        if not near:                                                           # хуудсанд нэр алга
+            bad.append(lab + " — Төр табд нэр олдсонгүй")                     # бүртгэнэ
+        elif any(re.search(r"[Бб]усад", s) for s in near):                     # «бусад» тайлбартай
+            ok.append(lab)                                                     # тэмдэглэнэ
+        else:                                                                  # тайлбаргүй
+            bad.append(lab + " — ойролцоо «бусад» тайлбар алга")              # бүртгэнэ
+    if not rows or not nchk:                                                   # мөр алга
+        add("WARN", chk, "budget2027.json min[] хоосон — шалгасангүй"); return   # WARN
+    if bad:                                                                    # тайлбаргүй мөр
+        add("WARN", chk, f"{len(bad)}/{nchk} яамны мөрөнд урсгал + хөрөнгө ≠ нийт, «бусад» тайлбаргүй: " + "; ".join(bad))   # WARN
+    else:                                                                      # бүгд зүгээр
+        add("PASS", chk, f"{nchk} яамны мөр: урсгал + хөрөнгө ≈ нийт (±{MIN_GAP} тэрбум)" + (f", зөрүүтэй нь «бусад»-аар тайлбарлагдсан: " + "; ".join(ok) if ok else ""))   # PASS
+
+
 def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -2868,6 +2978,9 @@ async def main():
     fuelbase_check(store)                                                    # 33-р шалгалт: шатахууны ХҮИ-д ороогүй нөлөө, дизелийн өртгийн суурь
     fxsame_check(store)                                                      # 34-р шалгалт: USD ↔ CNY/EUR/RUB ↔ 📋 Эх сурвалж ханшийн нэг өдөр
     fuelgap_check(store)                                                     # 35-р шалгалт: АИ-92 «илүү/дутуу» НӨАТ-тай, хувилбарын задаргаа
+    qlabel_check(store)                                                      # 36-р шалгалт: «(2026-3)» мэт түүхий улирлын шошго
+    births_check()                                                           # 37-р шалгалт: төрөлтийн жилийн тооцоо ↔ сүүлийн 4 жилийн дээд
+    ministry_check(store)                                                    # 38-р шалгалт: яамны урсгал + хөрөнгө ≠ нийт бол «бусад»
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
