@@ -89,7 +89,7 @@
    "p": "2026-3"
   },
   "bonds_total": {
-   "v": 6203.6,
+   "v": 6196.6,
    "p": "2026-12-21"
   },
   "border_diesel": {
@@ -106,12 +106,12 @@
   "МИК 11.5% 2027|90"
  ],
  "news": [],
- "checked": "2026-12-27T17:20+08:00",
+ "checked": "2026-12-27T21:17+08:00",
  "news_init": true,
  "fuel_news": [],
  "fuel_init": true,
  "diag": {
-  "Mongolia bond priced notes": "HTTP 200, нийт 0 гарчиг",
+  "Mongolia bond priced notes": "алдаа: not well-formed (invalid token): line 1, column 252",
   "Mongolian bank senior notes": "HTTP 200, нийт 0 гарчиг",
   "Development Bank of Mongolia notes": "HTTP 200, нийт 0 гарчиг",
   "Mongolia sovereign bond tender offer": "HTTP 200, нийт 0 гарчиг",
