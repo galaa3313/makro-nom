@@ -2720,6 +2720,244 @@ def indivsplit_check():                                                        #
         add("PASS", chk, msg + (f", indiv_mb_bn {mb:,.0f}" if isinstance(mb, (int, float)) else "") + f" (±{IS_TOL} тэрбум)")   # PASS
 
 
+# ---------- 43. Нүүрний «Загвар: (…)» хүчин зүйлс ↔ Ханш таб / data/model.json (R28-1) ----------
+MODEL_JSON = os.path.join(DATA_DIR, "model.json")                              # ханшийн загварын файл
+HF_STOP = {"ба", "болон", "нь", "z", "үнэ", "үнийн", "өөрчлөлт"}              # тааруулахад тооцохгүй ерөнхий үгс
+HF_ALIAS = {"метал": "зэс алтны", "fed": "фед", "ам.доллар": "доллар"}        # ижил утгатай үгс (Ханш таб «металл» = «зэс + алт»)
+
+
+def hf_stems(s):                                                               # нэрийг үгийн үндэс (эхний 4 үсэг) болгоно
+    s = (s or "").lower()                                                      # жижиг үсэг
+    for a, b in HF_ALIAS.items():                                              # ижил утгатай үгийг солино
+        s = s.replace(a, b)                                                    # жишээ: «металл» → «зэс алтны»
+    ws = re.findall(r"[а-яёөүa-z]+", s)                                        # зөвхөн үсгээр бүтсэн үгс
+    return {w[:4] for w in ws if w not in HF_STOP and len(w) >= 3}             # 3+ үсэгтэй утгатай үгсийн үндэс
+
+
+def hf_best(name, facs):                                                       # Нүүрний нэрэнд хамгийн ойр хүчин зүйл
+    st = hf_stems(name)                                                        # Нүүрний нэрийн үндэс
+    if not st:                                                                 # үг алга
+        return None, 0                                                         # таарсангүй
+    best, sc = None, 0                                                         # хамгийн сайн, оноо
+    for f in facs:                                                             # хүчин зүйл бүр
+        s = len(st & hf_stems(f["name"])) / len(st)                            # давхцсан үндсийн хувь
+        if s > sc or (s == sc and s > 0 and f["in"] and not (best or {}).get("in")):   # их оноо, тэнцвэл загварт орсныг
+            best, sc = f, s                                                    # шинэчилнэ
+    return best, sc                                                            # хариу
+
+
+def homefactors_check(store):                                                  # 43-р шалгалт
+    """43. Нүүрний «Загвар: … (A, B, C) …» жагсаалтын нэр бүр data/model.json-ийн in_model хүчин зүйл (эсвэл Ханш табын «Индекс = дундаж(…)»)-д байх ёстой; зөрвөл / олдохгүй бол WARN (FAIL биш — UX засаж байна)."""
+    chk = "43.homefactors"                                                     # шалгалтын нэр
+    T = store.get("text") or {}                                                # pane-уудын харагдах текст
+    home = T.get("home") or ""                                                 # Нүүр табын текст
+    m = re.search(r"Загвар:([^\n]{0,200}?)\(([^()]{3,200})\)", home)           # «Загвар: … ( жагсаалт )»
+    if not m:                                                                  # өгүүлбэр алга
+        add("WARN", chk, "pane-home-д «Загвар: … (хүчин зүйлс)» өгүүлбэр олдсонгүй — хүчин зүйлийн нэрийг шалгасангүй"); return   # WARN
+    names = [x.strip() for x in re.split(r",|;| ба ", m.group(2)) if x.strip()]   # Нүүрний нэрс
+    try:                                                                       # загварын файл унших
+        F = (json.load(open(MODEL_JSON, encoding="utf-8")).get("factors") or {})   # factors
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"model.json уншсангүй: {type(e).__name__}"); return  # WARN
+    facs = [{"name": str(v.get("name") or k), "in": bool(v.get("in_model"))} for k, v in F.items() if isinstance(v, dict)]   # бүх хүчин зүйл
+    dm = re.search(r"Индекс\s*=\s*дундаж\s*\(([^)]{3,200})\)", T.get("dash") or "")   # Ханш табын «Индекс = дундаж( z … )»
+    if dm:                                                                     # Ханш табын жагсаалт олдсон
+        facs += [{"name": x.strip(), "in": True} for x in dm.group(1).split("+") if x.strip()]   # загварт орсон гэж нэмнэ
+    inm = [f["name"] for f in facs if f["in"]]                                 # загварт орсон нэрс
+    if not inm:                                                                # загварт хүчин зүйл алга
+        add("WARN", chk, "model.json factors-д in_model=true хүчин зүйл алга"); return   # WARN
+    bad = []                                                                   # таарахгүй нэрс
+    for n in names:                                                            # Нүүрний нэр бүр
+        f, sc = hf_best(n, facs)                                               # хамгийн ойр
+        if not f or sc < 0.5:                                                  # огт таараагүй
+            bad.append(f"«{n}» (загварт алга)")                                # бүртгэнэ
+        elif not f["in"]:                                                      # зөвхөн мэдээллийн хүчин зүйл
+            bad.append(f"«{n}» (= «{f['name']}», in_model=false)")            # бүртгэнэ
+    if bad:                                                                    # зөрүүтэй
+        add("WARN", chk, f"Нүүрний «Загвар: ({', '.join(names)})» ↔ загварын хүчин зүйл ({', '.join(dict.fromkeys(inm))}): таарахгүй — " + ", ".join(bad))   # WARN
+    else:                                                                      # бүгд таарсан
+        add("PASS", chk, f"Нүүрний {len(names)} хүчин зүйл ({', '.join(names)}) бүгд загварт байна")   # PASS
+
+
+# ---------- 44. Нүүр drill «🏛 Төр»: тэнцлийн томьёоны арифметик ↔ харагдах тэнцэл (R28-6) ----------
+SB_TOL = 0.02                                                                  # зөвшөөрөх зөрүү (их наяд ₮)
+SB_NUM = r"[+−\-]?\d[\d,]*(?:\.\d+)?"                                          # тооны хэлбэр
+SB_JS = """()=>{const b=document.getElementById('dr-body'); if(!b) return null;
+  return {f:[...b.querySelectorAll('.formula')].map(x=>x.innerText),
+          rows:[...b.querySelectorAll('.dr-row')].map(x=>x.innerText)}}"""     # drill-ийн томьёо, мөрүүд
+
+
+async def worker_statebal(browser, tabs, store):                               # 44: Нүүр «🏛 Төр» drill-ийг нээж уншина
+    """44. pane-home → #emap доторх «Төр» хавтанг дарж #dr-body-ийн .formula, .dr-row текстийг store['sbal']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "home"), None)                    # home табын бүлэг
+        if not await goto_tab(page, "home", g):                                # таб нээгдсэнгүй
+            store["sbal_err"] = "pane-home нээгдсэнгүй"; return                # дараа нь WARN
+        ok = await page.evaluate("""()=>{const t=[...document.querySelectorAll('#emap [data-dt]')].find(e=>/Төр/.test(e.innerText||''));
+            if(!t) return false; t.click(); return true}""")                  # «Төр» хавтанг дарна
+        if not ok:                                                             # хавтан алга
+            store["sbal_err"] = "#emap-д «Төр» хавтан олдсонгүй"; return       # дараа нь WARN
+        await page.wait_for_timeout(400)                                       # drill зурагдахыг хүлээнэ
+        store["sbal"] = await asyncio.wait_for(page.evaluate(SB_JS), 5)        # уншина
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["sbal_err"] = f"{type(e).__name__}: {str(e)[:100]}"              # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def sb_row(rows, rx):                                                          # нэрээр мөр олж (тэмдэглэл, утга) буцаана
+    for r in rows:                                                             # мөр бүр
+        if re.search(rx, r, re.I):                                             # нэр таарсан
+            vs = re.findall("(" + SB_NUM + r")\s*их наяд", r)                         # «… их наяд ₮» утга
+            return r, (to_num(vs[-1]) if vs else None)                         # мөр, сүүлийн утга
+    return None, None                                                          # олдсонгүй
+
+
+def statebal_check(store):                                                     # 44-р шалгалт
+    """44. Нүүр drill «🏛 Төр»: (а) .formula мөр бүрийн «A − B = C» арифметик, сүүлийн үр дүн = «Төсвийн тэнцэл» мөрийн утга; (б) «Тэнцэл = <орлого> − зарлага» тэмдэглэлийг харагдах орлого/зарлагын мөрөөр бодоход тэнцэл гарах (±0.02). Зөрвөл / олдохгүй бол WARN."""
+    chk = "44.statebal"                                                        # шалгалтын нэр
+    if store.get("sbal_err"):                                                  # ажилчин алдсан
+        add("WARN", chk, f"«🏛 Төр» drill уншсангүй: {store['sbal_err']}"); return   # WARN
+    S = store.get("sbal") or {}                                                # уншсан үр дүн
+    rows = S.get("rows") or []                                                 # drill-ийн мөрүүд
+    brow, bal = sb_row(rows, r"Төсвийн тэнцэл")                                # тэнцлийн мөр, утга
+    if bal is None:                                                            # тэнцэл алга
+        add("WARN", chk, "«🏛 Төр» drill-д «Төсвийн тэнцэл … их наяд ₮» мөр олдсонгүй"); return   # WARN
+    bad, ok = [], []                                                           # зөрүү, зөв мэдээлэл
+    last = None                                                                # томьёоны сүүлийн үр дүн
+    for f in S.get("f") or []:                                                 # .formula блок бүр
+        for ln in f.split("\n"):                                               # мөр бүр
+            if "=" not in ln:                                                  # тэнцүүгүй мөр алгасна
+                continue
+            lhs, rhs = ln.rsplit("=", 1)                                       # зүүн, баруун тал
+            lhs = re.sub(r"\([^()]*\)", " ", lhs)                              # хаалтан доторх тайлбарыг хасна
+            ts = re.findall(r"([+−\-]?)\s*(\d[\d,]*(?:\.\d+)?)", lhs)          # (тэмдэг, тоо) хос
+            rv = re.search(SB_NUM, rhs)                                        # баруун талын тоо
+            if len(ts) < 2 or not rv:                                          # томьёо биш
+                continue
+            calc = sum((-1 if s in "−-" and s else 1) * to_num(n) for s, n in ts)   # зүүн талыг бодно
+            r = to_num(rv.group(0))                                            # харагдах үр дүн
+            if re.search(r"алдагдал", rhs) and r > 0:                         # «1.03 алдагдал» хэлбэр → хасах
+                r = -r                                                         # тэмдгийг засна
+            last = r                                                           # сүүлийн үр дүн
+            (bad if abs(calc - r) > SB_TOL else ok).append(f"«{ln.strip()[:70]}» ({calc:+.2f})")   # бүртгэнэ
+    if last is not None and abs(last - bal) > SB_TOL:                          # томьёоны үр дүн ≠ тэнцлийн мөр
+        bad.append(f"томьёоны үр дүн {last:+.2f} ≠ «Төсвийн тэнцэл» {bal:+.2f}")   # бүртгэнэ
+    nm = re.search(r"Тэнцэл\s*=\s*([^.()\n]{3,80})", brow or "")               # «Тэнцэл = … − …» тэмдэглэл
+    if nm:                                                                     # тэмдэглэл олдсон
+        expr = nm.group(1)                                                     # томьёоны үгс
+        _, exp_v = sb_row(rows, r"нийт зарлага|зарлага")                       # зарлагын мөрийн утга
+        if re.search(r"тэнцвэржүүлсэн", expr, re.I):                          # тэнцвэржүүлсэн орлого гэж бичсэн
+            rev_v, rlbl = None, "тэнцвэржүүлсэн орлого"                        # томьёоны «= C» тоог ашиглана
+            for f in S.get("f") or []:                                         # «… сан = C» мөр
+                mm = re.search(r"сан[^=\n]*=\s*(" + SB_NUM + ")", f)          # C
+                if mm:                                                         # олдсон
+                    rev_v = to_num(mm.group(1)); break                         # C
+        else:                                                                  # энгийн «орлого»
+            _, rev_v = sb_row(rows, r"нийт орлого|орлого")                     # орлогын мөрийн утга
+            rlbl = "орлого"                                                    # шошго
+        if rev_v is None or exp_v is None:                                     # тоо дутуу
+            bad.append(f"«Тэнцэл = {expr.strip()}»-ийн {rlbl}/зарлагын тоо drill-д олдсонгүй")   # бүртгэнэ
+        elif abs(rev_v - exp_v - bal) > SB_TOL:                                # тэмдэглэлийн томьёо таарахгүй
+            bad.append(f"«Тэнцэл = {expr.strip()}»: {rlbl} {rev_v:,.2f} − зарлага {exp_v:,.2f} = {rev_v - exp_v:+.2f} ≠ тэнцэл {bal:+.2f}")   # бүртгэнэ
+        else:                                                                  # таарсан
+            ok.append(f"«Тэнцэл = {expr.strip()}»: {rev_v:,.2f} − {exp_v:,.2f} = {bal:+.2f}")   # бүртгэнэ
+    if not ok and not bad:                                                     # юу ч шалгасангүй
+        add("WARN", chk, f"«🏛 Төр» drill-д тэнцлийн томьёо олдсонгүй (тэнцэл {bal:+.2f})"); return   # WARN
+    if bad:                                                                    # зөрүүтэй
+        add("WARN", chk, "«🏛 Төр» тэнцлийн томьёо таарахгүй: " + "; ".join(bad).replace("-", "−"))   # WARN
+    else:                                                                      # бүгд таарсан
+        add("PASS", chk, f"«🏛 Төр» тэнцэл {bal:+.2f}: " + "; ".join(ok) + f" (±{SB_TOL})")   # PASS
+
+
+# ---------- 45. Инфляцын таамгийн задаргаа: суурь + ханш + шатахуун + бусад = таамаг (R28-2) ----------
+CD_TOL = 0.15                                                                  # зөвшөөрөх зөрүү (пп)
+CD_LBL = [("суурь", r"суурь"), ("ханш", r"ханш"), ("шатахуун", r"шатахуун"), ("бусад", r"бусад|инерц|удаашрал")]   # хэсгүүдийн шошго
+CD_NUM = r"([+−\-]?\s?\d+(?:\.\d+)?)"                                          # тоо (тэмдэгтэй)
+CD_KEYS = {"суурь": "base", "ханш": "fx_part", "шатахуун": "fuel_part", "бусад": "other_part"}   # хуудасны шошго → JSON талбар
+
+
+def cd_sign(op, n):                                                            # шошгоны өмнөх «−» ба тооны тэмдгийг нийлүүлнэ
+    v = to_num(n.replace(" ", ""))                                             # тоо (өөрийн тэмдэгтэй)
+    return -v if op and op in "−-" else v                                      # «− шатахуун 2.9» → −2.9; «+ шатахуун −3.1» → −3.1
+
+
+def cd_page(T):                                                                # хуудаснаас задаргааны мөрүүдийг олно
+    """Буцаана: [(pane, төрөл, {шошго: утга}, нийт)] — төрөл: «full» (4 хэсэг = таамаг), «model» (суурь+ханш+шатахуун = загвар), «parts» (Хэсгээр: a + b − c + d = таамаг)."""
+    out, seen = [], set()                                                      # үр дүн, давхардал
+    for p, txt in T.items():                                                   # pane бүр
+        txt = txt or ""                                                        # хоосон бол ""
+        for m in re.finditer(r"суурь[^\n=]{0,160}?=\s*" + CD_NUM, txt):       # «суурь … = 3.9» эсвэл «= 9.2»
+            seg = re.sub(r"\([^()]*\)", " ", m.group(0).rsplit("=", 1)[0])     # «=»-ээс өмнөх хэсэг, хаалтгүй
+            parts = {}                                                         # шошго → утга
+            for k, rx in CD_LBL:                                               # хэсэг бүр
+                mm = re.search(r"([+−\-]?)\s*(?:" + rx + r")[^\d+−\-=]{0,25}" + CD_NUM, seg)   # «[тэмдэг] шошго … тоо»
+                if mm:                                                         # олдсон
+                    parts[k] = cd_sign(mm.group(1), mm.group(2))               # тэмдэгтэй утга
+            if "шатахуун" in parts and len(parts) >= 3:                        # задаргаа мөн
+                kind = "full" if "бусад" in parts else "model"                 # 4 хэсэг эсвэл 3 хэсэгт загвар
+                key = (kind, tuple(sorted(parts.items())))                     # давхардлын түлхүүр
+                if key not in seen:                                            # шинэ
+                    seen.add(key); out.append((p, kind, parts, to_num(m.group(1).replace(" ", ""))))   # нэмнэ
+        for m in re.finditer(r"Хэсгээр:\s*([^\n=]{3,120})=\s*" + CD_NUM, txt): # «Хэсгээр: 6.1 + 0.7 − 2.9 + 5.1 (удаашрал) = 9.0»
+            seg = re.sub(r"\([^()]*\)", " ", m.group(1))                       # хаалтан доторх шошгыг хасна
+            ts = re.findall(r"([+−\-]?)\s*(\d+(?:\.\d+)?)", seg)               # (тэмдэг, тоо) хос
+            if len(ts) == 4:                                                   # суурь, ханш, шатахуун, удаашрал
+                parts = {k: cd_sign(s, n) for k, (s, n) in zip(CD_KEYS, ts)}  # дарааллаар шошго онооно
+                key = ("parts", tuple(sorted(parts.items())))                  # давхардлын түлхүүр
+                if key not in seen:                                            # шинэ
+                    seen.add(key); out.append((p, "parts", parts, to_num(m.group(2).replace(" ", ""))))   # нэмнэ
+    return out                                                                 # бүх олдвор
+
+
+def cd_join(lbls, vals):                                                       # «суурь 6.6 + ханш 0.8 − шатахуун 3.1» хэлбэрээр бичнэ
+    out = ""                                                                   # үр дүн
+    for i, (l, v) in enumerate(zip(lbls, vals)):                               # хэсэг бүр
+        sg = ("−" if v < 0 else "") if i == 0 else (" − " if v < 0 else " + ")  # эхнийх нь тэмдэггүй, бусад нь «+»/«−»
+        out += sg + (l.strip() + " " if l.strip() else "") + f"{abs(v):g}"     # тэмдэг + шошго + тоо
+    return out                                                                 # мөр
+
+
+def cpidecomp_check(store):                                                    # 45-р шалгалт
+    """45. Инфляцын таамгийн задаргаа: хуудсанд «суурь + ханш + шатахуун [+ бусад/удаашрал] = нийт» эсвэл «Хэсгээр: a + b − c + d = нийт» — нийлбэр ±0.15 пп; 3 хэсэгтийн нийт ≈ inflation.model_val, 4 хэсэгтийнх ≈ inflation.fc; хэсэг бүр ↔ JSON ±0.05; JSON base + fx_part + fuel_part + other_part = fc. Зөрвөл / олдохгүй бол WARN."""
+    chk = "45.cpidecomp"                                                       # шалгалтын нэр
+    bad, ok = [], []                                                           # зөрүү, зөв мэдээлэл
+    I = {}                                                                     # analysis.json inflation
+    try:                                                                       # өгөгдөл унших
+        I = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("inflation") or {}   # inflation хэсэг
+    except Exception as e:                                                     # уншиж чадсангүй
+        bad.append(f"analysis.json уншсангүй: {type(e).__name__}")             # бүртгэнэ
+    num = lambda k: float(I[k]) if isinstance(I.get(k), (int, float)) else None   # JSON тоо эсвэл None
+    found = cd_page(store.get("text") or {})                                   # хуудасны задаргаанууд
+    if not found:                                                              # хуудсанд алга
+        bad.append("хуудсанд «суурь … шатахуун … = нийт» эсвэл «Хэсгээр: … = нийт» задаргаа олдсонгүй")   # бүртгэнэ
+    for p, kind, parts, tot in found:                                          # олдвор бүр
+        s = sum(parts.values())                                                # хэсгүүдийн нийлбэр
+        lbl = {"full": "", "model": "загвар ", "parts": "Хэсгээр "}[kind]     # төрлийн шошго
+        txt = f"{p}: {lbl}" + cd_join([f"{k} " for k in parts], list(parts.values())) + f" = {s:.2f} ↔ {tot:g}"   # тайлбар
+        (bad if abs(s - tot) > CD_TOL else ok).append(txt)                     # нийлбэр шалгана
+        diff = [f"{k} {v:g}≠{num(CD_KEYS[k]):g}" for k, v in parts.items() if num(CD_KEYS[k]) is not None and abs(v - num(CD_KEYS[k])) > 0.05]   # хэсэг ↔ JSON
+        tk = "model_val" if kind == "model" else "fc"                          # нийтийг харьцуулах талбар
+        if num(tk) is not None and abs(tot - num(tk)) > 0.05:                  # нийт ↔ JSON
+            diff.append(f"нийт {tot:g}≠{tk} {num(tk):g}")                     # бүртгэнэ
+        elif num(tk) is None and kind == "model":                              # model_val алга
+            diff.append("inflation.model_val алга")                            # бүртгэнэ
+        if diff:                                                               # зөрүүтэй
+            bad.append(f"{p} {lbl}↔ analysis.json: " + ", ".join(diff))        # бүртгэнэ
+    vals = [num(k) for k in CD_KEYS.values()]                                  # JSON хэсгүүд
+    if I and None not in vals and num("fc") is not None:                       # JSON бүрэн
+        js = sum(vals)                                                         # JSON нийлбэр
+        jt = "JSON " + cd_join([""] * 4, vals) + f" = {js:.2f} ↔ fc {num('fc'):g}"   # тайлбар
+        (bad if abs(js - num("fc")) > CD_TOL else ok).append(jt)               # бүртгэнэ
+    elif I:                                                                    # JSON дутуу
+        bad.append("analysis.json inflation-д base/fx_part/fuel_part/other_part/fc дутуу")   # бүртгэнэ
+    if bad:                                                                    # зөрүүтэй
+        add("WARN", chk, "инфляцын таамгийн задаргаа: " + "; ".join(bad + ok))   # WARN
+    else:                                                                      # бүгд таарсан
+        add("PASS", chk, "; ".join(ok) + f" (±{CD_TOL} пп)")                  # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -3182,6 +3420,7 @@ async def main():
             worker_tenderdate(browser, tabs, store),                         # 39: «🆕 Сүүлийн тендерүүд» огнооны дараалал
             worker_simreset(browser, tabs, store),                           # 40: чип / «↺ Одоогийн үнэ» дарахад #sim-fx тэглэгдэх
             worker_loanrate(browser, tabs, store),                           # 41: «хүү өсвөл → зээлийн хүү ≈ X%»
+            worker_statebal(browser, tabs, store),                           # 44: Нүүр «🏛 Төр» drill-ийн тэнцлийн томьёо
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -3238,6 +3477,9 @@ async def main():
     simreset_check(store)                                                    # 40-р шалгалт: тооцоолуурын товч дарахад ханшийн % 0 болох
     loanrate_check(store)                                                    # 41-р шалгалт: өсөлтийн дараах зээлийн хүү = харагдах хүү + avg_up
     indivsplit_check()                                                       # 42-р шалгалт: иргэдийн зээлийн задаргааны нийлбэр
+    homefactors_check(store)                                                 # 43-р шалгалт: Нүүрний «Загвар:» хүчин зүйлс ↔ model.json
+    statebal_check(store)                                                    # 44-р шалгалт: «🏛 Төр» тэнцлийн арифметик
+    cpidecomp_check(store)                                                   # 45-р шалгалт: инфляцын таамгийн задаргааны нийлбэр
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
