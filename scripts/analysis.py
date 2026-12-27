@@ -70,6 +70,28 @@ OUT = {"updated": datetime.now(UB).isoformat(timespec="minutes"), "fx_fc_pct": F
                    "fc_level": FC_LEVEL,                              # R18-1: төв таамаг ₮ (usd×(1+fc_pct_spot%) ≈ base×(1+fc_pct_base%))
                    "valid_from": SPOT_FROM,                           # R18-1: энэ ханш хүчинтэй болсон эхний өдөр
                    "valid_note": _vnote}}                             # R18-1: уншигчид харуулах тайлбар
+# R23-2: CNY/EUR/RUB-г USD-тэй ИЖИЛ өдрөөр (fx_daily.json, Монголбанк) — macro.json-ийн 1 өдөр хоцорсон утгыг орлоно
+try:
+    _fxd = json.load(open(os.path.join(D, "fx_daily.json"), encoding="utf-8"))   # өдрийн ханшийн бүх цуваа
+except Exception:
+    _fxd = {}                                                         # файл байхгүй бол хоосон
+_fxs = _fxd.get("series", {})                                         # валют → [[огноо, ханш], ...]
+_xd = SPOT_FROM or SPOT_DATE                                          # USD-ийн тогтоосон өдөр (valid_from), байхгүй бол хүчинтэй өдөр
+_xp = max((r[0] for r in _fxu if r[0] < _xd), default=None) if _xd else None   # өмнөх ажлын өдөр (USD цувааны өмнөх огноо)
+_xmiss = []                                                           # тухайн өдөр утгагүй валютууд
+_cross = {"date": _xd, "valid_on": SPOT_DATE, "prev_date": _xp,       # ханшийн огноо, өнөөдөр хүчинтэй өдөр, өмнөх өдөр
+          "src": _fxd.get("src"), "src_file": "data/fx_daily.json"}  # эх сурвалж (Монголбанк)
+for _c in ("CNY", "EUR", "RUB"):                                      # 3 валют тус бүр
+    _m = {r[0]: float(r[1]) for r in _fxs.get(_c, [])}                # огноо → ханш
+    _cross[_c.lower()] = _m.get(_xd)                                  # тогтоосон өдрийн ханш (байхгүй бол None)
+    _cross[_c.lower() + "_prev"] = _m.get(_xp)                        # өмнөх өдрийн ханш (байхгүй бол None)
+    if _m.get(_xd) is None or _m.get(_xp) is None:
+        _xmiss.append(_c)                                             # дутуу валютыг тэмдэглэнэ
+if _xmiss:
+    _cross["note"] = f"⚠ {', '.join(_xmiss)}: {_xd} эсвэл {_xp}-ны ханш fx_daily.json-д алга — хоосон (null) үлдээв"   # дутууг нуухгүй
+OUT["fx_spot"]["cross"] = _cross                                      # R23-2: fx_spot-д нэмнэ
+_fts = [t for t in (_mx.get("fetched"), _fxd.get("updated")) if t]   # 2 файлын татсан цаг
+OUT["fx_spot"]["fetched"] = str(max(_fts, key=lambda t: datetime.fromisoformat(t.replace("Z", "+00:00")))) if _fts else None   # R23-2: хамгийн сүүлд татсан цаг (цагийн бүс тооцож харьцуулна)
 
 sgnf = lambda v: "—" if v is None else f"{v:+.1f}"                   # тэмдэгтэй тоо (текстэд)
 Phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))                # стандарт хэвийн тархалтын CDF
@@ -222,7 +244,22 @@ if ai is not None:
     for nm, bchg in (("Brent өөрчлөгдөхгүй", 0), ("Brent +20%", 20), ("Brent −20%", -20)):
         x = (1 + FC / 100) * (1 + bchg / 100)
         pct = (math.exp(best["a"] + best["b"] * math.log(x)) - 1) * 100
-        scen.append({"name": nm, "pct": round(pct, 1), "price": round(float(ai.iloc[-1]) * (1 + pct / 100))})
+        # R23-3: % = exp(α + β·ln(1+ханш%) + β·ln(1+Brent%)) − 1 → 3 хэсэгт задална (нийлбэр нь яг pct)
+        _fxp = round((math.exp(best["b"] * math.log(1 + FC / 100)) - 1) * 100, 1)    # ханшийн хэсэг, пп (β × ханшийн таамаг)
+        _brp = round((math.exp(best["b"] * math.log(1 + bchg / 100)) - 1) * 100, 1)  # Brent-ийн хэсэг, пп (β × Brent-ийн таамаглал)
+        _al = round((math.exp(best["a"]) - 1) * 100, 1)                              # α — Brent, ханшаас үл хамаарах түүхэн дундаж өсөлт, %
+        _dec = {"fx_pp": _fxp, "brent_pp": _brp,                                     # ханш ба Brent-ийн хувь нэмэр
+                "other_pp": (_dec_o := round(round(pct, 1) - _fxp - _brp, 1)),                    # үлдэгдэл = α + хэсгүүдийн харилцан нөлөө + бөөрөнхийлөлт
+                "alpha_pp": _al,                                                      # мэдээллийн: α дангаараа (other_pp-ийн гол хэсэг)
+                "fx_chg": FC, "brent_chg": bchg, "beta": round(best["b"], 2), "lag": best["lag"],   # орцууд: ханш %, Brent %, β, хоцрогдол
+                "note": (f"Ханш: β {best['b']:.2f} × ханшийн 12 сарын таамаг {FC:+.1f}% ≈ {_fxp:+.1f} пп; "   # ханшийн хэсгийн тайлбар
+                         f"Brent: β {best['b']:.2f} × Brent-ийн таамаглал {bchg:+d}% ≈ {_brp:+.1f} пп; "        # Brent-ийн хэсгийн тайлбар
+                         f"бусад {_dec_o:+.1f} пп = загварын тогтмол α ≈{_al:+.1f}% (ҮСХ-ны сарын цуваан дахь АИ-92-ын жилийн өсөлтийн "   # α-ийн тайлбар
+                         f"Brent×ханшаар тайлбарлагдаагүй дундаж хэсэг) + хэсгүүдийн үржвэрийн (харилцан) нөлөө + бөөрөнхийлөлт. "   # үлдэгдлийн бүрэлдэхүүн
+                         f"⚠ Хоцрогдол ({best['lag']} сар): өнгөрсөн саруудын Brent-ийн өсөлт (жилд {round((float(brent.iloc[-1]) / float(brent.iloc[-13]) - 1) * 100, 1):+.1f}%) "   # хоцрогдлын анхааруулга
+                         f"хувилбарт тусгайлан ороогүй — зөвхөн ирэх 12 сарын таамаглалыг β-гаар үржүүлнэ. "   # хоцрогдлын үргэлжлэл
+                         f"⚠ Одоогийн үнэ өртгөөс доогуур (fuel.gap_vat), гаалийн татвар 2027.02.01-нд буцах нь энэ загварт ороогүй.")}   # загварт ороогүй хүчин зүйлс
+        scen.append({"name": nm, "pct": round(pct, 1), "price": round(float(ai.iloc[-1]) * (1 + pct / 100)), "decomp": _dec})   # R23-3: задаргаатай
     OUT["fuel"] = {"ai92": round(float(ai.iloc[-1])), "period": str(ai.index[-1]),
                    "brent": round(float(brent.iloc[-1]), 1), "brent_period": str(brent.index[-1]),
                    "brent_yoy": round((float(brent.iloc[-1]) / float(brent.iloc[-13]) - 1) * 100, 1),
@@ -363,6 +400,21 @@ if BORDER:
                         "gap": round(float(rs[pp]) / 1.1 - cost - dom - FG_TAX - duty)})   # зөрүү = жижиглэн÷1.1 − өртөг − зардал − татвар
         gap[key] = out
     OUT["fuel_gap"] = gap
+# R23-3: АИ-92-ын өртөг ↔ үнийн зөрүүг дизельтэй (diesel.cost_now/gap_now) НЭГ сууриар — НӨАТ-тай ба НӨАТ-гүй хоёуланг
+#   «💡 Бодит өртөг» тооцоолууртай ижил: өртөг = (хилийн үнэ × ханш ÷ 1,316 + 455 + 20) × 1.1
+if "fuel" in OUT and BORDER.get("petrol"):
+    _pb_ = BORDER["petrol"][-1]                                        # АИ-92 (гаалийн «бензин»)-ийн сүүлийн сарын хилийн үнэ
+    _pnow = float(OUT["fuel"].get("now") or OUT["fuel"]["ai92"])       # одоогийн жижиглэн (ҮСХ долоо хоног, эсвэл сарын)
+    _pimp = _pb_["usd_t"] * SPOT / 1316                                # импортын өртөг ₮/л (өнөөдрийн ханш, 1 т = 1,316 л)
+    _pcv = (_pimp + FG_C + FG_TAX) * 1.1                               # бүрэн өртөг ₮/л, НӨАТ-тай (ашиггүй)
+    OUT["fuel"].update(cost_vat=round(_pcv),                           # өртөг НӨАТ-тай ₮/л
+                       gap_vat=round(_pcv - _pnow),                    # өртөг − жижиглэн, НӨАТ-тай (+ бол өртгөөс доогуур)
+                       gap_novat=round(_pcv / 1.1 - _pnow / 1.1),      # НӨАТ-гүй зөрүү = тооцоолуурын «илүү/дутуу»-ийн эсрэг тэмдэг
+                       to_cost_pct=round((_pcv / _pnow - 1) * 100, 1), # өртөгт хүрэхэд үнэ хэдэн % өсөх вэ
+                       cost_basis={"border": _pb_["usd_t"], "border_t": _pb_["t"], "fx": round(SPOT, 2), "fx_date": SPOT_DATE,   # орцууд: хилийн үнэ, ханш
+                                   "imp": round(_pimp), "dom": FG_C, "tax": FG_TAX, "lt": 1316, "now": _pnow,              # импорт, зардал, татвар, литр/т, жижиглэн
+                                   "formula": f"({_pb_['usd_t']:,} × {SPOT:,.2f} ÷ 1,316 + {FG_C} + {FG_TAX}) × 1.1 = {_pcv:,.0f}₮; {_pcv:,.0f} − {_pnow:,.0f} = {_pcv - _pnow:,.0f}₮/л (НӨАТ-гүйгээр {(_pcv - _pnow) / 1.1:,.0f}₮)",   # томьёо
+                                   "note": "⚠ Гаалийн «бензин»-ий дундаж үнэд Евро, АИ-95 орсон тул АИ-92-ын бодит өртөг арай бага байж болно; ашиг ороогүй."})   # анхааруулга
 # ---------------------------------------------------------------- 12. Дизелийн тусдаа загвар
 # Томьёо: жижиглэнгийн үнэ = (хилийн үнэ $/т × ханш ÷ 1190 л/т + зардал 400₮ + татвар) × 1.1 (НӨАТ)
 #         хилийн үнэ $/т ≈ Brent $/баррель × 7.45 (баррель/т) + «нэмэгдэл» (дизелийн хомсдол, өвлийн дизель, тээвэр)

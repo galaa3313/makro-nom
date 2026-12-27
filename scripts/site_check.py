@@ -2182,6 +2182,184 @@ def fuelbase_check(store):                                                     #
             add("PASS", chk, f"pane-sim-д diesel.gap_now «{gs}₮» харагдаж байна")   # PASS
 
 
+# ---------- 34. Нэг хуудсанд ханшийн огноо нэг өдөр (USD ↔ CNY/EUR/RUB ↔ 📋 Эх сурвалж) — R23-2 ----------
+FXS_ROW_JS = """() => {                                                        // «📋 Эх сурвалж» хүснэгтийн ханшийн мөрийг уншина
+    const t = document.getElementById('src-tab'); if (!t) return null;         // хүснэгт алга → null
+    const rows = [...t.querySelectorAll('tr')].map(r => [...r.children].map(c => (c.textContent || '').trim()));   // мөр бүрийн нүднүүд (хаалттай details-д ч textContent уншигдана)
+    return rows.filter(r => r.length && /Ханш/.test(r[0]));                    // эхний нүдэнд «Ханш» гэсэн мөрүүд
+}"""                                                                           # JS төгсгөл
+FXS_HOME_RE = re.compile(r"1 USD[^\n]{0,40}\n\s*" + N + r"\s?₮[^\n]{0,10}\n([^\n]*)")   # нүүр: «1 USD (Монголбанк)\n3,628.19₮\n<огноо · 1 CNY = …>»
+FXS_HCNY_RE = re.compile(r"1 CNY\s?=\s?" + N + r"\s?₮")                       # нүүр: «1 CNY = 542.97₮»
+FXS_DUSD_RE = re.compile(r"USD/MNT ханш\n\s*" + N + r"\s?₮((?:\n[^\n]*){0,3})")   # Ханш таб: USD карт + дараах ≤3 мөр
+FXS_DCNY_RE = re.compile(r"CNY/MNT ханш\n\s*" + N + r"\s?₮((?:\n[^\n]*){0,3})")   # Ханш таб: CNY карт + дараах ≤3 мөр
+FXS_DEUR_RE = re.compile(r"EUR · RUB ханш\n\s*" + N + r"\s?₮((?:\n[^\n]*){0,3})")   # Ханш таб: EUR·RUB карт + дараах ≤3 мөр
+FXS_RUB_RE = re.compile(r"RUB\s+" + N + r"\s?₮")                              # «RUB 44.22₮»
+FXS_VALID_RE = re.compile(r"хүчинтэй:?\s*(20\d\d-\d\d-\d\d)")                  # «хүчинтэй: YYYY-MM-DD» (тогтоосон өдөр биш)
+
+
+async def worker_fxsrc(browser, tabs, store):                                  # 34: эх сурвалжийн хүснэгтийн ханшийн мөр
+    """34. Нүүр табын «📋 Эх сурвалж» (#src-tab) хүснэгтээс «Ханш …» мөрийг уншиж store['fxsrc']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "home"), None)                    # нүүр табын бүлэг
+        await goto_tab(page, "home", g)                                        # нүүр таб нээнэ
+        store["fxsrc"] = await asyncio.wait_for(page.evaluate(FXS_ROW_JS), 5)  # мөрүүд (эсвэл None)
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["fxsrc_err"] = f"{type(e).__name__}: {str(e)[:100]}"             # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def fxs_dates(s):                                                              # мөр дэх «тогтоосон/өгөгдлийн» огноонууд («хүчинтэй:»-г хасна)
+    valid = set(FXS_VALID_RE.findall(s))                                       # хүчинтэй огноонууд
+    s2 = FXS_VALID_RE.sub(" ", s)                                              # тэдгээрийг текстээс хасна
+    return ["-".join(m.groups()) for m in ISO_D_RE.finditer(s2)], valid         # (тогтоосон огноонууд, хүчинтэй огноонууд)
+
+
+def fxs_close(vtxt, truth):                                                    # харагдсан тоо (бөөрөнхийлсөн) үнэн утгатай таарах эсэх
+    return abs(to_num(vtxt) - truth) <= 0.5 * 10 ** -decimals(vtxt) + 0.005    # бөөрөнхийллийн зөрүүг л зөвшөөрнө
+
+
+def fxsame_check(store):                                                       # 34-р шалгалт
+    """34. USD, CNY/EUR/RUB, «📋 Эх сурвалж»-ийн ханшийн огноо = fx_spot.valid_from (эсвэл fx_spot.cross.date); cross байвал CNY/EUR/RUB утга = cross (FAIL), cross алга бол зөрүү → WARN."""
+    chk = "34.fxdate"                                                          # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        fs = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("fx_spot") or {}   # fx_spot
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    try:                                                                       # өдрийн ханш (cross алга үед лавлах)
+        daily = json.load(open(os.path.join(DATA_DIR, "fx_daily.json"), encoding="utf-8")).get("series") or {}   # fx_daily цуваа
+    except Exception:                                                          # алга
+        daily = {}                                                             # хоосон
+    cross = fs.get("cross") if isinstance(fs.get("cross"), dict) else None    # CNY/EUR/RUB-ийн нэг өдрийн ханш (Өгөгдлийн инженер нэмж байгаа)
+    usd_d = str(fs.get("valid_from") or fs.get("date") or "")[:10]            # USD тогтоосон өдөр
+    exp_d = str((cross or {}).get("date") or usd_d)[:10]                      # хүлээгдэх нэг өдөр
+    if not exp_d:                                                              # огноо алга
+        add("WARN", chk, "fx_spot.valid_from / date алга — ханшийн огноог шалгаж чадсангүй"); return   # WARN
+    lvl = "FAIL" if cross else "WARN"                                          # cross байвал FAIL, алга бол WARN
+    T = store.get("text") or {}                                                # pane текстүүд
+    home, dash = T.get("home", ""), T.get("dash", "")                          # нүүр, Ханш таб
+    shown, vals, miss = [], [], []                                             # (газар, огноо), (газар, валют, тоо), олдоогүй hook
+    m = FXS_HOME_RE.search(home)                                               # нүүр USD карт
+    if m:                                                                      # олдсон
+        ds, _ = fxs_dates(m.group(m.lastindex))                                # дараах мөрийн тогтоосон огноо
+        shown += [("нүүр USD", d) for d in ds[:1]]                             # эхний огноо
+        mc = FXS_HCNY_RE.search(m.group(m.lastindex))                          # «1 CNY = …» ижил мөрөнд
+        if mc:                                                                 # олдсон
+            vals.append(("нүүр «1 CNY»", "cny", mc.group("v")))                # бүртгэнэ (USD-ийн огноотой хажууд)
+    else:                                                                      # алга
+        miss.append("нүүр «1 USD»")                                            # hook алга
+    for name, rx, cur in (("Ханш USD", FXS_DUSD_RE, None), ("Ханш CNY", FXS_DCNY_RE, "cny"), ("Ханш EUR", FXS_DEUR_RE, "eur")):   # Ханш табын картууд
+        m = rx.search(dash)                                                    # карт
+        if not m:                                                              # алга
+            miss.append(name); continue                                        # дараагийнх
+        tail = m.group(m.lastindex)                                            # дараах мөрүүд
+        ds, valid = fxs_dates(tail)                                            # огноонууд
+        if ds:                                                                 # тогтоосон/өгөгдлийн огноо бий
+            shown.append((name, ds[0]))                                        # эхнийх
+        elif cur is None and valid and fs.get("date") and str(fs.get("date"))[:10] not in valid:   # USD зөвхөн «хүчинтэй: …» бөгөөд fx_spot.date биш
+            shown.append((name + " (хүчинтэй)", sorted(valid)[0]))             # зөрүү гэж бүртгэнэ
+        if cur:                                                                # CNY/EUR утга
+            vals.append((name, cur, m.group("v")))                             # бүртгэнэ
+        if cur == "eur":                                                       # RUB нь EUR картын доор
+            mr = FXS_RUB_RE.search(tail)                                       # «RUB 44.22₮»
+            if mr:                                                             # олдсон
+                vals.append(("Ханш RUB", "rub", mr.group("v")))                # бүртгэнэ
+            else:                                                              # алга
+                miss.append("Ханш RUB")                                        # hook алга
+    rows = store.get("fxsrc")                                                  # 📋 Эх сурвалж хүснэгтийн ханшийн мөрүүд
+    if not rows:                                                               # уншигдсангүй
+        miss.append("📋 Эх сурвалж «Ханш» мөр" + (f" ({store['fxsrc_err']})" if store.get("fxsrc_err") else ""))   # hook алга
+    else:                                                                      # мөр бий
+        for r in rows:                                                         # мөр бүр
+            lab = re.match(r"[^)]*\)?", r[0]).group(0)[:20]                    # мөрийн нэр («Ханш (1 USD)»; нүдэнд наалдсан тайлбарыг хасна)
+            ds = [d for c in r[1:] for d in fxs_dates(c)[0]]                   # 2-р нүднээс хойших огноонууд (эхнийх = өгөгдлийн хугацаа)
+            if ds:                                                             # огноо бий
+                shown.append((f"📋 «{lab}»", ds[0]))                           # өгөгдлийн хугацаа (шинэчилсэн огноо биш)
+            else:                                                              # огноо алга
+                miss.append(f"📋 «{lab}» огноо")                               # hook алга
+    if miss:                                                                   # олдоогүй hook
+        add("WARN", chk, "hooks not found: " + ", ".join(miss))                # WARN
+    bad = [f"{w} {d}" for w, d in shown if d != exp_d]                         # хүлээгдэх өдрөөс өөр огноо
+    if cross and usd_d and str(cross.get("date"))[:10] != usd_d:               # cross ба USD өөр өдөр
+        bad.append(f"fx_spot.cross.date {cross.get('date')} ≠ fx_spot.valid_from {usd_d}")   # бүртгэнэ
+    ref = cross or {}                                                          # утгын лавлах
+    src = "fx_spot.cross"                                                      # лавлахын нэр
+    if not cross:                                                              # cross алга → fx_daily-ийн тэр өдрийн утга
+        ref = {k.lower(): dict((a, b) for a, b in (daily.get(k.upper()) or [])).get(exp_d) for k in ("cny", "eur", "rub")}   # тэр өдрийн CNY/EUR/RUB
+        src = f"fx_daily {exp_d}"                                              # лавлахын нэр
+    vbad = []                                                                  # утгын зөрүү
+    for w, cur, vt in vals:                                                    # харагдсан утга бүр
+        tv = fb_num(ref.get(cur))                                              # үнэн утга
+        if tv is not None and not fxs_close(vt, tv):                           # зөрсөн
+            vbad.append(f"{w} {vt}₮ ≠ {src}.{cur} {tv:,.2f}₮")                  # бүртгэнэ
+    msg = []                                                                   # мессеж
+    if bad:                                                                    # огноо зөрсөн
+        msg.append(f"нэг хуудсанд ханшийн огноо {exp_d}-аас өөр: " + "; ".join(bad))   # огнооны хэсэг
+    if vbad:                                                                   # утга зөрсөн
+        msg.append("CNY/EUR/RUB утга: " + "; ".join(vbad))                     # утгын хэсэг
+    if msg:                                                                    # зөрүүтэй
+        note = "" if cross else " — fx_spot.cross хараахан алга (R23-2), тиймээс WARN"   # cross алга бол тайлбар
+        add(lvl, chk, " | ".join(msg) + note)                                  # FAIL эсвэл WARN
+    elif shown or vals:                                                        # бүгд таарсан
+        add("PASS", chk, f"ханшийн {len(shown)} огноо = {exp_d}, {len(vals)} CNY/EUR/RUB утга = {src}")   # PASS
+    if not cross:                                                              # cross алга
+        add("WARN", chk, "analysis.json fx_spot.cross алга — CNY/EUR/RUB-г USD-тэй нэг өдрөөр тулгаж чадсангүй (R23-2)")   # WARN
+
+
+# ---------- 35. АИ-92 «илүү/дутуу» НӨАТ-тай (дизельтэй нэг суурь), хувилбарын задаргаа — R23-3 ----------
+FG_N = r"([+−\-–]?\d{1,3}(?:,\d{3})+|[+−\-–]?\d+)\s?₮"                       # бүхэл ₮ тоо (тэмдэгтэй)
+FG_DEC_TOL = 0.05                                                              # задаргааны нийлбэрийн зөвшөөрөх зөрүү (пп)
+
+
+def fuelgap_check(store):                                                      # 35-р шалгалт
+    """35. fuel.gap_vat байвал Үнэ табын АИ-92 «илүү/дутуу» = gap_vat (НӨАТ-тай); зөвхөн НӨАТ-гүй тоо харагдвал WARN. fuel.scenarios[i].decomp: fx_pp + brent_pp + other_pp = pct (±0.05) → үгүй бол FAIL."""
+    chk = "35.fuelgap"                                                         # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        F = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("fuel") or {}   # fuel хэсэг
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    T, DX = store.get("text") or {}, store.get("devx") or {}                  # pane текст, popup
+    txt = "\n".join([T.get("prices", ""), T.get("sim", "")] + list((DX.get("prices") or {}).get("why", [])))   # Үнэ + 🔮 таб + тайлбар цонх
+    gv, now = fb_num(F.get("gap_vat")), fb_num(F.get("now"))                   # НӨАТ-тай зөрүү, одоогийн АИ-92 үнэ
+    if gv is None:                                                             # талбар алга
+        add("WARN", chk, "fuel.gap_vat алга — АИ-92 «илүү/дутуу»-г дизельтэй нэг (НӨАТ-тай) сууриар шалгаж чадсангүй (R23-3)")   # WARN
+    else:                                                                      # талбар байна
+        key = f"{now:,.0f}₮" if now else "АИ-92"                               # АИ-92 мөрийг таних түлхүүр («2,842₮»)
+        lines = [l for l in txt.split("\n") if key in l and re.search(r"илүү/дутуу|доогуур|алдагдал", l) and not re.search(r"[Дд]изель", l)]   # АИ-92-ын зөрүүтэй мөрүүд
+        nums = {abs(to_num(x)) for l in lines for x in re.findall(FG_N, l)}    # мөр дэх ₮ тоонууд (абсолют)
+        hit = lambda v: any(abs(x - abs(v)) <= FB_TG_TOL for x in nums)        # тоо харагдсан эсэх
+        if not lines:                                                          # мөр алга
+            add("WARN", chk, f"hooks not found: «{key} … илүү/дутуу/доогуур» мөр Үнэ табд алга")   # WARN
+        elif hit(gv):                                                          # НӨАТ-тай тоо харагдсан
+            add("PASS", chk, f"АИ-92 «илүү/дутуу» {abs(gv):,.0f}₮ = fuel.gap_vat (НӨАТ-тай, дизельтэй нэг суурь)")   # PASS
+        elif hit(gv / 1.1):                                                    # зөвхөн НӨАТ-гүй тоо
+            add("WARN", chk, f"АИ-92 «илүү/дутуу» зөвхөн НӨАТ-гүй {abs(gv) / 1.1:,.0f}₮ харагдаж байна, fuel.gap_vat {abs(gv):,.0f}₮ (НӨАТ-тай) алга — дизельтэй өөр суурь (R23-3)")   # WARN
+        else:                                                                  # өөр тоо
+            add("WARN", chk, f"АИ-92 «илүү/дутуу» мөрөнд fuel.gap_vat {abs(gv):,.0f}₮ ч, НӨАТ-гүй {abs(gv) / 1.1:,.0f}₮ ч алга: «{lines[0][:90]}»")   # WARN
+    sc = [s for s in (F.get("scenarios") or []) if isinstance(s, dict)]        # хувилбарууд
+    dec = [s for s in sc if isinstance(s.get("decomp"), dict)]                 # задаргаатай хувилбарууд
+    if not dec:                                                                # задаргаа алга
+        add("WARN", chk, f"fuel.scenarios[].decomp алга ({len(sc)} хувилбар) — +X%-ийн задаргааг (ханш + Brent + бусад) шалгаж чадсангүй (R23-3)"); return   # WARN
+    bad, ok = [], []                                                           # зөрүү, таарсан
+    for s in dec:                                                              # хувилбар бүр
+        d, pct = s["decomp"], fb_num(s.get("pct"))                             # задаргаа, нийт %
+        parts = [fb_num(d.get(k)) for k in ("fx_pp", "brent_pp", "other_pp")]  # 3 хэсэг
+        if pct is None or None in parts:                                       # талбар дутуу
+            bad.append(f"«{s.get('name')}»: pct/fx_pp/brent_pp/other_pp дутуу"); continue   # бүртгэнэ (FAIL)
+        tot = sum(parts)                                                       # нийлбэр
+        if abs(tot - pct) > FG_DEC_TOL:                                        # нийлбэр зөрсөн
+            bad.append(f"«{s.get('name')}»: {parts[0]:+.2f} + {parts[1]:+.2f} + {parts[2]:+.2f} = {tot:+.2f} ≠ pct {pct:+.2f}")   # бүртгэнэ
+        else:                                                                  # таарсан
+            ok.append(f"«{s.get('name')}» {tot:+.1f}={pct:+.1f}")              # тэмдэглэнэ
+    if bad:                                                                    # зөрүүтэй
+        add("FAIL", chk, "fuel.scenarios задаргаа: " + "; ".join(bad))         # FAIL
+    else:                                                                      # бүгд таарсан
+        add("PASS", chk, f"fuel.scenarios задаргаа fx + Brent + бусад = pct: " + "; ".join(ok))   # PASS
+    if len(dec) < len(sc):                                                     # зарим хувилбарт задаргаа алга
+        add("WARN", chk, f"{len(sc) - len(dec)}/{len(sc)} хувилбарт decomp алга")   # WARN
+
+
 def sign_check(store):                                                       # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -2640,6 +2818,7 @@ async def main():
             worker_sign(browser, tabs, store),                               # 25: сэлгэх товч дарсны дараах буруу тэмдэг
             worker_whypct(browser, tabs, store),                             # 26: popup-ын хувь ↔ дарсан тооны хувь
             worker_siminput(browser, tabs, store),                           # 27: тооцоолуурт сөрөг үнэ оруулах
+            worker_fxsrc(browser, tabs, store),                              # 34: «📋 Эх сурвалж» хүснэгтийн ханшийн мөр
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -2687,6 +2866,8 @@ async def main():
     fed_check(store)                                                         # 31-р шалгалт: ФЕД хавтангийн огноо ↔ шийдвэр
     finhist_check()                                                          # 32-р шалгалт: дутуу оны алдагдал ↔ сарын өссөн дүн
     fuelbase_check(store)                                                    # 33-р шалгалт: шатахууны ХҮИ-д ороогүй нөлөө, дизелийн өртгийн суурь
+    fxsame_check(store)                                                      # 34-р шалгалт: USD ↔ CNY/EUR/RUB ↔ 📋 Эх сурвалж ханшийн нэг өдөр
+    fuelgap_check(store)                                                     # 35-р шалгалт: АИ-92 «илүү/дутуу» НӨАТ-тай, хувилбарын задаргаа
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

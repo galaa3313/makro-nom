@@ -678,8 +678,8 @@
       <b>Хүснэгтийг унших нь:</b><br>
       • <b>Алдаа (RMSE)</b> = таамаг бодитоос дунджаар хэдэн %-иар зөрсөн бэ. <b>Бага байх тусмаа сайн.</b> Загвар 6.23% &lt; чиг 6.65% &lt; «өөрчлөгдөхгүй» 7.51%.<br>
       • <b>Корреляц</b> = таамаг ба бодит хамт хөдөлдөг үү (0 = огт үгүй, 1 = төгс). Загвар 0.40 &gt; чиг 0.28.<br>
-      • <b>Чиглэл зөв 81%</b> = 100 сарын 81-д нь «ердийнхөөс илүү суларна уу, бага уу» гэдгийг зөв хэлсэн.<br>
-      • <b>85 сар</b> = хэдэн удаа шалгасан бэ.<br><br>
+      • <span id="bt-dir"><b>Чиглэл зөв</b> = шалгасан удаа бүрээс хэдэд нь</span> «ердийнхөөс илүү суларна уу, бага уу» гэдгийг зөв хэлсэн.<br>   <!-- R23-4: тоог MODEL.backtest-ээс JS бөглөнө -->
+      • <b><span id="bt-n">Сар</span></b> = хэдэн удаа шалгасан бэ.<br><br>   <!-- R23-4: шалгасан удаа (MODEL.backtest) -->
       <b>Дүгнэлт:</b> Загвар чиглэлийг сайн хэлдэг, харин гэнэтийн шокийн хэмжээг тааж чадахгүй. Иймээс таамгийг <b>±6% хүрээтэйгээр</b> ойлгох хэрэгтэй.
     </div></details>
   </div>
@@ -1077,6 +1077,9 @@ const fmtUpd = t => { const x = String(t || ""); return x ? x.replace("T", " ").
 $("upd").textContent = `Загвар тооцсон: ${fmtUpd(MODEL.updated)} · өгөгдөл ${MODEL.as_of} хүртэл`;
 const mrow = MODEL.backtest.find(b => b["арга"].startsWith("4")) || {};
 const drow = MODEL.backtest.find(b => b["арга"].startsWith("5")) || {};
+{ const nB = mrow["сар"], pB = mrow["чиглэл_зөв_%"];                       // R23-4: шалгасан удаа, чиглэл зөв %
+  if (nB && pB != null && $("bt-dir")) $("bt-dir").innerHTML = `<b>Чиглэл зөв ${fmt(pB, 0)}%</b> = ${fmt(nB)} удаагийн ≈${fmt(Math.round(nB * pB / 100))}-д нь (${fmt(pB, 0)}%)`;   // «85 удаагийн ≈69-д нь (81%)» — тооцоолсон
+  if (nB && $("bt-n")) $("bt-n").textContent = `${fmt(nB)} сар`; }        // «85 сар»
 function erfA(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x); return x < 0 ? -y : y; }   // R17-5: erf-ийн ойролцоо (хэвийн тархалт, Магадлал табын адил таамаглал)
 function fxBand(k) {                                                       // R17-5: ханшийн хүрээ ± k түүхэн алдаа — Ханш таб, хичээл, толь НЭГ эх (MODEL)
   const p = Math.round(erfA(k / Math.SQRT2) * 100);                         // ± k алдааны доторх магадлал % (k=1 → 68, k=2 → 95)
@@ -1086,7 +1089,7 @@ function fxBand(k) {                                                       // R1
 }
 const kpis = [
   [`≈${fmt(MODEL.forecast_usd)}₮`, `${MODEL.horizon}-ны таамаг (${MODEL.base_period || ((+String(MODEL.horizon).slice(0, 4) - 1) + String(MODEL.horizon).slice(4))} сарын дундаж ${fmt(MODEL.usd_base, 0)}₮-өөс ${why(sgn(MODEL.forecast_pct, 1) + "%", {t: "Ханшийн таамаг суурь үеэс хэдэн хувь вэ", k: "yoy", cur: MODEL.forecast_usd, prev: MODEL.usd_base, per: MODEL.horizon + " (таамаг)", pper: (MODEL.base_period || "суурь") + " сарын дундаж", u: "₮", src: "Монголбанкны ханш + сайтын загвар (model.json)"})})`],   // суурь → таамаг
-  [`${fmt(MODEL.low_usd)}–${fmt(MODEL.high_usd)}₮`, `Хүрээ ≈${fxBand(1).p}% магадлалтай (± түүхэн алдаа ${fmt(MODEL.rmse_pct, 1)}%)`],   // R17-5: хүрээний магадлалыг тодорхой бичнэ (хичээл, толь ижил)
+  [`${fmt(MODEL.low_usd)}–${fmt(MODEL.high_usd)}₮`, `Хүрээ ≈${fxBand(1).p}% магадлалтай (± түүхэн алдаа ${fmt(MODEL.rmse_pct, 1)}%) = 3 удаагийн ${Math.round(fxBand(1).p * 3 / 100)}-т нь бодит ханш энэ завсарт орно`],   // R23-4: магадлалыг «3 удаагийн 2» гэж   // R17-5: хүрээний магадлалыг тодорхой бичнэ (хичээл, толь ижил)
   [`${MODEL.index > 0 ? "+" : ""}${fmt(MODEL.index, 2)}`, "Загварын индекс (+ = төгрөгт сайн)"],
   [`${fmt(mrow["чиглэл_зөв_%"], 0)}%`, `Чиглэл зөв таасан · алдаа ${fmt(mrow["RMSE_%"], 1)}% (загвар), чиг ${fmt(drow["RMSE_%"], 1)}%`],
 ];
@@ -1425,6 +1428,20 @@ function fxNow(m) {                                                        // {u
   const F = (m || (typeof MACRO !== "undefined" ? MACRO : null))?.fx;     // нөөц: macro.json-ийн ханш
   return F?.usd ? {usd: F.usd, date: F.date, lbl: F.date || "", full: F.date || "", note: ""} : {usd: null, date: "", lbl: "", full: "", note: ""};   // ханш огт алга бол хоосон
 }
+// R23-2: CNY/EUR/RUB — USD-тэй НЭГ өдрийн ханш (fx_spot.cross), алга бол macro.json fx
+function fxCross(m) {                                                      // {cny, eur, rub, date} буцаана
+  let C = null; try { C = AN?.fx_spot?.cross; } catch (e) { C = null; }    // AN хараахан алга бол алдааг барина
+  if (C?.date && (C.cny || C.eur)) return {cny: C.cny, eur: C.eur, rub: C.rub, date: String(C.date).slice(0, 10)};   // нэг өдрийн албан ханш
+  const F = (m || (typeof MACRO !== "undefined" ? MACRO : null))?.fx || {}; // нөөц: macro.json-ийн ханш
+  return {cny: F.cny, eur: F.eur, rub: F.rub, date: F.date || ""};         // хуучин эх (огноо нь өөрөө)
+}
+// R23-2: ханш татсан цагийг УБ цагаар (UTC+8) — fx_spot.fetched, алга бол macro.json fx.fetched
+function fxFetched(m) {                                                    // «2026-12-26 23:55 (УБ цаг)» эсвэл ""
+  let t = null; try { t = AN?.fx_spot?.fetched; } catch (e) { t = null; } // fx_spot-ийн татсан цаг (UTC)
+  if (t && /Z$/.test(String(t))) { const x = new Date(Date.parse(t) + 8 * 36e5); if (!isNaN(x)) return x.toISOString().slice(0, 16).replace("T", " ") + " (УБ цаг)"; }   // UTC → УБ (+8 цаг)
+  const F = (m || (typeof MACRO !== "undefined" ? MACRO : null))?.fx;      // нөөц: macro.json
+  return t ? fmtUpd(t) : F?.fetched ? fmtUpd(F.fetched) : "";              // бусад хэлбэрийг байгаагаар нь
+}
 
 // R20-4: ФЕД-ийн огноо — fed.period нь цувааг сүүлд шалгасан өдөр, шийдвэрийн огноо биш
 function fedL(m) {                                                         // ФЕД-ийн хавтангийн огнооны шошго
@@ -1452,7 +1469,7 @@ const IND = [
   down: "Төгрөг чангарав → импорт хямдарна → инфляц сулрана → хүү буурах боломж. Доллараар орлого олдог хүн, экспортлогч төгрөгөөр бага авна.",
   factor: null},
  {k: "cny", name: "CNY/MNT ханш", impact: 2, unit: "₮", dec: 2, upGood: false, series: "cny", seriesName: "Сарын дундаж",
-  cur: m => m.fx?.cny, curL: m => m.fx?.date,
+  cur: m => fxCross(m).cny, curL: m => fxCross(m).date,   // R23-2: USD-тэй нэг өдрийн ханш (fx_spot.cross)
   prev: () => lastNum("cny")[1], prevL: () => mnName(lastNum("cny")[0]) + "ын дундаж",
   src: "Монголбанк · өдөр бүр", book: "131-юанийн-ханш-хятад-бараа-яагаад-үнэтэй-болдог-вэ",
   what: "1 юань хэдэн төгрөг вэ. Хятадаас орж ирэх барааны төгрөгийн үнийг шууд тодорхойлно.",
@@ -1460,7 +1477,7 @@ const IND = [
   up: "Хятад бараа үнэтэй болно (барилгын материал, хүнс, электрон бараа). Хятадаас бараа оруулдаг бизнесийн өртөг өснө.",
   down: "Хятад бараа хямдарна. Финн.мн мэт импортлогчдод ашигтай.", factor: null},
  {k: "eur", name: "EUR · RUB ханш", impact: 1, unit: "₮", dec: 1, upGood: false, series: "eur", seriesName: "EUR сарын дундаж",
-  cur: m => m.fx?.eur, curL: m => m.fx?.date + ` · RUB ${fmt(m.fx?.rub, 2)}₮`,
+  cur: m => fxCross(m).eur, curL: m => fxCross(m).date + ` · RUB ${fmt(fxCross(m).rub, 2)}₮`,   // R23-2: USD-тэй нэг өдрийн ханш (fx_spot.cross)
   prev: () => lastNum("eur")[1], prevL: () => mnName(lastNum("eur")[0]) + "ын дундаж",
   src: "Монголбанк · өдөр бүр", book: "4-ханш-usdmnt-cnymnt",
   what: "Евро ба рублийн төгрөгтэй ханш. Рубль = ОХУ-аас орох шатахуун, евро = Европын машин, тоног төхөөрөмж.",
@@ -1590,7 +1607,7 @@ function renderLive() {
   document.querySelectorAll(".ind").forEach(b => b.onclick = () => openInd(+b.dataset.i));
   const age = (Date.now() - new Date(m.updated)) / 864e5;                // хэдэн өдрийн өмнө
   $("live-dot").classList.toggle("old", age > 3);
-  $("live-sub").textContent = `Сүүлд татсан: ${fmtUpd(m.updated)} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна · ■ өнгө = ханшид нөлөөлөх хүч (улаан — их, улбар — дунд, шар — бага)` + (errNames(m).length ? ` · ⚠ ${errNames(m).join(", ")} уншигдсангүй` : "");   // R20-9: аль эх сурвалж уншигдаагүйг нэрээр
+  $("live-sub").textContent = (fxFetched(m) ? `Ханш татсан: ${fxFetched(m)} · ` : "") + `Бусад өгөгдөл татсан: ${fmtUpd(m.updated)} · карт дээр дарж дэлгэрэнгүй тайлбарыг харна · ■ өнгө = ханшид нөлөөлөх хүч (улаан — их, улбар — дунд, шар — бага)` + (errNames(m).length ? ` · ⚠ ${errNames(m).join(", ")} уншигдсангүй` : "");   // R20-9: аль эх сурвалж уншигдаагүйг нэрээр; R23-2: ханш ба бусад өгөгдлийн татсан цагийг ялгана
 }
 
 // ----- Дэлгэрэнгүй цонх (sheet) -----
@@ -1938,6 +1955,19 @@ const BL = k => { const r = AN?.border?.[k]; return r && r.length ? r[r.length -
 const FC_OFF = {rail: 12, road: 3, op: 252, int: 21, roadtax: 20, k: 1.58, src: "https://mrpam.gov.mn/news/ai-92-avtobenzinii-jijiglengiin-borluulaltyn-uniig-zakh-zeeliin-gorimd-aajim-shiljuulekh-mekhanizm-1"};
 const FC_C = Math.round((FC_OFF.rail + FC_OFF.road + FC_OFF.op + FC_OFF.int) * FC_OFF.k);   // ≈ 455 ₮/л (ашиггүй)
 const FUELK = {ai92: {n: "АИ-92", L: 1316, b: BL("petrol") || 705, now: AN?.fuel_now?.ai92?.price || 2850, old: 3532}, diesel: {n: "Дизель", L: 1190, b: BL("diesel") || 1551, now: AN?.fuel_now?.diesel?.price || 5300, old: 5700}};  // L = 1 тонн дахь литр; одоогийн үнэ ҮСХ долоо хоног/шийдвэрээс
+// R23-3: «өртөг (НӨАТ-тай) A₮ − үнэ B₮ = C₮/л доогуур (НӨАТ-гүйгээр D₮)» — дизелийн карттай ижил хэлбэр
+function gapTxt(cost, price, novat) {                                      // cost = НӨАТ-тай өртөг, price = жижиглэн, novat = НӨАТ-гүй зөрүү (үнэ − өртөг)
+  const g = Math.round(cost) - Math.round(price), w = g > 0 ? "доогуур" : "дээгүүр";   // эерэг = өртгөөс доогуур зарж байна
+  return `өртөг (НӨАТ-тай) ${fmt(cost)}₮ − үнэ ${fmt(price)}₮ = <b>${fmt(Math.abs(g))}₮/л ${w}</b> (НӨАТ-гүйгээр ${fmt(Math.abs(novat))}₮)`;   // хоёр суурийг зэрэг
+}
+// R23-3: АИ-92-ын өртөг ба зөрүү — analysis.json fuel.cost_vat / gap_vat (нэг эх), алга бол хоосон
+function aiGapBox() {
+  const f = AN?.fuel; if (!f || f.cost_vat == null || f.gap_vat == null || !f.now) return "";   // талбар алга бол юу ч харуулахгүй
+  const w = f.gap_vat > 0 ? "доогуур" : "дээгүүр", B = f.cost_basis || {};                    // чиглэл, өртгийн задаргаа
+  return `<div class="box neg tight">⚠ АИ-92: өртөг (НӨАТ-тай) ${fmt(f.cost_vat)}₮ − үнэ ${fmt(f.now)}₮ = <b>${fmt(Math.abs(f.gap_vat))}₮/л ${w}</b>${f.gap_novat != null ? ` (НӨАТ-гүйгээр ${fmt(Math.abs(f.gap_novat))}₮)` : ""} — дизелийн «🚛 Дизель» карттай ижил суурь.</div>` +   // нэг мөр, дизельтэй ижил хэлбэр
+    (B.formula ? `<div class="formula">Өртөг = (хилийн үнэ × ханш ÷ литр/т + дотоод зардал + татвар) × 1.1: ${esc(B.formula)}</div>` : "") +   // томьёо тоогоороо
+    (B.note ? `<p class="fnote">${esc(B.note)}</p>` : "");                                     // гаалийн «бензин»-ий анхааруулга
+}
 function fcCalc() {
   const k = $("fc-k").value, F = FUELK[k], fx = +$("fc-fx").value, B = +$("fc-b").value, C = +$("fc-c").value, T = +$("fc-t").value;
   const imp = B * fx / F.L;                                                // импортын өртөг ₮/л = $/т × ханш ÷ литр/т
@@ -1950,13 +1980,14 @@ function fcCalc() {
     <tr><td>Импортын өртөг: ${fmt(B)} $ × ${fmt(fx)} ÷ ${fmt(F.L)} л</td><td class="n">${fmt(imp)}</td></tr>
     <tr><td>+ Дотоод зардал: тээвэр, агуулах, үйл ажиллагаа, зээлийн хүү (АМГТГ, ашиггүй)</td><td class="n">${fmt(C)}</td></tr><tr><td>+ Татвар (замын; гааль, онцгой 2026.08-аас 0)</td><td class="n">${fmt(T)}</td></tr>
     <tr><td>× 1.1 (НӨАТ) = <b>алдагдалгүй үнэ</b></td><td class="n"><b>${fmt(be)}</b></td></tr></table>
-    <div class="formula">Одоогийн үнэ <b>${fmt(F.now)}₮</b>: илүү/дутуу ${sgn(F.now / 1.1 - imp - T - C, 0)}₮/л ${beTxt}<br>
-    Өмнөх үнэ <b>${fmt(F.old)}₮</b>-ийг <i>өнөөдрийн</i> хилийн үнэ, ханшаар бодвол: илүү/дутуу ${sgn(F.old / 1.1 - imp - T - C, 0)}₮/л${DZ ? "" : ` → ${fmt(bmax(F.old))} $/т хүртэлх хилийн үнийг даана`}. <span class="sub">(Доорх хүснэгтийн сар бүрийн мөр тухайн сарын хилийн үнэ, ханш, татвараар бодогддог тул өөр гарна.)</span></div>`;   // B14: суурийн ялгааг тайлбарлана
+    <div class="formula">Одоогийн үнэ <b>${fmt(F.now)}₮</b>: илүү/дутуу = ${gapTxt(be, F.now, m(F.now))} ${beTxt}<br>   <!-- R23-3: дизельтэй нэг суурь (НӨАТ-тай), НӨАТ-гүйг хаалтад -->
+    Өмнөх үнэ <b>${fmt(F.old)}₮</b>-ийг <i>өнөөдрийн</i> хилийн үнэ, ханшаар бодвол: илүү/дутуу = ${gapTxt(be, F.old, m(F.old))}${DZ ? "" : ` → ${fmt(bmax(F.old))} $/т хүртэлх хилийн үнийг даана`}. <span class="sub">(Доорх хүснэгтийн сар бүрийн мөр тухайн сарын хилийн үнэ, ханш, татвараар бодогддог тул өөр гарна.)</span></div>`;   // B14: суурийн ялгааг тайлбарлана
 }
 function renderFuelCost() {
   if (!$("fc-box")) return;
   $("fc-box").innerHTML = `<b>💡 Бодит өртөг: үнэ импортын үнэтэйгээ дүйцэж байна уу?</b>
     <p class="sub" style="margin:4px 0">Хилийн үнэ = ҮСХ-ны гаалийн мэдээний хамгийн сүүлийн сар (автомат). <b>Дотоод зардал ${FC_C}₮</b> = АМГТГ-ын албан өртгийн тооцооны (2022.03) төмөр зам ${FC_OFF.rail} + авто тээвэр ${FC_OFF.road} + үйл ажиллагаа ${FC_OFF.op} + зээлийн хүү ${FC_OFF.int} = 288₮ × үнийн өсөлт ${FC_OFF.k} (ҮСХ, ХҮИ). <b>Ашиг ороогүй.</b> Татвар = замын албан татвар ${FC_OFF.roadtax}₮ (гаалийн 5%, онцгой татварыг 2026.08-аас түр хассан). АИ-92-ын нягт 0.760 → 1 тонн = 1,316 л (АМГТГ).</p>
+    ${aiGapBox()}   <!-- R23-3: АИ-92-ын өртөг ба зөрүү (analysis.json) -->
     <div class="simg">   <!-- шошготой оролтууд: утсан дээр 2 багана, бүтэн өргөн (тоо тасрахгүй) -->
       <label><span>Түлш</span><select id="fc-k"><option value="ai92">АИ-92</option><option value="diesel">Дизель</option></select></label>   <!-- түлшний төрөл -->
       <label><span>Хилийн үнэ $/т</span><input id="fc-b" type="number" inputmode="decimal" value="${FUELK.ai92.b}"></label>   <!-- хилийн үнэ -->
@@ -2857,6 +2888,12 @@ function dzBelowTxt() {
   const Z = AN?.diesel, B = Z?.below_cost; if (!B || B.per_l == null || !(Math.abs(B.per_l) > 0)) return "";   // өгөгдөлгүй бол хоосон
   return ` <b>Гэхдээ одоо</b>${Z.now_since ? " (үнэ тогтоосон: " + esc(Z.now_since) + ")" : ""} дизелийн үнэ өртгөөсөө ≈${fmt(Math.abs(B.per_l))}₮/л доогуур байна — энэ зөрүүг импортлогч эсвэл төсөв үүрнэ (дэлгэрэнгүйг «🚛 Дизель» хэсгээс).`;   // баримт, дүгнэлтгүй
 }
+// R23-3: хувилбарын % задаргаа «4.8% = ханш 1.8 + Brent 0.0 + бусад 3.0 пп» (fuel.scenarios[i].decomp)
+function decTxt(s) {
+  const D = s?.decomp; if (!D || D.fx_pp == null || D.brent_pp == null || D.other_pp == null) return "";   // задаргаа алга бол хоосон
+  const t = (l, v, i) => (v < 0 ? (i ? " − " : "−") : (i ? " + " : "")) + l + " " + fmt(Math.abs(v), 1);   // хасах бол «− Brent 6.1» (« + −» гаргахгүй)
+  return `<div class="sub">${fmt(s.pct, 1)}% = ${t("ханш", D.fx_pp, 0)}${t("Brent", D.brent_pp, 1)}${t("бусад", D.other_pp, 1)} пп</div>`;   // нэг мөр задаргаа
+}
 function renderFuel() {
   const f = AN?.fuel; if (!f) { $("fuel-card").style.display = "none"; return; }
   $("fuel-body").innerHTML = `
@@ -2872,7 +2909,8 @@ function renderFuel() {
       ${fcc() ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(fcc().both10, 1)} пп</div><div class="s">дизель, бензин хоёулаа 10% өсөхөд ~${fcc().lag} сарын дараа (зөвхөн бензин ${sgn(fcc().ai10, 1)} пп) · тээвэр, хүргэлтээр дамжина${fuelCpiTie()}</div></div>` : ""}
     </div>
     <h3 style="font-size:15px">12 сарын дараах АИ-92-ын үнэ (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)</h3>
-    <table><tr><th>Хувилбар</th><th class="n">Өөрчлөлт</th><th class="n">Үнэ</th></tr>${f.scenarios.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${sgn(s.pct)}%</td><td class="n"><b>≈${fmt(s.price)}₮</b></td></tr>`).join("")}</table>
+    <table><tr><th>Хувилбар</th><th class="n">Өөрчлөлт</th><th class="n">Үнэ</th></tr>${f.scenarios.map(s => `<tr><td>${esc(s.name)}${decTxt(s)}</td><td class="n">${sgn(s.pct)}%</td><td class="n"><b>≈${fmt(s.price)}₮</b></td></tr>`).join("")}${f.cost_vat != null && f.to_cost_pct != null ? `<tr><td>Өртөгт хүрвэл<div class="sub">өртөг (НӨАТ-тай) ÷ одоогийн үнэ ${fmt(f.now)}₮ − 1</div></td><td class="n">${sgn(f.to_cost_pct)}%</td><td class="n"><b>≈${fmt(f.cost_vat)}₮</b></td></tr>` : ""}</table>   <!-- R23-3: хувилбар бүрийн задаргаа + «өртөгт хүрвэл» мөр -->
+    ${f.cost_vat != null ? `<p class="fnote">⚠ Brent-ийн хувилбарууд одоогийн үнэ өртгөөс ${f.gap_vat != null ? fmt(Math.abs(f.gap_vat)) + "₮/л " : ""}доогуур байгааг болон 2027.02.01-нээс буцаж тогтоогдох гаалийн татварыг тооцоогүй. «Бусад» = загварын тогтмол хэсэг (Brent, ханшаар тайлбарлагдаагүй жилийн дундаж өсөлт) ба хэсгүүдийн харилцан нөлөө.</p>` : ""}   <!-- R23-3: загварт юу ороогүйг хэлнэ -->
     <div class="box" style="font-size:13.5px"><b>Гинжин нөлөө:</b> Brent ↑ эсвэл ханш ↑ → бензин, дизель ↑ → тээвэр, хүргэлтийн зардал ↑ → хүнс, барилгын материал ↑ → инфляц ↑ → Монголбанк хүү өсгөх дарамт ↑.
       Дизель (${fmt(AN.goods.find(x => x.key === "Diesel")?.last)}₮ — ҮСХ ${mnName(AN.goods.find(x => x.key === "Diesel")?.period || "")}ын дундаж, жилээр ${sgn(AN.goods.find(x => x.key === "Diesel")?.yoy)}%) нь ачаа тээвэр, уул уурхай, хөдөө аж ахуйн гол түлш тул инфляцад илүү хүчтэй нөлөөлдөг.</div>
     <div class="box" style="font-size:13.5px" id="fc-box"></div>
@@ -4071,7 +4109,7 @@ function renderHome() {
   const om = k => (OM[k] || []).at(-1);                                  // opendata.mn-ийн сүүлийн утга [огноо, утга, нэгж]
   const FXN = fxNow(M);                                                  // R20-1: нэг албан ханш (fx_spot, нөөц нь macro.json)
   const K = [   // [нэр, утга, тайлбар, дарахад очих таб]
-    ["1 USD (Монголбанк)", FXN.usd ? n(FXN.usd, 2) + "₮" : "—", FXN.usd ? `${esc(FXN.full)}${M.fx?.cny ? " · 1 CNY = " + n(M.fx.cny, 2) + "₮" : ""}` : "", "dash"],   // R20-1: fx_spot-ийн ханш, огноо
+    ["1 USD (Монголбанк)", FXN.usd ? n(FXN.usd, 2) + "₮" : "—", FXN.usd ? `${esc(FXN.full)}${fxCross(M).cny ? " · 1 CNY = " + n(fxCross(M).cny, 2) + "₮" : ""}` : "", "dash"],   // R20-1: fx_spot-ийн ханш, огноо
     ["Инфляц (жилийн)", M.cpi_yoy ? wr(n(M.cpi_yoy.value) + "%", "Жилийн инфляц яаж бодогддог вэ", `Инфляц = (${esc(M.cpi_yoy.period)} сарын хэрэглээний үнийн индекс ÷ ${esc(yAgo(M.cpi_yoy.period))} сарын индекс − 1) × 100. Өөрөөр хэлбэл 1 жилийн өмнө 100₮ байсан сагс одоо ${n(100 + M.cpi_yoy.value)}₮.`, M.cpi_yoy.src || "ҮСХ") : "—", M.cpi_yoy ? `${esc(M.cpi_yoy.period)} · зорилт 6% (±2)` : "", "prices"],
     ["Бодлогын хүү", M.policy_rate ? n(M.policy_rate.value, 2) + "%" : "—", M.policy_rate ? `Монголбанк · ${AN?.policy?.since ? esc(AN.policy.since) + "-ны шийдвэрээс" : esc(M.policy_rate.period)}` : "", "fin"],
     ["Гадаад валютын нөөц", M.reserves ? n(M.reserves.value / 1000, 2) + " тэрбум $" : "—", M.reserves ? `${esc(M.reserves.period)} · ${arrow(M.reserves.mom_pct, true, {t: "Валютын нөөц — сарын өөрчлөлт", cur: M.reserves.value, prev: M.reserves.prev, per: M.reserves.period, pper: "өмнөх сар", u: "сая $", src: M.reserves.src || "Монголбанк"})} сард` : "", "fin"],
@@ -4096,7 +4134,7 @@ function renderHome() {
   $("home-kpi").innerHTML = K.map(([k, v, t, p]) => { const old = staleMonths(t) > 6;   // 6 сараас хуучин өгөгдөл үү
     return `<div class="kpi${old ? " stale" : ""}" data-go="${p}"><div class="k">${k}</div><div class="v">${v}</div>${spk(k) || '<div class="mspk0"></div>'}<div class="n">${t}${old ? ` <span class="oldb" title="ҮСХ энэ үзүүлэлтийг улирал/жилээр, хоцроож гаргадаг">⏳ хуучин</span>` : ""}</div></div>`; }).join("");   // хуучин бол тэмдэглэнэ
   $("home-kpi").querySelectorAll("[data-go]").forEach(e => e.onclick = () => goTab(e.dataset.go));
-  $("home-upd").textContent = `Шинэчилсэн: ${fmtUpd(M.updated)} · картыг дарж дэлгэрэнгүйг харна`;
+  $("home-upd").textContent = (fxFetched(M) ? `Ханш татсан: ${fxFetched(M)} · ` : "") + `Бусад өгөгдөл татсан: ${fmtUpd(M.updated)} · картыг дарж дэлгэрэнгүйг харна`;   // R23-2: ханш ба бусад өгөгдлийн татсан цагийг ялгана
   // Ханшийн таамаг: загварын төв утга + магадлал
   const P = (AN?.fx_prob || []), base = FXN.usd;   // R20-1: суурь = нэг ханш
   $("home-fc").innerHTML = P.length ? `<h3 style="font-size:16px;margin-bottom:4px">🔮 Төгрөгийн ханшийн таамаг (1 USD)</h3>
@@ -4198,7 +4236,7 @@ function renderSrcFresh() {
   const M = MACRO || {}, F = AN?.finance || {}, d = v => v == null || v === "" ? "" : String(v);   // огноог текст болгоно (хоосон бол "")
   const u = t => d(t).slice(0, 10);                                                                // татсан огноо: зөвхөн өдөр (УБ цагаар бичигдсэн тул зөв), утсанд богино
   const R = [   // [үзүүлэлт, эх сурвалжийн нэр, албан холбоос, өгөгдлийн хугацаа, шинэчилсэн, очих таб]
-    ["Ханш (1 USD)", "Монголбанк", "https://www.mongolbank.mn/mn/currency-rates", d(M.fx?.date), u(M.updated), "dash"],   // өдрийн албан ханш
+    ["Ханш (1 USD)", "Монголбанк", "https://www.mongolbank.mn/mn/currency-rates", d(AN?.fx_spot?.cross?.date || AN?.fx_spot?.valid_from || M.fx?.date), fxFetched(M) ? fxFetched(M).slice(0, 10) : u(M.updated), "dash"],   // R23-2: өдрийн албан ханш — USD/CNY/EUR/RUB-ийн нэг тогтоосон өдөр, татсан өдөр УБ цагаар
     ["Бодлогын хүү", "Монголбанк · ҮСХ", "https://www.mongolbank.mn", AN?.policy?.since ? d(AN.policy.since) + " шийдвэр" : d(M.policy_rate?.period), u(M.updated), "fin"],   // сүүлийн шийдвэрийн огноо
     ["Инфляц (жилийн)", "ҮСХ (1212.mn)", "https://www.1212.mn", d(M.cpi_yoy?.period), u(M.updated), "prices"],   // ИҮИ сараар
     ["Шатахуун (АИ-92)", "ҮСХ · долоо хоногийн үнэ", "https://www.1212.mn", AN?.fuel?.now_since ? d(AN.fuel.now_since) + " долоо хоног" : d(AN?.fuel?.period), u(AN?.updated), "prices"],   // ҮСХ долоо хоногийн үнэ
@@ -5371,7 +5409,7 @@ const HOW = {
     "Том тоо = сүүлийн утга. Доор нь хэзээний тоо, ▲▼ = өмнөх үеэс өссөн/буурсан. Жижиг цэнхэр шугам = сүүлийн 24 сарын хэлбэр (өнгө нь сайн/муу гэж дүгнэхгүй). Хавтан дээр дарвал холбогдох хэсэг нээгдэнэ.", "", "ℹ️ Эдгээр хавтанг яаж унших вэ?"],   // нүүрний хавтан
   "ch-fx": ["1 ам.доллар хэдэн төгрөг байсныг сарын дунджаар (Монголбанк), 2014 оноос + 12 сарын дараах таамаг.",
     "Цэнхэр шугам = бодит ханш. Шугам дээшилбэл төгрөг <b>сулрав</b> (доллар үнэтэй болов). Баруун захын улаан цэг = 12 сарын дараах төв таамаг, цайвар гурвалжин = боломжит хүрээ. " + TOUCH,
-    "Хүрээ = одоогийн ханш × (1 + (таамаг % ± загварын түүхэн алдаа %) ÷ 100)"],   // ханшийн график
+    `Хүрээ = ${AN?.fx_spot?.base_period || MODEL.as_of ? +String(AN?.fx_spot?.base_period || MODEL.as_of).slice(5) + "-р сарын" : "суурь сарын"} дундаж ханш (${fmt(AN?.fx_spot?.base ?? MODEL.usd_base, 0)}₮) × (1 + (таамаг ${fmt(AN?.fx_spot?.fc_pct_base ?? MODEL.forecast_pct, 1)}% ± алдаа ${fmt(MODEL.rmse_pct, 1)}%) ÷ 100)`],   // R23-4: ханшийн график — суурь нь 11-р сарын дундаж (одоогийн биш)
   "ch-stock": ["Монголын хөрөнгийн биржийн ТОП-20 индекс — 20 том компанийн хувьцааны үнийн нэгдсэн түвшин, сарын хаалтаар (ҮСХ).",
     "Шугам дээш = хувьцааны үнэ ерөнхийдөө өссөн. Индекс нь төгрөгөөр тул доорх томьёогоор доллараар бодит өгөөжийг шалгана. " + TOUCH, ""],   // биржийн график
   "st-chart": ["Улсын нэгдсэн төсвийн жилийн орлого, зарлага (их наяд ₮, зүүн тэнхлэг) ба Засгийн газрын өр ДНБ-ий хэдэн хувь вэ (%, баруун тэнхлэг), 2012 оноос. ҮСХ, Сангийн яам.",
