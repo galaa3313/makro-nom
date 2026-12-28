@@ -3315,6 +3315,96 @@ def mortgage_check(store):                                                     #
     add("PASS", chk, f"«ипотек» шошготой тоо: ялгах үггүй {len(vs)} утга ({', '.join(f'{v:g}' for v in vs)}), ялгах үгтэй {dist}")   # PASS
 
 
+# ---------- 52–53. Мөчлөг 31-ийн уншигчийн олдвор (R31-1, R31-4) ----------
+TM_COUNT_JS = r"""()=>{const vis=e=>{const r=e.getBoundingClientRect();return e.offsetParent!==null&&r.height>0&&r.width>0};   // харагдаж буй эсэх
+  const P=document.getElementById('pane-tender');if(!P)return null;                        // Тендер таб
+  const rows=[...P.querySelectorAll('.tm-r, [data-cust]')].filter(vis).length;              // табд харагдах захиалагчийн мөр
+  const dr=[...document.querySelectorAll('#drill.on .dr-row')].filter(vis).length;          // drill цонхонд харагдах мөр
+  return {rows, dr}}"""                                                       # мөрийн тоо
+TM_MORE_JS = r"""()=>{const m=document.querySelector('#pane-tender #td-map .tm-more');if(!m)return null;   // эхний «+ N захиалагч» холбоос
+  const n=+((m.innerText||'').match(/\+\s*(\d+)\s*захиалагч/)||[])[1]||0;                   // N
+  return {n, txt:(m.innerText||'').trim()}}"""                               # N ба текст
+
+
+async def worker_tmmore(browser, tabs, store):                                 # 52: Тендерийн «+ N захиалагч» холбоос
+    """52. Утсан (390px) дээр Тендер табын `.tm-more`-ийг дарж, өмнө/дараа харагдах захиалагчийн мөрийг тоолно (store['tmm'])."""
+    ctx, page = await new_page(browser, PHONE, "light")                       # утасны хуудас (tm-more зөвхөн < 600px)
+    try:
+        g = next((g for q, g in tabs if q == "tender"), None)                  # tender табын бүлэг
+        if not await goto_tab(page, "tender", g):                              # таб нээгдсэнгүй
+            store["tmm_err"] = "pane-tender нээгдсэнгүй"; return               # дараа нь WARN
+        await page.evaluate("()=>document.getElementById('td-map')?.scrollIntoView()")   # газрын зураг руу гүйлгэнэ (зурагдахыг өдөөнө)
+        await page.wait_for_timeout(500)                                       # зурагдахыг хүлээнэ
+        info = await page.evaluate(TM_MORE_JS)                                 # N ба текст
+        if not info:                                                           # холбоос алга
+            store["tmm_err"] = "#td-map .tm-more олдсонгүй"; return            # дараа нь WARN
+        before = await page.evaluate(TM_COUNT_JS)                              # дарахаас өмнөх мөрийн тоо
+        await page.evaluate("()=>document.querySelector('#pane-tender #td-map .tm-more').click()")   # холбоосыг дарна
+        await page.wait_for_timeout(800)                                       # гүйлгэлт / drill-ийг хүлээнэ
+        after = await page.evaluate(TM_COUNT_JS)                               # дарсны дараах мөрийн тоо
+        store["tmm"] = {**info, "before": before, "after": after}              # хадгална
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["tmm_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def tmmore_check(store):                                                       # 52-р шалгалт
+    """52. «+ N захиалагч · бүгдийг доор харах ›» дарахад N нэмэлт захиалагчийн мөр (табд эсвэл drill-д) харагдах ёстой — үгүй бол WARN (R31-1)."""
+    chk = "52.tmmore"                                                          # шалгалтын нэр
+    d = store.get("tmm")                                                       # ажилчны үр дүн
+    if not d:                                                                  # үр дүнгүй
+        add("WARN", chk, f"Тендерийн «+ N захиалагч» холбоосыг шалгаж чадсангүй ({store.get('tmm_err') or 'pane-tender'}) — R31-1"); return   # WARN
+    b, a, n = d["before"] or {}, d["after"] or {}, d["n"]                      # өмнө, дараа, N
+    nb = (b.get("rows") or 0) + (b.get("dr") or 0)                             # өмнө харагдсан мөр
+    na = (a.get("rows") or 0) + (a.get("dr") or 0)                             # дараа харагдсан мөр (табд + drill)
+    if n and na - nb >= n:                                                     # N-ээс багагүй шинэ мөр гарсан
+        add("PASS", chk, f"«{d['txt'][:40]}» дарахад {na - nb} нэмэлт захиалагчийн мөр харагдав ({nb} → {na}; drill {a.get('dr') or 0})")   # PASS
+    else:                                                                      # шинэ мөр гараагүй / дутуу
+        add("WARN", chk, f"«{d['txt'][:40]}» дарахад {n} захиалагч гарах ёстой, гэтэл харагдах мөр {nb} → {na} (+{na - nb}; drill {a.get('dr') or 0}) — үлдсэн захиалагчид хаана ч харагдахгүй (R31-1, UX дизайнер)")   # WARN
+
+
+FXFC_LEARN_RE = re.compile(r"ханшийн\s+1\s+жилийн\s+таамаг\s*([+−-]?\d+(?:[.,]\d+)?)\s*%")   # Сурах: «ханшийн 1 жилийн таамаг +6.5%»
+FXFC_SIM_RE = re.compile(r"ханшийн\s+загварын\s+таамаг\s*([+−-]?\d+(?:[.,]\d+)?)\s*%")       # Тооцоолуур: «ханшийн загварын таамаг +5.8%»
+FXFC_HOME_RE = re.compile(r"12\s+сарын\s+дараа[\s\S]{0,40}?өнөөдрийн[^\n%]{0,25}?([+−-]\d+(?:[.,]\d+)?)\s*%")   # Нүүр: «12 сарын дараа … өнөөдрийн 3,628₮-өөс +5.8%»
+FXFC_JS = r"""p=>{const e=document.getElementById('pane-'+p);if(!e)return null;   // тухайн pane
+  e.querySelectorAll('details').forEach(d=>d.open=true); return e.innerText}"""   # бүх details нээж текстийг авна
+
+
+async def worker_fxfc(browser, tabs, store):                                   # 53: ханшийн 1 жилийн таамгийн хувь 3 табд
+    """53. home, sim, learn табын текстийг (бүх details нээж) store['fxfc']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    out = {}                                                                   # pane → текст
+    try:
+        for p in ("home", "sim", "learn"):                                     # 3 таб
+            g = next((g for q, g in tabs if q == p), None)                     # табын бүлэг
+            if await goto_tab(page, p, g):                                     # нээгдвэл
+                out[p] = await asyncio.wait_for(page.evaluate(FXFC_JS, p), 5)  # текстийг авна
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["fxfc_err"] = f"{type(e).__name__}: {str(e)[:100]}"              # алдааг хадгална
+    finally:                                                                   # үргэлж
+        store["fxfc"] = out                                                    # олдсоныг хадгална
+        await ctx.close()                                                      # context хаана
+
+
+def fxfc_check(store):                                                         # 53-р шалгалт
+    """53. Сурах табын «ханшийн 1 жилийн таамаг X%» ↔ Тооцоолуур / Нүүрний 12 сарын ханшийн таамгийн % (±0.1) — зөрвөл WARN, хоёуланг нь бичнэ (R31-4)."""
+    chk = "53.fxfc"                                                            # шалгалтын нэр
+    T = store.get("fxfc") or {}                                                # pane → текст
+    num = lambda m: r30f(m.group(1).replace("−", "-")) if m else None          # тааралтаас тоо (− тэмдгийг хөрвүүлнэ)
+    get = lambda p, rg: num(rg.search((T.get(p) or "").replace("\u00a0", " ")))   # pane-ийн текстээс тоо
+    lv = get("learn", FXFC_LEARN_RE)                                           # Сурах табын хувь
+    ref = {k: v for k, v in (("pane-sim", get("sim", FXFC_SIM_RE)), ("home", get("home", FXFC_HOME_RE))) if v is not None}   # харьцуулах хувиуд
+    if lv is None or not ref:                                                  # аль нэг нь олдсонгүй
+        add("WARN", chk, f"ханшийн 1 жилийн таамгийн % олдсонгүй (pane-learn {lv}, бусад {ref or 'алга'}{'; ' + store['fxfc_err'] if store.get('fxfc_err') else ''}) — R31-4-ийг шалгаж чадсангүй"); return   # WARN
+    diff = {k: v for k, v in ref.items() if abs(v - lv) > 0.1}                 # ±0.1-ээс их зөрсөн
+    refs = ", ".join(f"{k} {v:+.1f}%" for k, v in ref.items())                 # харьцуулсан утгууд
+    if diff:                                                                   # зөрүүтэй
+        add("WARN", chk, f"Ханшийн 1 жилийн таамаг 2 янз: pane-learn «{lv:+.1f}%» ↔ {refs} — Сурах таб 11 сарын дунджаас, бусад нь өнөөдрийн ханшаас бодсон байж магадгүй; нэг суурь болгох (R31-4)")   # WARN
+    else:                                                                      # таарсан
+        add("PASS", chk, f"Ханшийн 1 жилийн таамаг pane-learn {lv:+.1f}% = {refs} (±0.1)")   # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -3474,11 +3564,15 @@ def data_invariants():
     O = ((A.get("demo") or {}).get("outlook")) or {}
     act = (O.get("actual") or {}).get("old"); prj = (O.get("old") or {}).get("2025")
     if act and prj and abs(prj / act - 1) > 0.05:
-        bad.append(("WARN", f"demo.outlook.old[2025]={prj:,} (ҮСХ төсөөлөл) ≠ бодит пирамид {act:,} — дэлгэцэнд «төсөөллийн суурь» гэж шошголох (docs/qa_findings.md)"))
+        lbl = str(O.get("old_label") or "")                                  # өгөгдлийн инженерийн шошго («төсөөллийн суурь …»)
+        if re.search(r"төсөөл", lbl):                                        # шошго нь төсөөллийн суурь гэдгийг хэлж байвал зөрүү үнэн, шударга
+            ok += 1                                                          # PASS-д тоолно
+        else:                                                                # шошгогүй → уншигч 2 өөр тоог ялгахгүй
+            bad.append(("WARN", f"demo.outlook.old[2025]={prj:,} (ҮСХ төсөөлөл) ≠ бодит пирамид {act:,} ({100 * (prj / act - 1):+.1f}%) — demo.outlook.old_label («төсөөллийн суурь» шошго) алга (docs/qa_findings.md)"))   # WARN
     for lvl, m in bad:
         add(lvl, "16.data", m)
     if not any(l == "FAIL" for l, _ in bad):
-        add("PASS", "16.data", f"analysis.json дотоод уялдаа: {ok} шалгалт OK (ханшийн суурь, хадгаламж, импортын хувь, төсвийн эх сурвалж)")
+        add("PASS", "16.data", f"analysis.json дотоод уялдаа: {ok} шалгалт OK (ханшийн суурь, хадгаламж, импортын хувь, төсвийн эх сурвалж, ахмадын төсөөллийн шошго)")
 
 
 # ---------- 15.links. Аюултай / https биш холбоос (хуудас + data/*.json) ----------
@@ -3780,6 +3874,8 @@ async def main():
             worker_statebal(browser, tabs, store),                           # 44: Нүүр «🏛 Төр» drill-ийн тэнцлийн томьёо
             worker_fcsame(browser, tabs, store),                             # 46: судлаачийн байрны цуваа ↔ Байр табын таамаг
             worker_r30(browser, tabs, store),                                # 49 + 50: Төр табын 2027 бүтэц, 2026 алдагдлын блок
+            worker_tmmore(browser, tabs, store),                             # 52: Тендерийн «+ N захиалагч» дарахад мөр нэмэгдэх
+            worker_fxfc(browser, tabs, store),                               # 53: ханшийн 1 жилийн таамаг Сурах ↔ Тооцоолуур/Нүүр
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -3845,6 +3941,8 @@ async def main():
     structpct_check(store)                                                   # 49-р шалгалт: 2027 бүтцийн хувь бүр өөрийн хуваагчтай
     deficit2026_check(store)                                                 # 50-р шалгалт: 2026 оны 2 алдагдал шошготой
     mortgage_check(store)                                                    # 51-р шалгалт: «ипотек» гэж шошголсон 2 өөр тоо
+    tmmore_check(store)                                                      # 52-р шалгалт: «+ N захиалагч» дарахад N мөр харагдах
+    fxfc_check(store)                                                        # 53-р шалгалт: ханшийн таамгийн % 3 табд ижил
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
