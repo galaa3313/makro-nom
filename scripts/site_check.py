@@ -1936,7 +1936,7 @@ def lenders_check():                                                           #
     except Exception as e:                                                     # уншиж чадсангүй
         add("WARN", chk, f"officials_public.json уншсангүй: {type(e).__name__}"); hits, nf = None, 0   # WARN
     if hits:                                                                   # хувь хүний нэр олдсон
-        ex = "; ".join(f"id{i} {yr}: «{p[:40]}»" for i, yr, p in hits[:3])     # жишээ (≤3)
+        ex = "; ".join(f"id{i} {yr}" for i, yr, _ in hits[:3])                 # жишээ (≤3) — М1: нэрийг хэвлэхгүй, зөвхөн id/он
         add("FAIL", chk, f"officials_public.json зээлдүүлэгчид хувь хүний нэр {len(hits)} газар (дүрэм 4) — {ex}")   # FAIL
     elif hits is not None:                                                     # цэвэр
         add("PASS" if nf else "WARN", chk, f"officials_public.json: {nf} зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр 0" if nf else "officials_public.json-д lenders талбар олдсонгүй (hook)")   # PASS / WARN
@@ -1946,6 +1946,49 @@ def lenders_check():                                                           #
         rh = []                                                                # алгасна
     if rh:                                                                     # түүхий файлд нэр байна
         add("WARN", chk, f"аюулгүй байдал: түүхий data/officials.json (нийтэд нээлттэй) зээлдүүлэгчид хувь хүний нэр {len(rh)} газар — Galaa-гийн шийдвэр хүлээгдэж байна")   # WARN
+    lenders_html_check(chk)                                                    # М1: HTML-д шингэсэн өгөгдлийг мөн шалгана
+
+
+def lnd_strings(v):                                                            # JSON утгаас бүх мөрийг гаргагч
+    """dict / list / str утгаас бүх текстийг жагсаалт болгоно (null → хоосон)."""
+    if isinstance(v, str):                                                     # мөр
+        return [v]                                                             # шууд буцаана
+    if isinstance(v, dict):                                                    # толь
+        return [s for x in v.values() for s in lnd_strings(x)]                 # утга бүрээс
+    if isinstance(v, list):                                                    # жагсаалт
+        return [s for x in v for s in lnd_strings(x)]                          # элемент бүрээс
+    return []                                                                  # тоо / null → алга
+
+
+LND_HTML_KEY_RE = re.compile(r'"(?:lender|creditor|loan_from)\w*"\s*:\s*', re.I)   # HTML-д шингэсэн JSON-ийн зээлдүүлэгчийн түлхүүр
+
+
+def lenders_html_check(chk):                                                   # 29-р шалгалтын М1 өргөтгөл
+    """29 (М1). index.html (сайт) ба dashboard.html-д шингэсэн JSON-ийн lender/creditor талбараас «Б.Нэр» хайна — зөвхөн тоог мэдээлнэ, нэрийг хэзээ ч хэвлэхгүй."""
+    dec = json.JSONDecoder()                                                   # JSON задлагч (байрлалаас уншина)
+    base = os.path.dirname(os.path.abspath(HTML_PATH))                         # бүтээгдсэн файлын хавтас
+    for fn, lvl in (("index.html", "FAIL"), ("dashboard.html", "WARN")):       # сайт → FAIL, туслах хуулбар → WARN
+        path = HTML_PATH if fn == "index.html" else os.path.join(base, fn)     # файлын зам
+        try:                                                                   # уншина
+            h = open(path, encoding="utf-8").read()                            # HTML текст
+        except Exception:                                                      # файл алга
+            continue                                                           # алгасна
+        nf, nh = 0, 0                                                          # шалгасан талбар, олдсон нэр
+        for m in LND_HTML_KEY_RE.finditer(h):                                  # түлхүүр бүр
+            try:                                                               # утгыг JSON-оор уншина
+                v, _ = dec.raw_decode(h, m.end())                              # утга
+            except ValueError:                                                 # JS код (JSON биш)
+                continue                                                       # алгасна
+            ss = lnd_strings(v)                                                # текстүүд
+            if not ss:                                                         # null / тоо
+                continue                                                       # алгасна
+            nf += 1                                                            # тоолно
+            nh += sum(1 for s in ss for part in re.split(r"[,;]", s)           # таслалаар хэсэглэж
+                      if LND_NAME_RE.search(part) and not LND_ORG_RE.search(part))   # хувь хүний нэр, байгууллага биш
+        if nh:                                                                 # нэр олдсон
+            add(lvl, chk, f"{fn}-д шингэсэн өгөгдөл: {nf} зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр {nh} газар (дүрэм 4; нэрийг хэвлэхгүй — М1)")   # FAIL / WARN
+        else:                                                                  # цэвэр
+            add("PASS", chk, f"{fn}-д шингэсэн өгөгдөл: {nf} зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр 0 (М1)")   # PASS
 
 
 # ---------- 30. Нүүр табын USD ханш ба огноо ----------
@@ -3405,6 +3448,129 @@ def fxfc_check(store):                                                         #
         add("PASS", chk, f"Ханшийн 1 жилийн таамаг pane-learn {lv:+.1f}% = {refs} (±0.1)")   # PASS
 
 
+# ---------- 54–55. Бодит хүү нэг утгатай, татаасын ангиллын нийлбэр ----------
+RR_RE = re.compile(r"[Бб]одит\s+хүү")                                          # «Бодит хүү» / «бодит хүү»
+RR_NUM = r"([+−-]?\d+(?:[.,]\d+)?)\s*%"                                         # «−1.5%» хэлбэрийн хувь
+RR_NUM_RE = re.compile(RR_NUM)                                                 # хөрвүүлсэн хэв маяг
+RR_JS = r"""p=>{const e=document.getElementById('pane-'+p);if(!e)return null;   // тухайн pane
+  e.querySelectorAll('details').forEach(d=>d.open=true);                        // бүх details нээнэ
+  const t=document.querySelector('.tab[data-p="'+p+'"]');                       // табын товч (нэрийг авах)
+  return {name:t?t.innerText.trim():p, text:e.innerText}}"""                   # табын нэр + текст
+
+
+def rr_values(t):                                                              # текстээс бодит хүүний утгуудыг олно
+    """«Бодит хүү … = X%» (томьёоны эцсийн утга), «Бодит хүү X%» эсвэл «Бодит хүү\\nX%» (хавтан) хэлбэрийг уншина; тоогүй дурдлагыг алгасна."""
+    out = []                                                                   # [(утга, контекст)]
+    t = (t or "").replace("\u00a0", " ")                                       # тасрахгүй зайг энгийн болгоно
+    for m in RR_RE.finditer(t):                                                # дурдлага бүр
+        line, _, nxt = t[m.end():m.end() + 500].partition("\n")                # тухайн мөрийн үлдсэн хэсэг, дараагийн мөрүүд
+        if not line.strip():                                                   # шошго ганцаараа (хавтан) → дараагийн мөр
+            mm = re.fullmatch(RR_NUM, nxt.split("\n", 1)[0].strip())           # дараагийн мөр зөвхөн хувь уу
+            if mm:                                                             # тийм бол
+                out.append((r30f(mm.group(1).replace("−", "-")), "Бодит хүү " + mm.group(0)))   # утга
+            continue                                                           # дараагийн дурдлага
+        seg = re.split(r"→|\.\s|;", line)[0]                                   # өгүүлбэрийн эхний хэсэг (→ / «. »-ээр таслана)
+        if "=" in seg:                                                         # томьёо → сүүлийн «=»-ийн дараах утга
+            mm = RR_NUM_RE.search(seg.rsplit("=", 1)[1])                       # эцсийн утга
+        else:                                                                  # томьёогүй → шууд дараах тоо
+            mm = re.match(r"[\s:(]*" + RR_NUM, seg)                            # «Бодит хүү −1.5%» / «Бодит хүү: −1.5%»
+        if mm:                                                                 # тоо олдсон
+            out.append((r30f(mm.group(1).replace("−", "-")), re.sub(r"\s+", " ", (m.group(0) + seg)[:90]).strip()))   # утга + контекст
+    return [(v, c) for v, c in out if v is not None]                           # тоо болсон утгууд
+
+
+async def worker_realrate(browser, tabs, store):                               # 54: бүх табаас «Бодит хүү» текстийг цуглуулна
+    """54. Компьютер, цайвар горимоор таб бүрийг нээж (бүх details нээлттэй) текстийг store['rr']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    out = {}                                                                   # pane → {name, text}
+    try:
+        for p, g in tabs:                                                      # таб бүр
+            if p in CODE_PANES:                                                # код/баримтын табыг алгасна
+                continue                                                       # алгасна
+            if await goto_tab(page, p, g):                                     # нээгдвэл
+                out[p] = await asyncio.wait_for(page.evaluate(RR_JS, p), 5)    # нэр + текст
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["rr_err"] = f"{type(e).__name__}: {str(e)[:100]}"                # алдааг хадгална
+    finally:                                                                   # үргэлж
+        store["rr"] = out                                                      # олдсоныг хадгална
+        await ctx.close()                                                      # context хаана
+
+
+def realrate_check(store):                                                     # 54-р шалгалт
+    """54. «Бодит хүү … X%» бүх табд нэг утгатай (0.1-ээр бөөрөнхийлсөн) байх ёстой — 2+ утга бол FAIL (pane + утга); нэг ч олдохгүй бол WARN."""
+    chk = "54.realrate"                                                        # шалгалтын нэр
+    R = store.get("rr") or {}                                                  # pane → {name, text}
+    found = {}                                                                 # утга → [(pane, нэр, контекст)]
+    for p, d in R.items():                                                     # pane бүр
+        for v, c in rr_values((d or {}).get("text")):                         # олдсон утга бүр
+            found.setdefault(round(v, 1), []).append((p, (d or {}).get("name") or p, c))   # утгаар бүлэглэнэ
+    if not found:                                                              # нэг ч олдсонгүй
+        add("WARN", chk, f"«Бодит хүү … X%» {len(R)} табаас олдсонгүй{'; ' + store['rr_err'] if store.get('rr_err') else ''} — шалгаж чадсангүй"); return   # WARN
+    fv = lambda v: f"{v:+.1f}%".replace("-", "−")                              # «−1.5%» хэлбэр
+    if len(found) > 1:                                                         # 2+ өөр утга
+        parts = [f"{fv(v)}: " + " · ".join(sorted({f'{n} (pane-{p})' for p, n, _ in L})) + f" — «{L[0][2][:70]}»" for v, L in sorted(found.items())]   # утга бүрийн табууд + жишээ
+        add("FAIL", chk, f"Бодит хүү {len(found)} өөр утгатай: " + " | ".join(parts) + " — нэг тодорхойлолт (бодлогын хүү − инфляц эсвэл хадгаламжийн хүү − инфляц) сонгож бүх табд ижил болгох (UX дизайнер)")   # FAIL
+    else:                                                                      # нэг утга
+        v, L = next(iter(found.items()))                                       # цорын ганц утга
+        add("PASS", chk, f"Бодит хүү {len(L)} газар ({' · '.join(sorted({n for _, n, _ in L}))}) бүгд {fv(v)}")   # PASS
+
+
+SUB_JS = r"""()=>{const P=document.getElementById('pane-bx');if(!P)return null;   // Төсвийн өгөгдөл pane
+  const num=s=>{s=(s||'').replace(/−/g,'-').replace(/,/g,'').match(/-?\d+(?:\.\d+)?/);return s?+s[0]:null};   // «1,234.5 тэрбум ₮» → тоо
+  const dec=s=>{const m=(s||'').match(/\.(\d+)/);return m?m[1].length:0};      // аравтын оронгийн тоо (бөөрөнхийллийн алдаа)
+  const k=[...P.querySelectorAll('#bx-kpi .kpi')].find(x=>/Улсын төсвийн татаас/.test(x.querySelector('.k')?.innerText||''));   // нийт татаасын KPI
+  const tot=k?k.querySelector('.v').innerText.trim():null;                     // харагдах нийт
+  const kl=[...P.querySelectorAll('#bx-kpi .kpi')].find(x=>/Орон нутгийн төсвийн татаас/.test(x.querySelector('.k')?.innerText||''));   // орон нутгийн татаасын KPI
+  const loc=kl?kl.querySelector('.v').innerText.trim():null;                   // харагдах орон нутгийн дүн
+  const rows=[...P.querySelectorAll('#bx-catc rect.bx-hit')].map(r=>{const nm=r.nextElementSibling, vt=nm?.nextElementSibling?.nextElementSibling;   // мөр: нэр, багана, тоо
+    return {n:r.getAttribute('aria-label')||nm?.textContent||'', txt:(vt?.textContent||'').trim()}});   // бүтэн нэр + харагдах тоо
+  const h=P.querySelector('#bx-catc')?.closest('.card')?.querySelector('h3')?.innerText||'';   // картын гарчиг (он)
+  return {tot, totV:num(tot), totD:dec(tot), loc, locV:num(loc), locD:dec(loc), head:h, rows:rows.map(r=>({...r, v:num(r.txt), d:dec(r.txt)}))}}"""   # үр дүн
+
+
+async def worker_subsidy(browser, tabs, store):                                # 55: Төсвийн өгөгдөл → 💸 Татаас
+    """55. «📊 Төсвийн өгөгдөл» табыг нээж «💸 Татаас» хэсгийг дарж, ангиллын мөрүүд ба нийт KPI-г store['sub']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "bx"), None)                      # bx табын бүлэг
+        if not await goto_tab(page, "bx", g):                                  # таб нээгдсэнгүй
+            store["sub_err"] = "pane-bx нээгдсэнгүй"; return                   # дараа нь WARN
+        btn = '#pane-bx [data-view="sub"]'                                     # «💸 Татаас» товч
+        await page.wait_for_selector(btn, timeout=8000)                        # судлаач зурагдахыг хүлээнэ
+        await page.click(btn)                                                  # Татаас хэсгийг нээнэ
+        await page.wait_for_selector("#pane-bx #bx-catc svg, #pane-bx #bx-catc .sub", timeout=8000)   # ангиллын график эсвэл «⚠ мөр алга»
+        await page.wait_for_timeout(300)                                       # KPI зурагдахыг хүлээнэ
+        store["sub"] = await asyncio.wait_for(page.evaluate(SUB_JS), 5)        # мөрүүд + нийт
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["sub_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def subsidy_check(store):                                                      # 55-р шалгалт
+    """55. Татаас хэсгийн «🏷 Ангиллаар» мөрүүдийн нийлбэр ≈ «Улсын төсвийн татаас» KPI (0.5 тэрбум ₮ + харагдах тооны бөөрөнхийлөл) — үгүй бол WARN; «Нийгмийн даатгал» мөр алга бол WARN."""
+    chk = "55.subsidy_sum"                                                     # шалгалтын нэр
+    d = store.get("sub")                                                       # ажилчны үр дүн
+    if not d or not d.get("rows") or d.get("totV") is None:                    # мөр эсвэл нийт алга
+        add("WARN", chk, f"Татаас хэсгийн ангиллын мөр / нийт олдсонгүй ({store.get('sub_err') or ('нийт ' + str((d or {}).get('tot')) + ', мөр ' + str(len((d or {}).get('rows') or [])))})"); return   # WARN
+    rows = [r for r in d["rows"] if r.get("v") is not None]                    # тоотой мөрүүд
+    sm, tot = sum(r["v"] for r in rows), d["totV"]                             # мөрийн нийлбэр, харагдах нийт
+    slack = sum(0.5 * 10 ** -r["d"] for r in rows) + 0.5 * 10 ** -d["totD"]    # харагдах тоонуудын бөөрөнхийллийн дээд алдаа
+    gap = sm - tot                                                             # зөрүү
+    yr = re.sub(r"^.*—\s*", "", d.get("head") or "").strip()                   # картын гарчгаас он
+    fs = lambda x: f"{x:+,.1f}".replace("-", "−")                              # «−3.2» хэлбэр
+    if abs(gap) > 0.5 + slack:                                                 # 0.5 тэрбумаас (+ бөөрөнхийлөл) их зөрсөн
+        lv = d.get("locV")                                                     # орон нутгийн KPI (байвал)
+        both = lv is not None and abs(sm - tot - lv) <= 0.5 + slack + 0.5 * 10 ** -(d.get("locD") or 0)   # улсын + орон нутгийн нийттэй таарах уу
+        hint = (f"мөрүүд = улсын {d['tot']} + орон нутгийн {d['loc']} (орон нутгийн мөр орсон) — картын гарчигт «улсын + орон нутгийн» гэж бичих эсвэл KPI-д нийт дүнг харуулах" if both
+                else "ангиллын мөрт задлаагүй / давхар дүн орсон эсвэл дутуу байж магадгүй")   # зөрүүний тайлбар
+        add("WARN", chk, f"Татаас {yr}: {len(rows)} ангиллын мөрийн нийлбэр {sm:,.1f} ≠ «Улсын төсвийн татаас» {d['tot']} (зөрүү {fs(gap)} тэрбум ₮; хүлцэл 0.5 + бөөрөнхийлөл {slack:.2f}) — {hint}")   # WARN
+    else:                                                                      # таарсан
+        add("PASS", chk, f"Татаас {yr}: {len(rows)} ангиллын мөрийн нийлбэр {sm:,.1f} = нийт {d['tot']} (зөрүү {fs(gap)}, хүлцэл 0.5 + {slack:.2f})")   # PASS
+    if not any(re.search(r"Нийгмийн\s+даатгал", r.get("n") or "") for r in d["rows"]):   # НДС-гийн мөр алга
+        add("WARN", chk, f"Татаас {yr}: ангиллын мөрүүдэд «Нийгмийн даатгал» алга ({', '.join((r.get('n') or '')[:20] for r in d['rows'][:6])}…) — НДС-д өгсөн татаас нийтэд орсон бол тусад нь харуулах")   # WARN
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -3876,6 +4042,8 @@ async def main():
             worker_r30(browser, tabs, store),                                # 49 + 50: Төр табын 2027 бүтэц, 2026 алдагдлын блок
             worker_tmmore(browser, tabs, store),                             # 52: Тендерийн «+ N захиалагч» дарахад мөр нэмэгдэх
             worker_fxfc(browser, tabs, store),                               # 53: ханшийн 1 жилийн таамаг Сурах ↔ Тооцоолуур/Нүүр
+            worker_realrate(browser, tabs, store),                           # 54: «Бодит хүү» бүх табд нэг утга
+            worker_subsidy(browser, tabs, store),                            # 55: Татаасын ангиллын нийлбэр ↔ нийт
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -3943,6 +4111,8 @@ async def main():
     mortgage_check(store)                                                    # 51-р шалгалт: «ипотек» гэж шошголсон 2 өөр тоо
     tmmore_check(store)                                                      # 52-р шалгалт: «+ N захиалагч» дарахад N мөр харагдах
     fxfc_check(store)                                                        # 53-р шалгалт: ханшийн таамгийн % 3 табд ижил
+    realrate_check(store)                                                    # 54-р шалгалт: бодит хүү бүх табд нэг утга
+    subsidy_check(store)                                                     # 55-р шалгалт: татаасын ангиллын нийлбэр = нийт
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

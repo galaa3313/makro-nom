@@ -44,6 +44,7 @@
     type: "", lvl: "", cat: "", payer: "",                                    // татаасын шүүлтүүр: төрөл, түвшин, ангилал, төлөгч
     aimag: "", metric: "exp",                                                 // аймгийн шүүлтүүр ба хэмжүүр
     sort: {k: "v", d: -1}, page: 0,                                           // хүснэгтийн эрэмбэ, хуудас
+    tyAll: false,                                                             // R32-1: «Хүлээн авагчид» хүснэгт — false = зөвхөн гол он, true = сонгосон бүх он
   };
   const PER = 15;                                                             // хүснэгтийн нэг хуудасны мөр
   let BX = null, BXP = null;                                                  // data/bx.json (аймаг, сан) — хэрэгтэй үед л татна
@@ -132,6 +133,39 @@
     return out;                                                               // бүх мөр
   }
   const SUBROWS = subRows();                                                  // нэг л удаа бэлдэнэ
+  // R32-1: албан нийт = нэрлэгдсэн мөрүүд + нэрлэгдээгүй үлдэгдэл + тайлбаргүй зөрүү (тоо зохиохгүй — бүгд SR-ээс)
+  function subRest(fy, lvl = "") {                                            // fy оны нэрлэгдээгүй хэсгүүд ба нийт (lvl: nat/loc/бүгд)
+    const Q = SR.years?.[fy]; if (!Q) return null;                            // он алга бол хоосон
+    const rr = SUBROWS.filter(r => r.y === fy && !r.sub);                     // гол оны нэрлэгдсэн мөрүүд
+    const sm = f => rr.filter(f).reduce((a, r) => a + (r.v || 0), 0);         // нөхцөлтэй нийлбэр
+    const rest = []; let tot = 0, has = false;                                // үлдэгдэл мөрүүд, нийт
+    if (lvl !== "loc" && Q.total != null) {                                   // улсын төсөв
+      tot += Q.total; has = true;                                             // улсын албан нийт
+      const left = Q.total - sm(r => r.lvl === "nat"); let shown = 0;         // нэрлэгдээгүй нийт ба харуулсан хэсэг
+      if (Q.unitemized_state > .05) { rest.push({k: "_us", n: "Нэргүй (төр)", full: "Нэрлээгүй — улсын төсвөөс төрийн өмчит байгууллагад", v: Q.unitemized_state}); shown += Q.unitemized_state; }   // төрийн өмчит үлдэгдэл
+      if (Q.unitemized_private > .05) { rest.push({k: "_up", n: "Нэргүй (хувийн)", full: "Нэрлээгүй — улсын төсвөөс хувийн хэвшилд", v: Q.unitemized_private}); shown += Q.unitemized_private; }   // хувийн үлдэгдэл
+      if (Q.unitemized_state == null && Q.unitemized_private == null && left > .05) { rest.push({k: "_nat", n: "Нэргүй (улсын)", full: "Нэрлээгүй — улсын төсөв (төр/хувь задлаагүй)", v: left}); shown += left; }   // төр/хувь задлаагүй он
+      const gap = left - shown;                                               // үлдсэн нь = мөрүүд нийтээс их (хасах) хэсэг
+      if (Math.abs(gap) > .05) rest.gapN = {k: "_gap", n: "Тайлбаргүй зөрүү ⚠", full: "Тайлбаргүй зөрүү ⚠ (улсын төсөв)", v: gap, gap: 1};   // зөрүүг нуухгүй (хамгийн сүүлд нэмнэ)
+    }
+    if (lvl !== "nat" && Q.local?.total != null) {                            // орон нутгийн төсөв
+      tot += Q.local.total; has = true;                                       // орон нутгийн албан нийт
+      const left = Q.local.total - sm(r => r.lvl === "loc");                  // нэрлэгдээгүй
+      if (left > .05) rest.push({k: "_loc", n: "Нэргүй (орон нутаг)", full: "Нэрлээгүй — орон нутгийн төсвийн татаас", v: left});   // үлдэгдэл
+      else if (left < -.05) rest.push({k: "_gapl", n: "Зөрүү (орон нутаг) ⚠", full: "Тайлбаргүй зөрүү ⚠ (орон нутгийн төсөв)", v: left, gap: 1});   // мөрүүд нийтээс их
+    }
+    if (rest.gapN) rest.push(rest.gapN);                                      // тайлбаргүй зөрүүг жагсаалтын төгсгөлд
+    return has ? {rest, tot, nat: lvl !== "loc" ? Q.total : null, loc: lvl !== "nat" ? Q.local?.total ?? null : null, note: Q.gap_note || ""} : null;   // үр дүн
+  }
+  function sumLine(parts, R) {                                                // «A + B + … = Нийт» мөр (.formula)
+    const s = parts.reduce((a, p) => a + Math.round(p.v * 10) / 10, 0);       // харуулсан (бөөрөнхийлсөн) тоонуудын нийлбэр
+    const tx = parts.map((p, i) => `${i ? (p.v < 0 ? " − " : " + ") : (p.v < 0 ? "−" : "")}${E(p.n)} ${F(Math.abs(p.v), 1)}`).join("");   // гишүүд
+    const by = [R.nat != null && `улсын ${F(R.nat, 1)}`, R.loc != null && `орон нутгийн ${F(R.loc, 1)}`].filter(Boolean).join(" + ");   // нийтийн бүрэлдэхүүн
+    const rd = Math.abs(s - R.tot) >= .05 ? ` (бөөрөнхийлөлтөөс ${F(s - R.tot, 1)} зөрнө)` : "";   // бөөрөнхийлөлтийн зөрүү
+    return `<p class="formula">${tx} = <b>Нийт ${F(R.tot, 1)}</b>${by.includes("+") ? ` (${by})` : ""}${rd}</p>` +   // томьёо
+      (parts.some(p => p.gap) && R.note ? `<p class="fnote">⚠ ${E(R.note)}</p>` : "");   // зөрүү байвал тайлбар
+  }
+  const restBar = (r, o = {}) => ({...r, lab: F(r.v, Math.abs(r.v) >= 100 ? 0 : 1), c: r.gap ? "var(--warn)" : OTH, tip: `<b>${E(r.full || r.n)}</b><br>${TN(r.v)}<br>${r.gap ? "Албан нийт дүнгээс нэрлэгдсэн мөрүүд их гарсан хэсэг — эх сурвалж тайлбарлаагүй" : "Эх сурвалж хүлээн авагчаар нэрлээгүй хэсэг (албан нийт − нэрлэгдсэн)"}`, ...o});   // саарал/шар мөр (o = tooltip г.м. солих)
   const regOfPayer = p => PAY2REG[p] || (BX?.regions || []).find(r => r.n === p)?.id || "";   // төлөгч → аймгийн ID
   const regName = id => id === "Total" ? "Улсын дүн" : (BX?.regions || []).find(r => r.id === id)?.n || id;   // аймгийн ID → монгол нэр
 
@@ -342,7 +376,7 @@
     on("bx-cat2", x => { if (x) S.path = S.path.concat(x); else S.path = S.path.slice(0, -1); });   // мод: доош/дээш
     const q = document.getElementById("bx-q"); let t;                         // хайлт
     if (q) q.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.q = q.value.trim(); S.page = 0; const pos = q.selectionStart; render(); const q2 = document.getElementById("bx-q"); if (q2) { q2.focus(); q2.setSelectionRange(pos, pos); } }, 300); };   // бичиж дуусахад шүүнэ, курсор хадгална
-    const c = document.getElementById("bx-clr"); if (c) c.onclick = () => { Object.assign(S, {years: new Set(YEARS), fy: LASTFULL, path: [], q: "", type: "", lvl: "", cat: "", payer: "", aimag: "", page: 0}); render(); };   // бүгдийг цэвэрлэх
+    const c = document.getElementById("bx-clr"); if (c) c.onclick = () => { Object.assign(S, {years: new Set(YEARS), fy: LASTFULL, path: [], q: "", type: "", lvl: "", cat: "", payer: "", aimag: "", page: 0, tyAll: false}); render(); };   // бүгдийг цэвэрлэх (R32-1: хүснэгт гол он руу)
   }
   const card = (id, h, sub = "") => `<div class="card"><h3>${h}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}<div id="${id}"></div></div>`;   // графикийн карт
   const dlBtns = () => `<div class="bx-dl"><button class="btn" data-dl="xlsx">⬇ Excel (энэ хүснэгт)</button><button class="btn" data-dl="csv">⬇ CSV (энэ хүснэгт)</button><button class="btn" data-dl="full-xlsx">⬇ Excel (бүх өгөгдөл)</button><button class="btn" data-dl="full-csv">⬇ CSV (бүх өгөгдөл)</button></div>`;   // татах товчнууд
@@ -428,7 +462,7 @@
   function subFilt(r, skip = "") {                                            // татаасын мөр шүүлтүүрт тохирох уу (skip = энэ шүүлтүүрийг алгасна — cross-filter)
     if (!S.years.has(r.y)) return false;                                      // он
     if (skip !== "lvl" && S.lvl && r.lvl !== S.lvl) return false;             // түвшин
-    if (skip !== "type" && S.type && r.type !== S.type) return false;         // төрөл
+    if (skip !== "type" && S.type && r.type !== S.type && !(S.type === "state" && r.type === "fund")) return false;   // төрөл (R32-1: «Төрийн өмчит» = ЭЗА 2121 тул НДС-ийг багтаана)
     if (skip !== "cat" && S.cat && r.cat !== S.cat) return false;             // ангилал
     if (skip !== "payer" && S.payer && r.payer !== S.payer) return false;     // төлөгч
     if (skip !== "aimag" && S.aimag && (r.lvl !== "loc" || regOfPayer(r.payer) !== S.aimag)) return false;   // аймаг (зөвхөн орон нутгийн төлөгч)
@@ -440,19 +474,24 @@
     const yrs = [...S.years].sort(), fy = S.fy, Y = SR.years?.[fy];           // онууд, гол он, тухайн оны өгөгдөл
     const anyF = S.type || S.lvl || S.cat || S.payer || S.aimag || S.q;       // нарийн шүүлтүүр байна уу
     v.insertAdjacentHTML("beforeend", `<div class="card"><div class="kpis" id="bx-kpi"></div><p class="fnote" id="bx-ksrc"></p></div>
-      <div class="bx-2">${card("bx-st", "📅 Татаас он бүрээр (албан дүн)", "Хэсэг дээр дарвал тэр төрлөөр шүүнэ; оныг дарвал гол он болно.")}${card("bx-catc", "🏷 Ангиллаар — " + YL(fy), "Тэрбум ₮ · нэрлэгдсэн мөрүүдийн нийлбэр. Дарвал шүүнэ.")}</div>
+      <div class="bx-2">${card("bx-st", "📅 Татаас он бүрээр (албан дүн)", "Хэсэг дээр дарвал тэр төрлөөр шүүнэ; оныг дарвал гол он болно.")}${card("bx-catc", "🏷 Ангиллаар — " + YL(fy), "Тэрбум ₮ · улсын + орон нутгийн татаас. Саарал «Нэргүй» мөр = эх сурвалж хүлээн авагчаар нэрлээгүй хэсэг; шар = тайлбаргүй зөрүү. Өнгөт мөр дээр дарвал шүүнэ.")}</div>
       <div class="bx-2">${card("bx-payc", "🏛 Хэн олгосон (яам / аймаг) — " + YL(fy), "Тэрбум ₮ · дарвал шүүнэ.")}${card("bx-aimc", "🗺 Орон нутгийн татаас аймгаар — " + YL(fy), "Шилэн дансны 5 сая ₮+ гүйлгээ. Дарвал шүүнэ.")}</div>
-      <div class="card"><h3>📋 Хүлээн авагчид</h3><p class="sub">«Хөтөлбөр» = Сангийн яамны тайлангийн албан дүн; «Хүлээн авагч» = Шилэн дансаар хэнд очсон. Нэр дээр дарвал тэр байгууллагын төрөөс авсан бүх төлбөр нээгдэнэ.</p><div id="bx-tb"></div>${dlBtns()}</div>`);   // бүтэц
+      <div class="card"><h3>📋 Хүлээн авагчид</h3><p class="sub">«Хөтөлбөр» = Сангийн яамны тайлангийн албан дүн; «Хүлээн авагч» = Шилэн дансаар хэнд очсон. Нэр дээр дарвал тэр байгууллагын төрөөс авсан бүх төлбөр нээгдэнэ.</p><div class="bx-yr" id="bx-tby"><button class="chip${S.tyAll ? "" : " on"}" aria-pressed="${!S.tyAll}" data-tya="0">Зөвхөн ${YL(fy)}</button><button class="chip${S.tyAll ? " on" : ""}" aria-pressed="${!!S.tyAll}" data-tya="1">Сонгосон бүх он (${yrs.length})</button></div><div id="bx-tb"></div>${dlBtns()}</div>`);   // бүтэц
     wireDl(v);                                                                // татах
     // KPI: албан дүн (шүүлтүүргүй) эсвэл нэрлэгдсэн мөрийн нийлбэр (шүүлттэй)
     const k = document.getElementById("bx-kpi"), py = String(+fy - 1), P = SR.years?.[py];   // KPI сав, өмнөх он
     const named = SUBROWS.filter(r => r.y === fy && !r.sub && subFilt(r));    // гол оны нэрлэгдсэн мөр (хөтөлбөр + орон нутаг)
+    const natR = SUBROWS.filter(r => r.y === fy && !r.sub && r.lvl === "nat"), vs = f => natR.filter(f).reduce((a, r) => a + (r.v || 0), 0);   // R32-1: улсын мөрүүд, нөхцөлтэй нийлбэр
+    const fundV = vs(r => r.type === "fund");                                 // R32-1: Нийгмийн даатгалын санд (НДС)
     if (!Y) k.innerHTML = `<div class="box bx-warn">⚠ ${E(fy)} оны татаасын задаргаа: ${E(SR.missing?.[fy] || "олдоогүй")}</div>`;   // он алга
     else if (!anyF) k.innerHTML = kpi(`Улсын төсвийн татаас · ${YL(fy)}`, TN(Y.total), P?.total ? yoyTxt(100 * (Y.total / P.total - 1), `${py} оноос (${TN(P.total)})`) : "өмнөх оны тоо алга") +   // нийт
-      kpi("Төрийн өмчит байгууллагад", TN(Y.state), Y.state != null && Y.total ? PC(100 * Y.state / Y.total) + " · ЭЗА 2121" : "задаргаа алга") +   // төр
+      kpi("Төрийн өмчит байгууллагад", TN(Y.state), (Y.state != null && Y.total ? PC(100 * Y.state / Y.total) + " · ЭЗА 2121" : "задаргаа алга") + (fundV ? ` · үүнээс НДС ${TN(fundV)}` : "")) +   // төр (R32-1: үүнээс Нийгмийн даатгалын сан)
       kpi("Хувийн хэвшилд", TN(Y.private), Y.private != null && Y.total ? PC(100 * Y.private / Y.total) + " · ЭЗА 2122" : "задаргаа алга") +   // хувь
       kpi("Орон нутгийн төсвийн татаас", TN(Y.local?.total), "аймаг, нийслэлийн өөрийн төсвөөс (тусдаа)");   // орон нутаг
     else { const sm = named.reduce((a, r) => a + (r.v || 0), 0); k.innerHTML = kpi(`Шүүлтэд тохирох · ${YL(fy)}`, TN(sm), `${named.length} нэрлэгдсэн мөрийн нийлбэр`) + kpi("Улсын төсвийн нийт татаас", TN(Y.total), "шүүлтгүй албан дүн") + kpi("Эзлэх хувь", Y.total ? PC(100 * sm / (Y.total + (Y.local?.total || 0))) : "—", "улсын + орон нутгийн нийт татаасад"); }   // шүүлттэй
+    const RN = !anyF && subRest(fy, "nat");                                   // R32-1: улсын нийтийн бүрэлдэхүүн (шүүлтгүй үед)
+    const kParts = RN ? [{n: "Нийгмийн даатгалын сан", v: fundV}, {n: "бусад төрийн өмчит (нэрлэгдсэн)", v: vs(r => r.type === "state")}, {n: "хувийн хэвшил (нэрлэгдсэн)", v: vs(r => r.type === "private")}, ...RN.rest.map(r => ({n: {_us: "нэрлээгүй төрийн өмчит", _up: "нэрлээгүй хувийн хэвшил", _nat: "нэрлээгүй", _gap: "тайлбаргүй зөрүү ⚠"}[r.k] || r.n, v: r.v, gap: r.gap}))].filter(p => Math.abs(p.v) > .05) : [];   // гишүүд (0-ийг хасна)
+    if (kParts.length > 1) k.insertAdjacentHTML("afterend", sumLine(kParts, RN));   // R32-1: «НДС + … = Нийт» мөр KPI доор (ганц гишүүнтэй бол утгагүй)
     document.getElementById("bx-ksrc").innerHTML = Y ? `Эх сурвалж: ${E(Y.src)}${Y.note ? `<br>⚠ ${E(Y.note)}` : ""}` : "";   // эх сурвалж, анхааруулга
     // Он бүрийн багана: төрийн өмчит / хувийн / орон нутаг
     const segC = {state: COL[0], private: COL[1], loc: COL[2]};               // хэсгийн өнгө
@@ -470,20 +509,30 @@
     // Ангиллаар (cat шүүлтүүрийг алгасаж бусдыг хэрэглэнэ → cross-filter)
     const byCat = {}; SUBROWS.filter(r => r.y === fy && !r.sub && subFilt(r, "cat")).forEach(r => byCat[r.cat] = (byCat[r.cat] || 0) + (r.v || 0));   // ангилал → нийлбэр
     const catRows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, s]) => ({k: c, n: CAT[c] || c, v: s, lab: F(s, s >= 100 ? 0 : 1), c: S.cat === c ? "var(--c1)" : "color-mix(in srgb,var(--c1) 55%,var(--card))", on: S.cat === c, tip: `<b>${E(CAT[c] || c)}</b><br>${TN(s)}`}));   // мөрүүд
-    const ce = document.getElementById("bx-catc"); if (catRows.length) rankBars(ce, catRows, d => { S.cat = S.cat === d.k ? "" : d.k; S.page = 0; render(); }); else ce.innerHTML = `<p class="sub">⚠ Энэ онд нэрлэгдсэн мөр алга.</p>`;   // зурна
+    const RC = !(S.type || S.payer || S.aimag || S.q) && subRest(fy, S.lvl);  // R32-1: шүүлтгүй үед албан нийт хүртэл нөхнө (түвшинг хүндэтгэнэ)
+    if (RC) catRows.push(...RC.rest.map(restBar));                           // R32-1: нэрлэгдээгүй ба тайлбаргүй зөрүүний мөрүүд (доор нь)
+    const ce = document.getElementById("bx-catc"); if (catRows.length) rankBars(ce, catRows, d => { if (d.k.startsWith("_")) return; S.cat = S.cat === d.k ? "" : d.k; S.page = 0; render(); }); else ce.innerHTML = `<p class="sub">⚠ Энэ онд нэрлэгдсэн мөр алга.</p>`;   // зурна (саарал мөр шүүхгүй)
+    if (RC && catRows.length) ce.insertAdjacentHTML("beforeend", sumLine(catRows, RC));   // R32-1: «A + B + … = Нийт» мөр
     // Хэн олгосон
     const byP = {}; SUBROWS.filter(r => r.y === fy && !r.sub && subFilt(r, "payer")).forEach(r => byP[r.payer || "—"] = (byP[r.payer || "—"] || 0) + (r.v || 0));   // төлөгч → нийлбэр
-    const pRows = Object.entries(byP).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([p, s]) => ({k: p, n: p, v: s, lab: F(s, s >= 100 ? 0 : 1), c: S.payer === p ? "var(--c2)" : "color-mix(in srgb,var(--c2) 55%,var(--card))", on: S.payer === p, tip: `<b>${E(p)}</b><br>${TN(s)}`}));   // эхний 12
-    const pe = document.getElementById("bx-payc"); if (pRows.length) rankBars(pe, pRows, d => { S.payer = S.payer === d.k ? "" : d.k; S.page = 0; render(); }); else pe.innerHTML = `<p class="sub">⚠ Энэ онд нэрлэгдсэн мөр алга.</p>`;   // зурна
+    const pAll = Object.entries(byP).sort((a, b) => b[1] - a[1]);            // бүх олгогч (их → бага)
+    const pRows = pAll.slice(0, 12).map(([p, s]) => ({k: p, n: p, v: s, lab: F(s, s >= 100 ? 0 : 1), c: S.payer === p ? "var(--c2)" : "color-mix(in srgb,var(--c2) 55%,var(--card))", on: S.payer === p, tip: `<b>${E(p)}</b><br>${TN(s)}`}));   // эхний 12
+    if (pAll.length > 12) pRows.push(restBar({k: "_oth", n: `Бусад ${pAll.length - 12} олгогч`, v: pAll.slice(12).reduce((a, p) => a + p[1], 0)}, {tip: `<b>Бусад ${pAll.length - 12} олгогч</b><br>${pAll.slice(12).map(p => `${E(p[0])} ${TN(p[1])}`).join("<br>")}`}));   // R32-1: 12-оос доош олгогчдыг нэгтгэнэ
+    const RP = !(S.type || S.cat || S.aimag || S.q) && subRest(fy, S.lvl);   // R32-1: шүүлтгүй үед албан нийт хүртэл нөхнө
+    if (RP) pRows.push(...RP.rest.map(restBar));                            // R32-1: нэрлэгдээгүй ба зөрүү
+    const pe = document.getElementById("bx-payc"); if (pRows.length) rankBars(pe, pRows, d => { if (d.k.startsWith("_")) return; S.payer = S.payer === d.k ? "" : d.k; S.page = 0; render(); }); else pe.innerHTML = `<p class="sub">⚠ Энэ онд нэрлэгдсэн мөр алга.</p>`;   // зурна (саарал мөр шүүхгүй)
+    if (RP && pRows.length) pe.insertAdjacentHTML("beforeend", sumLine(pRows, RP));   // R32-1: нийлбэрийн мөр
     // Аймгаар (орон нутгийн төлөгч)
     const byA = {}; SUBROWS.filter(r => r.y === fy && r.lvl === "loc" && subFilt(r, "aimag")).forEach(r => { const id = regOfPayer(r.payer); if (id) byA[id] = (byA[id] || 0) + (r.v || 0); });   // аймаг → нийлбэр
     const ae = document.getElementById("bx-aimc");                            // сав
     if (BX && Object.keys(byA).length) { tileMap(ae, byA, S.aimag, d => { S.aimag = S.aimag === d.id ? "" : d.id; S.page = 0; render(); }); ae.insertAdjacentHTML("beforeend", `<p class="fnote">${Object.entries(byA).sort((a, b) => b[1] - a[1]).map(([id, s]) => `${E(regName(id))} ${TN(s)}`).join(" · ")}. Саарал = энэ онд 5 сая ₮+ татаасын гүйлгээ олдоогүй.</p>`); }   // зураг + жагсаалт
     else ae.innerHTML = `<p class="sub">${BX ? "⚠ Энэ онд орон нутгийн татаасын нэрлэгдсэн гүйлгээ алга (зөвхөн 2023, 2025 он Шилэн дансаар задлагдсан)." : "Ачаалж байна…"}</p>`;   // хоосон
     // Хүснэгт
-    const rows = SUBROWS.filter(r => subFilt(r)).map(r => ({...r, lvlT: LVL[r.lvl], typeT: TYP[r.type] || r.type, catT: CAT[r.cat] || r.cat}));   // шүүсэн мөрүүд
-    table(document.getElementById("bx-tb"), {title: "Татаас — хүлээн авагчид",
-      cols: [{k: "n", t: "Нэр", f: (x, r) => coLnk(x, r.reg) + (r.sub ? ` <span class="tag">Шилэн данс</span>` : "")}, {k: "v", t: "Тэрбум ₮", n: 1, f: x => F(x, 2)}, {k: "y", t: "Он"}, {k: "typeT", t: "Төрөл"}, {k: "catT", t: "Ангилал"}, {k: "payer", t: "Олгосон"}, {k: "lvlT", t: "Түвшин"}, {k: "kind", t: "Мөрийн төрөл"}],
+    const rows = SUBROWS.filter(r => subFilt(r) && (S.tyAll || !r.y || r.y === fy)).map(r => ({...r, lvlT: LVL[r.lvl], typeT: TYP[r.type] || r.type, catT: CAT[r.cat] || r.cat}))   // R32-1: анх зөвхөн гол он (R27-8)
+      .sort((a, b) => (!a.y) - (!b.y) || String(b.y).localeCompare(String(a.y)));   // он тодорхойгүйг сүүлд, шинэ он эхэнд (тэнцүү дүнд)
+    v.querySelectorAll("[data-tya]").forEach(b => b.onclick = () => { S.tyAll = b.dataset.tya === "1"; S.page = 0; render(); });   // хүснэгтийн он: гол он / бүх он
+    table(document.getElementById("bx-tb"), {title: "Татаас — хүлээн авагчид" + (S.tyAll ? "" : " · " + YL(fy)),   // гарчиг (R32-1: гол он)
+      cols: [{k: "n", t: "Нэр", f: (x, r) => coLnk(x, r.reg) + (r.sub ? ` <span class="tag">Шилэн данс</span>` : "")}, {k: "v", t: "Тэрбум ₮", n: 1, f: x => F(x, 2)}, {k: "y", t: "Он", f: x => x ? E(x) : "он тодорхойгүй"}, {k: "typeT", t: "Төрөл"}, {k: "catT", t: "Ангилал"}, {k: "payer", t: "Олгосон"}, {k: "lvlT", t: "Түвшин"}, {k: "kind", t: "Мөрийн төрөл"}],   // баганууд (R32-1: он алга бол «он тодорхойгүй»)
       rows, go: r => { if (r.lvl === "loc" && regOfPayer(r.payer)) S.aimag = regOfPayer(r.payer); else S.cat = r.cat; S.page = 0; render(); }});   // хүснэгт
     CUR.allCols = [{k: "y", t: "Он"}, {k: "n", t: "Нэр"}, {k: "reg", t: "РД"}, {k: "v", t: "Дүн (тэрбум ₮)", n: 1}, {k: "plan", t: "Төлөвлөгөө (тэрбум ₮)", n: 1}, {k: "typeT", t: "Төрөл"}, {k: "catT", t: "Ангилал"}, {k: "payer", t: "Олгосон"}, {k: "lvlT", t: "Түвшин"}, {k: "kind", t: "Мөрийн төрөл"}, {k: "src", t: "Эх сурвалж"}, {k: "note", t: "Тайлбар"}];   // файлд бүх багана
   }

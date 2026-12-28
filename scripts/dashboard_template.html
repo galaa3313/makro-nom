@@ -446,6 +446,7 @@
   .pbar{display:grid;grid-template-columns:104px 1fr 54px;gap:var(--s2);align-items:center;margin:6px 0;font-size:var(--f14)}   /* магадлалын зураас */
   .pbar .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden} .pbar .tr i{display:block;height:100%;background:var(--acc);border-radius:6px}   /* зураасны зам */
   .pbar > span{white-space:nowrap}   /* N6: «▼ Бууруулсан» нэг мөрөнд */
+  .pbar .pb-d{display:block;font-style:normal;font-size:var(--f12);color:var(--mut)}   /* R32-4: босгын доорх «өнөөдрөөс +0.6%» жижиг саарал мөр */
   .bar{height:8px;border-radius:4px;background:var(--line);position:relative;min-width:80px} .bar i{position:absolute;top:0;height:8px;border-radius:4px}   /* ерөнхий зураас */
   .simfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:40px} .simfold>summary::-webkit-details-marker{display:none}   /* R6: эвхэгддэг хэсгийн гарчиг */
   .simfold>summary h2{margin:0;flex:1} .simfold>summary::after{content:"▾";color:var(--acc);font-size:18px} .simfold[open]>summary::after{content:"▴"}   /* R6: сум */
@@ -664,7 +665,7 @@
     <div class="sub">Сар бүр тухайн үед мэдэгдэж байсан өгөгдлөөр л таамагласан (ирээдүйг харалгүй).</div>
     <div id="ch-bt"></div>
     <div class="legend"><span style="--c:var(--ink)">Бодит</span><span style="--c:var(--acc)">Загвар</span><span style="--c:var(--mut)">5 жилийн чиг</span></div>
-    <table id="bt" style="margin-top:10px"></table>
+    <div class="tscroll"><table id="bt" style="margin-top:10px"></table></div>   <!-- R32-7: MAE багана нэмэгдсэн тул утсан дээр хүснэгт өөрөө гүйлгэнэ -->
     <details style="margin-top:10px"><summary><b>Энэ графикийг хэрхэн унших вэ?</b></summary>
     <div class="box" style="font-size:14px">
       <b>Зорилго:</b> «Загвар өнгөрсөн хугацаанд хэр зөв таасан бэ?» гэдгийг шалгах.<br><br>
@@ -679,7 +680,8 @@
       • <b>2024–2025:</b> загвар бодит үр дүнтэй ойр явж, огцом шокгүй үед сайн ажилладгаа харуулсан.<br>
       • <b>Баруун захын цэнхэр (2026):</b> одоогийн таамаг +6.5%. Бодит үр дүн 2027 онд гарна.<br><br>
       <b>Хүснэгтийг унших нь:</b><br>
-      • <b>Алдаа (RMSE)</b> = таамаг бодитоос дунджаар хэдэн %-иар зөрсөн бэ. <b>Бага байх тусмаа сайн.</b> Загвар 6.23% &lt; чиг 6.65% &lt; «өөрчлөгдөхгүй» 7.51%.<br>
+      • <b>Алдаа (RMSE)</b> = дундаж квадрат алдааны язгуур: алдаа бүрийг квадрат зэрэгт дэвшүүлж, дундажлаад язгуур авна → <b>томоохон алдааг илүү шийтгэдэг</b>. Бага байх тусмаа сайн. <span id="bt-rmse"></span><br>   <!-- R32-7: RMSE-ийн зөв тайлбар; тоог MODEL.backtest-ээс JS бөглөнө -->
+      • <b>Дундаж алдаа (MAE)</b> = алдааны хэмжээний энгийн дундаж (таамаг бодитоос дунджаар хэдэн %-иар зөрсөн). <span id="bt-mae"></span><br>   <!-- R32-7: MAE-г шударгаар зэрэгцүүлж харуулна (JS бөглөнө) -->
       • <b>Корреляц</b> = таамаг ба бодит хамт хөдөлдөг үү (0 = огт үгүй, 1 = төгс). Загвар 0.40 &gt; чиг 0.28.<br>
       • <span id="bt-dir"><b>Чиглэл зөв</b> = шалгасан удаа бүрээс хэдэд нь</span> «ердийнхөөс илүү суларна уу, бага уу» гэдгийг зөв хэлсэн.<br>   <!-- R23-4: тоог MODEL.backtest-ээс JS бөглөнө -->
       • <b><span id="bt-n">Сар</span></b> = хэдэн удаа шалгасан бэ.<br><br>   <!-- R23-4: шалгасан удаа (MODEL.backtest) -->
@@ -1085,6 +1087,12 @@ const drow = MODEL.backtest.find(b => b["арга"].startsWith("5")) || {};
 { const nB = mrow["сар"], pB = mrow["чиглэл_зөв_%"];                       // R23-4: шалгасан удаа, чиглэл зөв %
   if (nB && pB != null && $("bt-dir")) $("bt-dir").innerHTML = `<b>Чиглэл зөв ${fmt(pB, 0)}%</b> = ${fmt(nB)} удаагийн ≈${fmt(Math.round(nB * pB / 100))}-д нь (${fmt(pB, 0)}%)`;   // «85 удаагийн ≈69-д нь (81%)» — тооцоолсон
   if (nB && $("bt-n")) $("bt-n").textContent = `${fmt(nB)} сар`; }        // «85 сар»
+{ const nv = MODEL.backtest.find(b => /өөрчлөгдөхгүй/.test(b["арга"])) || {};   // R32-7: «ханш өөрчлөгдөхгүй» суурь мөр
+  const R = k => b => b[k] == null ? "⚠ алга" : fmt(b[k], 2) + "%";       // R32-7: мөрийн утгыг % болгоно, байхгүй бол ⚠
+  if ($("bt-rmse")) $("bt-rmse").textContent = `RMSE: загвар ${R("RMSE_%")(mrow)} · чиг ${R("RMSE_%")(drow)} · «өөрчлөгдөхгүй» ${R("RMSE_%")(nv)}.`;   // R32-7: 3 аргын RMSE
+  const mM = mrow["MAE_%"], mN = nv["MAE_%"];                              // R32-7: загвар ба «өөрчлөгдөхгүй»-ийн MAE
+  if ($("bt-mae")) $("bt-mae").innerHTML = mM == null || mN == null ? "⚠ MAE өгөгдөлд алга." :   // R32-7: өгөгдөл дутуу бол ⚠
+    `MAE: загвар <b>${fmt(mM, 2)}%</b> ↔ «өөрчлөгдөхгүй» <b>${fmt(mN, 2)}%</b>${drow["MAE_%"] != null ? ` (чиг ${fmt(drow["MAE_%"], 2)}%)` : ""} — ${mM > mN ? "энгийн дундаж алдаагаар загвар <b>сайн биш</b>: ердийн жилүүдэд «ханш хэвээр» гэсэн таамаг бага алддаг; загвар зөвхөн том шокийг бага алддаг тул RMSE-ээр л сайн" : "энгийн дундаж алдаагаар ч загвар сайн"}.`; }   // R32-7: аль хэмжүүрээр сайныг шударгаар хэлнэ
 function erfA(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x); return x < 0 ? -y : y; }   // R17-5: erf-ийн ойролцоо (хэвийн тархалт, Магадлал табын адил таамаглал)
 function fxBand(k) {                                                       // R17-5: ханшийн хүрээ ± k түүхэн алдаа — Ханш таб, хичээл, толь НЭГ эх (MODEL)
   const p = Math.round(erfA(k / Math.SQRT2) * 100);                         // ± k алдааны доторх магадлал % (k=1 → 68, k=2 → 95)
@@ -1338,8 +1346,8 @@ lineChart($("ch-bt"), months.slice(j0), [
 ], {dec: 0, zero: true});
 
 // Түүхэн тестийн хүснэгт
-$("bt").innerHTML = "<tr><th>Арга</th><th class='n'>Сар</th><th class='n'>Алдаа (RMSE)</th><th class='n'>Корреляц</th><th class='n'>Чиглэл зөв</th></tr>" +
-  MODEL.backtest.map(b => `<tr><td>${b["арга"]}</td><td class="n">${b["сар"]}</td><td class="n">${fmt(b["RMSE_%"], 2)}%</td><td class="n">${b["корреляц"] == null ? "—" : fmt(b["корреляц"], 2)}</td><td class="n">${b["чиглэл_зөв_%"] == null ? "—" : fmt(b["чиглэл_зөв_%"], 0) + "%"}</td></tr>`).join("");
+$("bt").innerHTML = "<tr><th>Арга</th><th class='n'>Сар</th><th class='n'>Алдаа (RMSE)</th><th class='n'>Дундаж алдаа (MAE)</th><th class='n'>Корреляц</th><th class='n'>Чиглэл зөв</th></tr>" +
+  MODEL.backtest.map(b => `<tr><td>${b["арга"]}</td><td class="n">${b["сар"]}</td><td class="n">${fmt(b["RMSE_%"], 2)}%</td><td class="n">${b["MAE_%"] == null ? "—" : fmt(b["MAE_%"], 2) + "%"}</td><td class="n">${b["корреляц"] == null ? "—" : fmt(b["корреляц"], 2)}</td><td class="n">${b["чиглэл_зөв_%"] == null ? "—" : fmt(b["чиглэл_зөв_%"], 0) + "%"}</td></tr>`).join("");
 
 // ----- Туслах: сарын цувааны утга -----
 const valAt = (c, m) => { const i = months.indexOf(m); return i < 0 ? null : col(c)[i]; };     // тухайн сарын утга
@@ -1692,7 +1700,7 @@ function openForecast() {
     <h3>Алхам 4. β = ${fmt(b, 2)} (түүхээс сурсан мэдрэмж)</h3>
     <p>2010 оноос хойших өгөгдлөөр «индекс 1-ээр өсөхөд дараагийн 12 сарын ханш чигээсээ хэдэн %-иар зөрдөг вэ» гэж тооцсон. β сөрөг = индекс сайжрахад төгрөг чангардаг (логиктой).</p>
     <h3>Алхам 5. Хүрээ ± ${fmt(MODEL.rmse_pct, 1)}%</h3>
-    <p>Түүхэн тестийн дундаж алдаа (RMSE). Бодит ханш ойролцоогоор 3 удаагийн 2-т нь энэ хүрээнд багтдаг.</p>
+    <p>Түүхэн тестийн алдаа RMSE (дундаж квадрат алдааны язгуур — том алдааг илүү шийтгэдэг). Бодит ханш ойролцоогоор 3 удаагийн 2-т нь энэ хүрээнд багтдаг.</p>   <!-- R32-7: RMSE-ийг «дундаж алдаа» гэж нэрлэхгүй -->
     <h3>Найдвартай юу? (түүхэн тест)</h3>
     <p>2016 оноос хойш сар бүр <i>зөвхөн тухайн үед мэдэгдэж байсан</i> өгөгдлөөр таамаглаж, бодит үр дүнтэй тулгасан: алдаа <b>${fmt(mr["RMSE_%"], 1)}%</b> (энгийн чиг ${fmt(dw["RMSE_%"], 1)}%), чиглэл зөв таасан <b>${fmt(mr["чиглэл_зөв_%"], 0)}%</b>.</p>
     <h3>Ирээдүйг өөрөө хэрхэн таамаглах вэ?</h3>
@@ -1836,13 +1844,17 @@ const bnT = v => v == null ? "—" : Math.abs(v) >= 1000 ? fmt(v / 1000, 2) + " 
 const bnScale = t => Math.abs(t || 0) >= 1000 ? Object.assign(v => v == null ? "—" : fmt(v / 1000, 2) + " их наяд ₮", {rd: [1000, 2]}) : Object.assign(v => v == null ? "—" : fmt(v, 1) + " тэрбум ₮", {rd: [1, 1]});   // задаргааны томьёонд нийт ба хэсгүүд НЭГ нэгжээр (нийтийн хэмжээгээр сонгоно)
 const bn = v => v == null ? "—" : Math.abs(v) >= 1000 ? bnT(v) : fmt(v, 0) + " тэрбум ₮";   // тэрбум төгрөг (≥1,000 бол их наядаар)
 const tn = v => v == null ? "—" : fmt(v / 1000, 1) + " их наяд ₮";        // их наяд төгрөг
+const realPol = () => { const p = AN?.policy; if (!p || p.current == null || p.cpi == null) return null;   // R32-3: бодит хүүгийн НЭГ эх сурвалж (AN.policy) — Магадлал ба Мөнгө таб ижил
+  const r = p.real ?? Math.round((p.current - p.cpi) * 10) / 10, m = AN?.inflation?.now_month || p.period;   // R32-3: analysis.py-ийн policy.real, инфляцын сар
+  return {r, m, f: `${fmt(p.current, 1)}% − ${fmt(p.cpi, 1)}% = ${sgn(r, 1)}%`, lbl: `бодлогын хүү − инфляц (ҮСХ, ХҮИ-ийн жилийн өсөлт${m ? ", " + mnName(m) : ""})`}; };   // R32-3: томьёо ба тайлбар
 function renderFin() {
   const F = AN?.finance; if (!F) return;
   const D = F.deposit, L = F.loans, M = F.mortgage, B = F.budget, X = F.debt, R = F.loan_rate;
   // Товч дүгнэлт: томьёо хэлбэрээр
   $("fin-sum").innerHTML = [
     D && `Хадгаламж: төгрөг 12 сар <b>${fmt(D.mnt12, 1)}%</b> эсвэл доллар ${fmt(D.fx12, 1)}% + ханш. Ханш <b>${fmt(D.breakeven_fx, 1)}%</b>-иас бага сулрах бол төгрөг ашигтай (доллар ашигтай болох магадлал ${fmt(D.p_fx_wins, 0)}%).`,
-    D && `Бодит хүү = бүх хадгаламжийн үлдэгдлийн жигнэсэн дундаж хүү ${fmt(D.mnt, 1)}% (12 сарын шинэ хадгаламжийн ${fmt(D.mnt12, 1)}% биш) − инфляц ${fmt(AN.policy.cpi, 1)}% = <b class="${D.real < 0 ? "neg" : "pos"}">${wr(sgn(D.real, 1) + "%", "Бодит хүү", `Бодит хүү ≈ нэрлэсэн хүү − инфляц = ${fmt(D.mnt, 2)} − ${fmt(AN.policy.cpi, 1)} = ${sgn(D.real, 2)}%. Нэрлэсэн хүү = Монголбанкны «нийт хадгаламжийн үлдэгдэлд жигнэж тооцсон хүү (төгрөг)», ${esc(D.period)}.`, "Монголбанк, ҮСХ")}</b> → мөнгө хадгаламжинд байхад ч худалдан авах чадвар буурч байна.`,
+    realPol() && `<b>Бодит хүү</b> = ${realPol().lbl}: ${fmt(AN.policy.current, 1)}% − ${fmt(AN.policy.cpi, 1)}% = <b class="${realPol().r < 0 ? "neg" : "pos"}">${sgn(realPol().r, 1)}%</b> (🎲 Магадлал табтай ижил).`,   // R32-3: бодлогын хүүгээр — 2 табд нэг томьёо
+    D && `<b>Хадгаламжийн бодит өгөөж</b> = бүх хадгаламжийн үлдэгдлийн жигнэсэн дундаж хүү ${fmt(D.mnt, 1)}% (12 сарын шинэ хадгаламжийн ${fmt(D.mnt12, 1)}% биш) − инфляц ${fmt(AN.policy.cpi, 1)}% = <b class="${D.real < 0 ? "neg" : "pos"}">${wr(sgn(D.real, 1) + "%", "Хадгаламжийн бодит өгөөж", `Хадгаламжийн бодит өгөөж ≈ нэрлэсэн хүү − инфляц = ${fmt(D.mnt, 2)} − ${fmt(AN.policy.cpi, 1)} = ${sgn(D.real, 2)}%. Нэрлэсэн хүү = Монголбанкны «нийт хадгаламжийн үлдэгдэлд жигнэж тооцсон хүү (төгрөг)», ${esc(D.period)}.`, "Монголбанк, ҮСХ")}</b> → мөнгө хадгаламжинд байхад ч худалдан авах чадвар буурч байна.`,
     L && `Банкны нийт зээл <b>${tn(L.total_bn)}</b> (жилд ${wy(L.yoy, {t: "Банкны нийт зээл — жилийн өсөлт", cur: L.total_bn, per: L.period, F: tn, src: "Монголбанк"})}), үүний ${why(fmt(L.indiv_share ?? 100 * L.indiv_bn / L.total_bn, 0) + "%", {t: "Иргэдийн зээлийн эзлэх хувь", k: "share", cur: L.indiv_bn, tot: L.total_bn, base: "банкны нийт зээл, " + L.period, F: tn, d: 0, src: "Монголбанк"})} нь иргэдийнх. Чанаргүй зээл ${fmt(L.npl, 1)}%.`,
     M && `Ипотек <b>${tn(M.total_bn)}</b> (жилд ${wy(M.yoy, {t: "Ипотекийн зээл — жилийн өсөлт", cur: M.total_bn, per: M.period, F: tn, src: "Монголбанк"})}), үүнээс ${tn(M.mik_bn)} нь МИК-д шилжсэн; банкны балансад үлдсэн ${tn(M.onbal_bn)} = нийт банкны зээлийн ${why(fmt(M.share_of_loans, 1) + "%", {t: "Банкны балансад үлдсэн ипотекийн эзлэх хувь", k: "share", cur: M.onbal_bn, tot: L?.total_bn, base: "банкны нийт зээл", F: tn, src: "Монголбанк"})}. Шинэ ипотекийн дундаж хүү ${fmt(R.mortgage_new, 1)}%, 6%-ийн хөтөлбөрийн хэсэг ${tn(M.prog_bn)}.`,
     X && `Засгийн газрын өр <b>${tn(X.gov.Total)}</b> (${esc(qLbl(X.period).replace(/улирал$/, "улирлын эцэс"))}), нийт гадаад өр <b>${fmt(X.ext.Total / 1000, 1)} тэрбум $</b>.`,
@@ -2967,8 +2979,12 @@ function renderProb(h = 12) {
   const r = AN?.fx_prob?.find(x => x.months === h); if (!r) return;
   $("pb-h").innerHTML = AN.fx_prob.map(x => `<button class="btn ${x.months === h ? "on" : ""}" title="${x.months} сарын дараа" onclick="renderProb(${x.months})">${x.months} сар</button>`).join("");   // богино шошго → 390 px-д багтана; сонгосон = сегментийн «on»
   $("pb-sig").textContent = `${fmt(MODEL.rmse_pct * Math.sqrt(h / 12), 1)}% (${h} сар)`;
-  $("pb-bars").innerHTML = `<p>Төв таамаг: <b>≈${fmt(r.center)}₮</b>. Төгрөг одоогийнхоос <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +
-    r.thr.map(t => `<div class="pbar"><span>&gt; ${fmt(t.x)}₮</span><div class="tr"><i style="width:${t.p_above}%;background:${t.p_above > 50 ? "var(--bad)" : "var(--acc)"}"></i></div><b>${fmt(t.p_above, 0)}%</b></div>`).join("") +
+  const FC = AN.fx_fc || {}, S = FC.spot_rate || fxNow().usd, SD = FC.spot_date || fxNow().date, B0 = FC.base_rate || MODEL.usd_base;   // R32-4: өнөөдрийн ханш ба суурь — Тооцоолуур, Сурах табтай нэг (fx_fc)
+  const pS = x => S ? (x / S - 1) * 100 : null, pB = x => B0 ? (x / B0 - 1) * 100 : null;   // R32-4: өнөөдрийн ханшаас / сарын дунджаас хувиар
+  const pcS = h === 12 && FC.pct_from_spot != null ? FC.pct_from_spot : pS(r.center), pcB = h === 12 && FC.pct_from_base != null ? FC.pct_from_base : pB(r.center);   // R32-4: 12 сард fx_fc-ийн тоо (+5.8%), бусад хугацаанд тооцоолно
+  $("pb-bars").innerHTML = (S ? `<p>Өнөөдөр: <b>${fmt(S)}₮</b> (${esc(SD || "")}, Монголбанкны албан ханш). Босго бүрийн доорх % = өнөөдрийн ханшаас зөрүү.</p>` : `<p>⚠ Өнөөдрийн албан ханш өгөгдөлд алга.</p>`) +   // R32-4: өнөөдрийн ханшийг огноотой нь
+    `<p>Төв таамаг (${h} сарын дараа${h === 12 && FC.horizon ? ", " + esc(FC.horizon) : ""}): <b>≈${fmt(r.center)}₮</b>${pcS != null ? ` = өнөөдрөөс <b>${sgn(pcS, 1)}%</b>` : ""}${pcB != null && FC.base_period ? ` (${esc(FC.base_period)} сарын дундаж ${fmt(B0)}₮-өөс ${sgn(pcB, 1)}%)` : ""}. Төгрөг өнөөдрийн ${S ? fmt(S) + "₮" : "ханш"}-аас <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +   // R32-4: таамгийг өнөөдрийн ханштай харьцуулна
+    r.thr.map(t => `<div class="pbar"><span>&gt; ${fmt(t.x)}₮${pS(t.x) != null ? `<em class="pb-d">${sgn(pS(t.x), 1)}%</em>` : ""}</span><div class="tr"><i style="width:${t.p_above}%;background:${t.p_above > 50 ? "var(--bad)" : "var(--acc)"}"></i></div><b>${fmt(t.p_above, 0)}%</b></div>`).join("") +   // R32-4: босго бүрт өнөөдрийн ханшаас зөрүү
     `<div class="box" style="font-size:13.5px"><b>Хэрхэн ашиглах:</b> «Ханш 4,000₮ давах магадлал ${fmt(r.thr.find(t => t.x === 4000)?.p_above, 0)}%» гэдэг нь ижил нөхцөл 100 удаа давтагдвал ойролцоогоор ${fmt(r.thr.find(t => t.x === 4000)?.p_above, 0)} удаа давна гэсэн үг. Доллараар төлөх өр, импортын захиалгаа энэ магадлалаар хамгаалах (хэдж) эсэхээ шийднэ.</div>`;
 }
 function renderPolicy() {
@@ -2984,7 +3000,7 @@ function renderPolicy() {
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div>${heldOn ? `<div class="s">${esc(setOn)}-нд тогтоосон, ${esc(p.since)}-ны хурлаар хэвээр үлдээсэн</div>` : p.since ? `<div class="s">${esc(p.since)}-ны шийдвэрээс</div>` : ""}</div>
       <div class="it"><div class="l">Инфляц</div><div class="v">${fmt(p.cpi, 1)}%</div><div class="s">зорилт 6 ±2%</div></div>
-      <div class="it"><div class="l">Бодит хүү</div><div class="v neg">${sgn(p.real, 1)}%</div></div>
+      <div class="it"><div class="l">Бодит хүү</div><div class="v ${(realPol()?.r ?? p.real) < 0 ? "neg" : "pos"}">${sgn(realPol()?.r ?? p.real, 1)}%</div>${realPol() ? `<div class="s">${realPol().lbl}: ${realPol().f}${AN?.finance?.deposit?.real != null ? ` · хадгаламжийн үлдэгдлээр ${sgn(AN.finance.deposit.real, 1)}%` : ""}</div>` : ""}</div>   <!-- R32-3: Мөнгө табтай нэг томьёо, инфляцын сартай -->
       <div class="it"><div class="l">Тейлорын дүрмээр «байх ёстой»</div><div class="v">${fmt(p.taylor, 1)}%</div></div>
     </div>
     <div class="formula"><b>Тейлорын дүрэм:</b> зохистой хүү = 2% (бодит саармаг) + инфляц + 0.5 × (инфляц − зорилт) = 2 + ${fmt(p.cpi, 1)} + 0.5 × (${fmt(p.cpi, 1)} − 6) = <b>${fmt(p.taylor, 1)}%</b>
@@ -3000,6 +3016,7 @@ function renderPolicy() {
   const L = AN.loan_rates, r1 = x => Math.round(x * 10) / 10;             // R27-3: 1 оронтой бүхэлтгэл (харагдах тоогоор нэмэхэд таарна)
   const LR = r1(AN.finance?.loan_rate?.mnt_new ?? L?.mnt ?? NaN), PC = r1(p.current);   // R27-3: картад харагдах зээлийн хүү ба бодлогын хүү
   const SPn = r1(LR - PC), UP = p.avg_up != null ? r1(p.avg_up) : null;    // R27-3: одоогийн зөрүү = зээлийн хүү − бодлогын хүү; өсөлтийн дундаж (байхгүй бол null)
+  const DP = AN.finance?.deposit, FC = AN.fx_fc || {};                     // R32-3/4: Мөнгө табын хадгаламжийн өгөгдөл ба ханшийн нэг таамаг (fx_fc)
   $("rate-body").innerHTML = L ? `
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Төгрөгийн зээлийн дундаж хүү</div><div class="v">${fmt(AN.finance?.loan_rate?.mnt_new ?? L.mnt, 1)}%</div><div class="s">${AN.finance?.loan_rate ? mnName(AN.finance.loan_rate.period) + " · Монголбанк, шинэ зээл" : mnName(L.mnt_period) + " · ҮСХ/Монголбанк"}</div></div>
@@ -3008,11 +3025,13 @@ function renderPolicy() {
     </div>
     <div class="formula"><b>Төгрөгийн зээлийн хүү = бодлогын хүү + зөрүү:</b> ${fmt(PC, 1)} + ${fmt(SPn, 1)} = <b>${fmt(LR, 1)}%</b>${L.spread != null ? ` <span class="sub">(сүүлийн 2 жилийн дундаж зөрүү ${fmt(L.spread, 1)} пп — одоо түүнээс ${fmt(Math.abs(r1(L.spread - SPn)), 1)} пп ${SPn < L.spread ? "бага" : "их"})</span>` : ""}.   <!-- R27-3: одоогийн зөрүүгээр бичсэн томьёо -->
     ${UP != null ? `Бодлогын хүү +${fmt(UP, 1)} пп өсвөл (өсгөсөн үеийн дундаж) → зээлийн хүү ≈ ${fmt(LR, 1)} + ${fmt(UP, 1)} = <b>${fmt(r1(LR + UP), 1)}%</b>.` : ""}   <!-- R27-3: өсөлтийг картын бодит хүүнээс бодно -->
-    Хадгаламжийн хүү ихэвчлэн бодлогын хүүтэй ойролцоо хөдөлдөг. Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>
+    ${DP?.beta_policy != null ? `Шинэ хадгаламжийн хүү бодлогын хүүг дагаж өсдөг ч бүх хадгаламжийн үлдэгдлийн дундаж хүү бодлогын хүүгийн өөрчлөлтийн <b>≈${fmt(DP.beta_policy * 100, 0)}%</b>-ийг л дагадаг${UP != null ? ` (+${fmt(UP, 1)} пп → ≈${sgn(DP.beta_policy * UP, 1)} пп)` : ""}.` : "⚠ Хадгаламжийн хүү бодлогын хүүг хэр дагадаг тоо өгөгдөлд алга."} Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>   <!-- R32-3: «ойролцоо»-г Мөнгө табын 26%-иар (finance.deposit.beta_policy) сольсон -->
     <div class="box" style="font-size:13.5px"><b>Төгрөг ба доллар хадгаламжийн харьцуулалт (томьёо):</b><br>
-      Долларын хадгаламжийн төгрөгөөрх өгөөж = (1 + долларын хүү) × (1 + ханшийн өсөлт) − 1 (хүүгийн хүү шиг үржинэ). Жишээ нь (1 + ${fmt(AN.finance?.deposit?.fx12 ?? 4, 0)}%) × (1 + ${fmt(AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}%) − 1 ≈ <b>${fmt(AN.finance?.deposit?.fx_total ?? (1.04 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> (ханшийн өсөлтийг ${AN.fx_spot?.usd && AN.fx_spot?.date ? `${esc(AN.fx_spot.date)}-ны албан ханш ${fmt(AN.fx_spot.usd)}₮` : `сүүлийн албан ханш ${fmt(AN.fx_spot?.usd ?? MODEL.usd_base)}₮`}-өөс бодсон).<br>   <!-- R12-5: нэмэх биш үржих томьёо; ханшийн огноо өгөгдлөөс -->
-      Төгрөгийн хадгаламж ~${fmt(p.current, 0)}–${fmt(p.current + 2, 0)}% бол ойролцоо байна. Инфляц ${fmt(p.cpi, 1)}% тул аль аль нь <b>бодитоор</b> бага өгөөжтэй.<br>
-      ${AN.finance?.deposit ? `<b>Бодит (Монголбанк, ${mnName(AN.finance.deposit.period)}):</b> шинэ 12 сарын хадгаламж төгрөг ${fmt(AN.finance.deposit.mnt12, 1)}%, доллар ${fmt(AN.finance.deposit.fx12, 1)}% → дэлгэрэнгүйг 🏦 Зээл, өр, төсөв табаас.` : ""}</div>` : "Өгөгдөл алга";
+      Долларын хадгаламжийн төгрөгөөрх өгөөж = (1 + долларын хүү) × (1 + ханшийн өсөлт) − 1 (хүүгийн хүү шиг үржинэ). Жишээ нь (1 + ${fmt(DP?.fx12 ?? 4, 1)}%) × (1 + ${fmt(FC.pct_from_spot ?? AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}%) − 1 ≈ <b>${fmt(DP?.fx_total ?? (1.04 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> (ханшийн өсөлтийг ${FC.spot_rate && FC.spot_date ? `${esc(FC.spot_date)}-ны албан ханш ${fmt(FC.spot_rate)}₮-өөс ${fmt(FC.level)}₮ хүртэл` : AN.fx_spot?.usd && AN.fx_spot?.date ? `${esc(AN.fx_spot.date)}-ны албан ханш ${fmt(AN.fx_spot.usd)}₮-өөс` : `сүүлийн албан ханш ${fmt(MODEL.usd_base)}₮-өөс`} бодсон — дээрх ханшийн магадлалтай ижил суурь).<br>   <!-- R12-5 / R32-4: үржих томьёо; суурь = fx_fc (Тооцоолуур, Сурах табтай нэг) -->
+      ${DP?.mnt12 != null && DP?.breakeven_fx != null ? `Төгрөгийн 12 сарын хадгаламж <b>${fmt(DP.mnt12, 1)}%</b> ${DP.mnt12 > DP.fx_total ? "&gt;" : "&lt;"} доллар ≈${fmt(DP.fx_total, 1)}% (төв таамгаар). Доллар ашигтай болох босго: ханш <b>+${fmt(DP.breakeven_fx, 1)}%</b>-иас их сулрах${DP.breakeven_usd ? ` (1$ &gt; ≈${fmt(DP.breakeven_usd)}₮)` : ""} — магадлал ≈${fmt(DP.p_fx_wins, 0)}%.` : "⚠ Төгрөг ба долларын хадгаламжийн тэнцэх цэгийн өгөгдөл алга."} Инфляц ${fmt(p.cpi, 1)}% тул аль аль нь <b>бодитоор</b> бага өгөөжтэй.<br>   <!-- R32-3: зохиосон «13–15%»-ийн оронд Мөнгө табын тэнцэх цэг (finance.deposit) -->
+      ${AN.finance?.deposit ? `<b>Бодит (Монголбанк, ${mnName(AN.finance.deposit.period)}):</b> шинэ 12 сарын хадгаламж төгрөг ${fmt(AN.finance.deposit.mnt12, 1)}%, доллар ${fmt(AN.finance.deposit.fx12, 1)}%.` : ""}
+      <div class="btns">${tabBtn("fin", "табаас дэлгэрэнгүй")}</div></div>` : "Өгөгдөл алга";   // R32-3: байхгүй табын нэрийн оронд жинхэнэ таб руу шилжих товч (TABN)
+  $("rate-body").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goSec(b.dataset.go));   // R32-3: товч дарахад «🏦 Мөнгө, зээл, өр» таб нээгдэнэ
 }
 
 // ----- 10.3 Байр -----
@@ -3502,7 +3521,7 @@ function lessons() {
      b: `<p>Монголбанкны инфляцын зорилт 6% (±2). Одоогийн бодлогын хүү <b>${fmt(P.current, 1)}%</b>, Тейлорын дүрмээр «байх ёстой» хүү <b>${fmt(P.taylor, 1)}%</b>.</p><p>Хүү өсөх нь зээлдэгчдэд муу, хадгаламж эзэмшигчдэд сайн. Хэрэв та зээл авах гэж байгаа бол хүүгийн чиглэлийг «🎲 Магадлал, хүү» табаас хараарай.</p>`, go: "prob"},
     {l: 3, t: "Таамаг ба магадлалыг унших", s: "Таамаг = нэг тоо биш, боломжит хүрээ.",
      f: AN?.fx_fc?.formula_band ? `${esc(String(AN.fx_fc.formula_band).replace(/model\.json-ийн /g, "загварын "))} · ± 2 алдаа → ≈${fxBand(2).p}%: ${fmt(AN.fx_fc.lo2 ?? fxBand(2).lo)}–${fmt(AN.fx_fc.hi2 ?? fxBand(2).hi)}₮` : `Хүрээ = Суурь сарын дундаж ханш × (1 + (Таамаг % ± k × RMSE %) ÷ 100) · k = 1 → ≈${fxBand(1).p}% · k = 2 → ≈${fxBand(2).p}%`,   // R31-4: суурь = сарын дундаж (fx_fc.formula_band, файлын нэрийг «загварын» болгоно), хүрээ томьёотой таарна; талбаргүй бол хуучин томьёо
-     b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (өнгөрсөн сар бүрт «тэр үед таамагласан бол» гэж туршсан): дундаж алдаа (RMSE) ${fmt(MODEL.rmse_pct, 1)}%. Тиймээс «ханш ${fmt(MODEL.forecast_usd)}₮ болно» гэхээс илүү «<b>${fmt(fxBand(1).lo)}–${fmt(fxBand(1).hi)}₮</b>-ийн хооронд байх магадлал ≈${fxBand(1).p}%» (Ханш табын хүрээ, ± 1 алдаа) гэж унших нь зөв. Илүү болгоомжтой төлөвлөхөд ± 2 алдаа: ${fmt(fxBand(2).lo)}–${fmt(fxBand(2).hi)}₮ ≈${fxBand(2).p}%.</p>   <!-- R17-5: хүрээ fxBand (MODEL)-аас — Ханш таб, толь ижил --><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
+     b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (өнгөрсөн сар бүрт «тэр үед таамагласан бол» гэж туршсан): алдаа RMSE (том алдааг илүү шийтгэдэг дундаж квадрат алдааны язгуур) ${fmt(MODEL.rmse_pct, 1)}%. Тиймээс «ханш ${fmt(MODEL.forecast_usd)}₮ болно» гэхээс илүү «<b>${fmt(fxBand(1).lo)}–${fmt(fxBand(1).hi)}₮</b>-ийн хооронд байх магадлал ≈${fxBand(1).p}%» (Ханш табын хүрээ, ± 1 алдаа) гэж унших нь зөв. Илүү болгоомжтой төлөвлөхөд ± 2 алдаа: ${fmt(fxBand(2).lo)}–${fmt(fxBand(2).hi)}₮ ≈${fxBand(2).p}%.</p>   <!-- R17-5: хүрээ fxBand (MODEL)-аас — Ханш таб, толь ижил --><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
     {l: 3, t: "Регресс, β, R², хоцрогдлыг унших", s: "β = хэр хүчтэй нөлөөлөх, R² = хэр найдвартай, lag = хэзээ.",
      f: "Y(t) = α + β × X(t − lag) + алдаа",
      b: `<p>Жишээ: АИ-92 β ${fmt(F.beta, 2)}, R² ${fmt(F.r2, 2)}. Brent×ханшийн нөлөө бодитой ч үнийн хэлбэлзлийн ${fmt((F.r2 || 0) * 100)}%-ийг л тайлбарлана — үлдсэн нь засгийн газрын шийдвэр, татвар, нийлүүлэлт.</p>   <!-- R17-4: X = Brent×ханш тул ханш «үлдсэн»-д орохгүй --><p>R² бага загварт хэт итгэж болохгүй: чиглэлийг харуулна, яг тоог биш.</p>`, go: "prices#fuel-card"},   // R25-6: «Арга зүй» нийтийн хувилбарт алга → АИ-92 β, R² бүхий шатахууны хэсэг
@@ -5372,7 +5391,7 @@ document.addEventListener("click", e => { if (e.target.closest(".tab,.sec,[data-
 Object.assign(TIPS, {
   "МАН": "Монгол Ардын Нам.", "АН": "Ардчилсан Нам.", "МАХН": "Монгол Ардын Хувьсгалт Нам (2010 оноос өмнөх МАН-ын нэр).", "ХУН": "Хүн Үндэсний Нам.",
   "НДШ": "Нийгмийн даатгалын шимтгэл — цалингаас тэтгэвэр, эрүүл мэндийн даатгалд төлдөг хувь.", "ТӨХ": "Төрийн өмчит хуулийн этгээд/компани.",
-  "RMSE": "Загварын дундаж алдаа — таамаг бодит утгаас дунджаар хэр зөрдөг вэ. Бага байх тусам сайн.", "пп": "Нэгж хувь (percentage point): 12% → 13% = +1 пп (хувиар бол +8.3%).",
+  "RMSE": "Дундаж квадрат алдааны язгуур — алдаа бүрийг квадрат зэрэгт дэвшүүлж дундажлаад язгуур авна, тиймээс томоохон алдааг илүү шийтгэдэг. Энгийн дундаж алдаа (MAE)-аас ялгаатай. Бага байх тусам сайн.", "пп": "Нэгж хувь (percentage point): 12% → 13% = +1 пп (хувиар бол +8.3%).",
   "z-оноо": "Тухайн утга ердийн түвшнээсээ хэдэн «стандарт хазайлтаар» өндөр/нам байгааг заана. 0 = ердийн, ±2 = маш ер бусын.",
   "Тейлорын дүрэм": "Инфляц, өсөлтөөс хамааруулж бодлогын хүү хэд байх ёстойг тооцдог энгийн томьёо.", "хэдж": "Эрсдэлээс хамгаалах арга — жишээ нь долларын өртэй бол долларын хадгаламж барих.",
   "DCA": "Тогтмол хугацаанд тогтмол дүнгээр хуваан худалдаж авах арга (зах зээлийн хэлбэлзлийг тэгшлэнэ).", "PPP": "Худалдан авах чадварын паритет — үнийн түвшинг улс хооронд харьцуулах ханш.",

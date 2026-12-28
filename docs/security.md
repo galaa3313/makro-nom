@@ -2,7 +2,49 @@
 
 Огноо: 2026-12-28 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
 
-> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28) доор хадгалагдсан.
+> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 30) доор хадгалагдсан.
+
+## Мөчлөг 32 — 2026-12-28
+
+Шалгасан: Аюулгүй байдлын ажилтан · Хамрах хүрээ: мөчлөг 30-ын аудит (`26f3b21`)-аас `3fe0739` хүртэлх **19 commit** (мөчлөг 30 `d9a80e9`, 30б `71ae17a`, 31 `afa5b5c`, 31б `fef4313`, `officials_public.json` огноо `23a5cf2`, бот: гишүүд `35bab1b`, opendata, архив, Шилэн данс архив ×6, түүх+загвар ×4; 27 файл, +3746/−1185). Өөрчлөгдсөн скрипт: `scripts/site_check.py` (+473), `scripts/dashboard_template.html` (+313), `scripts/analysis.py` (+244), `scripts/subsidy_fetch.py` (2 мөр, зөвхөн тайлбар текст). Ажлын модны commit хийгдээгүй өөрчлөлт (`index.html`, `dashboard.html`, `data/analysis.json`, `data/makro_panel.csv`) ба untracked 4 фонт файлыг зөвхөн уншив. GitHub REST API-гаар (зөвхөн унших) тохиргоог шалгав. Хувь хүний нэр, нууцын утгыг энд хуулаагүй — зөвхөн файл, тоо.
+
+### Дүн: шинэ эрсдэл **0** (өндөр 0 · дунд 0 · бага 0) · шинэ мэдээлэл 1 — нээлттэй хуучин: дунд 2 · бага 8 · мэдээлэл 2
+
+### Шалгасан зүйл ба үр дүн
+1. **Нууц түлхүүр** — `git diff 26f3b21..HEAD` + ажлын модны `git diff`-ийн нэмэгдсэн 3927 мөр, бүх мод (`.git`-ээс бусад): `ghp_`, `github_pat_`, `gho_/ghs_/ghu_`, `AKIA…`, `sk-…`, `xox[bp]-`, `PRIVATE KEY`, Telegram бот токен, `Bearer …`, `Authorization`, `api_key/password/secret/token = "…"` — **0** (цорын ганц таарц нь энэ файлын өмнөх тайлбар). `.env`/`.pem`/`*.key`/`id_rsa`/`credentials` файл **0**. Скриптийн нэмэгдсэн мөрөнд `subprocess`/`eval`/`exec`/`urlopen`/`requests`/`socket`/`os.environ` **0**; шинэ URL зөвхөн `opendata.mn`, `1212.mn` (албан, холбоос л). → **Цэвэр.**
+2. **Workflow (11 файл)** — сүүлийн өөрчлөлт `ed41401` (2026-12-27, мөчлөг 30-аас өмнө) → `26f3b21`-ээс хойш **0 өөрчлөлт**. Дахин шалгав: дээд түвшний `permissions:` 11/11; SHA-аар бэхлээгүй `uses:` **0**; `pull_request_target`/`workflow_run`/`write-all` **0**; `run:` дотор `${{ github.event.* }}` **0**. API: 11 workflow + `pages-build-deployment` бүгд **active** (`migrate-archive.yml` орно).
+3. **GitHub тохиргоо (REST, зөвхөн унших)** — `public`; Secret scanning + Push protection **enabled**; `non_provider_patterns`, `validity_checks`, `dependabot_security_updates` **disabled**; `main` branch protection **байхгүй** (404), ruleset **0** — мөчлөг 30-тай ижил.
+4. **Хувь хүн зээлдүүлэгч (29.lenders WARN)** — `data/officials.json`-г бот (`35bab1b`, «гишүүд») **дахин үүсгэсэн** (397 мөр — талбарын дараалал, `updated` 2026-12-22→28). `site_check.lnd_hits`-ээр дахин тоолоход: түүхий `data/officials.json` **83** таарц (34 өвөрмөц, 275 зээлдүүлэгчийн талбар) — `26f3b21`-ийн хувилбартай **яг ижил**, тоо **өөрчлөгдөөгүй**. `data/officials_public.json`: **0** ✅ (`23a5cf2`-д зөвхөн огноо). 34 нэрийг нийтлэгдсэн файлтай тулгахад `index.html`, `dashboard.html` (HEAD ба ажлын мод), `officials_public.json`-д тус **1** — УИХ-ын гишүүний товч нэртэй давхцал гэдгийг `members[].short`-оор дахин баталсан (алдагдал биш); `tender.html`, `book.html` **0**. HTML зөвхөн `data/officials_public.json`-г `fetch` хийдэг. **Анхаар:** бот файлыг өдөр бүр дахин бичдэг тул түүхий файлыг гараар засах нь дараагийн ажиллалтаар дарагдана — шийдэл зөвхөн `officials_fetch.py` дээр (санал 1).
+5. **EITI эцсийн өмчлөгч (`data/opendata/250.json`)**, `data/co/*` — энэ мөчлөгт **0 өөрчлөлт**, HTML-ээс ачаалах дуудлага **0**. → Нээлттэй хэвээр (дунд).
+6. **РД / имэйл / утас / хаяг** — 4 HTML ба `data/*_public.json`-д РД (2 кирилл том үсэг + 8 орон, үгийн хил шалгасан) **0**, имэйл **0**, «утас/tel/phone + 8 орон» **0**. Нэмэгдсэн 3927 мөрөнд РД **0**, имэйл **0**; «утас + 8 орон» 8 таарц нь `const AN = {…}` нэг урт мөрөнд санамсаргүй давхцсан (тоон утга, утас биш — `index.html`-д 40 тэмдэгтийн цонхоор шалгахад 0). `data/subsidy_recipients.json` өөрчлөлт — зөвхөн «өгөгдөл олдоогүй» тайлбар текст.
+7. **Гадны скрипт / CDN** — 4 HTML-д гадны `<script src>` **0**, `<iframe>` **0**, гадны stylesheet/фонт **0** (цорын ганц `<link rel="preload">` нь өөрийн `fonts/…woff2`); `googletagmanager`/`jsdelivr`/`unpkg`/`cdnjs`/`sendBeacon`/`WebSocket`/аналитик **0**. `fetch()` бүгд өөрийн `data/…` (`book.html`-ийн `RATE_JSON_URL` = `data/rate.json`). `index.html`/`dashboard.html`-ийн гадны домэйн — `26f3b21`-тэй харьцуулахад **шинэ домэйн 0**. `target="_blank"` 67+67+76 — `noopener`-гүй **0**; `href="http://"` **0**; CSP/`referrer` meta **0** (хуучин олдвор). XSS spot-check: шинэ `innerHTML` 6 газар — текст `esc()`-ээр (`dm-out-basis`), бусад нь template-ийн тогтмол текст ба өөрийн JSON-ийн тоо; `srcLine`-ийн `S[k].id` нь өөрийн `analysis.json`-ийн opendata ID → шинэ XSS **0**.
+8. **Хуулбар сайт (iltodmedee)** — сайт (4 HTML), `data/`, `scripts/`, workflow-д **0**. Репод зөвхөн `docs/agent_kb.md`, `docs/backlog.md`, `docs/research/gap.md` (энэ мөчлөгт тэдгээрт нэр нэмэгдээгүй) + энэ файл.
+
+### Олдвор (энэ мөчлөгийн шинэ)
+| # | Түвшин | Файл | Юу | Төлөв |
+|---|---|---|---|---|
+| М2 | Мэдээлэл | репогийн үндэс (untracked) | `inter-*-wght-normal.woff2` 4 файл репогийн үндсэнд commit хийгдээгүй байна — md5 нь `fonts/`-ийн файлуудтай **яг ижил** (нийтийн OFL фонт, нууц биш). Эрсдэлгүй; гэхдээ `git add -A` хийвэл давхар файл нийтлэгдэнэ. | Удирдагч устгах эсвэл `.gitignore` (зөвшөөрөл шаардахгүй) |
+
+### Өмнөх нээлттэй олдвор — төлөв
+- **Дунд:** `data/officials.json` хувь хүн зээлдүүлэгчийн нэр (83, 34 өвөрмөц) — бот дахин үүсгэсэн ч тоо **хөдлөөгүй**; `data/opendata/250.json` эцсийн өмчлөгчийн нэрс — хөдлөөгүй.
+- **Бага:** `archive.yml` workflow түвшний `actions: write`; `persist-credentials` 0/11; `dependabot.yml` алга; `migrate-archive.yml` active; `git pull --rebase -X theirs`; branch protection/ruleset 0; Dependabot security updates + non-provider patterns disabled; CSP/referrer meta 0 — бүгд **хэвээр**.
+- **Мэдээлэл:** М1 — `29.lenders` `dashboard.html`/`index.html`-д шингэсэн өгөгдлийг шалгадаггүй, FAIL мессеж нэрийг хэвлэнэ — мөчлөг 30–31-ийн `site_check.py` +473 мөр 29-р шалгалтад хүрээгүй → QA-д хэвээр. `data/co/28.json` байгууллагын утас — өөрчлөгдөөгүй.
+
+Хязгаарлалт: клон shallow — өмнөх түүхийг дахин хайгаагүй; Pages URL-ыг нээгээгүй; secret scanning/Dependabot alert-ын жагсаалтыг шалгаагүй.
+
+### Энэ мөчлөгт засварласан
+- Юу ч засаагүй (зөвхөн `docs/security.md`). Код, workflow, GitHub тохиргоо, нууц, untracked фонт файлд хүрээгүй; commit/push хийгээгүй.
+
+### Galaa-д санал (тийм/үгүй) — мөчлөг 32 (5 санал бүгд хариугүй → **(хүлээгдэж буй)**; шинэ санал нэмээгүй)
+1. **(хүлээгдэж буй; хамгийн чухал, 7 дахь удаагаа, 29.lenders WARN — 83 хэвээр)** `officials_fetch.py`-д хувь хүн зээлдүүлэгчийн нэрийг эх үүсвэр дээр нь «хувь хүн» болгож, нээлттэй репогийн `data/officials.json`-д нэр огт хадгалахгүй болгох уу? (тийм / үгүй)
+2. **(хүлээгдэж буй)** `data/opendata/250.json`-оос эцсийн өмчлөгчийн хувь хүний нэрийг хасаж (компани, тоо л үлдээж) репод хадгалах уу? (тийм / үгүй)
+3. **(хүлээгдэж буй)** Архивын шилжүүлэлт дууссан бол `migrate-archive.yml`-г Disable хийх үү? (тийм / үгүй)
+4. **(хүлээгдэж буй)** `main` салбарт force-push ба устгалтыг хориглох ruleset (ботын push-д саадгүй) асаах уу? (тийм / үгүй)
+5. **(хүлээгдэж буй)** Settings → Code security-д **Dependabot security updates** ба **Secret scanning non-provider patterns** асаах уу? (тийм / үгүй)
+
+Зөвшөөрөл шаардахгүй даалгавар (Удирдагчаар дамжуулна): **Удирдагч** — М2 (үндсэн дэх давхар 4 фонтыг устгах/commit хийхгүй); **QA** — М1 (29.lenders-ийг шингэсэн `MPS.lenders`-д ажиллуулах, FAIL мессежид нэрийг нуух); **UX дизайнер** — CSP/referrer meta.
+
+---
 
 ## Мөчлөг 30 — 2026-12-28
 
