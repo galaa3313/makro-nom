@@ -468,8 +468,21 @@
    },
    "drop_reason": null,
    "last_unit_suspect": false,
-   "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5869981"
+   "flags": [
+    "«Газар» мөр 1.10 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5869981",
+   "rise_reason": null,
+   "zero_rows": [
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "land",
+     "label": "Газар",
+     "from": 1100000000,
+     "to": 0
+    }
+   ]
   },
   {
    "id": 2,
@@ -610,7 +623,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846381"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846381",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 185000000,
+    "to": 515235200,
+    "share_of_rise": 1.05
+   },
+   "zero_rows": null
   },
   {
    "id": 3,
@@ -711,7 +734,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5865137"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5865137",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 4,
@@ -1030,7 +1055,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5858515"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5858515",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 5,
@@ -1286,7 +1313,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5858182"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5858182",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 6,
@@ -1479,7 +1508,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853323"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853323",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 7,
@@ -1723,7 +1754,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5876047"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5876047",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 8,
@@ -1864,7 +1897,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5877154"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5877154",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 9,
@@ -1971,7 +2006,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5860767"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5860767",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 10,
@@ -2141,7 +2178,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5847527"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5847527",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 11,
@@ -2412,7 +2451,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5843002"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5843002",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 12,
@@ -2629,7 +2670,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5860807"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5860807",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 13,
@@ -2726,7 +2769,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5881959"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5881959",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 14,
@@ -2942,7 +2987,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5866278"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5866278",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 15,
@@ -3101,7 +3148,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855132"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855132",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 16,
@@ -3182,7 +3231,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880156"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880156",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 17,
@@ -3404,7 +3455,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862749"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862749",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 18,
@@ -3511,7 +3564,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5871949"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5871949",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 19,
@@ -3707,7 +3762,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872682"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872682",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 20,
@@ -3953,7 +4010,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5842923"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5842923",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 180000000,
+    "to": 507000000,
+    "share_of_rise": 0.73
+   },
+   "zero_rows": null
   },
   {
    "id": 21,
@@ -4088,7 +4155,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5864712"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5864712",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 22,
@@ -4259,7 +4328,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5851526"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5851526",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 429200000,
+    "to": 1447308600,
+    "share_of_rise": 1.29
+   },
+   "zero_rows": null
   },
   {
    "id": 23,
@@ -4430,7 +4509,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5870565"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5870565",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 24,
@@ -4526,11 +4607,9 @@
        "label": "Хувьцаа, зөвшөөрөл, бусад",
        "value": 11742784100,
        "ref": 25000000,
-       "ratio": 470,
-       "value_if_thousand": 11742784
+       "ratio": 470
       }
-     ],
-     "value_if_thousand": 1419602654
+     ]
     },
     {
      "year": 2025,
@@ -4616,9 +4695,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 470 дахин их (11.74 тэрбум ₮ ↔ бусад онд ихэвчлэн 25.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 470 дахин их (11.74 тэрбум ₮ ↔ бусад онд ихэвчлэн 25.0 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872646"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872646",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 25,
@@ -5012,7 +5093,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5881813"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5881813",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 26,
@@ -5139,7 +5222,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878001"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878001",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 27,
@@ -5699,11 +5784,26 @@
     "label": "Хувьцаа, зөвшөөрөл, бусад",
     "from": 10751177030,
     "to": 0,
-    "share_of_drop": 1.02
+    "share_of_drop": 1.02,
+    "to_zero": true,
+    "note": "2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠"
    },
    "last_unit_suspect": false,
-   "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5868040"
+   "flags": [
+    "«Хувьцаа, зөвшөөрөл, бусад» мөр 10.75 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5868040",
+   "rise_reason": null,
+   "zero_rows": [
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "other",
+     "label": "Хувьцаа, зөвшөөрөл, бусад",
+     "from": 10751177030,
+     "to": 0
+    }
+   ]
   },
   {
    "id": 28,
@@ -5844,7 +5944,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5859492"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5859492",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 29,
@@ -6085,7 +6187,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5841094"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5841094",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 30,
@@ -6146,11 +6250,9 @@
        "label": "Хувьцаа, зөвшөөрөл, бусад",
        "value": 400589300000,
        "ref": 577000000,
-       "ratio": 694,
-       "value_if_thousand": 400589300
+       "ratio": 694
       }
-     ],
-     "value_if_thousand": 1906434280
+     ]
     },
     {
      "year": 2025,
@@ -6206,9 +6308,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 694 дахин их (400.59 тэрбум ₮ ↔ бусад онд ихэвчлэн 577.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 694 дахин их (400.59 тэрбум ₮ ↔ бусад онд ихэвчлэн 577.0 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5864135"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5864135",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 31,
@@ -6320,7 +6424,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862512"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862512",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 32,
@@ -6452,7 +6558,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5879378"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5879378",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 33,
@@ -6617,7 +6725,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5842087"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5842087",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 878500000,
+    "to": 2230000000,
+    "share_of_rise": 0.94
+   },
+   "zero_rows": null
   },
   {
    "id": 34,
@@ -7008,7 +7126,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873353"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873353",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 35,
@@ -7149,7 +7269,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872091"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872091",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 36,
@@ -7296,7 +7418,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836698"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836698",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "savings",
+    "label": "Хадгаламж",
+    "from": 289032740,
+    "to": 643334250,
+    "share_of_rise": 0.53
+   },
+   "zero_rows": null
   },
   {
    "id": 37,
@@ -7443,7 +7575,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5876738"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5876738",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 38,
@@ -7608,7 +7742,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855714"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855714",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 39,
@@ -7842,7 +7978,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5844359"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5844359",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 40,
@@ -7898,11 +8036,9 @@
        "label": "Хувьцаа, зөвшөөрөл, бусад",
        "value": 8013000000,
        "ref": 15000000,
-       "ratio": 534,
-       "value_if_thousand": 8013000
+       "ratio": 534
       }
-     ],
-     "value_if_thousand": 5652852770
+     ]
     },
     {
      "year": 2025,
@@ -7953,9 +8089,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 534 дахин их (8.01 тэрбум ₮ ↔ бусад онд ихэвчлэн 15.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 534 дахин их (8.01 тэрбум ₮ ↔ бусад онд ихэвчлэн 15.0 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845031"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845031",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 41,
@@ -8067,7 +8205,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5843732"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5843732",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 42,
@@ -8169,7 +8309,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862675"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862675",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 43,
@@ -8440,7 +8582,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5850541"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5850541",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "savings",
+    "label": "Хадгаламж",
+    "from": 7355904150,
+    "to": 28218475920,
+    "share_of_rise": 1.0
+   },
+   "zero_rows": null
   },
   {
    "id": 44,
@@ -8631,7 +8783,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5867898"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5867898",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 45,
@@ -8951,11 +9105,26 @@
     "label": "Хувьцаа, зөвшөөрөл, бусад",
     "from": 2704386420,
     "to": 0,
-    "share_of_drop": 0.81
+    "share_of_drop": 0.81,
+    "to_zero": true,
+    "note": "2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠"
    },
    "last_unit_suspect": false,
-   "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5849506"
+   "flags": [
+    "«Хувьцаа, зөвшөөрөл, бусад» мөр 2.70 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5849506",
+   "rise_reason": null,
+   "zero_rows": [
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "other",
+     "label": "Хувьцаа, зөвшөөрөл, бусад",
+     "from": 2704386420,
+     "to": 0
+    }
+   ]
   },
   {
    "id": 46,
@@ -9279,7 +9448,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5847669"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5847669",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 47,
@@ -9353,11 +9524,9 @@
        "label": "Хадгаламж",
        "value": 320354271370,
        "ref": 571941510,
-       "ratio": 560,
-       "value_if_thousand": 320354271
+       "ratio": 560
       }
-     ],
-     "value_if_thousand": 3926354271
+     ]
     }
    ],
    "last_year": 2025,
@@ -9370,9 +9539,11 @@
    "drop_reason": null,
    "last_unit_suspect": true,
    "flags": [
-    "2025 оны «Хадгаламж» мөр бусад жилийнхээсээ 560 дахин их (320.35 тэрбум ₮ ↔ бусад онд ихэвчлэн 571.9 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2025 оны «Хадгаламж» мөр бусад жилийнхээс 560 дахин их (320.35 тэрбум ₮ ↔ бусад онд ихэвчлэн 571.9 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873315"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873315",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 48,
@@ -9458,7 +9629,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5851680"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5851680",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 49,
@@ -9634,7 +9807,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880933"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880933",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 50,
@@ -10213,7 +10388,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883291"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883291",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 51,
@@ -10434,7 +10611,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5854141"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5854141",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 52,
@@ -10680,7 +10859,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5835837"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5835837",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 53,
@@ -11128,9 +11309,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 1,363 дахин их (13.63 тэрбум ₮ ↔ бусад онд ихэвчлэн 10.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 1,363 дахин их (13.63 тэрбум ₮ ↔ бусад онд ихэвчлэн 10.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855757"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855757",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 54,
@@ -11310,11 +11493,26 @@
     "label": "Хувьцаа, зөвшөөрөл, бусад",
     "from": 6317882210,
     "to": 0,
-    "share_of_drop": 1.17
+    "share_of_drop": 1.17,
+    "to_zero": true,
+    "note": "2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠"
    },
    "last_unit_suspect": false,
-   "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5841303"
+   "flags": [
+    "«Хувьцаа, зөвшөөрөл, бусад» мөр 6.32 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5841303",
+   "rise_reason": null,
+   "zero_rows": [
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "other",
+     "label": "Хувьцаа, зөвшөөрөл, бусад",
+     "from": 6317882210,
+     "to": 0
+    }
+   ]
   },
   {
    "id": 55,
@@ -11479,7 +11677,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872949"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872949",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 56,
@@ -11626,7 +11826,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5874875"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5874875",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 57,
@@ -11739,7 +11941,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5837495"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5837495",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 58,
@@ -11826,7 +12030,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5844046"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5844046",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 59,
@@ -11923,7 +12129,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878201"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878201",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 60,
@@ -12074,7 +12282,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855739"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855739",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 61,
@@ -12191,7 +12401,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5854662"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5854662",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 62,
@@ -12447,7 +12659,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5877031"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5877031",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "transport",
+    "label": "Тээврийн хэрэгсэл",
+    "from": 15000000,
+    "to": 229900000,
+    "share_of_rise": 0.5
+   },
+   "zero_rows": null
   },
   {
    "id": 63,
@@ -12606,7 +12828,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853011"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853011",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 774000000,
+    "to": 1395000000,
+    "share_of_rise": 0.94
+   },
+   "zero_rows": null
   },
   {
    "id": 64,
@@ -12681,7 +12913,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5861803"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5861803",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 65,
@@ -12791,7 +13025,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5834295"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5834295",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 66,
@@ -13002,7 +13238,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5841842"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5841842",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 871000000,
+    "to": 3532000000,
+    "share_of_rise": 0.66
+   },
+   "zero_rows": null
   },
   {
    "id": 67,
@@ -13121,7 +13367,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5838019"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5838019",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 68,
@@ -13347,7 +13595,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883430"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883430",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 69,
@@ -13626,7 +13876,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5854972"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5854972",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 70,
@@ -13713,7 +13965,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873755"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873755",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 71,
@@ -13933,8 +14187,30 @@
    },
    "drop_reason": null,
    "last_unit_suspect": false,
-   "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873757"
+   "flags": [
+    "«Барилга, байр» мөр 4.04 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу.",
+    "«Газар» мөр 1.50 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873757",
+   "rise_reason": null,
+   "zero_rows": [
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "buildings",
+     "label": "Барилга, байр",
+     "from": 4040000000,
+     "to": 0
+    },
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "land",
+     "label": "Газар",
+     "from": 1500000000,
+     "to": 0
+    }
+   ]
   },
   {
    "id": 72,
@@ -14056,7 +14332,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5859804"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5859804",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 73,
@@ -14193,7 +14471,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5864209"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5864209",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 74,
@@ -14300,7 +14580,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880692"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880692",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 75,
@@ -14521,7 +14803,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5875288"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5875288",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 76,
@@ -14742,7 +15026,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846466"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846466",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 77,
@@ -14943,7 +15229,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5866266"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5866266",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "buildings",
+    "label": "Барилга, байр",
+    "from": 770000000,
+    "to": 1380000000,
+    "share_of_rise": 1.04
+   },
+   "zero_rows": null
   },
   {
    "id": 78,
@@ -15353,9 +15649,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 3,638 дахин их (60.02 тэрбум ₮ ↔ бусад онд ихэвчлэн 16.5 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 3,638 дахин их (60.02 тэрбум ₮ ↔ бусад онд ихэвчлэн 16.5 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872881"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872881",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 79,
@@ -15442,7 +15740,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5849319"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5849319",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 80,
@@ -16383,7 +16683,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5848436"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5848436",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 81,
@@ -16853,9 +17155,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 7,265–12,007 дахин их (161.28 тэрбум ₮–266.55 тэрбум ₮ ↔ бусад онд ихэвчлэн 22.2 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 7,265–12,007 дахин их (161.28 тэрбум ₮–266.55 тэрбум ₮ ↔ бусад онд ихэвчлэн 22.2 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853929"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853929",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 82,
@@ -16986,11 +17290,26 @@
     "label": "Хувьцаа, зөвшөөрөл, бусад",
     "from": 85445258390,
     "to": 0,
-    "share_of_drop": 1.02
+    "share_of_drop": 1.02,
+    "to_zero": true,
+    "note": "2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠"
    },
    "last_unit_suspect": false,
-   "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5876923"
+   "flags": [
+    "«Хувьцаа, зөвшөөрөл, бусад» мөр 85.45 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5876923",
+   "rise_reason": null,
+   "zero_rows": [
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "other",
+     "label": "Хувьцаа, зөвшөөрөл, бусад",
+     "from": 85445258390,
+     "to": 0
+    }
+   ]
   },
   {
    "id": 83,
@@ -17132,7 +17451,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883103"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883103",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 84,
@@ -17311,7 +17632,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5837293"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5837293",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 85,
@@ -17334,7 +17657,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": null
+   "xacxom": null,
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 86,
@@ -17541,7 +17866,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836353"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836353",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 87,
@@ -17737,7 +18064,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853038"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853038",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 88,
@@ -17944,7 +18273,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845295"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845295",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 89,
@@ -18180,7 +18511,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845839"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845839",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 90,
@@ -18356,7 +18689,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836222"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836222",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 91,
@@ -18602,7 +18937,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5875238"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5875238",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 92,
@@ -18888,7 +19225,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883056"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883056",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 93,
@@ -18985,7 +19324,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872356"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872356",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 94,
@@ -19092,7 +19433,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878438"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878438",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 95,
@@ -19282,7 +19625,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836270"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836270",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 96,
@@ -19503,7 +19848,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5848790"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5848790",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "receivables",
+    "label": "Авлага",
+    "from": 70000000,
+    "to": 1000000000,
+    "share_of_rise": 0.66
+   },
+   "zero_rows": null
   },
   {
    "id": 97,
@@ -19661,7 +20016,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5832622"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5832622",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 98,
@@ -20351,11 +20708,26 @@
     "label": "Хувьцаа, зөвшөөрөл, бусад",
     "from": 53810540010,
     "to": 0,
-    "share_of_drop": 1.0
+    "share_of_drop": 1.0,
+    "to_zero": true,
+    "note": "2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠"
    },
    "last_unit_suspect": false,
-   "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5868279"
+   "flags": [
+    "«Хувьцаа, зөвшөөрөл, бусад» мөр 53.81 тэрбум ₮ (2024) → 0 ₮ (2025): 2025 онд 0 болсон — маягтын өөрчлөлт эсвэл бодит бууралт ⚠. ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5868279",
+   "rise_reason": null,
+   "zero_rows": [
+    {
+     "year": 2025,
+     "prev_year": 2024,
+     "row": "other",
+     "label": "Хувьцаа, зөвшөөрөл, бусад",
+     "from": 53810540010,
+     "to": 0
+    }
+   ]
   },
   {
    "id": 99,
@@ -20452,7 +20824,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5842566"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5842566",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 100,
@@ -20546,7 +20920,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846158"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846158",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 101,
@@ -20807,7 +21183,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5838573"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5838573",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 102,
@@ -20903,7 +21281,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862794"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862794",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 103,
@@ -21092,7 +21472,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878473"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878473",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 104,
@@ -21453,9 +21835,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 63,015 дахин их (918.41 тэрбум ₮ ↔ бусад онд ихэвчлэн 14.6 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 63,015 дахин их (918.41 тэрбум ₮ ↔ бусад онд ихэвчлэн 14.6 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5833906"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5833906",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 105,
@@ -21764,7 +22148,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5868724"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5868724",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 106,
@@ -21985,7 +22371,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880925"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880925",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "savings",
+    "label": "Хадгаламж",
+    "from": 167843580,
+    "to": 1072817720,
+    "share_of_rise": 0.76
+   },
+   "zero_rows": null
   },
   {
    "id": 107,
@@ -22127,7 +22523,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5875178"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5875178",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 108,
@@ -22294,7 +22692,17 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5857024"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5857024",
+   "rise_reason": {
+    "year": 2025,
+    "prev_year": 2024,
+    "row": "receivables",
+    "label": "Авлага",
+    "from": 0,
+    "to": 4467623360,
+    "share_of_rise": 1.02
+   },
+   "zero_rows": null
   },
   {
    "id": 109,
@@ -22391,7 +22799,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5856330"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5856330",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 110,
@@ -22601,7 +23011,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5865021"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5865021",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 111,
@@ -23050,7 +23462,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5863059"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5863059",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 112,
@@ -23336,7 +23750,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5833240"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5833240",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 113,
@@ -23423,7 +23839,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5852440"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5852440",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 114,
@@ -23599,7 +24017,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5874483"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5874483",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 115,
@@ -23800,11 +24220,9 @@
        "label": "Хувьцаа, зөвшөөрөл, бусад",
        "value": 2034780000,
        "ref": 4000000,
-       "ratio": 509,
-       "value_if_thousand": 2034780
+       "ratio": 509
       }
-     ],
-     "value_if_thousand": 772723310
+     ]
     },
     {
      "year": 2022,
@@ -24049,11 +24467,9 @@
        "label": "Хувьцаа, зөвшөөрөл, бусад",
        "value": 2034864000,
        "ref": 4000000,
-       "ratio": 509,
-       "value_if_thousand": 2034864
+       "ratio": 509
       }
-     ],
-     "value_if_thousand": 1761901814
+     ]
     },
     {
      "year": 2023,
@@ -24293,11 +24709,9 @@
        "label": "Хувьцаа, зөвшөөрөл, бусад",
        "value": 2034820000,
        "ref": 4000000,
-       "ratio": 509,
-       "value_if_thousand": 2034820
+       "ratio": 509
       }
-     ],
-     "value_if_thousand": 9192152000
+     ]
     },
     {
      "year": 2024,
@@ -24547,11 +24961,9 @@
        "label": "Хувьцаа, зөвшөөрөл, бусад",
        "value": 2034820000,
        "ref": 4000000,
-       "ratio": 509,
-       "value_if_thousand": 2034820
+       "ratio": 509
       }
-     ],
-     "value_if_thousand": 1280539860
+     ]
     },
     {
      "year": 2025,
@@ -24827,9 +25239,11 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 509 дахин их (2.03 тэрбум ₮ ↔ бусад онд ихэвчлэн 4.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээс 509 дахин их (2.03 тэрбум ₮ ↔ бусад онд ихэвчлэн 4.0 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болзошгүй ⚠. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
    ],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878945"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878945",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 116,
@@ -24966,7 +25380,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845188"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845188",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 117,
@@ -25151,7 +25567,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5839090"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5839090",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 118,
@@ -25332,7 +25750,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883432"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883432",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 119,
@@ -25536,7 +25956,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5881159"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5881159",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 120,
@@ -25683,7 +26105,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855018"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855018",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 121,
@@ -25798,7 +26222,9 @@
    },
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873271"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873271",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 122,
@@ -25939,7 +26365,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862750"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862750",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 123,
@@ -26096,7 +26524,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5851420"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5851420",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 124,
@@ -26235,7 +26665,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5831815"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5831815",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 125,
@@ -26338,7 +26770,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846582"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846582",
+   "rise_reason": null,
+   "zero_rows": null
   },
   {
    "id": 126,
@@ -26435,7 +26869,9 @@
    "drop_reason": null,
    "last_unit_suspect": false,
    "flags": [],
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5867459"
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5867459",
+   "rise_reason": null,
+   "zero_rows": null
   }
  ],
  "drop_pattern": [
@@ -26444,7 +26880,7 @@
    "row": "other",
    "label": "Хувьцаа, зөвшөөрөл, бусад",
    "n_members": 18,
-   "note": "2025 онд 18 гишүүний хөрөнгийн бууралтын 70%+ нь «Хувьцаа, зөвшөөрөл, бусад» мөрөөс. Олон гишүүнд нэгэн зэрэг давтагдсан тул мэдүүлгийн маягт/бүртгэлийн аргын өөрчлөлттэй холбоотой байж болзошгүй — АТГ-аас шалгаагүй, дүгнэлт биш."
+   "note": "2025 онд 18 гишүүний хөрөнгө өмнөх оноосоо 30%+ буурч, бууралтын 70%+ нь «Хувьцаа, зөвшөөрөл, бусад» мөрөөс. Олон гишүүнд нэгэн зэрэг давтагдсан тул мэдүүлгийн маягт/бүртгэлийн аргын өөрчлөлттэй холбоотой байж болзошгүй — АТГ-аас шалгаагүй, дүгнэлт биш."
   }
  ]
 }

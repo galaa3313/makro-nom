@@ -102,9 +102,21 @@ def collect():
     return {k: x for k, x in v.items() if x[0] is not None}
 
 
-def add(kind, title, text, key=None):
-    """Шинэ дохио нэмнэ. kind: up (өсөлт) / down (бууралт) / info / bond."""
-    NEW.append({"time": NOW.isoformat(timespec="minutes"), "kind": kind, "title": title, "text": text, "key": key})
+def same_key(a):
+    """Давхардал шалгах түлхүүр: (key, гарчиг, текст); бондын сануулгад хоног биш бондын нэр + сануулгын шат."""
+    if a.get("key") == "bond" and a.get("bond"):                    # бонд: хоног өдөр бүр өөрчлөгддөг тул нэр + шатаар
+        return ("bond", a["bond"], a.get("stage"))
+    return (a.get("key"), a.get("title"), a.get("text"))            # бусад: гарчиг + текст ижил бол давхар
+
+
+def add(kind, title, text, key=None, **extra):
+    """Шинэ дохио нэмнэ. kind: up (өсөлт) / down (бууралт) / info / bond. extra: бондын maturity, bond, stage гэх мэт."""
+    a = {"time": NOW.isoformat(timespec="minutes"), "kind": kind, "title": title, "text": text, "key": key, **extra}  # нэмэлт талбартай дохио
+    seen = {same_key(x) for x in HIST.get("alerts", []) + NEW}      # өмнөх түүх + энэ удаагийн дохионы түлхүүрүүд
+    if same_key(a) in seen:                                         # ижил дохио аль хэдийн байвал (давхар ажиллагаа) дахин нэмэхгүй
+        print("давхар дохио алгаслаа:", title)                      # лог
+        return
+    NEW.append(a)                                                   # шинэ дохиог нэмнэ
 
 
 def check_values(cur):
@@ -130,7 +142,7 @@ def check_values(cur):
         if hit or crossed:
             arrow = "▲" if d_abs > 0 else "▼"
             fmtv = lambda x: f"{x:,.2f}" if abs(x) < 100 else f"{x:,.0f}"
-            txt = f"{fmtv(ov)} → {fmtv(val)} {r['unit']} ({arrow} {d_pct:+.1f}%)" + (f" · {per}" if per else "")
+            txt = f"{fmtv(ov)} → {fmtv(val)} {r['unit']} ({arrow} {abs(d_pct):.1f}%)"  # сум чиглэлийг заадаг тул тоо тэмдэггүй: «▼ 0.1%» + (f" · {per}" if per else "")
             if crossed:
                 txt += " · ⚠ " + ", ".join(f"{fmtv(c)} {r['unit']} түвшинг {'давлаа' if d_abs > 0 else 'доош орлоо'}" for c in crossed)
             add("up" if d_abs > 0 else "down", f"{arrow} {r['label']}", txt, k)
@@ -154,14 +166,57 @@ def check_bonds():
         for dd in RULES.get("bond_reminders_days", [90, 30, 7]):
             tag = f"{b['name']}|{dd}"
             if 0 <= left <= dd and tag not in sent:
-                add("bond", f"📜 {b['issuer']}: бонд {left} хоногийн дараа дуусна",
-                    f"{b['name']} · {b.get('coupon') or '—'}% · {b['outstanding']} сая $ · {b['maturity']}. Төлөх эсвэл дахин санхүүжүүлэх үед доллар гарна → ханшид нөлөө.", "bond")
+                add("bond", bond_title(b["issuer"], md),                  # гарчгийн хоногийг өнөөдрөөс бодно
+                    f"{b['name']} · {b.get('coupon') or '—'}% · {b['outstanding']} сая $ · {b['maturity']}. Төлөх эсвэл дахин санхүүжүүлэх үед доллар гарна → ханшид нөлөө.", "bond",
+                    bond=b["name"], issuer=b["issuer"], stage=dd, maturity=md.isoformat(), days_left=left)  # дуусах огноог хадгалж, хоногийг дараа нь дахин бодно
                 sent.add(tag)
                 break                                             # хамгийн ойрын сануулга л
         if left < 0 and f"{b['name']}|done" not in sent:
-            add("bond", f"✅ {b['issuer']}: бонд хугацаа дууссан", f"{b['name']} ({b['maturity']}). Бүртгэлд «төлөгдсөн» гэж тэмдэглэнэ үү.", "bond")
+            add("bond", f"✅ {b['issuer']}: бонд хугацаа дууссан", f"{b['name']} ({b['maturity']}). Бүртгэлд «төлөгдсөн» гэж тэмдэглэнэ үү.", "bond",
+                bond=b["name"], issuer=b["issuer"], stage="done", maturity=md.isoformat(), days_left=left)  # дууссан бондын тэмдэглэл
             sent.add(f"{b['name']}|done")
     STATE["sent"] = sorted(sent)
+
+
+def bond_title(issuer, md):
+    """Бондын сануулгын гарчиг: хоногийг үргэлж өнөөдрөөс (УБ цаг) тооцно."""
+    left = (md - NOW.date()).days                                   # дуусах огноо − өнөөдөр
+    if left > 0:
+        return f"📜 {issuer}: бонд {left} хоногийн дараа дуусна"     # ирээдүйд
+    if left == 0:
+        return f"📜 {issuer}: бонд өнөөдөр дуусна"                    # өнөөдөр
+    return f"📜 {issuer}: бонд {md.isoformat()}-нд дууссан"          # өнгөрсөн
+
+
+def refresh_history(alerts):
+    """Түүхийг цэвэрлэнэ: (1) хуучин «▼ -0.1%» → «▼ 0.1%», (2) бондын хоногийг өнөөдрөөр дахин бодох, (3) давхардлыг нэг болгох."""
+    rx_bond = re.compile(r"^📜 (.+): бонд (?:\d+ хоногийн дараа дуусна|өнөөдөр дуусна|\S+-нд дууссан)$")  # хуучин бондын гарчиг
+    out = []
+    for a in alerts:
+        a = dict(a)                                                 # хуулбар дээр ажиллана
+        a["text"] = re.sub(r"\(([▲▼]) [+\-−](\d)", r"(\1 \2", a.get("text", ""))  # давхар тэмдэг: «(▼ -0.1%)» → «(▼ 0.1%)»
+        m = rx_bond.match(a.get("title", ""))
+        if a.get("key") == "bond" and m:                            # бондын хугацааны сануулга
+            a.setdefault("issuer", m.group(1))                      # гаргагч
+            if not a.get("maturity"):                               # хуучин мөрөнд огноо алга → текстээс YYYY-MM-DD авна
+                d = re.search(r"(\d{4}-\d{2}-\d{2})\.", a.get("text", ""))
+                if d:
+                    a["maturity"] = d.group(1)
+            if not a.get("bond"):                                   # бондын нэр = текстийн эхний « · »-ээс өмнөх хэсэг
+                a["bond"] = a.get("text", "").split(" · ")[0]
+            if a.get("maturity"):
+                md = date.fromisoformat(a["maturity"])
+                a["title"] = bond_title(a["issuer"], md)             # гарчгийг өнөөдрөөр дахин бичнэ
+                a["days_left"] = (md - NOW.date()).days              # үлдсэн хоног (өнөөдрөөс)
+        out.append(a)
+    keep, seen = [], set()
+    for a in reversed(out):                                         # хуучнаас шинэ рүү: анх гарсан цагийг үлдээнэ
+        k = same_key(a)
+        if k in seen:                                               # давхар → алгасна
+            continue
+        seen.add(k)
+        keep.append(a)
+    return list(reversed(keep))                                     # дахин шинэ нь эхэндээ
 
 
 def check_fuel_news():
@@ -284,6 +339,11 @@ if __name__ == "__main__":
     if "--digest" in sys.argv:                                   # зөвхөн долоо хоногийн тойм илгээх
         digest()
         sys.exit(0)
+    if "--rebuild" in sys.argv:                                  # сүлжээгүй: зөвхөн түүхийг цэвэрлэж alerts.json-г дахин бичнэ
+        HIST["alerts"] = refresh_history(HIST.get("alerts", []))[:150]  # давхардал, тэмдэг, бондын хоног
+        json.dump(HIST, open(AP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print(f"🔔 түүх цэвэрлэв: {len(HIST['alerts'])} дохио")
+        sys.exit(0)
     check_values(collect())
     check_bonds()
     if "--no-news" not in sys.argv:
@@ -291,7 +351,7 @@ if __name__ == "__main__":
         check_fuel_news()
     STATE["checked"] = NOW.isoformat(timespec="minutes")
     json.dump(STATE, open(SP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    HIST["alerts"] = (NEW + HIST.get("alerts", []))[:150]       # сүүлийн 150 дохио
+    HIST["alerts"] = refresh_history(NEW + HIST.get("alerts", []))[:150]  # сүүлийн 150 дохио (давхардалгүй, бондын хоног өнөөдрөөр)
     HIST["checked"] = STATE["checked"]
     json.dump(HIST, open(AP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"🔔 {len(NEW)} шинэ дохио")
