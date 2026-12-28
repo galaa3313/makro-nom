@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-28",
  "count": 126,
  "missing": 1,
  "source": "parliament.mn (гишүүд) · Авлигатай тэмцэх газрын ХАСХОМ (xacxom.iaac.mn) мэдүүлэг",
@@ -15,7 +15,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 79826,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5869981",
    "years": [
     {
      "year": 2021,
@@ -458,7 +457,6 @@
    "income": 196180250,
    "assets_chg": 15,
    "income_chg": -53,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 34600000,
@@ -469,7 +467,9 @@
     "other": 31200000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5869981"
   },
   {
    "id": 2,
@@ -481,7 +481,6 @@
    "constituency": "Хан-Уул",
    "votes": 40915,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846381",
    "years": [
     {
      "year": 2021,
@@ -599,7 +598,6 @@
    "income": 161264120,
    "assets_chg": 106,
    "income_chg": -63,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 330235200,
@@ -610,7 +608,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846381"
   },
   {
    "id": 3,
@@ -622,7 +622,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 66656,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5865137",
    "years": [
     {
      "year": 2024,
@@ -700,7 +699,6 @@
    "income": 395234990,
    "assets_chg": -17,
    "income_chg": -15,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 384967000,
@@ -711,7 +709,9 @@
     "other": 4000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5865137"
   },
   {
    "id": 4,
@@ -723,7 +723,6 @@
    "constituency": "Сонгинохайрхан",
    "votes": 53659,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5858515",
    "years": [
     {
      "year": 2021,
@@ -1011,7 +1010,6 @@
    "income": 294434160,
    "assets_chg": -41,
    "income_chg": 16,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -1030,7 +1028,9 @@
     "to": 0,
     "share_of_drop": 0.99
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5858515"
   },
   {
    "id": 5,
@@ -1042,7 +1042,6 @@
    "constituency": "Сонгинохайрхан",
    "votes": 48527,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5858182",
    "years": [
     {
      "year": 2021,
@@ -1275,7 +1274,6 @@
    "income": 132321000,
    "assets_chg": 16,
    "income_chg": 20,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 100000000,
@@ -1286,7 +1284,9 @@
     "other": 37000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5858182"
   },
   {
    "id": 6,
@@ -1298,7 +1298,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 74199,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853323",
    "years": [
     {
      "year": 2022,
@@ -1468,7 +1467,6 @@
    "income": 310071450,
    "assets_chg": 0,
    "income_chg": -73,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 163224850,
@@ -1479,7 +1477,9 @@
     "other": -42996080
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853323"
   },
   {
    "id": 7,
@@ -1491,7 +1491,6 @@
    "constituency": "Багануур, Багахангай, Налайх",
    "votes": 16539,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5876047",
    "years": [
     {
      "year": 2021,
@@ -1704,7 +1703,6 @@
    "income": 526728450,
    "assets_chg": -70,
    "income_chg": -77,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -1723,7 +1721,9 @@
     "to": 225000000,
     "share_of_drop": 0.99
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5876047"
   },
   {
    "id": 8,
@@ -1735,7 +1735,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 67597,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5877154",
    "years": [
     {
      "year": 2021,
@@ -1853,7 +1852,6 @@
    "income": 79000000,
    "assets_chg": 39,
    "income_chg": -52,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 163224000,
@@ -1864,7 +1862,9 @@
     "other": 13400000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5877154"
   },
   {
    "id": 9,
@@ -1876,7 +1876,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5860767",
    "years": [
     {
      "year": 2024,
@@ -1960,7 +1959,6 @@
    "income": 47495000,
    "assets_chg": -1,
    "income_chg": -81,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 60000000,
@@ -1971,7 +1969,9 @@
     "other": 10581100
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5860767"
   },
   {
    "id": 10,
@@ -1983,7 +1983,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5847527",
    "years": [
     {
      "year": 2021,
@@ -2130,7 +2129,6 @@
    "income": 153698690,
    "assets_chg": -1,
    "income_chg": 31,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -2141,7 +2139,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5847527"
   },
   {
    "id": 11,
@@ -2153,7 +2153,6 @@
    "constituency": "Баян-Өлгий",
    "votes": 23772,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5843002",
    "years": [
     {
      "year": 2021,
@@ -2401,7 +2400,6 @@
    "income": 91466020,
    "assets_chg": 6,
    "income_chg": -45,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 230000000,
@@ -2412,7 +2410,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5843002"
   },
   {
    "id": 12,
@@ -2424,7 +2424,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5860807",
    "years": [
     {
      "year": 2024,
@@ -2618,7 +2617,6 @@
    "income": 225140530,
    "assets_chg": 43,
    "income_chg": 35,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 87960000,
@@ -2629,7 +2627,9 @@
     "other": 210263080
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5860807"
   },
   {
    "id": 13,
@@ -2641,7 +2641,6 @@
    "constituency": "Сүхбаатар, Чингэлтэй",
    "votes": 36540,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5881959",
    "years": [
     {
      "year": 2024,
@@ -2715,7 +2714,6 @@
    "income": 376079340,
    "assets_chg": 40,
    "income_chg": 0,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 122800000,
@@ -2726,7 +2724,9 @@
     "other": 179764000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5881959"
   },
   {
    "id": 14,
@@ -2738,7 +2738,6 @@
    "constituency": "Дорнод, Сүхбаатар, Хэнтий",
    "votes": 46667,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5866278",
    "years": [
     {
      "year": 2021,
@@ -2931,7 +2930,6 @@
    "income": 129094780,
    "assets_chg": -11,
    "income_chg": -13,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 80000000,
@@ -2942,7 +2940,9 @@
     "other": 54400000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5866278"
   },
   {
    "id": 15,
@@ -2954,7 +2954,6 @@
    "constituency": "Баянзүрх",
    "votes": 52872,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855132",
    "years": [
     {
      "year": 2021,
@@ -3090,7 +3089,6 @@
    "income": 320873710,
    "assets_chg": 4,
    "income_chg": -49,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -3101,7 +3099,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855132"
   },
   {
    "id": 16,
@@ -3113,7 +3113,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880156",
    "years": [
     {
      "year": 2024,
@@ -3171,7 +3170,6 @@
    "income": 65785270,
    "assets_chg": null,
    "income_chg": -80,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -3182,7 +3180,9 @@
     "other": 1500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880156"
   },
   {
    "id": 17,
@@ -3194,7 +3194,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 53903,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862749",
    "years": [
     {
      "year": 2024,
@@ -3393,7 +3392,6 @@
    "income": 40000000,
    "assets_chg": -7,
    "income_chg": -96,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -2300000,
@@ -3404,7 +3402,9 @@
     "other": -595350000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862749"
   },
   {
    "id": 18,
@@ -3416,7 +3416,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5871949",
    "years": [
     {
      "year": 2024,
@@ -3500,7 +3499,6 @@
    "income": 256369660,
    "assets_chg": 11,
    "income_chg": 85,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 80000000,
@@ -3511,7 +3509,9 @@
     "other": -2010000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5871949"
   },
   {
    "id": 19,
@@ -3523,7 +3523,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 44775,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872682",
    "years": [
     {
      "year": 2021,
@@ -3696,7 +3695,6 @@
    "income": 123398900,
    "assets_chg": 5,
    "income_chg": -85,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -3707,7 +3705,9 @@
     "other": 9525000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872682"
   },
   {
    "id": 20,
@@ -3719,7 +3719,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 58657,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5842923",
    "years": [
     {
      "year": 2021,
@@ -3942,7 +3941,6 @@
    "income": 161843660,
    "assets_chg": 108,
    "income_chg": -73,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 327000000,
@@ -3953,7 +3951,9 @@
     "other": 135400000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5842923"
   },
   {
    "id": 21,
@@ -3965,7 +3965,6 @@
    "constituency": "Сүхбаатар, Чингэлтэй",
    "votes": 43261,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5864712",
    "years": [
     {
      "year": 2021,
@@ -4077,7 +4076,6 @@
    "income": 89138540,
    "assets_chg": 32,
    "income_chg": -76,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 314000000,
@@ -4088,7 +4086,9 @@
     "other": 24800000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5864712"
   },
   {
    "id": 22,
@@ -4100,7 +4100,6 @@
    "constituency": "Сүхбаатар, Чингэлтэй",
    "votes": 34261,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5851526",
    "years": [
     {
      "year": 2021,
@@ -4248,7 +4247,6 @@
    "income": 93896080,
    "assets_chg": 97,
    "income_chg": -84,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 1018108600,
@@ -4259,7 +4257,9 @@
     "other": -21000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5851526"
   },
   {
    "id": 23,
@@ -4271,7 +4271,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5870565",
    "years": [
     {
      "year": 2021,
@@ -4419,7 +4418,6 @@
    "income": 182864470,
    "assets_chg": -8,
    "income_chg": 69,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 120000000,
@@ -4430,7 +4428,9 @@
     "other": -91000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5870565"
   },
   {
    "id": 24,
@@ -4442,7 +4442,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 60933,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872646",
    "years": [
     {
      "year": 2024,
@@ -4612,13 +4611,14 @@
    "income": 170825220,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 470 дахин их (11.74 тэрбум ₮ ↔ бусад онд ихэвчлэн 25.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 470 дахин их (11.74 тэрбум ₮ ↔ бусад онд ихэвчлэн 25.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872646"
   },
   {
    "id": 25,
@@ -4630,7 +4630,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 60610,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5881813",
    "years": [
     {
      "year": 2021,
@@ -4993,7 +4992,6 @@
    "income": 876629060,
    "assets_chg": -71,
    "income_chg": -28,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 74000000,
@@ -5012,7 +5010,9 @@
     "to": 295000000,
     "share_of_drop": 1.06
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5881813"
   },
   {
    "id": 26,
@@ -5024,7 +5024,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878001",
    "years": [
     {
      "year": 2024,
@@ -5128,7 +5127,6 @@
    "income": 3943901930,
    "assets_chg": 10,
    "income_chg": 16,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -5139,7 +5137,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878001"
   },
   {
    "id": 27,
@@ -5151,7 +5151,6 @@
    "constituency": "Сонгинохайрхан",
    "votes": 58914,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5868040",
    "years": [
     {
      "year": 2021,
@@ -5684,7 +5683,6 @@
    "income": 1475371850,
    "assets_chg": -73,
    "income_chg": -34,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -110000000,
@@ -5703,7 +5701,9 @@
     "to": 0,
     "share_of_drop": 1.02
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5868040"
   },
   {
    "id": 28,
@@ -5715,7 +5715,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 48198,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5859492",
    "years": [
     {
      "year": 2021,
@@ -5833,7 +5832,6 @@
    "income": 219294690,
    "assets_chg": 20,
    "income_chg": 3,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -5844,7 +5842,9 @@
     "other": 231500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5859492"
   },
   {
    "id": 29,
@@ -5856,7 +5856,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 53474,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5841094",
    "years": [
     {
      "year": 2021,
@@ -6074,7 +6073,6 @@
    "income": 104800590,
    "assets_chg": -20,
    "income_chg": 26,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -6085,7 +6083,9 @@
     "other": -150020000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5841094"
   },
   {
    "id": 30,
@@ -6097,7 +6097,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5864135",
    "years": [
     {
      "year": 2024,
@@ -6202,13 +6201,14 @@
    "income": 109594590,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 694 дахин их (400.59 тэрбум ₮ ↔ бусад онд ихэвчлэн 577.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 694 дахин их (400.59 тэрбум ₮ ↔ бусад онд ихэвчлэн 577.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5864135"
   },
   {
    "id": 31,
@@ -6220,7 +6220,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862512",
    "years": [
     {
      "year": 2024,
@@ -6309,7 +6308,6 @@
    "income": 235058360,
    "assets_chg": -33,
    "income_chg": 58,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -700000000,
@@ -6320,7 +6318,9 @@
     "other": -30000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862512"
   },
   {
    "id": 32,
@@ -6332,7 +6332,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5879378",
    "years": [
     {
      "year": 2024,
@@ -6441,7 +6440,6 @@
    "income": 168668410,
    "assets_chg": 18,
    "income_chg": 83,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 200000000,
@@ -6452,7 +6450,9 @@
     "other": 638276000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5879378"
   },
   {
    "id": 33,
@@ -6464,7 +6464,6 @@
    "constituency": "Баян-Өлгий",
    "votes": 21454,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5842087",
    "years": [
     {
      "year": 2021,
@@ -6606,7 +6605,6 @@
    "income": 114595390,
    "assets_chg": 108,
    "income_chg": -68,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 1351500000,
@@ -6617,7 +6615,9 @@
     "other": -81900000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5842087"
   },
   {
    "id": 34,
@@ -6629,7 +6629,6 @@
    "constituency": "Сүхбаатар, Чингэлтэй",
    "votes": 32279,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873353",
    "years": [
     {
      "year": 2021,
@@ -6997,7 +6996,6 @@
    "income": 370309740,
    "assets_chg": 29,
    "income_chg": -36,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 1009160000,
@@ -7008,7 +7006,9 @@
     "other": -156020000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873353"
   },
   {
    "id": 35,
@@ -7020,7 +7020,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 64838,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872091",
    "years": [
     {
      "year": 2021,
@@ -7138,7 +7137,6 @@
    "income": 143572070,
    "assets_chg": -1,
    "income_chg": 1,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -87284000,
@@ -7149,7 +7147,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872091"
   },
   {
    "id": 36,
@@ -7161,7 +7161,6 @@
    "constituency": "Баянзүрх",
    "votes": 51214,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836698",
    "years": [
     {
      "year": 2021,
@@ -7285,7 +7284,6 @@
    "income": 437598300,
    "assets_chg": 78,
    "income_chg": 393,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 300000000,
@@ -7296,7 +7294,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836698"
   },
   {
    "id": 37,
@@ -7308,7 +7308,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5876738",
    "years": [
     {
      "year": 2021,
@@ -7432,7 +7431,6 @@
    "income": 101337290,
    "assets_chg": 43,
    "income_chg": -16,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 200000000,
@@ -7443,7 +7441,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5876738"
   },
   {
    "id": 38,
@@ -7455,7 +7455,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 74152,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855714",
    "years": [
     {
      "year": 2021,
@@ -7597,7 +7596,6 @@
    "income": 109925610,
    "assets_chg": -19,
    "income_chg": -13,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 40000000,
@@ -7608,7 +7606,9 @@
     "other": -38500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855714"
   },
   {
    "id": 39,
@@ -7620,7 +7620,6 @@
    "constituency": "Дорнод, Сүхбаатар, Хэнтий",
    "votes": 43047,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5844359",
    "years": [
     {
      "year": 2021,
@@ -7823,7 +7822,6 @@
    "income": 363797900,
    "assets_chg": -43,
    "income_chg": -24,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 1061000000,
@@ -7842,7 +7840,9 @@
     "to": 300000000,
     "share_of_drop": 1.61
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5844359"
   },
   {
    "id": 40,
@@ -7854,7 +7854,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845031",
    "years": [
     {
      "year": 2024,
@@ -7949,13 +7948,14 @@
    "income": 193211680,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 534 дахин их (8.01 тэрбум ₮ ↔ бусад онд ихэвчлэн 15.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2024 оны «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 534 дахин их (8.01 тэрбум ₮ ↔ бусад онд ихэвчлэн 15.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845031"
   },
   {
    "id": 41,
@@ -7967,7 +7967,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5843732",
    "years": [
     {
      "year": 2024,
@@ -8056,7 +8055,6 @@
    "income": 461405760,
    "assets_chg": -3,
    "income_chg": 1,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -8067,7 +8065,9 @@
     "other": -152710000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5843732"
   },
   {
    "id": 42,
@@ -8079,7 +8079,6 @@
    "constituency": "Говьсүмбэр, Дорноговь, Дундговь, Өмнөговь",
    "votes": 35629,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862675",
    "years": [
     {
      "year": 2024,
@@ -8158,7 +8157,6 @@
    "income": 104582750,
    "assets_chg": -34,
    "income_chg": -60,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -50000000,
@@ -8169,7 +8167,9 @@
     "other": -339571980
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862675"
   },
   {
    "id": 43,
@@ -8181,7 +8181,6 @@
    "constituency": "Баянгол",
    "votes": 28414,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5850541",
    "years": [
     {
      "year": 2021,
@@ -8429,7 +8428,6 @@
    "income": 2468635650,
    "assets_chg": 191,
    "income_chg": 170,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -8440,7 +8438,9 @@
     "other": -1267465770
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5850541"
   },
   {
    "id": 44,
@@ -8452,7 +8452,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 61824,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5867898",
    "years": [
     {
      "year": 2021,
@@ -8620,7 +8619,6 @@
    "income": 151777450,
    "assets_chg": 33,
    "income_chg": -1,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 126000000,
@@ -8631,7 +8629,9 @@
     "other": 3400000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5867898"
   },
   {
    "id": 45,
@@ -8643,7 +8643,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 58263,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5849506",
    "years": [
     {
      "year": 2021,
@@ -8936,7 +8935,6 @@
    "income": 172761650,
    "assets_chg": -66,
    "income_chg": -74,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -600500000,
@@ -8955,7 +8953,9 @@
     "to": 0,
     "share_of_drop": 0.81
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5849506"
   },
   {
    "id": 46,
@@ -8967,7 +8967,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5847669",
    "years": [
     {
      "year": 2021,
@@ -9260,7 +9259,6 @@
    "income": 166532360,
    "assets_chg": -49,
    "income_chg": 8,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -9279,7 +9277,9 @@
     "to": 1187600000,
     "share_of_drop": 0.98
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5847669"
   },
   {
    "id": 47,
@@ -9291,7 +9291,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873315",
    "years": [
     {
      "year": 2024,
@@ -9366,13 +9365,14 @@
    "income": 111204000,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2025 оны «Хадгаламж» мөр бусад жилийнхээсээ 560 дахин их (320.35 тэрбум ₮ ↔ бусад онд ихэвчлэн 571.9 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": true
+   "last_unit_suspect": true,
+   "flags": [
+    "2025 оны «Хадгаламж» мөр бусад жилийнхээсээ 560 дахин их (320.35 тэрбум ₮ ↔ бусад онд ихэвчлэн 571.9 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс энэ оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873315"
   },
   {
    "id": 48,
@@ -9384,7 +9384,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5851680",
    "years": [
     {
      "year": 2024,
@@ -9447,7 +9446,6 @@
    "income": 91771000,
    "assets_chg": -16,
    "income_chg": 25,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -225000000,
@@ -9458,7 +9456,9 @@
     "other": -30000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5851680"
   },
   {
    "id": 49,
@@ -9470,7 +9470,6 @@
    "constituency": "Дорнод, Сүхбаатар, Хэнтий",
    "votes": 42248,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880933",
    "years": [
     {
      "year": 2021,
@@ -9623,7 +9622,6 @@
    "income": 180197900,
    "assets_chg": 19,
    "income_chg": 40,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 119345000,
@@ -9634,7 +9632,9 @@
     "other": 28990000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880933"
   },
   {
    "id": 50,
@@ -9646,7 +9646,6 @@
    "constituency": "Баянгол",
    "votes": 39012,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883291",
    "years": [
     {
      "year": 2021,
@@ -10194,7 +10193,6 @@
    "income": 1761188770,
    "assets_chg": -42,
    "income_chg": 56,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 1130000000,
@@ -10213,7 +10211,9 @@
     "to": 607000000,
     "share_of_drop": 1.05
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883291"
   },
   {
    "id": 51,
@@ -10225,7 +10225,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 47557,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5854141",
    "years": [
     {
      "year": 2021,
@@ -10423,7 +10422,6 @@
    "income": 212598320,
    "assets_chg": 3,
    "income_chg": 5,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -10434,7 +10432,9 @@
     "other": 38650000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5854141"
   },
   {
    "id": 52,
@@ -10446,7 +10446,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 49307,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5835837",
    "years": [
     {
      "year": 2021,
@@ -10669,7 +10668,6 @@
    "income": 281195140,
    "assets_chg": -24,
    "income_chg": -75,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 83867200,
@@ -10680,7 +10678,9 @@
     "other": -1000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5835837"
   },
   {
    "id": 53,
@@ -10692,7 +10692,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855757",
    "years": [
     {
      "year": 2021,
@@ -11124,13 +11123,14 @@
    "income": 204073180,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 1,363 дахин их (13.63 тэрбум ₮ ↔ бусад онд ихэвчлэн 10.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 1,363 дахин их (13.63 тэрбум ₮ ↔ бусад онд ихэвчлэн 10.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855757"
   },
   {
    "id": 54,
@@ -11142,7 +11142,6 @@
    "constituency": "Говьсүмбэр, Дорноговь, Дундговь, Өмнөговь",
    "votes": 39331,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5841303",
    "years": [
     {
      "year": 2021,
@@ -11295,7 +11294,6 @@
    "income": 619286510,
    "assets_chg": -39,
    "income_chg": -80,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -11314,7 +11312,9 @@
     "to": 0,
     "share_of_drop": 1.17
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5841303"
   },
   {
    "id": 55,
@@ -11326,7 +11326,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 62898,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872949",
    "years": [
     {
      "year": 2021,
@@ -11468,7 +11467,6 @@
    "income": 192474000,
    "assets_chg": -12,
    "income_chg": 14,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -11479,7 +11477,9 @@
     "other": -272950000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872949"
   },
   {
    "id": 56,
@@ -11491,7 +11491,6 @@
    "constituency": "Баян-Өлгий",
    "votes": 25138,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5874875",
    "years": [
     {
      "year": 2024,
@@ -11615,7 +11614,6 @@
    "income": 344187290,
    "assets_chg": -4,
    "income_chg": 10,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -11626,7 +11624,9 @@
     "other": 34309000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5874875"
   },
   {
    "id": 57,
@@ -11638,7 +11638,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5837495",
    "years": [
     {
      "year": 2023,
@@ -11728,7 +11727,6 @@
    "income": 206548400,
    "assets_chg": -1,
    "income_chg": -29,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -11739,7 +11737,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5837495"
   },
   {
    "id": 58,
@@ -11751,7 +11751,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 56177,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5844046",
    "years": [
     {
      "year": 2024,
@@ -11815,7 +11814,6 @@
    "income": 164580000,
    "assets_chg": 10,
    "income_chg": -72,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 90000000,
@@ -11826,7 +11824,9 @@
     "other": 85000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5844046"
   },
   {
    "id": 59,
@@ -11838,7 +11838,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878201",
    "years": [
     {
      "year": 2024,
@@ -11912,7 +11911,6 @@
    "income": 254491420,
    "assets_chg": -17,
    "income_chg": 138,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 90000000,
@@ -11923,7 +11921,9 @@
     "other": -680800000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878201"
   },
   {
    "id": 60,
@@ -11935,7 +11935,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 67321,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855739",
    "years": [
     {
      "year": 2021,
@@ -12055,7 +12054,6 @@
    "income": 191788120,
    "assets_chg": -85,
    "income_chg": 103,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 455000000,
@@ -12074,7 +12072,9 @@
     "to": 110000000,
     "share_of_drop": 1.05
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855739"
   },
   {
    "id": 61,
@@ -12086,7 +12086,6 @@
    "constituency": "Баянгол",
    "votes": 39771,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5854662",
    "years": [
     {
      "year": 2024,
@@ -12180,7 +12179,6 @@
    "income": 594910120,
    "assets_chg": -4,
    "income_chg": 91,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -12191,7 +12189,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5854662"
   },
   {
    "id": 62,
@@ -12203,7 +12203,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5877031",
    "years": [
     {
      "year": 2021,
@@ -12436,7 +12435,6 @@
    "income": 427169050,
    "assets_chg": 76,
    "income_chg": 160,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 98000000,
@@ -12447,7 +12445,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5877031"
   },
   {
    "id": 63,
@@ -12459,7 +12459,6 @@
    "constituency": "Дорнод, Сүхбаатар, Хэнтий",
    "votes": 45777,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853011",
    "years": [
     {
      "year": 2021,
@@ -12595,7 +12594,6 @@
    "income": 155438400,
    "assets_chg": 74,
    "income_chg": -36,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 621000000,
@@ -12606,7 +12604,9 @@
     "other": -20000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853011"
   },
   {
    "id": 64,
@@ -12618,7 +12618,6 @@
    "constituency": "Хан-Уул",
    "votes": 40937,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5861803",
    "years": [
     {
      "year": 2024,
@@ -12670,7 +12669,6 @@
    "income": 90000000,
    "assets_chg": -40,
    "income_chg": 63,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -12681,7 +12679,9 @@
     "other": -500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5861803"
   },
   {
    "id": 65,
@@ -12693,7 +12693,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5834295",
    "years": [
     {
      "year": 2024,
@@ -12772,7 +12771,6 @@
    "income": 220223800,
    "assets_chg": -56,
    "income_chg": 88,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -81584150,
@@ -12791,7 +12789,9 @@
     "to": 48566700,
     "share_of_drop": 0.74
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5834295"
   },
   {
    "id": 66,
@@ -12803,7 +12803,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 46712,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5841842",
    "years": [
     {
      "year": 2021,
@@ -12991,7 +12990,6 @@
    "income": 190106250,
    "assets_chg": 414,
    "income_chg": -38,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 2661000000,
@@ -13002,7 +13000,9 @@
     "other": 26000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5841842"
   },
   {
    "id": 67,
@@ -13014,7 +13014,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5838019",
    "years": [
     {
      "year": 2021,
@@ -13110,7 +13109,6 @@
    "income": 149585380,
    "assets_chg": -14,
    "income_chg": 81,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -154000000,
@@ -13121,7 +13119,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5838019"
   },
   {
    "id": 68,
@@ -13133,7 +13133,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 49182,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883430",
    "years": [
     {
      "year": 2021,
@@ -13336,7 +13335,6 @@
    "income": 94782770,
    "assets_chg": 28,
    "income_chg": -82,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 112000000,
@@ -13347,7 +13345,9 @@
     "other": 19000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883430"
   },
   {
    "id": 69,
@@ -13359,7 +13359,6 @@
    "constituency": "Говьсүмбэр, Дорноговь, Дундговь, Өмнөговь",
    "votes": 36433,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5854972",
    "years": [
     {
      "year": 2021,
@@ -13607,7 +13606,6 @@
    "income": 133540750,
    "assets_chg": -35,
    "income_chg": -56,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 187000000,
@@ -13626,7 +13624,9 @@
     "to": 87150000,
     "share_of_drop": 1.23
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5854972"
   },
   {
    "id": 70,
@@ -13638,7 +13638,6 @@
    "constituency": "Говьсүмбэр, Дорноговь, Дундговь, Өмнөговь",
    "votes": 37019,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873755",
    "years": [
     {
      "year": 2024,
@@ -13702,7 +13701,6 @@
    "income": 222679400,
    "assets_chg": 1,
    "income_chg": -78,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -580000000,
@@ -13713,7 +13711,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873755"
   },
   {
    "id": 71,
@@ -13725,7 +13725,6 @@
    "constituency": "Хан-Уул",
    "votes": 45396,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873757",
    "years": [
     {
      "year": 2021,
@@ -13923,7 +13922,6 @@
    "income": 79341020,
    "assets_chg": -100,
    "income_chg": -85,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -4040000000,
@@ -13934,7 +13932,9 @@
     "other": -468486290
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873757"
   },
   {
    "id": 72,
@@ -13946,7 +13946,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5859804",
    "years": [
     {
      "year": 2024,
@@ -14045,7 +14044,6 @@
    "income": 306303250,
    "assets_chg": -2,
    "income_chg": 70,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -14056,7 +14054,9 @@
     "other": -651920860
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5859804"
   },
   {
    "id": 73,
@@ -14068,7 +14068,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 60059,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5864209",
    "years": [
     {
      "year": 2024,
@@ -14182,7 +14181,6 @@
    "income": 42262420,
    "assets_chg": -8,
    "income_chg": -21,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 350000000,
@@ -14193,7 +14191,9 @@
     "other": -861938500
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5864209"
   },
   {
    "id": 74,
@@ -14205,7 +14205,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880692",
    "years": [
     {
      "year": 2024,
@@ -14289,7 +14288,6 @@
    "income": 139662640,
    "assets_chg": 12,
    "income_chg": 74,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -14300,7 +14298,9 @@
     "other": 18000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880692"
   },
   {
    "id": 75,
@@ -14312,7 +14312,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 66594,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5875288",
    "years": [
     {
      "year": 2021,
@@ -14510,7 +14509,6 @@
    "income": 108080360,
    "assets_chg": -9,
    "income_chg": -2,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -20000000,
@@ -14521,7 +14519,9 @@
     "other": -418000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5875288"
   },
   {
    "id": 76,
@@ -14533,7 +14533,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846466",
    "years": [
     {
      "year": 2021,
@@ -14731,7 +14730,6 @@
    "income": 126174910,
    "assets_chg": 31,
    "income_chg": 0,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 280000000,
@@ -14742,7 +14740,9 @@
     "other": 5200000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846466"
   },
   {
    "id": 77,
@@ -14754,7 +14754,6 @@
    "constituency": "Говьсүмбэр, Дорноговь, Дундговь, Өмнөговь",
    "votes": 37134,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5866266",
    "years": [
     {
      "year": 2021,
@@ -14932,7 +14931,6 @@
    "income": 243695540,
    "assets_chg": 54,
    "income_chg": -9,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 610000000,
@@ -14943,7 +14941,9 @@
     "other": -1600000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5866266"
   },
   {
    "id": 78,
@@ -14955,7 +14955,6 @@
    "constituency": "Баянзүрх",
    "votes": 53358,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872881",
    "years": [
     {
      "year": 2021,
@@ -15349,13 +15348,14 @@
    "income": 109473370,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 3,638 дахин их (60.02 тэрбум ₮ ↔ бусад онд ихэвчлэн 16.5 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 3,638 дахин их (60.02 тэрбум ₮ ↔ бусад онд ихэвчлэн 16.5 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872881"
   },
   {
    "id": 79,
@@ -15367,7 +15367,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5849319",
    "years": [
     {
      "year": 2024,
@@ -15431,7 +15430,6 @@
    "income": 294159370,
    "assets_chg": -19,
    "income_chg": -34,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 12600000,
@@ -15442,7 +15440,9 @@
     "other": -610500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5849319"
   },
   {
    "id": 80,
@@ -15454,7 +15454,6 @@
    "constituency": "Сонгинохайрхан",
    "votes": 44187,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5848436",
    "years": [
     {
      "year": 2021,
@@ -16372,7 +16371,6 @@
    "income": 1218792890,
    "assets_chg": 2,
    "income_chg": 27,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 100,
@@ -16383,7 +16381,9 @@
     "other": 337634700
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5848436"
   },
   {
    "id": 81,
@@ -16395,7 +16395,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853929",
    "years": [
     {
      "year": 2021,
@@ -16849,13 +16848,14 @@
    "income": 710659740,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 7,265–12,007 дахин их (161.28 тэрбум ₮–266.55 тэрбум ₮ ↔ бусад онд ихэвчлэн 22.2 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 7,265–12,007 дахин их (161.28 тэрбум ₮–266.55 тэрбум ₮ ↔ бусад онд ихэвчлэн 22.2 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853929"
   },
   {
    "id": 82,
@@ -16867,7 +16867,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5876923",
    "years": [
     {
      "year": 2024,
@@ -16971,7 +16970,6 @@
    "income": 3681391300,
    "assets_chg": -89,
    "income_chg": 67,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -16990,7 +16988,9 @@
     "to": 0,
     "share_of_drop": 1.02
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5876923"
   },
   {
    "id": 83,
@@ -17002,7 +17002,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883103",
    "years": [
     {
      "year": 2024,
@@ -17121,7 +17120,6 @@
    "income": 256525780,
    "assets_chg": 41,
    "income_chg": 9,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 1065000000,
@@ -17132,7 +17130,9 @@
     "other": 63300000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883103"
   },
   {
    "id": 84,
@@ -17144,7 +17144,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5837293",
    "years": [
     {
      "year": 2021,
@@ -17292,7 +17291,6 @@
    "income": 192465040,
    "assets_chg": -51,
    "income_chg": 174,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -195000000,
@@ -17311,7 +17309,9 @@
     "to": 0,
     "share_of_drop": 0.74
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5837293"
   },
   {
    "id": 85,
@@ -17323,18 +17323,18 @@
    "constituency": "Дорнод, Сүхбаатар, Хэнтий",
    "votes": 43724,
    "system": "MAJORITARIAN",
-   "xacxom": null,
    "years": [],
    "last_year": null,
    "assets": null,
    "income": null,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": null
   },
   {
    "id": 86,
@@ -17346,7 +17346,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836353",
    "years": [
     {
      "year": 2024,
@@ -17530,7 +17529,6 @@
    "income": 5994478690,
    "assets_chg": 23,
    "income_chg": 52,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -46000000,
@@ -17541,7 +17539,9 @@
     "other": -4190000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836353"
   },
   {
    "id": 87,
@@ -17553,7 +17553,6 @@
    "constituency": "Дорнод, Сүхбаатар, Хэнтий",
    "votes": 55469,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5853038",
    "years": [
     {
      "year": 2021,
@@ -17726,7 +17725,6 @@
    "income": 248415990,
    "assets_chg": 29,
    "income_chg": 0,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 121860000,
@@ -17737,7 +17735,9 @@
     "other": 79900000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5853038"
   },
   {
    "id": 88,
@@ -17749,7 +17749,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845295",
    "years": [
     {
      "year": 2024,
@@ -17933,7 +17932,6 @@
    "income": 315668280,
    "assets_chg": -26,
    "income_chg": 87,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 101530000,
@@ -17944,7 +17942,9 @@
     "other": -2515000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845295"
   },
   {
    "id": 89,
@@ -17956,7 +17956,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845839",
    "years": [
     {
      "year": 2021,
@@ -18169,7 +18168,6 @@
    "income": 196534680,
    "assets_chg": 24,
    "income_chg": 90,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 786240000,
@@ -18180,7 +18178,9 @@
     "other": -24751500
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845839"
   },
   {
    "id": 90,
@@ -18192,7 +18192,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836222",
    "years": [
     {
      "year": 2021,
@@ -18345,7 +18344,6 @@
    "income": 178139470,
    "assets_chg": 23,
    "income_chg": -1,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 110000000,
@@ -18356,7 +18354,9 @@
     "other": 29000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836222"
   },
   {
    "id": 91,
@@ -18368,7 +18368,6 @@
    "constituency": "Сонгинохайрхан",
    "votes": 46833,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5875238",
    "years": [
     {
      "year": 2021,
@@ -18591,7 +18590,6 @@
    "income": 362749620,
    "assets_chg": 18,
    "income_chg": -35,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -18602,7 +18600,9 @@
     "other": 2900000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5875238"
   },
   {
    "id": 92,
@@ -18614,7 +18614,6 @@
    "constituency": "Багануур, Багахангай, Налайх",
    "votes": 12347,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883056",
    "years": [
     {
      "year": 2021,
@@ -18877,7 +18876,6 @@
    "income": 180968690,
    "assets_chg": 29,
    "income_chg": -11,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 140000000,
@@ -18888,7 +18886,9 @@
     "other": 19879910
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883056"
   },
   {
    "id": 93,
@@ -18900,7 +18900,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5872356",
    "years": [
     {
      "year": 2024,
@@ -18974,7 +18973,6 @@
    "income": 137104770,
    "assets_chg": 15,
    "income_chg": 20,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 50000000,
@@ -18985,7 +18983,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5872356"
   },
   {
    "id": 94,
@@ -18997,7 +18997,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878438",
    "years": [
     {
      "year": 2024,
@@ -19081,7 +19080,6 @@
    "income": 222392240,
    "assets_chg": 4,
    "income_chg": null,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 57300000,
@@ -19092,7 +19090,9 @@
     "other": -5040000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878438"
   },
   {
    "id": 95,
@@ -19104,7 +19104,6 @@
    "constituency": "Дорнод, Сүхбаатар, Хэнтий",
    "votes": 43400,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5836270",
    "years": [
     {
      "year": 2024,
@@ -19263,7 +19262,6 @@
    "income": 359994590,
    "assets_chg": -87,
    "income_chg": -76,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -310000000,
@@ -19282,7 +19280,9 @@
     "to": 329012410,
     "share_of_drop": 0.99
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5836270"
   },
   {
    "id": 96,
@@ -19294,7 +19294,6 @@
    "constituency": "Говьсүмбэр, Дорноговь, Дундговь, Өмнөговь",
    "votes": 41428,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5848790",
    "years": [
     {
      "year": 2021,
@@ -19492,7 +19491,6 @@
    "income": 197259400,
    "assets_chg": 84,
    "income_chg": -4,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 400000000,
@@ -19503,7 +19501,9 @@
     "other": -1250000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5848790"
   },
   {
    "id": 97,
@@ -19515,7 +19515,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 60644,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5832622",
    "years": [
     {
      "year": 2021,
@@ -19650,7 +19649,6 @@
    "income": 43504900,
    "assets_chg": -3,
    "income_chg": null,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 565100000,
@@ -19661,7 +19659,9 @@
     "other": -646610000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5832622"
   },
   {
    "id": 98,
@@ -19673,7 +19673,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 69829,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5868279",
    "years": [
     {
      "year": 2021,
@@ -20336,7 +20335,6 @@
    "income": 3027444890,
    "assets_chg": -68,
    "income_chg": 11,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 5836563750,
@@ -20355,7 +20353,9 @@
     "to": 0,
     "share_of_drop": 1.0
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5868279"
   },
   {
    "id": 99,
@@ -20367,7 +20367,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 50017,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5842566",
    "years": [
     {
      "year": 2023,
@@ -20441,7 +20440,6 @@
    "income": 805404770,
    "assets_chg": 18,
    "income_chg": 11,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -20452,7 +20450,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5842566"
   },
   {
    "id": 100,
@@ -20464,7 +20464,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846158",
    "years": [
     {
      "year": 2024,
@@ -20527,7 +20526,6 @@
    "income": 84089180,
    "assets_chg": -49,
    "income_chg": 30,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -200000000,
@@ -20546,7 +20544,9 @@
     "to": 0,
     "share_of_drop": 1.06
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846158"
   },
   {
    "id": 101,
@@ -20558,7 +20558,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 58228,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5838573",
    "years": [
     {
      "year": 2021,
@@ -20796,7 +20795,6 @@
    "income": 210088920,
    "assets_chg": -23,
    "income_chg": 33,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -20807,7 +20805,9 @@
     "other": -961114000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5838573"
   },
   {
    "id": 102,
@@ -20819,7 +20819,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862794",
    "years": [
     {
      "year": 2024,
@@ -20892,7 +20891,6 @@
    "income": 132150000,
    "assets_chg": -22,
    "income_chg": null,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 59000000,
@@ -20903,7 +20901,9 @@
     "other": -460000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862794"
   },
   {
    "id": 103,
@@ -20915,7 +20915,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 44925,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878473",
    "years": [
     {
      "year": 2021,
@@ -21081,7 +21080,6 @@
    "income": 265344000,
    "assets_chg": 24,
    "income_chg": 0,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 20000000,
@@ -21092,7 +21090,9 @@
     "other": 16000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878473"
   },
   {
    "id": 104,
@@ -21104,7 +21104,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 51805,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5833906",
    "years": [
     {
      "year": 2021,
@@ -21449,13 +21448,14 @@
    "income": 283981390,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 63,015 дахин их (918.41 тэрбум ₮ ↔ бусад онд ихэвчлэн 14.6 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 63,015 дахин их (918.41 тэрбум ₮ ↔ бусад онд ихэвчлэн 14.6 сая ₮) — бичлэгийн алдаа эсвэл бодит өөрчлөлт байж болно. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5833906"
   },
   {
    "id": 105,
@@ -21467,7 +21467,6 @@
    "constituency": "Сүхбаатар, Чингэлтэй",
    "votes": 67107,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5868724",
    "years": [
     {
      "year": 2021,
@@ -21745,7 +21744,6 @@
    "income": 279302930,
    "assets_chg": -39,
    "income_chg": -85,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -750000000,
@@ -21764,7 +21762,9 @@
     "to": 105000000,
     "share_of_drop": 1.0
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5868724"
   },
   {
    "id": 106,
@@ -21776,7 +21776,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5880925",
    "years": [
     {
      "year": 2021,
@@ -21974,7 +21973,6 @@
    "income": 315293380,
    "assets_chg": 52,
    "income_chg": -21,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 170307490,
@@ -21985,7 +21983,9 @@
     "other": -10000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5880925"
   },
   {
    "id": 107,
@@ -21997,7 +21997,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5875178",
    "years": [
     {
      "year": 2024,
@@ -22116,7 +22115,6 @@
    "income": 177868700,
    "assets_chg": -1,
    "income_chg": -61,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -22127,7 +22125,9 @@
     "other": -100000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5875178"
   },
   {
    "id": 108,
@@ -22139,7 +22139,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 56612,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5857024",
    "years": [
     {
      "year": 2024,
@@ -22283,7 +22282,6 @@
    "income": 1291487780,
    "assets_chg": 100,
    "income_chg": -38,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 125000000,
@@ -22294,7 +22292,9 @@
     "other": -965500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5857024"
   },
   {
    "id": 109,
@@ -22306,7 +22306,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5856330",
    "years": [
     {
      "year": 2024,
@@ -22380,7 +22379,6 @@
    "income": 117717600,
    "assets_chg": 17,
    "income_chg": 108,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -22391,7 +22389,9 @@
     "other": 8000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5856330"
   },
   {
    "id": 110,
@@ -22403,7 +22403,6 @@
    "constituency": "Архангай, Өвөрхангай, Баянхонгор",
    "votes": 55935,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5865021",
    "years": [
     {
      "year": 2021,
@@ -22590,7 +22589,6 @@
    "income": 184803950,
    "assets_chg": 44,
    "income_chg": -65,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 152125000,
@@ -22601,7 +22599,9 @@
     "other": 0
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5865021"
   },
   {
    "id": 111,
@@ -22613,7 +22613,6 @@
    "constituency": "Сүхбаатар, Чингэлтэй",
    "votes": 32907,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5863059",
    "years": [
     {
      "year": 2021,
@@ -23031,7 +23030,6 @@
    "income": 819825340,
    "assets_chg": -42,
    "income_chg": -25,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 791276000,
@@ -23050,7 +23048,9 @@
     "to": 151960210,
     "share_of_drop": 1.27
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5863059"
   },
   {
    "id": 112,
@@ -23062,7 +23062,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 75933,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5833240",
    "years": [
     {
      "year": 2021,
@@ -23325,7 +23324,6 @@
    "income": 1959267150,
    "assets_chg": -1,
    "income_chg": 500,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -70000000,
@@ -23336,7 +23334,9 @@
     "other": -10546000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5833240"
   },
   {
    "id": 113,
@@ -23348,7 +23348,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5852440",
    "years": [
     {
      "year": 2024,
@@ -23412,7 +23411,6 @@
    "income": 563967280,
    "assets_chg": 43,
    "income_chg": -7,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 75000000,
@@ -23423,7 +23421,9 @@
     "other": 9955070
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5852440"
   },
   {
    "id": 114,
@@ -23435,7 +23435,6 @@
    "constituency": "Баянзүрх",
    "votes": 58854,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5874483",
    "years": [
     {
      "year": 2021,
@@ -23588,7 +23587,6 @@
    "income": 138372880,
    "assets_chg": 21,
    "income_chg": -6,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -23599,7 +23597,9 @@
     "other": 22492270
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5874483"
   },
   {
    "id": 115,
@@ -23611,7 +23611,6 @@
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 73280,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5878945",
    "years": [
     {
      "year": 2021,
@@ -24823,13 +24822,14 @@
    "income": 2131216610,
    "assets_chg": null,
    "income_chg": null,
-   "flags": [
-    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 509 дахин их (2.03 тэрбум ₮ ↔ бусад онд ихэвчлэн 4.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
-   ],
    "chg_base_year": null,
    "chg_by_part": null,
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [
+    "2021, 2022, 2023, 2024 онуудын «Хувьцаа, зөвшөөрөл, бусад» мөр бусад жилийнхээсээ 509 дахин их (2.03 тэрбум ₮ ↔ бусад онд ихэвчлэн 4.0 сая ₮) — ≈1000 дахин тул «мянган ₮ / ₮» нэгжийн алдаа байж болзошгүй. Тиймээс эдгээр оныг харьцуулалтад оруулаагүй; ХАСХОМ-ын эх мэдүүлгээс шалгана уу."
+   ],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5878945"
   },
   {
    "id": 116,
@@ -24841,7 +24841,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5845188",
    "years": [
     {
      "year": 2024,
@@ -24955,7 +24954,6 @@
    "income": 204021490,
    "assets_chg": 1,
    "income_chg": 108,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 550000000,
@@ -24966,7 +24964,9 @@
     "other": -273160000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5845188"
   },
   {
    "id": 117,
@@ -24978,7 +24978,6 @@
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 59728,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5839090",
    "years": [
     {
      "year": 2021,
@@ -25140,7 +25139,6 @@
    "income": 147613970,
    "assets_chg": -5,
    "income_chg": -76,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -25151,7 +25149,9 @@
     "other": -1000000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5839090"
   },
   {
    "id": 118,
@@ -25163,7 +25163,6 @@
    "constituency": "Баянзүрх",
    "votes": 56247,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5883432",
    "years": [
     {
      "year": 2021,
@@ -25321,7 +25320,6 @@
    "income": 80749630,
    "assets_chg": 9,
    "income_chg": -6,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 50000000,
@@ -25332,7 +25330,9 @@
     "other": 8300000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5883432"
   },
   {
    "id": 119,
@@ -25344,7 +25344,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 53306,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5881159",
    "years": [
     {
      "year": 2021,
@@ -25517,7 +25516,6 @@
    "income": 2351067640,
    "assets_chg": -43,
    "income_chg": -8,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -131244000,
@@ -25536,7 +25534,9 @@
     "to": 200000000,
     "share_of_drop": 0.88
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5881159"
   },
   {
    "id": 120,
@@ -25548,7 +25548,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5855018",
    "years": [
     {
      "year": 2024,
@@ -25672,7 +25671,6 @@
    "income": 198517380,
    "assets_chg": -16,
    "income_chg": -77,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": -225000000,
@@ -25683,7 +25681,9 @@
     "other": -220037140
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5855018"
   },
   {
    "id": 121,
@@ -25695,7 +25695,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5873271",
    "years": [
     {
      "year": 2024,
@@ -25779,7 +25778,6 @@
    "income": 134500000,
    "assets_chg": -33,
    "income_chg": -5,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -25798,7 +25796,9 @@
     "to": 5000000000,
     "share_of_drop": 1.0
    },
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5873271"
   },
   {
    "id": 122,
@@ -25810,7 +25810,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5862750",
    "years": [
     {
      "year": 2021,
@@ -25928,7 +25927,6 @@
    "income": 138702590,
    "assets_chg": 2,
    "income_chg": 165,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 50000000,
@@ -25939,7 +25937,9 @@
     "other": 7500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5862750"
   },
   {
    "id": 123,
@@ -25951,7 +25951,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5851420",
    "years": [
     {
      "year": 2024,
@@ -26085,7 +26084,6 @@
    "income": 251952150,
    "assets_chg": 4,
    "income_chg": -41,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 128278380,
@@ -26096,7 +26094,9 @@
     "other": 12500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5851420"
   },
   {
    "id": 124,
@@ -26108,7 +26108,6 @@
    "constituency": null,
    "votes": null,
    "system": "PROPORTIONAL",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5831815",
    "years": [
     {
      "year": 2023,
@@ -26224,7 +26223,6 @@
    "income": 106000000,
    "assets_chg": 5,
    "income_chg": 8,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -26235,7 +26233,9 @@
     "other": 6500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5831815"
   },
   {
    "id": 125,
@@ -26247,7 +26247,6 @@
    "constituency": "Дархан-Уул, Сэлэнгэ, Төв",
    "votes": 47892,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5846582",
    "years": [
     {
      "year": 2022,
@@ -26327,7 +26326,6 @@
    "income": 113445730,
    "assets_chg": 6,
    "income_chg": 10,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 253735000,
@@ -26338,7 +26336,9 @@
     "other": 6500000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5846582"
   },
   {
    "id": 126,
@@ -26350,7 +26350,6 @@
    "constituency": "Говьсүмбэр, Дорноговь, Дундговь, Өмнөговь",
    "votes": 36179,
    "system": "MAJORITARIAN",
-   "xacxom": "https://xacxom.iaac.mn/xacxom/5867459",
    "years": [
     {
      "year": 2024,
@@ -26424,7 +26423,6 @@
    "income": 282175510,
    "assets_chg": -4,
    "income_chg": 186,
-   "flags": [],
    "chg_base_year": 2024,
    "chg_by_part": {
     "buildings": 0,
@@ -26435,7 +26433,9 @@
     "other": -20000
    },
    "drop_reason": null,
-   "last_unit_suspect": false
+   "last_unit_suspect": false,
+   "flags": [],
+   "xacxom": "https://xacxom.iaac.mn/xacxom/5867459"
   }
  ],
  "drop_pattern": [
