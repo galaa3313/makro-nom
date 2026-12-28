@@ -10,7 +10,7 @@
    "name": "Сандаг Бямбацогт",
    "short": "С.Бямбацогт",
    "party": "Монгол Ардын нам",
-   "term_start": "2026-04-02",
+   "term_start": "2024-07-02",
    "profile": "https://parliament.mn/member/1",
    "constituency": "Говь-Алтай, Завхан, Ховд, Увс",
    "votes": 79826,
@@ -482,7 +482,10 @@
      "from": 1100000000,
      "to": 0
     }
-   ]
+   ],
+   "position_start": "2026-04-02",
+   "position_note": "УИХ-ын дарга (2026-03-30-нд Н.Учралыг чөлөөлсний дараа нэр дэвшсэн; parliament.mn нэгдсэн хуралдааны тэмдэглэл)",
+   "term_start_src": "parliament.mn roster positions[unit_type=PARLIAMENT].start_date нь албан тушаалын огноо байсан тул бусад 2024 оны гишүүдийн бүрэн эрхийн эхлэлийг авав"
   },
   {
    "id": 2,
@@ -5810,7 +5813,7 @@
    "name": "Жадамба Бат-Эрдэнэ",
    "short": "Ж.Бат-Эрдэнэ",
    "party": "Монгол Ардын нам",
-   "term_start": "2026-07-01",
+   "term_start": "2024-07-02",
    "profile": "https://parliament.mn/member/28",
    "constituency": "Булган, Хөвсгөл, Орхон",
    "votes": 48198,
@@ -5946,7 +5949,10 @@
    "flags": [],
    "xacxom": "https://xacxom.iaac.mn/xacxom/5859492",
    "rise_reason": null,
-   "zero_rows": null
+   "zero_rows": null,
+   "position_start": "2026-07-01",
+   "position_note": "УИХ-ын дэд дарга / даргын үүрэг гүйцэтгэгч (2026-07-01 огноо юуг заах нь ⚠ баталгаажаагүй)",
+   "term_start_src": "parliament.mn roster positions[unit_type=PARLIAMENT].start_date нь албан тушаалын огноо байсан тул бусад 2024 оны гишүүдийн бүрэн эрхийн эхлэлийг авав"
   },
   {
    "id": 29,

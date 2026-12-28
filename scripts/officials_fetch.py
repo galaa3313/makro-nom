@@ -231,8 +231,29 @@ def drop_pattern(members):
              "note": f"{y} онд {v} гишүүний хөрөнгө өмнөх оноосоо 30%+ буурч, бууралтын 70%+ нь «{LABEL[k]}» мөрөөс. Олон гишүүнд нэгэн зэрэг давтагдсан тул мэдүүлгийн маягт/бүртгэлийн аргын өөрчлөлттэй холбоотой байж болзошгүй — АТГ-аас шалгаагүй, дүгнэлт биш."}   # шалгуурыг (≥30% буурсан, ≥70% нэг мөрөөс) текстэд бичнэ
             for (y, k), v in sorted(c.items()) if v >= 5]          # 5+ гишүүнд давтагдвал л
 
+# R33b: parliament.mn roster-ийн positions[] дахь эхний unit_type=PARLIAMENT байрлалын start_date нь эдгээр гишүүнд гишүүнчлэл биш, УИХ-ын удирдлагын албан тушаалын огноо (docs/research/r33b_terms_fuel_mps.md §3)
+POSITION_NOT_TERM = {1: "УИХ-ын дарга (2026-03-30-нд Н.Учралыг чөлөөлсний дараа нэр дэвшсэн; parliament.mn нэгдсэн хуралдааны тэмдэглэл)",   # С.Бямбацогт — 2024 оноос гишүүн
+                     28: "УИХ-ын дэд дарга / даргын үүрэг гүйцэтгэгч (2026-07-01 огноо юуг заах нь ⚠ баталгаажаагүй)"}   # Ж.Бат-Эрдэнэ — 2024 оноос гишүүн
+
+def fix_terms(members):
+    """term_start = бүрэн эрхийн (2024) эхлэл; удирдлагын албан тушаалын огноог position_start-д хадгална (устгахгүй)."""
+    c = {}                                                       # term_start → гишүүний тоо
+    for m in members:
+        if m.get("term_start") and m.get("id") not in POSITION_NOT_TERM: c[m["term_start"]] = c.get(m["term_start"], 0) + 1   # бусад гишүүдийн огноог тоолно
+    conv = max(c, key=c.get) if c else None                      # ихэнх гишүүний бүрэн эрх эхэлсэн огноо (2024 оны чуулган)
+    for m in members:
+        if m.get("id") not in POSITION_NOT_TERM or not conv: continue   # зөвхөн жагсаалтад байгаа гишүүн
+        ts = m.get("term_start")                                 # parliament.mn-ээс ирсэн огноо
+        if ts and ts > conv and not m.get("position_start"):     # бүрэн эрхээс хойшхи огноо бол албан тушаалынх
+            m["position_start"] = ts                             # 2026 огноог устгахгүй, тусдаа талбарт шилжүүлнэ
+        if m.get("position_start"):
+            m["term_start"] = conv                               # гишүүнчлэлийн эхлэл = бусад 2024 оны гишүүдтэй ижил
+            m["position_note"] = POSITION_NOT_TERM[m["id"]]      # position_start юуг заахыг (эх сурвалжтай) бичнэ
+            m["term_start_src"] = "parliament.mn roster positions[unit_type=PARLIAMENT].start_date нь албан тушаалын огноо байсан тул бусад 2024 оны гишүүдийн бүрэн эрхийн эхлэлийг авав"   # яагаад өөрчилснийг тэмдэглэнэ
+
 def save(obj):
     """officials.json бичнэ (drop_pattern-ыг нэмж)."""
+    fix_terms(obj.get("members") or [])                          # R33b: term_start / position_start-ыг салгана
     obj["drop_pattern"] = drop_pattern(obj.get("members") or [])   # олон гишүүний давтагдсан хэв маяг
     json.dump(obj, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)   # хадгална
 

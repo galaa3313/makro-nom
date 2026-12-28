@@ -786,7 +786,8 @@
 <section class="pane" id="pane-mps"><main>
   <h2>🏛 УИХ-ын гишүүдийн хөрөнгө, орлого</h2>
   <p class="sub" id="mp-sub"></p>
-  <div id="mp-pat"></div>                                                   <!-- олон гишүүнд давтагдсан бууралтын хэв маяг (MPS.drop_pattern, JS бөглөнө) -->
+  <p class="sub">Ирц — гишүүний «📋 Дэлгэрэнгүй профайл» дотор</p>   <!-- R33-6: УИХ-ын ирц хаана байгааг табын толгойд 1 мөрөөр заана -->
+  <div id="mp-pat"></div>                                                  <!-- олон гишүүнд давтагдсан бууралтын хэв маяг (MPS.drop_pattern, JS бөглөнө) -->
   <div class="card" style="border-left:4px solid #c79a1c;font-size:14px">⚖️ <b>Мэдүүлэг бол буруутгал биш.</b> Тоо бүр гишүүний өөрөө Авлигатай тэмцэх газрын ХАСХОМ системд гаргасан албан мэдүүлгээс. Өөрчлөлтийн шалтгааныг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу. Сум ▲▼ нь тоог л заана, үнэлгээ биш.</div>
   <input id="mp-q" placeholder="Нэр, тойргоор хайх… (жишээ: Баянгол, Ганбаатар)" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
   <div class="sortbar" id="mp-party"></div>
@@ -2963,7 +2964,7 @@ function euroDecTxt(x, F) {
   if (!ev) return "";                                                              // шийдвэр олдохгүй бол хоосон
   const dv = +String((ev.text.match(/Евро-5\s*([\d,]+)₮/) || [])[1] || "").replace(/,/g, ""), st = x.ub_median ?? x.rural_median;   // шийдвэрийн үнэ, ШТС-ын медиан
   if (!dv || st == null || dv === st) return "";                                   // ижил бол давхар бичихгүй
-  return `<br><span>⚠ ${fmt(st)}₮ = ШТС (${esc(String(F.source || "").split(" ")[0])}, ${esc(String(F.updated || "").slice(5))}) · ${fmt(dv)}₮ = ЗГ-ын шийдвэр (${esc(ev.date.slice(5))}-нд мөрдсөн, албан тогтоол олдоогүй) · зөрүү ${sgn(st - dv, 0)}₮</span>`;   // хоёр үнэ, эх, огноо, зөрүү
+  return `<br><span>⚠ ${fmt(st)}₮ = ШТС (${esc(String(F.source || "").split(" ")[0])}, ${esc(String(F.updated || "").slice(5))}) · Засгийн газар: 12-07-ноос Евро-3 ба түүнээс дээш бензин литр тутам −500₮ (<a href="https://mongolia.gov.mn/news/view/27927" target="_blank" rel="noopener">2026-12-02 хурал ↗</a>); ${fmt(dv)}₮ нь тооцоолсон дүн — албан эхэд үнийн дүн алга</span>`;   // R33б: албан эх нь зөвхөн −500₮ бууралт; 3,950₮-ийг тооцоо гэж тэмдэглэнэ
 }
 function renderFuelSt() {
   const F = AN?.fuel_st, el = $("fuel-st"); if (!F || !el) return;               // өгөгдөлгүй бол алгасна
@@ -4118,13 +4119,14 @@ function mpProfile(id) {
   let h = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">
       <a href="${safeHref(m.profile)}" target="_blank" rel="noopener" title="Албан ёсны зураг — parliament.mn" style="flex:0 0 72px;height:72px;border-radius:50%;background:${pc};color:#fff;display:flex;align-items:center;justify-content:center;font:700 26px Inter Variable,Inter,sans-serif;text-decoration:none">${esc(ini)}</a>
       <div><h2 style="margin:0">${esc(m.name)}</h2><div class="sub">${esc(m.short || "")}</div>
-      <div class="sub" style="color:var(--ink)">УИХ-ын гишүүн · <span style="color:${pc}">●</span> ${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) + (m.votes ? ` (${Number(m.votes).toLocaleString("en")} санал)` : "") : "намын жагсаалт"} · одоогийн бүрэн эрх: ${(m.term_start || "2024").slice(0, 4)}–2028</div>   <!-- R33-5: «2024–2028» нь эхний биш, одоогийн бүрэн эрхийн хугацаа --></div></div>
+      <div class="sub" style="color:var(--ink)">УИХ-ын гишүүн · <span style="color:${pc}">●</span> ${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) + (m.votes ? ` (${Number(m.votes).toLocaleString("en")} санал)` : "") : "намын жагсаалт"} · одоогийн бүрэн эрх: ${String(m.term_start || "").startsWith("2026") ? `<span title="parliament.mn-д бүрэн эрх эхэлсэн огноо: ${esc(m.term_start)}">2026 оноос ⚠</span>` : (m.term_start || "2024").slice(0, 4) + "–2028"}</div>   <!-- R33-6: term_start 2026 бол «2026 оноос ⚠» (огноо нь title-д) -->   <!-- R33-5: «2024–2028» нь эхний биш, одоогийн бүрэн эрхийн хугацаа --></div></div>
     <p>${m.xacxom ? `<a class="btn" href="${safeHref(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${safeHref(m.profile)}" target="_blank" rel="noopener">👤 Зураг, намтар — parliament.mn ↗</a></p>
     <p class="sub">Тоо бүрийг Авлигатай тэмцэх газрын ХАСХОМ системээс авсан, гишүүн өөрөө гаргасан албан мэдүүлэг (₮). <b>Мэдүүлэг бол буруутгал биш.</b> Өөрчлөлт ямар шалтгаантайг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу.</p>`;
   // 2) Ирц
   if (A) {
     const seg = [["Ирсэн", A[1], "var(--good)"], ["Томилолт", A[2], "var(--acc)"], ["Эмнэлэг", A[3], "#8a5cc2"], ["Чөлөө", A[4], "var(--hl)"], ["Шалтгаан бүртгэгдээгүй", A[5], "var(--bad)"]];
-    h += `<h3>🏛 Нэгдсэн хуралдааны ирц${odTo(ODS.attend.to)}</h3><p class="sub">${esc(ODS.attend.from)} – ${esc(ODS.attend.to)}, ${ses} хуралдаан · эх сурвалж: УИХ-ын Тамгын газар (opendata.mn 226)</p>
+    const aOld = staleMonths(String(ODS.attend.to || "").slice(0, 7)) > 6;   // R33-6: ирцийн сүүлийн хугацаа өнөөдрөөс 6 сараас хуучин эсэх (хөтөч дээр тооцно)
+    h += `<h3>🏛 Нэгдсэн хуралдааны ирц${odTo(ODS.attend.to)}${aOld ? ` <span class="tag t-sm">⏳ хуучин мэдээлэл</span>` : ""}</h3><p class="sub">${esc(ODS.attend.from)} – ${esc(ODS.attend.to)}, ${ses} хуралдаан · эх сурвалж: УИХ-ын Тамгын газар (opendata.mn 226)</p>
       <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0">${seg.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("")}</div>
       <div class="legend">${seg.map(([k, v, c]) => `<span><b style="color:${c}">■</b> ${k}: <b>${v}</b></span>`).join("")}</div>
       <p class="sub">«Шалтгаан бүртгэгдээгүй» гэдэг нь ирсэн цаг ч, томилолт/чөлөөний тэмдэглэл ч өгөгдөлд байхгүй тохиолдол. Тасалсан гэж батлахгүй.</p>${odLic("attend")}`;   // гарчигт хугацааны тэмдэг, доор нь лиценз (opendata.mn 226)
@@ -4309,7 +4311,7 @@ function renderHome() {
     ["Чанаргүй зээл", AN?.finance?.loans?.npl != null ? wr(n(AN.finance.loans.npl, 1) + "%", "Чанаргүй зээлийн хувь", "Чанаргүй зээл ÷ банкны нийт зээлийн үлдэгдэл × 100 (Монголбанкны тодорхойлолтоор).", "Монголбанк") : "—", AN?.finance?.loans ? `${esc(AN.finance.loan_tree?.period || AN.finance.loans.period || "")} · нийт зээлийн · Монголбанк` : "", "fin"],
     ["АНУ-ын ФЕД-ийн хүү", M.fed ? n(M.fed.value, 2) + "%" : "—", M.fed ? `${esc(fedL(M))} · АНУ-ын төв банк` : "", "dash"],   // R20-4: шийдвэрийн огноо, эсвэл «⚠ тодорхойгүй · сүүлд шалгасан»
     M.china_pmi?.value != null ? ["Хятадын үйлдвэрлэл (PMI)", n(M.china_pmi.value, 1), `${esc(normP(M.china_pmi.period))} · ${M.china_pmi.value >= 50 ? "50-аас дээш = тэлж" : "50-аас доош = агшиж"} байна`, "dash"]
-      : ["Хятадын үйлдвэрлэл (PMI)", wr("⏳ алга", "Хятадын PMI гэж юу вэ", "PMI > 50 бол үйлдвэрлэл өргөжиж, < 50 бол агшиж байна. Хятадын үйлдвэр идэвхтэй бол Монголын нүүрс, зэсийн эрэлт өснө.", "Хятадын Үндэсний статистикийн товчоо (stats.gov.cn)"), "⏳ Хятадын статистикийн газраас мэдээ ирээгүй", "dash"],   // R20-9: утгагүй бол хоосон зураас биш — шалтгаан ба дарж PMI-ийн тайлбар
+      : ["Хятадын үйлдвэрлэл (PMI)", wr("⏳ алга", "Хятадын PMI гэж юу вэ", "PMI > 50 бол үйлдвэрлэл өргөжиж, < 50 бол агшиж байна. Хятадын үйлдвэр идэвхтэй бол Монголын нүүрс, зэсийн эрэлт өснө.", "Хятадын Үндэсний статистикийн товчоо (stats.gov.cn)"), "⏳ Хятадын статистикийн газраас мэдээ ирээгүй<br>Хятадын үйлдвэрүүдийн захиалгын индекс: 50-аас дээш бол өсөж байна; нүүрсний эрэлтийн дохио", "dash"],   /* R33-10: хоосон хавтанд PMI юу болохыг 1 мөрөөр */   // R20-9: утгагүй бол хоосон зураас биш — шалтгаан ба дарж PMI-ийн тайлбар
   ];
   const SPK = {"1 USD": "usd", "Инфляц": "cpi", "Бодлогын": "rate", "Гадаад валютын": "res", "Нүүрсний": "coal", "Урсгал": "ca", "Зэсийн": "metal", "АНУ": "fed"};   // карт → цувааны түлхүүр
   const spk = k => { const key = Object.entries(SPK).find(([a]) => k.startsWith(a))?.[1], d = key && IND.find(x => x.k === key);   // тухайн картын цуваа
@@ -4432,12 +4434,13 @@ function renderSrcFresh() {
     ["Зээл, хадгаламж", "Монголбанк (stat.mongolbank.mn)", "https://stat.mongolbank.mn", d(F.loans?.period || F.deposit?.period), u(AN?.updated), "fin"],   // банкны статистик
     ["Төсвийн гүйцэтгэл", "ҮСХ · Сангийн яам", "https://www.1212.mn", F.budget?.period ? d(F.budget.period) + " хүртэл" : "", u(AN?.updated), "state"],   // оны эхнээс өссөн дүн
     ["2027 оны төсөв", "УИХ (parliament.mn)", "https://www.parliament.mn", B27.approved ? d(B27.approved) + " батлагдсан" : "", d(B27.updated), "state"],   // батлагдсан хууль
-    ["Улсын өр", "Сангийн яам · ҮСХ", "https://mof.gov.mn", d(F.debt?.period), u(AN?.updated), "fin"],   // улирлын өр
+    ["Улсын өр", "Сангийн яам · ҮСХ", "https://mof.gov.mn", qLbl(d(F.debt?.period)), u(AN?.updated), "fin"],   // улирлын өр; R33-6: «2026-3» → «2026 оны III улирал»
     ["Гадаад бонд", "Сангийн яам · Монголбанк", "https://mof.gov.mn", "", AN?.bonds?.checked ? d(AN.bonds.checked) + " шалгасан" : "", "fin"],   // жагсаалтыг гараар шалгадаг
     ["Хүн ам", "ҮСХ (1212.mn)", "https://www.1212.mn", AN?.demo?.year ? d(AN.demo.year) + " он" : "", u(AN?.updated), "pop"],   // оны эцсийн хүн ам
     ["Тендер", "Шилэн данс", "https://shilendans.gov.mn", (TLATEST.months || []).length ? TLATEST.months.join(", ") + " сар" : "", d(TLATEST.updated), "tender"],   // сүүлийн тендерийн тайлан
     ["Шилэн данс (төлбөр)", "Шилэн данс", "https://shilendans.gov.mn", SHTOP.from && SHTOP.to ? d(SHTOP.from) + " – " + d(SHTOP.to) : "", d(SHTOP.updated), "state"],   // төрийн данснаас хийсэн төлбөр
-    ["УИХ гишүүдийн мэдүүлэг", "parliament.mn · ХАСХОМ (xacxom.iaac.mn)", "https://xacxom.iaac.mn", "", d(MPS.updated), "mps"],   // ашиг сонирхлын мэдүүлэг
+    ["УИХ гишүүдийн мэдүүлэг", "parliament.mn · ХАСХОМ (xacxom.iaac.mn)", "https://xacxom.iaac.mn", (() => { const y = Math.max(...(MPS.members || []).map(m => +m.last_year || 0)); return y > 0 ? y + " оны мэдүүлэг" : ""; })(), d(MPS.updated), "mps"],   // ашиг сонирхлын мэдүүлэг; R33-6: хугацаа = гишүүдийн сүүлийн мэдүүлгийн хамгийн их он
+    ...(ODS.attend?.to ? [["УИХ-ын ирц", "opendata.mn", ODS.src?.attend?.url || "https://opendata.mn", d(ODS.attend.to) + " хүртэл", d(ODS.src?.attend?.updated), "mps"]] : []),   // R33-6: ирцийн өгөгдөл байвал мөр нэмнэ (6 сараас хуучин бол ⏳ автоматаар)
     ["Нээлттэй өгөгдөл", "opendata.mn", "https://opendata.mn", "", d(ODS.updated), "state"],   // Засгийн газрын нээлттэй өгөгдөл
   ];
   const tabs = new Set([...document.querySelectorAll(".tab[data-p]")].map(b => b.dataset.p));   // байгаа табууд (байхгүй таб руу холбохгүй)
@@ -4628,7 +4631,7 @@ function simCalc() {                                                       // ү
       <p class="sub">Энэ хэсэг = <b>үйлдвэрлэгчийн үнийн индекс (ҮҮИ)</b>: компани бусдад зарах үнэ, жилийн өөрчлөлт, ${esc(pS || "⚠ хугацаа алга")}.${gTr?.last != null ? ` Дээрх «🚌 Тээврийн үнэ ${fmt(gTr.last, 1)}%» = хэрэглээний үнийн индекс (ХҮИ, ${esc(gTr.period || "⚠")}) — иргэний төлдөг үнэ, шатахуун орсон.` : ""}</p>${simRows(sec, d, "sectors")}   <!-- R31-2: аль индекс, аль хугацаа -->
       ${how("Барилга, тээвэр, үйлдвэрлэлийн салбарын үнийн индексүүд шатахуунд хэр мэдрэмтгий вэ.", "Мөр бүр = нэг салбар. Өөрчлөлт = тухайн индексийн жилийн өсөлтөд нэмэгдэх пп.", "Нөлөө ≈ β(дизель) × дизелийн өөрчлөлт% + β(АИ-92) × АИ-92-ын өөрчлөлт%", "sim-sec", "ℹ️ Энэ хүснэгтийг яаж унших вэ?")}` :
       `<div class="box" style="font-size:13.5px">🏗 <b>Салбарын үйлдвэрлэгчийн үнэ</b> (барилга, ачаа тээвэр, үйлдвэрлэл) — ҮСХ-ны өгөгдлийг нэмж байна, <b>удахгүй</b>. Одоогоор материалыг (цемент, түлээ г.м.) дээрх хүснэгтийн «Материал» шүүлтүүрээр харна уу.</div>`}
-    <div class="box" style="font-size:13.5px"><b>⚠ Анхааруулга:</b> энэ бол өнгөрсөн жилүүдийн <b>статистик хамаарал</b> — баталгаа биш. Үнэд ургац, цалин, эрэлт, Засгийн газрын шийдвэр, нийлүүлэлт зэрэг өөр олон зүйл нөлөөлнө. Дизель, бензин ихэвчлэн хамт хөдөлдөг тул зөвхөн нэгийг нь өөрчлөхөд гарах тоо хоёуланг нь өөрчлөхөөс тогтворгүй.${P?.method ? `<details style="margin-top:6px"><summary><b>Арга зүй</b></summary><p>${esc(String(P.method).replace(/b_дизель\s*\+\s*b_бензин\s*\(beta_fuel\)-ийг/g, "дизелийн ба бензиний нөлөөний нийлбэрийг"))}</p></details>` : ""}${!P ? `<br>Одоогоор зөвхөн ХҮИ-ийн 3 бүлгийн загвар (Үнэ, инфляц таб) ашиглаж байна.` : ""}</div>`;   // 19.devtext: арга зүйн «b_дизель + b_бензин (beta_fuel)»-ийг энгийн үгээр сольж харуулна
+    <div class="box" style="font-size:13.5px"><b>⚠ Анхааруулга:</b> энэ бол өнгөрсөн жилүүдийн <b>статистик хамаарал</b> — баталгаа биш. Үнэд ургац, цалин, эрэлт, Засгийн газрын шийдвэр, нийлүүлэлт зэрэг өөр олон зүйл нөлөөлнө. Дизель, бензин ихэвчлэн хамт хөдөлдөг тул зөвхөн нэгийг нь өөрчлөхөд гарах тоо хоёуланг нь өөрчлөхөөс тогтворгүй.${P?.method ? `<details style="margin-top:6px"><summary><b>Арга зүй</b></summary><p>${esc(String(P.method).replace(/b_дизель\s*\+\s*b_бензин\s*\(beta_fuel\)-ийг/g, "дизелийн ба бензиний нөлөөний нийлбэрийг").replace(/ИҮИ/g, "ХҮИ"))}</p></details>` /* R33-10: «ИҮИ» → сайт даяарх нэр «ХҮИ» */ : ""}${!P ? `<br>Одоогоор зөвхөн ХҮИ-ийн 3 бүлгийн загвар (Үнэ, инфляц таб) ашиглаж байна.` : ""}</div>`;   // 19.devtext: арга зүйн «b_дизель + b_бензин (beta_fuel)»-ийг энгийн үгээр сольж харуулна
   $("sim-res").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { SIM.cat = b.dataset.cat; simCalc(); });   // ангилал сонгох
   if ($("sim-weak")) $("sim-weak").onclick = () => { SIM.weak = !SIM.weak; simCalc(); };   // сул мөрийг асаах/унтраах
   simTimeline(d, goods);                                                   // хугацааны график
@@ -5320,6 +5323,7 @@ function econMap() {
 }
 // Таб бүрийн дээр «энэ хэсэг бүтцийн хаана вэ» мөр
 const PANE_MAP = {dash: [1, 1], prices: [3], fin: [1], pop: [4], state: [0], mps: [0], prob: [1, 0], house: [3, 1], sim: [3, 0]};   // таб → бүтцийн мод дахь байр
+const PANE_LBL = {mps: ["Монголын эдийн засаг", "Төр, ил тод", "УИХ"]};   // R33-10: УИХ бол Засгийн газар биш — замын мөрийг нүүрний «🏛 Төр, ил тод» хэсгийн нэрээр
 function mapPath(path) { let n = econMap(), st = [n]; for (const i of path) { n = n.c?.[i]; if (!n) break; st.push(n); } return st; }
 function renderMap() {
   const R = econMap();
@@ -5332,7 +5336,8 @@ function renderMap() {
     const pane = $("pane-" + p); if (!pane) return;
     let bar = pane.querySelector(".mapbar"); if (!bar) { bar = document.createElement("div"); bar.className = "mapbar"; pane.prepend(bar); }
     const st = mapPath(path);
-    bar.innerHTML = `🗺 ${st.map(x => esc(x.n)).join(" › ")} <button type="button">бүтцийг харах</button>`;
+    const lbl = PANE_LBL[p] || st.map(x => x.n);                              // R33-10: замын мөрийн нэрс (УИХ табд тусгай нэр)
+    bar.innerHTML = `🗺 ${lbl.map(x => esc(x)).join(" › ")} <button type="button">бүтцийг харах</button>`;
     bar.querySelector("button").onclick = () => { DR.stack = st; drillRender(); $("drill").classList.add("on"); document.body.style.overflow = "hidden"; };
   });
 }
@@ -5383,6 +5388,9 @@ const TIPS = {
   "ногдол ашиг": "Компанийн ашгаас эзэмшигчдэд нь хуваарилдаг мөнгө (дивиденд).",
   "хилийн үнэ": "Шатахууныг Монголын хил дээр худалдаж авсан үнэ (тонн тутамд доллараар).",
   "МИК": "Монголын ипотекийн корпораци — банкуудаас ипотекийн зээлийг худалдаж авдаг.",
+  "медиан": "Голын утга: тоонуудыг багаас их рүү эрэмбэлэхэд яг голд орох тоо. Цөөн маш том тоо нөлөөлдөггүй тул энгийн дунджаас тогтвортой.",   // R33-10: медиан
+  "регресс": "Нэг үзүүлэлт (жишээ нь инфляц) бусдаасаа (шатахуун, ханш) хэрхэн хамаарахыг өнгөрсөн өгөгдлөөр үнэлэх статистик арга. Хамаарлыг харуулна, шалтгааныг батлахгүй.",   // R33-10: регресс
+  "корреляц": "Хоёр үзүүлэлт хамт өсөж, буурдаг эсэхийг харуулах тоо (−1-ээс +1). +1 = үргэлж хамт, 0 = холбоогүй, −1 = эсрэгээрээ. Шалтгааныг батлахгүй.",   // R33-10: корреляц
 };
 // Сайтын «Нэр томьёо» толь бичгийн (data/glossary.json) үгсийг ч нэмнэ: «ДНБ (Дотоодын...)» → «ДНБ»
 GLOSS.forEach(g => { const k = g.t.split(" (")[0].trim(); if (k && !TIPS[k]) TIPS[k] = g.s + (g.f ? ` <i>${esc(g.f)}</i>` : ""); });
