@@ -1334,6 +1334,7 @@ AR_TOK_RE = re.compile(                                                      # �
 AR_SCALE = {"мянга", "мянган", "сая", "тэрбум", "наяд"}                       # хэмжээний үг (өөр өөр байвал харьцуулахгүй)
 AR_SUM_RE = re.compile(r"(?:нийт|нийлбэр|бүгд|дүн)[^\d%\n]{0,12}100\s?%")     # «нийт 100%», «нийлбэр нь 100%» — хувийн нийлбэрийн шошго
 AR_PCT_RE = re.compile(r"(?<![\d.,+−\-])(\d{1,3}(?:\.\d+)?)\s?%")             # тэмдэггүй хувь (өөрчлөлт «+5%»-ийг алгасна)
+AR_PERIOD_RE = re.compile(r"^(?:сар|жил|хоног|өдр|улирл|долоо)", re.I)        # хугацааны үг («12 сарын», «5 жилийн») — өмнөх тоо нь шошго
 
 
 def ar_tokens(line):                                                           # мөрийг токенд хуваагч
@@ -1348,6 +1349,15 @@ def ar_tokens(line):                                                           #
         if k == "num" and out and not out[-1][3] and out[-1][1] in ",." and len(out) > 1 and out[-2][0] == "num":   # «1001,531.2» — өмнөх тоонд наалдсан хэсэг → тоо биш
             k = "other"                                                        # утга оноох
         out.append([k, m.group(0), bool(out) and out[-1][3] or not out, False])   # [төрөл, текст, өмнө зай/эхлэл, дараа зай]
+    for j in range(len(out) - 3):                                              # «12 сарын таамаг +14.3%» — хугацааны тоо нь шошго
+        if out[j][0] != "num" or out[j + 1][0] != "word" or not AR_PERIOD_RE.match(out[j + 1][1]):   # тоо + хугацааны үг биш → алгасна
+            continue                                                           # алгасна
+        k2 = j + 2                                                             # хугацааны үгийн араас
+        while k2 < len(out) and out[k2][0] == "word" and k2 - j <= 3:          # 1–2 нэмэлт шошго үг («таамаг», «чиг»)
+            k2 += 1                                                            # шилжүүлнэ
+        if (k2 + 1 < len(out) and out[k2][0] == "op" and out[k2][1] in "+−-"   # дараа нь наалдсан тэмдэгтэй тоо
+                and out[k2][2] and not out[k2][3] and out[k2 + 1][0] == "num"):   # «таамаг +14.3%» (+ ба тоо наалдсан)
+            out[j][0] = "word"                                                 # «12», «5» нь нэмэгдэхүүн биш, шошгын нэг хэсэг
     return out                                                                 # үр дүнг буцаана
 
 
@@ -1380,17 +1390,18 @@ class ArParse:                                                                 #
 
     def atom(self):                                                            # тоо эсвэл хаалт
         tk = self.peek()                                                     # одоогийн токен
-        sign = 1                                                             # нэгт тэмдэг
+        sign, expl = 1, False                                                # нэгт тэмдэг, тэмдэг бичигдсэн эсэх
         if tk and tk[0] == "op" and tk[1] in "+−-" and not tk[3]:            # «−1.03», «+5» — тоонд наалдсан тэмдэг
             nx = self.peek(1)                                                # дараагийн токен
             if nx and nx[0] in ("num", "lp"):                                  # нөхцөл шалгана
                 sign = -1 if tk[1] != "+" else 1                               # утга оноох
+                expl = True                                                    # «+14.3%» — тэмдэгтэй утга (өөрчлөлт)
                 self.i += 1; tk = nx                                           # байрлалыг шилжүүлнэ/сэргээнэ
         if not tk:                                                           # мөр дууссан
             return None                                                        # хүчингүй
         if tk[0] == "num":                                                   # тоо
             self.i += 1                                                        # байрлалыг шилжүүлнэ/сэргээнэ
-            return ("n", tk[1], sign)                                          # үр дүнг буцаана
+            return ("n", tk[1], sign, expl)                                    # үр дүнг буцаана (4-р нь тэмдэгтэй эсэх)
         if tk[0] == "lp":                                                    # хаалттай дэд илэрхийлэл
             self.i += 1                                                        # байрлалыг шилжүүлнэ/сэргээнэ
             e = self.side(inner=True)                                          # бодолт/задлалт
@@ -1552,7 +1563,8 @@ def ar_check_line(line):                                                       #
             continue                                                           # алгасна
         for k, r in enumerate(rels):                                           # давталт
             (a, ta), (b, tb) = sides[k], sides[k + 1]                        # хоёр зэргэлдээ тал
-            if not ar_has_op(a):                                             # зүүн тал ганц тоо («1$ = …», «1 CNY =») → тодорхойлолт, алгасна
+            signed1 = isinstance(a, tuple) and a[0] == "n" and len(a) > 3 and a[3]   # зүүн тал ганц тэмдэгтэй утга («таамаг +14.3% = ханш +1.5 + чиг +12.8»)
+            if not ar_has_op(a) and not (signed1 and ar_has_op(b)):          # зүүн тал ганц тоо («1$ = …», «1 CNY =») → тодорхойлолт, алгасна
                 continue                                                       # алгасна
             ok, best = ar_cmp(a, b, r)                                       # хоёр талыг харьцуулна
             if not ok and ar_has_op(b):                                      # «A = B × C = D» гүйдэг бичлэг: B нь A-тай тэнцүү бол OK
@@ -1601,6 +1613,10 @@ AR_SELFTEST = [                                                              # (
     ("12 + 3 + 252 + 21 = 288₮ × өсөлт 1.58 тул", False),                      # «A = B × C» гүйдэг бичлэг (B = A)
     ("нийт × 1001,531.2 ÷ 1,826.2 × 100 = 83.8%", False),                    # наалдсан тоо («100» + «1,531.2») → алгасна
     ("65% · 21% · 15% хувь", False),                                         # нийлбэрийн шошгогүй → алгасна
+    ("Гурилын 12 сарын таамаг +14.3% = ханш +1.5 пп + 5 жилийн чиг +12.8 пп (ханшийн", False),   # «12 сарын», «5 жилийн» нь шошго: 14.3 = 1.5 + 12.8
+    ("Гурилын 12 сарын таамаг +14.3% = ханш +1.5 пп + 5 жилийн чиг +11.8 пп", True),   # буруу задаргаа: 1.5 + 11.8 = 13.3 ≠ 14.3
+    ("12 сарын + 5 сарын = 17 сар", False),                                  # зайтай «+» — хугацааны тоо нэмэгдэхүүн хэвээр
+    ("12 сарын + 5 сарын = 20 сар", True),                                   # буруу нийлбэр хэвээр илэрнэ
 ]                                                                              # жишээний жагсаалт төгсөв
 
 
@@ -3136,6 +3152,169 @@ def loandef_check(store):                                                      #
     add("PASS", chk, f"{len(new)} газар «бодлогын хүү X + зөрүү Y» = {rate:g}% (±{LD_TOL}, {per}; {', '.join(w[:3])})" + (f"; хуучин «+ 5.5 пп» {len(old)} — бодит зөрүү {spread:.2f} ≈5.5" if old else ""))   # PASS
 
 
+# ---------- 49–51. Мөчлөг 30-ын уншигчийн олдвор (R30-1, R30-2, R30-3) ----------
+R30_STRUCT_JS = r"""()=>{const P=document.getElementById('pane-state');if(!P)return null;   // Төр таб
+  const d=[...P.querySelectorAll('details')].find(x=>/Зарлагын бүтэц/.test(x.querySelector('summary')?.textContent||''));   // 2027 оны бүтцийн карт
+  if(!d)return null; d.open=true;                                                          // картыг нээнэ
+  const rows=[...d.querySelectorAll('.sbar')].map(r=>r.innerText.replace(/\s+/g,' ').trim());   // урсгал / хөрөнгийн мөрүүд
+  return {txt:d.innerText, rows}}"""                                         # картын текст, мөрүүд
+R30_DEF_JS = r"""()=>{const P=document.getElementById('pane-state');if(!P)return null;   // Төр таб
+  const b=[...P.querySelectorAll('.box')].find(x=>/алдагдал[^\n]{0,80}гэдэг юу/.test(x.innerText||''));   // «💡 … алдагдал гэдэг юу» блок
+  return b?b.innerText:null}"""                                              # блокийн текст
+
+
+async def worker_r30(browser, tabs, store):                                    # 49 + 50: Төр табын 2027 бүтэц ба 2026 алдагдлын блок
+    """49/50. pane-state-ийн «🧱 Зарлагын бүтэц» картыг нээж уншина (store['r30s']); «2026» оныг сонгоод алдагдлын блокийг уншина (store['r30d'])."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "state"), None)                   # state табын бүлэг
+        if not await goto_tab(page, "state", g):                               # таб нээгдсэнгүй
+            store["r30_err"] = "pane-state нээгдсэнгүй"; return                # дараа нь WARN
+        store["r30s"] = await asyncio.wait_for(page.evaluate(R30_STRUCT_JS), 5)   # бүтцийн карт
+        ok = await page.evaluate("""()=>{const b=[...document.querySelectorAll('#pane-state button')].find(e=>/^2026/.test((e.innerText||'').trim()));
+            if(!b)return false; b.click(); return true}""")                   # «2026 ~» товч дарна
+        if not ok:                                                             # товч алга
+            store["r30d_err"] = "«2026» оны товч олдсонгүй"; return            # дараа нь WARN
+        await page.wait_for_timeout(500)                                       # зурагдахыг хүлээнэ
+        store["r30d"] = await asyncio.wait_for(page.evaluate(R30_DEF_JS), 5)   # алдагдлын блок
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["r30_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+R30_NUM = r"(\d{1,3}(?:[.,]\d+)?)"                                             # тоо (аравтын цэг/таслалтай)
+SP_PCT_RE = re.compile(R30_NUM + r"\s?%")                                      # хувь
+SP_TOL, SP_ATT = 0.3, 0.06                                                     # ялгаатай хувь гэх зөрүү (пп), хуваагчтай таарах зөрүү (пп)
+SP_SUMBAD_RE = re.compile(r"нийлбэр[^\d\n]{0,25}(10[0-9](?:[.,]\d+)?)\s?%")      # «хоёр хувийн нийлбэр 100.8%»
+
+
+def r30f(s):                                                                   # «41,586» / «80,1» → float
+    s = s.replace(",", ".") if s.count(",") == 1 and len(s.split(",")[1]) != 3 else s.replace(",", "")   # таслалыг аравтын эсвэл мянгатын гэж ялгана
+    try:                                                                       # хөрвүүлнэ
+        return float(s)                                                        # утга
+    except ValueError:                                                         # тоо биш
+        return None                                                            # хүчингүй
+
+
+def structpct_check(store):                                                    # 49-р шалгалт
+    """49. Төр табын 2027 «🧱 Зарлагын бүтэц» карт: нэг хэсгийн (урсгал/хөрөнгө) 2 өөр хувь (>0.3 пп) гарвал хувь бүрийн хажууд өөрийн хуваагч (D: v ÷ D = %) нэрлэгдсэн байх ёстой — үгүй бол FAIL; «нийлбэр 100.8%» мэт >100 нийлбэр FAIL; карт алга бол WARN (R30-1)."""
+    chk = "49.structpct"                                                       # шалгалтын нэр
+    S = store.get("r30s")                                                      # картын өгөгдөл
+    if not S or not S.get("txt"):                                              # олдсонгүй
+        add("WARN", chk, f"Төр табын «🧱 Зарлагын бүтэц» карт олдсонгүй ({store.get('r30_err') or 'pane-state'}) — R30-1-ийг шалгаж чадсангүй"); return   # WARN
+    txt = S["txt"].replace("\u00a0", " ")                                      # картын текст
+    vals = []                                                                  # мөр бүрийн (нэр, их наяд)
+    for r in S.get("rows") or []:                                              # мөр бүр
+        m = re.search(R30_NUM + r"\s*их наяд", r.replace("\u00a0", " "))      # «33.58 их наяд ₮»
+        v = r30f(m.group(1)) if m else None                                    # утга
+        if v:                                                                  # тоо олдсон
+            vals.append((r.split(" ")[0] if r else "?", v))                    # (эхний үг, утга)
+    if len(vals) < 2:                                                          # мөр дутуу
+        add("WARN", chk, f"бүтцийн картад урсгал/хөрөнгийн 2 мөр олдсонгүй ({len(vals)}) — R30-1-ийг шалгаж чадсангүй"); return   # WARN
+    tot = sum(v for _, v in vals)                                              # хэсгүүдийн нийлбэр
+    nums = [(m.start(), r30f(m.group(1))) for m in re.finditer(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{3})*(?:\.\d+)?)(?![\d%])", txt)]   # картын бүх тоо (хуваагч хайхад)
+    fails, seen = [], []                                                       # FAIL, шалгасан хувиуд
+    for nm, v in vals:                                                         # хэсэг бүр
+        exp = 100 * v / tot                                                    # нийлбэрээс бодсон хувь
+        occ = [(m.start(), r30f(m.group(1))) for m in SP_PCT_RE.finditer(txt)]   # бүх хувь
+        occ = [(i, p) for i, p in occ if p is not None and abs(p - exp) <= 1.5]   # энэ хэсгийн хувилбарууд (±1.5 пп)
+        dist = []                                                              # ялгаатай утгууд
+        for _, p in occ:                                                       # бүлэглэнэ
+            if not any(abs(p - q) <= SP_TOL for q in dist):                    # шинэ утга
+                dist.append(p)                                                 # нэмнэ
+        seen.append(f"{nm} {'/'.join(f'{p:g}%' for p in dist)}")               # тайланд
+        if len(dist) < 2:                                                      # ганц хувь → зөрчилгүй
+            continue                                                           # алгасна
+        for p in dist:                                                         # хувилбар бүр
+            att = False                                                        # хуваагч нэрлэгдсэн эсэх
+            for i, q in occ:                                                   # энэ утгын тохиолдол бүр
+                if abs(q - p) > SP_TOL:                                        # өөр утга
+                    continue                                                   # алгасна
+                for j, d in nums:                                              # ойрын тоонууд
+                    if d and d > v and i - 70 <= j <= i + 40 and abs(100 * v / d - q) <= SP_ATT:   # v ÷ d = q
+                        att = True; break                                      # хуваагч олдсон
+                if att:                                                        # олдсон
+                    break                                                      # дараагийн утга
+            if not att:                                                        # хуваагчгүй хувь
+                fails.append(f"{nm}: {p:g}% ↔ {'/'.join(f'{x:g}%' for x in dist if x != p)} — {p:g}%-ийн хажууд хуваагч (÷…) нэрлэгдээгүй")   # FAIL
+    for m in SP_SUMBAD_RE.finditer(txt):                                       # «нийлбэр 100.8%»
+        s = r30f(m.group(1))                                                   # утга
+        if s and abs(s - 100) > 0.15:                                          # 100-аас өөр
+            fails.append(f"«{txt[max(0, m.start() - 30):m.end()].strip()}» — нэг хэсгийн хувиуд өөр хуваагчтай тул нийлбэр {s:g}%")   # FAIL
+    for f in fails[:6]:                                                        # ихдээ 6
+        add("FAIL", chk, f"2027 «🧱 Зарлагын бүтэц»: {f} (R30-1)")             # FAIL
+    if not fails:                                                              # зөв
+        add("PASS", chk, f"2027 «🧱 Зарлагын бүтэц»: {', '.join(seen)} — хувь бүр өөрийн хуваагчтай (нийлбэр {tot:.2f})")   # PASS
+
+
+DF_VAL_RE = re.compile(r"(\d{1,2}[.,]\d{1,2})\s*их наяд ₮\s*алдаг|алдагдал\s*=[^=\n]{0,80}=\s*(\d{1,2}[.,]\d{1,2})\s*их наяд")   # «0.68 их наяд ₮ алдагдал», «Алдагдал = … = 0.68 их наяд»
+DF_LBL_RE = re.compile(r"таамаг|тооцоо|оны эцсийн|бодит|гүйцэтгэл|\d\s?[–-]\s?\d{1,2}\s*сар|\d-р улирал|улирал хүртэл|сар хүртэл", re.I)   # хугацаа/төрлийн шошго
+
+
+def deficit2026_check(store):                                                  # 50-р шалгалт
+    """50. Төр табын 2026 оны «💡 … алдагдал гэдэг юу» блок: 2 өөр алдагдал (>0.05) гарвал утга бүрийн хажууд «таамаг» / «1–9 сар» мэт шошго байх ёстой — шошгогүй нь FAIL; блок алга бол WARN (R30-2)."""
+    chk = "50.deficit2026"                                                     # шалгалтын нэр
+    t = store.get("r30d")                                                      # блокийн текст
+    if not t:                                                                  # олдсонгүй
+        add("WARN", chk, f"2026 оны «алдагдал гэдэг юу» блок олдсонгүй ({store.get('r30d_err') or store.get('r30_err') or 'pane-state'}) — R30-2-ыг шалгаж чадсангүй"); return   # WARN
+    t = t.replace("\u00a0", " ")                                               # зайг жигдэлнэ
+    occ = []                                                                   # (байрлал, утга)
+    for m in DF_VAL_RE.finditer(t):                                            # алдагдлын тоо бүр
+        g = 1 if m.group(1) else 2                                             # аль бүлэг таарсан
+        occ.append((m.start(), m.end(), r30f(m.group(g))))                     # бүртгэнэ (тааралтын эхлэл, төгсгөл, утга)
+    dist = []                                                                  # ялгаатай утгууд
+    for _, _, v in occ:                                                        # бүлэглэнэ
+        if v is not None and not any(abs(v - q) <= 0.05 for q in dist):        # шинэ утга
+            dist.append(v)                                                     # нэмнэ
+    if not dist:                                                               # тоо олдсонгүй
+        add("WARN", chk, "2026 оны алдагдлын блокт «N их наяд ₮ алдагдал» тоо олдсонгүй — R30-2-ыг шалгаж чадсангүй"); return   # WARN
+    if len(dist) < 2:                                                          # ганц алдагдал → зөрчилгүй
+        add("PASS", chk, f"2026 оны блокт нэг л алдагдал {dist[0]:g} их наяд ₮"); return   # PASS
+    bad = []                                                                   # шошгогүй утгууд
+    for v in dist:                                                             # утга бүр
+        lab = any(x is not None and abs(x - v) <= 0.05 and DF_LBL_RE.search(t[max(0, i - 60):j + 40]) for i, j, x in occ)   # аль нэг тохиолдол (томьёоны мөр бүхэлдээ ± 60/40 тэмдэгт) шошготой эсэх
+        if not lab:                                                            # шошгогүй
+            bad.append(v)                                                      # бүртгэнэ
+    if bad:                                                                    # зөрчил
+        add("FAIL", chk, f"2026 оны блокт {len(dist)} өөр алдагдал ({' / '.join(f'{v:g}' for v in dist)} их наяд ₮); {', '.join(f'{v:g}' for v in bad)} нь «таамаг» / «1–9 сар» гэх шошгогүй (R30-2)")   # FAIL
+    else:                                                                      # бүгд шошготой
+        add("PASS", chk, f"2026 оны блокт {len(dist)} алдагдал ({' / '.join(f'{v:g}' for v in dist)} их наяд ₮) — тус бүр таамаг / бодит хугацааны шошготой")   # PASS
+
+
+MG_RE = re.compile(r"([^\d\n]{0,40}?)(?<![\d.,])(\d{1,2}[.,]\d{1,2})(?![\d.,]|\s?%|\s?пп|\s?(?:сая|тэрбум|мянга|жил|сар|он))")   # шошго + их наядын тоо (хувь, бусад хэмжээг алгасна)
+MG_DIST_RE = re.compile(r"нийт|МИК|шилж|банк|баланс|хөтөлбөр|6%|шинэ|хүү|эх үүсвэр|бусад|өмнөх|олголт|байршл|аймаг|дүүрэг|зээлдэгч|хугацаа|чанар", re.I)   # ялгах үг
+
+
+def mortgage_check(store):                                                     # 51-р шалгалт
+    """51. Санхүү табын харагдах текст: зөвхөн «ипотек» гэж (ялгах үггүй) шошголсон тоонууд хоорондоо >0.1 зөрвөл FAIL (жишээ «Ипотек 13.2» ↔ «(ипотек) 7.8», R30-3); текст алга бол WARN."""
+    chk = "51.mortgage"                                                        # шалгалтын нэр
+    t = (store.get("text") or {}).get("fin")                                   # Санхүү табын текст
+    if not t:                                                                  # алга
+        add("WARN", chk, "pane-fin текст алга — R30-3-ыг шалгаж чадсангүй"); return   # WARN
+    t = t.replace("\u00a0", " ")                                               # зайг жигдэлнэ
+    plain, dist = [], 0                                                        # ялгах үггүй ба ялгах үгтэй ипотекийн тоо
+    for m in MG_RE.finditer(t):                                                # шошготой тоо бүр
+        lab = m.group(1)                                                       # шошго (тоо хүртэлх 40 тэмдэгт)
+        if not re.search(r"ипотек", lab, re.I):                                # ипотек гэж шошгогүй
+            continue                                                           # алгасна
+        if MG_DIST_RE.search(lab):                                             # ялгах үгтэй («банкин дахь ипотек»)
+            dist += 1; continue                                                # тоолно
+        v = r30f(m.group(2))                                                   # утга
+        if v is not None:                                                      # тоо
+            plain.append((v, re.sub(r"\s+", " ", (lab + m.group(2)).strip())[-50:]))   # (утга, шошготой текст)
+    vs = sorted({round(v, 2) for v, _ in plain})                               # ялгаатай утгууд
+    if len(vs) >= 2 and vs[-1] - vs[0] > 0.1:                                  # 2 өөр «ипотек»
+        ex = []                                                                # жишээ
+        for v in vs:                                                           # утга бүрийн эхний жишээ
+            ex.append(next(f"«{s}»" for x, s in plain if round(x, 2) == v))     # жишээ текст
+        add("FAIL", chk, f"Санхүү табд «ипотек» гэж ялгах үггүй шошголсон {len(vs)} өөр тоо: {' ↔ '.join(ex[:4])} — нэг нь өөр хүснэгтийнх бол «үл хөдлөх хөрөнгийн зээл» / «банкин дахь ипотек» гэж ялга (R30-3)")   # FAIL
+        return                                                                 # PASS гаргахгүй
+    if not plain and not dist:                                                 # огт олдсонгүй
+        add("WARN", chk, "Санхүү табд «ипотек» гэж шошголсон тоо олдсонгүй — R30-3-ыг шалгаж чадсангүй"); return   # WARN
+    add("PASS", chk, f"«ипотек» шошготой тоо: ялгах үггүй {len(vs)} утга ({', '.join(f'{v:g}' for v in vs)}), ялгах үгтэй {dist}")   # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -3600,6 +3779,7 @@ async def main():
             worker_loanrate(browser, tabs, store),                           # 41: «хүү өсвөл → зээлийн хүү ≈ X%»
             worker_statebal(browser, tabs, store),                           # 44: Нүүр «🏛 Төр» drill-ийн тэнцлийн томьёо
             worker_fcsame(browser, tabs, store),                             # 46: судлаачийн байрны цуваа ↔ Байр табын таамаг
+            worker_r30(browser, tabs, store),                                # 49 + 50: Төр табын 2027 бүтэц, 2026 алдагдлын блок
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -3662,6 +3842,9 @@ async def main():
     fcsame_check(store)                                                      # 46-р шалгалт: Байр ↔ судлаачийн нэг цувааны 12 сарын таамаг
     flourdecomp_check()                                                      # 47-р шалгалт: барааны таамаг = ханш + бусад
     loandef_check(store)                                                     # 48-р шалгалт: «бодлогын хүү X + зөрүү Y» = шинэ зээлийн хүү
+    structpct_check(store)                                                   # 49-р шалгалт: 2027 бүтцийн хувь бүр өөрийн хуваагчтай
+    deficit2026_check(store)                                                 # 50-р шалгалт: 2026 оны 2 алдагдал шошготой
+    mortgage_check(store)                                                    # 51-р шалгалт: «ипотек» гэж шошголсон 2 өөр тоо
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

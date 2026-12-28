@@ -1021,6 +1021,8 @@ if T_ind and T_ind.get("c"):                                           # ирг�
             "mortgage_total_bn": round(_mtot, 1) if _mtot else None,    # ипотекийн нийт (mb_mortgage_out), тэрбум ₮
             "mortgage_mik_bn": round(_mik / 1000, 1) if _mtot and _mik else None,   # МИК-д шилжсэн (ОСИСТТБ + бусад эх үүсвэр), тэрбум ₮
             "mortgage_onbank_bn": round(_mtot - _mik / 1000, 1) if _mtot and _mik else None,   # банкны балансад үлдсэн ипотек = нийт − МИК
+            "re_vs_mort_gap": round(_re_b - round(_mtot - _mik / 1000, 1), 1) if _mtot and _mik else None,   # R30-3: салбарын «үл хөдлөх» зээл − банкин дахь ипотек (тэрбум ₮); бүрэлдэхүүнийг Монголбанк задлаагүй ⚠
+            "re_vs_mort_note": "«Үл хөдлөх хөрөнгийн үйл ажиллагаа» = иргэдийн зээл салбарын ангиллаар (ипотек + бусад үл хөдлөхийн зээл); ипотек = ипотекийн хүснэгтээс (нийт − МИК). Хоёр өөр хүснэгт; зөрүүгийн бүрэлдэхүүнийг Монголбанк задлаагүй ⚠",   # R30-3: UX-д тайлбар
             "src": "Монголбанк · stat.mongolbank.mn",                    # эх сурвалж
             "note": "бизнес = нийт − хэрэглээ − үл хөдлөх (бүлэглэл)"}   # тооцооны тайлбар
         _sp = FIN["loans"]["indiv_split"]                               # шалгалтад богино нэр
@@ -1037,6 +1039,23 @@ FIN["debt"] = {"period": gd["Total"][-1][0] if gd["Total"] else None,
                "ext": {k: last(v) for k, v in ed.items()}, "ext_yoy": pct(last(ed["Total"]), ago(ed["Total"], 4)),
                "ext_prev": ago(ed["Total"], 4), "ext_prev_period": ed["Total"][-5][0] if len(ed["Total"]) > 4 else None,   # R14-2: 4 улирлын өмнөх бодит гадаад өр ба улирал
                "repay": {k: last(v) for k, v in rp.items()}}
+def _round_sum(parts, total, nd=2):
+    """R30-5: хэсгүүдийг nd оронтой бүхэлтгэж нийлбэрийг бүхэлтгэсэн нийттэй яг тааруулна (хамгийн их үлдэгдлийн арга)."""
+    q = 10 ** nd                                                           # бүхэлтгэлийн алхам (0.01)
+    fl = {k: int(v * q) for k, v in parts.items()}                         # доош бүхэлтгэсэн (нэгжээр)
+    need = int(round(total * q)) - sum(fl.values())                       # нийтэд хүрэхэд дутуу нэгж
+    for k in sorted(parts, key=lambda k: -(parts[k] * q - fl[k]))[:max(need, 0)]:   # хамгийн их бутархайтай хэсгүүдэд +1
+        fl[k] += 1
+    return {k: v / q for k, v in fl.items()}                               # буцааж бутархай болгох
+_ex = FIN["debt"]["ext"]                                                   # гадаад өр сектороор, сая $
+if _ex.get("Total") and all(_ex.get(k) is not None for k in ed if k != "Total"):   # бүх сектор байгаа үед л
+    _parts = {k: _ex[k] / 1000 for k in ed if k != "Total"}               # сая $ → тэрбум $
+    _sum_raw = sum(_parts.values())                                        # хэсгүүдийн бодит нийлбэр (нийттэй бараг тэнцүү)
+    FIN["debt"]["ext_bn2"] = {"total": round(_ex["Total"] / 1000, 2),      # R30-5: нийт гадаад өр, тэрбум $, 2 орон
+                              "parts": _round_sum(_parts, _ex["Total"] / 1000),   # хэсгүүд — нийлбэр нь яг «total»
+                              "taxpayer": round((_ex["General government"] + _ex["Central Bank"]) / 1000, 2),   # татвар төлөгчид хамаатай = ЗГ + Монголбанк, тэрбум $
+                              "raw_gap_mn": round(_ex["Total"] - _sum_raw * 1000, 1),   # нийт − хэсгүүдийн нийлбэр (сая $, эх хүснэгтийн зөрүү)
+                              "note": "2 оронтой бүхэлтгэсэн; нийлбэр таарахаар хамгийн их үлдэгдлийн аргаар тааруулсан (±0.01)"}   # UX-д тайлбар
 # 10.5б Гадаад өр сектороор — он бүрийн 4-р улирал (тухайн жилд сүүлийн улирал), сая $
 def _ext_hist():
     yrs = sorted({p[:4] for p, _ in ed["Total"]}) if ed["Total"] else []   # байгаа онууд
@@ -1148,7 +1167,10 @@ if os.path.exists(bp):
                     "by_type": by_type, "total": round(sum(by_type.values()), 1), "reserves": res_musd,
                     "peak": {"year": peak[0], "total": round(peak[1]["total"], 1)} if peak else None}
     nxt = min((y for y in years if y > datetime.now(UB).year), default=None)   # дараагийн жилийн төлөлт
-    OUT["bonds"]["next"] = {"year": nxt, "total": round(years[nxt]["total"], 1)} if nxt else None
+    OUT["bonds"]["next"] = {"year": nxt, "total": round(years[nxt]["total"], 1),
+                            "gov": round(years[nxt]["gov"], 1),                          # R30-9: үүнээс Засгийн газрын бонд, сая $
+                            "issuers": sorted({b_["issuer"] for b_ in live if (b_.get("maturity") or "")[:4] == str(nxt) and b_.get("issuer")}),   # R30-9: тухайн онд төлөх гаргагчид (bonds.json-оос)
+                            "types": [t_ for t_ in ("gov", "bank", "state", "corp") if years[nxt][t_]]} if nxt else None   # R30-9: төлөх гаргагчийн төрлүүд
     if nxt and res_musd:
         # R25: дүнг гаргагчаар, дуусах сараар нь задална (бүгд bonds.json-оос — зохиохгүй)
         def _blbl(b):                                                    # гаргагчийн богино нэр
@@ -1282,6 +1304,9 @@ if lastm:
                  "reserves_t": str(rvr.sort_values("time")["time"].iloc[-1]),   # P2-3: нөөцийн сүүлийн сар
                  "imports_usd": _imp12()})                                       # P2-3: сүүлийн 12 сарын импорт (сая $)
     rows[-1].update(ytd_rev=rv_m[lastm], ytd_exp=ex_m.get(lastm), k_r=round(k_r, 4), k_e=round(k_e, 4), k_year=py)   # R2: оны эхнээс бодит гүйцэтгэл + оны эцэс рүү өсгөсөн коэффициент (өмнөх оны 12 сар ÷ ижил сар)
+    _it_m = ytd("budget_exp", "Reporting period · Interest payments").get(lastm)   # R30-10: оны эхнээс төлсөн өрийн хүү (сая ₮)
+    rows[-1]["int_rev_ytd"] = round(100 * _it_m / rv_m[lastm], 1) if _it_m and rv_m.get(lastm) else None   # R30-10: хүү ÷ тэнцвэржүүлсэн орлого, өссөн дүнгээр (%)
+    rows[-1]["int_rev_ytd_def"] = f"өрийн хүү ÷ тэнцвэржүүлсэн орлого, {lastm} хүртэлх өссөн дүн (жилийн бус, ⚠ оны эцэст өөрчлөгдөж болно)"   # R30-10: тодорхойлолт
     rt_m = ytd("budget_rev", "Reporting period · Total revenue and grants")     # R21-2: нийт орлого (сангууд орно), ҮСХ DT_NSO_0800_002V1, өссөн дүн (сая ₮)
     t_now, t_py12, t_pym = rt_m.get(lastm), rt_m.get(f"{py}-12"), rt_m.get(f"{py}-{mm}")   # R21-2: энэ оны сүүлийн сар, өмнөх оны 12 сар, өмнөх оны ижил сар
     k_t = (t_py12 / t_pym) if t_py12 and t_pym else None                       # R21-2: тэнцвэржүүлсэн орлоготой ЯГ ижил арга (өмнөх оны 12 сар ÷ ижил сар)
@@ -1291,7 +1316,7 @@ if lastm:
     rows[-1]["ytd"] = {"month": lastm, "total": round(t_now / 1000, 1) if t_now is not None else None,   # R21-2: оны эхнээс бодит гүйцэтгэл (тэрбум ₮) — нийт орлого
                        "balanced": round(rv_m[lastm] / 1000, 1),                                            # R21-2: тэнцвэржүүлсэн орлого (тэрбум ₮)
                        "funds": round((t_now - rv_m[lastm]) / 1000, 1) if t_now is not None else None,      # R21-2: сангуудад хуримтлуулсан = нийт − тэнцвэржүүлсэн (тэрбум ₮)
-                       "src": "ҮСХ · 1212.mn · DT_NSO_0800_002V1 (өссөн дүн)"}                              # R21-2: эх сурвалж
+                       "src": "ҮСХ · 1212.mn (нэгдсэн төсвийн орлого, өссөн дүн)"}                              # R21-2: эх сурвалж
     rows[-1]["rev_total_def"] = f"нийт орлого: {lastm} өссөн дүн × ({py}-12 ÷ {py}-{mm}) — тэнцвэржүүлсэн орлоготой ижил арга"   # R21-2: аргын тайлбар (UI-д харуулах)
     if isinstance(FIN.get("budget"), dict):                                    # R2: Мөнгө табын төсвийн хэсэгт оны эцсийн тооцоог ижил эх сурвалжаас холбоно
         FIN["budget"]["fy_est"] = {"year": cy, "rev_bn": round(r26 / 1000), "exp_bn": round(e26 / 1000), "bal_bn": round((r26 - e26) / 1000),   # R2: оны эцсийн тооцоо, тэрбум ₮
@@ -1506,8 +1531,15 @@ recs = []
 if apr and est.get("revenue") and apr.get("expenditure") and est.get("expenditure"):
     g_e = (apr["expenditure"] / est["expenditure"] - 1) * 100
     recs.append(f"{apr['year']} оны батлагдсан зарлага {cy} оны тооцоолсон гүйцэтгэлээс {g_e:+.0f}% өснө. Нэрлэсэн ДНБ ~{(nom_g - 1) * 100:.0f}% өсөх тул зарлагын өсөлт эдийн засгийн өсөлтөөс хурдан байна → инфляц, ханшид дарамт.")
+def _bond_due_txt():
+    """R30-9: дараа оны бондын төлөлтийг «бүх гаргагч (үүнээс Засгийн газрын …)» гэж ялгана."""
+    nx = OUT.get("bonds", {}).get("next", {})                              # дараа оны нийт (бүх гаргагч), сая $
+    gv = nx.get("gov")                                                     # үүнээс Засгийн газрынх, сая $ (байвал)
+    _tl = {"gov": "Засгийн газар", "bank": "банк", "state": "төрийн болон нийслэлийн өмчит байгууллага", "corp": "компани"}   # гаргагчийн төрлийн монгол нэр
+    t = f"{nx.get('year', 2027)} онд бүх гаргагчийн ({', '.join(_tl[k] for k in nx.get('types') or [])}) {nx.get('total', 0) / 1000:.1f} тэрбум $-ын гадаад бондын төлөлттэй давхцана"   # нийт (бүх гаргагч)
+    return t + (f" (үүнээс Засгийн газрын {gv / 1000:.2f})" if gv else " (Засгийн газрын хэсэг ⚠ тодорхойгүй)")   # ЗГ-ын хэсэг
 if apr and apr.get("bond_limit_gov"):
-    recs.append(f"Засгийн газар {apr['bond_limit_gov']} их наяд, аймаг/нийслэл {apr.get('bond_limit_local')} их наяд ₮ хүртэл бонд гаргах эрхтэй болсон → өр өсөх, 2027 оны {OUT.get('bonds', {}).get('next', {}).get('total', 0) / 1000:.1f} тэрбум $-ын гадаад бондын төлөлттэй давхцана.")
+    recs.append(f"Засгийн газар {apr['bond_limit_gov']} их наяд, аймаг/нийслэл {apr.get('bond_limit_local')} их наяд ₮ хүртэл бонд гаргах эрхтэй болсон → өр өсөх, {_bond_due_txt()}.")
 if last_a.get("int_rev") and last_a["int_rev"] > 4:
     recs.append(f"Өрийн хүүнд орлогын {last_a['int_rev']:.1f}% зарцуулж байна. Хүүгийн зардлыг бууруулахын тулд өндөр хүүтэй өрийг эрт төлөх, дахин санхүүжүүлэх нь зөв.")
 rs_ = OUT_STATE["rev_struct"]
@@ -1516,7 +1548,7 @@ if rs_:
     recs.append(f"Орлогын ~{100 * oth / tot_:.0f}% нь уул уурхайн роялти зэрэг «бусад татвар»-аас бүрдэж байна → зэс, нүүрсний үнэ унахад төсөв шууд эмзэг. Тогтворжуулалтын санд илүү хуримтлуулах шаардлагатай.")
 dep_hi = sorted([l for l in loc if l["region"] not in ("Total", "Ulaanbaatar") and l["dep"]], key=lambda x: -x["dep"])[:3]
 if dep_hi:
-    recs.append("Хамгийн их төвөөс хамааралтай аймгууд: " + ", ".join(f"{AIM_MN.get(l['region'], l['region'])} ({l['dep']:.0f}%)" for l in dep_hi) + " — зарлагынхаа энэ хувийг төвийн төсвийн дэмжлэгээр санхүүжүүлдэг. Орон нутгийн өөрийн орлогын бааз (татвар, бизнес) сул.")
+    recs.append("Хамгийн их төвөөс хамааралтай аймгууд: " + ", ".join(f"{AIM_MN.get(l['region'], l['region'])} ({int(l['dep'] + 0.5)}%)" for l in dep_hi) + " — зарлагынхаа энэ хувийг төвийн төсвийн дэмжлэгээр санхүүжүүлдэг. Орон нутгийн өөрийн орлогын бааз (татвар, бизнес) сул.")
 _b27l = BL["years"].get("2027", {})                                    # R25: 2027 оны хуулийн нэмэлт талбарууд
 if _b27l.get("bal_gdp_official") is not None and _b27l.get("balance_official_bn") and _b27l.get("gdp_fsc_2027"):   # ЗГ-ын хувь, тэнцэл, ТТБЗ-ийн ДНБ бүгд байвал
     _fsc = [abs(_b27l["balance_official_bn"]) / 10 / g_ for g_ in _b27l["gdp_fsc_2027"]]   # тэрбум ₮ ÷ их наяд ₮ → % (÷1000 ×100 = ÷10)
@@ -1574,6 +1606,22 @@ def _cats(src, cats, y, total, other_lab):
         if abs(rest) > total * 0.003:
             out_.append({"k": other_lab, "v": rest})
     return out_
+FUND_MN = [("Future heritage fund", "Ирээдүйн өв"), ("Stabilization fund", "Тогтворжуулалтын"), ("Accumulation fund", "Хуримтлалын")]   # R30-9: сангийн монгол нэр
+def _rev_other_split(y, rt, eq):
+    """R30-9: орлогын «Бусад» үлдэгдлийг сан тус бүр + тусгай зориулалтын орлого + задлаагүй хэсэг болгож задална (сая ₮)."""
+    rest = rt - sum(_R.get(nm, {}).get(y) or 0 for nm, _ in REV_CATS)    # ангиллаас үлдсэн «Бусад»
+    fd = {lab: _R.get(nm, {}).get(y) for nm, lab in FUND_MN if _R.get(nm, {}).get(y)}   # тухайн онд байгаа сангууд
+    sp = _R.get("Income of special purposes", {}).get(y)                  # тусгай зориулалтын орлого (ҮСХ)
+    return {"other": round(rest, 1), "funds": {k: round(v, 1) for k, v in fd.items()}, "special": round(sp, 1) if sp else None,
+            "unexplained": round(rest - sum(fd.values()) - (sp or 0), 1)}   # задлаагүй үлдэгдэл (татварын буцаан олголт г.м. ⚠)
+def _rev_other_lab(y, rt, eq):
+    """R30-9: «Бусад»-ын шошго — сан руу хадгалсан мөнгө байвал үүнийг нэрлэнэ."""
+    sp_ = _rev_other_split(y, rt, eq)                                      # задаргаа
+    if sp_["funds"] and abs(sp_["unexplained"]) < 0.01 * abs(sp_["other"] or 1):   # бараг бүгд сан + тусгай зориулалт бол
+        return "Сан руу хадгалсан (" + ", ".join(sp_["funds"]) + " — зарцуулахгүй) ба тусгай зориулалтын орлого"
+    if sp_["funds"]:                                                       # сан байгаа ч задлаагүй хэсэг их бол
+        return "Бусад: сан руу хадгалсан (зарцуулахгүй), тусгай зориулалтын орлого ба задлаагүй хэсэг"
+    return "Бусад (задлаагүй)"                                             # сан байхгүй он
 HHY = []
 for y in sorted(set(_R.get("Total revenue and grants", {})) | set(_E.get("Total expenditure and net lending", {}))):
     if int(y) < 2008:
@@ -1584,8 +1632,9 @@ for y in sorted(set(_R.get("Total revenue and grants", {})) | set(_E.get("Total 
     ft = _F.get("TOTAL EXPENDITURE AND NET LENDING", {}).get(y)
     eq = _R.get("Total equilibrated revenue and grants", {}).get(y)
     rec = {"year": y, "rev": rt, "rev_eq": eq, "exp": et,
-           "funds": (rt - eq) if eq else None,                    # тогтворжуулалтын, ирээдүйн өв сан руу хадгалсан
-           "rev_c": _cats(_R, REV_CATS, y, rt, "Бусад (тусгай сан, зориулалттай орлого)"),
+           "funds": (rt - eq) if eq else None,                    # Ирээдүйн өв, Тогтворжуулалтын, Хуримтлалын сан руу хадгалсан (зарцуулахгүй)
+           "rev_c": _cats(_R, REV_CATS, y, rt, _rev_other_lab(y, rt, eq)),   # R30-9: «Бусад»-ын нэрийг тухайн оны бүрэлдэхүүнээр
+           "rev_other_split": _rev_other_split(y, rt, eq),        # R30-9: «Бусад»-ын задаргаа (сан тус бүр, тусгай зориулалтын орлого, үлдэгдэл), сая ₮
            "econ_c": _cats(_E, ECON_CATS, y, et, "Бусад"),
            "func_c": _cats(_F, FUNC_CATS, y, ft, "Бусад (гадаад харилцаа, хууль, хөдөлмөр г.м.)") if ft else [],
            "pop": _popy.get(y), "pop_def": "жилийн дундаж нийт хүн ам (ҮСХ)", "hh": _hhy.get(y)}   # R13-5: хүн амын тодорхойлолт
@@ -1687,7 +1736,10 @@ if PL:
         ins.append(f"Хараат байдлын харьцаа {DEMO['dep']:.1f}{_dy}: хөдөлмөрийн насны (15–64) 100 хүнд {DEMO['dep']:.1f} хүүхэд, ахмад ногдож байна (хүүхэд {DEMO['dep_child'] or 0:.1f} + ахмад {DEMO['dep_old'] or 0:.1f}). Ахмадын хэсэг өсөхөд тэтгэврийн зардал өснө.")
     hb = DEMO["hh_budget"]
     if hb["inc"].get("Total income") and hb["exp"].get("Total expenditure"):
-        ins.append(f"Дундаж өрх {hb['year']} онд сард {hb['inc']['Total income']:,.0f}₮ олж, {hb['exp']['Total expenditure']:,.0f}₮ зарцуулсан — орлого {'зарлагаас бага' if hb['inc']['Total income'] < hb['exp']['Total expenditure'] else 'зарлагаас их'}.")
+        _gap = hb['inc']['Total income'] - hb['exp']['Total expenditure']   # R30-6: сарын зөрүү = орлого − зарлага (₮)
+        ins.append(f"Дундаж өрх {hb['year']} онд сард {hb['inc']['Total income']:,.0f}₮ олж, {hb['exp']['Total expenditure']:,.0f}₮ зарцуулсан — "
+                   + (f"сард {-_gap:,.0f}₮ дутагдалтай (жилд {-_gap * 12:,.0f}₮). ⚠ Дутууг зээл, хадгаламжаар нөхсөн эсэхийг Өрхийн нийгэм, эдийн засгийн судалгааны (ӨНЭЗС) энэ хүснэгт тайлбарлахгүй." if _gap < 0
+                      else f"сард {_gap:,.0f}₮ илүүдэлтэй."))   # R30-6: «бага» гэхийн оронд тодорхой дүн
     DEMO["insights"] = ins
     # ── Ирээдүйн хүн ам зүй: төрөлтийн хувилбар → ажиллах насны хүн ам (тооцоолсон, дүгнэлт биш) ──
     PJA = {k[1]: v for k, v in PJ.items() if k[0] == "Total"}                       # ҮСХ төсөөлөл: нас → {он: хүн}
@@ -2025,6 +2077,21 @@ for _v in _SRY.values():                                                        
         for _k in ("note", "src_note", "gap_note"):
             if _k in _v: _v[_k] = _plain(_v[_k])
 _SRM = {k_: (_plain(v_) if isinstance(v_, str) else ({kk: _plain(vv) for kk, vv in v_.items()} if isinstance(v_, dict) else v_)) for k_, v_ in _SRM.items()}
+# R30-4: төсвийн ангилал (ЭЗА) ба өмчлөлийг тусад нь — «хувийн хэвшил» шошго нь өмчлөл биш, төсвийн кодын нэр
+_ECON = {"state": "ЭЗА 2121 — төрийн өмчит байгууллагын татаас", "private": "ЭЗА 2122 — хувийн хэвшлийн татаас",   # төсвийн ангиллын нэр
+         "fund": "ЭЗА 2121 — төрийн өмчит байгууллагын татаас (Нийгмийн даатгалын сан)"}                              # сан 2121-д бүртгэгддэг (src_note)
+_OWN_RE = [(r"ОНӨААТҮГ|ОНӨҮГ|ОНӨХК|ОНӨТҮГ", "орон нутгийн өмчит"), (r"ТӨААТҮГ|ТӨҮГ|ТӨХК", "төрийн өмчит")]   # нэрэн дэх өмчлөлийн албан товчлол
+def _owner(it):
+    """R30-4: өмчлөл — зөвхөн нэрэн дэх албан товчлолоор (ОНӨААТҮГ = орон нутгийн өмчит …); олдохгүй бол None (⚠ тодорхойгүй)."""
+    if it.get("type") == "fund": return "Нийгмийн даатгалын сан"              # сан
+    for rx, lab in _OWN_RE:                                                    # товчлол хайх
+        if _re_h.search(rx, it.get("n") or ""): return lab
+    return None                                                                # зохиохгүй
+for _v in _SRY.values():                                                         # он бүр
+    if not isinstance(_v, dict): continue
+    for _it in (_v.get("items") or []) + ((_v.get("local") or {}).get("items") or []):   # улсын ба орон нутгийн мөрүүд
+        if _it.get("type") in _ECON: _it["econ_class"] = _ECON[_it["type"]]   # төсвийн ангилал
+        _it["owner"] = _owner(_it)                                             # өмчлөл (нэрээс) эсвэл None
 OUT_STATE["subs_rcp"] = {"years": _SRY, "missing": _SRM, "heat": _heat[:40],
     "heat_note": "Шилэн данс (маягт 1116, 5 сая ₮-өөс дээш гүйлгээ): сургууль, эмнэлэг зэрэг төсвийн байгууллагууд эдгээр станц, сүлжээнд төлсөн дулаан, цахилгааны төлбөр. Энэ нь улсын төсвийн татаас биш."}
 # ── 16в. Төсвийн модыг навч бүр хүртэл гүнзгийрүүлэх (Galaa: «бүх газраа нэгж түвшин хүртэл задал») ──

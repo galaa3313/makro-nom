@@ -843,10 +843,10 @@
     <p class="sub" id="st-loc-sub"></p><input id="st-q" placeholder="Аймаг хайх…" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
     <div style="overflow-x:auto"><table id="st-loc" class="stk"></table></div>
     <details class="box" style="font-size:13px"><summary><b>Багана бүр юу гэсэн үг вэ?</b></summary>
-      <p><b>Зарлага</b>: аймгийн төсвөөс тухайн жил зарцуулсан мөнгө. <b>Төвөөс</b>: улсын төсвөөс олгосон санхүүгийн дэмжлэг. <b>Хамаарал %</b> = төвөөс ÷ зарлага. Өндөр бол аймаг өөрийн орлогоор бага санхүүжинэ. <b>Нэг хүнд</b> = зарлага ÷ хүн ам. <b>10 жил</b> = аймгийн зарлагын сүүлийн 10 жилийн жижиг шугам: улаан = эхний оноосоо өссөн, ногоон = буурсан (зөвхөн хэлбэр, тэнхлэггүй).</p>
+      <p><b>Зарлага</b>: аймгийн төсвөөс тухайн жил зарцуулсан мөнгө. <b>Төвөөс</b>: улсын төсвөөс олгосон санхүүгийн дэмжлэг. <b>Хамаарал %</b> = төвөөс ÷ зарлага. Өндөр бол аймаг өөрийн орлогоор бага санхүүжинэ. <b>Нэг хүнд</b> = зарлага ÷ хүн ам. <b>10 жил</b> = аймгийн зарлагын сүүлийн 10 жилийн жижиг шугам (зөвхөн хэлбэр, тэнхлэггүй; өссөн эсэхийг «Жилд» баганаас).</p>
       <p>Байгууллага бүрийн гүйлгээ, худалдан авалтыг <a href="https://shilendans.gov.mn" target="_blank" rel="noopener">shilendans.gov.mn</a>-ээс харна.</p></details></div>
   <details class="box" style="font-size:13px"><summary><b>Эх сурвалж, аргачлал</b></summary>
-    <p>Гүйцэтгэл: <span title="ҮСХ хүснэгтийн код: нэгдсэн төсөв жилээр DT_NSO_0800_001V1, ангиллаар 003V1/006V1, орон нутаг 029V1/031V1/011V1, ДНБ 0500_001V1">ҮСХ (нэгдсэн төсөв, ангиллаар, орон нутаг, ДНБ)</span>. Өр: ҮСХ/Сангийн яам (улирлаар), валютын нөөц: Монголбанк. ${""}</p>   <!-- хүснэгтийн кодыг title-д нуусан -->
+    <p>Гүйцэтгэл: <span title="ҮСХ хүснэгтийн код: нэгдсэн төсөв жилээр DT_NSO_0800_001V1, ангиллаар 003V1/006V1, орон нутаг 029V1/031V1/011V1, ДНБ 0500_001V1">ҮСХ (нэгдсэн төсөв, ангиллаар, орон нутаг, ДНБ)</span>. Өр: ҮСХ/Сангийн яам (улирлаар), валютын нөөц: Монголбанк.</p>   <!-- хүснэгтийн кодыг title-д нуусан -->
     <p><b>Тухайн жил</b> (тооцоо) = оны эхнээс сүүлийн сарын гүйцэтгэл × өмнөх оны (12-р сар ÷ тухайн сар) харьцаа. <b>Дараа жил</b> = УИХ-аар батлагдсан төсвийн хууль (жилд нэг удаа). ДНБ-ийн таамаг = сүүлийн жилийн нэрлэсэн өсөлтөөр. Өрийн таамаг = өмнөх өр + батлагдсан алдагдал (ханш тогтвортой бол, доод тооцоо).</p>   <!-- R15-3: ханшийн нөлөө ороогүйг тодорхой бичсэн --></details>   <!-- файлын нэрийг хассан -->
 </main></section>
 <section class="pane" id="pane-prices"><main>
@@ -1369,7 +1369,7 @@ $("fac").innerHTML = "<tr><th>Хүчин зүйл ба тайлбар</th><th cl
   return `<tr><td>${f.in_model ? "<b>" + f.name + "</b> <span class='pill'>загварт</span>" : f.name}
       <div style="font-size:13.5px;margin-top:3px">${FX[k] ? FX[k].say(f.value) : fmt(f.value, 1)} → <span class="${cls}"><b>${w}</b></span>.</div>
       <div class="sub">${f.unit} · ${f.src}</div></td>
-    <td class="n" data-th="Нөлөө (z)">${f.z == null ? "—" : (eff > 0 ? "+" : "") + fmt(eff, 2)}${FX[k]?.bad && f.z ? `<div class="sub" style="font-size:11px">түүхий ${(z > 0 ? "+" : "") + fmt(z, 2)}</div>` : ""}</td>
+    <td class="n" data-th="Нөлөө (z)">${f.z == null ? "—" : (eff > 0 ? "+" : "") + fmt(eff, 2)}${FX[k]?.bad && f.z ? `<div class="sub u-11">түүхий ${(z > 0 ? "+" : "") + fmt(z, 2)}</div>` : ""}</td>
     <td data-th="Төгрөгт" style="min-width:110px"><div class="bar"><i style="left:${left}%;width:${bw}%;background:var(--${cls === "pos" ? "good" : cls === "neg" ? "bad" : "mut"})"></i></div><div class="${cls}" style="font-size:12px;margin-top:3px">${arrow}</div></td></tr>`;
 }).join("");
 // Нэгтгэл: аль хүчин төгрөгийг дэмжиж, аль нь сулруулж байна
@@ -1889,6 +1889,8 @@ function renderBonds(f = "all") {
   $("bond-years").innerHTML = `<h4 style="margin:8px 0 4px">Жил бүр төлөх ёстой бонд (сая $)</h4>` + B.by_year.map(y => `<div class="pbar" style="grid-template-columns:48px 1fr 110px"><span><b>${y.year}</b></span>
     <div class="tr" style="display:flex">${["gov", "state", "bank", "corp"].map((k, i) => y[k] ? `<i title="${BT[k]} ${fmt(y[k], 0)}" style="width:${100 * y[k] / mx}%;background:${["var(--acc)", "#6a3fb5", "var(--hl)", "var(--good)"][i]};border-radius:0"></i>` : "").join("")}</div>
     <b>${fmt(y.total, 0)} <span class="sub">(${fmt(100 * y.total / B.reserves, 0)}% нөөц)</span></b></div>`).join("") +
+    (() => { const yS = B.by_year.reduce((t, y) => t + y.total, 0), nm = B.list.filter(b => b.outstanding && !b.maturity), nS = nm.reduce((t, b) => t + b.outstanding, 0);   // R30-5: он бүрийн нийлбэр ба хугацаа нь нийтлэгдээгүй бонд
+      return Math.abs(B.total - yS) > 0.5 ? `<p class="sub u-sm">Он бүрийн нийлбэр ${fmt(yS, 1)}${nm.length ? ` + төлөх он нь нийтлэгдээгүй ${nm.length} бонд ${fmt(nS, 1)} (${nm.map(b => esc(b.name)).join(", ")})` : ""}${Math.abs(B.total - yS - nS) > 0.5 ? ` + бусад ${fmt(B.total - yS - nS, 1)} ⚠` : ""} = нийт ${fmt(B.total, 1)} сая $</p>` : ""; })() +   // нийлбэр нийттэй таарахыг харуулна
     `<div class="legend" style="margin:4px 0 2px">${["Засгийн газар", "Төрийн байгууллага", "Банк", "Компани"].map((n, i) => `<span class="sq" style="--c:${["var(--acc)", "#6a3fb5", "var(--hl)", "var(--good)"][i]}">${n}</span>`).join("")}</div><p class="sub" style="font-size:12.5px">Нэг жилд их хэмжээгээр давхцах нь ханшид эрсдэлтэй: шинэ бондоор солих (дахин санхүүжүүлэх) боломж зах зээлийн нөхцөлөөс хамаарна.</p>`;
   $("bond-filter").innerHTML = [["all", "Бүгд"], ["gov", "Засгийн газар"], ["state", "Төрийн"], ["bank", "Банк"], ["corp", "Компани"], ["done", "Төлөгдсөн"]]
     .map(([k, l]) => `<button class="btn ${f === k ? "pri" : ""}" onclick="renderBonds('${k}')">${l}</button>`).join("");
@@ -2213,17 +2215,21 @@ function stDeficitWhy(r, R) {
   const fhN = fh ? Math.min(Math.max(fh.net_borrow, 0), fh.deficit) / 1000 : 0, fhS = fh ? Math.max(fhD - fhN, 0) : 0;   // шинэ зээлээр нөхсөн хэсэг, хадгаламжаас нөхсөн хэсэг
   const pcN = fh ? fh.net_borrow * 1e9 / pop : pc, pcD = fh && fh.d_debt != null ? fh.d_debt * 1e9 / pop : null;   // нэг хүнд: цэвэр шинэ зээл (эсвэл батлагдсан алдагдал), өрийн нийт өсөлт (ханшийн нөлөөтэй)
   const r1k = v => fmt(Math.round(v / 1000) * 1000);                      // мянгаар бүхэлтгэсэн төгрөг
+  const es = r.kind === "estimate", fhP = es && fh && fh.q < 4 && fh.deficit > 0;   // R30-2: оны эцсийн таамаг уу, оны дундах бодит алдагдал байгаа юу
+  const fhM = fhP ? +(String(fh.deficit_month || "").split("-")[1] || fh.q * 3) : 0;   // бодит алдагдлын сүүлийн сар (9 = 1–9 сар)
+  const dLbl = es && /^\d{4}-[1-4]$/.test(r.gov_debt_t || "") ? qLbl(r.gov_debt_t).replace(/улирал$/, "улирлын эцэс") : "оны эцэс";   // өрийн хугацааны шошго: таамгийн онд «III улирлын эцэс»
+  const fhG = fhP && r.gdp ? -fh.deficit * 1000 / r.gdp * 100 : null;   // 1–9 сарын бодит алдагдал / ДНБ, % (тэрбум → сая ₮)
   return `<div class="box wrn u-lh" style="margin-top:12px">
-    <b>💡 ${T(def)} алдагдал гэдэг юу гэсэн үг вэ, хаанаас нөхөх вэ?</b>
-    <div class="formula" style="margin:6px 0">Алдагдал = Зарлага ${T(r.expenditure / 1e6)} − Орлого ${T(r.revenue / 1e6)} = <b>${T(def)}</b></div>
+    <b>💡 ${fhP ? `1–${fhM} сард ${T(fhD)} алдагдал (оны эцсийн таамаг ${T(def)})` : `${T(def)} алдагдал`} гэдэг юу гэсэн үг вэ, хаанаас нөхөх вэ?</b>   <!-- R30-2: таамгийн онд гарчигт бодит алдагдлыг эхэнд -->
+    <div class="formula" style="margin:6px 0">${es ? "Оны эцсийн таамаг: алдагдал" : "Алдагдал"} = Зарлага ${T(r.expenditure / 1e6)} − Орлого ${T(r.revenue / 1e6)} = <b>${T(def)}</b></div>
     <ol class="u-lst" style="margin:4px 0 6px">
       <li><b>Улс орлогоосоо ${T(def)}-аар илүү зарцуулна.</b> Энэ зөрүүг Засгийн газар <b>ихэвчлэн зээлж</b> (бонд гаргаж, гадаад, дотоод зээл авч), нэг хэсгийг нь дансны үлдэгдэл, сангийн хуримтлалаас нөхнө.${fh && fh.deficit > 0 ? ` ${fh.year} онд ${fh.q < 4 ? `(${fh.q}-р улирал хүртэл) ` : ""}${T(fhD)} алдагдлын <b>${T(fhN)}</b> нь шинэ зээл${fhS > 0.005 ? `, <b>${T(fhS)}</b> нь хадгаламж, сангаас` : ""}.` : ""}</li>   <!-- R15-3: «алдагдал = шинэ өр» биш — зээл ба хадгаламжийн хувийг өгөгдлөөс -->
       ${ap && r.bond_limit_gov ? `<li><b>Хуулиар зөвшөөрсөн зээллэг:</b> шинээр зээлэх дээд хэмжээ <b>${T(r.bond_limit_gov)}</b> (хуулийн 10.1) — алдагдлыг (${T(def)}) нөхөхөд хүрэлцэх хэмжээ.${r.proj_loan_limit ? ` Үүнээс гадна тодорхой төсөлд зориулсан гадаад зээл ${T(r.proj_loan_limit)} хүртэл (10.2).` : ""}</li>` : ""}
       ${ap && r.debt_principal ? `<li><b>Хуучин өрийн төлбөр:</b> ${r.year} онд өмнөх өрийн үндсэн төлбөр <b>${T(r.debt_principal)}</b> (11-р зүйл) төлнө. Үүнийг ихэвчлэн шинэ бонд, зээлээр дахин санхүүжүүлдэг (хуучин өрийг шинэ өрөөр солих) — тиймээс өр хурдан буурдаггүй.</li>` : ""}
       ${ap && r.stab_add ? `<li><b>Тогтворжуулалтын сан:</b> ${r.stab_bal ? `${esc(r.stab_bal_date || "")}-ны байдлаар ${T(r.stab_bal)} үлдэгдэлтэй; ` : ""}${r.year} онд ${T(r.stab_add)} нэмж хуримтлуулна (9-р зүйл) — энэ нь алдагдалд зарцуулах биш, хямралын үеийн нөөц.</li>` : ""}
-      ${r.gov_debt && prevD ? `<li><b>Өрийн нөлөө:</b> ${+r.year - 1} оны эцэст ${T(prevD / 1e6)} байсан өр → ${r.year} онд <b>${T(r.gov_debt / 1e6)}</b> (${ap ? "сайтын тооцоо: өмнөх өр + батлагдсан алдагдал (ханш тогтвортой бол, доод тооцоо)" : "оны эцэс"}). ${fh ? `Нэг хүнд ногдох цэвэр шинэ зээл ≈ <b>${r1k(pcN)}₮</b> (${T(fh.net_borrow / 1000)} ÷ ${fmt(pop / 1e6, 2)} сая хүн)${pcD != null ? `; ханшийн нөлөөг оруулбал өр нэг хүнд ≈${r1k(pcD)}₮-өөр өссөн (${T(fh.d_debt / 1000)} ÷ ${fmt(pop / 1e6, 2)} сая)` : ""}.` : `Алдагдлыг бүгдийг нь зээлээр нөхвөл нэг хүнд ногдох шинэ өр ≈ <b>${r1k(pc)}₮</b> (${T(def)} ÷ ${fmt(pop / 1e6, 2)} сая хүн).`}</li>   <!-- R15-3: нэг хүнд = цэвэр шинэ зээл ÷ хүн ам; батлагдсан онд алдагдал ÷ хүн ам гэж шууд бичнэ -->` : ""}
+      ${r.gov_debt && prevD ? `<li><b>Өрийн нөлөө:</b> ${+r.year - 1} оны эцэст ${T(prevD / 1e6)} байсан өр → ${r.year} онд <b>${T(r.gov_debt / 1e6)}</b> (${ap ? "сайтын тооцоо: өмнөх өр + батлагдсан алдагдал (ханш тогтвортой бол, доод тооцоо)" : dLbl}). ${fh ? `Нэг хүнд ногдох цэвэр шинэ зээл ≈ <b>${r1k(pcN)}₮</b> (${T(fh.net_borrow / 1000)} ÷ ${fmt(pop / 1e6, 2)} сая хүн)${pcD != null ? `; ханшийн нөлөөг оруулбал өр нэг хүнд ≈${r1k(pcD)}₮-өөр өссөн (${T(fh.d_debt / 1000)} ÷ ${fmt(pop / 1e6, 2)} сая)` : ""}.` : `Алдагдлыг бүгдийг нь зээлээр нөхвөл нэг хүнд ногдох шинэ өр ≈ <b>${r1k(pc)}₮</b> (${T(def)} ÷ ${fmt(pop / 1e6, 2)} сая хүн).`}</li>   <!-- R15-3: нэг хүнд = цэвэр шинэ зээл ÷ хүн ам; батлагдсан онд алдагдал ÷ хүн ам гэж шууд бичнэ -->` : ""}
       ${r.prev_interest ? `<li><b>Хүү:</b> шинэ өр бүрт ирэх жилүүдэд хүү төлнө. ${esc(r.prev_interest_y || "")} онд өрийн хүүнд ≈${T(r.prev_interest / 1e6)} зарцуулсан — энэ мөнгө сургууль, эмнэлэгт очих боломжгүй болдог.</li>` : ""}
-      ${r.bal_gdp != null ? `<li><b>Хуулийн хязгаар:</b> Төсвийн тогтвортой байдлын хуулиар алдагдал ДНБ-ий <b>2%</b>-иас хэтрэхгүй байх ёстой. Сайтын ДНБ-ий тооцоогоор ${sgn(r.bal_gdp, 1)}% ${Math.abs(r.bal_gdp) > 2 ? "— хязгаараас бага зэрэг давж байна (ДНБ бодитоор их гарвал хязгаарт багтана)" : "— хязгаарт багтаж байна"}.</li>` : ""}
+      ${r.bal_gdp != null ? `<li><b>Хуулийн хязгаар:</b> Төсвийн тогтвортой байдлын хуулиар алдагдал ДНБ-ий <b>2%</b>-иас хэтрэхгүй байх ёстой. Сайтын ДНБ-ий тооцоогоор ${es ? "таамгаар " : ""}${sgn(r.bal_gdp, 1)}%${fhG != null ? `; 1–${fhM} сарын бодитоор ${sgn(fhG, 1)}%` : ""} ${Math.abs(r.bal_gdp) > 2 ? "— хязгаараас бага зэрэг давж байна (ДНБ бодитоор их гарвал хязгаарт багтана)" : "— хязгаарт багтаж байна"}.</li>` : ""}
     </ol>
     ${stFinYear(r)}
     <div class="sub">Жишээ: айл сард 1.0 сая ₮ олж, 1.06 сая ₮ зарцуулбал зөрүү 60 мянгыг зээлж авна — дараа сард тэр зээлийн хүүг ч төлнө. Улсын алдагдал яг ийм зарчимтай. Эх сурвалж: «Монгол Улсын ${r.year} оны төсвийн тухай хууль» (УИХ${r.approved ? ", " + esc(r.approved) : ""}), Төсвийн тогтвортой байдлын тухай хууль.</div></div>
@@ -2308,7 +2314,7 @@ function stLedger(f) {
       <span>③ Ханшийн нөлөө: доллар ${fmt(f.fx0)} → ${fmt(f.fx1)}₮ болж долларын өр төгрөгөөр ${R >= 0 ? "томорсон" : "багассан"} (шинэ мөнгө аваагүй)</span><span class="n">${sg(R)} ${t(R)}</span>
       ${d1 != null ? `<span class="lg-tot"><b>④ Он дуусахад өр = ① ${sg(N)} ② ${sg(R)} ③</b></span><b class="n lg-tot">${t(d1)} ✓</b>` : ""}
     </div>
-    ${d0 != null ? `<div class="formula">Шалгалт: ${t(d0)} ${sg(N)} ${t(N)} ${sg(R)} ${t(R)} = <b>${t(d1)}</b> их наяд ₮ ✓</div><div class="sub u-sm">= ҮСХ-ны ${f.year} ${f.q < 4 ? "оны " + f.q + "-р улирлын" : "оны"} эцсийн өр (дугуйруулгын зөрүү ±0.01 байж болно)</div>` : ""}
+    ${d0 != null ? `<div class="formula">Шалгалт: ${t(d0)} ${sg(N)} ${t(N)} ${sg(R)} ${t(R)} = <b>${t(d1)}</b> их наяд ₮ ✓</div><div class="sub u-sm">= ҮСХ-ны ${f.year} ${f.q < 4 ? "оны " + f.q + "-р улирлын" : "оны"} эцсийн өр (бүхэлтгэлийн зөрүү ±0.01 байж болно)</div>` : ""}
     ${D > 0 ? `<div class="box wrn tight u-f13" style="margin:6px 0">⚠ <b>Алдагдлыг (${t(D)}) өр дээр шууд нэмэхгүй.</b> Алдагдлын зөвхөн <b>зээлээр нөхсөн хэсэг (${t(Math.min(Math.max(N, 0), D))})</b> өрт нэмэгддэг${other > 0.5 ? `; хадгаламжаас гаргасан ${t(other)} өрийг өөрчлөхгүй` : ""}. А хэсэг = мөнгө хаанаас гарсан, Б хэсэг = өр хэд болсон — хоёрыг нэмж болохгүй.</div>` : ""}
     ${P ? `<div style="margin-top:6px">⑤ <b>Хуучин өр:</b> тэр жил хугацаа нь болсон өрөнд <b>${t(P)}</b> төлсөн. Энэ мөнгийг олохын тулд ихэвчлэн <b>шинэ бонд, зээл гаргадаг</b> («хуучин зээлээ шинэ зээлээр хаах») — тиймээс тухайн жил шинээр авсан нийт зээл ≈ ${t(P)} + ${t(Math.max(N, 0))} = <b>${t(P + Math.max(N, 0))}</b>, харин өр зөвхөн цэвэр дүнгээр (${t(N)}) өсдөг.</div>` : ""}
     <div class="u-inset u-f13" style="margin-top:8px"><b>🏠 Айлын жишээгээр</b> (1 их наяд ₮ = 1 сая ₮ гэж бодвол): танай айл он эхлэхэд ${d0 != null ? hh(d0) : "—"} өртэй байсан. Энэ жил орлогоосоо ${hh(D)} илүү зарцуулсан тул ${hh(Math.max(N, 0))} шинэ зээл авч${other > 50 ? `, үлдсэн ${hh(other)}-г хадгаламжаасаа гаргасан` : ""}. Мөн долларын зээлтэй байсан тул доллар үнэтэй болоход тэр зээл төгрөгөөр ${hh(R)} ${R >= 0 ? "томорсон" : "багассан"}. Он дуусахад ${d1 != null ? hh(d1) : "—"} өртэй үлдсэн. ${P ? `Бас хугацаа нь болсон ${hh(P)} зээлээ төлөхийн тулд өөр банкнаас дахин зээлж хаасан.` : ""}</div>
@@ -2340,7 +2346,7 @@ function stDebtTimeline() {
       return `<g><title>${esc(b.name)} · ${fmt(b.amount)} сая $ · ${b.coupon}% · ${b.issued} → ${b.maturity}${b.outstanding ? " · үлдэгдэл " + fmt(b.outstanding, 1) + " сая $" : ""}\nЗорилго: ${esc(b.use || "")}${b.paid ? "\nХэрхэн төлсөн: " + esc(b.paid) : ""}</title><text x="${L - 6}" y="${y + rh / 2 + 4}" font-size="11.5" text-anchor="end" fill="var(--ink)">${esc(b.name)}</text>
         <rect x="${x1}" y="${y + (rh - h) / 2}" width="${Math.max(3, x2 - x1)}" height="${h}" rx="3" fill="${paid ? "var(--line)" : "var(--bad)"}" opacity="${paid ? 1 : .85}"/>
         <text x="${x2 + 4}" y="${y + rh / 2 + 4}" font-size="11" fill="var(--mut)">${fmt(b.amount)} сая $ · ${b.coupon}%</text></g>`; }).join("")}${links}</svg></div>
-    <details class="les" style="margin-top:6px"><summary>💵 Бонд бүрийг хэрхэн төлсөн бэ? (${sorted.filter(b => b.paid).length} бонд)</summary>
+    <details class="les" style="margin-top:6px"><summary>💵 Бонд бүрийг хэрхэн төлсөн бэ? (${sorted.length} бонд: ${sorted.filter(b => !b.outstanding).length} нь хугацаа дууссан, ${sorted.filter(b => b.outstanding).length} нь үлдэгдэлтэй)</summary>
       <div class="tscroll"><table class="ttb stk"><tr><th>Бонд</th><th class="n">Дүн</th><th class="n">Хүү</th><th>Хугацаа</th><th>Хэрхэн төлсөн / төлөх</th><th>Эх сурвалж</th></tr>
       ${sorted.map(b => `<tr><td><b>${esc(b.name)}</b><div class="sub">${esc(b.issuer)}</div></td><td class="n">${fmt(b.amount)} сая $</td><td class="n">${b.coupon}%</td><td style="white-space:nowrap">${esc(b.issued.slice(0, 7))} → ${esc(b.maturity.slice(0, 7))}</td><td>${b.paid ? esc(b.paid) : b.outstanding ? `Үлдэгдэл ${fmt(b.outstanding, 1)} сая $ — ${esc(b.maturity)}-нд төлөгдөнө` : "—"}</td><td>${b.src ? `<a href="${safeHref(b.src)}" target="_blank" rel="noopener">${b.conf === "official" ? "албан" : "мэдээ"}</a>` : "—"}</td></tr>`).join("")}</table></div>
       <p class="sub u-xs">«албан» = Сангийн яам (өр удирдлагын дунд хугацааны стратеги — MTDS, өрийн товхимол) эсвэл Засгийн газар, Сангийн яамны албан мэдэгдэл; «мэдээ» = албан эх сурвалж онлайнаар олдоогүй — ЗГ-ын мэдэгдлийг иш татсан мэдээ, хуулийн фирмийн мэдээлэл. Дүгнэлт: 2012 оноос хойш гаргасан ихэнх бондыг хугацаа нь болоход <b>шинэ бондоор сольж</b> (дахин санхүүжүүлж), зөвхөн үлдэгдлийг нь төсвөөс төлж ирсэн — өр «хаагдаагүй, сунгагдаж» явж байна.</p></details></div>${stBondHistory(sorted)}`;   // доор нь бондын түүх
@@ -2350,6 +2356,8 @@ function stBondHistory(B) {
   const D = DEBTHIST || {}, W = D.wb_usd || [], S = D.wb_sum || {}, N = D.nso_sum || {};   // Дэлхийн банк (ам.доллар), ҮСХ (төгрөг)
   if (!B?.length) return "";                                               // бонд байхгүй бол харуулахгүй
   const bn = v => fmt(v / 1000, 2);                                         // сая $ → тэрбум $
+  const bR = S ? roundTo([S.borrowed_1992_2011 || 0, S.borrowed_2012_2025 || 0].map(v => v / 1000), (S.borrowed_all || 0) / 1000, 2) : [0, 0];   // R30-5: 2 үеийн авсан — нийлбэр нь нийттэй тэнцэх бүхэлтгэл
+  const pR = S ? roundTo([S.paid_1992_2011 || 0, S.paid_2012_2025 || 0].map(v => v / 1000), (S.paid_all || 0) / 1000, 2) : [0, 0];   // R30-5: 2 үеийн төлсөн — мөн адил
   const lnk = (u, t) => u ? `<a href="${safeHref(u)}" target="_blank" rel="noopener">${t}</a>` : "";   // эх сурвалжийн холбоос
   const PF = {own: ["🟢", "өөрийн мөнгөөр төлсөн"], refin: ["🔵", "шинэ бондоор хаасан"], mixed: ["🟡", "ихэнхийг шинэ бондоор, үлдэгдлийг төлсөн"]};   // хэрхэн төлсөн ангилал
   const matured = B.filter(b => !b.outstanding), mAmt = matured.reduce((a, b) => a + (b.amount || 0), 0);   // хугацаа нь дууссан бондууд, нийт дүн
@@ -2373,10 +2381,10 @@ function stBondHistory(B) {
     <div class="box u-lh" style="margin:8px 0">
       <b>❓ Зах зээлд шилжсэнээс хойш өрөө бүрэн төлж байсан уу?</b>
       <div style="margin:4px 0"><b>Товч хариу:</b> Хугацаа нь болсон бондуудыг <b>бүгдийг барагдуулсан</b> (доорх хүснэгт), гэхдээ <b>ихэнхийг нь шинэ зээлээр</b> төлсөн. Тиймээс өр хэзээ ч «0» болоогүй — <b>жил бүр өсөж</b> ирсэн.</div>
-      ${w0 && w1 ? `<div class="formula" style="margin:6px 0">${w0.year} оны өр ${bn(w0.stock)} + шинээр авсан ${bn(S.borrowed_all)} − төлсөн ${bn(S.paid_all)} ≈ <b>${bn(w0.stock + S.borrowed_all - S.paid_all)}</b> тэрбум $ → ${w1.year} оны бодит өр <b>${bn(w1.stock)}</b> тэрбум $ ✓${wbDef}<div class="sub u-xs">зөрүү = иен, юанийн ханшийн өөрчлөлт, 2006 оны өр хөнгөлөлт (Дэлхийн банк)</div></div>
+      ${w0 && w1 ? `<div class="formula" style="margin:6px 0">${w0.year} оны өр ${bn(w0.stock)} + шинээр авсан ${bn(S.borrowed_all)} − төлсөн ${bn(S.paid_all)} = <b>${fmt([w0.stock, S.borrowed_all, -S.paid_all].reduce((t, v) => t + Math.round(v / 10) / 100, 0), 2)}</b> тэрбум $ <!-- R30-5: харагдах тоогоор нэмсэн нийлбэр -->→ ${w1.year} оны бодит өр <b>${bn(w1.stock)}</b> тэрбум $ ✓${wbDef}<div class="sub u-xs">зөрүү = иен, юанийн ханшийн өөрчлөлт, 2006 оны өр хөнгөлөлт (Дэлхийн банк)</div></div>
       <ul class="u-lst" style="margin:4px 0">
-        <li><b>${w0.year}–2011</b> (хөнгөлөлттэй зээлийн үе — АХБ, Дэлхийн банк, Япон): ${bn(S.borrowed_1992_2011)} тэрбум $ авч, ${bn(S.paid_1992_2011)} тэрбум $ төлсөн. Ихэвчлэн хүү бага, хугацаа урт (хэдэн арван жил) тул жил бүр бага багаар төлж ирсэн.</li>
-        <li><b>2012–${w1.year}</b> (арилжааны бондын үе): ${bn(S.borrowed_2012_2025)} тэрбум $ авч, ${bn(S.paid_2012_2025)} тэрбум $ төлсөн → өр ${bn(W.find(x => x.year === 2011)?.stock || 0)}-аас ${bn(w1.stock)} тэрбум $ болж <b>${fmt(w1.stock / (W.find(x => x.year === 2011)?.stock || 1), 1)} дахин</b> өссөн.</li></ul>` : ""}
+        <li><b>${w0.year}–2011</b> (хөнгөлөлттэй зээлийн үе — АХБ, Дэлхийн банк, Япон): ${fmt(bR[0], 2)} тэрбум $ авч, ${fmt(pR[0], 2)} тэрбум $ төлсөн. Ихэвчлэн хүү бага, хугацаа урт (хэдэн арван жил) тул жил бүр бага багаар төлж ирсэн.</li>
+        <li><b>2012–${w1.year}</b> (арилжааны бондын үе): ${fmt(bR[1], 2)} тэрбум $ авч, ${fmt(pR[1], 2)} тэрбум $ төлсөн → өр ${bn(W.find(x => x.year === 2011)?.stock || 0)}-аас ${bn(w1.stock)} тэрбум $ болж <b>${fmt(w1.stock / (W.find(x => x.year === 2011)?.stock || 1), 1)} дахин</b> өссөн.</li></ul>` : ""}
       ${N.principal_2015_2025 ? `<div style="margin:4px 0">🇲🇳 <b>Төгрөгөөр (ҮСХ):</b> 2015–2025 онд Засгийн газар <b>${fmt(N.principal_2015_2025 / 1000, 1)} их наяд ₮</b> үндсэн төлбөр, ${fmt(N.interest_2015_2025 / 1000, 1)} их наяд ₮ хүү төлсөн. Гэтэл өр ${fmt(N.debt_2015 / 1000, 1)} → <b>${fmt(N.debt_2025 / 1000, 1)}</b> их наяд ₮ болсон.<div class="formula" style="margin:4px 0">Төлсөн ${fmt(N.principal_2015_2025 / 1000, 1)} + өр өссөн ${fmt((N.debt_2025 - N.debt_2015) / 1000, 1)} ≈ <b>${fmt((N.principal_2015_2025 + N.debt_2025 - N.debt_2015) / 1000, 1)}</b> их наяд ₮ = шинэ зээл + ханшийн нөлөө (доллар үнэтэй болоход долларын өр төгрөгөөр томордог)</div></div>` : ""}
       ${mAmt ? `<div style="margin:6px 0"><b>💵 Хугацаа нь дууссан ${matured.length} бонд (${bn(mAmt)} тэрбум $)-ыг юугаар хаасан бэ?</b><div class="formula" style="margin:4px 0">Шинэ бонд гаргалгүй төлсөн нь мэдэгдэж буй ${fmt(ownAmt, 1)} сая $ ÷ ${fmt(mAmt)} сая $ ≈ <b>${fmt(ownAmt / mAmt * 100, 0)}%</b> · үлдсэн ≈${fmt(100 - ownAmt / mAmt * 100, 0)}% = шинэ бондоор</div>
         <ul class="u-lst" style="margin:2px 0">${own.map(x => `<li>🟢 <b>${esc(x.name)}</b> — ${fmt(x.musd, 1)} сая $ (${esc(x.who)}) ${lnk(x.src, x.conf === "official" ? "албан" : "мэдээ")}</li>`).join("")}</ul>
@@ -2395,7 +2403,7 @@ function stBondHistory(B) {
           <td>${b.pm ? `<b>${esc(b.pm)}</b><div class="sub">${esc(b.cabinet || "")}</div>` : "⚠ олдоогүй"}</td><td>${b.fin_minister ? esc(b.fin_minister) : "⚠ олдоогүй"}</td>
           <td>${b.auth ? esc(b.auth) : `<span class="sub">⚠ дугаар олдоогүй</span>`}</td>
           <td>${esc(b.purpose_detail || b.use || "")}</td><td>${pf[0]} <b>${pf[1]}</b>${b.paid_how ? `<div class="sub">${esc(b.paid_how)}</div>` : ""}</td>
-          <td>${lnk(b.src_hist, b.conf_hist === "official" ? "албан" : "мэдээ")}${b.src_fm && b.src_fm !== b.src_hist ? ` · ${lnk(b.src_fm, "сайд")}` : ""}${b.src_pm && b.src_pm !== b.src_hist && b.src_pm !== b.src_fm ? ` · ${lnk(b.src_pm, "ЕС")}` : ""}</td></tr>`; }).join("")}</table></div>
+          <td>${lnk(b.src_hist, b.conf_hist === "official" ? "албан" : "мэдээ")}${b.src_fm && b.src_fm !== b.src_hist ? ` · ${lnk(b.src_fm, "сайд")}` : ""}${b.src_pm && b.src_pm !== b.src_hist && b.src_pm !== b.src_fm ? ` · ${lnk(b.src_pm, "Ерөнхий сайд")}` : ""}</td></tr>`; }).join("")}</table></div>
       <p class="sub u-xs">Огноо = бонд гаргасан өдөр; тухайн өдөр ажиллаж байсан Ерөнхий сайд, Сангийн сайд. Нэр, хугацааг Сангийн яам, УИХ, Монголбанкны баримт, мэдээгээр шалгасан; үлдсэнийг Wikipedia-ийн сайд нарын жагсаалтаар (албан биш ⚠). «⚠ дугаар олдоогүй» = зөвшөөрсөн шийдвэрийн дугаар онлайнаар олдоогүй. Энэ хүснэгт хэнийг ч буруутгахгүй — зөвхөн баримт. 2012 онд Чингис бондыг УИХ тусгай тогтоолоор (52-р) зөвшөөрсөн; 2015 оны Өрийн удирдлагын хуулиас хойш ерөнхийдөө УИХ жил бүрийн Төсвийн хуулиар зээллэгийн дээд хязгаар тогтоож, Засгийн газар бонд гаргах шийдвэр гаргадаг.</p></details></div>`;
 }
 function stDebtPC() {                                                      // нэг хүнд ногдох өр — график + хүснэгт
@@ -2474,6 +2482,7 @@ function fiscalMini(rev, exp) {
 function fiscalWaterfall(rev, exp) {                                       // rev: {v, c:[тэнцвэржүүлсэн, сангууд...]}, exp: {v}; тэрбум ₮
   if (!rev?.c?.length || !exp) return "";
   const eq = rev.c[0].v, funds = rev.c.slice(1).filter(c => c.v > 0), bal = eq - exp.v, T = v => fmt(v / 1000, 2);   // тоонууд (их наяд)
+  const r2 = v => Math.round(v / 10), e1 = r2(rev.v) - funds.reduce((t, f) => t + r2(f.v), 0) === r2(eq) ? "=" : "≈", e2 = r2(eq) - r2(exp.v) === r2(bal) ? "=" : "≈";   // R30-5: харагдах 2 оронтой тоогоор таарахгүй бол «≈»
   const steps = [{l: "Нийт орлого", a: 0, b: rev.v, c: "var(--good)", t: T(rev.v)}];   // 1. нийт орлого
   let cur = rev.v; funds.forEach(f => { steps.push({l: f.n.replace(/ сан руу$/, "").replace(/ руу$/, "") + " сан", a: cur - f.v, b: cur, c: "var(--warn)", t: "−" + T(f.v)}); cur -= f.v; });   // 2. сан бүр хасагдана
   steps.push({l: "Зарцуулж болох", a: 0, b: eq, c: "var(--c1)", t: T(eq)}, {l: "Зарлага", a: bal, b: eq, c: "var(--bad)", t: "−" + T(exp.v)}, {l: bal < 0 ? "Алдагдал" : "Ашиг", a: Math.min(0, bal), b: Math.max(0, bal), c: bal < 0 ? "var(--bad)" : "var(--good)", t: (bal < 0 ? "−" : "+") + T(Math.abs(bal))});   // 3–5
@@ -2486,7 +2495,7 @@ function fiscalWaterfall(rev, exp) {                                       // re
     if (i < n - 1) { const yy = Y(Math.min(steps[i].a, steps[i].b) === steps[i + 1].a || steps[i + 1].a === 0 ? (steps[i + 1].a === 0 ? steps[i + 1].b : steps[i + 1].b) : steps[i + 1].b); svg += `<line x1="${X(i) + bw}" x2="${X(i + 1)}" y1="${yy}" y2="${yy}" stroke="var(--mut)" stroke-dasharray="2 2"/>`; } });   // холбох шугам
   const laws = funds.map(f => { const L0 = fundLaw(f.n); return L0 ? `<li><b>${esc(f.n.replace(/ руу$/, ""))}</b> ${T(f.v)} их наяд — <a href="${safeHref(L0[2])}" target="_blank" rel="noopener">${esc(L0[0])}</a> (${esc(L0[1])}): ${esc(L0[3])}.</li>` : `<li><b>${esc(f.n)}</b> ${T(f.v)} их наяд</li>`; }).join("");   // сан бүрийн хууль
   return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px;margin:6px 0" role="img" aria-label="Орлогоос сангууд, зарлага хасагдаж тэнцэл гарах график">${svg}</svg>
-    <div class="formula">${T(rev.v)} − ${funds.map(f => T(f.v)).join(" − ")} = ${T(eq)} зарцуулж болох · ${T(eq)} − ${T(exp.v)} зарлага = <b>${bal < 0 ? "−" : "+"}${T(Math.abs(bal))}</b> их наяд ₮ ${bal < 0 ? "алдагдал" : "ашиг"}</div>
+    <div class="formula">${T(rev.v)} − ${funds.map(f => T(f.v)).join(" − ")} ${e1} ${T(eq)} зарцуулж болох · ${T(eq)} − ${T(exp.v)} зарлага ${e2} <b>${bal < 0 ? "−" : "+"}${T(Math.abs(bal))}</b> их наяд ₮ ${bal < 0 ? "алдагдал" : "ашиг"}${e1 !== "=" || e2 !== "=" ? " (≈ = бүхэлтгэсэн тул ±0.01)" : ""}</div>
     <div style="margin-top:6px"><b>📜 Яагаад сангуудад хасдаг вэ? — хуулиар:</b><ul class="u-lst" style="margin:4px 0">${laws}</ul>
     <span class="sub">Эдгээр хуулийг Улсын Их Хурал баталсан. Төсвийн тэнцлийг «зарцуулж болох (тэнцвэржүүлсэн) орлого − зарлага»-аар тооцохыг Төсвийн тогтвортой байдлын хууль заадаг.</span></div>`;
 }
@@ -2541,7 +2550,7 @@ function renderState(sel) {
       ${r.capex ? line("· хөрөнгө оруулалт", r.capex, p.capex) : ""}${r.interest ? line("· өрийн хүү", r.interest, p.interest) : ""}
       ${line("<b>Тэнцэл (ашиг / алдагдал)</b>", r.balance, null, true, true)}
       <tr><td>Тэнцэл / ДНБ</td><td class="n ${r.bal_gdp < -2 ? "neg" : ""}">${r.bal_gdp == null ? "—" : why(sgn(r.bal_gdp, 1) + "%", {t: "Төсвийн тэнцэл / ДНБ", k: "share", cur: r.balance, tot: r.gdp, base: r.year + " оны ДНБ" + (r.kind !== "actual" ? " (тооцоо)" : ""), F: tnn, src: "ҮСХ"})}</td><td></td></tr></table></div>
-     <div><h4 style="margin:6px 0">⚖ Баланс: өр ба хөрөнгө (оны эцэс)</h4><table><tr><th></th><th class="n">Дүн</th><th class="n">Өмнөх жилээс</th></tr>
+     <div><h4 style="margin:6px 0">⚖ Баланс: өр ба хөрөнгө (${r.kind === "estimate" ? "сүүлийн мэдээ" : "оны эцэс"})</h4><table><tr><th></th><th class="n">Дүн</th><th class="n">Өмнөх жилээс</th></tr>
       ${line("Засгийн газрын өр" + (r.kind === "approved" ? " (тооцоо)" : ""), r.gov_debt, p.gov_debt, true)}
       ${r.gov_debt_t ? `<tr><td colspan="3" class="sub u-xs">↑ ${qLbl(r.gov_debt_t).replace(/улирал$/, "улирлын")} эцсийн өр; % = ${p.year} оны эцсээс хойших өсөлт (Мөнгө табын «жилд» % нь улирлыг өмнөх оны мөн улиралтай харьцуулдаг тул өөр)</td></tr>` : ""}<!-- B10: өрийн хугацаа ба % суурийг тайлбарлана -->
       <tr><td>Өр / ДНБ</td><td class="n">${r.debt_gdp == null ? "—" : why(fmt(r.debt_gdp, 1) + "%", {t: "Засгийн газрын өр / ДНБ", k: "share", cur: r.gov_debt, tot: r.gdp, base: r.year + " оны ДНБ" + (r.kind !== "actual" ? " (тооцоо)" : ""), F: tnn, src: "ҮСХ / Сангийн яам"})}</td><td></td></tr>
@@ -2639,7 +2648,11 @@ function renderSubs(y) {
   const it = (Y.items || []).filter(x => SUBT === "all" || x.type === SUBT || (SUBT === "state" && x.type === "fund")).sort((a, b) => b.v - a.v);   // шүүсэн, их → бага
   const un = (SUBT !== "private" ? Y.unitemized_state || 0 : 0) + (SUBT !== "state" ? Y.unitemized_private || 0 : 0);   // задлаагүй үлдэгдэл
   const coLink = (n, r) => r && /^\d{7}$/.test(r) && !r.startsWith("9") ? `<a href="#" data-coreg="${esc(r)}" data-conm="${esc(n)}">${esc(n)}</a>` : esc(n);   // регистртэй бол Шилэн данс руу
-  const row = (x, i, pre) => `<tr data-subrow="${pre}${i}" style="cursor:${x.sub?.length ? "pointer" : "default"}"><td><b>${coLink(x.n, x.reg)}</b>${x.ministry || x.payer ? `<div class="sub u-xs">${esc(x.ministry || x.payer)}</div>` : ""}${x.sub?.length ? ` <span class="gox">${x.sub.length} хүлээн авагч ▾</span>` : ""}</td><td>${typ(x.type)}</td><td class="n">${bnF(x.v)}</td><td class="n">${pre ? "" : pc(x.v)}</td></tr>` +
+  const lOwn = x => x.own_note || /ОНӨААТҮГ|ОНӨҮГ|ОРОН СУУЦ НИЙТИЙН АЖ АХУЙН УДИРДАХ ГАЗАР|ХОТЫН ХӨГЖЛИЙН КОРПОРАЦИ/i.test(x.n || "");   // R30-4: нэрээрээ орон нутгийн өмчит байгууллага
+  const lDup = {}; (Y.local?.items || []).forEach(x => { if (x.reg) lDup[x.reg] = (lDup[x.reg] || 0) + x.v; });   // R30-4: нэг байгууллага 2 ангиллаар — нийт дүн
+  const lCnt = {}; (Y.local?.items || []).forEach(x => { if (x.reg) lCnt[x.reg] = (lCnt[x.reg] || 0) + 1; });   // хэдэн мөрөнд гарсан
+  const lTyp = x => `<span class="tag">${x.type === "state" ? "төрийн" : "хувийн"}</span><div class="sub u-xs">татаасын төсвийн ангилал${lOwn(x) ? ` · ${x.payer === "Нийслэл" ? "нийслэлийн" : "орон нутгийн"} өмчит ⚠` : ""}</div>`;   // R30-4: ангилал ба өмчлөлийг тусад нь
+  const row = (x, i, pre) => `<tr data-subrow="${pre}${i}" style="cursor:${x.sub?.length ? "pointer" : "default"}"><td><b>${coLink(x.n, x.reg)}</b>${x.ministry || x.payer ? `<div class="sub u-xs">${esc(x.ministry || x.payer)}</div>` : ""}${pre === "L" && lCnt[x.reg] > 1 ? `<div class="sub u-xs">2 ангиллаар бүртгэгдсэн — нийт ${bnF(lDup[x.reg])}</div>` : ""}${x.sub?.length ? ` <span class="gox">${x.sub.length} хүлээн авагч ▾</span>` : ""}</td><td>${pre === "L" ? lTyp(x) : typ(x.type)}</td><td class="n">${bnF(x.v)}</td><td class="n">${pre ? "" : pc(x.v)}</td></tr>` +
     (x.sub?.length ? `<tr class="subx" data-subx="${pre}${i}" style="display:none"><td colspan="4"><div class="sx-in">${x.sub.slice().sort((a, b) => b.v - a.v).map(r => `<div class="sx-row"><span>${coLink(r.n, r.reg)}</span><span class="n">${bnF(r.v)}</span></div>`).join("")}<div class="sub u-xs">Шилэн данс (маягт 1116, 5 сая ₮+) — нэр дээр дарж байгууллагын задаргааг харна</div></div></td></tr>` : "");   // мөр + нуугдсан дэд жагсаалт
   const L = Y.local, li = (L?.items || []).filter(x => SUBT === "all" || x.type === SUBT).sort((a, b) => b.v - a.v);   // орон нутгийн татаас
   const miss = Object.entries(R.missing || {}).filter(([k]) => /^\d{4}$/.test(k)).map(([k, v]) => `<b>${k}</b>: ${esc(v)}`).join("<br>");   // олдоогүй онууд
@@ -2647,12 +2660,13 @@ function renderSubs(y) {
     <div class="st-per" style="margin-top:10px">${ys.map(k => `<button class="btn ${k === SUBY ? "pri" : ""}" aria-pressed="${k === SUBY}" data-suby="${k}">${k}</button>`).join("")}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">
       <div class="kpi"><div class="sub">Улсын төсвийн татаас ${SUBY}</div><b>${bnF(T)}</b>${Y.plan && T ? `<div class="sub">төлөвлөгөө ${fmt(Y.plan, 1)} · ${why(fmt(100 * T / Y.plan, 1) + "%", {t: "Татаасын гүйцэтгэл", k: "share", cur: T, tot: Y.plan, base: "төлөвлөгөө", F: bnF, src: Y.src})}</div>` : ""}</div>
-      <div class="kpi"><div class="sub">Төрийн өмчит байгууллагад</div><b>${bnF(Y.state)}</b><div class="sub">${Y.state != null && T ? why(pc(Y.state), {t: "Төрийн өмчитэд очсон хувь", k: "share", cur: Y.state, tot: T, base: "нийт татаас " + SUBY, F: bnF, src: Y.src}) : "задаргаа олдоогүй"}</div></div>
+      <div class="kpi"><div class="sub">Төрийн өмчит байгууллагад</div><b>${bnF(Y.state)}</b><div class="sub">${Y.state != null && T ? why(pc(Y.state), {t: "Төрийн өмчит байгууллагад очсон хувь", k: "share", cur: Y.state, tot: T, base: "нийт татаас " + SUBY, F: bnF, src: Y.src}) : "задаргаа олдоогүй"}</div></div>
       <div class="kpi"><div class="sub">Хувийн хэвшилд</div><b>${bnF(Y.private)}</b><div class="sub">${Y.private != null && T ? why(pc(Y.private), {t: "Хувийн хэвшилд очсон хувь", k: "share", cur: Y.private, tot: T, base: "нийт татаас " + SUBY, F: bnF, src: Y.src}) : "задаргаа олдоогүй"}</div></div>
       ${L?.total != null ? `<div class="kpi"><div class="sub">Орон нутгийн төсвийн татаас</div><b>${bnF(L.total)}</b><div class="sub">аймаг, нийслэл (тусад нь)</div></div>` : ""}</div>
     ${(() => { const G = subsGaps(SUBY, Y, R), un0 = G.filter(x => x.v != null).reduce((a, x) => a + x.v, 0);   // энэ оны дутуу хэсэг
+      const sif = +Y.sif_subsidy_text || 0;   // R30-4: НДС-д очсон гэж текстээр тооцсон татаас (тэрбум ₮, өгөгдлөөс)
       return G.length ? `<div class="box-w" style="margin:6px 0 10px">
-        <b>⚠ Төрийн мэдээлэлд дутуу (${SUBY})</b>${un0 && T ? ` — <b>${bnF(un0)}</b> буюу нийт дүнгийн ${fmt(100 * un0 / T, 1)}% нь хэнд очсон нь тодорхойгүй` : ""}
+        <b>⚠ Төрийн мэдээлэлд дутуу (${SUBY})</b>${un0 && T ? ` — <b>${bnF(un0)}</b> буюу нийт дүнгийн ${fmt(100 * un0 / T, 1)}%-ыг тайланд хүлээн авагчаар нэрлээгүй${sif > 0 && sif <= un0 ? `; үүний ≈${bnF(sif)} нь Нийгмийн даатгалын санд очсон байх магадлалтай (тооцоо${Y.unitemized_state && sif - Y.unitemized_state > 0.05 ? `, ${bnF(sif - Y.unitemized_state)} таарахгүй` : ""} ⚠)` : ""}` : ""}   <!-- R30-4: «тодорхойгүй» биш — НДС-ийн магадлалыг гарчигт -->
         <ul class="u-ul0" style="margin:6px 0 4px 18px">${G.map(x => `<li style="margin:3px 0">${x.v != null ? `<b>${bnF(x.v)}</b> — ` : ""}${esc(x.t)}</li>`).join("")}</ul>
         <div class="sub u-sm">Тодорхойгүй хэсгийг зохиож нөхөөгүй. Мэдэгдэж буй хэсгийг доор үргэлжлүүлэн харуулав.</div></div>`
         : `<div class="sub" style="margin:6px 0 10px">✓ ${SUBY} онд улсын төсвийн татаас хүлээн авагчаар бүрэн задарсан.</div>`; })()}
@@ -2661,8 +2675,8 @@ function renderSubs(y) {
     ${it.length || un ? `<div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч / зориулалт</th><th>Төрөл</th><th class="n">Дүн</th><th class="n">Хувь</th></tr>
     ${it.map((x, i) => row(x, i, "")).join("")}
     ${un > 0 ? `<tr><td><b>Тайланд хүлээн авагчаар задлаагүй</b><div class="sub u-xs">Албан тайланд байгууллагын нэр, дүн байхгүй — зохиож нөхөөгүй</div></td><td><span class="tag">⚠ задлаагүй</span></td><td class="n">${bnF(un)}</td><td class="n">${pc(un)}</td></tr>` : ""}</table></div>` : `<p class="sub">⚠ ${SUBY} онд хүлээн авагчаар задаргаа албан эх сурвалжид олдоогүй.</p>`}
-    <p class="sub u-sm">Эх сурвалж: ${esc(Y.src || "")}${Y.note ? " · " + esc(Y.note) : ""}${Y.scope ? " · " + esc(Y.scope) : ""}</p>
-    ${li.length ? `<details class="les"><summary>🚌 Орон нутгийн төсвөөс (аймаг, нийслэл) — ${li.length} хүлээн авагч</summary><div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч</th><th>Төрөл</th><th class="n">Дүн</th><th></th></tr>${li.map((x, i) => row(x, i, "L")).join("")}</table></div><p class="sub u-sm">${esc(L.items_note || "")} · ${esc(L.src || "")}</p></details>` : ""}
+    <p class="sub u-sm">Эх сурвалж: ${esc(Y.src || "")}${Y.note && !subsGaps(SUBY, Y, R).length ? " · " + esc(Y.note) : ""}${Y.scope ? " · " + esc(Y.scope) : ""}</p>
+    ${li.length ? `<details class="les"><summary>🚌 Орон нутгийн төсвөөс (аймаг, нийслэл) — ${li.length} хүлээн авагч</summary><div class="tscroll"><table class="ttb"><tr><th>Хүлээн авагч</th><th>Төрөл</th><th class="n">Дүн</th><th></th></tr>${li.map((x, i) => row(x, i, "L")).join("")}</table></div><p class="sub u-sm">«Төрөл» = төсвийн ангилал (эдийн засгийн ангилал 2121 — төрийн өмчийн, 2122 — хувийн хэвшлийн татаас), өмчлөл биш; нэг байгууллага 2 ангиллаар гарч болно. ОНӨААТҮГ = орон нутгийн өмчит аж ахуйн тооцоот үйлдвэрийн газар. ${esc(L.items_note || "")} · ${esc(L.src || "")}</p></details>` : ""}   <!-- R30-4, R30-10: ангилал ба товчлолын тайлбар -->
     ${miss ? `<details class="les"><summary>⚠ Мэдээлэл дутуу онууд</summary><p class="sub">${miss}</p></details>` : ""}
     <details class="les"><summary>📋 Бүх он: татаасын хэдэн хувь нь хэнд очсон нь тодорхой вэ?</summary><div class="tscroll"><table class="ttb"><tr><th>Он</th><th class="n">Нийт</th><th class="n">Тодорхой</th><th class="n">Тодорхойгүй</th><th>Шалтгаан</th></tr>
       ${["2013", "2014", "2015", "2016"].filter(k => !R.years[k]).map(k => `<tr><td>${k}</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="sub u-sm">${esc(R.missing?.[k] || "Албан задаргаа олдоогүй")}</td></tr>`).join("")}
@@ -2695,6 +2709,7 @@ function scrollCueAll() { document.querySelectorAll(".jump,.qq").forEach(scrollC
 document.addEventListener("DOMContentLoaded", scrollCueAll); setTimeout(scrollCueAll, 1500);   // ачаалсны дараа (JS бөглөсөн мөрүүд орсны дараа дахин)
 var STRUCT_ROWS = {};                                                      // картын мөрүүд (задлахад)
 let locSort = ["exp", -1];
+const aimG = n => /Улаанбаатар|Нийслэл/.test(n) ? n + " хотын" : /аймаг$/.test(n) ? n.replace(/аймаг$/, "аймгийн") : /бүс$/.test(n) ? n + "ийн" : n + " аймгийн";   // R30-10: «Хөвсгөл-ын» → «Хөвсгөл аймгийн»
 function renderLocal() {
   const L = AN?.state?.local; if (!L?.length) return;
   const q = ($("st-q").value || "").toLowerCase();
@@ -2704,7 +2719,7 @@ function renderLocal() {
   const th = (k, l) => `<th class="n sort" onclick="locSort=['${k}',locSort[0]==='${k}'?-locSort[1]:-1];renderLocal()">${l}${locSort[0] === k ? (locSort[1] < 0 ? " ▼" : " ▲") : ""}</th>`;
   $("st-loc").innerHTML = `<tr><th>Аймаг / нийслэл</th>${th("exp", "Зарлага")}${th("rev", "Орлого")}${th("grant", "Төвөөс")}${th("dep", "Хамаарал")}${th("exp_pc", "Нэг хүнд")}${th("exp_yoy", "Жилд")}<th>10 жил</th></tr>` +
     rows.map(l => `<tr><td><b>${esc(AIM[l.region] || l.region)}</b></td><td class="n">${l.exp == null ? "—" : fmt(l.exp / 1e3, 0) + " тэрбум"}</td><td class="n">${l.rev == null ? "—" : fmt(l.rev / 1e3, 0)}</td>
-      <td class="n">${l.grant == null ? "—" : fmt(l.grant / 1e3, 0) + (l.grant_year !== l.year ? `<div class="sub" style="font-size:11px">${l.grant_year} он</div>` : "")}</td><td class="n ${l.dep > 30 ? "neg" : ""}">${l.dep == null ? "—" : l.grant_year === l.year && l.exp ? why(fmt(l.dep, 0) + "%", {t: "Төвөөс хамаарал", k: "share", cur: l.grant, tot: l.exp, base: (AIM[l.region] || l.region) + "-ын зарлага, " + l.year, F: v => fmt(v / 1e3, 1) + " тэрбум ₮", d: 0, src: "ҮСХ"}) : wr(fmt(l.dep, 0) + "%", "Төвөөс хамаарал", `Хамаарал = ${l.grant_year} оны төвөөс авсан дэмжлэг ÷ ${l.grant_year} оны зарлага × 100.`, "ҮСХ")}</td>
+      <td class="n">${l.grant == null ? "—" : fmt(l.grant / 1e3, 0) + (l.grant_year !== l.year ? `<div class="sub u-11">${l.grant_year} он</div>` : "")}</td><td class="n ${l.dep > 30 ? "neg" : ""}">${l.dep == null ? "—" : l.grant_year === l.year && l.exp ? why(fmt(l.dep, 0) + "%", {t: "Төвөөс хамаарал", k: "share", cur: l.grant, tot: l.exp, base: aimG(AIM[l.region] || l.region) + " зарлага, " + l.year, F: v => fmt(v / 1e3, 1) + " тэрбум ₮", d: 0, src: "ҮСХ"}) : wr(fmt(l.dep, 0) + "%", "Төвөөс хамаарал", `Хамаарал = ${l.grant_year} оны төвөөс авсан дэмжлэг ÷ ${l.grant_year} оны зарлага × 100.`, "ҮСХ")}</td>
       <td class="n">${l.exp_pc == null ? "—" : fmt(l.exp_pc / 1e3, 0) + " мянган ₮"}</td><td class="n">${wy(l.exp_yoy, {t: (AIM[l.region] || l.region) + " — зарлагын жилийн өсөлт", cur: l.exp, prev: (l.hist || []).at(-2), per: l.year + " он", pper: (+l.year - 1) + " он", F: v => fmt(v / 1e3, 1) + " тэрбум ₮", src: "ҮСХ"})}</td><td>${spark((l.hist || []).filter(x => x != null), 70)}</td></tr>`).join("");
 }
 $("st-q").oninput = renderLocal;
@@ -3558,7 +3573,7 @@ function renderHH() {
   $("hh-sum").innerHTML = [
     [`Орлого (${r.year} он)`, fmt(r.rev / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.rev))}₮`],
     [`Зарлага (${r.year} он)`, fmt(r.exp / 1e6, 1) + " их наяд ₮", `Нэг иргэнд сард ≈ ${fmt(per(r.exp))}₮`],
-    [bal >= 0 ? "Илүүдэл" : "Дутагдал (алдагдал)", (bal >= 0 ? "+" : "") + fmt(bal / 1e6, 2) + " их наяд ₮", r.funds ? `Орлогоос ${fmt(r.funds / 1e6, 2)} их наяд₮-ийг тогтворжуулалтын, Ирээдүйн өв сан руу хадгалсны дараа` : "Орлого − Зарлага"],
+    [bal >= 0 ? "Илүүдэл" : "Дутагдал (алдагдал)", (bal >= 0 ? "+" : "") + fmt(bal / 1e6, 2) + " их наяд ₮", r.funds ? `Орлогоос ${fmt(r.funds / 1e6, 2)} их наяд ₮-ийг Ирээдүйн өв, Тогтворжуулалтын, Хуримтлалын сан руу хадгалсны дараа` : "Орлого − Зарлага"],
     (() => { const P = popEnd(); return P && String(P.y) === String(r.year)                 // тухайн он ҮСХ-ны оны эцсийн тоотой таарвал түүнийг харуулна
       ? ["Хүн ам", fmt(P.v / 1e6, 2) + " сая", `${P.y} оны эцэс, ҮСХ${r.pop ? ` · нэг иргэнд тооцоход жилийн дундаж ${fmt(r.pop / 1e6, 2)} сая` : ""}`]   // оны эцэс + тооцоонд дундаж
       : [`Жилийн дундаж хүн ам (${r.year})`, r.pop ? fmt(r.pop / 1e6, 2) + " сая" : "—", r.hh ? fmt(r.hh) + " өрх · нэг иргэнд тооцоход ашиглана" : "нэг иргэнд тооцоход ашиглана"]; })(),   // бусад онд дундажийг нэрээр нь
@@ -3692,7 +3707,9 @@ function renderSocial() {
   const M = v => mpAmt(v * 1e6), Fm = Object.assign(v => fmt(v / 1e3, 1) + " тэрбум ₮", {rd: [100, 0]});   // задаргаанд бүгдийг нэг нэгжээр (тэрбум ₮)
   const exp = (BUDHIST.years?.[W.year] || [])[1];                                   // тухайн оны төсвийн зарлага (сая ₮)
   const K14 = AN?.demo?.outlook?.actual?.kids, O65 = AN?.demo?.outlook?.actual?.old;   // пирамидын бодит 0–14 ба 65+ (харьцуулах тайлбарт)
-  const kidWhy = `0–17 насны, жилд хамрагдсан хүүхдийн тоо → пирамидын 0–14 насныхнаас${K14 ? ` (${fmt(K14 / 1e6, 2)} сая)` : ""} их.`;   // R9-5: хүүхдийн мөнгөний тодорхойлолт
+  const PR = AN?.demo?.pyr?.rows || [], pa = r => parseInt(r[0]) || 0, pv = r => (r[1] || 0) + (r[2] || 0);   // R30-7: пирамидын мөрүүд (насны бүлэг, эр, эм)
+  const K17 = PR.length ? PR.filter(r => pa(r) < 15).reduce((t, r) => t + pv(r), 0) + 3 / 5 * PR.filter(r => pa(r) === 15).reduce((t, r) => t + pv(r), 0) : null;   // 0–17 ≈ 0–14 + 15–19-ийн 3/5 (ойролцоо)
+  const kidWhy = `0–17 насны, жилийн турш хамрагдсан хүүхдийн тоо${K17 ? ` — оны эцсийн 0–17 насныхан ≈${fmt(K17 / 1e6, 2)} сая (пирамидаас)` : ""}; жилийн дунд төрсөн, 18 хүрсэн хүүхэд ч орох тул их гарна ⚠.`;   // R9-5, R30-7: хүүхдийн мөнгөний тодорхойлолт
   const bGap = B.annual_gap ? `(сарын мэдээгээр; ҮСХ-ны жилийн албан тоо ≈${fmt(B.annual_gap)}-аар их гардаг ⚠)` : "";   // R24-1: жилийн ба сарын цувааны зөрүү байвал л анхааруулна
   $("soc-sub").innerHTML = `ҮСХ · ${esc(W.year || C.year || "")} он. Хавтан дээр дарвал задаргаа гарна.`;
   const tiles = [
@@ -3704,7 +3721,7 @@ function renderSocial() {
   ];
   $("soc-tiles").innerHTML = tiles.map(([id, k, v, t]) => dtile(id, k, v, t)).join("");
   const D = {                                                                        // хавтан бүрийн задаргаа (drillOpen)
-    child: {n: "Хүүхдийн мөнгө", icon: "👶", val: `${fmt(C.n)} хүүхэд`, note: `${C.year} онд ${M(C.amt_mn)} олгосон → нэг хүүхдэд жилд ≈${fmt(C.per_month * 12)}₮, сард ≈${fmt(C.per_month)}₮ (дундаж = нийт дүн ÷ хүүхэд ÷ 12). <b>Яагаад 0–14${K14 ? ` (${fmt(K14 / 1e6, 2)} сая)` : ""}-аас их вэ?</b> 0–17 насны хүүхдэд олгодог (15–17 насныхан нэмэгдэнэ), тоо нь тухайн жилд хамрагдсан хүүхэд.`,   // R9-5: drill-д «яагаад их вэ» мөр
+    child: {n: "Хүүхдийн мөнгө", icon: "👶", val: `${fmt(C.n)} хүүхэд`, note: `${C.year} онд ${M(C.amt_mn)} олгосон → нэг хүүхдэд жилд ≈${fmt(C.per_month * 12)}₮, сард ≈${fmt(C.per_month)}₮ (дундаж = нийт дүн ÷ хүүхэд ÷ 12). <b>Яагаад 0–14${K14 ? ` (${fmt(K14 / 1e6, 2)} сая)` : ""}-аас их вэ?</b> 0–17 насны хүүхдэд олгодог (15–17 насныхан нэмэгдэнэ)${K17 ? `; оны эцсийн 0–17 насныхан ≈${fmt(K17 / 1e6, 2)} сая (пирамидаас: 0–14 + 15–19 насны 3/5)` : ""}. Тоо нь жилийн турш <b>хэзээ нэгэн цагт</b> авсан хүүхэд — жилийн дунд төрсөн, 18 хүрч гарсан хүүхэд хоёулаа орно ⚠ (ҮСХ-ны тодорхойлолтоор шалгана). Хуулиар нэг хүүхдэд сард олгох хэмжээ: ⚠ эх сурвалжаас (legalinfo.mn) шалгагдаж байна — дундаж ${fmt(C.per_month)}₮ нь бүтэн жил аваагүй хүүхдүүдээс болж бага гарч болно.`,   // R30-7   // R9-5: drill-д «яагаад их вэ» мөр
       why: "Аймаг бүрт: хүүхдийн мөнгө авсан хүүхэд — 1000 оршин суугч тутамд хэд вэ (= хүүхэд ÷ аймгийн хүн ам × 1000). Олон хүүхэдтэй аймагт өндөр.", c: (C.aimag || []).slice(0, 12).map(r => ({n: r[0], val: `${fmt(r[1])} хүүхэд · ${fmt(r[2], 0)} / 1000 хүн`}))},
     welf: {n: `Нийт халамж ${W.year}`, F: Fm, v: W.amt_mn, note: "Хөтөлбөр бүрийн дүн. Нэг хүн хэд хэдэн хөтөлбөрт хамрагдаж болно.",
       c: (() => { const c = (W.progs || []).map(r => ({n: r[0], v: r[1], note: r[2] ? `${fmt(r[2], 1)} мянган хүн хамрагдсан` : ""})); const o = W.amt_mn - c.reduce((a, x) => a + x.v, 0); if (o > 0) c.push({n: "Бусад хөтөлбөр", v: o}); return c; })()},
@@ -3725,7 +3742,7 @@ function renderSocial() {
   $("soc-aim").innerHTML = R.map((r, i) => `<div style="display:grid;grid-template-columns:minmax(78px,110px) 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin:2px 0">
       <div style="text-align:right;overflow-wrap:anywhere">${i < 3 ? "🔺 " : ""}${esc(r[0])}</div>
       <div style="background:var(--bg);border-radius:4px"><div style="height:12px;border-radius:4px;width:${Math.max(1, 100 * r[1] / mx)}%;background:${r[1] > avg ? "var(--c2)" : "var(--c1)"}"></div></div>
-      <div style="white-space:nowrap;min-width:88px;text-align:right"><b>${fmt(r[1], SOC_V === "ue" ? 1 : 0)}</b><span class="sub" style="font-size:11px">${unit}</span>${innerWidth < 600 ? "" : ` <span class="sub" style="font-size:11px">· ${r[2]}</span>`}</div></div>`).join("") +
+      <div style="white-space:nowrap;min-width:88px;text-align:right"><b>${fmt(r[1], SOC_V === "ue" ? 1 : 0)}</b><span class="sub u-11">${unit}</span>${innerWidth < 600 ? "" : ` <span class="sub u-11">· ${r[2]}</span>`}</div></div>`).join("") +
     `<div class="legend"><span class="sq" style="--c:var(--c2)">аймгуудын дунджаас (${fmt(avg, SOC_V === "ue" ? 1 : 0)}${unit}) өндөр</span><span class="sq" style="--c:var(--c1)">бага</span><span>🔺 эхний 3</span></div>` + socHow(R, avg, unit);   // жагсаалт + тайлбар
   // Сар бүрийн төрөлт: он бүрийг тусдаа шугамаар
   const mon = B.monthly || [], yrs = [...new Set(mon.map(r => r[0].slice(0, 4)))], xs = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
@@ -3738,12 +3755,12 @@ function renderSocial() {
 // ===== 17. Хүн ам зүй: картууд, түүх+төсөөлөл, пирамид, өрхийн төсөв =====
 function renderDemo() {
   const D = AN?.demo; if (!D?.pop) return;
-  $("dm-sub").textContent = `ҮСХ · ${D.year} он · жил бүр автоматаар шинэчлэгдэнэ. Аймаг бүрийн дэлгэрэнгүйг доорх хүснэгтээс.`;
+  $("dm-sub").textContent = `ҮСХ · ${D.year} он · ҮСХ шинэ мэдээ гаргахад автоматаар шинэчлэгдэнэ (хүн ам — жилээр, халамж — сараар). Аймаг бүрийн дэлгэрэнгүйг доорх хүснэгтээс.`;
   const c = (l, v, s) => `<div class="it"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s || ""}</div></div>`;
   $("dm-cards").innerHTML = [
     c("Нийт хүн ам", fmt(D.pop / 1e6, 2) + " сая", `${D.year} оны эцэс, ҮСХ · Эм ${fmt(D.female)} · Эр ${fmt(D.male)}`),   // сайтын бусад газартай ижил: 2 орон, оны эцэс
     c("Улаанбаатарт", fmt(D.ub / 1e6, 2) + " сая", `${fmt(100 * D.ub / D.pop, 0)}% нь нийслэлд`),
-    c("Хотод амьдардаг", fmt(D.urban_pct, 1) + "%", `Нягтрал ${fmt(D.density, 1)} хүн/км²`),
+    c("Хотод амьдардаг", fmt(D.urban_pct, 1) + "%", "хот, сууринд амьдардаг хүн амын хувь (ҮСХ)"),   // R30-10: хотжилттой холбоотой мөр (нягтрал биш)
     c("Өрх", fmt(D.households), `Дунджаар ${fmt(D.pop / D.households, 1)} хүн/өрх`),
     c("Төрөлт / нас баралт", `${fmt(D.births)} / ${fmt(D.deaths)}`, `Цэвэр өсөлт +${fmt(D.births - D.deaths)} (${D.births_year})`),
     c("Дундаж наслалт", fmt(D.life, 1) + " нас", `Эм ${fmt(D.life_f, 1)} · Эр ${fmt(D.life_m, 1)}`),
@@ -3761,8 +3778,9 @@ function renderDemo() {
   const STG = [["👶 Хүүхэд", "0–14", .55], ["💼 Ажиллах нас", "15–64", 1], ["👴 Ахмад", "65+", .75]];   // нэр, нас, өнгөний тод байдал
   const tot = [0, 0, 0]; P.rows.forEach(r => tot[stg(r[0])] += (r[1] || 0) + (r[2] || 0));   // үе шат бүрийн нийт
   const all = tot[0] + tot[1] + tot[2] || 1;
+  const pP = roundTo(tot.map(v => 100 * v / all), 100, 1);   // R30-5: 3 үеийн хувь, 1 орон — нийлбэр яг 100.0%
   const big = P.rows.reduce((b, r) => ((r[1] || 0) + (r[2] || 0)) > ((b[1] || 0) + (b[2] || 0)) ? r : b, P.rows[0]);   // хамгийн олон хүнтэй бүлэг
-  $("dm-pyr").innerHTML = `<div class="dtiles" style="margin:4px 0 10px">${STG.map((x, k) => `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${x[0]} · ${x[1]}</div><div class="v">${fmt(tot[k] / 1e3, 0)} мянга</div><div class="s">${fmt(100 * tot[k] / all, 0)}% нь · ${esc(P.year)} он, бодит (ҮСХ насны бүтэц)</div></div>`).join("")}</div>
+  $("dm-pyr").innerHTML = `<div class="dtiles" style="margin:4px 0 10px">${STG.map((x, k) => `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${x[0]} · ${x[1]}</div><div class="v">${fmt(tot[k] / 1e3, 0)} мянга</div><div class="s">${fmt(pP[k], 1)}% нь · ${esc(P.year)} он, бодит (ҮСХ насны бүтэц)</div></div>`).join("")}</div>
     <div style="display:grid;grid-template-columns:1fr 54px 1fr;gap:4px;font-size:12px;font-weight:700;margin-bottom:4px"><div style="text-align:right"><i class="vz-sw" style="background:var(--c1)"></i> Эрэгтэй (мянга)</div><div style="text-align:center">Нас</div><div><i class="vz-sw" style="background:var(--c5)"></i> Эмэгтэй (мянга)</div></div>` +
     P.rows.slice().reverse().map(r => { const o = STG[stg(r[0])][2], hl = r === big;   // өнгөний тод байдал, хамгийн олон бүлгийг тодруулна
       return `<div data-pyr="${esc(r[0])}" data-m="${r[1] || 0}" data-f="${r[2] || 0}" style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:4px;font-size:12px;margin:1px 0;${stg(r[0]) !== stg((P.rows[P.rows.indexOf(r) + 1] || r)[0]) ? "border-top:1px dashed var(--line);padding-top:3px;margin-top:3px" : ""}">
@@ -3783,7 +3801,8 @@ function renderDemo() {
   $("dm-hh").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
     <div><b>Орлого: ${fmt(ti)}₮</b><table style="width:100%">${rows(IN, B.inc, ti)}</table></div>
     <div><b>Зарлага: ${fmt(te)}₮</b><table style="width:100%">${rows(EXc, B.exp, te)}</table></div></div>
-    <p class="sub" style="margin-top:6px">Бүсээр нийт орлого: ${Object.entries(B.inc_reg).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${{"Ulaanbaatar": "УБ", "National average": "Улсын дундаж", "Central region": "Төвийн", "Eastern region": "Зүүн", "Western region": "Баруун", "Khangai region": "Хангай", "Govi region": "Говь", "Northern region": "Хойд"}[k] || k} ${fmt(v / 1e6, 2)} сая`).join(" · ")}</p>`;
+    <p class="sub" style="margin-top:6px">Бүсээр нийт орлого: ${Object.entries(B.inc_reg).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${{"Ulaanbaatar": "УБ", "National average": "Улсын дундаж", "Central region": "Төвийн", "Eastern region": "Зүүн", "Western region": "Баруун", "Khangai region": "Хангай", "Govi region": "Говь", "Northern region": "Хойд"}[k] || k} ${fmt(v / 1e6, 2)} сая`).join(" · ")}${Object.keys(B.inc_reg).some(k => /Govi|Northern/.test(k)) ? " (Говь, Хойд = ӨНЭЗС-ийн судалгааны бүсчлэл — доорх аймгийн хүснэгтийн 5 бүсээс өөр; ямар аймаг орсныг ⚠ ҮСХ-ны аргачлалаар шалгана)" : ""}</p>
+    ${(() => { const Wn = wageNat(), wI = key(B.inc, "Wages and salaries"); return Wn && wI ? `<p class="fnote">⚠ Өрхийн цалин ${fmt(wI)}₮ (ӨНЭЗС, өрхийн бүх гишүүний гарт авсан, ${esc(B.year)}) ≠ дундаж цалин ${fmt(Wn.v * 1000)}₮ (${esc(qLbl(Wn.q))}; ажил олгогчийн тайлан, нэг ажилтны татвар суухаас өмнөх). Ялгаа: татвар, шимтгэл, он, судалгааны арга — хооронд нь шууд харьцуулж болохгүй.${ti < te ? ` Орлого зарлагаас сард ${fmt(te - ti)}₮ бага — зөрүүг юугаар (зээл, хадгаламж) нөхсөнийг ⚠ ӨНЭЗС-ийн санхүүгийн хэсгээр шалгана.` : ""}</p>` : ""; })()}`;   // R30-6: 2 өөр цалинг холбож, дутагдлыг тайлбарлана
   const M = D.min_subsist; $("dm-ms").textContent = `${M.year} он: ` + Object.entries(M.v).filter(([, v]) => v).map(([k, v]) => `${AIM[k] || {"Central region": "Төвийн бүс", "Eastern region": "Зүүн бүс", "Western region": "Баруун бүс", "Khangai region": "Хангайн бүс"}[k] || k} ${fmt(v)}₮`).join(" · ") + " (нэг хүнд сард)";
 }
 
@@ -4071,7 +4090,7 @@ function renderShTop() {
   el.innerHTML = `<h3 style="font-size:16px">💸 Төрийн данснаас хамгийн их мөнгө авсан 10 байгууллага (${esc(SHTOP.from)} – ${esc(SHTOP.to)})</h3>
     ${SHTOP.top.map((t, i) => `<div style="margin:6px 0"><b>${i + 1}. ${esc(t.name)}</b> — ${mpAmt(t.amount)}<span style="display:block;height:6px;border-radius:3px;background:#e0752d;width:${t.amount / mx * 100}%"></span></div>`).join("")}
     ${SHTOP.cats?.length ? `<p class="sub" style="margin-top:8px"><b>Зардлын ангилал:</b> ${SHTOP.cats.slice(0, 8).map(c => `${esc(c.name)} ${mpAmt(c.amount)}`).join(" · ")}</p>` : ""}
-    <p class="sub">Эх сурвалж: Шилэн данс (shilendans.gov.mn). Төлбөр авсан нь буруу зүйл гэсэн үг биш: ихэнх нь цалин, тэтгэвэр, барилгын гэрээ.</p>
+    <p class="sub">Эх сурвалж: Шилэн данс (shilendans.gov.mn). Төлбөр авсан нь буруу зүйл гэсэн үг биш: ихэнх нь гэрээт ажил, бараа, үйлчилгээ, тээврийн татаас.</p>
     ${how(`${esc(SHTOP.from)} – ${esc(SHTOP.to)} хугацаанд төрийн байгууллагуудын данснаас хамгийн их төлбөр хүлээн авсан 10 байгууллага (Шилэн данс).`, "Мөр бүр = нэг байгууллага, ихээс бага руу. Улбар зураас = 1-р байрныхтай харьцуулсан хэмжээ (1-р байр = дүүрэн).", "Зураасын урт = байгууллагын авсан дүн ÷ 1-р байрны авсан дүн × 100%", "", "ℹ️ Энэ жагсаалтыг яаж унших вэ?")}`;
 }
 
@@ -4279,19 +4298,22 @@ function renderB27() {
     const vh = vm ? `${esc(vm[1])}<span class="kt-u">${esc(vm[2])}</span>` : esc(v);   // нэгж жижиг, бүдэг
     return `<button type="button" class="kt pct-why" data-w="${id}" title="Яаж бодсон бэ?"><span class="kt-k">${esc(k)}</span><span class="kt-v${neg ? " neg" : ""}">${vh}</span><span class="kt-s">${esc(sh)}</span><i class="kt-i" aria-hidden="true">ⓘ</i></button>`;   // шошго → тоо → 1 мөр → ⓘ
   };
-  const GR = [["💸", "Татвар", /татвар/i], ["💊", "Эрүүл мэнд", /эм үнэгүй|ЭМД|эрүүл/i], ["👵", "Тэтгэвэр, халамж", /тэтгэвэр|тэтгэмж|халамж/i], ["💼", "Цалин", /цалин/i], ["🏘", "Орон сууц, орон нутаг", /./]];   // бүлэг: эхний таарсан нь
+  const GR = [["💸", "Татвар", /татвар|шатлал/i], ["💊", "Эрүүл мэнд", /эм үнэгүй|ЭМД|эрүүл/i], ["👵", "Тэтгэвэр, халамж", /тэтгэвэр|тэтгэмж|халамж/i], ["💼", "Цалин", /цалин/i], ["🏘", "Орон сууц, орон нутаг", /./]];   // бүлэг: эхний таарсан нь
   const grp = GR.map(g => ({g, it: B27.you.filter(x => GR.find(h => h[2].test(x[0])) === g)})).filter(x => x.it.length);   // бүлэг бүрийн мөрүүд
   const item = ([a, b, c, ok]) => { const m = String(a).match(/^(.*?)\s*\((.*)\)$/);   // хаалтан доторхыг 2-р мөр болгоно
-    return `<li class="yi"><div><div class="yi-t">${esc(m ? m[1] : a)}${m ? `<span class="yi-d">${esc(m[2])}</span>` : ""}</div><div class="yi-m"><span class="dchip">📅 ${esc(b)}</span>${c ? `<span class="achip">👥 ${esc(c)}</span>` : ""}</div></div>${ok ? `<span class="okb" title="Албан эх сурвалжаар шалгасан">✓</span>` : `<span class="okb no">шалгаагүй</span>`}</li>`; };   // нэг өөрчлөлт: юу → хэзээ, хэнд, ✓
+    return `<li class="yi"><div><div class="yi-t">${esc(m ? m[1] : a)}${m ? `<span class="yi-d">${esc(m[2])}</span>` : ""}</div><div class="yi-m"><span class="dchip">📅 ${esc(b)}</span>${c ? `<span class="achip">${/₮|их наяд|тэрбум|сая ₮/.test(c) ? "💰" : "👥"} ${esc(c)}</span>` : ""}</div></div>${ok ? `<span class="okb" title="Албан эх сурвалжаар шалгасан">✓</span>` : `<span class="okb no">шалгаагүй</span>`}</li>`; };   // нэг өөрчлөлт: юу → хэзээ, хэнд, ✓
   const sT = (B27.struct || []).reduce((t, x) => t + (+x[1] || 0), 0) || 1;   // урсгал + хөрөнгийн нийлбэр (хувийг үүнээс бодно → 100%) (B11)
   const sE = (AN?.state?.rows?.find(x => x.year === "2027")?.expenditure ?? 0) / 1e6;   // батлагдсан нийт зарлага, их наяд ₮ (зөрүү тайлбарлахад)
+  const s0 = (B27.struct || [])[0] || ["", 0];   // эхний хэсэг (урсгал зардал)
+  const sTT = sE ? 100 * s0[1] / sE : null;   // ТТБЗ-ийн арга: батлагдсан нийт зарлагад (41.586) харьцуулсан хувь
+  const sLine = `${fmt(100 * s0[1] / sT, 1)}% (÷${fmt(sT, 2)})${sTT != null ? ` · ТТБЗ-ийн аргаар: ${fmt(sTT, 2)}% (÷${fmt(sE, 3)})` : ""}`;   // R30-1: 2 хуваагчийг нэг мөрөнд — өгөгдлөөс бодно
   el.innerHTML = `<div class="ch"><div class="ch-t"><h3>🏛 ${esc(B27.title)}</h3><p class="ch-s">Төлөвлөгөө, гүйцэтгэл биш · хавтан дээр дарж тооцоог харна</p></div><span class="mchip">УИХ · ${esc(B27.approved)}</span></div>
     <div class="ktiles">${B27.kpi.map(tile).join("")}</div>
     <details class="les b27you" open><summary><b>👤 Танд хамаатай: юу, хэзээ, хэнд</b><span class="s">${B27.you.length} өөрчлөлт · ${grp.length} бүлэг</span></summary>
       <div class="ygrid">${grp.map(({g, it}) => `<section class="yg"><h4>${g[0]} ${g[1]} <span class="cnt">${it.length}</span></h4><ul>${it.map(item).join("")}</ul></section>`).join("")}</div>
       <p class="fnote">✓ = ${esc(B27.you_src || "албан эх сурвалжаар шалгасан")}</p></details>
-    <details class="les"><summary><b>🧱 Зарлагын бүтэц: урсгал ба хөрөнгийн</b><span class="s">${B27.struct.map(x => fmt(100 * x[1] / sT, 1) + "%").join(" / ")}</span></summary>
-      ${B27.struct.map(([k, v]) => `<div class="sbar"><div><b>${esc(k)}</b><span>${v}\u00a0их наяд ₮ · ${fmt(100 * v / sT, 1)}%</span></div><i style="width:${100 * v / sT}%"></i></div>`).join("")}<p class="fnote">${esc(B27.struct_note)}</p><p class="fnote">% = хоёр хэсгийн нийлбэр ${fmt(sT, 2)} их наядаас (нийт 100%). ${sE && sT - sE > 0.05 ? `Энэ нийлбэр батлагдсан нийт зарлагаас (${fmt(sE, 3)}) ${fmt(sT - sE, 2)} их наядаар их — эргэж төлөгдөх цэвэр зээл орсон байх магадлалтай; эх хүснэгтээр шалгагдаж байна.` : ""}</p></details>
+    <details class="les"><summary><b>🧱 Зарлагын бүтэц: урсгал ба хөрөнгийн</b><span class="s">${sLine}</span></summary>
+      ${B27.struct.map(([k, v]) => `<div class="sbar"><div><b>${esc(k)}</b><span>${v}\u00a0их наяд ₮ · ${fmt(100 * v / sT, 1)}%</span></div><i style="width:${100 * v / sT}%"></i></div>`).join("")}<p class="fnote">${esc(B27.struct_note)}</p>${String(B27.struct_note || "").includes(fmt(sT, 2)) ? "" : `<p class="fnote">${sLine} — эхнийх нь хоёр хэсгийн нийлбэр ${fmt(sT, 2)} их наядаас (нийт 100%)${sE ? `, ТТБЗ нь батлагдсан нийт зарлага ${fmt(sE, 3)} их наядаас бодсон` : ""}. ${sE && sT - sE > 0.05 ? `Энэ нийлбэр батлагдсан нийт зарлагаас (${fmt(sE, 3)}) ${fmt(sT - sE, 2)} их наядаар их — эргэж төлөгдөх цэвэр зээл орсон байх магадлалтай; эх хүснэгтээр шалгагдаж байна.` : ""}</p>`}</details>   <!-- R30-1: тайлбарт 41.91 аль хэдийн байвал давхардуулахгүй -->
     <details class="les"><summary><b>⭐ Онцлох зардал, хөнгөлөлт</b><span class="s">${B27.spend.length} чиглэл</span></summary>
       ${tb(["Чиглэл", "Агуулга", "Дүн", "Нийтээс"], B27.spend.map(([a, b, v, p]) => [esc(a), esc(b), tr(v) + "\u00a0₮", p + "%"]), [2, 3])}<p class="fnote">${esc(B27.spend_note || "")}</p><p class="fnote">${esc(B27.ot)}</p></details>
     <details class="les"><summary><b>🏢 Мөнгө хаашаа явах вэ: яамаар (хуулиар)</b><span class="s">эхний 8 яам · 36-аас</span></summary>
@@ -4455,7 +4477,7 @@ function simRows(list, d, kind) {                                          // х
   if (!R.length) return `<p class="sub">Энэ шүүлтүүрт тохирох мөр алга.</p>`;   // хоосон бол
   return `<div class="tscroll"><table class="stk"><tr><th>${goods ? "Бараа" : kind === "groups" ? "ИҮИ-ийн бүлэг" : "Салбар, материал"}</th>${goods ? `<th class="n">Одоо</th><th class="n">Таамаг үнэ</th>` : `<th class="n">Одоо</th>`}<th class="n">Өөрчлөлт</th><th>Хэзээ</th><th>Итгэл</th></tr>
     ${R.map(({x, e}) => `<tr${x.weak ? ' style="opacity:.55" title="Сул хамаарал"' : ""}><td>${esc(x.name || x.key)}${x.group && goods ? `<br><span class="sub">${esc(SIM_CAT[x.group] || x.group)}</span>` : ""}</td>
-      ${goods ? `<td class="n" data-th="Одоо">${(x.week ?? x.last) != null ? fmt(x.week ?? x.last) + "₮" : "—"}${x.week != null ? `<br><span class="sub" style="font-size:11px">${esc(String(x.week_date).slice(5))} долоо хоног · сарын дундаж ${fmt(x.last)}₮</span>` : ""}</td><td class="n" data-th="Таамаг үнэ"><b>${(x.week ?? x.last) != null ? fmt((x.week ?? x.last) * (1 + e / 100)) + "₮" : "—"}</b></td>` : `<td class="n" data-th="Одоо">${x.last != null ? fmt(x.last, 1) + "%" : "—"}</td>`}
+      ${goods ? `<td class="n" data-th="Одоо">${(x.week ?? x.last) != null ? fmt(x.week ?? x.last) + "₮" : "—"}${x.week != null ? `<br><span class="sub u-11">${esc(String(x.week_date).slice(5))} долоо хоног · сарын дундаж ${fmt(x.last)}₮</span>` : ""}</td><td class="n" data-th="Таамаг үнэ"><b>${(x.week ?? x.last) != null ? fmt((x.week ?? x.last) * (1 + e / 100)) + "₮" : "—"}</b></td>` : `<td class="n" data-th="Одоо">${x.last != null ? fmt(x.last, 1) + "%" : "—"}</td>`}
       <td class="n" data-th="Өөрчлөлт" style="color:${simCol(e)};white-space:nowrap"><b>${simWhy(x, d, e, goods ? "%" : " пп")}</b></td><td data-th="Хэзээ" style="white-space:nowrap">${ymAdd(d.m, x.lag || 0)}${(x.lag || 0) >= 12 ? "+" : ""}<br><span class="sub">${lagT(x.lag)}</span></td><td data-th="Итгэл">${simConf(x)}</td></tr>`).join("")}</table></div>`;   // утсан дээр мөр бүр карт (.stk, data-th = баганын нэр)
 }
 function simBad() {                                                        // R18-11: оролтын шалгалт — үнэ ≤ 0 эсвэл суурийн 30%–300%-иас гадуур бол анхааруулгын мөрүүд
@@ -4867,6 +4889,8 @@ function renderBudHist() {
   const el = $("bh"); if (!el) return;
   const Yr = BUDHIST.years || {}, ys = Object.keys(Yr); if (!ys.length) { el.hidden = true; return; }
   const PM = BUDHIST.pm || {}, amt = v => mpAmt(v * 1e6);          // сая ₮ → «их наяд ₮»
+  const amtS = v => (v > 0 ? "+" : "") + amt(v);                         // R30-8: илүүдэлд «+» тэмдэг
+  const yTxt = y => y.every((v, i) => !i || +v === +y[i - 1] + 1) ? `${y[0]}${y.length > 1 ? "–" + y.at(-1) : ""}` : y.join(", ");   // R30-8: тасалдсан онуудыг жагсааж бичнэ
   const def = ys.filter(y => Yr[y][2] < 0).length;
   // Ерөнхий сайдаар нэгтгэх (нэг хүн өөр намаас байж болно): нэр бүрийн он, алдагдалтай он, дундаж тэнцэл/орлого %, нийт тэнцэл
   const G = {}; ys.forEach(y => (PM.years?.[y] || []).forEach(([n, p]) => { const g = G[n] = G[n] || {n, ps: [], y: []}; g.y.push(y); if (!g.ps.includes(p)) g.ps.push(p); }));
@@ -4875,20 +4899,20 @@ function renderBudHist() {
     .sort((a, b) => b.y.at(-1) - a.y.at(-1) || b.y[0] - a.y[0]);           // сүүлийнх нь эхэнд
   el.innerHTML = `<h3>📜 Нэгдсэн төсөв ${ys[0]}–${ys.at(-1)}: орлого ба зарлага</h3>
     <p class="sub">Эх сурвалж: Сангийн яам, <a href="https://www.1212.mn/mn/statistic/statcate/573051/table-view/DT_NSO_0800_001V1" target="_blank" rel="noopener">Үндэсний статистикийн хороо (1212.mn)</a> · Ерөнхий сайд: <a href="https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia" target="_blank" rel="noopener">Засгийн газрын түүх</a></p>
-    <p>Батлагдсан төлөвлөгөө биш — <b>жил бүрийн гүйцэтгэл</b>. Нэрлэсэн үнээр (инфляцийг тооцоогүй) тул 1990-ээд оны тоо одоогийнхоос маш бага харагдана. <b>${ys.length} жилийн ${def}-д нь</b> төсөв алдагдалтай гарсан.</p>
+    <p>Батлагдсан төлөвлөгөө биш — <b>жил бүрийн гүйцэтгэл</b>. Нэрлэсэн үнээр (инфляцыг тооцоогүй) тул 1990-ээд оны тоо одоогийнхоос маш бага харагдана. <b>${ys.length} жилийн ${def}-д нь</b> төсөв алдагдалтай гарсан.</p>
     <div class="btns" id="bh-rg" style="margin:6px 0"></div>
     <div class="legend"><span style="--c:var(--c2)">Зарлага</span><span style="--c:var(--c1)">Орлого (тэнцвэржүүлсэн — сангуудад хадгалсныг хассан)</span><span class="sub">их наяд ₮ · багана дээр очих/дарахад тухайн оны дэлгэрэнгүй</span></div>
     <div id="bh-1" style="margin:4px 0 14px"></div>
     <h4 style="margin:6px 0 2px">Тэнцэл, орлогын хувиар (хасах = алдагдал)</h4>
     <div id="bh-2" style="margin:4px 0 14px"></div>
     <h4 style="margin:6px 0 6px">Ерөнхий сайд бүрийн үед</h4>
-    <p class="sub">Тухайн хүн Засгийн газрыг тэргүүлсэн бүх он (он дотор солигдсон бол хоёуланд нь тооцно). Дундаж тэнцэл = он бүрийн тэнцэл ÷ орлогын дундаж.</p>
+    <p class="sub">Тухайн хүн Засгийн газрыг тэргүүлсэн бүх он (он дотор солигдсон бол хоёуланд нь тооцно). Дундаж тэнцэл = он бүрийн тэнцэл ÷ орлогын дундаж. Нийт тэнцэл: «+» = илүүдэл, «−» = алдагдал. Хувийн дундаж сөрөг ч нийлбэр эерэг байж болно: эрт оны (орлого бага үеийн) том хувийн алдагдал дунджийг доош татдаг, харин төгрөгийн дүнгээр хожуу оны илүүдэл их.</p>
     <div style="overflow-x:auto"><table class="ttb stk"><thead><tr><th>Ерөнхий сайд (нам)</th><th>Он</th><th class="n">Алдагдалтай жил / нийт жил</th><th class="n">Дундаж тэнцэл / орлого</th><th class="n">Нийт тэнцэл</th></tr></thead><tbody>
-    ${pmRows.map(r => `<tr><td><b>${esc(r.n)}</b> <span class="sub">(${esc(r.ps.join("; "))})</span></td><td>${r.y[0]}${r.y.length > 1 ? "–" + r.y.at(-1) : ""} <span class="sub">· ${r.y.length} он</span></td><td class="n">${r.d}/${r.y.length}</td><td class="n" style="color:${r.avg < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${r.avg > 0 ? "+" : ""}${fmt(r.avg, 1)}%</td><td class="n">${amt(r.sum)}</td></tr>`).join("")}
+    ${pmRows.map(r => `<tr><td><b>${esc(r.n)}</b> <span class="sub">(${esc(r.ps.join("; "))})</span></td><td>${yTxt(r.y)} <span class="sub">· ${r.y.length} он</span></td><td class="n">${r.d}/${r.y.length}</td><td class="n" style="color:${r.avg < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${r.avg > 0 ? "+" : ""}${fmt(r.avg, 1)}%</td><td class="n">${amtS(r.sum)}</td></tr>`).join("")}
     </tbody></table></div>
     <h4 style="margin:12px 0 6px">Нэгдсэн төсвийн орлого, зарлага, тэнцэл, тухайн оны Ерөнхий сайд</h4>
     <div style="overflow-x:auto"><table class="ttb stk"><thead><tr><th>Он</th><th>Ерөнхий сайд (нам)</th><th class="n">Орлого (тэнцвэр&shy;жүүлсэн)</th><th class="n">Зарлага</th><th class="n">Тэнцэл</th><th class="n">ДНБ өсөлт</th><th class="n">Инфляц</th><th>Онцлох үйл явдал</th></tr></thead><tbody>
-    ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y], g = BUDHIST.growth?.[y], f = BUDHIST.infl?.[y], ev = BUDHIST.events?.years?.[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}${(PM.auto || []).includes(y) ? ` <span class="sub" title="Шинэ он — Ерөнхий сайдын мэдээллийг баг шалгаж баталгаажуулна">⏳ шалгагдаж байна</span>` : ""}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amt(b)}</td>
+    ${ys.slice().reverse().map(y => { const [r, e, b] = Yr[y], g = BUDHIST.growth?.[y], f = BUDHIST.infl?.[y], ev = BUDHIST.events?.years?.[y]; return `<tr><td>${y}</td><td>${(PM.years?.[y] || []).map(([n, p]) => `${esc(n)} <span class="sub">(${esc(p)})</span>`).join(", ") || "—"}${(PM.auto || []).includes(y) ? ` <span class="sub" title="Шинэ он — Ерөнхий сайдын мэдээллийг баг шалгаж баталгаажуулна">⏳ шалгагдаж байна</span>` : ""}</td><td class="n">${amt(r)}</td><td class="n">${amt(e)}</td><td class="n" style="color:${b < 0 ? "var(--bad)" : "var(--good)"};font-weight:600">${amtS(b)}</td>
       <td class="n" style="color:${g < 0 ? "var(--bad)" : "inherit"}">${g == null ? "—" : (g > 0 ? "+" : "") + fmt(g, 1) + "%"}</td>
       <td class="n" style="color:${f >= 10 ? "var(--bad)" : "inherit"};font-weight:${f >= 10 ? 600 : 400}">${f == null ? "—" : fmt(f, 1) + "%"}</td>
       <td class="sub" style="min-width:220px">${ev ? esc(ev) : ""}</td></tr>`; }).join("")}
@@ -4915,8 +4939,9 @@ function renderDebt(X) {
       {n: "Зээл", v: G.Loans, note: "АХБ, Дэлхийн банк, ОУВС, Япон, Хятад зэрэг улс, байгууллагаас. Хүү бага, урт хугацаанд хэсэгчилж төлнө."}]},
     {n: "Дотоод өр", v: G["General government domestic debt"], note: "Дотоодын банк, иргэдээс төгрөгөөр — Засгийн газрын үнэт цаас."},
     {n: "Баталгаа", v: G["Government guarantee"], note: "Бусдын зээлд «төлж чадахгүй бол би төлнө» гэсэн амлалт."}]};
+  const gR = roundTo(gov.c.map(c => c.v / 1000), G.Total / 1000, 2);   // R30-5: ① drill-тэй ижил бүхэлтгэл (гадаад, дотоод, баталгаа — нийлбэр нь нийттэй тэнцэнэ)
   const W = [["Компани хоорондын зээл", E["Direct investment: Intercompany lending"], "Гадаадын эзэнтэй компани (жишээ нь Оюу толгой) толгой компаниасаа авсан зээл — компани өөрөө төлнө."],
-    ["Засгийн газар", E["General government"], `Бонд, олон улсын байгууллагын зээл — улсын төсөв төлнө. 🔗 Энэ бол ① Засгийн газрын өрийн (${fmt(G.Total / 1000, 2)} их наяд ₮) <b>гадаад хэсэг</b>: Сангийн яамны тоогоор ${fmt(G["General government foreign debt1"] / 1000, 2)} их наяд ₮ ≈ ${fmt(G["General government foreign debt1"] / usd, 2)} тэрбум $. Дотоод өр ${fmt(G["General government domestic debt"] / 1000, 2)} их наяд ₮ энд орохгүй (Монголд, төгрөгөөр). ≈${fmt(G["General government foreign debt1"] / usd - E["General government"] / 1000, 1)} тэрбум $-ын зөрүү нь аргачлалын ялгаа байж болно: гадаад өрийн статистик зөвхөн гадаадын эзэмшигчийн хэсгийг тоолдог (Монголын банкны худалдан авсан бонд орохгүй), ханшийн огноо өөр.`], ["Бусад компаниуд", E["Other sectors"], "Уул уурхай, худалдааны компаниудын гадаад зээл, бонд — компани өөрөө."],
+    ["Засгийн газар", E["General government"], `Бонд, олон улсын байгууллагын зээл — улсын төсөв төлнө. 🔗 Энэ бол ① Засгийн газрын өрийн (${fmt(G.Total / 1000, 2)} их наяд ₮) <b>гадаад хэсэг</b>: Сангийн яамны тоогоор ${fmt(G["General government foreign debt1"] / 1000, 2)} их наяд ₮ ≈ ${fmt(G["General government foreign debt1"] / usd, 2)} тэрбум $. Дотоод өр ${fmt(gR[1], 2)} их наяд ₮ энд орохгүй (Монголд, төгрөгөөр). ≈${fmt(G["General government foreign debt1"] / usd - E["General government"] / 1000, 1)} тэрбум $-ын зөрүү нь аргачлалын ялгаа байж болно: гадаад өрийн статистик зөвхөн гадаадын эзэмшигчийн хэсгийг тоолдог (Монголын банкны худалдан авсан бонд орохгүй), ханшийн огноо өөр.`], ["Бусад компаниуд", E["Other sectors"], "Уул уурхай, худалдааны компаниудын гадаад зээл, бонд — компани өөрөө."],
     ["Арилжааны банкууд", E["Deposit-taking corporations, except the Central Bank"], "Банкуудын гадаад бонд, эх үүсвэр — банк өөрөө."], ["Монголбанк", E["Central Bank"], "Хятадын төв банктай хийсэн своп г.м."]];
   const ext = {n: "Улсын нийт гадаад өр", v: E.Total, yoy: X.ext_yoy, note: "Төр + банк + компаниуд гадаадад өртэй дүн (доллараар). Ихэнхийг компаниуд өөрсдөө төлнө.", c: W.map(([n, v, note]) => ({n, v, note, ...extNamed(n, v, G, usd, X)}))};   // сектор бүрийг нэрээр нь задлана
   const rep = X.repay["Principal payment"] + X.repay["Interest payment"];
@@ -4950,8 +4975,11 @@ function extDebtClear(X, W, usd) {
     "Арилжааны банкууд": "Deposit-taking corporations, except the Central Bank", "Монголбанк": "Central Bank"};   // түүхийн түлхүүр
   const R = W.filter(w => w[1] != null).sort((a, b) => b[1] - a[1]);     // томоос жижиг рүү
   const bT = v => fmt(v / 1000, 1), tT = v => fmt(v * usd / 1e6, 1);      // тэрбум $, их наяд ₮
+  const b2 = v => fmt(v / 1000, 2);                                         // R30-5: томьёо, хүснэгтэд 2 орон — иргэн нэмж үзэхэд таарна
+  const RR = roundTo(R.map(w => w[1] / 1000), E.Total / 1000, 2), rr = n => fmt(RR[R.findIndex(w => w[0] === n)], 2);   // R30-5: хэсгүүдийн нийлбэр яг нийттэй тэнцэх бүхэлтгэл
+  const pubR = R.filter(([n]) => PAY[n]?.[1]).reduce((a, [n]) => a + RR[R.findIndex(w => w[0] === n)], 0);   // татвар төлөгчдийн хэсэг — бүхэлтгэсэн утгын нийлбэр
   const pub = R.filter(([n]) => PAY[n]?.[1]).reduce((a, w) => a + w[1], 0);   // татвар төлөгчид хамаатай хэсэг
-  const rows = R.map(([n, v], i) => `<tr><td><b style="color:${DRC[W.findIndex(w => w[0] === n)]}">■</b> ${n}</td><td class="n">${bT(v)}</td><td class="n">${tT(v)}</td><td class="n">${fmt(100 * v / E.Total, 0)}%</td><td>${PAY[n]?.[0] || "—"}</td></tr>`).join("");
+  const rows = R.map(([n, v], i) => `<tr><td><b style="color:${DRC[W.findIndex(w => w[0] === n)]}">■</b> ${n}</td><td class="n">${rr(n)}</td><td class="n">${tT(v)}</td><td class="n">${fmt(100 * v / E.Total, 0)}%</td><td>${PAY[n]?.[0] || "—"}</td></tr>`).join("");
   // Он бүрийн давхар багана (SVG): сектор бүр өнгөөрөө, дээр нь нийт дүн
   const GW = 640, GH = 230, pl = 34, pb = 22, top = 16, n = H.length, bw = n ? (GW - pl - 6) / n : 0;   // хэмжээ
   const mx = Math.max(...H.map(h => h.Total), 1) * 1.08, yv = v => GH - pb - (GH - pb - top) * v / mx;   // босоо масштаб
@@ -4963,10 +4991,10 @@ function extDebtClear(X, W, usd) {
   const svg = n ? `<div class="tscroll"><svg viewBox="0 0 ${GW} ${GH}" style="width:100%;max-width:${GW}px;min-width:420px" role="img" aria-label="Улсын нийт гадаад өр он бүрээр, сектороор">${bars}<text class="tick" x="2" y="${top}">тэрбум $</text></svg></div>` : "";
   const h0 = H[0], h1 = H[H.length - 1];                                   // эхний, сүүлийн жил
   return `<h4 class="u-f14" style="margin:14px 0 4px">② Улсын нийт гадаад өр — ойлгомжтойгоор</h4>
-  <div class="formula">Нийт гадаад өр <b>${bT(E.Total)} тэрбум $</b> (≈${tT(E.Total)} их наяд ₮) = ${R.map(([n, v]) => `${n} ${bT(v)}`).join(" + ")}</div>
-  <div class="formula">Татвар төлөгчид хамаатай = Засгийн газар + Монголбанк = <b>${bT(pub)} тэрбум $</b> (${fmt(100 * pub / E.Total, 0)}%) · үлдсэн ${fmt(100 - 100 * pub / E.Total, 0)}%-ийг банк, компаниуд өөрсдөө төлнө</div>
+  <div class="formula">Нийт гадаад өр <b>${b2(E.Total)} тэрбум $</b> (≈${tT(E.Total)} их наяд ₮) = ${R.map(([n]) => `${n} ${rr(n)}`).join(" + ")}</div>
+  <div class="formula">Татвар төлөгчид хамаатай = Засгийн газар + Монголбанк = ${R.filter(([n]) => PAY[n]?.[1]).map(([n]) => rr(n)).join(" + ")} = <b>${fmt(pubR, 2)} тэрбум $</b> (${fmt(100 * pub / E.Total, 0)}%). Үлдсэн ${fmt(100 - 100 * pub / E.Total, 0)}%-ийг банк, компаниуд өөрсдөө төлнө</div>
   <div class="tscroll"><table><tr><th>Хэн өртэй</th><th class="n">тэрбум $</th><th class="n">их наяд ₮</th><th class="n">хувь</th><th>Хэн төлөх вэ</th></tr>${rows}
-    <tr><td><b>Нийт</b></td><td class="n"><b>${bT(E.Total)}</b></td><td class="n"><b>${tT(E.Total)}</b></td><td class="n">100%</td><td></td></tr></table></div>
+    <tr><td><b>Нийт</b></td><td class="n"><b>${b2(E.Total)}</b></td><td class="n"><b>${tT(E.Total)}</b></td><td class="n">100%</td><td></td></tr></table></div>
   ${svg ? `<div class="sub u-sm" style="margin:10px 0 2px">Он бүрээр (оны эцэс; * = ${h1.year} оны ${h1.q}-р улирал хүртэл)${h0 && h1 ? ` — ${h0.year}: ${bT(h0.Total)} → ${h1.year}: ${bT(h1.Total)} тэрбум $` : ""}</div>${svg}
   <div class="legend">${order.map(nm => `<span><b style="color:${DRC[W.findIndex(q => q[0] === nm)]}">■</b> ${nm}</span>`).join("")}</div>` : ""}
   <div class="u-inset u-f13" style="margin-top:8px">🏠 <b>Айлын жишээ:</b> нэг байранд 5 айл амьдардаг гэж бодъё. «Байрны нийт өр» нь 5 айлын өрийн нийлбэр, харин танай айл зөвхөн өөрийнхөө хэсгийг (Засгийн газар = ${fmt(100 * (E["General government"] || 0) / E.Total, 0)}%) төлнө. Гэхдээ бүгд доллараар төлдөг тул нийт өр их байх тусам доллар гадагшилж, төгрөг сулрах дарамт бүгдэд ирнэ.</div>
@@ -4997,7 +5025,11 @@ function renderLoans(L, M, R) {
   const nplAmt = T.v * L.npl / 100;
   const S = AN?.finance?.loans?.indiv_split, S3 = [S?.consumer_bn, S?.realestate_bn, S?.business_bn];   // R24-5: иргэдийн зээлийн 3 бүлэг (тэрбум ₮; байхгүй бол undefined)
   const SP = S3.every(Number.isFinite) ? roundTo(S3.map(v => v / 1000), (S.total_bn ?? S3.reduce((a, b) => a + b, 0)) / 1000, 1) : null;   // R24-5: их наяд, 1 орон — нийлбэр нь хавтангийн тоотой таарахаар
-  const indSub = SP ? `<br>= хэрэглээ ${fmt(SP[0], 1)} + үл хөдлөх (ипотек) ${fmt(SP[1], 1)} + бизнес ${fmt(SP[2], 1)}` : "";   // R24-5: «Иргэд» хавтангийн задаргааны мөр
+  const FN = AN?.finance || {}, onB = FN.mortgage?.onbal_bn;   // R30-3: банкны балансад үлдсэн ипотек (тэрбум ₮)
+  const gR = FN.re_vs_mort_gap ?? FN.mortgage?.re_vs_mort_gap ?? FN.loans?.re_vs_mort_gap, gF = typeof gR === "object" && gR ? (gR.gap_bn ?? gR.bn ?? gR.v) : gR;   // R30-3: өгөгдлийн инженерийн зөрүү (байвал)
+  const reGap = Number.isFinite(+gF) && gF !== null ? +gF : Number.isFinite(onB) && Number.isFinite(S?.realestate_bn) ? S.realestate_bn - onB : null;   // зөрүү, тэрбум ₮ (талбаргүй бол 2 тооноос)
+  const reMo = Number.isFinite(onB) ? ` (банкин дахь ипотек ${fmt(onB / 1000, 1)} үүнд багтана${reGap != null && reGap > 5 ? `; бусад ≈${fmt(reGap / 1000, 2)}` : ""} ⚠)` : "";   // R30-3: ипотек 7.5 нь 7.8-ын дотор
+  const indSub = SP ? `<br>= хэрэглээ ${fmt(SP[0], 1)} + үл хөдлөх хөрөнгийн зээл ${fmt(SP[1], 1)}${reMo} + бизнес ${fmt(SP[2], 1)}` : "";   // R24-5, R30-3: «Иргэд» хавтангийн задаргааны мөр
   const mikV = S?.mortgage_mik_bn ?? M?.mik_bn;                            // R24-5: МИК-д шилжсэн ипотек (тэрбум ₮)
   const mortSub = Number.isFinite(mikV) ? `<br>үүнээс ${fmt(mikV / 1000, 1)} нь МИК-д шилжсэн — банкны зээлд ороогүй` : "";   // R24-5: ипотекийн хавтангийн тэмдэглэл
   const D = {all: root, ind: root.c[0], pri: root.c[1], sec, mort, cons: cons && addNote(cons)};
@@ -5041,9 +5073,9 @@ function depExplain(D) {
       <b>⚠ Түгээмэл андуурал: ${fmt(be, 1)}% бол долларын хүү БИШ, ханшийн өсөлт</b>
       <p style="margin:6px 0">Долларын хадгаламжийн хүү ${fmt(D.fx12, 1)}% хэвээрээ. ${fmt(be, 1)}% гэдэг нь <b>1 долларын үнэ төгрөгөөр</b> хэдэн хувиар нэмэгдэхийг заана.<br>
         Долларын хадгаламжийн өгөөж = <b>хүү ${fmt(D.fx12, 1)}%</b> + <b>ханшийн өсөлт</b></p>
-      <table class="ttb" style="margin:6px 0"><tr><th>1 жилийн дараа 1$ =</th><th class="n">Ханшийн өсөлт</th><th class="n">1 сая ₮ → доллараар</th><th>Аль нь ашигтай</th></tr>
+      <table class="ttb stk" style="margin:6px 0"><tr><th>1 жилийн дараа 1$ =</th><th class="n">Ханшийн өсөлт</th><th class="n">1 сая ₮ → доллараар</th><th>Аль нь ашигтай</th></tr>
         ${[[0, "өөрчлөгдөхгүй"], [fc, "загварын таамаг"], [(fxBE / fx - 1) * 100, "тэнцэх цэг"], [be + 4, ""]].map(([g, n]) => { const r = fx * (1 + g / 100), v = usd1 * r, w = Math.abs(v - tg) < 500 ? "Хоёулаа ижил" : v > tg ? "Доллар" : "Төгрөг";
-          return `<tr${n === "тэнцэх цэг" ? ' style="font-weight:700"' : ""}><td>${fmt(r)}₮${n ? ` <span class="sub">(${n})</span>` : ""}</td><td class="n">${g > 0 ? "+" : ""}${fmt(g, 1)}%</td><td class="n">${fmt(v)}₮</td><td>${w}</td></tr>`; }).join("")}
+          return `<tr${n === "тэнцэх цэг" ? ' style="font-weight:700"' : ""}><td>${fmt(r)}₮${n ? ` <span class="sub">(${n})</span>` : ""}</td><td class="n" data-th="Ханшийн өсөлт">${g > 0 ? "+" : ""}${fmt(g, 1)}%</td><td class="n" data-th="1 сая ₮ → доллараар">${fmt(v)}₮</td><td data-th="Аль нь ашигтай"><b>${w}</b></td></tr>`; }).join("")}
         <tr><td colspan="4" class="sub">Төгрөгийн хадгаламж: 1 сая ₮ → ${fmt(tg)}₮ (ханшаас хамаарахгүй)</td></tr></table>
       <p style="margin:6px 0"><b>Өөр нэг тохиолдол:</b> ханш огт өөрчлөгдөхгүй (0%) бол долларын хүү <b>${fmt(D.mnt12, 1)}%-иас дээш</b> гарсан үед л төгрөгийг гүйцнэ (${fmt(be, 1)}% биш) — учир нь ханш өсөхгүй бол долларын өгөөж зөвхөн хүүнээс бүрдэнэ.</p>
       <p style="margin:6px 0"><b>Товчоор:</b> доллар төгрөгийг гүйцэх 2 зам бий: ① хүү ${fmt(D.fx12, 1)}% хэвээр, доллар <b>${fmt(be, 1)}%-иас илүү</b> үнэтэй болох; ② ханш хэвээр, долларын хүү <b>${fmt(D.mnt12, 1)}%-иас</b> дээш гарах. Бодит байдалд долларын хүү бараг өөрчлөгддөггүй тул ихэвчлэн <b>ханш</b> шийддэг.</p></div></div>`;
@@ -5120,7 +5152,7 @@ function drillRender() {
     ${num ? `<div class="formula" style="margin:12px 0 6px;font-size:12.5px">${esc(n.n)} ${F(n.v)} = ${kk.map((c, i) => `${i ? (c.vr < 0 ? " − " : " + ") : (c.vr < 0 ? "−" : "")}${esc(c.n.length > 34 ? c.n.split(/[,;—(]/)[0].trim() : c.n)} ${F(Math.abs(c.vr)).replace(/ (тэрбум|их наяд|сая) ₮$|^\$| тэрбум$/g, "")}`).join("")}</div>` : (kk.length ? `<div class="sub" style="margin:14px 0 4px">Дотор нь (дарж задлана):</div>` : "")}
     ${kk.length ? `<div>${kk.map((c, i) => `<div class="dr-row ${c.c?.length || c.go || c.reg || c.stop || c.ex || c.rel?.length ? "go" : ""}" data-k="${i}">
         <i style="width:12px;height:12px;border-radius:3px;background:${c.col}"></i>
-        <div><div style="font-size:14px">${c.icon ? c.icon + " " : ""}${esc(c.n)}${c.est ? ` <span class="tag t-sm">тооцоо</span>` : ""}${c.c?.length ? ` <span style="color:var(--acc);font-size:12px">задлах ›</span>` : c.reg ? ` <span style="color:var(--acc);font-size:12px">🏢 задлах ›</span>` : c.go ? ` <span style="font-size:11.5px;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:1px 7px">↗ хэсэг рүү очих</span>` : c.ex || c.rel?.length ? ` <span style="color:var(--acc);font-size:12px">задлах ›</span>${c.stop ? ` <span class="sub" style="font-size:11px">⚠ цааш албан задаргаа алга</span>` : ""}` : c.stop ? ` <span class="sub" style="font-size:11.5px">⚠ цааш албан задаргаа алга ›</span>` : ""}</div>
+        <div><div style="font-size:14px">${c.icon ? c.icon + " " : ""}${esc(c.n)}${c.est ? ` <span class="tag t-sm">тооцоо</span>` : ""}${c.c?.length ? ` <span style="color:var(--acc);font-size:12px">задлах ›</span>` : c.reg ? ` <span style="color:var(--acc);font-size:12px">🏢 задлах ›</span>` : c.go ? ` <span style="font-size:11.5px;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:1px 7px">↗ хэсэг рүү очих</span>` : c.ex || c.rel?.length ? ` <span style="color:var(--acc);font-size:12px">задлах ›</span>${c.stop ? ` <span class="sub u-11">⚠ цааш албан задаргаа алга</span>` : ""}` : c.stop ? ` <span class="sub" style="font-size:11.5px">⚠ цааш албан задаргаа алга ›</span>` : ""}</div>
           ${num ? `<div class="dr-bar"><i style="width:${Math.max(.5, c.sh)}%;background:${c.col}"></i></div>` : ""}${c.note ? `<div class="sub" style="margin-top:4px">${c.note}</div>` : ""}</div>
         <div style="text-align:right;white-space:nowrap"><b>${valTxt(c)}</b>${num ? `<div class="sub">${why(fmt(c.sh, 1) + "%", {t: `«${c.n}» нь «${n.n}»-д эзлэх хувь`, k: "share", cur: c.vr ?? c.v, tot: n.v, base: n.n, F, src: c.src || c.ctx?.src})}${c.yoy != null ? ` · жилд ${why(sgn(c.yoy) + "%", {t: c.n + " — жилийн өөрчлөлт", k: "yoy", cur: c.v, prev: c.pv, pct: c.yoy, per: c.ctx?.per, pper: c.ctx?.pper || "өмнөх жилийн ижил үе", F, src: c.ctx?.src})}` : ""}${c.pt != null && DR.stack.length > 1 ? `<br>нийтийн ${why(fmt(c.pt, 1) + "%", {t: `«${c.n}» нийт дүнд эзлэх хувь`, k: "share", cur: c.v, tot: DR.stack[0].v, base: DR.stack[0].n, F, src: c.ctx?.src})}` : ""}</div>` : c.when ? `<div class="sub">${esc(c.when)}</div>` : ""}</div></div>`).join("")}</div>` : n.stop ? `<div style="margin:12px 0 6px;padding:10px 12px;border:1px solid var(--warn,#d97706);border-left-width:4px;border-radius:10px;font-size:14px;line-height:1.55"><b>⚠ Үүнээс цааш албан задаргаа алга</b><br>${esc(n.stop)}</div>` : (n.v != null ? `<p class="sub">Цаашид задрах дэд ангилал эх сурвалжид байхгүй.</p>` : "")}
     ${n.est ? `<p class="sub" style="margin:4px 0">⚠ Энэ дүн нь <b>тооцоо</b> (албан тоо биш) — тооцсон аргыг дээр бичив.</p>` : ""}
@@ -5504,7 +5536,7 @@ const HOW = {
   "hh-bars": ["Сонгосон оны улсын төсвийн орлого (эсвэл зарлага — дээрх товчоор сонгоно) ангилал бүрээр.",
     "Дээд мөр = ангиллын нэр ба нийтэд эзлэх %. Цэнхэр зураас = тэр хувь. Доод мөр = их наяд ₮, нэг иргэнд сард хэд ногдох, өмнөх оноос хэдэн % өөрчлөгдсөн.",
     "Нэг иргэнд сард = ангиллын жилийн дүн ÷ тухайн оны хүн ам ÷ 12"],   // «нэг өрх» баар
-  "bh-1": ["Улсын нэгдсэн төсвийн бодит гүйцэтгэл — жил бүрийн орлого (ногоон), зарлага (улаан), их наяд ₮, нэрлэсэн үнээр (инфляцийг хасаагүй).",
+  "bh-1": ["Улсын нэгдсэн төсвийн бодит гүйцэтгэл — жил бүрийн орлого (ногоон), зарлага (улаан), их наяд ₮, нэрлэсэн үнээр (инфляцыг хасаагүй).",
     "Он бүрт 2 багана. Улаан нь ногооноос өндөр = тэр жил алдагдалтай. Багана дээр дарвал тухайн оны дэлгэрэнгүй (Ерөнхий сайд, ДНБ өсөлт, инфляц).",
     "Тэнцэл = Орлого − Зарлага (хасах = алдагдал)"],   // 1990 оноос баганан график
   "bh-2": ["Жил бүрийн төсвийн тэнцэл орлогын хэдэн хувьтай тэнцэх вэ.",
@@ -5529,7 +5561,7 @@ const HOW = {
     return ["Хүүхдийн мөнгө, нийт халамж, ажилгүйдэл, тэтгэвэр авагч, энэ оны төрөлтийн сүүлийн албан тоо (ҮСХ).",
       "Хавтан бүр дээр дарвал задаргаа (хөтөлбөр, нас, он, аймаг) гарна.",
       (C.amt_mn && C.n ? `Хүүхдэд сард дунджаар = жилийн нийт хүүхдийн мөнгө ÷ авсан хүүхэд ÷ 12. ${C.year}: ${fmt(C.amt_mn / 1e3, 1)} тэрбум ₮ ÷ ${fmt(C.n)} ÷ 12 ≈ ${fmt(C.per_month)}₮.<br>` : "") +
-      "Халамжийн хувь = нийт халамж ÷ улсын төсвийн нийт зарлага × 100." +
+      "Халамжийн хувь = нийт халамж ÷ нэгдсэн төсвийн нийт зарлага × 100." +   // R30-7: «улсын» → «нэгдсэн»
       (B.est_full ? `<br>Төрөлтийн жилийн тооцоо = оны эхнээс төрсөн × (${B.prev_monthly_sum ? "өмнөх оны 12 сарын нийлбэр" : "өмнөх оны бүтэн жил"} ÷ өмнөх оны мөн үе)${B.prev_monthly_sum && B.ytd_prev ? ` = ${fmt(B.ytd)} × (${fmt(B.prev_monthly_sum)} ÷ ${fmt(B.ytd_prev)}) ≈ ${fmt(B.est_full)}` : ""}.${B.annual_gap ? ` ${B.prev_monthly_sum ? "Сарын мэдээгээр бодсон; " : ""}ҮСХ-ны жилийн албан тоо (${+B.year - 1}: ${fmt(B.prev_annual)}) сарын нийлбэрээс ≈${fmt(B.annual_gap)}-аар их гардаг ⚠.` : ""}` : ""), "ℹ️ Эдгээр хавтанг яаж унших вэ?"]; },   // халамжийн хавтан
   "soc-births": ["Сар бүр бүртгэгдсэн төрөлт (ҮСХ), сүүлийн жилүүд тус бүр нэг шугамаар.",
     "Хэвтээ тэнхлэг = сар (1–12), босоо = тэр сард төрсөн хүүхэд. Хамгийн зузаан улаан шугам = энэ он. Шугам бусдаасаа доогуур явбал өмнөх жилүүдээс цөөн хүүхэд төрж байна. " + TOUCH, ""],   // сарын төрөлт
