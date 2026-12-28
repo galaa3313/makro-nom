@@ -184,5 +184,30 @@ def main():
     print("Мэдээ:", len(items), "· эх:", stat, "· шинэ:", len(new))
 
 
+def probe():
+    """--probe: GitHub-ийн серверээс аль эх уншигдахыг шалгана (тоо, домэйн хэвлэнэ) — шинэ эх нэмэхийн өмнө."""
+    urls = ["https://cabinet.gov.mn/feed", "https://www.cabinet.gov.mn/feed", "https://mof.gov.mn/feed", "https://www.mongolbank.mn/mn/rss",
+            "https://montsame.mn/mn/rss", "https://www.parliament.mn/rss", "https://president.mn/feed", "https://www.1212.mn/mn/rss",
+            "https://legalinfo.mn/mn/rss", "https://mnb.mn/rss"]
+    for u in urls:                                                # шууд RSS-үүд
+        try:
+            r = requests.get(u, headers=UA, timeout=20)
+            n = len(re.findall(rb"<item[ >]", r.content))
+            print("URL", r.status_code, n, u)
+        except Exception as e:
+            print("URL ERR", type(e).__name__, u)
+    for q in ["Засгийн газар", "Монголбанк", "Сангийн яам", "УИХ чуулган", "Ерөнхий сайд", "site:montsame.mn", "site:gov.mn"]:   # Google News
+        try:
+            r = requests.get(f"https://news.google.com/rss/search?q={quote(q)}+when:3d&hl=mn&gl=MN&ceid=MN:mn", headers=UA, timeout=20)
+            root = ET.fromstring(r.content)
+            doms = {}
+            for it in root.iter("item"):
+                s_ = it.find("source"); d_ = urlparse(s_.get("url", "")).netloc if s_ is not None else "?"
+                doms[d_] = doms.get(d_, 0) + 1
+            print("GN", r.status_code, q, sorted(doms.items(), key=lambda x: -x[1])[:12])
+        except Exception as e:
+            print("GN ERR", q, type(e).__name__)
+
+
 if __name__ == "__main__":
-    main()
+    probe() if "--probe" in sys.argv else main()

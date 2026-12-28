@@ -9,6 +9,10 @@ on:
   schedule:
     - cron: "23 */2 * * *"       # 2 цаг тутам (УБ цагаар 08:23, 10:23 …)
   workflow_dispatch:
+    inputs:
+      probe:
+        description: "1 = зөвхөн эх сурвалж шалгах (илгээхгүй)"
+        default: "0"
 
 permissions:
   contents: write                # data/news.json-г commit хийх эрх (бусад workflow-той ижил)
@@ -33,7 +37,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
-        run: python scripts/news_fetch.py || echo "мэдээ татаж чадсангүй"
+        run: |
+          if [ "${{ github.event.inputs.probe }}" = "1" ]; then python scripts/news_fetch.py --probe; exit 0; fi
+          python scripts/news_fetch.py || echo "мэдээ татаж чадсангүй"
       # 2. Хадгалах (бусад workflow зэрэг push хийвэл rebase хийгээд дахин оролдоно)
       - name: Commit
         run: |
