@@ -11,7 +11,7 @@
   • Мөр бүрийг (барилга, тээвэр, газар, хадгаламж, авлага, бусад) тухайн гишүүний бусад онуудтай нь харьцуулна:
     нэг мөрийн утга бусад жилийнхээсээ 300 дахинаас их үсэрвэл ТОМ талын оныг «⚠ нэгж шалгах» гэж тэмдэглэж,
     харьцуулалтад оруулахгүй (≈1000× буюу 300–3000 бол «мянган ₮ / ₮» алдаа байж болзошгүй → value_if_thousand).
-  • Хөрөнгө 30%-иас их буурч, буурлтын 70%+ нь нэг мөрөөс бол drop_reason-д тэр мөрийг бичнэ (баримт, дүгнэлт биш).
+  • Хөрөнгө 30%-иас их буурч, бууралтын 70%+ нь нэг мөрөөс бол drop_reason-д тэр мөрийг бичнэ (баримт, дүгнэлт биш).
   • `python3 scripts/officials_fetch.py --offline` — сүлжээгүйгээр одоо байгаа data/officials.json-ийг дахин тэмдэглэнэ.
   • 50 сая ₮-өөс бага суурьтай өөрчлөлтийн хувийг харуулахгүй; 500%-иас их бол «500%+».
   • Гишүүдийн зургийг татахгүй, хадгалахгүй.
@@ -38,7 +38,7 @@ XAC_SEARCH = "https://xacxom.iaac.mn/api/public/xacxom/search"
 PAUSE = 2.5                                        # хүсэлт хооронд (эелдэг)
 UNIT_GAP, MIN_CMP, MIN_BASE, PCT_CAP = 20, 10_000_000, 50_000_000, 500
 ROW_GAP, ROW_MIN, K_LO, K_HI = 300, 1_000_000_000, 300, 3000   # мөрийн үсрэлт ≥300×, том тал ≥1 тэрбум ₮; 300–3000× = «мянга дахин» муж
-DROP_MIN, DROP_SHARE = 30, 0.70                                  # ≥30% буурсан, нэг мөр буурлтын ≥70%-ийг тайлбарлавал drop_reason
+DROP_MIN, DROP_SHARE = 30, 0.70                                  # ≥30% буурсан, нэг мөр бууралтын ≥70%-ийг тайлбарлавал drop_reason
 PARTS = [("buildings", "Барилга, байр"), ("transport", "Тээврийн хэрэгсэл"), ("land", "Газар"),   # мөрийн түлхүүр → картын нэр (template-тэй ижил)
          ("savings", "Хадгаламж"), ("receivables", "Авлага"), ("other", "Хувьцаа, зөвшөөрөл, бусад")]   # 6 мөр
 LABEL = dict(PARTS)                                              # түлхүүр → монгол нэр
@@ -140,7 +140,7 @@ def flag_texts(bad):
     return out                                                   # картын ⚠ мөрүүд
 
 def drop_reason(prev, cur):
-    """Хөрөнгө ≥30% буурсан бөгөөд нэг мөр буурлтын ≥70%-ийг тайлбарлавал тэр мөрийн баримт."""
+    """Хөрөнгө ≥30% буурсан бөгөөд нэг мөр бууралтын ≥70%-ийг тайлбарлавал тэр мөрийн баримт."""
     if not prev or not cur or prev.get("assets") is None or cur.get("assets") is None or prev["assets"] < MIN_BASE: return None   # суурь алга
     drop = prev["assets"] - cur["assets"]                        # нийт буурсан дүн (₮)
     if drop <= 0 or drop / prev["assets"] * 100 < DROP_MIN: return None   # 30%-иас бага бол тайлбар хэрэггүй
@@ -180,7 +180,7 @@ def annotate(rec, rows):
                income_chg=change(inc(prev), inc(last)) if ok and prev else None,
                chg_base_year=prev["year"] if ok and prev else None,   # ▲▼ аль онтой харьцуулсан
                chg_by_part=chg_by_part(prev, last) if ok and prev else None,   # мөр бүрийн өөрчлөлт (₮)
-               drop_reason=drop_reason(prev, last) if ok and prev else None,   # буурлтын гол мөр
+               drop_reason=drop_reason(prev, last) if ok and prev else None,   # бууралтын гол мөр
                last_unit_suspect=bool(last and last["unit_suspect"]),   # картын гол тоо (сүүлийн он) ⚠ эсэх
                flags=flag_texts(bad))                            # картын ⚠ тайлбар (мөрөөр нэгтгэсэн)
     return rec
@@ -192,7 +192,7 @@ def drop_pattern(members):
         d = m.get("drop_reason")
         if d: c[(d["year"], d["row"])] = c.get((d["year"], d["row"]), 0) + 1   # тоолно
     return [{"year": y, "row": k, "label": LABEL[k], "n_members": v,   # баримт: хэдэн гишүүн
-             "note": f"{y} онд {v} гишүүний хөрөнгийн буурлтын 70%+ нь «{LABEL[k]}» мөрөөс. Олон гишүүнд нэгэн зэрэг давтагдсан тул мэдүүлгийн маягт/бүртгэлийн аргын өөрчлөлттэй холбоотой байж болзошгүй — АТГ-аас шалгаагүй, дүгнэлт биш."}
+             "note": f"{y} онд {v} гишүүний хөрөнгийн бууралтын 70%+ нь «{LABEL[k]}» мөрөөс. Олон гишүүнд нэгэн зэрэг давтагдсан тул мэдүүлгийн маягт/бүртгэлийн аргын өөрчлөлттэй холбоотой байж болзошгүй — АТГ-аас шалгаагүй, дүгнэлт биш."}
             for (y, k), v in sorted(c.items()) if v >= 5]          # 5+ гишүүнд давтагдвал л
 
 def save(obj):

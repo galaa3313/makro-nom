@@ -786,7 +786,7 @@
 <section class="pane" id="pane-mps"><main>
   <h2>🏛 УИХ-ын гишүүдийн хөрөнгө, орлого</h2>
   <p class="sub" id="mp-sub"></p>
-  <div id="mp-pat"></div>                                                   <!-- олон гишүүнд давтагдсан буурлтын хэв маяг (MPS.drop_pattern, JS бөглөнө) -->
+  <div id="mp-pat"></div>                                                   <!-- олон гишүүнд давтагдсан бууралтын хэв маяг (MPS.drop_pattern, JS бөглөнө) -->
   <div class="card" style="border-left:4px solid #c79a1c;font-size:14px">⚖️ <b>Мэдүүлэг бол буруутгал биш.</b> Тоо бүр гишүүний өөрөө Авлигатай тэмцэх газрын ХАСХОМ системд гаргасан албан мэдүүлгээс. Өөрчлөлтийн шалтгааныг (өв залгамжлал, худалдаа, цалин г.м.) эх мэдүүлгээс шалгана уу. Сум ▲▼ нь тоог л заана, үнэлгээ биш.</div>
   <input id="mp-q" placeholder="Нэр, тойргоор хайх… (жишээ: Баянгол, Ганбаатар)" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin:6px 0">
   <div class="sortbar" id="mp-party"></div>
@@ -1048,6 +1048,14 @@ const PAGES = /*PAGES*/"";             // GitHub Pages хаяг    // номын
 const $ = id => document.getElementById(id);                              // элемент авах
 const col = name => ROWS.map(r => r[COLS.indexOf(name)]);                 // нэг багана авах
 const fmt = (v, d = 0) => v == null ? "—" : v.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}).replace(/^-(0(\.0+)?)$/, "$1").replace(/^-/, "−"); // тоо форматлах; «-0», «-0.0»-г «0» болгоно (B12); хасах тэмдгийг жинхэнэ «−» (U+2212) болгоно
+// R33-2: гол дүгнэлтийн мөрөнд шатахууны суурийн урт өгүүлбэр (inflation.fuel_basis_text) байвал харагдах текстээс хасаад эвхэгддэг хэсэгт хийнэ
+function topLi(x) {                                                       // x = advice_top-ийн нэг мөр → <li> HTML
+  const I = (typeof AN !== "undefined" && AN?.inflation) || {}, fb = I.fuel_basis_text;   // инфляцын өгөгдөл ба шатахууны тайлбар өгүүлбэр
+  if (!fb || !String(x).includes(fb)) return `<li>${esc(x)}</li>`;       // тайлбар агуулаагүй мөрийг хэвээр харуулна
+  const main = String(x).replace(fb, "").trim();                          // үндсэн текст (урт өгүүлбэргүй)
+  const lbl = I.fuel_part != null ? `Шатахуун ${fmt(I.fuel_part, 1)} хаанаас вэ? ▾` : "Шатахууны нөлөө хаанаас вэ? ▾";   // гарчиг өгөгдлийн тоогоор (fuel_part)
+  return `<li>${esc(main)}<details class="sub"><summary>${lbl}</summary>${esc(fb)}</details></li>`;   // эвхэгддэг тайлбар (details.sub анги)
+}
 // Графикийн доорх «ℹ️ яаж унших вэ?» тайлбар: юу харуулж байна + яаж унших + томьёо (хаалттай эхэлнэ)
 function how(what, read, formula, key, title) {                           // what/read/formula = HTML мөр, key = давхардлаас сэргийлэх тэмдэг
   const k = key ? ` data-how="${key}"` : "";                              // анкорын тэмдэг (сонголттой)
@@ -1811,7 +1819,7 @@ const MNM = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 function renderAdvice(f = "all") {
   if (!AN?.advice) return;
   $("adv-sub").textContent = `Дүгнэлт тооцсон: ${fmtUpd(AN.updated)} · өгөгдөл ${MODEL.as_of} хүртэл · бүх тоо өгөгдөл шинэчлэгдэх бүрт автоматаар дахин тооцогдоно`;
-  $("adv-top").innerHTML = AN.advice_top.map(x => `<li>${esc(x)}</li>`).join("");
+  $("adv-top").innerHTML = AN.advice_top.map(topLi).join("");   // R33-2: шатахууны суурийн тайлбарыг эвхэгддэг болгож харуулна
   if ($("adv-top-n")) $("adv-top-n").textContent = ` (${AN.advice_top.length})`;   // R5: гарчгийн тоо = жагсаалтын бодит тоо («5» гэж хатуу бичихгүй)
   // Салбарын шүүлтүүр товчнууд
   $("adv-filter").innerHTML = `<button class="btn ${f === "all" ? "pri" : ""}" onclick="renderAdvice('all')">Бүх салбар</button>` +
@@ -2975,7 +2983,7 @@ function renderFuel() {
     <div class="box" style="font-size:13.5px" id="fc-box"></div>
     <details class="box" style="font-size:13.5px"><summary><b>Засгийн газар бензиний үнийг барьж, дизелийг яагаад бага барьдаг вэ?</b></summary>
       <p><b>АИ-92</b> = Засгийн газар ОХУ-ын «Роснефть»-тэй хилийн үнийг гэрээгээр тохиролцож (жишээ нь 705 $/т), импортлогчдод үнээ барихыг шаарддаг → иргэдийн машин, таксины зардал, инфляцад шууд нөлөөлдөг тул улс төрийн хувьд хамгийн мэдрэмтгий.</p>
-      <p><b>Дизель</b> = голчлон уул уурхай, ачаа тээвэр, хөдөө аж ахуйн компаниуд хэрэглэдэг. Үнийг өртгөөс доош барьвал (1) импортлогч алдагдал хүлээж оруулах сонирхолгүй болж <b>хомсдол</b> үүсэх эрсдэлтэй (2026 оны 8–9-р сард эрэлт 2–3 дахин өсөж, вагоны эргэлт удааширч дараалал үүссэн), (2) том уул уурхайн компанийг улсын мөнгөөр татаас өгсөнтэй адил болно. Тиймээс дизель <b>ихэвчлэн</b> хилийн үнийг дагаж хөдөлж, Засгийн газар зөвхөн татвар (онцгой, гааль) түр хасах, ОХУ-тай хэлэлцэх, хил үнэ буурахад үнийг бууруулахыг шаардах замаар зохицуулдаг.${dzBelowTxt()}</p>
+      <p><b>Дизель</b> = голчлон уул уурхай, ачаа тээвэр, хөдөө аж ахуйн компаниуд хэрэглэдэг. Үнийг өртгөөс доош барьвал (1) импортлогч алдагдал хүлээж оруулах сонирхолгүй болж <b>хомсдол</b> үүсэх эрсдэлтэй (2026 оны 8–9-р сард эрэлт 2–3 дахин өсөж, вагоны эргэлт удааширч дараалал үүссэн), (2) том уул уурхайн компанийг улсын мөнгөөр татаас өгсөнтэй адил болно. Тиймээс дизель <b>ихэвчлэн</b> хилийн үнийг дагаж хөдөлж, Засгийн газар зөвхөн татвар (онцгой, гааль) түр хасах, ОХУ-тай хэлэлцэх, хилийн үнэ буурахад үнийг бууруулахыг шаардах замаар зохицуулдаг.${dzBelowTxt()}</p>
       <p><b>Томьёо:</b> Үнэ барих зардал = (өртгийн үнэ − барьсан үнэ) × борлуулсан литр → энэ алдагдлыг импортлогч эсвэл төсөв (татвар хасах) үүрнэ.</p></details>`;
   renderFuelSt();                                                                  // ШТС-ын төрлөөрх үнэ
   renderFuelCpi();                                                                 // дизель ба бензины инфляцын нөлөө
@@ -3020,8 +3028,10 @@ function renderPolicy() {
     <div class="pbar"><span>■ Хэвээр</span><div class="tr"><i style="width:${p.p_hold}%;background:var(--mut)"></i></div><b>${fmt(PR3[1], 0)}%</b></div>
     <div class="pbar"><span>▼ Бууруулсан</span><div class="tr"><i style="width:${p.p_down}%;background:var(--good)"></i></div><b>${fmt(PR3[2], 0)}%</b></div>
     <p class="fnote">Хувийг бүхэл тоо болгон бүхэлтгэсэн тул нийлбэр нь 100% биш байж болно${PRS !== 100 ? ` (энд ${fmt(PRS, 0)}%)` : ""}. Энэ нь өнгөрсөн ${p.similar_months} сарын түүх — энэ удаагийн шийдвэрийн таамаг биш.${heldOn ? ` Монголбанк ${esc(setOn)}-наас хойш хүүг ${fmt(p.current, 2)}%-д хэвээр барьж байна.` : ""}</p>
-    <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> Хамгийн магадлалтай нь хүүг <b>өсгөх</b> (${fmt(p.p_up, 0)}%). Өссөн тохиолдолд дунджаар <b>+${fmt(p.avg_up, 1)} пп</b>
-      → ${fmt(p.current + (p.avg_up || 0), 1)}% орчим. Ханш огцом сулрах (&gt;4,000₮) үед өсгөх магадлал улам нэмэгдэнэ.</div>` : ""}`;
+    <div class="box" style="font-size:13.5px"><b>Дүгнэлт:</b> ${p.exp != null ? `${esc(p.horizon || "6 сарын дараа")} хүлээгдэх <b>≈${fmt(p.exp, 1)}%</b> (магадлалаар жигнэсэн).${p.if_up != null ? ` Хэрэв өсгөвөл ≈${fmt(p.if_up, 1)}%` : ""}${p.if_down != null ? `, бууруулбал ≈${fmt(p.if_down, 1)}%` : ""}.` : `Хамгийн магадлалтай нь хүүг <b>өсгөх</b> (${fmt(p.p_up, 0)}%).`}   <!-- R33-3: хүлээгдэх хүү = өгөгдлийн exp (өсгөх, бууруулах хоёуланг жигнэсэн), хувилбар if_up / if_down; exp алга бол хуучин өгүүлбэр -->
+      ${p.exp_formula ? `<div class="formula">${esc(p.exp_formula)} <span class="sub">(өсгөх ${fmt(p.p_up, 0)}% · хэвээр ${fmt(p.p_hold, 0)}% · бууруулах ${fmt(p.p_down, 0)}%)</span></div>` : ""}   <!-- R33-3: томьёо өгөгдлөөс (exp_formula), магадлалуудтай -->
+      ${p.last_decision ? `Монголбанк ${esc(p.last_decision.date)}-нд ${fmt(p.last_decision.rate, 1)}%-д ${p.last_decision.kept ? "хэвээр үлдээсэн" : "өөрчилсөн"}${p.last_decision_src ? ` (<a href="${esc(p.last_decision_src)}" target="_blank" rel="noopener">Монголбанкны мэдэгдэл ↗</a>)` : ""}.` : ""}   <!-- R33-3: сүүлийн шийдвэр ба албан эх сурвалжийн холбоос -->
+      Ханш огцом сулрах (&gt;4,000₮) үед өсгөх магадлал улам нэмэгдэнэ.</div>` : ""}`;   // хуучин анхааруулга хэвээр
   const L = AN.loan_rates, r1 = x => Math.round(x * 10) / 10;             // R27-3: 1 оронтой бүхэлтгэл (харагдах тоогоор нэмэхэд таарна)
   const LR = r1(AN.finance?.loan_rate?.mnt_new ?? L?.mnt ?? NaN), PC = r1(p.current);   // R27-3: картад харагдах зээлийн хүү ба бодлогын хүү
   const SPn = r1(LR - PC), UP = p.avg_up != null ? r1(p.avg_up) : null;    // R27-3: одоогийн зөрүү = зээлийн хүү − бодлогын хүү; өсөлтийн дундаж (байхгүй бол null)
@@ -4009,7 +4019,7 @@ let MP_P = "", MP_S = "assets", MP_D = -1, MP_N = 20;   // MP_N = хэдэн г�
 const PCOL = {"Монгол Ардын нам": "#d64545", "Ардчилсан нам": "#2a78d6", "Хүн нам": "#8a5cc2", "Иргэний зориг ногоон нам": "#2e9e5b", "Үндэсний эвсэл": "#c79a1c"};   // намын өнгө
 const mpAmt = v => { if (v == null) return "—"; if (v === 0) return "0 ₮"; const a = Math.abs(v), sg = v < 0 ? "−" : "";   // ₮ → уншигдах (хасах тоонд ч)
   return sg + (a >= 1e12 ? fmt(a / 1e12, 2) + " их наяд ₮" : a >= 1e9 ? fmt(a / 1e9, 2) + " тэрбум ₮" : a >= 1e6 ? fmt(a / 1e6, 1) + " сая ₮" : fmt(a, 0) + "₮"); };
-const chg = v => v == null ? "" : ` <span style="color:var(--mut);font-size:12px;font-weight:600">${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}</span>`;   // саармаг өнгө: зөвхөн чиглэл (дүгнэлт биш — картын тайлбартай нийцнэ)
+const chg = v => v == null ? "" : ` <span style="color:var(--mut);font-size:12px;font-weight:600">${Math.abs(v) < 0.5 ? "≈0%" : `${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}`}</span>`;   // саармаг өнгө: зөвхөн чиглэл (дүгнэлт биш — картын тайлбартай нийцнэ); R33-10: |өөрчлөлт| < 0.5 бол «▲0%» биш «≈0%»
 const mpLoans = m => (m.years || []).at(-1)?.loans ?? null;                        // сүүлийн оны зээл
 const MP_KEYS = [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Хөрөнгийн өөрчлөлт"], ["loans", "Зээл"], ["name", "Нэр"]];
 function renderMps() {
@@ -4046,7 +4056,7 @@ function renderMps() {
       <div class="meta">${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) : "намын жагсаалт"}${m.last_year ? " · " + m.last_year + " оны мэдүүлэг" : " · мэдүүлэг олдсонгүй"}${o ? " · ⚠ нэгж шалгах" : ""}</div>
       <div class="nums"><div><div class="k">Хөрөнгө</div><div class="v">${o ? "— ⚠ шалгах" : mpAmt(m.assets) + chg(m.assets_chg)}</div>${o && (m.years || []).at(-1)?.value_if_thousand != null ? `<div class="sub u-sm">сэжигтэй мөрийг мянгад хуваавал ≈ ${mpAmt(m.years.at(-1).value_if_thousand)}</div>` : ""}<div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.assets || 0) / mxA * 100)}%"></i></div></div>   <!-- сэжигтэй гол дүнгийн оронд «— ⚠ шалгах» + мянгад хуваасан ойролцоо -->
         <div><div class="k">Орлого (гэр бүлийн хамт)</div><div class="v">${mpAmt(m.income)}${chg(m.income_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.income || 0) / mxI * 100)}%"></i></div></div></div>
-      ${m.drop_reason ? `<div class="sub u-sm">Буурлтын гол нь: «${esc(m.drop_reason.label)}» ${mpAmt(m.drop_reason.from)} → ${mpAmt(m.drop_reason.to)} (${m.drop_reason.prev_year}→${m.drop_reason.year})</div>` : ""}   <!-- хөрөнгө буурсан бол аль мөрөөс голлон буурсныг (drop_reason) -->
+      ${m.drop_reason ? `<div class="sub u-sm">Бууралтын гол нь: «${esc(m.drop_reason.label)}» ${mpAmt(m.drop_reason.from)} → ${mpAmt(m.drop_reason.to)} (${m.drop_reason.prev_year}→${m.drop_reason.year})</div>` : ""}   <!-- хөрөнгө буурсан бол аль мөрөөс голлон буурсныг (drop_reason) -->
       <button class="pl" type="button" data-mpd="${m.id}" style="cursor:pointer;background:var(--card);font:inherit;font-size:12px">📋 Дэлгэрэнгүй профайл</button> <a class="pl" href="${safeHref(m.profile)}" target="_blank" rel="noopener">👤 Зураг — parliament.mn ↗</a></div>
       <details><summary>Он бүрээр, эх сурвалж</summary>
         ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}
@@ -4279,7 +4289,7 @@ function renderHome() {
     <p class="sub">${P[0].thr.slice(0, 4).map(t => `${P[0].months} сард ${n(t.x, 0)}₮-өөс дээш гарах: <b>${n(t.p_above, 0)}%</b>`).join(" · ")}</p>
     <p class="sub">Загвар: ${FXF.length ? `${FXF.length} хүчин зүйл (${FXF.map(f => esc(f.name).toLowerCase()).join(", ")}) + ердийн чиг` : "түүхэн хамаарал"} + магадлалын тархалт. Таамаг баталгаа биш — шийдвэрийн хэрэгсэл. <a href="#" data-go="dash">Загварыг дэлгэрэнгүй ↗</a> · <a href="#" data-go="prob">Магадлал ↗</a></p>` : "";
   $("home-fc").querySelectorAll("[data-go]").forEach(e => e.onclick = ev => { ev.preventDefault(); goTab(e.dataset.go); });
-  if (AN?.advice_top) $("home-top").innerHTML = `<b>🎯 Өнөөдрийн гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ol><p class="sub">${MB_INFL}</p><a href="#" class="sub" data-go="adv">Айл өрх, бизнес, хөрөнгө оруулагчдад өгөх зөвлөмж ↗</a>`;   // R28-2: гол дүгнэлтийн доор Монголбанкны албан инфляцын таамаг
+  if (AN?.advice_top) $("home-top").innerHTML = `<b>🎯 Өнөөдрийн гол дүгнэлт</b><ol class="top5" style="margin:6px 0 4px">${AN.advice_top.slice(0, 3).map(topLi).join("")}</ol><p class="sub">${MB_INFL}</p><a href="#" class="sub" data-go="adv">Айл өрх, бизнес, хөрөнгө оруулагчдад өгөх зөвлөмж ↗</a>`;   // R28-2: гол дүгнэлтийн доор Монголбанкны албан инфляцын таамаг; R33-2: topLi — шатахууны тайлбар эвхэгддэг
   $("home-top").querySelectorAll("[data-go]").forEach(e => e.onclick = ev => { ev.preventDefault(); goTab(e.dataset.go); });
   const H = [["econ", "📈 Эдийн засаг", "Ханш, үнэ, инфляц, мөнгө, зээл, хүн ам, өгөгдөл судлаач", "dash"],
     ["gov", "🏛 Төр, ил тод", `2027 төсөв, Шилэн данс (2026 онд ${fmt(SUPTOP?.n || 12386)} нийлүүлэгч төлбөр авсан), УИХ гишүүдийн хөрөнгө, ирц, хар жагсаалт`, "state"],
@@ -4461,6 +4471,7 @@ function simPendMo(P) {                                                    // б
 }
 function simPendTxt() {                                                    // §1-ийн тайлбар мөр: нийт, хүнс, тээврийн пп
   const P = simPend(); if (!P) return "";                                  // өгөгдөлгүй бол хоосон
+  const I0 = AN?.inflation || {};                                         // R33-2: Нүүрний шатахууны задаргаа (болсон / үлдсэн пп)
   const M = simPendMo(P), w = P.mix_w ?? FP()?.mix_w ?? 0.71;              // сарууд; дизелийн жин
   const pp = v => Number.isFinite(v) ? sgn(v, 1) : null;                          // пп-г тэмдэгтэй бичнэ
   const parts = [["хүнс", P.food_pp], ["тээвэр", P.transport_pp]].filter(([, v]) => pp(v) != null).map(([n, v]) => `${n} ${pp(v)}`);   // бүлэг бүрийн пп
@@ -4468,7 +4479,7 @@ function simPendTxt() {                                                    // §
   const note = `${P.base_month ? esc(P.base_month) + " сарын дундаж үнээс" : "ХҮИ-д орсон үнээс"} ${P.price_date ? esc(P.price_date) + "-ны" : "одоогийн"} үнэ хүртэлх өөрчлөлт: ${src || "—"}.` +   // юуг харьцуулсан
     (Number.isFinite(P.idx_pct) ? `<div class="wf">Шатахууны индекс = ${fmt(w, 2)} × дизель + ${fmt(1 - w, 2)} × АИ-92 = <b>${sgn(P.idx_pct, 1)}%</b><br>Нийт инфляцад ≈ ${Number.isFinite(P.b_total) ? fmt(P.b_total, 3) : "β"} × (${sgn(P.idx_pct, 1)}) = <b>${sgn(P.total_pp, 1)} пп</b></div>` : "") +   // томьёо
     (P.note ? `<div class="u-sm">${esc(P.note)}</div>` : "");               // өгөгдлийн тайлбар
-  return `<p class="sub">📉 ${M.cut}-р сарын бууралтын нөлөө (аль хэдийн болсон, ХҮИ-д ${M.cpi}-р сард орно): нийт ${why("≈" + sgn(P.total_pp, 1) + " пп", {k: "rel", t: `${M.cut}-р сарын шатахууны бууралт — инфляцад`, note, src: "Сайтын тооцоо: ҮСХ-ны шатахууны үнэ, ХҮИ"})}${parts.length ? ", " + parts.join(", ") : ""}${src ? ` (${src})` : ""}. Доорх хувилбар энэ бууралтаас <b>нэмэлт</b> өөрчлөлтийг тооцно.</p>`;   // нэг мөр
+  return `<p class="sub">📉 ${M.cut}-р сарын бууралтын нөлөө (аль хэдийн болсон, ХҮИ-д ${M.cpi}-р сард орно): нийт ${why("≈" + sgn(P.total_pp, 1) + " пп", {k: "rel", t: `${M.cut}-р сарын шатахууны бууралт — инфляцад`, note, src: "Сайтын тооцоо: ҮСХ-ны шатахууны үнэ, ХҮИ"})}${parts.length ? ", " + parts.join(", ") : ""}${src ? ` (${src})` : ""}${Number.isFinite(I0.fuel_done_pp) && Number.isFinite(I0.fuel_rest_pp) ? ` (Нүүрний «шатахуун ${fmt(I0.fuel_part ?? (I0.fuel_done_pp + I0.fuel_rest_pp), 1)}»-ийн ≈${fmt(I0.fuel_done_pp, 1)} нь аль хэдийн болсон; үлдсэн ≈${fmt(I0.fuel_rest_pp, 1)} нь цааш)` : ""}. Доорх хувилбар энэ бууралтаас <b>нэмэлт</b> өөрчлөлтийг тооцно.</p>`;   // нэг мөр; R33-2: Нүүрний −2.9-тэй холбосон тайлбар (fuel_done_pp / fuel_rest_pp)
 }
 function simD() {                                                          // оролтоос Δ%-ийг уншина
   const B = simBase(), ai = +$("sim-ai").value, dz = +$("sim-dz").value, fx = parseFloat($("sim-fx").value);   // оруулсан утгууд

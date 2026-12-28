@@ -3670,6 +3670,61 @@ def evsrc_check(store):                                                        #
         add("WARN", chk, f"нийт {len(bad)}/{len(L)} үйл явдал эх сурвалжгүй")  # хураангуй WARN
 
 
+# ---------- 58. «хүлээгдэх N%» бодлогын хүү табуудад нэг утгатай, «өсгөвөл» хувилбартай ----------
+EXP_PANES = ("home", "prob", "adv")                                            # Нүүр, Магадлал, Зөвлөмж табууд
+EXP_JS = "p=>{const e=document.getElementById('pane-'+p);return e?(e.textContent||''):null}"   # pane-ийн бүх текст (хаалттай details орно); pane алга → null
+EXP_RE = re.compile(r"хүлээгдэх(?:\s+[А-Яа-яӨөҮүЁё\-]+){0,3}\s*[≈~]?\s*(\d+(?:[.,]\d+)?)\s?%")   # «хүлээгдэх 13.7%», «хүлээгдэх бодлогын хүү 13.7%»
+ALT_RE = re.compile(r"өсгөвөл|өссөн\s+тохиолдолд")                            # өөр хувилбарын («өсгөвөл» / «өссөн тохиолдолд») үг
+ALT_NUM_RE = re.compile(r"(?:өсгөвөл|өссөн\s+тохиолдолд)[^%]{0,60}?(\d+(?:[.,]\d+)?)\s?%")   # хувилбарын дараах эхний хувь (тайланд харуулна)
+
+
+async def worker_exprate(browser, tabs, store):                                # 58: Нүүр, Магадлал, Зөвлөмж табын текст
+    """58. home / prob / adv табыг ээлжлэн нээж pane-ийн текстийг store['exr']-д хадгална (pane нээгдээгүй бол store['exr_err'])."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    out, errs = {}, []                                                         # pane → текст, алдааны жагсаалт
+    try:
+        for p in EXP_PANES:                                                    # таб бүр
+            g = next((g for q, g in tabs if q == p), None)                     # тухайн табын бүлэг
+            if not await goto_tab(page, p, g):                                 # таб нээгдсэнгүй
+                errs.append(f"pane-{p} нээгдсэнгүй"); continue                 # алдааг тэмдэглээд дараагийнх
+            await page.wait_for_timeout(400)                                   # өгөгдөл зурагдахыг хүлээнэ
+            t = await asyncio.wait_for(page.evaluate(EXP_JS, p), 5)            # pane-ийн текст
+            if t is None:                                                      # pane элемент алга
+                errs.append(f"pane-{p} элемент алга"); continue                # алдаа
+            out[p] = re.sub(r"\s+", " ", t)                                    # зайг нэгтгэж хадгална
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        errs.append(f"{type(e).__name__}: {str(e)[:100]}")                     # алдааг хадгална
+    finally:                                                                   # үргэлж
+        store["exr"], store["exr_err"] = out, errs                             # үр дүн хадгална
+        await ctx.close()                                                      # context хаана
+
+
+def exprate_check(store):                                                      # 58-р шалгалт
+    """58. «хүлээгдэх N%» тоо home/prob/adv табуудад өөр өөр бол WARN; Нүүрэнд «хүлээгдэх» байгаа ч «өсгөвөл»/«өссөн тохиолдолд» хувилбар хаана ч алга бол WARN; текст алга бол WARN; бусад үед PASS."""
+    chk = "58.exprate"                                                         # шалгалтын нэр
+    T, errs = store.get("exr") or {}, store.get("exr_err") or []               # pane текстүүд, алдаа
+    if not T:                                                                  # нэг ч pane уншигдсангүй
+        add("WARN", chk, f"Нүүр/Магадлал/Зөвлөмж табын текст уншигдсангүй ({'; '.join(errs) or 'хоосон'}) — шалгаж чадсангүй"); return   # WARN
+    if errs:                                                                   # зарим pane уншигдаагүй
+        add("WARN", chk, "зарим таб уншигдсангүй: " + "; ".join(errs))       # WARN (үлдсэнийг шалгана)
+    norm = lambda x: float(x.replace(",", "."))                                # «13,7» → 13.7
+    exp = {p: sorted({norm(m) for m in EXP_RE.findall(t)}) for p, t in T.items()}   # pane → «хүлээгдэх» тоонууд
+    alt = {p: ALT_NUM_RE.findall(t) for p, t in T.items()}                     # pane → «өсгөвөл» тоонууд (тайланд)
+    has_alt = any(ALT_RE.search(t) for t in T.values())                        # хувилбар аль нэг табд байгаа эсэх
+    allv = sorted({v for L in exp.values() for v in L})                        # бүх ялгаатай «хүлээгдэх» утга
+    show = "; ".join(f"{p}: {', '.join(f'{v:g}%' for v in L) or '—'}" for p, L in exp.items())   # «home: 13.7%; prob: —» тайлбар
+    if not allv:                                                               # «хүлээгдэх N%» хаана ч алга
+        add("WARN", chk, f"«хүлээгдэх N%» бодлогын хүүгийн тоо Нүүр/Магадлал/Зөвлөмж табд олдсонгүй — текст өөрчлөгдсөн эсэхийг шалга"); return   # WARN
+    bad = False                                                                # WARN гарсан эсэх
+    if len(allv) > 1:                                                          # ижил шошго, өөр тоо
+        add("WARN", chk, f"«хүлээгдэх» бодлогын хүү табуудад өөр өөр: {show} — нэг утга (data/analysis.json) ашиглах"); bad = True   # WARN
+    if exp.get("home") and not has_alt:                                        # Нүүрэнд «хүлээгдэх» байгаа ч хувилбаргүй
+        add("WARN", chk, f"Нүүрэнд «хүлээгдэх {exp['home'][0]:g}%» байгаа ч «өсгөвөл» / «өссөн тохиолдолд» хувилбар Нүүр/Магадлал/Зөвлөмжийн аль ч табд алга — «хүү өсгөвөл → N%» хувилбар нэмэх"); bad = True   # WARN
+    if not bad:                                                                # бүгд OK
+        alts = "; ".join(f"{p}: {', '.join(v + '%' for v in L)}" for p, L in alt.items() if L) or "тоогүй"   # хувилбарын тоонууд
+        add("PASS", chk, f"«хүлээгдэх» нэг утгатай ({allv[0]:g}%; {show}); «өсгөвөл» хувилбар байна ({alts})")   # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -4145,6 +4200,7 @@ async def main():
             worker_subsidy(browser, tabs, store),                            # 55: Татаасын ангиллын нийлбэр ↔ нийт
             worker_pbzero(browser, tabs, store),                             # 56: Магадлалын хугацаа бүрт яг 0%/100%, «0 удаа»
             worker_evsrc(browser, tabs, store),                              # 57: үйл явдлын мөр эх сурвалжтай эсэх
+            worker_exprate(browser, tabs, store),                            # 58: «хүлээгдэх N%» табуудад нэг утга, «өсгөвөл» хувилбар
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -4216,6 +4272,7 @@ async def main():
     subsidy_check(store)                                                     # 55-р шалгалт: татаасын ангиллын нийлбэр = нийт
     pbzero_check(store)                                                      # 56-р шалгалт: магадлал «<1%»/«>99%» байх (0%/100% биш)
     evsrc_check(store)                                                       # 57-р шалгалт: үйл явдал эх сурвалжгүй, ⚠-гүй
+    exprate_check(store)                                                     # 58-р шалгалт: «хүлээгдэх» хүү нэг утгатай, хувилбартай
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
