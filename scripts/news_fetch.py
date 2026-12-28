@@ -69,6 +69,14 @@ def clean(s):
     return re.sub(r"\s+", " ", s).strip()                         # зай шахна
 
 
+def good_title(t):
+    """Мэдээний гарчиг мөн эсэх: ≥4 үг, кирилл үсэг давамгай, каталог/хайлтын хуудас биш."""
+    words = t.split()                                             # үгс
+    cyr = len(re.findall(r"[А-Яа-яӨөҮүЁё]", t)) / max(len(t), 1)   # кирилл үсгийн хувь
+    junk = re.search(r"MARC|View|Search|Нүүр хуудас|Home page|Login|Нэвтрэх", t, re.I)   # мэдээ биш хуудас
+    return len(words) >= 4 and cyr > 0.4 and not junk
+
+
 def parse_rss(xml, src, dom, via_google=False):
     """RSS-ээс мэдээний жагсаалт гаргана; Google News бол зөвхөн тухайн албан домэйны мэдээг үлдээнэ."""
     out = []
@@ -91,6 +99,8 @@ def parse_rss(xml, src, dom, via_google=False):
             continue
         if not title or not link or d < NOW - timedelta(days=30):  # хоосон эсвэл 30 хоногоос хуучин → алгасна
             continue
+        if not good_title(title):                                 # «MARC View» шиг мэдээ биш хуудсыг алгасна
+            continue
         desc = clean(it.findtext("description"))[:400]            # товч тайлбар
         nid = hashlib.sha1((dom + "|" + title.lower()).encode()).hexdigest()[:12]   # давхардлыг илрүүлэх ID (гарчгаар)
         out.append({"id": nid, "title": title, "link": link, "src": src, "dom": dom, "date": d.isoformat(timespec="minutes"),
@@ -100,12 +110,16 @@ def parse_rss(xml, src, dom, via_google=False):
 
 def fetch_source(src, dom, feed):
     """Нэг эх сурвалжаас мэдээ татна (шууд RSS, эсвэл Google News site:домэйн)."""
-    try:
-        if feed:                                                  # шууд RSS
+    if feed:                                                      # 1) шууд RSS (гадаадын IP-г хаадаг бол алдаа өгнө)
+        try:
             r = requests.get(feed, headers=UA, timeout=30)
-            if r.ok:
-                return parse_rss(r.content, src, dom)
-        url = f"https://news.google.com/rss/search?q={quote('site:' + dom)}+when:7d&hl=mn&gl=MN&ceid=MN:mn"   # сүүлийн 7 хоног
+            L = parse_rss(r.content, src, dom) if r.ok else []
+            if L:
+                return L
+        except Exception as e:
+            print("⚠", src, "шууд RSS:", type(e).__name__, "→ Google News-ээр", file=sys.stderr)
+    try:                                                          # 2) Google News: зөвхөн тухайн албан домэйны мэдээ
+        url = f"https://news.google.com/rss/search?q={quote('site:' + dom)}+when:14d&hl=mn&gl=MN&ceid=MN:mn"   # сүүлийн 14 хоног
         r = requests.get(url, headers=UA, timeout=30)
         return parse_rss(r.content, src, dom, via_google=True) if r.ok else []
     except Exception as e:                                        # нэг эх алдаатай бол бусдыг үргэлжлүүлнэ

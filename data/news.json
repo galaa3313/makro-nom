@@ -126,16 +126,6 @@
 "note": "Нөлөөллийн хүрээ = гарчиг, тайлбар дахь түлхүүр үгийн автомат ангилал (дүгнэлт, үнэлгээ биш).",
 "items": [
 {
-"id": "134ebbf30ab1",
-"title": "MARC View",
-"link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOT194NUFYUEEyWlpkdTUtdzlTWVRTekdmREN5Q19BUFh1QnMwV1lDVzRsN3ZsbFRYUTJqQ293TzBwUnRSMFE5ejQ4ZmhROE50dWNUYy1xS09UWG41WGFVVHZMU0JJZThuV2hsRW1LcV83dkw0bVV4Qm5wOUQ1WTBPOVF4b1FLZDF3c0E?oc=5",
-"src": "УИХ",
-"dom": "parliament.mn",
-"date": "2026-12-26T23:36+08:00",
-"areas": [],
-"desc": ""
-},
-{
 "id": "f73ad712c626",
 "title": "МОНГОЛ УЛСЫН ШАДАР САЙД, УЛСЫН ОНЦГОЙ КОМИССЫН ДАРГА Н.НОМТОЙБАЯР ӨВӨЛЖИЛТ ХҮНДРЭХ ЭРСДЭЛТЭЙ АЙМАГ, СУМДАД АЖИЛЛАЖ БАЙНА",
 "link": "https://cabinet.gov.mn/14589.html",
@@ -193,7 +183,6 @@
 }
 ],
 "sent": [
-"134ebbf30ab1",
 "559df14f6c4c",
 "ac746e407e20",
 "dea2f3815bd6",
