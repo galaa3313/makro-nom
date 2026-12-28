@@ -1,0 +1,70 @@
+// ======================================================================
+// «📰 Мэдээ» — албан байгууллагын шуурхай мэдээ (scripts/news.js)
+// Томьёо: Мэдээ = data/news.json (scripts/news_fetch.py, 2 цаг тутам) → Шүүлтүүр (хүрээ, эх) → Жагсаалт + нүүрт сүүлийн 4
+// Нөлөөллийн хүрээ = түлхүүр үгийн автомат ангилал (дүгнэлт биш); дарвал тухайн хүрээний сайтын таб руу очно
+// build_dashboard.py энэ файлыг /*NEWS_JS*/-ийн оронд суулгана
+// ======================================================================
+(function () {                                                                // бусад кодтой нэр давхцахгүй хаалттай хүрээ
+  "use strict";                                                               // хатуу горим
+  const host = document.getElementById("pane-news");                          // мэдээний таб
+  const home = document.getElementById("home-news");                          // нүүрийн жижиг карт
+  if (!host && !home) return;                                                 // аль нь ч байхгүй бол юу ч хийхгүй
+  const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));   // аюулгүй текст
+  const U = u => /^https:\/\//.test(u || "") ? E(u) : "#";                    // зөвхөн https холбоос
+  const css = document.createElement("style");                                // энэ хэсгийн хэв маяг (зөвхөн токен)
+  css.id = "nw-css";
+  css.textContent = [
+    "#nw .nw-f{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s2) 0}",   // шүүлтүүрийн чипүүд
+    ".nw-it{padding:var(--s3) 0;border-bottom:1px solid var(--line)}",        // нэг мэдээ
+    ".nw-it:last-child{border-bottom:0}",                                     // сүүлчийнх шугамгүй
+    ".nw-t{font-weight:650;color:var(--ink);text-decoration:none;line-height:1.35}",   // гарчиг
+    ".nw-t:hover{text-decoration:underline}",                                 // хулгана очиход
+    ".nw-m{font-size:var(--f12);color:var(--mut);margin-top:2px}",             // эх, огноо
+    ".nw-a{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}",              // нөлөөллийн шошгууд
+    ".nw-a button{font:inherit;font-size:var(--f12);border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:1px 8px;cursor:pointer}",   // шошго
+    ".nw-h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}",   // нүүрийн картын толгой
+    ".nw-who{font-size:var(--f12);color:var(--mut);margin-top:4px}",          // хэнд хамаатай
+  ].join("\n");
+  document.head.appendChild(css);
+  const st = {area: "", src: ""};                                             // шүүлтүүрийн төлөв
+  let D = null;                                                               // news.json
+  const ago = iso => { const m = (Date.now() - new Date(iso)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} минутын` : m < 1440 ? `${Math.round(m / 60)} цагийн` : `${Math.round(m / 1440)} өдрийн`; };   // хэдий өмнө
+  const A = () => Object.fromEntries((D?.areas || []).map(a => [a.k, a]));    // хүрээний толь
+  const item = (n, short) => {                                                // нэг мэдээний HTML
+    const AA = A(), ar = (n.areas || []).map(k => AA[k]).filter(Boolean);     // энэ мэдээний хүрээ
+    return `<div class="nw-it"><a class="nw-t" href="${U(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a>
+      <div class="nw-m">🏛 ${E(n.src)} · ${E(String(n.date).slice(0, 16).replace("T", " "))} (${ago(n.date)} өмнө)</div>
+      ${ar.length ? `<div class="nw-a">${ar.map(a => `<button data-go="${E(a.tab)}" title="${E(a.who)} — сайтын холбогдох хэсэг рүү">${E(a.n)}</button>`).join("")}</div>
+      ${short ? "" : `<div class="nw-who">Хэнд хамаатай: ${ar.map(a => E(a.who)).join(" · ")}</div>`}` : ""}</div>`;
+  };
+  const go = root => root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (typeof goTab === "function") goTab(b.dataset.go); });   // шошго → таб
+  function draw() {                                                           // табыг зурна
+    if (!host || !D) return;
+    const L = D.items.filter(n => (!st.area || (n.areas || []).includes(st.area)) && (!st.src || n.src === st.src));   // шүүсэн жагсаалт
+    const cnt = k => D.items.filter(n => (n.areas || []).includes(k)).length;   // хүрээ бүрийн тоо
+    const chip = (on, lab, attr) => `<button class="btn ${on ? "pri" : ""}" ${attr}>${lab}</button>`;   // чип
+    host.innerHTML = `<main id="nw"><h2>📰 Шуурхай мэдээ — албан эх сурвалжаас</h2>
+      <p class="sub">Засгийн газар, Монголбанк, Сангийн яам, УИХ, ҮСХ, Ерөнхийлөгч, МОНЦАМЭ-гийн мэдээ 2 цаг тутам автоматаар шинэчлэгдэнэ · сүүлд ${E(String(D.updated).slice(0, 16).replace("T", " "))} · шинэ мэдээ Telegram руу шууд холбоостой очно.</p>
+      <div class="formula">Мэдээ → Нөлөөлж болох хүрээ (💲 үнэ, 🏛 төсөв, 🏦 зээл…) → Хэнд хамаатай → дарвал сайтын холбогдох тоо руу</div>
+      <div class="nw-f">${chip(!st.area, "Бүгд " + D.items.length, 'data-a=""')}${(D.areas || []).filter(a => cnt(a.k)).map(a => chip(st.area === a.k, `${E(a.n)} ${cnt(a.k)}`, `data-a="${E(a.k)}"`)).join("")}</div>
+      <div class="nw-f">${chip(!st.src, "Бүх эх", 'data-s=""')}${(D.sources || []).filter(s => D.items.some(n => n.src === s.n)).map(s => chip(st.src === s.n, E(s.n), `data-s="${E(s.n)}"`)).join("")}</div>
+      <div class="card">${L.length ? L.slice(0, 80).map(n => item(n)).join("") : '<p class="sub">Энэ шүүлтүүрээр мэдээ алга.</p>'}</div>
+      <p class="sub u-xs">ⓘ ${E(D.note || "")} Эх сурвалж: ${(D.sources || []).map(s => `${E(s.n)} (${E(s.dom)})`).join(", ")}. Мэдээний агуулгыг эх сайтаас уншина уу.</p></main>`;
+    host.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { st.area = b.dataset.a; draw(); });   // хүрээгээр шүүх
+    host.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { st.src = b.dataset.s; draw(); });   // эхээр шүүх
+    go(host);
+  }
+  function drawHome() {                                                       // нүүрийн карт: сүүлийн 4
+    if (!home || !D?.items?.length) { if (home) home.hidden = true; return; }
+    home.hidden = false;
+    home.innerHTML = `<div class="nw-h"><b>📰 Шуурхай мэдээ</b> <a href="#news" data-tabnews="1">бүгд →</a></div>${D.items.slice(0, 4).map(n => item(n, true)).join("")}`;
+    home.querySelector("[data-tabnews]").onclick = e => { e.preventDefault(); if (typeof goTab === "function") goTab("news"); };   // табыг нээнэ
+    go(home);
+  }
+  fetch("data/news.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {   // мэдээ ачаална
+    D = d && d.items ? d : null;
+    if (!D) { if (host) host.innerHTML = '<main><h2>📰 Шуурхай мэдээ</h2><p class="sub">⚠ Мэдээ ачаалж чадсангүй.</p></main>'; if (home) home.hidden = true; return; }
+    draw(); drawHome();
+    if (location.hash === "#news" && typeof goTab === "function") goTab("news");   // Telegram-ын холбоосоор ирвэл шууд нээнэ
+  });
+})();

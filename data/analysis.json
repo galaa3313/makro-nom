@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T17:18+08:00",
+ "updated": "2026-12-28T21:11+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3628.19,
@@ -24,7 +24,7 @@
    "rub": 44.25,
    "rub_prev": 44.22
   },
-  "fetched": "2026-12-27T16:38:33Z"
+  "fetched": "2026-12-28T17:42+08:00"
  },
  "fx_fc": {
   "horizon": "2027-11",
@@ -3259,7 +3259,7 @@
   }
  },
  "fuel_st": {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "source": "Шунхлай ХХК — ШТС-уудад мөрдөгдөж буй үнийн жагсаалт",
   "url": "https://www.shunkhlai.mn/prices",
   "n_stations": 106,
@@ -49879,63 +49879,77 @@
   "updated": "2026-11"
  },
  "tender_flags": {
-  "asof": "2026-12-24",
+  "asof": "2026-12-28",
   "src": "Шилэн данс, маягт 1831",
   "src_url": "https://shilendans.gov.mn",
-  "n_rows": 4539,
+  "n_rows": 4558,
   "basis": "full",
   "single_min_note": null,
   "totals": {
-   "n": 4539,
-   "direct_pct": 33.5,
-   "eq_budget_pct": 42.4,
-   "repeat_pct": 28.1,
-   "single_min_pct": 36.3
+   "n": 4558,
+   "n_known": 3279,
+   "n_priced": 3588,
+   "direct_pct": 33.7,
+   "eq_budget_pct": 53.9,
+   "repeat_pct": 38.9,
+   "single_min_pct": 50.5
   },
   "orgs": [
    {
     "org": "Төрийн тусгай албан хаагчдын нэгдсэн эмнэлэг",
     "n": 254,
+    "n_known": 230,
+    "n_priced": 78,
     "direct_pct": 2.0,
-    "eq_budget_pct": 11.4,
-    "repeat_pct": 78.0,
-    "single_min_pct": 89.8
+    "eq_budget_pct": 37.2,
+    "repeat_pct": 86.1,
+    "single_min_pct": 99.1
    },
    {
     "org": "Төрийн худалдан авах ажиллагааны газар",
     "n": 231,
+    "n_known": 205,
+    "n_priced": 203,
     "direct_pct": 9.5,
-    "eq_budget_pct": 21.6,
-    "repeat_pct": 21.2,
-    "single_min_pct": 1.7
+    "eq_budget_pct": 24.6,
+    "repeat_pct": 23.9,
+    "single_min_pct": 2.0
    },
    {
     "org": "Орхон аймгийн Засаг даргын тамгын газар",
     "n": 205,
+    "n_known": 195,
+    "n_priced": 202,
     "direct_pct": 26.3,
-    "eq_budget_pct": 61.0,
-    "repeat_pct": 49.3,
-    "single_min_pct": 25.9
+    "eq_budget_pct": 61.9,
+    "repeat_pct": 51.8,
+    "single_min_pct": 27.2
    },
    {
     "org": "Сүхбаатар дүүргийн хоёр зуун арван долдугаар цэцэрлэг",
     "n": 149,
+    "n_known": 0,
+    "n_priced": 45,
     "direct_pct": 0.0,
-    "eq_budget_pct": 19.5,
-    "repeat_pct": 0.0,
-    "single_min_pct": 0.0
+    "eq_budget_pct": 64.4,
+    "repeat_pct": null,
+    "single_min_pct": null
    },
    {
     "org": "Боловсролын яам",
     "n": 133,
+    "n_known": 0,
+    "n_priced": 0,
     "direct_pct": 1.5,
-    "eq_budget_pct": 0.0,
-    "repeat_pct": 0.0,
-    "single_min_pct": 0.0
+    "eq_budget_pct": null,
+    "repeat_pct": null,
+    "single_min_pct": null
    },
    {
     "org": "Орхон аймгийн Баян-Өндөр сумын засаг даргын тамгын газар",
     "n": 129,
+    "n_known": 129,
+    "n_priced": 129,
     "direct_pct": 80.6,
     "eq_budget_pct": 57.4,
     "repeat_pct": 65.1,
@@ -49944,22 +49958,28 @@
    {
     "org": "Улсын нэгдүгээр төв эмнэлэг",
     "n": 121,
+    "n_known": 12,
+    "n_priced": 121,
     "direct_pct": 0.0,
     "eq_budget_pct": 100.0,
-    "repeat_pct": 7.4,
+    "repeat_pct": 75.0,
     "single_min_pct": 0.0
    },
    {
     "org": "Баянзүрх дүүргийн худалдан авах ажиллагааны алба",
     "n": 115,
+    "n_known": 99,
+    "n_priced": 101,
     "direct_pct": 19.1,
-    "eq_budget_pct": 20.0,
-    "repeat_pct": 13.9,
-    "single_min_pct": 27.8
+    "eq_budget_pct": 22.8,
+    "repeat_pct": 16.2,
+    "single_min_pct": 32.3
    },
    {
     "org": "Өмнөговь аймгийн Ханбогд сумын Засаг даргын тамгын газар",
     "n": 104,
+    "n_known": 104,
+    "n_priced": 104,
     "direct_pct": 46.2,
     "eq_budget_pct": 50.0,
     "repeat_pct": 31.7,
@@ -49968,52 +49988,64 @@
    {
     "org": "Дорнод аймгийн засаг даргын тамгын газар",
     "n": 94,
+    "n_known": 89,
+    "n_priced": 89,
     "direct_pct": 44.7,
-    "eq_budget_pct": 30.9,
-    "repeat_pct": 37.2,
-    "single_min_pct": 54.3
+    "eq_budget_pct": 32.6,
+    "repeat_pct": 39.3,
+    "single_min_pct": 57.3
    },
    {
     "org": "Дорнод аймгийн Худалдан авах ажиллагааны газар",
     "n": 91,
+    "n_known": 89,
+    "n_priced": 89,
     "direct_pct": 46.2,
-    "eq_budget_pct": 31.9,
-    "repeat_pct": 38.5,
-    "single_min_pct": 56.0
+    "eq_budget_pct": 32.6,
+    "repeat_pct": 39.3,
+    "single_min_pct": 57.3
    },
    {
     "org": "Улаанбаатар хотын захирагчийн ажлын алба",
     "n": 88,
+    "n_known": 80,
+    "n_priced": 79,
     "direct_pct": 22.7,
-    "eq_budget_pct": 13.6,
-    "repeat_pct": 15.9,
-    "single_min_pct": 90.9
+    "eq_budget_pct": 15.2,
+    "repeat_pct": 17.5,
+    "single_min_pct": 100.0
    },
    {
     "org": "Эдийн засаг, хөгжлийн яам",
     "n": 76,
+    "n_known": 66,
+    "n_priced": 76,
     "direct_pct": 40.8,
     "eq_budget_pct": 27.6,
-    "repeat_pct": 19.7,
-    "single_min_pct": 69.7
+    "repeat_pct": 22.7,
+    "single_min_pct": 80.3
    },
    {
     "org": "Нийслэлийн байгаль орчны газар",
     "n": 69,
+    "n_known": 67,
+    "n_priced": 67,
     "direct_pct": 34.8,
-    "eq_budget_pct": 29.0,
-    "repeat_pct": 95.7,
+    "eq_budget_pct": 29.9,
+    "repeat_pct": 98.5,
     "single_min_pct": 0.0
    },
    {
     "org": "Өмнөговь аймгийн Гурвантэс сумын Засаг даргын тамгын газар",
     "n": 65,
+    "n_known": 65,
+    "n_priced": 57,
     "direct_pct": 49.2,
-    "eq_budget_pct": 36.9,
+    "eq_budget_pct": 42.1,
     "repeat_pct": 3.1,
     "single_min_pct": 26.2
    }
   ],
-  "note": "Захиалагч байгууллагын түвшний хувь. Дүгнэлт биш — анхаарах шинж. ③ = ялагчтай боловч татгалзсан оролцогч (H багана) бүртгэгдээгүй тендерийн хувь — ганц оролцогчийн ойролцоо шинж, яг тоо биш."
+  "note": "Захиалагч байгууллагын түвшний хувь. Дүгнэлт биш — анхаарах шинж. ③ = ялагчтай тендерээс татгалзсан оролцогч бүртгэгдээгүй нь — ганц оролцогчтой байсан байж болзошгүй (ойролцоо шинж). Хуваарь: ① бүх тендер (n), ② төсөвт өртөг ба гэрээний дүн хоёулаа бичигдсэн тендер (n_priced), ③ ④ ялагчтай тендер (n_known); хуваарь 0 бол «—» (тооцох боломжгүй), 0% гэсэн үг биш."
  }
 }

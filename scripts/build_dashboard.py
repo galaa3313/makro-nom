@@ -66,6 +66,10 @@ html = open(os.path.join(ROOT, "scripts", "dashboard_template.html"), encoding="
 _fxp = os.path.join(ROOT, "scripts", "fxdraw.js")                                     # зурах модулийн зам
 if os.path.exists(_fxp):                                                                # файл байвал
     html = html.replace("/*FXDRAW_JS*/", open(_fxp, encoding="utf-8").read().replace("</", "<\\/"), 1)   # </script>-ээс хамгаална
+# «📰 Мэдээ» (scripts/news.js) — data/news.json-оос уншиж зурна
+_nwp = os.path.join(ROOT, "scripts", "news.js")                                       # мэдээний кодын зам
+if os.path.exists(_nwp):                                                                # файл байвал
+    html = html.replace("/*NEWS_JS*/", open(_nwp, encoding="utf-8").read().replace("</", "<\\/"), 1)   # </script>-ээс хамгаална
 # «📊 Төсвийн өгөгдөл» судлагч (scripts/budget_explorer.js) — FXDRAW шиг загварт шууд суулгана; аймаг/сангийн өгөгдлийг data/bx.json болгож бэлдэнэ
 _bxp = os.path.join(ROOT, "scripts", "budget_explorer.js")                            # судлагчийн кодын зам
 if os.path.exists(_bxp):                                                                # файл байвал
