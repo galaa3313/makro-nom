@@ -1001,7 +1001,7 @@
     <div id="ex-status" class="sub"></div>
     <div id="ex-chart"></div>
     <div class="legend" id="ex-leg"></div>
-    <div id="ex-fcnote" class="sub" style="margin:4px 0 6px"></div><!-- N4: энгийн чиг таамаг ба загварын таамгийн холбоос -->
+    <div id="ex-fcnote" class="sub" data-pl="1" style="margin:4px 0 6px"></div><!-- N4: энгийн чиг таамаг ба загварын таамгийн холбоос; R29-3: data-pl = «Дэлгэрэнгүй»-гээр хураахгүй (2 таамгийн харьцуулалт үргэлж харагдана) -->
     <div class="scroll"><table id="ex-stats"></table></div>
     <details style="margin-top:8px"><summary><b>Таамаг хэрхэн бодогддог вэ?</b></summary><div class="box" style="font-size:13.5px">
       <b>Ирээдүйн утга = сүүлийн утга × (1 + жилийн дундаж өсөлт)^(хугацаа)</b>. Жилийн өсөлтийг сүүлийн 3 жилийн логарифм өөрчлөлтийн дундажаар бодно.
@@ -3091,9 +3091,9 @@ $("pop-q").oninput = renderPop;
 // ----- 10.5 Өгөгдөл судлаач -----
 const EX = {index: null, cache: {}, sel: [], ds: null};
 const EXDS = [["prices", "Гол барааны үнэ (аймаг, сараар)"], ["livestock_prices", "Мал аж ахуйн бүтээгдэхүүний үнэ (мах, ноос...)"], ["crop_prices", "Газар тариалангийн үнэ"],
-  ["loan_rates", "Зээлийн хүү (₮, валют, салбар)"], ["house_m2_all", "Байрны 1 м² үнэ (дүүрэг)"], ["house_rent_all", "Байрны түрээс (дүүрэг)"],
+  ["loan_rates", "Зээлийн хүү — ҮСХ (₮, валют, салбар; 1 сар хоцордог)"], ["house_m2_all", "Байрны 1 м² үнэ (дүүрэг)"], ["house_rent_all", "Байрны түрээс (дүүрэг)"],
   ["pop_aimag", "Хүн ам (аймаг)"], ["pop_soum", "Хүн ам (сум, дүүрэг)"], ["wages_aimag", "Цалин (аймаг, улирлаар)"], ["wages_sector", "Цалин (салбараар)"], ["cpi_groups", "Инфляц (барааны бүлгээр)"],
-  ["mb_deposit_rates", "🏦 Хадгаламжийн хүү (Монголбанк)"], ["mb_current_rates", "🏦 Харилцахын хүү"], ["mb_loan_rates", "🏦 Зээлийн хүү (салбар, сектор)"],
+  ["mb_deposit_rates", "🏦 Хадгаламжийн хүү — Монголбанк (үлдэгдэл ба шинэ)"], ["mb_current_rates", "🏦 Харилцахын хүү"], ["mb_loan_rates", "🏦 Зээлийн хүү — Монголбанк (шинэ ба үлдэгдэл, салбараар)"],
   ["mb_loans_out", "🏦 Зээлийн үлдэгдэл (салбараар)"], ["mb_loans_new", "🏦 Шинэ зээл (салбараар)"], ["mb_loans_indiv", "🏦 Иргэдийн зээл"], ["mb_loans_private", "🏦 Байгууллагын зээл"],
   ["mb_loans_region", "🏦 Зээл (аймгаар)"], ["mb_sme_loans", "🏦 БЖДҮ зээл"], ["loans_class", "🏦 Зээлийн чанар (чанаргүй, хугацаа хэтэрсэн)"],
   ["mb_mortgage_out", "🏠 Ипотекийн үлдэгдэл"], ["mb_mortgage_new", "🏠 Шинэ ипотек"], ["mb_mortgage_rate", "🏠 Ипотекийн хүү, хугацаа"], ["mb_mortgage_region", "🏠 Ипотек (байршлаар)"], ["mb_mortgage_borrow", "🏠 Ипотек (зээлдэгчдээр)"],
@@ -3191,6 +3191,18 @@ for (const [k, v] of Object.entries(AIM)) if (!EXMN[k]) EXMN[k] = v;      // а�
 for (const [k, v] of Object.entries(DIST)) if (!EXMN[k]) EXMN[k] = v;     // дүүргийн нэрсийг нэмнэ
 EXMN["Total"] = "Нийт";                                                    // «Total» → «Нийт» (бүх өгөгдөлд тохирно)
 function exT(s) { const k = String(s); return EXMN[k] || EXMN[k.trim()] || k; }   // орчуулга байвал монголоор, үгүй бол эх нэрээр
+// R29-2: ижил нэртэй хүүгийн цуваануудыг (ҮСХ ↔ Монголбанк, шинэ ↔ үлдэгдэл) нэрээр нь ялгах шошго: [өгөгдөл, эхний түвшний хэв, шошго]
+const EXTTL = [["loan_rates", /./, "Зээлийн хүү — ҮСХ (1 сар хоцордог)"],   // ҮСХ-ны хүснэгт Монголбанкнаас хоцорч гардаг
+  ["mb_loan_rates", /^Тайлант сард олгосон/, "Шинэ зээлийн хүү — Монголбанк (салбараар)"],   // тухайн сард шинээр олгосон зээл
+  ["mb_loan_rates", /^Тайлант сарын үлдэгдэл/, "Зээлийн үлдэгдлийн хүү — Монголбанк (салбараар)"],   // бүх үлдэгдэл зээл
+  ["mb_deposit_rates", /^Хадгаламжийн үлдэгдэлд/, "Хадгаламжийн хүү — бүх үлдэгдлийн жигнэсэн дундаж (шинэ 12 сарынх биш)"],   // бүх хадгаламжийн үлдэгдэл
+  ["mb_deposit_rates", /^Шинээр татсан/, "Шинэ хадгаламжийн хүү — Монголбанк (тухайн сард татсан)"]];   // тухайн сард шинээр татсан хадгаламж
+function exName(ds, d, k) {                                               // R29-2: цувааны харагдах нэр (өгөгдөл + сонголт)
+  const L = EXTTL.find(([dk, re]) => dk === ds && re.test(String(k[0] ?? "")));   // тусгай шошго байгаа эсэх
+  if (!L) return d.title.split(" (")[0] + ": " + k.map(exT).join(" · ");   // энгийн: хүснэгтийн нэр + сонголт
+  const tail = x => exT(String(x).split(" › ").at(-1).replace(/, салбарын ангилал болон секторын ангиллаар$/, "").replace(/ЖДХүү/g, "жигнэсэн дундаж хүү"));   // замын сүүлийн хэсэг, товчлолыг задална
+  return L[2] + ": " + k.map(tail).join(" · ");                           // «Шинэ зээлийн хүү — Монголбанк (салбараар): …»
+}
 async function exLoad(name) {                                             // JSON-ыг ачаалж кэшлэнэ
   if (EX.cache[name]) return EX.cache[name];
   $("ex-status").textContent = "Ачаалж байна…";
@@ -3204,7 +3216,7 @@ const exGrp = k => (EXGRP.find(([, re]) => re.test(k)) || ["Бусад"])[0];   
 const exLbl = l => l.replace(/^[^\p{L}\d(]+/u, "");                         // эхний эможийг хасна (ангиллын гарчигт байгаа)
 $("ex-ds").innerHTML = [...new Set(EXDS.map(([k]) => exGrp(k)))].map(g => `<optgroup label="${esc(g)}">${EXDS.filter(([k]) => exGrp(k) === g).map(([k, l]) => `<option value="${k}">${esc(exLbl(l))}</option>`).join("")}</optgroup>`).join("");   // ангиллаар бүлэглэсэн жагсаалт
 async function exPick(name) {
-  const d = await exLoad(name); if (!d) return; EX.ds = d;
+  const d = await exLoad(name); if (!d) return; EX.ds = d; EX.dsKey = name;   // R29-1/2: өгөгдлийн түлхүүрийг хадгална (сайтын таамагтай тулгах, нэрлэх)
   $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(exT(dm))}<select data-i="${i}">${d.dimValues[i].map(v => `<option value="${esc(v)}">${esc(exT(v))}</option>`).join("")}</select></label>`).join("");
   // Анхны сонголт: Улаанбаатар + 1-р гурил (R13-1: тогтвортой үнэ; шатахуун шийдвэрээр өөрчлөгддөг) гэх мэт ухаалаг утга
   $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|^Flour, first grade|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
@@ -3220,7 +3232,7 @@ function exLive() {                                                       // о�
   if (!s) { $("ex-status").textContent = "Энэ хослолд өгөгдөл алга. Өөр сонголт хийнэ үү."; exDraw(); return; }
   $("ex-status").textContent = "";                                          // анхааруулгыг арилгана
   if (EX.sel.length >= 5) EX.sel.shift();                                   // дээд тал нь 5 цуваа
-  EX.sel.push({name: d.title.split(" (")[0] + ": " + k.map(exT).join(" · "), unit: d.unit, times: d.times, v: s.v, src: d.source, key: k, live: true});   // шууд цуваа
+  EX.sel.push({name: exName(EX.dsKey, d, k), unit: d.unit, times: d.times, v: s.v, src: d.source, key: k, ds: EX.dsKey, live: true});   // шууд цуваа (R29-2: тодорхой нэр, ds = өгөгдлийн түлхүүр)
   exDraw();
 }
 $("ex-add").onclick = () => {                                               // одоогийн цувааг харьцуулахаар тогтооно
@@ -3230,8 +3242,8 @@ $("ex-add").onclick = () => {                                               // �
   const s = d.series.find(x => x.k.every((v, i) => v === k[i]));
   if (!s) { $("ex-status").textContent = "Энэ хослолд өгөгдөл алга. Өөр сонголт хийнэ үү."; return; }
   if (EX.sel.length >= 5) EX.sel.shift();
-  EX.sel.push({name: d.title.split(" (")[0] + ": " + k.map(exT).join(" · "),   // шошгыг монголоор
-    unit: d.unit, times: d.times, v: s.v, src: d.source, key: k});   // key: англи түлхүүр (загварын таамагтай тулгах)
+  EX.sel.push({name: exName(EX.dsKey, d, k),   // шошгыг монголоор (R29-2: ҮСХ/Монголбанк, шинэ/үлдэгдэл ялгана)
+    unit: d.unit, times: d.times, v: s.v, src: d.source, key: k, ds: EX.dsKey});   // key: англи түлхүүр (загварын таамагтай тулгах)
   exDraw();
 };
 $("ex-clear").onclick = () => { EX.sel = []; exLive(); };                  // тогтоосон цуваануудыг арилгаад одоогийн сонголтыг үлдээнэ
@@ -3259,14 +3271,35 @@ function exFuel(s) {                                                      // R13
   if (!N?.price || !N.since || freqOf(s.times[0]) !== 12 || !lastT) return null;   // зөвхөн сарын дундаж цуваанд
   return N.since.slice(0, 7) > lastT ? {price: N.price, since: N.since, lastT} : null;   // одоогийн үнэ сүүлийн сараас хойших бол
 }
-function exYrAgo(pts, t, yrs) {                                           // R13-4: огноогоор yrs жилийн өмнөх утга (мөр тоолохгүй); байхгүй бол null
+function exYrAgoP(pts, t, yrs) {                                          // R13-4: огноогоор yrs жилийн өмнөх [огноо, утга] (мөр тоолохгүй); байхгүй бол null
   if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {                                   // долоо хоног: ±3.5 өдрийн дотор хамгийн ойр огноо
     const goal = Date.parse(t) - yrs * 365.25 * 864e5; let best = null, bd = 3.5 * 864e5;   // зорилтот огноо, зөвшөөрөх зөрүү
-    for (const [u, v] of pts) { const d = Math.abs(Date.parse(u) - goal); if (d <= bd) { bd = d; best = v; } }   // хамгийн ойрыг сонгоно
+    for (const p of pts) { const d = Math.abs(Date.parse(p[0]) - goal); if (d <= bd) { bd = d; best = p; } }   // хамгийн ойрыг сонгоно
     return best; }
   const cl = x => String(x).replace(/\*$/, "").replace(".", "-"), c = cl(t);   // «2025*» (урьдчилсан) тэмдэг, «2026.02» цэгийг засна
   const k = /^\d{4}$/.test(c) ? String(+c - yrs) : (+c.slice(0, 4) - yrs) + c.slice(4);   // он: 2025→2024; сар/улирал: 2026-09→2025-09
-  const p = pts.find(p => cl(p[0]) === k); return p ? p[1] : null;        // яг тэр сар байхгүй бол null («—»)
+  return pts.find(p => cl(p[0]) === k) || null;                           // яг тэр сар байхгүй бол null («—»)
+}
+function exYrAgo(pts, t, yrs) { return exYrAgoP(pts, t, yrs)?.[1] ?? null; }   // зөвхөн утга (хуучин дуудлагууд)
+function exSite(s) {                                                      // R29-1: сонгосон цуваа өөр табад сайтын таамагтай эсэх (Байр: house, Үнэ: goods)
+  const k = s?.key || [];                                                 // англи түлхүүрүүд
+  if (s?.ds === "house_m2_all") {                                         // байрны 1 м² үнэ → Байр таб
+    const ty = /new apartment/i.test(k[0]) ? "Шинэ" : /old apartment/i.test(k[0]) ? "Хуучин" : null;   // шинэ/хуучин
+    const x = ty && (AN?.house || []).find(h => h.type === ty && h.district === k[1] && h.fc != null);   // ижил төрөл, дүүрэг
+    return x ? {tab: "Байр", go: "house", pct: x.fc_pct, price: x.fc, base: x.last, per: x.period, d: 2, x} : null;   // таамгийн үнэ ба хувь
+  }
+  if (s?.ds === "prices" && k[0] === "Ulaanbaatar city") {                // гол барааны үнэ (зөвхөн УБ — загвар УБ-ын үнээр)
+    const x = (AN?.goods || []).find(g => g.fc_pct != null && String(k[1]).startsWith(g.key + ","));   // ижил бараа
+    if (!x) return null;                                                  // загваргүй бараа
+    const pm = x.fc_price_m ?? (x.base === "week" ? x.last * (1 + x.fc_pct / 100) : x.fc_price);   // сарын дунджаас бодсон үнэ (судлаачийн «сүүлийн» утгатай ижил суурь)
+    return {tab: "Үнэ, инфляц", go: "prices", pct: x.fc_pct, price: pm, base: x.last, per: x.period, d: 0, x};   // таамгийн үнэ ба хувь
+  }
+  return null;                                                            // сайтын таамаггүй цуваа
+}
+function exModelTxt(x) {                                                  // R29-3: загварын төрлийг өгөгдлөөс нэрлэнэ
+  if (x.fuel_model) return "Brent × ханшийн загвар";                     // шатахуун
+  if (x.fx_used && x.lag != null) return `ханш ${x.lag} сарын хоцрогдолтой${x.r2 != null ? ", R² " + fmt(x.r2, 2) : ""}`;   // ханшийн нөлөөтэй
+  return "чиг хандлагаар";                                                // ханшгүй
 }
 function exYrNum(t) {                                                     // хугацааг бутархай он болгоно (жилийн дундаж хурд бодоход)
   const y = +t.slice(0, 4);                                               // он
@@ -3302,19 +3335,32 @@ function exDraw() {
     band = {lo: T.map(t => t === fc.lastT ? fc.last * ib : null).concat(fc.path.map(p => p.lo * ib)), hi: T.map(t => t === fc.lastT ? fc.last * ib : null).concat(fc.path.map(p => p.hi * ib))};   // хүрээ сүүлийн цэгээс эхэлнэ (жилийн цуваанд 1 алхамтай ч харагдана)
   }
   exChart($("ex-chart"), xs, ser, band);
-  const mg = useFc ? (AN?.goods || []).find(g => g.fc_price != null && (EX.sel[0].key || []).some(v => v === g.key || String(v).startsWith(g.key + ","))) : null;   // N4: загварын таамагтай ижил бараа
-  const mgT = mg ? ` Сайтын <b>загварын таамаг</b> (${esc(mg.name)}): ≈<b>${fmt(mg.fc_price)}₮</b> — «Одоо» ${fmt(prNow(mg))}₮-өөс ${sgn(mg.fc_pct)}%, жилийн дараа — <a href="#" data-goprices="1">«Үнэ, инфляц» таб</a>.` : "";   // загварын таамгийн мөр
-  $("ex-fcnote").innerHTML = fc0?.none ? `Энгийн чиг таамаг харуулаагүй: ${esc(fc0.none)}.${mgT}` : fc ? `<b style="color:var(--bad)">┅</b> Тасархай шугам = <b>энгийн чиг таамаг</b> (өнгөрсөн хандлагыг сунгасан), загвар биш.${mg ? ` Сайтын <b>загварын таамаг</b> (${esc(mg.name)}): ≈<b>${fmt(mg.fc_price)}₮</b> — «Одоо» ${fmt(prNow(mg))}₮-өөс ${sgn(mg.fc_pct)}%, жилийн дараа — <a href="#" data-goprices="1">«Үнэ, инфляц» таб</a>.` : ""}` : "";   // тайлбар + холбоос
-  $("ex-fcnote").querySelector("[data-goprices]")?.addEventListener("click", e => { e.preventDefault(); goTab("prices"); });   // Үнэ таб руу
+  const st = useFc ? exSite(EX.sel[0]) : null, sx = st?.x;               // R29-1/3: сайтын таамагтай цуваа
+  const fcP = fc ? (Math.exp(fc.g * fc.steps) - 1) * 100 : null, fcY = fc ? fmt(fc.yrs, fc.yrs % 1 ? 1 : 0) : "";   // энгийн чигийн хувь ба хэдэн жил
+  const trT = fc ? `<b>Энгийн чиг (${fcY} жил): ${sgn(fcP)}%</b> (≈${fmt(fc.path[fc.steps - 1].mid, st?.d ?? 2)})` : `Энгийн чиг: — (${esc(fc0?.none || "")})`;   // энгийн чигийн хэсэг
+  const dec = sx && sx.fc_fx_pp != null && sx.fc_rest_pp != null ? ` = ханш ${sgn(sx.fc_fx_pp)} пп + бусад ${sgn(sx.fc_rest_pp)} пп` : "";   // R29-3: задаргаа (өгөгдөлд байвал л)
+  const lnk = st ? ` — <a href="#" data-gotab="${st.go}">«${st.tab}» таб</a>` : "";   // тухайн таб руу холбоос
+  const stT = !st ? "" : st.go === "house"                                // сайтын таамгийн хэсэг
+    ? `<b>Сайтын таамаг (Байр таб): ${sgn(st.pct)}%</b> (≈${fmt(st.price, 2)}) = (2022 оноос жилд ${sgn(sx.cagr)}% + сүүлийн жилд ${sgn(sx.yoy)}%) ÷ 2${lnk}.`   // байрны томьёо
+    : `<b>Сайтын загвар (${esc(exModelTxt(sx))}): ${sgn(st.pct)}%</b>${dec} (≈${fmt(st.price)}₮)${lnk}.`;   // барааны загвар
+  const baseT = st ? ` Хоёулаа ижил «одоо» үнээс: ${fmt(st.base, st.d)}${st.go === "prices" ? "₮" : " сая ₮/м²"} (${esc(st.per)}${st.go === "prices" ? ", сарын дундаж" : ""}).${st.go === "prices" && sx.base === "week" && sx.fc_price != null ? ` Долоо хоногийн үнэ ${fmt(prNow(sx))}₮-өөс бодвол ≈${fmt(sx.fc_price)}₮.` : ""}` : "";   // нэг суурь үнэ
+  // R29-3: «┅» тэмдгийн өнгийг inline style биш .neg ангиар (дизайны дүрэм 6)
+  $("ex-fcnote").innerHTML = !useFc ? "" : (fc ? `<b class="neg">┅</b> Тасархай шугам = энгийн чиг (өнгөрсөн хандлагыг сунгасан), загвар биш.` : "") +   // тасархай шугамын тайлбар
+    (st ? `${fc ? "<br>" : ""}${trT} ·<br>${stT}<br>${baseT.trim()}` : fc ? "" : fc0?.none ? `Энгийн чиг таамаг харуулаагүй: ${esc(fc0.none)}.` : "");   // R29-3: хоёр таамгийг зэрэгцүүлнэ (утсанд мөр мөрөөр)
+  $("ex-fcnote").querySelector("[data-gotab]")?.addEventListener("click", e => { e.preventDefault(); goTab(e.currentTarget.dataset.gotab); });   // Байр / Үнэ таб руу
   $("ex-leg").innerHTML = ser.map(s => `<span style="--c:${s.color}">${esc(s.name)}</span>`).join("");
-  $("ex-stats").innerHTML = "<tr><th>Цуваа</th><th class='n'>Сүүлийн</th><th class='n'>1 жилд</th><th class='n'>5 жилд/жил</th><th class='n'>Таамаг (1 жил)</th></tr>" + EX.sel.map(s => {
+  $("ex-stats").innerHTML = "<tr><th>Цуваа</th><th class='n'>Сүүлийн</th><th class='n'>1 жилд</th><th class='n'>Урт<br>хугацаанд/жил</th><th class='n'>Таамаг (1 жил)</th></tr>" + EX.sel.map(s => {
     const pts = s.times.map((t, i) => [t, s.v[i]]).filter(p => p[1] != null), f = freqOf(s.times[0]), n = pts.length;
     const last = pts[n - 1], y1 = exChg(last[1], exYrAgo(pts, last[0], 1), s);   // R13-4: 1 жилийн өмнөх ижил сартай огноогоор харьцуулна
-    const p5 = exYrAgo(pts, last[0], 5), b5 = p5 != null ? [null, p5] : pts[0], yr5 = p5 != null ? 5 : exYrNum(last[0]) - exYrNum(pts[0][0]);   // 5 жилийн өмнөх утга; байхгүй бол эхний утга
+    const p5 = exYrAgoP(pts, last[0], 5), b5 = p5 || pts[0], yr5 = p5 ? 5 : exYrNum(last[0]) - exYrNum(pts[0][0]);   // 5 жилийн өмнөх [огноо, утга]; байхгүй бол эхний утга (R29-1: эхлэлийг харуулна)
     const c5 = yr5 >= 1 && last[1] > 0 && b5[1] > 0 ? (Math.pow(last[1] / b5[1], 1 / yr5) - 1) * 100 : null, fx = exForecast(s.times, s.v, s), fu = exFuel(s);   // сөрөг цуваанд жилийн дундаж хурд утгагүй
-    const fcTd = fx && !fx.none ? `≈${fmt(fx.path[fx.steps - 1].mid, last[1] < 100 ? 2 : 0)} (${sgn((Math.exp(fx.g * fx.steps) - 1) * 100)}%)<div class="sub">сүүлийн ${fmt(fx.yrs, fx.yrs % 1 ? 1 : 0)} жилийн дундаж хурдаар</div>` : `—${fx?.none ? `<div class="sub">${esc(fx.none)}</div>` : ""}`;   // таамаг эсвэл «—» + шалтгаан
+    const dd = last[1] < 100 ? 2 : 0, st = exSite(s);                    // орны тоо; R29-1: сайтын таамаг (Байр / Үнэ таб)
+    const trS = fx && !fx.none ? `≈${fmt(fx.path[fx.steps - 1].mid, dd)} (${sgn((Math.exp(fx.g * fx.steps) - 1) * 100)}%)` : "—";   // энгийн чигийн утга
+    const fcTd = st ? `<div class="u-sm">сайтын таамаг (${esc(st.tab)} таб):</div><b>≈${fmt(st.price, dd)} (${sgn(st.pct)}%)</b><div class="sub">энгийн чиг (${fx && !fx.none ? fmt(fx.yrs, fx.yrs % 1 ? 1 : 0) + " жил" : "—"}): ${trS}</div>`   // R29-1: сайтын таамаг эхэнд, энгийн чиг доор
+      : fx && !fx.none ? `${trS}<div class="sub">энгийн чиг: сүүлийн ${fmt(fx.yrs, fx.yrs % 1 ? 1 : 0)} жилийн дундаж хурдаар</div>` : `—${fx?.none ? `<div class="sub">${esc(fx.none)}</div>` : ""}`;   // таамаг эсвэл «—» + шалтгаан
+    const c5Td = c5 == null ? "—" : `<span title="Жилийн дундаж өсөлт: ${esc(b5[0])} → ${esc(last[0])} (${fmt(yr5, yr5 % 1 ? 2 : 0)} жил)">${sgn(c5)}%</span><div class="sub">${esc(b5[0])} оноос</div>`;   // R29-1: урт хугацааны хурд + эхлэх хугацаа
     return `<tr><td>${esc(s.name)}<div class="sub" title="${esc(s.src)}">${esc(String(s.src || "").replace(/\s*·\s*DT_NSO_\w+/g, ""))}${/бензин|дизель|шатахуун/i.test(s.name) && !fu ? ` · <span title="Одоогийн (долоо хоногийн) үнийг «Үнэ, инфляц» табаас үзнэ">сарын дундаж</span>` : ""}</div></td><td class="n"><b>${fmt(last[1], Math.abs(last[1]) < 100 ? 2 : 0)}</b><span class="sub">${s.unit === "₮" ? "" : " "}${esc(s.unit)} · ${esc(last[0])}</span>${fu ? `<div class="sub">${esc(fu.lastT)} сарын дундаж · УБ-д одоо <b>${fmt(fu.price)}₮</b> (${esc(fu.since)} байдлаар)</div>` : ""}</td>
-      <td class="n">${y1}</td><td class="n">${c5 == null ? "—" : sgn(c5) + "%"}</td><td class="n">${fcTd}</td></tr>`;   // R13-1: шатахуунд одоогийн үнийг нэмж харуулна
+      <td class="n">${y1}</td><td class="n">${c5Td}</td><td class="n">${fcTd}</td></tr>`;   // R13-1: шатахуунд одоогийн үнийг нэмж харуулна
   }).join("");
 }
 function exChart(el, xs, series, band) {                                  // олон цуваатай SVG график

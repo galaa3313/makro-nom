@@ -2958,6 +2958,184 @@ def cpidecomp_check(store):                                                    #
         add("PASS", chk, "; ".join(ok) + f" (±{CD_TOL} пп)")                  # PASS
 
 
+# ---------- 46. Байр ↔ Өгөгдөл судлаач: нэг цувааны 12 сарын таамаг (R29-1) ----------
+FS_IND = {"Шинэ": "Average price of new apartment", "Хуучин": "Average price of old apartment"}   # Байр табын төрөл → судлаачийн үзүүлэлт
+FS_TOL = 1.0                                                                   # 2 таамгийг «өөр» гэх зааг, % (R29-1: 1 пп)
+FS_JS = """([ind, dist])=>{const ss=[...document.querySelectorAll('#ex-dims select')];   // 2 шүүлтүүр
+    if(ss.length<2) return {err:'шүүлтүүр алга'};                             // бүтэц өөрчлөгдсөн
+    const has=(s,v)=>[...s.options].some(o=>o.value===v);                      // сонголт байгаа эсэх
+    if(!has(ss[0],ind)||!has(ss[1],dist)) return {err:'сонголт алга: '+ind+' · '+dist};   // утга алга
+    ss[0].value=ind; ss[1].value=dist; ss[1].dispatchEvent(new Event('change',{bubbles:true}));   // сонгоод зурна
+    const fc=document.getElementById('ex-fc'); if(fc&&!fc.checked){fc.checked=true; fc.dispatchEvent(new Event('change',{bubbles:true}));}   // таамгийг асаана
+    return {ok:true}}"""                                                       # амжилттай
+FS_READ = """([ind, dist])=>{const s=(typeof EX!=='undefined'&&EX.sel&&EX.sel[0])||null;   // одоогийн цуваа
+    if(!s||!s.key||s.key[0]!==ind||s.key[1]!==dist) return null;               // хараахан зурагдаагүй
+    const tr=document.querySelectorAll('#ex-stats tr')[1], n=document.getElementById('ex-fcnote');   // хүснэгтийн мөр, тайлбар
+    return {row: tr?tr.innerText:'', note: n?n.innerText:''}}"""               # текстийг буцаана
+
+
+async def worker_fcsame(browser, tabs, store):                                 # 46: судлаачид байрны 14 цувааг сонгож уншина
+    """46. pane-ex → «house_m2_all» → analysis.json house-ийн мөр бүрийн (төрөл, дүүрэг)-ийг сонгож #ex-stats мөр + #ex-fcnote текстийг store['fcsame']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        H = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("house") or []   # Байр табын мөрүүд
+        g = next((g for q, g in tabs if q == "ex"), None)                      # судлаач табын бүлэг
+        if g is None or not await goto_tab(page, "ex", g):                     # таб нээгдсэнгүй
+            store["fcsame_err"] = "pane-ex нээгдсэнгүй"; return                # дараа нь WARN
+        has = await page.evaluate("()=>{const s=document.getElementById('ex-ds');if(!s||![...s.options].some(o=>o.value==='house_m2_all'))return false;s.value='house_m2_all';s.dispatchEvent(new Event('change'));return true}")   # байрны өгөгдлийг сонгоно
+        if not has:                                                            # сонголтод алга
+            store["fcsame_err"] = "#ex-ds-д house_m2_all алга"; return         # дараа нь WARN
+        await page.wait_for_function("()=>{try{return EX.ds&&EX.cache['house_m2_all']===EX.ds}catch(e){return false}}", timeout=6000)   # ачаалагдахыг хүлээнэ
+        out = []                                                               # уншсан мөрүүд
+        for h in H:                                                            # Байр табын мөр бүр
+            ind, dist = FS_IND.get(h.get("type")), h.get("district")           # судлаачийн түлхүүр
+            if not ind or not dist:                                            # тохирох түлхүүргүй
+                continue                                                       # алгасна
+            r = await page.evaluate(FS_JS, [ind, dist])                        # сонгоно
+            if not r.get("ok"):                                                # сонгож чадсангүй
+                out.append((h, None, r.get("err"))); continue                  # тэмдэглэнэ
+            try:                                                               # зурагдахыг хүлээнэ
+                rd = await (await page.wait_for_function(FS_READ, arg=[ind, dist], timeout=3000)).json_value()   # мөр, тайлбар
+            except Exception:                                                  # хугацаа хэтэрсэн
+                out.append((h, None, "3 с-д зурагдсангүй")); continue          # тэмдэглэнэ
+            out.append((h, rd, None))                                          # хадгална
+        store["fcsame"] = out                                                  # дараа нь шалгана
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["fcsame_err"] = f"{type(e).__name__}: {str(e)[:100]}"            # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+FS_NUM = r"≈\s*([\d,]+(?:\.\d+)?)\s*(?:сая\s*₮?\s*)?(?:\(\s*([+\-−]?\d+(?:\.\d+)?)\s*%\s*\))?"   # «≈5.07 (+4.1%)» хэлбэр
+
+
+def fs_vals(txt):                                                              # текстээс (утга, хувь, байрлал) жагсаалт
+    return [(float(m.group(1).replace(",", "")), (float(m.group(2).replace("−", "-")) if m.group(2) else None), m.start())
+            for m in re.finditer(FS_NUM, txt or "")]                           # бүх «≈N (±P%)»
+
+
+def fcsame_check(store):                                                       # 46-р шалгалт
+    """46. Байр табын мөр (house fc, fc_pct) ↔ судлаачийн ижил цуваа: судлаачид өөр 12 сарын таамаг (>1%) харагдвал «энгийн чиг» шошготой байх (үгүй → FAIL); «сайтын таамаг» гэсэн тоо Байрынхтай таарах (үгүй → FAIL); «сайтын таамаг» шошго хараахан алга бол WARN."""
+    chk = "46.fcsame"                                                          # шалгалтын нэр
+    if store.get("fcsame_err") or not store.get("fcsame"):                    # уншаагүй
+        add("WARN", chk, f"судлаачийн байрны цуваа уншсангүй: {store.get('fcsame_err') or 'мөр алга'}"); return   # WARN
+    fails, warns, ok = [], [], []                                              # FAIL, WARN, PASS жагсаалт
+    for h, rd, err in store["fcsame"]:                                         # мөр бүр
+        lbl = f"{h.get('type')} {h.get('district')}"                           # тайланд харагдах нэр
+        fc, fp = h.get("fc"), h.get("fc_pct")                                  # Байр табын таамаг
+        if err or rd is None:                                                  # уншаагүй
+            warns.append(f"{lbl}: {err}"); continue                            # WARN
+        if not isinstance(fc, (int, float)):                                   # Байрын таамаг алга
+            warns.append(f"{lbl}: analysis.json house.fc алга"); continue      # WARN
+        txt = rd["row"] + "\n" + rd["note"]                                    # хүснэгт + тайлбар
+        low = txt.lower()                                                      # жижиг үсгээр
+        same = lambda v, p: abs(v - fc) <= max(0.015, abs(fc) * 0.002) or (p is not None and isinstance(fp, (int, float)) and abs(p - fp) <= 0.15)   # Байрын тоотой ижил эсэх
+        site = [m for m in re.finditer(r"сайтын\s+(?:загварын\s+)?таамаг", low)]   # «сайтын таамаг» шошго
+        sv = []                                                                # шошгын дараах тоо
+        for m in site:                                                         # шошго бүр
+            vs = [v for v in fs_vals(txt[m.end():m.end() + 80])]               # ойрын «≈N»
+            if vs: sv.append(vs[0])                                            # эхнийх нь
+        bad_site = [v for v in sv if not same(v[0], v[1])]                     # Байрынхаас өөр «сайтын таамаг»
+        if bad_site:                                                           # буруу тоо
+            v = bad_site[0]                                                    # жишээ
+            fails.append(f"{lbl}: «сайтын таамаг» ≈{v[0]:g}{'' if v[1] is None else f' ({v[1]:+g}%)'} ≠ Байр ≈{fc:g} ({fp:+g}%)"); continue   # FAIL
+        other = [v for v in fs_vals(txt) if not same(v[0], v[1]) and abs(v[0] / fc - 1) * 100 > FS_TOL]   # Байрынхаас >1% зөрөх таамаг
+        trend = "энгийн чиг" in low                                            # «энгийн чиг» шошго
+        if other and not trend:                                                # шошгогүй 2 өөр таамаг
+            v = other[0]                                                       # жишээ
+            fails.append(f"{lbl}: судлаач ≈{v[0]:g} ↔ Байр ≈{fc:g} ({fp:+g}%) — «энгийн чиг»/«сайтын таамаг» шошгогүй 2 өөр таамаг (R29-1)"); continue   # FAIL
+        if not sv:                                                             # сайтын таамгийг судлаачид харуулаагүй
+            ex = f" (судлаач ≈{other[0][0]:g} — «энгийн чиг» гэж шошголсон)" if other else ""   # тайлбар
+            warns.append(f"{lbl}: «сайтын таамаг (Байр таб): ≈{fc:g}» судлаачид алга{ex}"); continue   # WARN (дизайн хийгдэж байна)
+        ok.append(f"{lbl} ≈{fc:g}")                                            # бүх зүйл таарсан
+    for f in fails[:10]:                                                       # ихдээ 10 FAIL
+        add("FAIL", chk, f)                                                    # FAIL
+    if warns:                                                                  # WARN-уудыг нэг мөрөнд
+        add("WARN", chk, f"{len(warns)}/{len(store['fcsame'])} цуваа: " + "; ".join(warns[:4]) + (" …" if len(warns) > 4 else ""))   # WARN
+    if ok:                                                                     # таарсан мөр
+        add("PASS", chk, f"{len(ok)}/{len(store['fcsame'])} байрны цуваа: судлаачид «сайтын таамаг» = Байр таб, энгийн чиг шошготой ({', '.join(ok[:4])}{' …' if len(ok) > 4 else ''})")   # PASS
+
+
+# ---------- 47. Барааны таамгийн задаргаа: ханш + бусад = нийт (R29-3) ----------
+FD_TOL = 0.15                                                                  # нийлбэрийн зөвшөөрөх зөрүү, пп
+
+
+def flourdecomp_check():                                                       # 47-р шалгалт
+    """47. analysis.json goods: fc_fx_pp ба fc_rest_pp тоо бол fc_fx_pp + fc_rest_pp = fc_pct (±0.15 пп) — үгүй бол FAIL; талбар алга бол WARN."""
+    chk = "47.flourdecomp"                                                     # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        G = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("goods") or []   # барааны жагсаалт
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    G = [g for g in G if isinstance(g, dict)]                                  # зөвхөн объект
+    isn = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)    # тоо эсэх
+    has = [g for g in G if "fc_fx_pp" in g and "fc_rest_pp" in g]              # талбартай бараа
+    if not has:                                                                # хараахан нэмээгүй
+        add("WARN", chk, f"analysis.json goods ({len(G)} бараа)-д fc_fx_pp / fc_rest_pp талбар алга — задаргааг шалгаж чадсангүй (R29-3)"); return   # WARN
+    bad, ok, skip = [], [], 0                                                  # зөрүүтэй, зөв, null
+    for g in has:                                                              # бараа бүр
+        fx, rest, tot = g.get("fc_fx_pp"), g.get("fc_rest_pp"), g.get("fc_pct")   # хэсгүүд, нийт
+        if not (isn(fx) and isn(rest)):                                        # null бол алгасна
+            skip += 1; continue                                                # тоолно
+        nm = g.get("name") or g.get("key")                                     # нэр
+        if not isn(tot):                                                       # нийт алга
+            bad.append(f"{nm}: fc_pct алга (ханш {fx:+g} + бусад {rest:+g})"); continue   # FAIL
+        s = fx + rest                                                          # нийлбэр
+        (bad if abs(s - tot) > FD_TOL else ok).append(f"{nm}: ханш {fx:+g} пп, бусад {rest:+g} пп → {s:+.1f} ↔ fc_pct {tot:+g}")   # шалгана
+    for b in bad[:10]:                                                         # ихдээ 10
+        add("FAIL", chk, f"ханш + бусад ≠ 12 сарын таамаг (±{FD_TOL} пп): {b}")   # FAIL
+    miss = len(G) - len(has)                                                   # талбаргүй бараа
+    if not ok and not bad:                                                     # бүгд null
+        add("WARN", chk, f"{len(has)} бараанд fc_fx_pp / fc_rest_pp null — шалгах тоо алга"); return   # WARN
+    if ok:                                                                     # зөв нь
+        fl = next((o for o in ok if "Гурил" in o), ok[0])                      # гурилыг жишээ болгоно
+        add("PASS", chk, f"{len(ok)} бараа: ханш + бусад = fc_pct (±{FD_TOL} пп), жишээ {fl}" + (f"; null {skip}, талбаргүй {miss}" if skip or miss else ""))   # PASS
+
+
+# ---------- 48. «Зээлийн хүү = бодлогын хүү + зөрүү» ижил сарын тоогоор (R29-2) ----------
+LD_NEW = re.compile(r"бодлогын\s+хүү\s*(\d+(?:[.,]\d+)?)\s*%?\s*\+\s*зөрүү\s*(\d+(?:[.,]\d+)?)", re.I)   # шинэ бичлэг «бодлогын хүү X + зөрүү Y»
+LD_OLD = re.compile(r"бодлогын\s+хүү\s*\+\s*5[.,]5\s*пп", re.I)                # хуучин бичлэг «бодлогын хүү + 5.5 пп»
+LD_TOL, LD_OLDTOL = 0.15, 0.3                                                  # нийлбэрийн зөрүү, хуучин 5.5-ын зөрүү
+
+
+def loandef_check(store):                                                      # 48-р шалгалт
+    """48. Зөвлөмжийн «бодлогын хүү X + зөрүү Y»: X + Y = finance.loan_rate.mnt_new (±0.15) — үгүй бол FAIL; хуучин «+ 5.5 пп» үлдсэн ба бодит зөрүү (mnt_new − policy.current) 5.5-аас >0.3 зөрвөл FAIL; бичлэг олдохгүй бол WARN."""
+    chk = "48.loandef"                                                         # шалгалтын нэр
+    try:                                                                       # өгөгдөл унших
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                   # analysis.json
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    lr = ((A.get("finance") or {}).get("loan_rate") or {})                     # шинэ зээлийн хүү
+    rate, per = lr.get("mnt_new"), lr.get("period")                            # хүү, сар
+    pol = (A.get("policy") or {}).get("current")                               # бодлогын хүү
+    if not isinstance(rate, (int, float)) or not isinstance(pol, (int, float)):   # талбар дутуу
+        add("WARN", chk, f"analysis.json finance.loan_rate.mnt_new={rate!r} / policy.current={pol!r} — шалгаж чадсангүй"); return   # WARN
+    spread = rate - pol                                                        # ижил сарын бодит зөрүү
+    srcs = [(f"pane-{p}", t) for p, t in (store.get("text") or {}).items()]    # хуудасны текст
+    srcs += [(f"analysis.json {k}", s) for k, s in json_strings(A.get("advice") or {}, "advice")]   # зөвлөмжийн текст
+    srcs += [(f"analysis.json {k}", s) for k, s in json_strings(A.get("advice_top") or [], "advice_top")]   # гол дүгнэлт
+    new, old = [], []                                                          # олдворууд
+    for where, t in srcs:                                                      # эх бүр
+        for m in LD_NEW.finditer(t or ""):                                     # шинэ бичлэг
+            new.append((where, float(m.group(1).replace(",", ".")), float(m.group(2).replace(",", "."))))   # (хаана, X, Y)
+        if LD_OLD.search(t or ""):                                             # хуучин бичлэг
+            old.append(where)                                                  # хаана
+    fails = []                                                                 # FAIL жагсаалт
+    for where, x, y in new:                                                    # шинэ бичлэг бүр
+        if abs(x + y - rate) > LD_TOL:                                         # нийлбэр таарахгүй
+            fails.append(f"{where}: бодлогын хүү {x:g} + зөрүү {y:g} = {x + y:.2f} ≠ шинэ зээлийн хүү {rate:g}% ({per})")   # FAIL
+    if old and abs(5.5 - spread) > LD_OLDTOL:                                  # хуучин 5.5 үлдсэн ба бодит зөрүү өөр
+        fails.append(f"хуучин «бодлогын хүү + 5.5 пп» үлдсэн ({', '.join(sorted(set(old))[:3])}) — ижил сарын зөрүү {rate:g} − {pol:g} = {spread:.2f} пп (R29-2)")   # FAIL
+    for f in fails[:10]:                                                       # ихдээ 10
+        add("FAIL", chk, f)                                                    # FAIL
+    if fails:                                                                  # FAIL байвал PASS гаргахгүй
+        return
+    if not new and not old:                                                    # бичлэг олдсонгүй
+        add("WARN", chk, f"«бодлогын хүү X + зөрүү Y» бичлэг олдсонгүй (шинэ зээлийн хүү {rate:g}% = {pol:g} + {spread:.2f}, {per})"); return   # WARN
+    w = sorted({x for x, _, _ in new})                                         # хаана олдсон
+    add("PASS", chk, f"{len(new)} газар «бодлогын хүү X + зөрүү Y» = {rate:g}% (±{LD_TOL}, {per}; {', '.join(w[:3])})" + (f"; хуучин «+ 5.5 пп» {len(old)} — бодит зөрүү {spread:.2f} ≈5.5" if old else ""))   # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -3421,6 +3599,7 @@ async def main():
             worker_simreset(browser, tabs, store),                           # 40: чип / «↺ Одоогийн үнэ» дарахад #sim-fx тэглэгдэх
             worker_loanrate(browser, tabs, store),                           # 41: «хүү өсвөл → зээлийн хүү ≈ X%»
             worker_statebal(browser, tabs, store),                           # 44: Нүүр «🏛 Төр» drill-ийн тэнцлийн томьёо
+            worker_fcsame(browser, tabs, store),                             # 46: судлаачийн байрны цуваа ↔ Байр табын таамаг
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -3480,6 +3659,9 @@ async def main():
     homefactors_check(store)                                                 # 43-р шалгалт: Нүүрний «Загвар:» хүчин зүйлс ↔ model.json
     statebal_check(store)                                                    # 44-р шалгалт: «🏛 Төр» тэнцлийн арифметик
     cpidecomp_check(store)                                                   # 45-р шалгалт: инфляцын таамгийн задаргааны нийлбэр
+    fcsame_check(store)                                                      # 46-р шалгалт: Байр ↔ судлаачийн нэг цувааны 12 сарын таамаг
+    flourdecomp_check()                                                      # 47-р шалгалт: барааны таамаг = ханш + бусад
+    loandef_check(store)                                                     # 48-р шалгалт: «бодлогын хүү X + зөрүү Y» = шинэ зээлийн хүү
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

@@ -2,7 +2,49 @@
 
 Огноо: 2026-12-28 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
 
-> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24) доор хадгалагдсан.
+> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28) доор хадгалагдсан.
+
+## Мөчлөг 30 — 2026-12-28
+
+Шалгасан: Аюулгүй байдлын ажилтан · Хамрах хүрээ: мөчлөг 28-ын аудит (`59644ef`)-аас `26f3b21` хүртэлх **10 commit** (мөчлөг 28 `e3cde97`, мөчлөг 29 `3d57a01` + Шилэн данс архив ×3, архив, дашбоард, opendata, түүх+загвар ×2; 31 файл, +1214/−170). Өөрчлөгдсөн скрипт: `scripts/site_check.py` (+404), `scripts/dashboard_template.html` (+77), `scripts/analysis.py`. Ажлын модны commit хийгдээгүй өөрчлөлт (`index.html`, `dashboard.html`, `data/analysis.json`, `data/bx.json`, `data/makro_panel.csv`)-ийг зөвхөн уншив. GitHub REST API-гаар (зөвхөн унших) тохиргоог шалгав. Хувь хүний нэр, нууцын утгыг энд хуулаагүй — зөвхөн файл, тоо.
+
+### Дүн: шинэ эрсдэл **0** (өндөр 0 · дунд 0 · бага 0) — нээлттэй хуучин: дунд 2 · бага 8 · мэдээлэл 2
+
+### Шалгасан зүйл ба үр дүн
+1. **Нууц түлхүүр** — `git diff 59644ef..HEAD` ба ажлын модны `git diff`-ийн нэмэгдсэн мөрөнд `ghp_`, `github_pat_`, `gho_/ghs_/ghu_`, `AKIA…`, `sk-…`, `xox[bp]-`, `PRIVATE KEY`, Telegram бот токен, `Bearer …`, `password/secret/token/api_key = "…"` — **0** (цорын ганц таарц нь мөчлөг 28-ын энэ файлын тайлбар). Репод `.env`/`.pem`/`*.key`/`id_rsa`/`credentials` файл **0**. Скриптийн нэмэгдсэн мөрөнд `subprocess`/`eval`/`exec`/`urlopen`/`requests`/`socket`/`os.environ` **0**. → **Цэвэр.**
+2. **Workflow (11 файл)** — `59644ef`-аас хойш **0 өөрчлөлт**. Мөчлөг 28-ын дүн хүчинтэй: дээд түвшний `permissions:` 11/11, бүх `uses:` SHA-аар бэхэлсэн, `pull_request_target`/`workflow_run` **0**, `run:` дотор `${{ github.event.* }}` **0** (оролт бүгд `env:`-ээр), нууц бүгд `${{ secrets.* }}`. API: 11 workflow + `pages-build-deployment` бүгд **active** (`migrate-archive.yml` орно).
+3. **GitHub тохиргоо (REST, зөвхөн унших)** — `public`; Secret scanning + Push protection **enabled**; `non_provider_patterns`, `validity_checks`, `dependabot_security_updates` **disabled**; `main` branch protection **байхгүй** (404), ruleset **0** — мөчлөг 28-тай ижил.
+4. **Хувь хүн зээлдүүлэгч (29.lenders WARN)** — `data/officials.json`, `data/officials_public.json`, `scripts/officials_fetch.py` энэ мөчлөгт **0 өөрчлөлт**. Түүхий `data/officials.json`: **83** таарц (34 өвөрмөц) — **хэвээр**, Galaa-гийн шийдвэр хүлээж байна. `data/officials_public.json`: **0** ✅. 34 нэрийг нийтлэгдсэн файлтай тулгахад `index.html`, `dashboard.html`, `officials_public.json`-д тус **1** — мөчлөг 28-д баталсан УИХ-ын гишүүний нэртэй давхцал (алдагдал биш); `tender.html`, `book.html` **0**. HTML зөвхөн `data/officials_public.json`-г `fetch` хийдэг (түүхий файлыг ачаалдаггүй).
+5. **EITI эцсийн өмчлөгч (`data/opendata/250.json`)** — `53ff5be`-д зөвхөн `updated` талбар өөрчлөгдсөн; `rows`, `n` **ижил**. HTML-ээс ачаалах дуудлага **0**. → Нээлттэй хэвээр (дунд).
+6. **РД / имэйл / утас** — 4 HTML ба `data/*_public.json`-д РД (2 кирилл үсэг + 8 орон) **0**, имэйл **0**, «утас/tel + 8 орон» **0**. Энэ мөчлөгийн нэмэгдсэн 1413 мөрөнд РД 0, имэйл 0, утас 0. Шилэн дансны архивын шинэ мөр — зөвхөн файл/нэгж/тоо.
+7. **Гадны скрипт / URL / CSP** — 4 HTML-д гадны `<script src>` **0**, `<iframe>` **0**, аналитик/CDN/`sendBeacon`/`WebSocket` **0**; `fetch()` бүгд өөрийн `data/…`. `index.html`/`dashboard.html`-ийн гадны домэйн жагсаалт мөчлөг 28-аас зөвхөн `www.mongolbank.mn` 13→14 (Мөнгөний бодлогын тайлангийн PDF, албан) — шинэ домэйн **0**. `target="_blank"` 66+66+76 — `noopener`-гүй **0**; `href="http://"` **0** (`http://localhost` зөвхөн `docs/reader_findings.md`-ийн локал шалгалтын тэмдэглэл). CSP/`referrer` meta **0** (хуучин олдвор). XSS spot-check: шинэ `innerHTML`-д орж буй `MB_INFL` нь template-д хатуу бичсэн тогтмол текст; `advice_top`, сангийн нэр `esc()`-ээр, ханшийн огноо `esc(FXN.full)`/`textContent`-оор → шинэ XSS **0**.
+8. **Хуулбар сайт (iltodmedee)** — сайт (4 HTML), `data/`, `scripts/`, workflow-д **0**. Репод зөвхөн `docs/agent_kb.md`, `docs/backlog.md`, `docs/research/gap.md` + энэ файл (өөрчлөгдөөгүй).
+
+### Олдвор (энэ мөчлөгийн шинэ)
+| # | Түвшин | Файл | Юу | Төлөв |
+|---|---|---|---|---|
+| — | — | — | Шинэ олдвор **алга**. | — |
+
+### Өмнөх нээлттэй олдвор — төлөв
+- **Дунд:** `data/officials.json` хувь хүн зээлдүүлэгчийн нэр (83) — хөдлөөгүй, Galaa-д **6 дахь удаагаа** асуув; `data/opendata/250.json` эцсийн өмчлөгчийн нэрс — `rows` хөдлөөгүй.
+- **Бага:** `archive.yml` workflow түвшний `actions: write`; `persist-credentials` 0/11; `dependabot.yml` алга; `migrate-archive.yml` active; `git pull --rebase -X theirs`; branch protection/ruleset 0; Dependabot security updates + non-provider patterns disabled; CSP/referrer meta 0 — бүгд **хэвээр**.
+- **Мэдээлэл:** М1 (мөчлөг 28) — `29.lenders` `dashboard.html`/`index.html`-д шингэсэн өгөгдлийг шалгадаггүй, FAIL мессеж нэрийг хэвлэнэ (мөчлөг 22 #1) — мөчлөг 29-ийн `site_check.py` +404 мөр 29-р шалгалтад хүрээгүй → QA-д хэвээр. `data/co/28.json` байгууллагын утас — өөрчлөгдөөгүй.
+
+Хязгаарлалт: клон shallow (`380c604`-оос) — түүний өмнөх түүхийг дахин хайгаагүй; Pages URL-ыг нээгээгүй; secret scanning/Dependabot alert-ын жагсаалтыг шалгаагүй.
+
+### Энэ мөчлөгт засварласан
+- Юу ч засаагүй (зөвхөн `docs/security.md`). Код, workflow, GitHub тохиргоо, нууц, репогийн нээлттэй байдалд хүрээгүй; commit/push хийгээгүй.
+
+### Galaa-д санал (тийм/үгүй) — мөчлөг 30 (мөчлөг 28-ын 5 санал бүгд хариугүй, хүчинтэй; шинэ санал нэмээгүй)
+1. **(Хамгийн чухал, 6 дахь удаагаа, 29.lenders WARN)** `officials_fetch.py`-д хувь хүн зээлдүүлэгчийн нэрийг эх үүсвэр дээр нь «хувь хүн» болгож, нээлттэй репогийн `data/officials.json`-д нэр огт хадгалахгүй болгох уу? (тийм / үгүй)
+2. `data/opendata/250.json`-оос эцсийн өмчлөгчийн хувь хүний нэрийг хасаж (компани, тоо л үлдээж) репод хадгалах уу? (тийм / үгүй)
+3. Архивын шилжүүлэлт дууссан бол `migrate-archive.yml`-г Disable хийх үү? (тийм / үгүй)
+4. `main` салбарт force-push ба устгалтыг хориглох ruleset (ботын push-д саадгүй) асаах уу? (тийм / үгүй)
+5. Settings → Code security-д **Dependabot security updates** ба **Secret scanning non-provider patterns** асаах уу? (тийм / үгүй)
+
+Зөвшөөрөл шаардахгүй даалгавар (Удирдагчаар дамжуулна): **QA** — М1 (29.lenders-ийг шингэсэн `MPS.lenders`-д ажиллуулах, FAIL мессежид нэрийг нуух); **UX дизайнер** — CSP/referrer meta.
+
+---
 
 ## Мөчлөг 28 — 2026-12-28
 
