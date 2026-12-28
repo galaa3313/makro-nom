@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T10:45+08:00",
+ "updated": "2026-12-28T13:13+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3628.19,
@@ -8071,7 +8071,8 @@
     "src_hist": "https://m.akipress.com/news:589811:Mongolia_to_launch_Khuraldai_bond",
     "conf_hist": "market",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-    "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+    "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)",
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — албан (Сангийн яам/Монголбанк/УИХ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
    },
    {
     "issuer": "Засгийн газар",
@@ -8099,7 +8100,8 @@
     "src_hist": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
     "conf_hist": "official",
     "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
-    "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1"
+    "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
    },
    {
     "issuer": "Засгийн газар",
@@ -8131,7 +8133,8 @@
     "src_hist": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
     "conf_hist": "official",
     "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
-    "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1"
+    "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
    },
    {
     "issuer": "Хөгжлийн банк (ЗГ-ын баталгаатай)",
@@ -8284,6 +8287,7 @@
     "conf_hist": "market",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": null,
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — албан (Сангийн яам/Монголбанк/УИХ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
     "src_hist_removed": "news.mn",
     "src_note": "⚠ албан эх сурвалжаар батлагдаагүй (өмнө нь мэдээллийн сайтын холбоос байсан)",
     "src_fm_removed": "news.mn"
@@ -8373,7 +8377,8 @@
     "conf_hist": "official",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": "https://www.mongolbank.mn/en/r/2372",
-    "src_removed": "prod.ifre.com, en.wikipedia.org"
+    "src_removed": "prod.ifre.com, en.wikipedia.org",
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
    },
    {
     "issuer": "Засгийн газар",
@@ -8427,7 +8432,8 @@
     "conf_hist": "official",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": "https://www.mongolbank.mn/en/r/2372",
-    "src_removed": "en.wikipedia.org"
+    "src_removed": "en.wikipedia.org",
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — хуулийн фирм; түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
    },
    {
     "issuer": "Засгийн газар",
@@ -8454,6 +8460,7 @@
     "conf_hist": "market",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": null,
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — хуулийн фирм; түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
     "src_hist_removed": "ikon.mn",
     "src_note": "Хугацаа, дүн, хүү: Сангийн яам, 2026 Q1 өрийн бюллетень (Century V). Буцаан авалт 321.6 сая $, хэмнэлт ≈14.5 сая $ — ⚠ албан эх сурвалжаар батлагдаагүй.",
     "src_fm_removed": "ikon.mn"
@@ -43177,6 +43184,13 @@
     "old": 204790,
     "wa": 2287773,
     "note": "kids/old/wa[2025] нь ҮСХ-ны хүн амын төсөөллийн суурь он; actual нь ҮСХ-ны бодит насны бүтэц (пирамид). Хоёр өөр эх хүснэгт."
+   },
+   "basis": "ҮСХ-ны хүн амын төсөөлөл (pop_projection); 2025 он = төсөөллийн суурь, бодит тооллого биш",
+   "old_label": "Ахмад (65+): ҮСХ-ны төсөөллийн суурь 2025 → 2050 (179,747 → 573,440); бодит 2025 он (насны пирамид) 204,790",
+   "kids_label": "Хүүхэд (0–14): ҮСХ-ны төсөөллийн суурь 2025 → 2050 (1,151,144 → 1,421,757); бодит 2025 он (насны пирамид) 1,098,557",
+   "proj_vs_actual_pct": {
+    "kids": 4.8,
+    "old": -12.2
    }
   }
  },
@@ -43353,7 +43367,14 @@
      21453.0,
      353.8
     ]
-   ]
+   ],
+   "pop_0_17_est": {
+    "year": "2025",
+    "n": 1289822,
+    "share_15_17": 0.639,
+    "diff": 63898.0
+   },
+   "def_note": "Тодорхойлолт: ҮСХ-ны «Нийгмийн халамжийн сангаас хүүхдийн мөнгө авсан хүүхдийн тоо» (DT_NSO_2026_2, аймаг, нийслэлээр, жилээр); мөнгөн дүн нь ҮСХ-ны «18 хүртэлх насны хүүхдийн мөнгө» ангилал — өөрөөр хэлбэл 0–17 нас. 2025 оны 0–17 насны хүн ам ≈1,289,822 (насны пирамидын 0–14 + 15–19 бүлгийн 63.9%, хувийг ҮСХ-ны төсөөллийн нэг насны тооноос; ойролцоо) — авагч 1,353,720 нь 63,898-аар их. ⚠ ҮСХ-ны хүснэгт тоог оны эцсийн үлдэгдэл үү, жилийн турш хамрагдсан (дунд нь төрсөн, 18 хүрсэн хүүхэд орсон) нийлбэр үү гэдгийг заагаагүй — өгөгдлийн файлаас тогтоох боломжгүй; ҮСХ-ны аргачлалаар батлах."
   },
   "welfare": {
    "year": "2025",

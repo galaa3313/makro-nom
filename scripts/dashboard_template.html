@@ -152,6 +152,7 @@
   .intro p{margin:6px 0 0;padding:var(--s2) var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink)}   /* нээсэн үеийн тайлбар */
   #pane-book iframe{width:100%;height:calc(100vh - 96px);border:0;display:block;background:var(--bg)}   /* номын цонх */
   #pane-book .bookcta{padding:24px 16px;text-align:center}   /* номын товч */
+  .bk-ic{font-size:var(--f28);line-height:1.4}   /* номын дүрс (40px → токен 28) */
   #pane-state main > *{scroll-margin-top:110px}   /* наалттай цэсний доор гүйлгэнэ */
 
   /* ---------- 4. Карт ---------- */
@@ -237,11 +238,11 @@
   @media(min-width:700px){.jump{flex-wrap:wrap;overflow:visible}}   /* компьютер дээр чипүүд мөр шилжиж бүгд харагдана */
   .sc-w{position:relative} .sc-w.sc-r>.sc-in{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}   /* баруун талд нуугдсан зүйл байвал бүдгэрэлт */
   .sc-w.sc-l>.sc-in{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)} .sc-w.sc-l.sc-r>.sc-in{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}   /* хоёр талд */
-  .sc-b{font:inherit;position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:none;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.15)}   /* гүйлгэх сум товч */
+  .sc-b{font:inherit;position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:var(--f20);line-height:1;cursor:pointer;display:none;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.15)}   /* гүйлгэх сум товч */
   .sc-b.l{left:-4px} .sc-b.r{right:-4px} .sc-w.sc-l>.sc-b.l,.sc-w.sc-r>.sc-b.r{display:block}   /* нуугдсан тал руу л харагдана */
   .stg{margin:var(--s3) 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 12px 8px;scroll-margin-top:110px}   /* #29: Улсын санхүүгийн бүлэг */
   .stg-h{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:10px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}   /* бүлгийн толгой (товч) */
-  .stg-ti{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .stg-ti b{font-size:17px}   /* гарчиг + тайлбар */
+  .stg-ti{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .stg-ti b{font-size:var(--f16);line-height:26.35px}   /* гарчиг + тайлбар (17 → токен 16; мөрийн өндөр хуучнаараа 17×1.55) */
   .stg-tg{flex:0 0 auto}   /* нээх/хураах шошго */
   .stg-j{margin:0 0 6px}   /* бүлгийн доторх хэсгийн чип */
   .stg.cl .stg-b{max-height:0;overflow:hidden}   /* хураасан: биеийг нууна (DOM, текст хэвээр — график өргөнөө алдахгүй) */
@@ -300,7 +301,7 @@
   .dtile .go{position:absolute;right:12px;bottom:9px;color:var(--acc);font-size:var(--f12);font-weight:600}   /* задлах заагч */
   .dtile.big{grid-column:1/-1;background:var(--navy);border-color:var(--navy);color:#fff}   /* гол хавтан: хар хөх, градиентгүй */
   .dtile.big .v{font-size:30px;color:#fff} .dtile.big .k,.dtile.big .s{color:rgba(255,255,255,.72)} .dtile.big .go{color:#fff}   /* гол хавтангийн бичиг */
-  #emap .dtile:not(.big) .v{white-space:normal;font-size:18px;line-height:1.25}   /* бүтцийн хавтан */
+  #emap .dtile:not(.big) .v{white-space:normal;font-size:var(--f16);line-height:1.25}   /* бүтцийн хавтан (18 → токен 16) */
   /* .kt — жижиг тайлбартай хавтан (pct-why) */
   .ktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:0 0 var(--s3)}   /* 3 багана */
   button.kt.pct-why{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:10px;padding:10px 12px 11px;cursor:pointer;white-space:normal;min-width:0}   /* хавтан-товч */
@@ -491,7 +492,7 @@
   @media (max-width:600px){
     main{padding:var(--s3) var(--s3) 80px}   /* хажуу зай 12 */
     h1,.ptitle,.hero h1{font-size:22px}   /* гарчиг */
-    h2{font-size:18px}   /* хэсгийн гарчиг */
+    h2{font-size:var(--f20)} h2:not(.ptitle){line-height:min(1.3em,23.4px)}   /* хэсгийн гарчиг (18 → токен 20; мөрийн өндөр хуучнаараа 18×1.3 = 23.4px тул доорх агуулга шилжихгүй, хуудасны гарчиг хэвээр) */
     .card{padding:14px;border-radius:10px}   /* карт нягт */
     .tabs{top:47px}   /* дэд табын байрлал */
     .sec{font-size:13.5px;padding:7px 11px} .tab{font-size:13.5px;padding:10px 10px 9px}   /* цэс нягт */
@@ -502,7 +503,7 @@
     .mapbar{padding:10px var(--s3) 0}   /* замын мөр */
     .kpi .v,.dtile .v,.live .v{font-size:var(--f20)}   /* тоо (шатлал: 20) */
     .dtiles{grid-template-columns:1fr 1fr!important}   /* 2 багана */
-    .dtile{padding:10px 12px 26px} .dtile.big .v{font-size:24px}   /* хавтан нягт */
+    .dtile{padding:10px 12px 26px} .dtile.big .v{font-size:22px} .dtile.big .v .u{font-size:var(--f13)}   /* хавтан нягт (24 → 22; нэгж 14.5 → 13) */
     .dtiles:not(:has(>.big:first-child))>.dtile:last-child:nth-child(odd):not(:first-child),.dtiles:has(>.big:first-child)>.dtile:last-child:nth-child(even){grid-column:1/-1}   /* өнчин хавтангүй (том хавтан эхэнд бол тэгш дугаар) */
     .live{grid-template-columns:1fr 1fr}   /* өнөөдрийн хавтан 2 баганаар */
     .ktiles{grid-template-columns:1fr 1fr} .kt-v{font-size:18px}   /* жижиг хавтан */
@@ -982,6 +983,7 @@
   <div class="sub">ҮСХ · хүн ам, өрх, хот %, шилжилт, наслалт, ажилгүйдэл, цалин. Баганын нэр дээр дарж эрэмбэлнэ.</div>
   <div class="card"><input id="pop-q" placeholder="Аймаг хайх…" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px">
     <div class="scroll"><table id="pop-tab"></table></div>
+    <p class="fnote">⚠ «Дундаж цалин» = ажил олгогчийн тайлан, нэг ажилтны татвар суухаас өмнөх (нийт) цалин, улирлаар. Дээрх «👛 Дундаж өрхийн төсөв»-ийн «Цалин» нь өөр эх сурвалж (ӨНЭЗС, өрхийн гишүүдийн мэдүүлсэн гарт авсан цалин, жилийн дундаж) тул хоёрыг шууд харьцуулж болохгүй.</p><!-- R30-6: 2 өөр цалингийн эх сурвалжийг ялгана -->
     <div id="pop-real"></div></div><!-- R21-7: улсын дундаж бодит цалин (цалин − инфляц) ба айлын жишээ -->
   <div class="card" style="margin-top:12px"><h2>Сум, дүүргээр</h2><div class="sub">Сум бүрийн хүн амын түүхийг «📈 Өгөгдөл судлаач» табын «Хүн ам (сум, дүүрэг)» өгөгдлөөс график, таамагтай харна.</div>
     <button class="btn pri" onclick="openExplorer('pop_soum')">📈 Сумын өгөгдлийг нээх</button></div>
@@ -1748,12 +1750,13 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   document.querySelectorAll(".pane").forEach(x => x.classList.toggle("on", x.id === "pane-" + b.dataset.p));
   if (b.dataset.p === "book" && !$("pane-book").firstChild) {           // номыг анх нээхэд л ачаална
     if (innerWidth < 700) {                                                 // утсан дээр: номыг бүтэн дэлгэцээр нээнэ (хуудас дотор давхар гүйлгэхгүй)
-      $("pane-book").innerHTML = `<main><div class="card bookcta"><div style="font-size:40px">📘</div><h2>Макро ном</h2><p class="sub">Монголын эдийн засгийг эхнээс нь ойлгох ном — бүлэг бүр жишээ, томьёотой.</p><a class="btn" href="${BOOK}" target="_blank" rel="noopener">Номыг бүтэн дэлгэцээр нээх ↗</a></div></main>`;
+      $("pane-book").innerHTML = `<main><div class="card bookcta"><div class="bk-ic">📘</div><h2>Макро ном</h2><p class="sub">Монголын эдийн засгийг эхнээс нь ойлгох ном — бүлэг бүр жишээ, томьёотой.</p><a class="btn" href="${BOOK}" target="_blank" rel="noopener">Номыг бүтэн дэлгэцээр нээх ↗</a></div></main>`;
     } else { const f = document.createElement("iframe"); f.src = BOOK; f.title = "Макро ном"; f.addEventListener("load", bookTheme); $("pane-book").appendChild(f); bookTheme(); }   // ачаалагдахад бараан горимыг оруулна
   }
   // Нуугдмал байхад зурсан графикийг жинхэнэ өргөнөөр нь дахин зурна
   setTimeout(redrawLC, 0); setTimeout(collapseLong, 50); setTimeout(() => { const e = $("bh"); if (e?._draw && e.offsetParent) e._draw(); }, 0);                                                // шугаман графикуудыг жинхэнэ өргөнөөр дахин зурна
   setTimeout(() => { if (typeof CH !== "undefined") Object.keys(CH).forEach(id => { const e = $(id); if (e && e.closest(".pane.on")) eventChart(...CH[id].args); }); }, 0);
+  setTimeout(scrollCueAll, 600); setTimeout(scrollCueAll, 2000);   // R30-10: табын хүснэгт зурагдсаны дараа «баруун тийш гүйлгэнэ» дохио нэмнэ
   scrollTo(0, 0);
 });
 
@@ -1845,9 +1848,9 @@ function renderFin() {
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
   // Хадгаламжийн хүү хугацаагаар
   if (D) $("fin-dep").innerHTML = `<p class="sub">${mnName(D.period)} · шинээр татсан хадгаламж, иргэд · Монголбанк</p>
-    <table><tr><th>Хугацаа</th><th class="n">Төгрөг</th><th class="n">Доллар/валют</th><th class="n">Төгрөг 1 жилийн өмнө</th><th class="n">Үлдэгдлийн дундаж (₮)</th></tr>
+    <div class="tscroll"><!-- утсан дээр хүснэгт өөрөө хажуу тийш гүйлгэнэ --><table><tr><th>Хугацаа</th><th class="n">Төгрөг</th><th class="n">Доллар/валют</th><th class="n">Төгрөг 1 жилийн өмнө</th><th class="n">Үлдэгдлийн дундаж (₮)</th></tr>
     ${D.terms.map(r => `<tr><td>${esc(r.term)}</td><td class="n"><b>${r.new_mnt ? fmt(r.new_mnt, 2) + "%" : "—"}</b></td><td class="n">${r.new_fx ? fmt(r.new_fx, 2) + "%" : "—"}</td>
-      <td class="n sub">${r.new_mnt_y ? fmt(r.new_mnt_y, 2) + "%" : "—"}</td><td class="n">${r.out_mnt ? fmt(r.out_mnt, 2) + "%" : "—"}</td></tr>`).join("")}</table>
+      <td class="n sub">${r.new_mnt_y ? fmt(r.new_mnt_y, 2) + "%" : "—"}</td><td class="n">${r.out_mnt ? fmt(r.out_mnt, 2) + "%" : "—"}</td></tr>`).join("")}</table></div>
     ${depExplain(D)}
     <div class="formula"><b>Бодлогын хүү өөрчлөгдвөл:</b> хадгаламжийн хүү ≈ бодлогын хүүгийн өөрчлөлтийн ${fmt(D.beta_policy * 100, 0)}%-ийг дагадаг.
     Хүлээгдэх бодлогын хүүгээр үлдэгдлийн дундаж хүү ${fmt(D.mnt, 2)}% → <b>${fmt(D.exp_mnt, 2)}%</b>.</div>`;
@@ -2120,7 +2123,7 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
   // Толгойн хэрэгслүүд: хоцрогдлоор зэрэгцүүлэх, PNG, CSV
   const tools = `<div class="btns" style="margin:6px 0;gap:6px">
      ${opt.lagIdx != null ? `<label class="btn" style="cursor:pointer"><input type="checkbox" ${st.shift ? "checked" : ""} onchange="CH['${elId}'].shift=this.checked;eventChart(...CH['${elId}'].args)"> ⏱ Хоцрогдлоор зэрэгцүүлэх (${opt.lag} сар)</label>` : ""}
-     <button class="btn" title="Графикийг зураг болгож татах" onclick="chartPNG('${elId}')">⬇ PNG</button><button class="btn" title="Графикийн тоог Excel-д нээгддэг хүснэгтээр (CSV) татах" onclick="chartCSV('${elId}')">⬇ CSV</button></div>`;   // R9-12: товч бүрт монгол тайлбар (title)
+     <button class="btn" title="Графикийг зураг болгож татах" onclick="chartPNG('${elId}')">⬇ Зураг</button><button class="btn" title="Графикийн тоог Excel-д нээгддэг хүснэгтээр (CSV) татах" onclick="chartCSV('${elId}')">⬇ Хүснэгт</button></div>`;   // R9-12: товч бүрт монгол тайлбар (title); R30-10: «PNG/CSV» → монгол үг
   el.innerHTML = tools + `<div style="position:relative"><div class="svgw">${s}</div></div>` +
     `<div class="legend" style="font-size:12.5px">${S.map(x => { const hasU = u => u && String(x.name).includes(u);   // цувааны нэрэнд нэгж аль хэдийн байвал давтахгүй
       return `<span style="--c:${x.color}">${esc(x.name)}${x.axis === "r" ? " — баруун тэнхлэг" + (unitR && !hasU(unitR) ? ", " + unitR : "") : unitL && !hasU(unitL) ? " — " + unitL : ""}</span>`; }).join("")}</div>` +   // тэмдэглэгээ: нэр + (шаардлагатай бол) нэгж
@@ -2705,7 +2708,7 @@ function scrollCue(el) {
   const upd = () => { const ov = el.scrollWidth > el.clientWidth + 2; w.classList.toggle("sc-l", ov && el.scrollLeft > 2); w.classList.toggle("sc-r", ov && el.scrollLeft + el.clientWidth < el.scrollWidth - 2); };   // аль талд нуугдсан байгааг шалгана
   el.addEventListener("scroll", upd, {passive: true}); new ResizeObserver(upd).observe(el); new MutationObserver(upd).observe(el, {childList: true}); upd();   // гүйлгэх, хэмжээ, агуулга өөрчлөгдөхөд
 }
-function scrollCueAll() { document.querySelectorAll(".jump,.qq").forEach(scrollCue); }   // чип мөрүүдэд (наалттай цэсийг ороохгүй — sticky эвдэрнэ)
+function scrollCueAll() { document.querySelectorAll(".jump,.qq").forEach(scrollCue); document.querySelectorAll('.pane.on :is(.scroll,.tscroll,[style*="overflow-x:auto"]):not(.sc-w *), #bond-filter').forEach(scrollCue); }   // чип мөрүүдэд (наалттай цэсийг ороохгүй — sticky эвдэрнэ) + R30-10: нээлттэй табын өргөн хүснэгт, бондын шүүлтүүрт ‹ › дохио
 document.addEventListener("DOMContentLoaded", scrollCueAll); setTimeout(scrollCueAll, 1500);   // ачаалсны дараа (JS бөглөсөн мөрүүд орсны дараа дахин)
 var STRUCT_ROWS = {};                                                      // картын мөрүүд (задлахад)
 let locSort = ["exp", -1];
@@ -4142,7 +4145,7 @@ function renderOd() {
   const el = $("od"); if (!el) return;
   if (!ODS.src) { el.hidden = true; return; }
   const S = ODS.src, T = [["black", "⛔ Хар жагсаалт"], ["tender", "🏗 Тендер"], ["attend", "🏛 УИХ-ын ирц"], ["top100", "🏆 ТОП-100 компани"], ["wage", "💼 Цалин"]].filter(([k]) => ODS[k]);
-  const srcLine = k => S[k] ? `<p class="sub">Эх сурвалж: ${esc(S[k].org)} · <a href="https://opendata.mn/apiv1/file/${S[k].id}?fileType=json&section=1" target="_blank" rel="noopener">opendata.mn API ↗</a> · татсан ${esc(S[k].updated)}</p>${odLic(k)}` : "";   // лицензийг тусдаа мөрөөр (NC-ND бол нөхцөлтэй нь)
+  const srcLine = k => S[k] ? `<p class="sub">Эх сурвалж: ${esc(S[k].org)} · <a href="https://opendata.mn/apiv1/file/${S[k].id}?fileType=json&section=1" target="_blank" rel="noopener">opendata.mn өгөгдлийн файл ↗</a> · татсан ${esc(S[k].updated)}</p>${odLic(k)}` : "";   // лицензийг тусдаа мөрөөр (NC-ND бол нөхцөлтэй нь)
   const tb = (h, rows) => `<div style="overflow-x:auto"><table class="ttb"><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
   let body = "";
   if (OD_T === "black") {

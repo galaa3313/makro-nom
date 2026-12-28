@@ -1,5 +1,5 @@
 {
- "_about": "Монголын гадаад зах зээлд гаргасан бондуудын бүртгэл (гараар шалгаж оруулсан). conf: official = Сангийн яам/Монголбанк, issuer = гаргагчийн өөрийн мэдээ/тайлан, legal = гүйлгээнд оролцсон хуулийн фирм, market = санхүүгийн мэдээ/өгөгдлийн сайт. Сүүлд шалгасан: 2026-12-21. 2026-12-24: 2020 оноос өмнөх ЗГ-ын (болон ЗГ-ын баталгаатай Хөгжлийн банкны) бондууд, «paid» (хэрхэн төлсөн), «refin_to» (ямар бондоор дахин санхүүжүүлсэн) талбар нэмэв. 2026-12-24 (түүх): pm, cabinet, fin_minister, auth, purpose_detail, paid_from (own=өөрийн эх үүсвэрээр, refin=шинэ бондоор, mixed=ихэнхийг шинэ бондоор, үлдэгдлийг төлсөн), paid_how, src_hist, conf_hist нэмэв. Ерөнхий сайд, Сангийн сайдын хугацаа: Wikipedia (src_pm, src_fm — албан биш, хоёрдогч); auth null = зөвшөөрсөн шийдвэрийн дугаар онлайнаар олдоогүй ⚠.",
+ "_about": "Монголын гадаад зах зээлд гаргасан бондуудын бүртгэл (гараар шалгаж оруулсан). conf: official = Сангийн яам/Монголбанк, issuer = гаргагчийн өөрийн мэдээ/тайлан, legal = гүйлгээнд оролцсон хуулийн фирм, market = санхүүгийн мэдээ/өгөгдлийн сайт. Сүүлд шалгасан: 2026-12-21. 2026-12-24: 2020 оноос өмнөх ЗГ-ын (болон ЗГ-ын баталгаатай Хөгжлийн банкны) бондууд, «paid» (хэрхэн төлсөн), «refin_to» (ямар бондоор дахин санхүүжүүлсэн) талбар нэмэв. 2026-12-24 (түүх): pm, cabinet, fin_minister, auth, purpose_detail, paid_from (own=өөрийн эх үүсвэрээр, refin=шинэ бондоор, mixed=ихэнхийг шинэ бондоор, үлдэгдлийг төлсөн), paid_how, src_hist, conf_hist нэмэв. Ерөнхий сайд, Сангийн сайдын хугацаа: Wikipedia (src_pm, src_fm — албан биш, хоёрдогч); auth null = зөвшөөрсөн шийдвэрийн дугаар онлайнаар олдоогүй ⚠. 2026-12-28 (R30-8): conf нь src (дүн, хүү)-ийн, conf_hist нь src_hist (түүх)-ийн эх сурвалжийн төрөл — нэг бонд хоёр хүснэгтэд «албан»/«мэдээ» гэж өөр гарч болно; ялгаатай бондод conf_note тайлбар нэмэв.",
  "checked": "2026-12-21",
  "bonds": [
   {
@@ -30,7 +30,8 @@
    "src_hist": "https://m.akipress.com/news:589811:Mongolia_to_launch_Khuraldai_bond",
    "conf_hist": "market",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+   "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)",
+   "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — албан (Сангийн яам/Монголбанк/УИХ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
   },
   {
    "issuer": "Засгийн газар",
@@ -58,7 +59,8 @@
    "src_hist": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
    "conf_hist": "official",
    "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
-   "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1"
+   "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
   },
   {
    "issuer": "Засгийн газар",
@@ -90,7 +92,8 @@
    "src_hist": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
    "conf_hist": "official",
    "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
-   "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1"
+   "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
+   "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
   },
   {
    "issuer": "Хөгжлийн банк (ЗГ-ын баталгаатай)",
@@ -242,7 +245,8 @@
    "src_hist": "https://news.mn/en/794090",
    "conf_hist": "market",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-   "src_fm": "https://news.mn/en/794090"
+   "src_fm": "https://news.mn/en/794090",
+   "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — албан (Сангийн яам/Монголбанк/УИХ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
   },
   {
    "issuer": "Засгийн газар",
@@ -329,7 +333,8 @@
    "conf_hist": "official",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
    "src_fm": "https://www.mongolbank.mn/en/r/2372",
-   "src_removed": "prod.ifre.com, en.wikipedia.org"
+   "src_removed": "prod.ifre.com, en.wikipedia.org",
+   "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
   },
   {
    "issuer": "Засгийн газар",
@@ -383,7 +388,8 @@
    "conf_hist": "official",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
    "src_fm": "https://www.mongolbank.mn/en/r/2372",
-   "src_removed": "en.wikipedia.org"
+   "src_removed": "en.wikipedia.org",
+   "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — хуулийн фирм; түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
   },
   {
    "issuer": "Засгийн газар",
@@ -409,7 +415,8 @@
    "src_hist": "https://ikon.mn/n/3lsa",
    "conf_hist": "market",
    "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-   "src_fm": "https://ikon.mn/n/3lsa"
+   "src_fm": "https://ikon.mn/n/3lsa",
+   "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — хуулийн фирм; түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
   },
   {
    "issuer": "Хөгжлийн банк",
