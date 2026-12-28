@@ -3795,6 +3795,118 @@ def bondlab_check(store):                                                      #
         add("PASS", chk, f"{len(seen)} бонд {len(B)} хүснэгтэд ижил эх сурвалжийн шошготой")   # PASS
 
 
+# ---------- 61. Үнэ / Байр табын sparkline өнгө ↔ «улаан = / ногоон =» тайлбар ----------
+SPK_PANES = ("prices", "house")                                                # шалгах табууд
+SPK_JS = r"""(p)=>{const e=document.getElementById('pane-'+p);if(!e)return null;   // pane алга → null
+  const txt=(e.textContent||'').replace(/\s+/g,' ');                            // pane-ийн бүх текст (хаалттай <details> «Хэрхэн тооцсон бэ?» доторхыг ч)
+  const leg=[...txt.matchAll(/(улаан|ногоон)\s*[=:]/gi)].map(m=>m[0]);              // «улаан =» / «ногоон =» тайлбар
+  const rgb=v=>{const d=document.createElement('span');d.style.color=v;e.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c};   // CSS хувьсагчийг rgb болгоно
+  const bad=rgb('var(--bad)'),good=rgb('var(--good)');                             // өсөлт = --bad, бууралт = --good
+  const sp=[];                                                                      // sparkline бүр
+  for(const s of e.querySelectorAll('svg')){                                        // pane-ийн бүх svg
+    const h=s.getBoundingClientRect().height||+s.getAttribute('height')||0;         // өндөр
+    const L=s.querySelectorAll('polyline,path');                                    // зураас
+    if(h>40||L.length!==1)continue;                                                 // жижиг, нэг зураастай л sparkline
+    const ln=L[0];let pts=[];                                                       // цэгүүд
+    if(ln.tagName==='polyline')pts=(ln.getAttribute('points')||'').trim().split(/\s+/).map(q=>q.split(',').map(Number));   // «x,y x,y»
+    else pts=[...(ln.getAttribute('d')||'').matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map(m=>[+m[1],+m[2]]);   // path-ийн «x y» хос
+    pts=pts.filter(q=>q.length===2&&isFinite(q[1]));                                // буруу цэгийг хасна
+    if(pts.length<2)continue;                                                       // 2-оос цөөн цэг → алгасна
+    const dy=pts[pts.length-1][1]-pts[0][1];                                        // svg-д y доош өснө: dy<0 → өссөн
+    sp.push({dir:dy<0?'up':dy>0?'down':'flat',col:getComputedStyle(ln).stroke})}    // чиглэл, бодит өнгө
+  return {leg,bad,good,sp,txt}}"""                                                 # үр дүн
+
+
+async def worker_spark(browser, tabs, store):                                  # 61 (+62 текст): Үнэ, Байр табын sparkline
+    """61. Бусад ажилчны ДАРАА (ачаалал багассан үед) prices / house табыг нээж тайлбар, sparkline-ийн чиглэл ба stroke өнгийг store['spk']-д хадгална."""
+    out, errs, ctx = {}, [], None                                              # pane → өгөгдөл, алдаа, context
+    try:
+        ctx, page = await new_page(browser, DESK, "light")                    # тусдаа хуудас (алдаа гарвал WARN болно)
+        for p in SPK_PANES:                                                    # таб бүр
+            g = next((g for q, g in tabs if q == p), None)                     # тухайн табын бүлэг
+            if not await goto_tab(page, p, g):                                 # таб нээгдсэнгүй
+                errs.append(f"pane-{p} нээгдсэнгүй"); continue                 # алдаа тэмдэглэнэ
+            await page.wait_for_timeout(400)                                   # sparkline зурагдахыг хүлээнэ
+            r = await asyncio.wait_for(page.evaluate(SPK_JS, p), 5)            # өгөгдөл унших
+            if r is None:                                                      # pane элемент алга
+                errs.append(f"pane-{p} элемент алга"); continue                # алдаа
+            out[p] = r                                                         # хадгална
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        errs.append(f"{type(e).__name__}: {str(e)[:100]}")                     # алдааг хадгална
+    finally:                                                                   # үргэлж
+        store["spk"], store["spk_err"] = out, errs                             # үр дүн хадгална
+        if ctx:                                                                # хуудас нээгдсэн бол
+            await ctx.close()                                                  # context хаана
+
+
+def spark_check(store):                                                        # 61-р шалгалт
+    """61. Үнэ/Байр табд «улаан =»/«ногоон =» тайлбар байвал sparkline өсөлт → --bad, бууралт → --good өнгөтэй байх; бүгд нэг өнгө → WARN, зөрүү → WARN."""
+    chk = "61.spark"                                                           # шалгалтын нэр
+    D, errs = store.get("spk") or {}, store.get("spk_err") or []               # өгөгдөл, алдаа
+    if not D:                                                                  # нэг ч pane уншигдсангүй
+        add("WARN", chk, f"Үнэ/Байр табын sparkline уншигдсангүй ({'; '.join(errs) or 'хоосон'}) — шалгаж чадсангүй"); return   # WARN
+    if errs:                                                                   # зарим pane уншигдаагүй
+        add("WARN", chk, "зарим таб уншигдсангүй: " + "; ".join(errs))       # WARN (үлдсэнийг шалгана)
+    for p, r in D.items():                                                     # pane бүр
+        sp, leg = r.get("sp") or [], r.get("leg") or []                        # sparkline, тайлбар
+        nu = sum(s["dir"] == "up" for s in sp); nd = sum(s["dir"] == "down" for s in sp)   # өссөн, буурсан тоо
+        if not leg:                                                            # тайлбаргүй → өнгөний шаардлага алга
+            add("PASS", chk, f"{p}: «улаан =/ногоон =» тайлбар алга — {len(sp)} sparkline ({nu} өссөн, {nd} буурсан), өнгө шалгах шаардлагагүй"); continue   # PASS
+        if not sp:                                                             # тайлбар байгаа ч sparkline алга
+            add("WARN", chk, f"{p}: тайлбар ({', '.join(sorted(set(leg)))}) байгаа ч sparkline svg олдсонгүй"); continue   # WARN
+        cols = {s["col"] for s in sp if s["dir"] != "flat"}                    # чиглэлтэй зураасны өнгөнүүд
+        ok_u = sum(s["dir"] == "up" and s["col"] == r["bad"] for s in sp)      # өссөн ба --bad
+        ok_d = sum(s["dir"] == "down" and s["col"] == r["good"] for s in sp)   # буурсан ба --good
+        cnt = f"{len(sp)} sparkline: өссөн {ok_u}/{nu} --bad, буурсан {ok_d}/{nd} --good"   # тайлангийн тоо
+        if nu and nd and len(cols) <= 1:                                       # хоёр чиглэл байгаа ч нэг өнгө
+            add("WARN", chk, f"{p}: тайлбар «улаан/ногоон» гэсэн ч бүх sparkline нэг өнгөтэй ({next(iter(cols), '—')}) — {cnt} (UX дизайнер засаж байна)")   # WARN
+        elif ok_u < nu or ok_d < nd:                                           # зарим нь чиглэлийн өнгөгүй
+            add("WARN", chk, f"{p}: sparkline өнгө чиглэлтэй зөрүүтэй — {cnt} (--bad={r['bad']}, --good={r['good']})")   # WARN
+        else:                                                                  # бүгд таарсан
+            add("PASS", chk, f"{p}: {cnt} — тайлбартай таарч байна")           # PASS
+
+
+# ---------- 62. Барааны таамгийн дундаж ↔ ХҮИ-ийн таамгийн зөрүүний тайлбар ----------
+FC_GAP_PP = 3.0                                                                # ийм зөрүүнээс их бол ⚠ тайлбар шаардана
+FUEL_KEY_RE = re.compile(r"ai-?92|diesel|dz", re.I)                            # шатахууны барааны түлхүүр
+FCG_NUM_RE = re.compile(r"[−-]?\d+(?:[.,]\d+)?")                               # 62-ын тоо («12,7», «−2.4»); 3.formula-ийн NUM_RE-г дарж бичихгүйн тулд тусдаа нэр
+
+
+def fcgap_check(store):                                                        # 62-р шалгалт
+    """62. goods[].fc_pct (шатахуунгүй)-ийн энгийн дундаж ↔ inflation.fc: зөрүү > 3 пп бол Үнэ табд хоёр тоог дурдсан ⚠ тайлбар байх (WARN); goods_fc_summary.mean_pct ≠ дундаж (±0.1) → FAIL."""
+    chk = "62.fcgap"                                                           # шалгалтын нэр
+    try:
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                   # analysis.json
+    except Exception as e:                                                     # уншиж чадсангүй → WARN
+        add("WARN", chk, f"analysis.json уншиж чадсангүй: {type(e).__name__}"); return   # WARN
+    G = A.get("goods") or []                                                   # барааны жагсаалт
+    V = [g["fc_pct"] for g in G if isinstance(g, dict) and isinstance(g.get("fc_pct"), (int, float))   # тоон таамагтай
+         and not g.get("fuel_model") and not FUEL_KEY_RE.search(str(g.get("key", "")))]   # шатахууныг хасна
+    cpi = (A.get("inflation") or {}).get("fc")                                 # ХҮИ-ийн 1 жилийн таамаг
+    if not V or not isinstance(cpi, (int, float)):                             # харьцуулах зүйл алга
+        add("WARN", chk, f"goods[].fc_pct ({len(V)} бараа) эсвэл inflation.fc ({cpi}) алга — шалгаж чадсангүй"); return   # WARN
+    mean = sum(V) / len(V)                                                     # энгийн дундаж
+    gap = mean - cpi                                                           # зөрүү (пп)
+    S = A.get("goods_fc_summary") if isinstance(A.get("goods_fc_summary"), dict) else None   # шинэ нэгтгэл (байвал)
+    if S and isinstance(S.get("mean_pct"), (int, float)) and abs(S["mean_pct"] - mean) > 0.1:   # нэгтгэл буруу
+        add("FAIL", chk, f"goods_fc_summary.mean_pct={S['mean_pct']} ≠ {len(V)} барааны (шатахуунгүй) энгийн дундаж {mean:.2f}% (±0.1)")   # FAIL
+    base = f"{len(V)} барааны (шатахуунгүй) таамгийн дундаж {mean:.1f}% ↔ ХҮИ таамаг {cpi:g}% (зөрүү {gap:+.1f} пп)"   # тайлангийн мөр
+    if abs(gap) <= FC_GAP_PP:                                                  # зөрүү бага
+        add("PASS", chk, f"{base} ≤ {FC_GAP_PP:g} пп — тайлбар шаардлагагүй"); return   # PASS
+    T = ((store.get("spk") or {}).get("prices") or {}).get("txt") or (store.get("text") or {}).get("prices") or ""   # Үнэ табын текст
+    if not T:                                                                  # текст алга
+        add("WARN", chk, f"{base} > {FC_GAP_PP:g} пп, Үнэ табын текст уншигдсангүй — тайлбарыг шалгаж чадсангүй"); return   # WARN
+    want_m = S.get("mean_pct", mean) if S else mean                            # хуудсанд харагдах ёстой дундаж
+    want_c = S.get("cpi_fc_pct", cpi) if S else cpi                            # хуудсанд харагдах ёстой ХҮИ таамаг
+    has = lambda seg, v: any(abs(float(n.replace(",", ".").replace("−", "-")) - v) <= 0.051 for n in FCG_NUM_RE.findall(seg))   # сегментэд v тоо байгаа эсэх
+    segs = [T[i:i + 400] for i in [m.start() for m in re.finditer("⚠", T)]]    # ⚠-ээс эхэлсэн 400 тэмдэгт
+    hit = next((s for s in segs if has(s, round(want_m, 1)) and has(s, float(want_c))), None)   # хоёр тоог дурдсан ⚠
+    if hit:                                                                    # тайлбар байна
+        add("PASS", chk, f"{base} > {FC_GAP_PP:g} пп — Үнэ табд ⚠ тайлбар хоёр тоотой: «{re.sub(chr(10), ' ', hit[:90])}…»")   # PASS
+    else:                                                                      # тайлбар алга
+        add("WARN", chk, f"{base} > {FC_GAP_PP:g} пп — Үнэ табд {want_m:.1f}% ба {want_c:g}%-ийг дурдсан ⚠ тайлбар алга ({len(segs)} ⚠; goods_fc_summary {'байна' if S else 'алга'}) — яагаад зөрүүтэйг тайлбарлах")   # WARN
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -4279,6 +4391,10 @@ async def main():
         if "--no-visual" not in ARGS:                                        # 18: зургийн регресс (суурь байвал)
             jobs.append(worker_visual(browser, tabs, store))
         rs = await asyncio.gather(*[asyncio.wait_for(j, 100) for j in jobs], return_exceptions=True)  # бүгдийг зэрэг
+        try:                                                                 # 61 (+62): бусад ажилчны дараа дангаар (зэрэг ачааллаас зайлсхийнэ)
+            await asyncio.wait_for(worker_spark(browser, tabs, store), 60)   # Үнэ/Байр табын sparkline, Үнэ табын текст
+        except Exception as e:                                               # хугацаа хэтэрсэн → 61-д WARN
+            store.setdefault("spk_err", []).append(f"{type(e).__name__}")    # алдааг тэмдэглэнэ
         for r in rs:                                                         # ажилчин бүхэлдээ унасан бол
             if isinstance(r, Exception):
                 add("FAIL", "script", f"ажилчин унасан: {type(r).__name__}: {str(r)[:150]}")
@@ -4346,6 +4462,8 @@ async def main():
     exprate_check(store)                                                     # 58-р шалгалт: «хүлээгдэх» хүү нэг утгатай, хувилбартай
     pmsign_check(store)                                                      # 59-р шалгалт: Ерөнхий сайдын нийт тэнцэл «+»/«−» тэмдэгтэй
     bondlab_check(store)                                                     # 60-р шалгалт: бонд хүснэгт хооронд «албан»/«мэдээ» ижил
+    spark_check(store)                                                       # 61-р шалгалт: sparkline өнгө ↔ «улаан/ногоон» тайлбар
+    fcgap_check(store)                                                       # 62-р шалгалт: барааны таамгийн дундаж ↔ ХҮИ таамаг, ⚠ тайлбар
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
