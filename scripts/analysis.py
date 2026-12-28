@@ -1185,6 +1185,7 @@ if os.path.exists(bp):
             if re.search(r"ikon\.mn|news\.mn|gereg", _sv, re.I):                 # албан бус мэдээллийн сайт бол
                 if _sk == "src_hist" and b.get("issued") == "2026-03-09" and b.get("amount") == 500:   # Чингис хаан-5 (Century V) → Сангийн яамны 2026 Q1 өрийн бюллетень
                     b[_sk] = "https://mof.gov.mn/en/files/uploads/article/2026_Q1_ENG_version_.pdf"   # албан эх (огноо, 500 сая $, 6 жил, 5.950%)
+                    b["conf_hist"] = "official"                                       # R30-8: холбоос Сангийн яамных болсон тул түвшин нь албан
                 else:                                                            # албан орлуулах эх олдоогүй (сайдын нэрийг PDF батлахгүй)
                     b[_sk] = None                                                # холбоосыг хасна
                 b[_sk + "_removed"] = re.sub(r"^https?://(www\.)?([^/]+).*$", r"\2", _sv)   # ямар сайт байсныг тэмдэглэнэ
@@ -1194,6 +1195,22 @@ if os.path.exists(bp):
             b["src_note"] = "Хугацаа, дүн, хүү: Сангийн яам, 2026 Q1 өрийн бюллетень (Century V). Буцаан авалт 321.6 сая $, хэмнэлт ≈14.5 сая $ — ⚠ албан эх сурвалжаар батлагдаагүй."   # аль хэсэг нь албан
         if b.get("maturity") and b["maturity"] < today_s and b.get("outstanding"):
             b["outstanding"], b["status"] = 0, "Хугацаа дууссан (автомат)"
+        # R30-8: нэг бондыг 2 хүснэгтэд өөр шошготой («мэдээ» ↔ «албан») харуулахгүйн тулд нэг нэгдсэн шошго гаргана
+        _CL = {"official": "албан", "market": "мэдээ", "legal": "хуулийн фирм", "issuer": "гаргагч"}   # түвшний код → монгол шошго
+        _lv = [("дүн, хүү, хугацаа", b.get("conf"))] if b.get("src") and b.get("conf") else []         # дүнгийн эх сурвалжийн түвшин
+        if b.get("src_hist") and b.get("conf_hist"):                                                    # түүхийн эх сурвалж байвал (ижил холбоос ч түвшин нь өөр байж болно)
+            _lv.append(("түүх, шийдвэр", b["conf_hist"]))                                                 # түүхийн эх сурвалжийн түвшин
+        _cs = {c_ for _, c_ in _lv}                                                                       # ялгаатай түвшнүүд
+        if not _lv:                                                                                        # эх сурвалжгүй бол
+            b["conf_level"], b["conf_label"] = None, "⚠ эх сурвалжгүй"                                   # тодорхойгүй
+        elif _cs == {"official"}:                                                                          # бүх хэсэг албан бол
+            b["conf_level"], b["conf_label"] = "official", "албан"                                        # албан
+        elif "official" in _cs:                                                                            # зарим хэсэг нь л албан бол
+            b["conf_level"], b["conf_label"] = "mixed", "хэсэгчлэн албан"                                 # холимог
+        else:                                                                                              # албан хэсэггүй бол — хамгийн сул түвшнийг авна
+            _w = next((c_ for c_ in ("market", "issuer", "legal") if c_ in _cs), sorted(_cs)[0])   # хамгийн сул түвшин (мэдээ → гаргагч → хуулийн фирм)
+            b["conf_level"], b["conf_label"] = _w, _CL.get(_w, "мэдээ")                                   # тухайн түвшний шошго
+        b["conf_label_note"] = " · ".join(f"{k_} — {_CL.get(c_, c_)}" for k_, c_ in _lv) if len(_cs) > 1 else None   # холимог бол аль хэсэг нь ямар түвшинтэй
     live = [b for b in BJ["bonds"] if b.get("outstanding")]          # үлдэгдэлтэй бондууд
     years = {}
     for b in live:

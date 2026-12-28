@@ -3725,6 +3725,76 @@ def exprate_check(store):                                                      #
         add("PASS", chk, f"«хүлээгдэх» нэг утгатай ({allv[0]:g}%; {show}); «өсгөвөл» хувилбар байна ({alts})")   # PASS
 
 
+# ---------- 59–60. Төр табын Ерөнхий сайдын хүснэгтийн тэмдэг, бондын эх сурвалжийн шошго (R30-8) ----------
+PMB_JS = r"""()=>{const e=document.getElementById('pane-state');if(!e)return null;   // Төр таб алга → null
+  const T=[...e.querySelectorAll('table')];                                         // Төр табын бүх хүснэгт
+  const pm=T.find(t=>/^Ерөнхий сайд/.test((t.rows[0]?.cells[0]?.textContent||'').trim()));   // «Ерөнхий сайд бүрийн үед» хүснэгт
+  let tot=null;                                                                     // нийт тэнцлийн нүднүүд
+  if(pm){const h=[...pm.rows[0].cells].map(c=>c.textContent.trim());                // толгойн мөр
+    const k=h.findIndex(x=>/Нийт тэнцэл/.test(x));                                  // «Нийт тэнцэл» багана
+    tot=k<0?[]:[...pm.rows].slice(1).map(r=>[r.cells[0]?.textContent.trim(),(r.cells[k]?.textContent||'').trim()]);}   // [Ерөнхий сайд, нийт]
+  const bonds=T.filter(t=>/^Бонд$/.test((t.rows[0]?.cells[0]?.textContent||'').trim())).map((t,i)=>{   // «Бонд» багана-тай хүснэгтүүд
+    const ttl=(t.closest('details')?.querySelector('summary')?.textContent||('хүснэгт '+(i+1))).trim().slice(0,40);   // хүснэгтийн гарчиг
+    const rows=[...t.rows].slice(1).map(r=>{const c=r.cells;if(!c.length)return null;   // толгойгүй мөрүүд
+      const nm=(c[0].querySelector('b')?.textContent||c[0].textContent).trim();      // бондын нэр (<b>)
+      const lab=[...c[c.length-1].querySelectorAll('a')].map(a=>a.textContent.trim()).find(x=>/^(албан|мэдээ)$/.test(x))||null;   // эхний «албан»/«мэдээ» холбоос
+      return [nm,lab]}).filter(Boolean);                                            // хоосон мөрийг хасна
+    return {ttl,rows}});
+  return {tot,bonds}}"""                                                           # үр дүн
+PMSIGN_RE = re.compile(r"^([+\-−])?\s*(\d[\d,]*(?:\.\d+)?)")                       # «+55.09 тэрбум ₮» → тэмдэг, тоо
+
+
+async def worker_pmbond(browser, tabs, store):                                 # 59 + 60: Төр табын хүснэгтүүд
+    """59–60. pane-state-ийг нээж Ерөнхий сайдын «Нийт тэнцэл» нүд, бондын хүснэгтийн шошгыг store['pmb']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "state"), None)                   # Төр табын бүлэг
+        if not await goto_tab(page, "state", g):                               # таб нээгдсэнгүй
+            store["pmb_err"] = "pane-state нээгдсэнгүй"; return                # дараа нь WARN
+        store["pmb"] = await asyncio.wait_for(page.evaluate(PMB_JS), 5)        # хүснэгтийн өгөгдөл
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["pmb_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def pmsign_check(store):                                                       # 59-р шалгалт
+    """59. «Ерөнхий сайд бүрийн үед» хүснэгтийн тэгээс ялгаатай «Нийт тэнцэл» нь «+» / «−» тэмдэггүй бол WARN (R30-8)."""
+    chk = "59.pmsign"                                                          # шалгалтын нэр
+    D = store.get("pmb") or {}                                                 # Төр табын өгөгдөл
+    L = D.get("tot")                                                           # [Ерөнхий сайд, нийт] мөрүүд
+    if not L:                                                                  # хүснэгт / багана олдсонгүй
+        add("WARN", chk, f"Төр табд «Ерөнхий сайд бүрийн үед» хүснэгтийн «Нийт тэнцэл» багана олдсонгүй ({store.get('pmb_err') or 'хүснэгт/багана алга'}) — шалгаж чадсангүй"); return   # WARN
+    bad = []                                                                   # тэмдэггүй нүднүүд
+    for nm, v in L:                                                            # мөр бүр
+        m = PMSIGN_RE.match(v)                                                 # тэмдэг, тоо
+        if m and float(m.group(2).replace(",", "")) != 0 and not m.group(1):   # тэг биш, тэмдэггүй
+            bad.append(f"{nm.split(' (')[0]}: «{v}»")                          # «Ц.Элбэгдорж: «55.09 тэрбум ₮»»
+    if bad:                                                                    # тэмдэггүй байна
+        add("WARN", chk, f"{len(bad)}/{len(L)} Ерөнхий сайдын нийт тэнцэл «+»/«−» тэмдэггүй: {'; '.join(bad[:5])} — илүүдлийг «+» гэж бичих (UX дизайнер, R30-8)")   # WARN
+    else:                                                                      # бүгд OK
+        add("PASS", chk, f"{len(L)} Ерөнхий сайдын нийт тэнцэл бүгд «+»/«−» тэмдэгтэй (тэгээс бусад)")   # PASS
+
+
+def bondlab_check(store):                                                      # 60-р шалгалт
+    """60. Нэг бонд Төр табын нэг хүснэгтэд «мэдээ», нөгөөд «албан» шошготой бол WARN (R30-8(в))."""
+    chk = "60.bondlab"                                                         # шалгалтын нэр
+    B = (store.get("pmb") or {}).get("bonds") or []                            # бондын хүснэгтүүд
+    if len(B) < 2:                                                             # харьцуулах 2 хүснэгт алга
+        add("WARN", chk, f"Төр табд «Бонд» хүснэгт {len(B)} олдлоо (2+ хэрэгтэй; {store.get('pmb_err') or 'бүтэц өөрчлөгдсөн?'}) — шалгаж чадсангүй"); return   # WARN
+    seen = {}                                                                  # бонд → {хүснэгт: шошго}
+    for t in B:                                                                # хүснэгт бүр
+        for nm, lab in t["rows"]:                                              # мөр бүр
+            if lab:                                                            # шошготой мөр
+                seen.setdefault(nm, {})[t["ttl"]] = lab                        # хадгална
+    bad = {nm: d for nm, d in seen.items() if len(set(d.values())) > 1}        # «албан» ба «мэдээ» холилдсон бонд
+    if bad:                                                                    # зөрүүтэй бонд байна → нэг мөр WARN
+        ex = "; ".join(f"«{nm}» " + " / ".join(f"{k[:2].strip()} {v}" for k, v in d.items()) for nm, d in list(bad.items())[:5])   # «Чингис (2018)» 💵 мэдээ / 🏛 албан
+        add("WARN", chk, f"{len(bad)}/{len(seen)} бонд хүснэгт хооронд «албан»/«мэдээ» зөрүүтэй: {ex} — нэг бонд нэг шошготой байх (R30-8(в))")   # WARN
+    else:                                                                      # бүгд OK
+        add("PASS", chk, f"{len(seen)} бонд {len(B)} хүснэгтэд ижил эх сурвалжийн шошготой")   # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -4201,6 +4271,7 @@ async def main():
             worker_pbzero(browser, tabs, store),                             # 56: Магадлалын хугацаа бүрт яг 0%/100%, «0 удаа»
             worker_evsrc(browser, tabs, store),                              # 57: үйл явдлын мөр эх сурвалжтай эсэх
             worker_exprate(browser, tabs, store),                            # 58: «хүлээгдэх N%» табуудад нэг утга, «өсгөвөл» хувилбар
+            worker_pmbond(browser, tabs, store),                             # 59 + 60: Ерөнхий сайдын тэнцлийн тэмдэг, бондын шошго
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -4273,6 +4344,8 @@ async def main():
     pbzero_check(store)                                                      # 56-р шалгалт: магадлал «<1%»/«>99%» байх (0%/100% биш)
     evsrc_check(store)                                                       # 57-р шалгалт: үйл явдал эх сурвалжгүй, ⚠-гүй
     exprate_check(store)                                                     # 58-р шалгалт: «хүлээгдэх» хүү нэг утгатай, хувилбартай
+    pmsign_check(store)                                                      # 59-р шалгалт: Ерөнхий сайдын нийт тэнцэл «+»/«−» тэмдэгтэй
+    bondlab_check(store)                                                     # 60-р шалгалт: бонд хүснэгт хооронд «албан»/«мэдээ» ижил
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

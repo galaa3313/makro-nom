@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T23:38+08:00",
+ "updated": "2026-12-29T01:14+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3628.19,
@@ -8115,7 +8115,10 @@
     "conf_hist": "market",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)",
-    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — албан (Сангийн яам/Монголбанк/УИХ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — албан (Сангийн яам/Монголбанк/УИХ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
+    "conf_level": "mixed",
+    "conf_label": "хэсэгчлэн албан",
+    "conf_label_note": "дүн, хүү, хугацаа — албан · түүх, шийдвэр — мэдээ"
    },
    {
     "issuer": "Засгийн газар",
@@ -8144,7 +8147,10 @@
     "conf_hist": "official",
     "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
     "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
-    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
+    "conf_level": "mixed",
+    "conf_label": "хэсэгчлэн албан",
+    "conf_label_note": "дүн, хүү, хугацаа — мэдээ · түүх, шийдвэр — албан"
    },
    {
     "issuer": "Засгийн газар",
@@ -8177,7 +8183,10 @@
     "conf_hist": "official",
     "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
     "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
-    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
+    "conf_level": "mixed",
+    "conf_label": "хэсэгчлэн албан",
+    "conf_label_note": "дүн, хүү, хугацаа — мэдээ · түүх, шийдвэр — албан"
    },
    {
     "issuer": "Хөгжлийн банк (ЗГ-ын баталгаатай)",
@@ -8206,7 +8215,10 @@
     "conf_hist": "official",
     "src_pm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
     "src_fm": "https://www.parliament.mn/files/615fafd24e074e798f98f0079220f9a8/?d=1",
-    "src_removed": "en.wikipedia.org"
+    "src_removed": "en.wikipedia.org",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8236,7 +8248,10 @@
     "src_hist": "https://mof.gov.mn/files/uploads/article/_%D0%B6%D0%B8%D0%BB%D0%B8%D0%B9%D0%BD_%D1%82%D0%BE%D0%B9%D0%BC_%D0%BF%D0%BF%D1%82_08132021.pdf",
     "conf_hist": "official",
     "src_pm": "https://legalinfo.mn/mn/detail/11994",
-    "src_fm": "https://legalinfo.mn/mn/detail/11994"
+    "src_fm": "https://legalinfo.mn/mn/detail/11994",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8266,7 +8281,10 @@
     "src_hist": "https://mongolbank.mn/documents/pressrelease/20170317e.pdf",
     "conf_hist": "official",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-    "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+    "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8296,7 +8314,10 @@
     "src_hist": "https://m.akipress.com/news:598283:Mongolia_issues_bond_worth_800_mln_USD_in_international_market",
     "conf_hist": "market",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-    "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)"
+    "src_fm": "https://en.wikipedia.org/wiki/Ministry_of_Finance_(Mongolia)",
+    "conf_level": "market",
+    "conf_label": "мэдээ",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8333,7 +8354,10 @@
     "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — албан (Сангийн яам/Монголбанк/УИХ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
     "src_hist_removed": "news.mn",
     "src_note": "⚠ албан эх сурвалжаар батлагдаагүй (өмнө нь мэдээллийн сайтын холбоос байсан)",
-    "src_fm_removed": "news.mn"
+    "src_fm_removed": "news.mn",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8362,7 +8386,10 @@
     "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
     "conf_hist": "official",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-    "src_fm": "https://www.mongolbank.mn/en/r/2372"
+    "src_fm": "https://www.mongolbank.mn/en/r/2372",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8388,7 +8415,10 @@
     "src_hist": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
     "conf_hist": "official",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
-    "src_fm": "https://www.mongolbank.mn/en/r/2372"
+    "src_fm": "https://www.mongolbank.mn/en/r/2372",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8421,7 +8451,10 @@
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": "https://www.mongolbank.mn/en/r/2372",
     "src_removed": "prod.ifre.com, en.wikipedia.org",
-    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — мэдээ (санхүүгийн мэдээ); түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
+    "conf_level": "mixed",
+    "conf_label": "хэсэгчлэн албан",
+    "conf_label_note": "дүн, хүү, хугацаа — мэдээ · түүх, шийдвэр — албан"
    },
    {
     "issuer": "Засгийн газар",
@@ -8448,7 +8481,10 @@
     "conf_hist": "official",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": "https://www.mongolbank.mn/en/r/2372",
-    "src_removed": "en.wikipedia.org"
+    "src_removed": "en.wikipedia.org",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Засгийн газар",
@@ -8476,7 +8512,10 @@
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": "https://www.mongolbank.mn/en/r/2372",
     "src_removed": "en.wikipedia.org",
-    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — хуулийн фирм; түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана."
+    "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — хуулийн фирм; түүх, Ерөнхий сайд, шийдвэр (src_hist) — албан (Сангийн яам/Монголбанк/УИХ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
+    "conf_level": "mixed",
+    "conf_label": "хэсэгчлэн албан",
+    "conf_label_note": "дүн, хүү, хугацаа — хуулийн фирм · түүх, шийдвэр — албан"
    },
    {
     "issuer": "Засгийн газар",
@@ -8500,13 +8539,16 @@
     "paid_from": null,
     "paid_how": null,
     "src_hist": "https://mof.gov.mn/en/files/uploads/article/2026_Q1_ENG_version_.pdf",
-    "conf_hist": "market",
+    "conf_hist": "official",
     "src_pm": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Mongolia",
     "src_fm": null,
     "conf_note": "Хоёр өөр эх сурвалж: дүн, хүү, хугацаа (src) — хуулийн фирм; түүх, Ерөнхий сайд, шийдвэр (src_hist) — мэдээ (санхүүгийн мэдээ). Шошго холбоос бүрийн өөрийн эх сурвалжийг заана.",
     "src_hist_removed": "ikon.mn",
     "src_note": "Хугацаа, дүн, хүү: Сангийн яам, 2026 Q1 өрийн бюллетень (Century V). Буцаан авалт 321.6 сая $, хэмнэлт ≈14.5 сая $ — ⚠ албан эх сурвалжаар батлагдаагүй.",
-    "src_fm_removed": "ikon.mn"
+    "src_fm_removed": "ikon.mn",
+    "conf_level": "mixed",
+    "conf_label": "хэсэгчлэн албан",
+    "conf_label_note": "дүн, хүү, хугацаа — хуулийн фирм · түүх, шийдвэр — албан"
    },
    {
     "issuer": "Хөгжлийн банк",
@@ -8521,7 +8563,10 @@
     "use": "8.5%-ийн 2028 оны бондыг буцааж авах, бодлогын зээл (төмөр замын тойруу г.м.)",
     "conf": "legal",
     "src": "https://www.clearygottlieb.com/news-and-insights/news-listing/development-bank-of-mongolia-in-750-million-note-offering-and-concurrent-tender-offer-jul-2026",
-    "note": "500 + 250 сая $ нэмэлт. Moody's B1 / S&P BB-"
+    "note": "500 + 250 сая $ нэмэлт. Moody's B1 / S&P BB-",
+    "conf_level": "legal",
+    "conf_label": "хуулийн фирм",
+    "conf_label_note": null
    },
    {
     "issuer": "Нийслэлийн Засаг даргын тамгын газар",
@@ -8536,7 +8581,10 @@
     "use": "Сэлбэ дэд төвийн орон сууц",
     "conf": "official",
     "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-    "note": "MTDS 2026–2028, 3.12: 2024-11-29 гаргасан, 2027-08-29 дуусна (500 сая $, 7.75%, гадаад долларын бонд)"
+    "note": "MTDS 2026–2028, 3.12: 2024-11-29 гаргасан, 2027-08-29 дуусна (500 сая $, 7.75%, гадаад долларын бонд)",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Монголын ипотекийн корпорац (МИК)",
@@ -8552,7 +8600,10 @@
     "use": "Хуучин бондыг солих (солилцох санал)",
     "conf": "official",
     "src": "https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf",
-    "note": "Сангийн яам 202.7, Cbonds 225 сая $ гэж зөрүүтэй"
+    "note": "Сангийн яам 202.7, Cbonds 225 сая $ гэж зөрүүтэй",
+    "conf_level": "official",
+    "conf_label": "албан",
+    "conf_label_note": null
    },
    {
     "issuer": "Голомт банк",
@@ -8568,7 +8619,10 @@
     "use": "Зээлийн багцыг өргөжүүлэх",
     "conf": "issuer",
     "src": "https://golomtbank.com/en/news/45299",
-    "note": "300 + 100 сая $ нэмэлт (2024.12). 2026 онд 200 сая $-ыг буцааж авсан"
+    "note": "300 + 100 сая $ нэмэлт (2024.12). 2026 онд 200 сая $-ыг буцааж авсан",
+    "conf_level": "issuer",
+    "conf_label": "гаргагч",
+    "conf_label_note": null
    },
    {
     "issuer": "Голомт банк",
@@ -8583,7 +8637,10 @@
     "use": "2027 оны бондыг буцааж авах, зээлийн өсөлт",
     "conf": "issuer",
     "src": "https://www.golomtbank.com/en/news/54372/",
-    "note": "Fitch, S&P B+. Дуусах сар тооцоолсон"
+    "note": "Fitch, S&P B+. Дуусах сар тооцоолсон",
+    "conf_level": "issuer",
+    "conf_label": "гаргагч",
+    "conf_label_note": null
    },
    {
     "issuer": "Голомт банк",
@@ -8598,7 +8655,10 @@
     "use": "Ногоон, нийгмийн зээл",
     "conf": "issuer",
     "src": "https://www.golomtbank.com/en/news/45840",
-    "note": "Хүү, хугацаа нийтлэгдээгүй"
+    "note": "Хүү, хугацаа нийтлэгдээгүй",
+    "conf_level": "issuer",
+    "conf_label": "гаргагч",
+    "conf_label_note": null
    },
    {
     "issuer": "Худалдаа хөгжлийн банк (ХХБ)",
@@ -8613,7 +8673,10 @@
     "use": "Санхүүжилт",
     "conf": "market",
     "src": "https://in.tradingview.com/symbols/FINRA-TNDB5963684/analysis-overview",
-    "note": "Нэгжийн доод хэмжээ 125,000 $"
+    "note": "Нэгжийн доод хэмжээ 125,000 $",
+    "conf_level": "market",
+    "conf_label": "мэдээ",
+    "conf_label_note": null
    },
    {
     "issuer": "Худалдаа хөгжлийн банк (ХХБ)",
@@ -8628,7 +8691,10 @@
     "use": "Санхүүжилт",
     "conf": "market",
     "src": "https://www.tdbm.mn/sites/default/files/2026-07/EN%20TDB%202026%20Half%20year%20report%20Final_1.pdf",
-    "note": "ТООЦООЛСОН: ХХБ-ны нийт 300 сая $-оос 8.5%-ийн 200-г хассан үлдэгдэл"
+    "note": "ТООЦООЛСОН: ХХБ-ны нийт 300 сая $-оос 8.5%-ийн 200-г хассан үлдэгдэл",
+    "conf_level": "market",
+    "conf_label": "мэдээ",
+    "conf_label_note": null
    },
    {
     "issuer": "Худалдаа хөгжлийн банк (ХХБ)",
@@ -8643,7 +8709,10 @@
     "use": "Ногоон, нийгмийн зээл",
     "conf": "issuer",
     "src": "https://www.tdbm.mn/sites/default/files/2026-07/EN%20TDB%202026%20Half%20year%20report%20Final_1.pdf",
-    "note": ""
+    "note": "",
+    "conf_level": "issuer",
+    "conf_label": "гаргагч",
+    "conf_label_note": null
    },
    {
     "issuer": "Төрийн банк",
@@ -8658,7 +8727,10 @@
     "use": "Санхүүжилт",
     "conf": "legal",
     "src": "https://www.davispolk.com/experience/state-bank-jsc-100-million-senior-notes-offering",
-    "note": "200 + 100 сая $. Дуусах сар тооцоолсон (2028 он баттай)"
+    "note": "200 + 100 сая $. Дуусах сар тооцоолсон (2028 он баттай)",
+    "conf_level": "legal",
+    "conf_label": "хуулийн фирм",
+    "conf_label_note": null
    },
    {
     "issuer": "Богд банк",
@@ -8673,7 +8745,10 @@
     "use": "Санхүүжилт",
     "conf": "market",
     "src": "https://www.thecorporatetreasurer.com/article/mongolian-private-and-public-borrowers-return-to-global-bond-markets-with-rapid-f/508149",
-    "note": "75 + 25 сая $ нэмэлт"
+    "note": "75 + 25 сая $ нэмэлт",
+    "conf_level": "market",
+    "conf_label": "мэдээ",
+    "conf_label_note": null
    },
    {
     "issuer": "М банк",
@@ -8688,7 +8763,10 @@
     "use": "—",
     "conf": "market",
     "src": "https://www.ifre.com/bonds/2454883/golomt-broadens-international-reach",
-    "note": "Гаргасан нь баттай, нөхцөл олдсонгүй"
+    "note": "Гаргасан нь баттай, нөхцөл олдсонгүй",
+    "conf_level": "market",
+    "conf_label": "мэдээ",
+    "conf_label_note": null
    },
    {
     "issuer": "Цэцэнс Майнинг энд Энержи",
@@ -8704,7 +8782,10 @@
     "use": "Нүүрсний уурхай, эрчим хүчний төсөл",
     "conf": "market",
     "src": "https://cbonds.ru/bonds/2075429/",
-    "note": "300 + 100 сая $ нэмэлт. Барьцаатай. Moody's B2"
+    "note": "300 + 100 сая $ нэмэлт. Барьцаатай. Moody's B2",
+    "conf_level": "market",
+    "conf_label": "мэдээ",
+    "conf_label_note": null
    },
    {
     "issuer": "Монголиан Майнинг Корпорейшн (Энержи Ресурс)",
@@ -8719,7 +8800,10 @@
     "use": "2026 оны бондыг буцааж авах",
     "conf": "issuer",
     "src": "https://www.tipranks.com/news/company-announcements/mongolian-mining-corporation-issues-us350-million-in-senior-notes",
-    "note": "Гаргасан огноо, дуусах сар тооцоолсон (2030 он баттай)"
+    "note": "Гаргасан огноо, дуусах сар тооцоолсон (2030 он баттай)",
+    "conf_level": "issuer",
+    "conf_label": "гаргагч",
+    "conf_label_note": null
    }
   ],
   "by_year": [
