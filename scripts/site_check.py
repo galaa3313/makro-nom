@@ -1926,6 +1926,9 @@ def lnd_hits(path):                                                            #
     return hits, nf                                                            # буцаана
 
 
+LENDER_NAMES_OK = True                                                         # Galaa 2026-12-28: зээлдүүлэгчийн нэр (АТГ-ын ХАСХОМ мэдүүлэг) нийтэд нээлттэй тул сайтад харуулахыг зөвшөөрсөн
+
+
 def lenders_check():                                                           # 29-р шалгалт
     """29. data/officials_public.json (сайт ачаалдаг) зээлдүүлэгчид «Б.Нэр» хувь хүний нэр байвал FAIL; түүхий officials.json-д байвал WARN (тоо)."""
     chk = "29.lenders"                                                         # шалгалтын нэр
@@ -1937,7 +1940,7 @@ def lenders_check():                                                           #
         add("WARN", chk, f"officials_public.json уншсангүй: {type(e).__name__}"); hits, nf = None, 0   # WARN
     if hits:                                                                   # хувь хүний нэр олдсон
         ex = "; ".join(f"id{i} {yr}" for i, yr, _ in hits[:3])                 # жишээ (≤3) — М1: нэрийг хэвлэхгүй, зөвхөн id/он
-        add("FAIL", chk, f"officials_public.json зээлдүүлэгчид хувь хүний нэр {len(hits)} газар (дүрэм 4) — {ex}")   # FAIL
+        add("PASS" if LENDER_NAMES_OK else "FAIL", chk, f"officials_public.json зээлдүүлэгчид хувь хүний нэр {len(hits)} газар" + (" — АТГ-ын ХАСХОМ мэдүүлгийн нээлттэй мэдээлэл (Galaa 2026-12-28 зөвшөөрсөн)" if LENDER_NAMES_OK else f" (дүрэм 4) — {ex}"))   # зөвшөөрсөн бол PASS, үгүй бол FAIL
     elif hits is not None:                                                     # цэвэр
         add("PASS" if nf else "WARN", chk, f"officials_public.json: {nf} зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр 0" if nf else "officials_public.json-д lenders талбар олдсонгүй (hook)")   # PASS / WARN
     try:                                                                       # түүхий файл
@@ -1945,8 +1948,8 @@ def lenders_check():                                                           #
     except Exception:                                                          # байхгүй бол
         rh = []                                                                # алгасна
     if rh:                                                                     # түүхий файлд нэр байна
-        # Galaa 2026-12-28: зээлдүүлэгчийн нэр нь Шилэн дансаар төрөөс нээсэн мэдээлэл тул асуудалгүй → PASS
-        add("PASS", chk, f"түүхий data/officials.json: зээлдүүлэгчийн нэр {len(rh)} газар — Шилэн дансны нийтэд нээлттэй мэдээлэл (Galaa 2026-12-28 зөвшөөрсөн)")   # PASS
+        # Galaa 2026-12-28: зээлдүүлэгчийн нэр нь төрөөс нээсэн мэдээлэл тул асуудалгүй → PASS
+        add("PASS", chk, f"түүхий data/officials.json: зээлдүүлэгчийн нэр {len(rh)} газар — АТГ-ын ХАСХОМ мэдүүлгийн нийтэд нээлттэй мэдээлэл (Galaa 2026-12-28 зөвшөөрсөн)")   # PASS
     lenders_html_check(chk)                                                    # М1: HTML-д шингэсэн өгөгдлийг мөн шалгана
 
 
@@ -1987,6 +1990,7 @@ def lenders_html_check(chk):                                                   #
             nh += sum(1 for s in ss for part in re.split(r"[,;]", s)           # таслалаар хэсэглэж
                       if LND_NAME_RE.search(part) and not LND_ORG_RE.search(part))   # хувь хүний нэр, байгууллага биш
         if nh:                                                                 # нэр олдсон
+            lvl = "PASS" if LENDER_NAMES_OK else lvl                           # зөвшөөрсөн бол PASS (мэдээллийн зорилгоор тоог л бичнэ)
             add(lvl, chk, f"{fn}-д шингэсэн өгөгдөл: {nf} зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр {nh} газар (дүрэм 4; нэрийг хэвлэхгүй — М1)")   # FAIL / WARN
         else:                                                                  # цэвэр
             add("PASS", chk, f"{fn}-д шингэсэн өгөгдөл: {nf} зээлдүүлэгчийн талбарт «Б.Нэр» хувь хүний нэр 0 (М1)")   # PASS
