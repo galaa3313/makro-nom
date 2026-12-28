@@ -19,8 +19,16 @@ AIM_MN = {"Ulaanbaatar": "Улаанбаатар", "Arkhangai": "Арханга�
           "Umnugovi": "Өмнөговь", "Sukhbaatar": "Сүхбаатар", "Selenge": "Сэлэнгэ", "Tuv": "Төв", "Uvs": "Увс", "Khovd": "Ховд", "Khuvsgul": "Хөвсгөл",
           "Khentii": "Хэнтий", "Darkhan-Uul": "Дархан-Уул", "Orkhon": "Орхон", "Govisumber": "Говьсүмбэр"}                                                           # JSON
 import math                                                           # магадлал (erf)
+import statistics                                                     # R34-1: медиан
 import os                                                             # зам
 from datetime import datetime, timezone, timedelta                    # огноо
+from decimal import Decimal, ROUND_HALF_UP                            # R34-6: тэгээс холдуулж бүхэлтгэх
+
+
+def _rh(x, nd):
+    """R34-6: тэгээс холдуулж бүхэлтгэнэ (9.25 → 9.3, −0.25 → −0.3); Python-ы round() шиг тэгш тоо руу биш."""
+    q = Decimal(1).scaleb(-nd)                                        # 10^−nd алхам
+    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))   # str() → хөвөгч таслалын сүүлийг хасна
 
 import numpy as np                                                    # тооцоо
 import pandas as pd                                                   # хүснэгт
@@ -254,7 +262,8 @@ for key, mn, grp in GOODS:
                   "yoy": None if yoy is None else round(yoy, 1), "trend": round(trend, 1),
                   "beta": round(pt["b"], 2) if pt else None, "lag": pt["lag"] if pt else None,
                   "r2": round(pt["r2"], 2) if pt else None, "fx_used": use,
-                  "fc_pct": round(fc, 1), "fc_price": round(last * (1 + fc / 100))})
+                  "fc_pct": round(fc, 1), "fc_price": round(last * (1 + fc / 100)),
+                  "trend_window": f"{s5.index[0]} – {s5.index[-1]}"})   # R34-1: чиг бодсон бодит сарууд (эхлэх – дуусах)
     # R29-3: таамгийг задлах — fc = чиг + β × (ханшийн таамаг − ердийн сулрал); нэмэх загвар тул яг 2 хэсэгт хуваагдана
     _fxp = round(pt["b"] * (FC - DRIFT), 1) if use else 0.0         # ханшийн хэсэг, пп (ханш ердийнхөөс илүү сулрах нөлөө; ашиглаагүй бол 0)
     goods[-1].update(fc_fx_pp=_fxp,                                   # ханшийн хувь нэмэр, пп
@@ -641,14 +650,22 @@ if hm:
         yrs = (v.index[-1] - v.index[0]).n / 12
         cagr = ((v.iloc[-1] / v.iloc[0]) ** (1 / yrs) - 1) * 100
         last12 = (v.iloc[-1] / v.iloc[-13] - 1) * 100 if len(v) > 12 else cagr
-        fc = (cagr + last12) / 2                                       # төв таамаг = 2 чигийн дундаж
+        # R34-6: НЭГ бүхэлтгэлийн дүрэм (тэгээс холдуулж бүхэлтгэх, ROUND_HALF_UP): үнэ 2 орон (сая ₮/м²), хувь 1 орон.
+        # Гинж: харагдах cagr, yoy (1 орон) → таамаг % = (cagr_r + yoy_r) ÷ 2 → 1 орон (fc_pct_r)
+        #       → 12 сарын үнэ = last_r × (1 + fc_pct_r ÷ 100) → 2 орон (fc_r). Хуудас яг энэ томьёог харуулдаг тул зөрөхгүй.
+        last_r, cagr_r, yoy_r = _rh(float(v.iloc[-1]), 2), _rh(cagr, 1), _rh(last12, 1)   # харагдах суурь утгууд
+        fc_avg = (Decimal(str(cagr_r)) + Decimal(str(yoy_r))) / 2     # харагдах 2 хувийн яг дундаж (хөвөгч таслалын алдаагүй)
+        fc_pct_r = _rh(fc_avg, 1)                                      # таамгийн хувь, 1 орон
+        fc_r = _rh(Decimal(str(last_r)) * (1 + Decimal(str(fc_pct_r)) / 100), 2)   # таамгийн үнэ, 2 орон
         k = dict(zip(hm["dims"], s["k"]))
         house.append({"type": "Шинэ" if "new" in str(k).lower() else "Хуучин",
                       "district": next((x for x in s["k"] if "apartment" not in x.lower() and "price" not in x.lower()), s["k"][-1]),
-                      "last": round(float(v.iloc[-1]), 2), "period": str(v.index[-1]),
-                      "cagr": round(cagr, 1), "yoy": round(last12, 1), "fc_pct": round(fc, 1),
-                      "fc": round(float(v.iloc[-1]) * (1 + fc / 100), 2),
-                      "real_fc": round(fc - OUT["policy"]["cpi"], 1)})
+                      "last": last_r, "period": str(v.index[-1]),     # одоогийн үнэ (2 орон)
+                      "cagr": cagr_r, "yoy": yoy_r, "fc_pct": fc_pct_r,   # хувиуд (1 орон, нэг дүрэм)
+                      "fc": fc_r,                                     # хуучин талбар = fc_r (хуудасны хуучин код ч ижил утга харуулна)
+                      "fc_r": fc_r, "fc_pct_r": fc_pct_r,             # R34-6: бүхэлтгэсэн таамаг (үнэ, хувь) — хуудас эдгээрийг л харуулна
+                      "fc_avg": float(fc_avg),                        # бүхэлтгэхээс өмнөх дундаж (2 орон, жнь 9.25 → 9.3)
+                      "real_fc": round(fc_pct_r - OUT["policy"]["cpi"], 1)})   # түр бодит (доор инфляцын таамгаар солино)
 OUT["house"] = house
 
 # ---------------------------------------------------------------- 6. Хүн ам, цалин (аймгаар)
@@ -3100,6 +3117,47 @@ def _fix_minus(o):                                                              
     if isinstance(o, str) and " " in o and re.search("[А-Яа-яЁёӨөҮү]", o):        # зөвхөн кирилл үсэгтэй өгүүлбэр (тоон мөр биш)
         return _MINUS.sub(lambda m: m.group(1) + "−", o)                          # дефис → хасах
     return o                                                                      # бусдыг хэвээр
+# R34-1: барааны 12 сарын таамгийн нэгтгэл (шатахуунгүй) ↔ инфляцын таамаг — зөрүүг хуудас тайлбарлана
+_gf = [g for g in OUT.get("goods", []) if g.get("group") != "fuel" and g.get("fc_pct") is not None]   # шатахуунгүй, таамагтай бараа
+if _gf:
+    _fp = sorted(g["fc_pct"] for g in _gf)                                        # таамгийн хувиуд (эрэмбэтэй)
+    _mean = sum(_fp) / len(_fp)                                                   # энгийн дундаж (ХҮИ-ийн жингүй)
+    _med = statistics.median(_fp)                                                 # медиан
+    _cfc = OUT.get("inflation", {}).get("fc")                                     # инфляцын 12 сарын таамаг
+    _wins = [g["trend_window"] for g in _gf if g.get("trend_window")]             # бараа бүрийн чигийн цонх
+    _w = max(set(_wins), key=_wins.count) if _wins else None                      # хамгийн олон бараанд хэрэглэсэн цонх
+    OUT["goods_fc_summary"] = {
+        "n": len(_fp),                                                            # тоолсон бараа (шатахуунгүй)
+        "mean_pct": _rh(_mean, 1), "median_pct": _rh(_med, 1),                    # дундаж ба медиан, %
+        "cpi_fc_pct": _rh(_cfc, 1) if _cfc is not None else None,                 # inflation.fc, %
+        "gap_pp": _rh(_rh(_mean, 1) - _rh(_cfc, 1), 1) if _cfc is not None else None,   # харагдах 2 тооны зөрүү, пп
+        "window_from": _w.split(" – ")[0] if _w else None,                        # чигийн эхлэх сар
+        "window_to": _w.split(" – ")[1] if _w else None,                          # чигийн дуусах сар
+        "n_other_window": sum(1 for x in _wins if x != _w),                       # өөр цонхтой барааны тоо (0 байх ёстой)
+        "method": "Бараа бүрийн таамаг = сүүлийн 5 жилийн (60 сар) жилийн дундаж өсөлт (геометр чиг) + ханшийн нөлөө (зөвхөн R² ≥ 0.1 үед β × (ханшийн таамаг − ердийн сулрал)); сүүлийн 12 сарын өсөлтийг тусад нь оруулдаггүй, инфляцын таамагтай уялдуулдаггүй.",   # аргачлалын тайлбар
+        "last12_in_fc": False}                                                    # сүүлийн жилийн өсөлт таамагт тусдаа ороогүй
+# R34-5: байрны картын нэгтгэл + цементийн ханшийн хамаарал + ипотекийн хүү (Монголбанк)
+_hs = OUT.get("house", [])                                                        # байрны картууд
+_cem = next((g for g in OUT.get("goods", []) if g.get("key") == "Cement"), None)  # цементийн мөр
+def _ser_ex(name, exact):                                                         # ser()-ийг доор (≈2826) dict-ээр дарсан тул тусдаа уншигч
+    ds = load_ex(name)                                                            # Монголбанкны цуваа (data/explorer)
+    for s_ in (ds or {}).get("series", []):                                       # цуваа бүрийг
+        if " · ".join(s_["k"]) == exact:                                          # нэр яг таарвал
+            return [(t, v) for t, v in zip(ds["times"], s_["v"]) if v is not None]   # (сар, утга)
+    return []                                                                     # олдоогүй
+_mr = _ser_ex("mb_mortgage_rate", "Шинээр олгосон зээлийн жигнэсэн дундаж хүү /сараар/")   # шинэ ипотекийн жигнэсэн дундаж хүү
+_mr6 = _ser_ex("mb_mortgage_rate", "Шинээр олгосон зээлийн жигнэсэн дундаж хүү /сараар/ › ОСИСТТБ Хөтөлбөрийн эх үүсвэр › ОСИСТТБ Хөтөлбөр (6%)")   # 6%-ийн хөтөлбөр
+OUT["house_summary"] = {
+    "n": len(_hs),                                                                # картын тоо
+    "n_nominal_neg": sum(1 for h in _hs if h["fc_pct"] < 0),                      # нэрлэсэн таамаг сөрөг
+    "n_new_neg": sum(1 for h in _hs if h["fc_pct"] < 0 and h["type"] == "Шинэ"),  # үүнээс шинэ байр
+    "cement_fx_used": _cem["fx_used"] if _cem else None,                          # цементэд ханшийн нөлөө тооцсон эсэх
+    "cement_r2": _cem["r2"] if _cem else None,                                    # цемент ↔ ханшийн R²
+    "mortgage_rate": {"value": _mr[-1][1], "period": _mr[-1][0],                  # сүүлийн сарын хүү, %
+                      "src": "Монголбанк — ипотекийн зээлийн статистик (stat.mongolbank.mn, тайлан 152): шинээр олгосон зээлийн жигнэсэн дундаж хүү, сараар",   # эх сурвалж
+                      "prog6_value": _mr6[-1][1] if _mr6 else None,              # 6%-ийн хөтөлбөрийн хүү (ижил сар)
+                      "prog6_period": _mr6[-1][0] if _mr6 else None} if _mr else None,   # цуваа байхгүй бол null
+    "round_rule": "Тэгээс холдуулж бүхэлтгэнэ: үнэ 2 орон (сая ₮/м²), хувь 1 орон; fc_pct_r = (cagr + yoy) ÷ 2 → 1 орон; fc_r = last × (1 + fc_pct_r ÷ 100) → 2 орон."}   # R34-6: нэг дүрэм
 OUT = _fix_minus(OUT)                                                             # D22: бичихээс өмнө нэг удаа
 json.dump(OUT, open(os.path.join(D, "analysis.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("✓ analysis.json:", {k: (len(v) if isinstance(v, list) else "") for k, v in OUT.items()})
