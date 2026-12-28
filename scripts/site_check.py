@@ -3576,6 +3576,94 @@ def subsidy_check(store):                                                      #
         add("WARN", chk, f"Татаас {yr}: ангиллын мөрүүдэд «Нийгмийн даатгал» алга ({', '.join((r.get('n') or '')[:20] for r in d['rows'][:6])}…) — НДС-д өгсөн татаас нийтэд орсон бол тусад нь харуулах")   # WARN
 
 
+PB_JS = r"""()=>{const B=document.getElementById('pb-bars');if(!B)return null;   // Магадлалын баганууд
+  const C=B.cloneNode(true);C.querySelectorAll('.pb-d').forEach(e=>e.remove());   // «өнөөдрөөс +2.0%» зөрүүг хасна (магадлал биш)
+  const rows=[...C.querySelectorAll('.pbar')].map(r=>({thr:(r.querySelector('span')?.textContent||'').trim(), p:(r.querySelector(':scope>b')?.textContent||'').trim()}));   // босго + магадлал
+  [...C.querySelectorAll('.pbar')].forEach(e=>e.remove());                     // мөрүүдийг тусад нь шалгах тул текстээс хасна
+  return {rows, text:C.innerText||C.textContent||''}}"""                      # мөрүүд + бусад текст (чангарах магадлал, «N удаа»)
+PB_ZERO_RE = re.compile(r"(?<![\d.,])(?:0|100)\s?%(?![\d.,])")                # яг «0%» / «100%» («10%», «0.5%», «100.0%»-г тооцохгүй)
+PB_TIMES_RE = re.compile(r"(?<![\d.,])0\s+удаа")                              # «0 удаа» («100 удаа»-г тооцохгүй)
+
+
+async def worker_pbzero(browser, tabs, store):                                 # 56: Магадлал таб, хугацааны товч бүрийг дарна
+    """56. «Магадлал» (pane-prob) табыг нээж #pb-h-ийн товч бүрийг дарж, #pb-bars-ын босго/магадлал ба текстийг store['pbz']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    out = []                                                                   # [(товчны шошго, PB_JS үр дүн)]
+    try:
+        g = next((g for q, g in tabs if q == "prob"), None)                    # prob табын бүлэг
+        if not await goto_tab(page, "prob", g):                                # таб нээгдсэнгүй
+            store["pbz_err"] = "pane-prob нээгдсэнгүй"; return                 # дараа нь WARN
+        await page.wait_for_selector("#pb-h button", timeout=8000)             # товчнууд зурагдахыг хүлээнэ
+        n = await page.locator("#pb-h button").count()                         # хугацааны товчны тоо
+        for i in range(n):                                                     # товч бүр (дарахад innerHTML дахин зурагдана)
+            b = page.locator("#pb-h button").nth(i)                            # i-р товч (шинээр олно)
+            lab = (await b.inner_text()).strip()                               # «12 сар» шошго
+            await b.click()                                                    # хугацааг сонгоно
+            await page.wait_for_timeout(150)                                   # дахин зурагдахыг хүлээнэ
+            out.append((lab, await asyncio.wait_for(page.evaluate(PB_JS), 5)))   # мөрүүд + текст
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["pbz_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        store["pbz"] = out                                                     # олдсоныг хадгална
+        await ctx.close()                                                      # context хаана
+
+
+def pbzero_check(store):                                                       # 56-р шалгалт
+    """56. Магадлалын баганад яг «0%» / «100%» (→ «<1%» / «>99%» байх ёстой) эсвэл «0 удаа» гарвал FAIL; товч/мөр олдохгүй бол WARN."""
+    chk = "56.pbzero"                                                          # шалгалтын нэр
+    D = store.get("pbz") or []                                                 # [(шошго, үр дүн)]
+    if not D or not any(d and d.get("rows") for _, d in D):                    # мөр алга
+        add("WARN", chk, f"#pb-bars магадлалын мөр олдсонгүй ({store.get('pbz_err') or str(len(D)) + ' товч'}) — шалгаж чадсангүй"); return   # WARN
+    bad = []                                                                   # [мессеж]
+    for lab, d in D:                                                           # хугацаа бүр
+        for r in (d or {}).get("rows") or []:                                  # босго бүр
+            if PB_ZERO_RE.search(r["p"]):                                      # «0%» / «100%» магадлал
+                bad.append(f"{lab}: «{r['thr']}» → «{r['p']}»")                # хаана
+        t = re.sub(r"\s+", " ", (d or {}).get("text") or "")                   # бусад текст
+        for m in list(PB_ZERO_RE.finditer(t)) + list(PB_TIMES_RE.finditer(t)):   # чангарах магадлал, «0 удаа»
+            bad.append(f"{lab}: «…{t[max(0, m.start() - 45):m.end() + 10].strip()}…»")   # контекст
+    if bad:                                                                    # олдсон
+        add("FAIL", chk, f"{len(bad)} газар магадлал яг 0%/100% эсвэл «0 удаа»: " + " | ".join(bad[:8]) + (" …" if len(bad) > 8 else "") + " — «<1%» / «>99%», «100 удаа давтагдвал бараг давахгүй» гэж бичих (UX дизайнер)")   # FAIL
+    else:                                                                      # цэвэр
+        add("PASS", chk, f"{len(D)} хугацаа ({', '.join(l for l, _ in D)}) × {sum(len((d or {}).get('rows') or []) for _, d in D)} босго: яг 0%/100% ба «0 удаа» алга")   # PASS
+
+
+EV_JS = r"""()=>{const E=document.getElementById('mac-ev');if(!E)return null;   // үйл явдлын жагсаалт
+  return [...E.querySelectorAll('li')].map(li=>({t:(li.querySelector('b')?.textContent||li.textContent||'').trim().slice(0,70),   // огноо · гарчиг
+    a:[...li.querySelectorAll('a[href]')].some(x=>!/^#?$/.test(x.getAttribute('href'))), w:(li.textContent||'').includes('⚠')}))}"""   # холбоостой эсэх, ⚠ тэмдэгтэй эсэх
+
+
+async def worker_evsrc(browser, tabs, store):                                  # 57: Магадлал таб → #mac-ev үйл явдлын мөрүүд
+    """57. pane-prob-ийг нээж #mac-ev жагсаалтын мөр бүрийн эх сурвалжийн холбоос / ⚠ тэмдгийг store['evs']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        p = await page.evaluate("()=>document.getElementById('mac-ev')?.closest('[id^=pane-]')?.id?.slice(5)||'prob'")   # #mac-ev аль табд байгааг олно
+        g = next((g for q, g in tabs if q == p), None)                         # тухайн табын бүлэг
+        if not await goto_tab(page, p, g):                                     # таб нээгдсэнгүй
+            store["evs_err"] = f"pane-{p} нээгдсэнгүй"; return                 # дараа нь WARN
+        await page.wait_for_selector("#mac-ev li", state="attached", timeout=8000)   # мөрүүд зурагдахыг хүлээнэ (details хаалттай байж болно)
+        store["evs"] = await asyncio.wait_for(page.evaluate(EV_JS), 5)         # мөрүүд
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["evs_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def evsrc_check(store):                                                        # 57-р шалгалт
+    """57. #mac-ev-ийн үйл явдлын мөр эх сурвалжийн холбоосгүй, «⚠» тэмдэггүй бол WARN (мөр бүрийг)."""
+    chk = "57.evsrc"                                                           # шалгалтын нэр
+    L = store.get("evs") or []                                                 # мөрүүд
+    if not L:                                                                  # мөр алга
+        add("WARN", chk, f"#mac-ev үйл явдлын мөр олдсонгүй ({store.get('evs_err') or '0 мөр'}) — шалгаж чадсангүй"); return   # WARN
+    bad = [r["t"] for r in L if not r["a"] and not r["w"]]                     # холбоосгүй, ⚠-гүй мөрүүд
+    for t in bad:                                                              # мөр бүрт нэг WARN
+        add("WARN", chk, f"«{t}» эх сурвалжийн холбоосгүй, «⚠» тэмдэггүй — data/events.json-д src нэмэх эсвэл «⚠ эх сурвалж шалгагдаж байна» гэж тэмдэглэх (Өгөгдлийн инженер)")   # WARN
+    if not bad:                                                                # бүгд OK
+        add("PASS", chk, f"{len(L)} үйл явдал: бүгд эх сурвалжийн холбоостой эсвэл «⚠» тэмдэгтэй ({sum(r['a'] for r in L)} холбоос, {sum(r['w'] and not r['a'] for r in L)} ⚠)")   # PASS
+    else:                                                                      # нийт тоо
+        add("WARN", chk, f"нийт {len(bad)}/{len(L)} үйл явдал эх сурвалжгүй")  # хураангуй WARN
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -4049,6 +4137,8 @@ async def main():
             worker_fxfc(browser, tabs, store),                               # 53: ханшийн 1 жилийн таамаг Сурах ↔ Тооцоолуур/Нүүр
             worker_realrate(browser, tabs, store),                           # 54: «Бодит хүү» бүх табд нэг утга
             worker_subsidy(browser, tabs, store),                            # 55: Татаасын ангиллын нийлбэр ↔ нийт
+            worker_pbzero(browser, tabs, store),                             # 56: Магадлалын хугацаа бүрт яг 0%/100%, «0 удаа»
+            worker_evsrc(browser, tabs, store),                              # 57: үйл явдлын мөр эх сурвалжтай эсэх
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -4118,6 +4208,8 @@ async def main():
     fxfc_check(store)                                                        # 53-р шалгалт: ханшийн таамгийн % 3 табд ижил
     realrate_check(store)                                                    # 54-р шалгалт: бодит хүү бүх табд нэг утга
     subsidy_check(store)                                                     # 55-р шалгалт: татаасын ангиллын нийлбэр = нийт
+    pbzero_check(store)                                                      # 56-р шалгалт: магадлал «<1%»/«>99%» байх (0%/100% биш)
+    evsrc_check(store)                                                       # 57-р шалгалт: үйл явдал эх сурвалжгүй, ⚠-гүй
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

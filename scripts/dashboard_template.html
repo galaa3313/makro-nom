@@ -1013,7 +1013,7 @@
     <div id="ex-fcnote" class="sub" data-pl="1" style="margin:4px 0 6px"></div><!-- N4: энгийн чиг таамаг ба загварын таамгийн холбоос; R29-3: data-pl = «Дэлгэрэнгүй»-гээр хураахгүй (2 таамгийн харьцуулалт үргэлж харагдана) -->
     <div class="scroll"><table id="ex-stats"></table></div>
     <details style="margin-top:8px"><summary><b>Таамаг хэрхэн бодогддог вэ?</b></summary><div class="box" style="font-size:13.5px">
-      <b>Ирээдүйн утга = сүүлийн утга × (1 + жилийн дундаж өсөлт)^(хугацаа)</b>. Жилийн өсөлтийг сүүлийн 3 жилийн логарифм өөрчлөлтийн дундажаар бодно.
+      <b>Ирээдүйн утга = сүүлийн утга × (1 + жилийн дундаж өсөлт)^(хугацаа)</b>. Жилийн өсөлтийг сүүлийн 3 жилийн логарифм өөрчлөлтийн дунджаар бодно.
       Хүрээ = ± түүхэн 12 сарын өөрчлөлтийн стандарт хазайлт × √(хугацаа). Энэ нь «одоогийн чиг үргэлжилбэл» гэсэн энгийн таамаг. Шок, бодлогын өөрчлөлтийг тооцохгүй.
       «1 жилд» = өмнөх оны яг ижил сар (улирал, он)-тай харьцуулна; тэр сар байхгүй бол «—». Сөрөг утгатай (жишээ нь төсвийн алдагдал) цуваанд хувиар таамаглах боломжгүй тул «—» гэж харуулна.   <!-- R13-2, R13-4: тооцооны дүрмийг иргэнд тайлбарлана -->
     </div></details>
@@ -2109,13 +2109,23 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
   // Хоцрогдлоор зэрэгцүүлэх: дэлхийн үнийн шугамыг N сараар баруун тийш шилжүүлнэ
   const S0 = series.map((s, k) => (st.shift && k === opt.lagIdx) ? {...s, name: s.name + ` (${opt.lag} сар шилжүүлсэн)`, y: Array(opt.lag).fill(null).concat(s.y.slice(0, s.y.length - opt.lag))} : s);
   const T = times.slice(i0), S = S0.map(s => ({...s, y: s.y.slice(i0)}));
-  const W = Math.max(320, el.clientWidth || 380), H = Math.round(Math.min(420, Math.max(300, W * 0.42))), L = 50, R = S.some(s => s.axis === "r") ? 46 : 12, TP = 28, B = 26;
+  const W = Math.max(320, el.clientWidth || 380), H = Math.round(Math.min(420, Math.max(300, W * 0.42))), L = 50, R = S.some(s => s.axis === "r") ? 46 : 12, B = 26;   // R32-9: дээд зай (TP) шошгын мөрийн тооноос хамаарна — доор
   const rng = ax => { const v = S.filter(s => (s.axis || "l") === ax).flatMap(s => s.y).filter(x => x != null && isFinite(x)); if (!v.length) return [0, 1];   // тэнхлэгийн цувааны утгууд
     if (ax === "r") (opt.rLines || []).forEach(l => v.push(l.v));       // жишиг шугамуудыг хүрээнд багтаана
     let lo = Math.min(...v), hi = Math.max(...v); if (!(hi > lo)) { lo -= 1; hi += 1; } const t = niceTicks(lo, hi, 4); return [t[0], t.at(-1), t];   // «гоё» тэмдэгтэй хүрээ
   };
   const [l0, l1, TL] = rng("l"), [r0, r1, TR] = rng("r");                  // зүүн/баруун тэнхлэгийн хүрээ, тэмдэг
   const X = i => L + (W - L - R) * i / Math.max(1, T.length - 1);
+  const evs = (AN.events || []).filter(e => cats.includes(e.cat) && e.date.slice(0, 7) >= T[0] && e.date.slice(0, 7) <= T[T.length - 1]);   // хүрээнд орсон үйл явдал
+  const evI = evs.map(e => T.indexOf(e.date.slice(0, 7)));                 // үйл явдал бүрийн сарын байрлал
+  const lay = g => { g.t = g.a === g.b ? String(g.a) : g.a + "–" + g.b; g.w = Math.max(16, g.t.length * 6.5 + 8); g.cx = Math.min(W - R - g.w / 2, Math.max(L + g.w / 2, (g.x0 + g.x1) / 2)); return g; };   // шошгын текст, өргөн, төв
+  const ROWS = [[]], MAXR = 3;                                              // R32-9: давхцсан шошгыг доод мөрөнд буулгана (ихдээ 3 мөр, дараа нь л нийлүүлнэ)
+  evs.forEach((e, n) => { if (evI[n] < 0) return; const g = lay({x0: X(evI[n]), x1: X(evI[n]), a: n + 1, b: n + 1, c: EVC[e.cat]});   // шошго бүр тусдаа
+    const fits = row => { const p = row.at(-1); return !p || g.cx - g.w / 2 >= p.cx + p.w / 2 + 3; };   // тухайн мөрөнд өмнөхтэйгөө давхцахгүй юу
+    let k = ROWS.findIndex(fits); if (k < 0 && ROWS.length < MAXR) { ROWS.push([]); k = ROWS.length - 1; }   // багтах мөр, эсвэл шинэ мөр
+    if (k >= 0) { g.row = k; ROWS[k].push(g); return; }                    // тусдаа зурна
+    const p = ROWS[MAXR - 1].at(-1); p.b = g.b; p.x1 = g.x1; p.c = p.c === g.c ? p.c : "#64748b"; lay(p); });   // 3 мөр дүүрвэл (хуучин шиг) нийлүүлнэ
+  const TP = 28 + 18 * (ROWS.length - 1);                                   // R32-9: шошгын мөр бүрт 18px дээд зай
   const Y = (v, ax) => { const [a, b] = ax === "r" ? [r0, r1] : [l0, l1]; return TP + (H - TP - B) * (1 - (v - a) / (b - a)); };
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;font-family:Inter Variable,Inter,system-ui,sans-serif;touch-action:pan-y"><rect width="${W}" height="${H}" fill="${cssv("var(--card)")}"/>`;
   const fL = VZ.tf(TL || [0, 1]), fR = VZ.tf(TR || [0, 1]);                // тэмдгийн формат
@@ -2125,16 +2135,10 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
   if (l0 < 0 && l1 > 0) s += `<line x1="${L}" x2="${W - R}" y1="${Y(0, "l")}" y2="${Y(0, "l")}" stroke="${cssv("var(--vz-base)")}"/>`;   // тэг шугам
   (opt.rLines || []).forEach(l => { const y = Y(l.v, "r"); s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${cssv(l.color)}" stroke-width="1.3" stroke-dasharray="2 3" opacity=".9"/><text x="${W - R - 4}" y="${y - 4}" text-anchor="end" font-size="11" font-weight="600" fill="${cssv(l.color)}">${esc(l.label)}</text>`; });   // баруун тэнхлэгийн жишиг шугам (хязгаар)
   xTickIdx(T, W - L - R).forEach(([i, t]) => { s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${cssv("var(--mut)")}">${t}</text>`; });   // давхцахгүй тэмдэг
-  const evs = (AN.events || []).filter(e => cats.includes(e.cat) && e.date.slice(0, 7) >= T[0] && e.date.slice(0, 7) <= T[T.length - 1]);
-  const grp = [];                                                          // ойрхон тэмдгүүдийг нэг бүлэг болгоно
-  evs.forEach((e, n) => { const i = T.indexOf(e.date.slice(0, 7)); if (i < 0) return; const x = X(i), c = EVC[e.cat];
-    s += `<line x1="${x}" x2="${x}" y1="${TP - 4}" y2="${H - B}" stroke="${c}" stroke-dasharray="3 3" opacity=".6"/>`;   // босоо тасархай шугам
-    grp.push({x0: x, x1: x, a: n + 1, b: n + 1, c}); });                  // эхлээд тэмдэг бүр тусдаа бүлэг
-  const lay = g => { g.t = g.a === g.b ? String(g.a) : g.a + "–" + g.b; g.w = Math.max(16, g.t.length * 6.5 + 8); g.cx = Math.min(W - R - g.w / 2, Math.max(L + g.w / 2, (g.x0 + g.x1) / 2)); return g; };   // шошгын текст, өргөн, төв
-  const G2 = []; grp.forEach(g => { lay(g); const p = G2.at(-1);           // өмнөх шошготой давхцвал нийлүүлнэ
-    if (p && g.cx - g.w / 2 < p.cx + p.w / 2 + 3) { p.b = g.b; p.x1 = g.x1; p.c = p.c === g.c ? p.c : "#64748b"; lay(p); } else G2.push(g); });
-  G2.forEach(g => { const t = g.t, w = g.w, cx = g.cx;                    // нэгтгэсэн шошгуудыг зурна
-    s += `<rect x="${cx - w / 2}" y="${TP - 21}" width="${w}" height="16" rx="8" fill="${g.c}"/><text x="${cx}" y="${TP - 9}" text-anchor="middle" font-size="11" fill="${inkOn(g.c)}" font-weight="700">${t}</text>`; });   // дугуй шошго (№ эсвэл «3–5»)
+  evs.forEach((e, n) => { if (evI[n] < 0) return; const x = X(evI[n]), g = ROWS.flat().find(z => n + 1 >= z.a && n + 1 <= z.b);   // R32-9: шугам өөрийн шошгын мөрнөөс эхэлнэ
+    s += `<line x1="${x}" x2="${x}" y1="${g ? 23 + 18 * g.row : TP - 4}" y2="${H - B}" stroke="${EVC[e.cat]}" stroke-dasharray="3 3" opacity=".6"/>`; });   // босоо тасархай шугам
+  ROWS.flat().forEach(g => { const t = g.t, w = g.w, cx = g.cx, y0 = 7 + 18 * g.row;   // R32-9: мөр бүрийн шошгыг өөрийн өндөрт зурна
+    s += `<rect x="${cx - w / 2}" y="${y0}" width="${w}" height="16" rx="8" fill="${g.c}"/><text x="${cx}" y="${y0 + 12}" text-anchor="middle" font-size="11" fill="${inkOn(g.c)}" font-weight="700">${t}</text>`; });   // дугуй шошго (№, 3 мөр дүүрвэл «3–5»)
   S.forEach(se => { let d = "", pen = false; se.y.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v, se.axis || "l").toFixed(1); pen = true; });
     s += `<path d="${d}" fill="none" stroke="${cssv(se.color)}" stroke-width="2.2" ${se.dash ? `stroke-dasharray="${se.dash}"` : ""}/>`; });
   s += `<g class="xh" style="display:none"><line y1="${TP}" y2="${H - B}" stroke="${cssv("var(--mut)")}" stroke-width="1" stroke-dasharray="3 3"/>${S.map((se, k) => `<circle data-k="${k}" r="4" cx="-9" cy="-9" fill="${cssv(se.color)}" stroke="${cssv("var(--card)")}" stroke-width="2"/>`).join("")}</g></svg>`;   // crosshair + цэгүүд
@@ -2158,7 +2162,7 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
     html: i => { const e = evs.find(z => z.date.slice(0, 7) === T[i]);     // тухайн сарын үйл явдал
       return `<span class="vz-h">${VZ.e(T[i])}</span>` + S.map(z => VZ.row(cssv(z.color), z.name.split(" (")[0], z.y[i] == null ? "—" : fmt(z.y[i], Math.abs(z.y[i]) < 100 ? 1 : 0))).join("<br>") + (e ? `<br><span class="vz-s">📌 ${VZ.e(e.title)}</span>` : ""); }});
 const spFix = t => String(t ?? "").replace(/үүсч/g, "үүсэж").replace(/өсч/g, "өсөж");   // R8-12: өгөгдөлд үлдсэн «үүсч», «өсч» → «үүсэж», «өсөж» (эх файлыг өгөгдлийн инженер засна)
-  $(listId).innerHTML = evs.length ? `<ol style="padding-left:20px;margin:8px 0;font-size:13px">${evs.map(e => `<li style="margin:5px 0"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${EVC[e.cat]};margin-right:5px;vertical-align:baseline"></i><b>${esc(e.date)} · ${esc(e.title)}</b> <span class="tag">${EVN[e.cat]}</span><br>${esc(spFix(e.text))}${e.src ? ` <a href="${safeHref(e.src)}" target="_blank" rel="noopener">эх сурвалж</a>` : ""}</li>`).join("")}</ol>` : "";   // R8-12: үйл явдлын текстийн үг үсгийг засаж харуулна
+  $(listId).innerHTML = evs.length ? `<ol style="padding-left:20px;margin:8px 0;font-size:13px">${evs.map(e => `<li style="margin:5px 0"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${EVC[e.cat]};margin-right:5px;vertical-align:baseline"></i><b>${esc(e.date)} · ${esc(e.title)}</b> <span class="tag">${EVN[e.cat]}</span><br>${esc(spFix(e.text))}${e.src && !/^⚠/.test(e.src) ? ` <a href="${safeHref(e.src)}" target="_blank" rel="noopener">эх сурвалж</a>` : ` <span class="sub">⚠ албан эх сурвалж хайж байна</span>`}</li>`).join("")}</ol>` : "";   // R8-12: үйл явдлын текстийн үг үсгийг засаж харуулна; R32-9: эх сурвалжгүй бол «⚠ албан эх сурвалж хайж байна»
 }
 function chartPNG(id) {                                                    // SVG-г PNG зураг болгон татна
   const svg = $(id).querySelector("svg"), xh = svg.querySelector(".xh"); if (xh) xh.style.display = "none";
@@ -2978,6 +2982,8 @@ function renderFuel() {
 }
 
 // ----- 10.2 Магадлал ба хүү -----
+const pbPct = p => p == null ? "—" : p < 0.5 ? "&lt;1%" : p > 99.5 ? "&gt;99%" : fmt(p, 0) + "%";   // R32-6: 0.2% → «<1%», 99.7% → «>99%» (тэг гэж ойлгуулахгүй)
+const pbEx = r => (r?.thr || []).filter(t => t.p_above >= 20 && t.p_above <= 80).sort((a, b) => Math.abs(a.p_above - 50) - Math.abs(b.p_above - 50))[0] || null;   // R32-6: 50%-д хамгийн ойр (20–80%) босго — жишээнд
 function renderProb(h = 12) {
   const r = AN?.fx_prob?.find(x => x.months === h); if (!r) return;
   $("pb-h").innerHTML = AN.fx_prob.map(x => `<button class="btn ${x.months === h ? "on" : ""}" title="${x.months} сарын дараа" onclick="renderProb(${x.months})">${x.months} сар</button>`).join("");   // богино шошго → 390 px-д багтана; сонгосон = сегментийн «on»
@@ -2987,8 +2993,8 @@ function renderProb(h = 12) {
   const pcS = h === 12 && FC.pct_from_spot != null ? FC.pct_from_spot : pS(r.center), pcB = h === 12 && FC.pct_from_base != null ? FC.pct_from_base : pB(r.center);   // R32-4: 12 сард fx_fc-ийн тоо (+5.8%), бусад хугацаанд тооцоолно
   $("pb-bars").innerHTML = (S ? `<p>Өнөөдөр: <b>${fmt(S)}₮</b> (${esc(SD || "")}, Монголбанкны албан ханш). Босго бүрийн доорх % = өнөөдрийн ханшаас зөрүү.</p>` : `<p>⚠ Өнөөдрийн албан ханш өгөгдөлд алга.</p>`) +   // R32-4: өнөөдрийн ханшийг огноотой нь
     `<p>Төв таамаг (${h} сарын дараа${h === 12 && FC.horizon ? ", " + esc(FC.horizon) : ""}): <b>≈${fmt(r.center)}₮</b>${pcS != null ? ` = өнөөдрөөс <b>${sgn(pcS, 1)}%</b>` : ""}${pcB != null && FC.base_period ? ` (${esc(FC.base_period)} сарын дундаж ${fmt(B0)}₮-өөс ${sgn(pcB, 1)}%)` : ""}. Төгрөг өнөөдрийн ${S ? fmt(S) + "₮" : "ханш"}-аас <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +   // R32-4: таамгийг өнөөдрийн ханштай харьцуулна
-    r.thr.map(t => `<div class="pbar"><span>&gt; ${fmt(t.x)}₮${pS(t.x) != null ? `<em class="pb-d">${sgn(pS(t.x), 1)}%</em>` : ""}</span><div class="tr"><i style="width:${t.p_above}%;background:${t.p_above > 50 ? "var(--bad)" : "var(--acc)"}"></i></div><b>${fmt(t.p_above, 0)}%</b></div>`).join("") +   // R32-4: босго бүрт өнөөдрийн ханшаас зөрүү
-    `<div class="box" style="font-size:13.5px"><b>Хэрхэн ашиглах:</b> «Ханш 4,000₮ давах магадлал ${fmt(r.thr.find(t => t.x === 4000)?.p_above, 0)}%» гэдэг нь ижил нөхцөл 100 удаа давтагдвал ойролцоогоор ${fmt(r.thr.find(t => t.x === 4000)?.p_above, 0)} удаа давна гэсэн үг. Доллараар төлөх өр, импортын захиалгаа энэ магадлалаар хамгаалах (хэдж) эсэхээ шийднэ.</div>`;
+    r.thr.map(t => `<div class="pbar"><span>&gt; ${fmt(t.x)}₮${pS(t.x) != null ? `<em class="pb-d">${sgn(pS(t.x), 1)}%</em>` : ""}</span><div class="tr"><i style="width:${t.p_above}%;background:${t.p_above > 50 ? "var(--bad)" : "var(--acc)"}"></i></div><b>${pbPct(t.p_above)}</b></div>`).join("") +   // R32-4: босго бүрт өнөөдрийн ханшаас зөрүү; R32-6: 0.2% → «<1%»
+    (pbEx(r) ? `<div class="box"><b>Хэрхэн ашиглах:</b> «Ханш ${fmt(pbEx(r).x)}₮ давах магадлал ${pbPct(pbEx(r).p_above)}» гэдэг нь ижил нөхцөл 100 удаа давтагдвал 100-аас ≈${fmt(pbEx(r).p_above, 0)} удаа давна гэсэн үг. Доллараар төлөх өр, импортын захиалгаа эрсдэлээс хамгаалах эсэхээ энэ магадлалаар шийднэ.</div>` : "");   // R32-6: жишээ босгыг өгөгдлөөс (≈50%), «хэдж» үггүй; .box = 14px анги
 }
 function renderPolicy() {
   const p = AN?.policy; if (!p) return;
@@ -5609,8 +5615,9 @@ const HOW = {
   "ex-leg": ["Сонгосон ҮСХ-ны цуваа(нууд) цаг хугацаагаар. «Таамаг харуулах» асаалттай бол 12 сарын энгийн чиг таамаг.",
     "Шугам бүр = нэг цуваа (өнгө нь дээрх тайлбартай). Цайвар сүүдэр = таамгийн боломжит хүрээ. «Индекс» сонговол эхний утгыг 100 болгож, өөр нэгжтэй цуваануудыг нэг дор харьцуулна.",
     "Индекс = утга ÷ эхний утга × 100. Жишээ: 120 → эхнээсээ 20% өссөн"],   // өгөгдөл судлаач
-  "pb-bars": ["Сонгосон хугацааны дараа ханш тухайн босго түвшнээс <b>давах</b> магадлал (загварын таамаг ба түүхэн алдаанд үндэслэсэн).",
-    "Мөр бүр = нэг босго (жишээ: «&gt; 3,600₮»). Зураасын урт = магадлал %. Улаан = 50%-иас их (давах нь илүү магадлалтай), цэнхэр = 50%-иас бага.", ""],   // магадлалын баар
+  "pb-bars": () => { const X = pbEx(AN?.fx_prob?.find(x => x.months === 12));   // R32-6: жишээ босгыг жагсаалтаас (12 сар, ≈50%) — өгөгдөл ачаалсны дараа
+    return ["Сонгосон хугацааны дараа ханш тухайн босго түвшнээс <b>давах</b> магадлал (загварын таамаг ба түүхэн алдаанд үндэслэсэн).",
+    "Мөр бүр = нэг босго" + (X ? ` (жишээ: «&gt; ${fmt(X.x)}₮»)` : "") + ". Зураасын урт = магадлал %. 1%-иас бага бол «&lt;1%» (тэг биш, маш бага). Улаан = 50%-иас их (давах нь илүү магадлалтай), цэнхэр = 50%-иас бага.", ""]; },   // магадлалын баар (R32-6: «<1%»-ийн тайлбар)
   "fuel-chart": ["Шатахууны литрийн үнэ (АИ-92, дизель, ₮ — зүүн тэнхлэг) ба дэлхийн Brent газрын тосны үнэ ($/баррель — баруун тэнхлэг), сар бүр.",
     "Дээд талын дугаартай өнгөт шошго = үнэд нөлөөлсөн үйл явдал (доорх жагсаалтын дугаар). «⏱ Хоцрогдлоор зэрэгцүүлэх» = Brent-ийн шугамыг хэдэн сараар баруун тийш шилжүүлж, хоёр үнэ хэрхэн давхцахыг харуулна. " + TOUCH, ""],   // шатахууны график
   "mac-chart": ["Монголбанкны бодлогын хүү ба жилийн инфляц (%, зүүн тэнхлэг), 1 ам.долларын ханш (₮, баруун тэнхлэг), сар бүр.",
