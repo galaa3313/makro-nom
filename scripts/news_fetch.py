@@ -199,6 +199,9 @@ def probe():
             r = requests.get(u, headers=UA, timeout=20)
             n = len(re.findall(rb"<item[ >]", r.content))
             print("URL", r.status_code, n, u)
+            if n:                                                 # жишээ мөрүүд (огнооны хэлбэр, гарчиг)
+                for it in list(ET.fromstring(r.content).iter("item"))[:4]:
+                    print("   ·", (it.findtext("pubDate") or "")[:40], "|", clean(it.findtext("title"))[:90], "|", (it.findtext("link") or "")[:80])
         except Exception as e:
             print("URL ERR", type(e).__name__, u)
     for q in ["Засгийн газар", "Монголбанк", "Сангийн яам", "УИХ чуулган", "Ерөнхий сайд", "site:montsame.mn", "site:gov.mn"]:   # Google News
