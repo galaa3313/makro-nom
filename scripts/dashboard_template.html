@@ -874,7 +874,8 @@
     • R² ≥ 0.1 бол л ханшийн нөлөөг тооцно (сул хамааралтай бол зөвхөн чиг).<br>
     • Бензин АИ-92 = Brent газрын тосны үнэ × ханшаас хамааруулсан тусгай загвар (доор).<br>
     • Мах ханшаас бараг хамаардаггүй: үнэ нь мал нядалгааны улирал, экспорт, өвөлжилтөөс хамаарна.<br>
-    • <b>«3 жил» багана</b> = сүүлийн 36 сарын үнийн жижиг шугам: улаан = 3 жилийн өмнөхөөс үнэтэй болсон, ногоон = хямдарсан.
+    • <b>«3 жил» багана</b> = сүүлийн 36 сарын (сарын дундаж) үнийн жижиг шугам: улаан = эхний цэгээсээ үнэтэй болсон, ногоон = хямдарсан, цэнхэр = өөрчлөгдөөгүй.<span id="pr-spk"></span>   <!-- R34-4: шугамын өнгө spark()-ийн dir-тэй ижил; шатахууны тэмдэглэлийг JS бөглөнө -->
+    <div id="pr-fcw" hidden></div>   <!-- R34-1: барааны таамаг ↔ инфляцын таамгийн ⚠ мөр (D.goods_fc_summary байвал JS бөглөнө) -->
   </div></details></div>
 
   <div class="card" style="margin-top:12px" id="fuel-card">
@@ -937,7 +938,8 @@
     • ҮСХ-ны дүүргийн цуврал 2022 оноос эхэлдэг тул урт хугацааны регресс хийх боломжгүй. Иймээс 2 чигийг дундажлав.<br>
     • <b>Бодит өсөлт</b> = нэрлэсэн таамаг − инфляц. Сөрөг бол байрны үнэ инфляцаас удаан өсөж, бодитоор хямдарч байна гэсэн үг.<br>
     • Нөлөөлөх хүчин зүйлс: ипотекийн хүү (6%-ийн хөтөлбөр), барилгын материал (цемент, төмөр ← ханш), хүн амын шилжилт.<br>
-    • <b>«3 жил» багана</b> = 1 м²-ийн үнийн сүүлийн жилүүдийн жижиг шугам: улаан = эхний цэгээсээ үнэтэй болсон, ногоон = хямдарсан.
+    <span id="hs-mort"></span>   <!-- R34-5: ипотекийн дундаж хүү эсвэл «өгөгдөл алга» ⚠ (JS бөглөнө) -->
+    • <b>«3 жил» багана</b> = 1 м²-ийн үнийн сүүлийн жилүүдийн жижиг шугам: улаан = эхний цэгээсээ үнэтэй болсон, ногоон = хямдарсан, цэнхэр = өөрчлөгдөөгүй.
   </div></details></div>
 </main></section>
 
@@ -2223,12 +2225,18 @@ function drawMacroChart(from = "2019-01") {
       • <b>Инфляц → Бодлогын хүү:</b> Монголбанк ихэвчлэн инфляц өссөнөөс 1–2 улирлын дараа хүүгээ өсгөдөг.<br>
       «⏱ Хоцрогдлоор зэрэгцүүлэх»-ийг дарвал ханшийн шугам шилжиж, инфляцтай хэрхэн давхцахыг харна.`});
 }
-function spark(a, w = 90, h = 26) {                                       // жижиг график (36 сар)
+function spark(a, w = 90, h = 26, dir = false) {                          // жижиг график (36 сар); dir = чиглэлээр өнгөлөх эсэх
   if (!a || a.length < 2) return "";
   const lo = Math.min(...a), hi = Math.max(...a), r = hi - lo || 1;
   const pts = a.map((v, i) => `${(i * w / (a.length - 1)).toFixed(1)},${(h - 2 - (v - lo) / r * (h - 4)).toFixed(1)}`).join(" ");
   const ex = w, ey = h - 2 - (a[a.length - 1] - lo) / r * (h - 4);            // сүүлийн цэгийн байрлал
-  return `<svg width="${w + 3}" height="${h}" viewBox="0 0 ${w + 3} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--c1)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.2" fill="var(--c1)"/></svg>`;   // саармаг өнгө (үнэ өсөх нь өөрөө «муу» биш) + сүүлийн цэг
+  const d = a[a.length - 1] - a[0];                                          // R34-4: сүүлийн цэг − эхний цэг
+  const col = !dir || d === 0 ? "var(--c1)" : d > 0 ? "var(--bad)" : "var(--good)";   // R34-4: улаан = үнэтэй болсон, ногоон = хямдарсан, цэнхэр = өөрчлөгдөөгүй (dir биш бол үргэлж цэнхэр)
+  return `<svg width="${w + 3}" height="${h}" viewBox="0 0 ${w + 3} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.2" fill="${col}"/></svg>`;   // шугам + сүүлийн цэг (өнгө нь col)
+}
+function prSpk(x) {                                                         // R34-4: Үнэ табын шугамын цэгүүд (шатахуунд «Одоо» долоо хоногийн үнийг төгсгөлд нэмнэ)
+  const s = x.spark || [];                                                   // сарын дундаж цуваа
+  return x.now != null && s.length && x.now_since && String(x.now_since).slice(0, 7) > String(x.period) ? [...s, x.now] : s;   // «Одоо» нь сүүлийн сараас шинэ бол л нэмнэ
 }
 
 
@@ -2779,7 +2787,7 @@ function fuelMktRows(g) {
     const yoy = ago && ago[0] >= d13.toISOString().slice(0, 10) ? (n.mode / ago[1] - 1) * 100 : null;   // жилийн өөрчлөлт; харьцуулах цэг 13 сараас хуучин бол «—»
     return `<tr><td><b>${esc(n.name)} (1 л)</b> <span class="tag">Шунхлай · жишиг</span></td>
       <td class="n"><b>${fmt(n.mode)}₮</b><div class="sub" style="font-size:11.5px">${esc(F.date)} · УБ-ын ихэнх ШТС${n.min != null && n.max !== n.min ? ` (${fmt(n.min)}–${fmt(n.max)}₮)` : ""} · <a href="${safeHref(F.url)}" target="_blank" rel="noopener">Шунхлай ХХК</a><br>${h.length > 1 ? `түүх ${esc(F.since)}-наас` : "өдөр бүр хуримтлагдана"}${n.note ? `<br>${wr("ⓘ яагаад?", n.name + ": ер бусын үнэ", esc(n.note), "Шунхлай ХХК")}` : ""}</div></td>
-      <td>${h.length > 2 ? spark(h.map(p => p[1])) : ""}</td><td class="n">${yoy == null ? "—" : sgn(yoy) + "%"}</td><td class="n">—</td><td class="n">—</td>
+      <td>${h.length > 2 ? spark(h.map(p => p[1]), 90, 26, true) : ""}</td><td class="n">${yoy == null ? "—" : sgn(yoy) + "%"}</td><td class="n">—</td><td class="n">—</td>
       <td class="sub" style="font-size:12.5px">Компанийн зарласан үнэ — албан статистик биш</td></tr>`;   // таамаггүй, эх сурвалжийг тод бичнэ
   }).join("");
 }
@@ -2801,9 +2809,16 @@ function renderPrices(g = "all") {
   $("pr-sub").textContent = `Улаанбаатар · ${prHead} · ҮСХ · таамаг ${MODEL.horizon} хүртэл (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)`;
   $("pr-tab").innerHTML = `<tr><th>Бараа</th><th class="n">Одоо</th><th>3 жил</th><th class="n">Жилд өссөн</th><th class="n">12 сарын дараа</th><th class="n">Таамаг %</th><th>Ханшийн нөлөө (β)</th></tr>` +
     rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n pr-now">${!x.now && x.week ? `<b>${fmt(x.week)}₮</b><div class="sub u-11">${esc(x.week_date.slice(5))}<br>${x.week_prev && x.week_prev !== x.week ? `өмнөх 7 хоногоос ${sgn((x.week / x.week_prev - 1) * 100)}%` : x.week_prev ? "өмнөх 7 хоногтой ижил" : "долоо хоногийн үнэ"}<br>${x.weekly_only ? `цуваа ${esc((x.since_first || "").slice(0, 7))}-оос` : `сар: ${fmt(x.last)}₮`}</div>` : x.now ? `<b>${fmt(x.now)}₮</b><div class="sub u-11">${esc(x.now_since.slice(5))} · <a href="${safeHref(x.now_src.split(" ")[0])}" target="_blank" rel="noopener">${(x.now_note || "").includes("автомат") ? "ҮСХ" : "шийдвэр"}</a><br>${fuelWhy(`${+String(x.period).slice(5, 7)}-р сар: ${fmt(x.last)}₮`, x.name, x.now, x.now_since, x.last, x.period, x.wk_hist, x.yoy_w, x.m_vs_w)}${x.m_vs_w && Math.abs(x.m_vs_w.gap_pct) > 12 ? `<br><span data-gapx="${x.m_vs_w.explained ? 1 : 0}">${sgn(x.m_vs_w.gap_pct, 1)}%${x.m_vs_w.changes?.length ? ` · ${esc(x.m_vs_w.changes[0][0].slice(5))}-нд ${x.m_vs_w.gap_pct < 0 ? "буурсан" : "өссөн"}` : ""}</span>` : ""}</div>` : `${fmt(x.last)}₮<div class="sub u-11">${+String(x.period).slice(5, 7) || ""}-р сарын дундаж</div>`}</td>
-      <td>${spark(x.spark)}</td><td class="n ${prYoy(x) > 10 ? "neg" : prYoy(x) < 0 ? "pos" : ""}">${x.yoy_w != null ? wy(x.yoy_w, {t: x.name + " — жилийн өсөлт (долоо хоногоор)", cur: prNow(x), prev: prNow(x) / (1 + x.yoy_w / 100), per: x.week_date, pper: x.yoy_w_date, u: "₮", note: `«Одоо» баганын үнэтэй <b>ижил суурь</b>: ҮСХ-ны долоо хоногийн үнэ ${esc(x.week_date)} ÷ ${esc(x.yoy_w_date)}.${x.yoy != null ? ` Сарын дунджаар (${esc(x.period)} ÷ ${esc(yAgo(x.period))}) бол ${sgn(x.yoy)}%.` : ""}`, src: "ҮСХ (1212.mn), Улаанбаатар"}) + ` · 1 жилд<div class="sub u-11">долоо хоногийн үнээр</div>` : wy(x.yoy, {t: x.name + " — жилийн өсөлт", cur: x.last, per: x.period, u: "₮", note: x.base === "week" ? "Өмнөх жилийн ижил долоо хоногийн үнэ алга тул сарын дунджаар." : "", src: "ҮСХ (1212.mn), Улаанбаатар"}) + (x.yoy != null ? ` · 1 жилд<div class="sub u-11">${+String(x.period).slice(5, 7) || ""}-р сарын дунджаар</div>` : "")}</td><td class="n">${x.fc_price == null ? "—" : `<b>≈${fmt(x.fc_price)}₮</b>`}</td>
-      <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${x.fc_pct == null ? "—" : why(sgn(x.fc_pct) + "%", {t: x.name + " — 12 сарын таамаг", k: "yoy", cur: x.fc_price, prev: prNow(x), per: "12 сарын дараа (таамаг)", pper: x.base === "week" ? "одоо (" + (x.now_since || x.week_date || "") + ", долоо хоног)" : x.period + " (сарын дундаж)", u: "₮", note: (x.fuel_model ? "Brent × ханшийн загвар." : x.fx_used ? `Ханшийн нөлөө β ${fmt(x.beta, 2)}, ${x.lag} сарын хоцрогдол.` : "Чиг хандлагаар.") + ` 12 сарын үнэ = «Одоо» ${fmt(prNow(x))}₮ × (1 ${x.fc_pct < 0 ? "−" : "+"} ${fmt(Math.abs(x.fc_pct) / 100, 3)}).` + (x.fc_price_m != null ? ` Сарын дунджаас (${fmt(x.last)}₮) бодвол ≈${fmt(x.fc_price_m)}₮.` : ""), src: "Сайтын загвар (analysis.py), суурь өгөгдөл ҮСХ"})}</td>
+      <td>${spark(prSpk(x), 90, 26, true)}</td><td class="n ${prYoy(x) > 10 ? "neg" : prYoy(x) < 0 ? "pos" : ""}">${x.yoy_w != null ? wy(x.yoy_w, {t: x.name + " — жилийн өсөлт (долоо хоногоор)", cur: prNow(x), prev: prNow(x) / (1 + x.yoy_w / 100), per: x.week_date, pper: x.yoy_w_date, u: "₮", note: `«Одоо» баганын үнэтэй <b>ижил суурь</b>: ҮСХ-ны долоо хоногийн үнэ ${esc(x.week_date)} ÷ ${esc(x.yoy_w_date)}.${x.yoy != null ? ` Сарын дунджаар (${esc(x.period)} ÷ ${esc(yAgo(x.period))}) бол ${sgn(x.yoy)}%.` : ""}`, src: "ҮСХ (1212.mn), Улаанбаатар"}) + ` · 1 жилд<div class="sub u-11">долоо хоногийн үнээр</div>` : wy(x.yoy, {t: x.name + " — жилийн өсөлт", cur: x.last, per: x.period, u: "₮", note: x.base === "week" ? "Өмнөх жилийн ижил долоо хоногийн үнэ алга тул сарын дунджаар." : "", src: "ҮСХ (1212.mn), Улаанбаатар"}) + (x.yoy != null ? ` · 1 жилд<div class="sub u-11">${+String(x.period).slice(5, 7) || ""}-р сарын дунджаар</div>` : "")}</td><td class="n">${x.fc_price == null ? "—" : `<b>≈${fmt(x.fc_price)}₮</b>`}</td>
+      <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${x.fc_pct == null ? "—" : why(sgn(x.fc_pct) + "%", {t: x.name + " — 12 сарын таамаг", k: "yoy", cur: x.fc_price, prev: prNow(x), per: "12 сарын дараа (таамаг)", pper: x.base === "week" ? "одоо (" + (x.now_since || x.week_date || "") + ", долоо хоног)" : x.period + " (сарын дундаж)", u: "₮", note: (x.fuel_model ? "Brent × ханшийн загвар." : x.fx_used ? `Ханшийн нөлөө β ${fmt(x.beta, 2)}, ${x.lag} сарын хоцрогдол.${x.fc_rest_pp != null && x.fc_fx_pp != null ? `<br>Таамаг = чиг ${fmt(x.fc_rest_pp, 1)} ${x.fc_fx_pp < 0 ? "−" : "+"} ханш ${fmt(Math.abs(x.fc_fx_pp), 1)} = <b>${sgn(x.fc_pct)}%</b> (пп; чиг = барааны өөрийн чиг хандлага, ханш = β × ханшийн хазайлт).` : ""}` : "Чиг хандлагаар.") + ` 12 сарын үнэ = «Одоо» ${fmt(prNow(x))}₮ × (1 ${x.fc_pct < 0 ? "−" : "+"} ${fmt(Math.abs(x.fc_pct) / 100, 3)}).` + (x.fc_price_m != null ? ` Сарын дунджаас (${fmt(x.last)}₮) бодвол ≈${fmt(x.fc_price_m)}₮.` : ""), src: "Сайтын загвар (analysis.py), суурь өгөгдөл ҮСХ"})}</td>
       <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag ? x.lag + " сарын дараа" : "тэр сардаа"} дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : x.weekly_only ? "Цуваа богино — таамаг хийгээгүй" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("").replace(/$|(?<=<b>Дизель түлш[^]*?<\/tr>)/, () => fuelMktRows(g));   // ҮСХ-д байхгүй шатахууныг (АИ-95, АИ-98, Евро дизель) дизелийн дараа (эс бол төгсгөлд) Шунхлайн үнээр нэмнэ   // хоосон утгыг «—», Евро мөрөнд таамаггүй гэж бичнэ   // R8-7: хоцрогдол 0 бол «тэр сардаа»   // R14-1: «Одоо» = «өмнөх 7 хоногоос ±%», «Жилд өссөн» = «· 1 жилд» + суурь (долоо хоногийн үнээр / сарын дунджаар)
+  const spN = AN.goods.filter(x => prSpk(x).length > (x.spark || []).length);   // R34-4: «Одоо» цэг нэмэгдсэн бараа (шатахуун)
+  if ($("pr-spk")) $("pr-spk").innerHTML = spN.length ? ` ${spN.map(x => esc(x.name.split(" (")[0])).join(", ")}: шугамын сүүлийн цэг = «Одоо» баганын долоо хоногийн үнэ (${esc(spN[0].now_since)}).` : "";   // R34-4: шатахууны шугам юугаар дуусдагийг хэлнэ
+  const GS = AN.goods_fc_summary || null, pw = $("pr-fcw");                    // R34-1: барааны таамгийн нэгдсэн тоо (analysis.py)
+  if (pw) {                                                                  // R34-1: хайрцаг байвал
+    pw.hidden = !GS;                                                         // өгөгдөлгүй бол юу ч харуулахгүй
+    pw.innerHTML = GS ? `⚠ <b>Барааны таамаг = ${esc(GS.window_from)}–${esc(GS.window_to)} оны чиг</b> (${GS.n} бараа, дундаж ${fmt(GS.mean_pct, 1)}%) — нийт инфляцын таамаг ${fmt(GS.cpi_fc_pct, 1)}%-иас ${fmt(Math.abs(GS.gap_pp), 1)} пп ${GS.gap_pp < 0 ? "бага" : "өндөр"}.${GS.last12_in_fc === false ? " Сүүлийн 1 жилийн өсөлт таамагт ордоггүй." : ""}` : "";   // R34-1: зөрүүг шууд хэлнэ (тоо бүгд өгөгдлөөс)
+  }
   const fxG = AN.goods.filter(x => x.fx_used);                                 // R8-7: ханшаас хамаардаг бараа
   const fx = fxG.map(x => x.name);                                             // нэрийг таслахгүй, тэр чигээр нь
   const lags = fxG.map(x => x.lag).filter(v => v != null), lo = Math.min(...lags), hi = Math.max(...lags);   // бодит хоцрогдлын хүрээ
@@ -3111,27 +3126,32 @@ function hsCagrNote(x) {                                                   // «
   return `2022 оны үнэ (${esc(z.t0)}): ${fmt(z.p0, 2)} сая ₮/м²<br>Одоо (${esc(x.period || "")}): ${fmt(x.last, 2)} сая ₮/м²<br>Жилийн тоо: ${esc(z.t0)} → ${esc(x.period || "")} = ${fmt(z.yrs, 2)} жил` +   // 3 оролт
     `<div class="wf">${f}<br>(${fmt(x.last, 2)} ÷ ${fmt(z.p0, 2)})^(1/${fmt(z.yrs, 2)}) − 1 = <b>${sgn(x.cagr)}%</b></div>`;   // бодолт; хувь = карт дээрх
 }
+const hsFc = x => x.fc_r ?? x.fc;                                          // R34-5: харагдах 12 сарын үнэ (тохируулсан fc_r байвал түүнийг)
+const hsFp = x => x.fc_pct_r ?? x.fc_pct;                                  // R34-5: харагдах таамгийн % (fc_pct_r байвал түүнийг)
+const hsRl = x => x.real_fc_r ?? (x.fc_pct_r != null ? x.fc_pct_r - (x.fc_pct - x.real_fc) : x.real_fc);   // R34-5: бодит % = харагдах нэрлэсэн − ижил инфляцын таамаг
 function hsFcNote(x) {                                                     // R16-2: 12 сарын таамгийн тусгай тайлбар (харагдах үнээс дахин бодохгүй)
   const h = (x.cagr + x.yoy) / 2;                                          // 2 харагдах хувийн дундаж
-  const pr = x.last * (1 + x.fc_pct / 100);                                // харагдах таамгаар бодсон үнэ
-  return `Одоо (${esc(x.period || "")}): ${fmt(x.last, 2)} сая ₮/м²<br>12 сарын дараа (таамаг): ≈${fmt(x.fc, 2)} сая ₮/м²` +   // 2 үнэ, зөв шошготой
+  const fp = hsFp(x), adj = x.fc_pct_r != null && x.fc_pct_r !== x.fc_pct;   // R34-5: харагдах % ба тохируулга орсон эсэх
+  const pr = x.last * (1 + fp / 100);                                      // харагдах таамгаар бодсон үнэ
+  return `Одоо (${esc(x.period || "")}): ${fmt(x.last, 2)} сая ₮/м²<br>12 сарын дараа (таамаг): ≈${fmt(hsFc(x), 2)} сая ₮/м²` +   // 2 үнэ, зөв шошготой
     `<div class="wf">12 сарын таамаг = (2022 оноос жилд дунджаар ${sgn(x.cagr)}% + сүүлийн жилд ${sgn(x.yoy)}%) ÷ 2 = ${sgn(h, 2)}% → бүхэлтгэвэл = ${sgn(x.fc_pct)}%` +   // томьёо
-    `<br>12 сарын дараах үнэ = ${fmt(x.last, 2)} × (1 ${x.fc_pct < 0 ? "−" : "+"} ${fmt(Math.abs(x.fc_pct) / 100, 3)}) ≈ ${fmt(pr, 2)} сая ₮/м²</div>` +   // үнийн бодолт
-    (sgn(h) !== sgn(x.fc_pct) ? `<div class="u-sm">Хоёр хувийг бүхэлтгээгүй утгаар нь дундажласан тул сүүлийн орон бага зэрэг зөрж болно.</div>` : "") +   // бүхэлтгэлийн тайлбар
+    (adj ? `<br>Тохируулсан таамаг (analysis.py): ${sgn(fp)}%` : "") +   // R34-5: тохируулсан хувь байвал харуулна
+    `<br>12 сарын дараах үнэ = ${fmt(x.last, 2)} × (1 ${fp < 0 ? "−" : "+"} ${fmt(Math.abs(fp) / 100, 3)}) ≈ ${fmt(pr, 2)} сая ₮/м²</div>` +   // үнийн бодолт
+    (!adj && sgn(h) !== sgn(x.fc_pct) ? `<div class="u-sm">Хоёр хувийг бүхэлтгээгүй утгаар нь дундажласан тул сүүлийн орон бага зэрэг зөрж болно.</div>` : "") +   // бүхэлтгэлийн тайлбар
     `<div class="u-sm">Хоёр чиг хандлагын энгийн дундаж — ирээдүйн баталгаа биш.</div>`;   // анхааруулга
 }
 function renderHouse() {
   const H = AN?.house; if (!H?.length) return;
   if (HS0 == null) { HS0 = false; hsLoad0(); }                             // 2022 оны үнийг нэг удаа ачаална (дараа нь дахин зурна)
-  const rows = [...H].sort((a, b) => a.type.localeCompare(b.type) || b.fc_pct - a.fc_pct);
+  const rows = [...H].sort((a, b) => a.type.localeCompare(b.type) || hsFp(b) - hsFp(a));   // R34-5: харагдах таамгаар эрэмбэлнэ
   // Утсан дээр хамгийн чухал баганууд эхэнд: дүүрэг · одоо · 12 сарын дараа (бусад нь баруун тийш гүйлгэж харна)
   $("hs-tab").innerHTML = `<tr><th>Дүүрэг</th><th class="n">1 м² одоо</th><th class="n">12 сарын дараа</th><th class="n">Жилд</th><th class="n">Бодит (−инфляцын таамаг)</th><th>3 жил</th><th class="n">2022 оноос/жил</th></tr>` +
     rows.map(x => `<tr${x.district === "Average" ? ' style="background:var(--bg);font-weight:600"' : ""}><td>${DIST[x.district] || esc(x.district)}<div class="sub">${x.type}</div>${x.district === "Average" ? '<div class="sub u-xs">ҮСХ-ны УБ хотын дундаж — 6 дүүргийн энгийн дундаж биш</div>' : ""}</td><td class="n">${fmt(x.last, 2)} сая</td>
-      <td class="n"><b>≈${fmt(x.fc, 2)} сая</b><div class="sub">${wr(sgn(x.fc_pct) + "%", (DIST[x.district] || x.district) + " — 12 сарын таамаг", hsFcNote(x), "Сайтын загвар; суурь үнэ ҮСХ")}</div></td><td class="n">${wy(x.yoy, {t: (DIST[x.district] || x.district) + " — 1 м² үнийн жилийн өсөлт", cur: x.last, per: x.period, u: "сая ₮/м²", src: "ҮСХ"})}</td><td class="n ${x.real_fc < 0 ? "neg" : "pos"}">${wr(sgn(x.real_fc) + "%", "Бодит өөрчлөлт (инфляцыг хассан)", `Бодит ≈ нэрлэсэн таамаг − ирэх 12 сарын инфляцын таамаг = ${sgn(x.fc_pct)} − ${fmt(x.fc_pct - x.real_fc, 1)} = ${sgn(x.real_fc)}% (ойролцоо хасалт).`, "Сайтын загвар")}</td><td>${spark(x.spark, 70)}</td><td class="n">${wr(sgn(x.cagr) + "%", "2022 оноос жилийн дундаж өсөлт", hsCagrNote(x), "ҮСХ")}</td></tr>`).join("");
+      <td class="n"><b>≈${fmt(hsFc(x), 2)} сая</b><div class="sub">${wr(sgn(hsFp(x)) + "%", (DIST[x.district] || x.district) + " — 12 сарын таамаг", hsFcNote(x), "Сайтын загвар; суурь үнэ ҮСХ")}</div></td><td class="n">${wy(x.yoy, {t: (DIST[x.district] || x.district) + " — 1 м² үнийн жилийн өсөлт", cur: x.last, per: x.period, u: "сая ₮/м²", src: "ҮСХ"})}</td><td class="n ${hsRl(x) < 0 ? "neg" : "pos"}">${wr(sgn(hsRl(x)) + "%", "Бодит өөрчлөлт (инфляцыг хассан)", `Бодит ≈ нэрлэсэн таамаг − ирэх 12 сарын инфляцын таамаг = ${sgn(hsFp(x))} − ${fmt(x.fc_pct - x.real_fc, 1)} = ${sgn(hsRl(x))}% (ойролцоо хасалт).`, "Сайтын загвар")}</td><td>${spark(x.spark, 70, 26, true)}</td><td class="n">${wr(sgn(x.cagr) + "%", "2022 оноос жилийн дундаж өсөлт", hsCagrNote(x), "ҮСХ")}</td></tr>`).join("");
   const hp = H.find(x => x.period)?.period;                                 // өгөгдлийн сар
   if (hp && $("hs-per")) $("hs-per").textContent = `${mnName(hp)} · ҮСХ · 1 м²-ийн дундаж үнэ, сая ₮ · утсан дээр дүүрэг бүр карт болж харагдана`;   // хугацаа, эх сурвалж
   const av = H.find(x => x.district === "Average" && x.type === "Хуучин"), nw = H.find(x => x.district === "Average" && x.type === "Шинэ");
-  const best = [...H].filter(x => x.district !== "Average").sort((a, b) => b.fc_pct - a.fc_pct)[0];
+  const best = [...H].filter(x => x.district !== "Average").sort((a, b) => hsFp(b) - hsFp(a))[0];   // R34-5: харагдах таамгаар
   const hsAvg = $("hs-avg");                                                // R22-3: «яагаад?» тайлбарын хайрцаг
   if (hsAvg && nw && av) {                                                 // ҮСХ-ны «Average» мөр байвал л
     const sm = (ty, k) => { const L = H.filter(x => x.type === ty && x.district !== "Average" && Number.isFinite(x[k])); return L.length ? [L.reduce((a, x) => a + x[k], 0) / L.length, L.length] : [null, 0]; };   // 6 дүүргийн энгийн дундаж ба тоо
@@ -3142,9 +3162,17 @@ function renderHouse() {
       `<div class="formula">${n1} дүүргийн энгийн дундаж = дүүргүүдийн нийлбэр ÷ ${n1}<br>Шинэ: ≈${fmt(sn, 2)} сая (ҮСХ-ны «Дундаж» ${fmt(nw.last, 2)}) · Хуучин: ≈${fmt(so, 2)} сая (${fmt(av.last, 2)}) · Хуучны жилийн өсөлт: ≈${sgn(sy)}% (${sgn(av.yoy)}%)</div>` +   // 6 дүүргийн дундажтай харьцуулалт (өгөгдлөөс)
       `<div class="u-sm">ҮСХ-ны дунджаар шинэ байр хуучнаас ${fmt(Math.abs(nw.last / av.last - 1) * 100, 0)}% ${nw.last < av.last ? "хямд" : "үнэтэй"} — шалтгааныг (байршил, талбай, ямар байр зарагдсан) аргачлалгүйгээр хэлэх боломжгүй. Дүүргээ «Дундаж»-тай биш, бусад дүүрэгтэй нь харьцуулбал илүү зөв.</div>`;   // зөвлөмж
   }
-  $("hs-sum").innerHTML = `<b>Дүгнэлт:</b> УБ-ын дундаж 1 м² үнэ шинэ байранд ${fmt(nw?.last, 2)} сая (таамаг ${sgn(nw?.fc_pct)}%), хуучин байранд ${fmt(av?.last, 2)} сая (${sgn(av?.fc_pct)}%).
-    Хамгийн хурдан өсөх төлөвтэй нь <b>${DIST[best.district]} (${best.type.toLowerCase()})</b> ${sgn(best.fc_pct)}%.
-    Ирэх 12 сарын инфляцын таамаг ${fmt(AN.inflation?.fc ?? AN.policy.cpi, 1)}% тул ихэнх дүүрэгт <b>бодит үнэ буурах</b> төлөвтэй. Нэрлэсэн үнэ өснө, гэхдээ инфляцаас удаан. Ханшийн сулрал барилгын материалаар дамжиж шинэ байрны үнийг дэмжинэ.`;
+  const HSm = AN.house_summary || null;                                      // R34-5: байрны нэгдсэн тоо (analysis.py)
+  const hN = HSm?.n ?? H.length, hNeg = HSm?.n_nominal_neg ?? H.filter(x => hsFp(x) < 0).length;   // R34-5: нийт карт ба нэрлэсэн таамаг сөрөг картын тоо (талбар алга бол хүснэгтээс тоолно)
+  const hsNom = `Нэрлэсэн үнэ өсөх төлөвтэй: <b>${hN - hNeg} / ${hN}</b> дүүрэг, төрөл${hNeg ? ` (буурах: ${hNeg})` : ""}, гэхдээ инфляцаас удаан.`;   // R34-5: «Нэрлэсэн үнэ өснө» → хэдэн картад
+  const cem = AN.goods?.find(g => g.key === "Cement");                       // R34-5: Үнэ табын цементийн мөр (house_summary алга үед)
+  const cFx = HSm?.cement_fx_used ?? cem?.fx_used, cR2 = HSm?.cement_r2 ?? cem?.r2;   // R34-5: цементэд ханшийн нөлөө орсон эсэх, R²
+  const hsCem = cFx === true ? "Ханшийн сулрал барилгын материалаар (цемент ← ханш) дамжиж шинэ байрны үнийг дэмжинэ." : cFx === false ? `Үнэ табын загвараар цементийн үнэ ханштай сул холбоотой${cR2 != null ? ` (R² ${fmt(cR2, 2)})` : ""}.` : "";   // R34-5: Үнэ табтай зөрөхгүй өгүүлбэр
+  const mR = HSm?.mortgage_rate, mEl = $("hs-mort");                         // R34-5: ипотекийн хүү (null байж болно)
+  if (mEl) mEl.innerHTML = mR != null ? `• Ипотекийн дундаж хүү <b>${fmt(mR.value ?? mR, 1)}%</b>${mR.period || mR.src ? ` (${[mR.period, mR.src].filter(Boolean).map(esc).join(", ")})` : ""}.<br>` : "⚠ Ипотекийн хүүгийн өгөгдөл энд алга — Өгөгдөл судлаач табаас харна уу.<br>";   // R34-5: хүү эсвэл ⚠
+  $("hs-sum").innerHTML = `<b>Дүгнэлт:</b> УБ-ын дундаж 1 м² үнэ шинэ байранд ${fmt(nw?.last, 2)} сая (таамаг ${sgn(nw && hsFp(nw))}%), хуучин байранд ${fmt(av?.last, 2)} сая (${sgn(av && hsFp(av))}%).
+    Хамгийн хурдан өсөх төлөвтэй нь <b>${DIST[best.district]} (${best.type.toLowerCase()})</b> ${sgn(hsFp(best))}%.
+    Ирэх 12 сарын инфляцын таамаг ${fmt(AN.inflation?.fc ?? AN.policy.cpi, 1)}% тул ихэнх дүүрэгт <b>бодит үнэ буурах</b> төлөвтэй. ${hsNom} ${hsCem}`;   // R34-5: нэрлэсэн өсөлтийн тоо ба цементийн өгүүлбэр өгөгдлөөс
 }
 
 // ----- 10.4 Хүн ам, цалин -----
