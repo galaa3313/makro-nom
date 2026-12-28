@@ -1,8 +1,7 @@
 {
  "errors": [
   "bop_month {'indicator': ['current account', 'financial account', 'overall balance']}: 'Indicator' дотор 'overall balance' алга. Сонголтууд: ['I. CURRENT ACCOUNT', '      Goods and services', '             Credit', '             Debit', '            1. Goods', '                  1.1 Export FOB (credit)', '                  1.2 Import FOB (debit)', '            2. Services', '         ",
-  "m2 {'indicator': ['money supply (m2)']}: 'Indicators' дотор 'money supply (m2)' алга. Сонголтууд: ['Money M2', ' Money M1', '   Current account in domestic currency', '   Currency outside depository corporations', ' Quasi money', '   Time deposit in domestic currency', '   Time deposit in foreign currency', '   Current account in foreign c",
-  "Монголбанк нөөц: Page.wait_for_selector: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator(\"table tbody tr td\") to be visible\n"
+  "m2 {'indicator': ['money supply (m2)']}: 'Indicators' дотор 'money supply (m2)' алга. Сонголтууд: ['Money M2', ' Money M1', '   Current account in domestic currency', '   Currency outside depository corporations', ' Quasi money', '   Time deposit in domestic currency', '   Time deposit in foreign currency', '   Current account in foreign c"
  ],
  "tables": {
   "Economy, environment/Money and Finance/DT_NSO_0700_008V1.px": [
