@@ -2280,8 +2280,8 @@ FXS_HOME_RE = re.compile(r"1 USD[^\n]{0,40}\n\s*" + N + r"\s?₮[^\n]{0,10}\n([^
 FXS_HCNY_RE = re.compile(r"1 CNY\s?=\s?" + N + r"\s?₮")                       # нүүр: «1 CNY = 542.97₮»
 FXS_DUSD_RE = re.compile(r"USD/MNT ханш\n\s*" + N + r"\s?₮((?:\n[^\n]*){0,3})")   # Ханш таб: USD карт + дараах ≤3 мөр
 FXS_DCNY_RE = re.compile(r"CNY/MNT ханш\n\s*" + N + r"\s?₮((?:\n[^\n]*){0,3})")   # Ханш таб: CNY карт + дараах ≤3 мөр
-FXS_DEUR_RE = re.compile(r"EUR · RUB ханш\n\s*" + N + r"\s?₮((?:\n[^\n]*){0,3})")   # Ханш таб: EUR·RUB карт + дараах ≤3 мөр
-FXS_RUB_RE = re.compile(r"RUB\s+" + N + r"\s?₮")                              # «RUB 44.22₮»
+FXS_DEUR_RE = re.compile(r"(?:EUR · RUB|Евро \(EUR\)) ханш\n\s*" + N + r"\s?₮((?:\n[^\n]*){0,3})")   # Ханш таб: EUR карт («EUR · RUB ханш» эсвэл «Евро (EUR) ханш») + дараах ≤3 мөр
+FXS_RUB_RE = re.compile(r"(?:RUB|[Рр]убль)\s+" + N + r"\s?₮")                  # «RUB 44.22₮» эсвэл «рубль 44.22₮»
 FXS_VALID_RE = re.compile(r"хүчинтэй:?\s*(20\d\d-\d\d-\d\d)")                  # «хүчинтэй: YYYY-MM-DD» (тогтоосон өдөр биш)
 
 
@@ -4439,6 +4439,7 @@ def dom_in(host, doms):                                                        #
     return any(h == d or h.endswith("." + d) for d in doms)                     # яг таарах эсвэл дэд домэйн
 
 
+NEWS_ALT_DOMS = {"cabinet.gov.mn": {"mongolia.gov.mn", "cabinet.gov.mn"}}   # 72: Засгийн газрын эхийн нэмэлт албан домэйн (news_fetch.py HTML_LISTS / allowed_doms-той адил)
 NEWS_CARRIERS = {"news.google.com"}                                            # 72: мэдээг дамжуулагч (холбоос нь энд байж болно, харин dom нь албан/хэвлэл байх ёстой)
 NEWS_DOM_JS = r"""()=>{                                                        // 72: мэдээний таб + нүүрийн картын холбоосыг бүсээр нь
   const host=document.getElementById('pane-news'), home=document.getElementById('home-news');   // мэдээний таб, нүүрийн карт
@@ -4565,6 +4566,7 @@ def news_links_check(chk, S, all_items, media, mdoms, store, ok):              #
     """(c) мэдээний холбоос/dom албан эх эсвэл хэвлэлийн домэйн биш бол FAIL; (b) хуудсанд хэвлэлийн мэдээ албан жагсаалт/нүүрт бол FAIL, хэсэг олдохгүй бол WARN."""
     from urllib.parse import urlparse                                          # URL задлах
     odoms = {re.sub(r"^www\.", "", str(s.get("dom") or "").lower().strip()) for s in S if isinstance(s, dict)} - {""} if isinstance(S, list) else set()   # албан домэйнууд
+    odoms |= {x for d in odoms for x in NEWS_ALT_DOMS.get(d, ())}             # Засгийн газрын эх тохируулсан бол mongolia.gov.mn-ийг нэмнэ (албан HTML жагсаалт)
     allow = odoms | mdoms                                                      # зөвшөөрсөн домэйн
     if not odoms:                                                              # албан домэйн мэдэгдэхгүй
         add("WARN", chk, "news.json «sources[].dom» алга — мэдээний холбоосын домэйныг шалгаж чадсангүй (дүрэм 3)")   # WARN
@@ -4957,6 +4959,7 @@ EXPREF_RE = re.compile(r"s\.options\]\.find\(o\s*=>\s*/((?:[^/\\]|\\.)+)/(\w*)\.
 
 EXDEF_RE = re.compile(r"const\s+EXDEF\s*=\s*\{(.*?)\};", re.S)                # 80: EXDEF объектын бие
 EXDEF_ITEM_RE = re.compile(r"(\w+)\s*:\s*(?:\w+\s*=>\s*)?\[([^\]]*)\]")        # 80: «нэр: [..]» эсвэл «нэр: d => [..]»
+EXDEF_FRESH_RE = re.compile(r"(\w+)\s*:\s*\w+\s*=>\s*exFresh\(\w+\)")         # 80: «нэр: d => exFresh(d)» (R40: хамгийн шинэ хослол)
 
 
 def exdef_parse(html):                                                         # 80: EXDEF-ийг Python руу задлагч
@@ -4979,7 +4982,27 @@ def exdef_parse(html):                                                         #
             else:                                                              # танигдахгүй (null гэх мэт)
                 vals.append(None)                                              # алгасна
         out[nm] = vals                                                         # хадгална
+    for nm in EXDEF_FRESH_RE.findall(body):                                    # «d => exFresh(d)» зүйлс
+        out[nm] = "@fresh"                                                     # тэмдэг (өгөгдлөөс бодно)
     return out                                                                 # буцаана
+
+
+def ex_fresh(d):                                                               # 80: JS exFresh-ийн хуулбар
+    """Сүүлийн утгатай хугацаа нь хамгийн шинэ цуваа; тэнцвэл Улаанбаатар, дараа нь олон утгатай → түүний k (байхгүй бол None)."""
+    T = d.get("times") or []                                                   # хугацаа
+    S = []                                                                     # [(сүүлийн хугацаа, УБ, утгын тоо, k)]
+    for x in d.get("series") or []:                                            # цуваа бүр (дараалал хадгална — JS sort тогтвортой)
+        v = x.get("v") or []                                                   # утгууд
+        k = x.get("k") or []                                                   # түлхүүр
+        li = next((i for i in range(len(v) - 1, -1, -1) if v[i] is not None), None)   # сүүлийн утгатай индекс
+        last = (T[li] if li is not None and li < len(T) else "") or ""         # JS: d.times[i] (байхгүй бол хоосон)
+        if not last:                                                           # утгагүй цуваа → хасна
+            continue                                                           # дараагийнх
+        ub = 1 if any(re.search(r"Ulaanbaatar", str(t), re.I) for t in k) else 0   # Улаанбаатар эсэх
+        cnt = sum(1 for t in v if t is not None)                               # утгын тоо
+        S.append((str(last), ub, cnt, k))                                      # нэмнэ
+    S.sort(key=lambda r: (r[0], r[1], r[2]), reverse=True)                     # шинэ → УБ → олон утга (reverse ч тогтвортой)
+    return list(S[0][3]) if S else None                                        # эхнийх
 
 
 def ex_cpi_base(d):                                                            # 80: JS exCpiBase-ийн хуулбар
@@ -4999,6 +5022,8 @@ def exdef_value(spec, d):                                                      #
     """EXDEF-ийн задалсан жагсаалт → бодит сонголт (функц бол өгөгдлөөс)."""
     if not spec:                                                               # EXDEF-д байхгүй
         return None                                                            # None
+    if spec == "@fresh":                                                       # exFresh(d) → бүтэн хослол
+        return ex_fresh(d)                                                     # өгөгдлөөс бодно
     return [ex_cpi_base(d) if v == "@cpi" else v for v in spec]                # «@cpi»-г бодно
 
 
@@ -5157,6 +5182,80 @@ def evtprice_check(today=None):                                                #
         add("WARN", chk, f"events.json-ийн шатахууны үнэ ҮСХ-оос >5% зөрнө {len(bad)}: " + "; ".join(bad[:5]) + " — засах эсвэл «⚠»-ээр тэмдэглэх (Өгөгдлийн инженер)")   # WARN
     else:                                                                      # бүгд таарсан
         add("PASS", chk, f"сүүлийн 60 хоногийн үйл явдлын Евро/АИ-92 үнэ {n} ширхэг ҮСХ-той ±5%-д таарна")   # PASS
+
+
+EN_PANES = ("dash", "prices", "house")                                         # 83: шалгах табууд (Ханш, Үнэ, Байр)
+EN_OK = {"USD", "CNY", "EUR", "RUB", "MNT", "JPY", "KRW", "GBP", "Brent", "RMSE", "CSV", "JSON", "xlsx", "WTI"}   # 83: зөвшөөрсөн нэр томьёо (валютын код, Brent, RMSE, файлын төрөл)
+EN_TOK_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9]*(?:\s+[A-Z][a-z]+)?")   # 83: латин үг (+ «Pink Sheet» шиг дараагийн том үсэгтэй үг)
+EN_PAREN_RE = re.compile(r"[А-Яа-яӨөҮүЁё][^()\n]{0,40}\(\s*$")                # 83: «Дундаж алдаа (» — монгол тайлбарын араас хаалтанд бол тайлбартай гэж үзнэ
+EN_CTX = {"Excel": re.compile(r"^Excel(?:\s*\(\.xlsx\)|-д)")}                  # 83: «Excel (.xlsx)» товч, «Excel-д нээгдэнэ» зөвшөөрнө; «сүүлийн Excel файл» → WARN
+
+
+def english_check(store):                                                      # 83-р шалгалт
+    """83. Ханш/Үнэ/Байр табын харагдах текст + popup-д иргэнд ойлгогдохгүй англи үг / түүхий код (DFEDTARU, Pink Sheet, тайлбаргүй MAE, PMI, «Excel файл») → WARN (R40-9). Зөвшөөрөл: EN_OK, 1 үсэг (R², z), домэйн, монгол үгийн араас хаалтанд «(MAE)»."""
+    chk = "83.english"                                                         # шалгалтын нэр
+    T, X = store.get("text", {}), store.get("devx", {})                        # pane текст, popup
+    if not any(T.get(p) for p in EN_PANES):                                    # текст цуглаагүй
+        add("WARN", chk, "Ханш/Үнэ/Байр табын текст цуглаагүй — шалгаж чадсангүй"); return   # WARN
+    hits, n = {}, 0                                                            # олдвор (үг → (pane, контекст)), шалгасан латин үгийн тоо
+    for p in EN_PANES:                                                         # таб бүр
+        x = X.get(p) or {}                                                     # энэ табын popup
+        for src, body in (("", T.get(p, "")), ("popup", "\n".join(x.get("why", [])))):   # харагдах текст ба popup
+            masked = URL_MASK_RE.sub(lambda m: " " * len(m.group(0)), body)    # холбоос/домэйныг зайгаар далдална (байрлал хэвээр)
+            for m in EN_TOK_RE.finditer(masked):                               # латин үг бүр
+                w = m.group(0)                                                 # үг (эсвэл 2 үгийн хэллэг)
+                w1 = w.split()[0]                                              # эхний үг
+                n += 1                                                         # тоолно
+                if len(w) == 1 or w1 in EN_OK and " " not in w:                # 1 үсэг эсвэл зөвшөөрсөн үг
+                    continue                                                   # алгасна
+                if w1 in EN_OK:                                                # «Brent Crude» мэт — эхний үг зөвшөөрөгдсөн
+                    continue                                                   # алгасна
+                if w1 in EN_CTX and EN_CTX[w1].match(masked[m.start():m.start() + 20]):   # зөвшөөрсөн хэллэг («Excel (.xlsx)»)
+                    continue                                                   # алгасна
+                if EN_PAREN_RE.search(masked[max(0, m.start() - 45):m.start()]) and masked[m.end():m.end() + 2].lstrip().startswith(")"):   # «Дундаж алдаа (MAE)» — тайлбартай
+                    continue                                                   # алгасна
+                if w not in hits:                                              # үг бүрийг нэг л удаа
+                    ctx = re.sub(r"\s+", " ", body[max(0, m.start() - 30):m.end() + 15]).strip()   # эргэн тойрны текст
+                    hits[w] = (p + (f" ({src})" if src else ""), ctx)          # бүртгэнэ
+    if hits:                                                                   # олдсон
+        ex = [f"{w} [{p}: «…{c}…»]" for w, (p, c) in list(hits.items())[:None if VERBOSE else 10]]   # ихдээ 10 жишээ (-v бол бүгд)
+        add("WARN", chk, f"{len(hits)} тайлбаргүй англи үг/код ({n} латин үг шалгав): " + "; ".join(ex) + " — монголоор бичих, хасах эсвэл «Монгол (EN)» хэлбэрээр тайлбарлах (UX, R40-9)")   # WARN
+    else:                                                                      # алга
+        add("PASS", chk, f"Ханш/Үнэ/Байр + popup-д {n} латин үг шалгав — бүгд зөвшөөрсөн эсвэл тайлбартай")   # PASS
+
+
+def seasongap_check(store):                                                    # 84-р шалгалт
+    """84. analysis.json goods[].season_gap (долоо хоногийн ба сарын жилийн % ≥3 пп зөрсөн бараа) байвал «Үнэ» таб (+popup)-д тэр барааны нэр «улирал»-тай ойрхон (±300 тэмдэгт) бичигдсэн байх ёстой; алга → WARN."""
+    chk = "84.seasongap"                                                       # шалгалтын нэр
+    try:                                                                       # унших оролдлого
+        G = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("goods") or []   # барааны жагсаалт
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    if not any("season_gap" in g for g in G):                                  # түлхүүр хараахан нэмэгдээгүй
+        add("PASS", chk, "goods[].season_gap — өгөгдөл хараахан алга (Өгөгдлийн инженер нэмж байна)"); return   # PASS
+    gap = [g for g in G if g.get("season_gap")]                                # зөрүүтэй бараа (утга нь true/тоо/dict)
+    if not gap:                                                                # зөрүүтэй бараа алга
+        add("PASS", chk, f"season_gap түлхүүр {sum('season_gap' in g for g in G)} бараанд бий — ≥3 пп зөрүүтэй бараа алга"); return   # PASS
+    X = (store.get("devx") or {}).get("prices") or {}                          # Үнэ табын popup
+    txt = "\n".join([(store.get("text") or {}).get("prices", "")] + list(X.get("why", [])))   # Үнэ таб + popup
+    if not txt.strip():                                                        # текст цуглаагүй
+        add("WARN", chk, "«Үнэ» табын текст цуглаагүй — шалгаж чадсангүй"); return   # WARN
+    low = txt.lower()                                                          # жижиг үсгээр
+    spots = [m.start() for m in re.finditer(r"улирал|улирлын", low)]           # «улирал»-ын байрлалууд
+    miss, ok = [], []                                                          # тайлбаргүй, тайлбартай бараа
+    for g in gap:                                                              # зөрүүтэй бараа бүр
+        nm = re.sub(r"\s*\(.*?\)", "", str(g.get("name") or g.get("key") or "")).strip()   # «Үхрийн мах (1 кг)» → «Үхрийн мах»
+        w0 = (nm.split() or [""])[0].lower()                                   # эхний үг
+        stem = w0[:max(4, len(w0) - 2)]                                        # нөхцөлгүй үндэс («үхрийн» → «үхри»)
+        found = any(stem and stem in low[max(0, s - 300):s + 300] for s in spots)   # «улирал»-ын ойролцоо нэр бий эсэх
+        sg = g.get("season_gap")                                               # зөрүүний утга
+        pp = sg.get("pp") if isinstance(sg, dict) else (sg if isinstance(sg, (int, float)) and not isinstance(sg, bool) else None)   # пп (байвал)
+        lab = nm + (f" ({pp:+.1f} пп)" if isinstance(pp, (int, float)) else "")   # шошго
+        (ok if found else miss).append(lab)                                    # ангилна
+    if miss:                                                                   # тайлбаргүй бараа бий
+        add("WARN", chk, f"{len(miss)}/{len(gap)} барааны долоо хоног ↔ сарын жилийн % ≥3 пп зөрүүтэй боловч «Үнэ» табад нэрийн ойролцоо «улирал»-ын тайлбар алга: " + ", ".join(miss[:8]) + " (UX)")   # WARN
+    else:                                                                      # бүгд тайлбартай
+        add("PASS", chk, f"{len(gap)} зөрүүтэй бараа бүгд «улирал»-ын тайлбартай: " + ", ".join(ok[:6]))   # PASS
 
 
 def suffix_check(store):                                                       # 74-р шалгалт
@@ -5778,6 +5877,8 @@ async def main():
     exfresh_check()                                                          # 80-р шалгалт: судлагчийн 0.0 дараалал, анхдагч цувааны шинэлэг
     fuelcost_check(store)                                                    # 81-р шалгалт: өртөг ≥10% бол #ai92-cost-д өртгийн АИ-92 үнэ
     evtprice_check()                                                         # 82-р шалгалт: events.json-ийн шатахууны ₮ үнэ ↔ ҮСХ (±5%)
+    english_check(store)                                                     # 83-р шалгалт: Ханш/Үнэ/Байрт тайлбаргүй англи үг, түүхий код
+    seasongap_check(store)                                                   # 84-р шалгалт: season_gap бараанд «улирал»-ын тайлбар
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
