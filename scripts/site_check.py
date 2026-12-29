@@ -4105,6 +4105,189 @@ def deficit27_check(store):                                                    #
         add("PASS", chk, f"2027: «тулсан» ({len(at)}) ба «давж» ({len(ov)}) мөр бүр ДНБ-ий суурийг нэрлэсэн")   # PASS
 
 
+# ---------- 68–71. Мөчлөг 36-гийн уншигчийн олдвор (R36-1, R36-2, R36-5) ----------
+def r36_load():                                                                # analysis.json-ийг нэг удаа уншина
+    """analysis.json-ийг уншиж dict буцаана; уншиж чадахгүй бол (None, алдааны нэр)."""
+    try:
+        return json.load(open(ANALYSIS_JSON, encoding="utf-8")), None          # өгөгдөл, алдаагүй
+    except Exception as e:                                                     # уншиж чадсангүй
+        return None, type(e).__name__                                          # алдааны нэр
+
+
+MBBAND_RE = re.compile(r"Монголбанк[^\n]{0,160}?(\d+[.,]\d)\s*%?\s*\((\d+[.,]\d)\s*[–-]\s*(\d+[.,]\d)\)")   # «Монголбанкны … 7.0% (5.6–8.4)»
+
+
+def inflmb_check(store):                                                       # 68-р шалгалт
+    """68. analysis.json inflation.vs_mb: gap_pp = round(site − mb_hi, 1) (site > mb_hi үед, үгүй бол null), gap_pp байвал why хоосон биш (FAIL); Зөвлөмжийн таамаг Монголбанкны дээд хязгаараас дээш бол «хүрээнээс» тайлбар харагдах (WARN) (R36-1)."""
+    chk = "68.inflmb"                                                          # шалгалтын нэр
+    A, err = r36_load()                                                        # analysis.json
+    if A is None:                                                              # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {err}"); return            # WARN
+    I = A.get("inflation") or {}                                               # инфляцын хэсэг
+    V = I.get("vs_mb")                                                         # Монголбанктай харьцуулалт
+    bad, warns, info = [], [], []                                              # FAIL, WARN, PASS-ийн тайлбар
+    site, hi = None, None                                                      # сайтын таамаг, Монголбанкны дээд хязгаар
+    if not isinstance(V, dict):                                                # талбар алга
+        warns.append("analysis.json inflation.vs_mb алга — сайтын таамгийг Монголбанкны хүрээтэй харьцуулсан өгөгдөл байхгүй")   # WARN
+    else:                                                                      # талбар байна
+        site, hi, gap = V.get("site"), V.get("mb_hi"), V.get("gap_pp")         # сайт, дээд хязгаар, зөрүү
+        if not isinstance(site, (int, float)) or not isinstance(hi, (int, float)):   # тоо дутуу
+            warns.append(f"vs_mb.site={site!r} / mb_hi={hi!r} тоо биш")        # WARN
+        else:                                                                  # тоо бүрэн
+            want = round(site - hi, 1) if site > hi else None                  # хүлээгдэх зөрүү
+            if (want is None) != (gap is None) or (want is not None and (not isinstance(gap, (int, float)) or abs(gap - want) > 0.051)):   # зөрүү таарахгүй
+                bad.append(f"vs_mb.gap_pp={gap!r} ≠ {'round(' + f'{site:g} − {hi:g}' + ', 1) = ' + f'{want:g}' if want is not None else 'null (site ≤ mb_hi)'}")   # FAIL
+            else:                                                              # таарсан
+                info.append(f"gap_pp={gap!r} (site {site:g}, mb_hi {hi:g})")   # тайлбар
+            if gap is not None and not str(V.get("why") or "").strip():        # зөрүүтэй ч шалтгаангүй
+                bad.append(f"vs_mb.gap_pp={gap!r} байхад «why» хоосон")         # FAIL
+    T = (store.get("exr") or {}).get("adv")                                    # Зөвлөмж табын текст (58-аас)
+    if not T:                                                                  # текст алга
+        warns.append("Зөвлөмж табын текст уншигдсангүй — «хүрээнээс» тайлбарыг шалгаж чадсангүй")   # WARN
+    else:                                                                      # текст байна
+        m = MBBAND_RE.search(T)                                                # Монголбанкны хүрээ хуудсанд
+        if hi is None and m:                                                   # өгөгдөлд алга бол хуудаснаас
+            hi = r30f(m.group(3))                                              # дээд хязгаар
+        if site is None:                                                       # өгөгдөлд алга бол
+            site = I.get("fc") if isinstance(I.get("fc"), (int, float)) else None   # inflation.fc
+        if site is None or hi is None:                                         # харьцуулах тоо алга
+            warns.append("сайтын таамаг эсвэл Монголбанкны дээд хязгаар олдсонгүй — хуудсыг шалгаж чадсангүй")   # WARN
+        elif site > hi and "хүрээнээс" not in T:                               # дээш гарсан ч тайлбаргүй
+            warns.append(f"Зөвлөмж: сайтын таамаг {site:g}% > Монголбанкны дээд хязгаар {hi:g}% (+{site - hi:.1f} пп) боловч «хүрээнээс … дээгүүр: шалтгаан» тайлбар харагдахгүй (R36-1)")   # WARN
+        else:                                                                  # OK
+            info.append(f"хуудас: {site:g}% vs дээд {hi:g}%" + (" — «хүрээнээс» тайлбартай" if site > hi else " — хүрээнд"))   # тайлбар
+    for b in bad:                                                              # зөрчил бүр
+        add("FAIL", chk, b + " (R36-1)")                                       # FAIL
+    for w in warns:                                                            # анхааруулга бүр
+        add("WARN", chk, w)                                                    # WARN
+    if not bad and not warns:                                                  # бүгд OK
+        add("PASS", chk, "; ".join(info))                                      # PASS
+
+
+def policyprob_check():                                                        # 69-р шалгалт
+    """69. analysis.json policy: хувилбаруудын магадлал нийлбэр 100 (±0.5) — үгүй бол FAIL; base + Σ p×Δ = харуулсан хүлээгдэх хүү (±0.05) — үгүй бол FAIL; талбар алга бол WARN (R36-2)."""
+    chk = "69.policyprob"                                                      # шалгалтын нэр
+    A, err = r36_load()                                                        # analysis.json
+    if A is None:                                                              # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {err}"); return            # WARN
+    P = A.get("policy") or {}                                                  # бодлогын хүүгийн хэсэг
+    E = P.get("exp_parts") or {}                                               # хүлээгдэх хүүгийн задаргаа
+    S = E.get("scen") or []                                                    # хувилбарууд
+    if not S:                                                                  # задаргаа алга → хуучин талбараас
+        S = [{"label": k, "p": P.get("p_" + k), "delta_pp": d} for k, d in (("up", P.get("avg_up")), ("hold", 0.0), ("down", -(P.get("avg_down") or 0) if P.get("avg_down") is not None else None))]   # p_up/p_hold/p_down
+    ps = [s.get("p") for s in S]                                               # магадлалууд
+    if not S or any(not isinstance(p, (int, float)) for p in ps):              # магадлал дутуу
+        add("WARN", chk, f"policy хувилбаруудын магадлал дутуу: {ps}"); return   # WARN
+    bad, msg = [], []                                                          # FAIL, тайлбар
+    tot = sum(ps)                                                              # нийлбэр
+    if abs(tot - 100) > 0.5:                                                   # 100 биш
+        bad.append(f"магадлалын нийлбэр {' + '.join(f'{p:g}' for p in ps)} = {tot:g} ≠ 100")   # FAIL
+    msg.append(f"Σp = {tot:g}")                                                # тайлбар
+    base = E.get("base", P.get("current"))                                     # суурь хүү
+    ds = [s.get("delta_pp") for s in S]                                        # өөрчлөлтүүд
+    if not isinstance(base, (int, float)) or any(not isinstance(d, (int, float)) for d in ds):   # тоо дутуу
+        add("WARN", chk, f"policy суурь хүү / delta_pp дутуу (base={base!r}, Δ={ds}) — томьёог шалгаж чадсангүй")   # WARN
+    else:                                                                      # тоо бүрэн
+        ev = base + sum(p / 100 * d for p, d in zip(ps, ds))                   # хүлээгдэх утга
+        shown = {"exp": P.get("exp"), "exp_parts.result": E.get("result")}     # харуулсан утгууд
+        fm = re.search(r"=\s*(\d+(?:\.\d+)?)\s*%\s*$", str(P.get("exp_formula") or ""))   # томьёоны «= 13.49%»
+        if fm:                                                                 # томьёонд үр дүн бий
+            shown["exp_formula"] = float(fm.group(1))                          # нэмнэ
+        for k, v in shown.items():                                             # харуулсан утга бүр
+            if isinstance(v, (int, float)) and abs(v - ev) > 0.05:             # 0.05-аас их зөрсөн
+                bad.append(f"{k} = {v:g} ≠ {base:g} + Σ p×Δ = {ev:.3f}")       # FAIL
+        for s in S:                                                            # хувилбарын хүү = суурь + Δ
+            r = s.get("rate")                                                  # хувилбарын хүү
+            if isinstance(r, (int, float)) and abs(r - (base + s["delta_pp"])) > 0.05:   # зөрсөн
+                bad.append(f"{s.get('label')}: rate {r:g} ≠ {base:g} + {s['delta_pp']:g}")   # FAIL
+        msg.append(f"{base:g} + Σ p×Δ = {ev:.3f} ≈ exp {P.get('exp')!r}")      # тайлбар
+    for b in bad:                                                              # зөрчил бүр
+        add("FAIL", chk, b + " (R36-2)")                                       # FAIL
+    if not bad:                                                                # OK
+        add("PASS", chk, "; ".join(msg))                                       # PASS
+
+
+ADVM_RE = re.compile(r"(\d{1,2})-р\s+сар")                                    # «6-р сард», «2-р сар–3-р сард»
+ADVM_LOW_RE = re.compile(r"([А-ЯӨҮЁа-яөүё]+(?:\s+[а-яөүё]+)?)\s+(\d{1,2})-р\s+сард\s+(?:хамгийн\s+)?хямд")   # «Гурил 6-р сард хамгийн хямд»
+ADVM_SELL_RE = re.compile(r"борлуул|зарах|\bзар\b|үнэтэй\s+үед")              # зарах зөвлөмж (хямд сар биш, алгасна)
+
+
+def advm_groups(txt, G):                                                       # текстэд дурдсан барааг бүлгээр олно
+    """txt-д дурдсан барааг {бүлэг: [(нэр, low)]} болгож буцаана: эхний үгээр («гурил» → 1, 2-р зэрэг); тодорхой мах дурдаагүй ч «мах» гэвэл бүх мах нэг бүлэг."""
+    t = txt.lower()                                                            # жижиг үсэг
+    out, meat = {}, []                                                         # бүлгүүд, махны бүх төрөл
+    for g in G:                                                                # бараа бүр
+        low = (g.get("season") or {}).get("low")                               # хамгийн хямд сар
+        nm = str(g.get("name") or "")                                          # нэр
+        if not isinstance(low, int) or not nm:                                 # улирлын өгөгдөлгүй
+            continue                                                           # алгасна
+        stem = re.split(r"[\s,(]", nm.lower())[0]                              # эхний үг («гурил», «хонины»)
+        if " мах" in nm.lower():                                               # махны төрөл
+            meat.append((nm, low))                                             # ерөнхий бүлэгт
+        if len(stem) >= 4 and stem[:5] in t:                                   # нэр дурдагдсан
+            out.setdefault(stem, []).append((nm, low))                         # бүлэгт нэмнэ
+    if "мах" in t and not any(" мах" in n.lower() for L in out.values() for n, _ in L):   # зөвхөн ерөнхий «мах»
+        out["мах (бүх төрөл)"] = meat                                          # аль нэг мах таарвал OK
+    return out                                                                 # бүлгүүд
+
+
+def advmonth_check():                                                          # 70-р шалгалт
+    """70. analysis.json advice: «N-р сард» худалдан авах зөвлөмжийн сар = тухайн барааны goods[*].season.low (хамгийн хямд сар); «X N-р сард хамгийн хямд» өгүүлбэр ч мөн — зөрвөл WARN, жагсаана (R36-5)."""
+    chk = "70.advmonth"                                                        # шалгалтын нэр
+    A, err = r36_load()                                                        # analysis.json
+    if A is None:                                                              # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {err}"); return            # WARN
+    G = A.get("goods") or []                                                   # бараа (season.low)
+    ADV = A.get("advice") or []                                                # зөвлөмжийн бүлгүүд
+    if not G or not ADV:                                                       # өгөгдөл алга
+        add("WARN", chk, "analysis.json goods / advice алга — шалгаж чадсангүй"); return   # WARN
+    bad, n = [], 0                                                             # зөрүү, шалгасан тоо
+    def test(lbl, txt, ms):                                                    # нэг текстийг шалгана
+        nonlocal n                                                             # тоолуур
+        for stem, L in advm_groups(txt, G).items():                            # дурдсан бүлэг бүр
+            n += 1                                                             # тоолно
+            if not any(low in ms for _, low in L):                             # аль ч төрөл таарахгүй
+                bad.append(f"{lbl} — {stem}: хамгийн хямд " + "/".join(sorted({f"{low}-р сар" for _, low in L})) + f" ≠ {'/'.join(map(str, sorted(ms)))}-р сар")   # зөрүү
+    for grp in ADV:                                                            # бүлэг бүр
+        for it in grp.get("items") or []:                                      # зөвлөмж бүр
+            do = str(it.get("do") or "")                                       # «юу хийх» текст
+            ms = {int(x) for x in ADVM_RE.findall(do)}                         # дурдсан сарууд
+            if ms and not ADVM_SELL_RE.search(do):                             # сартай, худалдан авах зөвлөмж
+                test(f"[{grp.get('name')}] «{do[:60]}»", do, ms)               # шалгана
+            for m in ADVM_LOW_RE.finditer(str(it.get("why") or "")):           # «X N-р сард хамгийн хямд»
+                test(f"[{grp.get('name')}] тайлбар «{m.group(0)}»", m.group(1), {int(m.group(2))})   # шалгана
+    bad = list(dict.fromkeys(bad))                                             # давхардлыг арилгана
+    if bad:                                                                    # зөрүү байна
+        add("WARN", chk, f"{len(bad)} зөвлөмжийн сар улирлын хүснэгттэй зөрнө: " + "; ".join(bad[:6]) + " (R36-5)")   # WARN
+    elif not n:                                                                # шалгах зүйл олдсонгүй
+        add("WARN", chk, "«N-р сард» + барааны нэртэй зөвлөмж олдсонгүй — текст өөрчлөгдсөн эсэхийг шалга")   # WARN
+    else:                                                                      # бүгд таарсан
+        add("PASS", chk, f"{n} бараа–сарын хослол улирлын хамгийн хямд сартай таарсан")   # PASS
+
+
+FXTH_RE = re.compile(r"[Хх]анш\s+(\d{1,2}[,\s]?\d{3}(?:\.\d+)?)\s*₮\s*давмагц")   # «Ханш 3,650₮ давмагц»
+
+
+def fxthresh_check():                                                          # 71-р шалгалт
+    """71. analysis.json advice: «Ханш X₮ давмагц» босго ≥ fx_spot.usd × 1.01 байх — бага бол WARN (бараг одоо гэсэн үг) (R36-5)."""
+    chk = "71.fxthresh"                                                        # шалгалтын нэр
+    A, err = r36_load()                                                        # analysis.json
+    if A is None:                                                              # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {err}"); return            # WARN
+    spot = (A.get("fx_spot") or {}).get("usd")                                 # өнөөдрийн ханш
+    if not isinstance(spot, (int, float)):                                     # ханш алга
+        add("WARN", chk, "analysis.json fx_spot.usd алга — шалгаж чадсангүй"); return   # WARN
+    txt = json.dumps({"a": A.get("advice"), "t": A.get("advice_top")}, ensure_ascii=False)   # зөвлөмжийн бүх текст
+    th = [float(re.sub(r"[,\s]", "", x)) for x in FXTH_RE.findall(txt)]        # босгууд
+    if not th:                                                                 # босго алга
+        add("PASS", chk, "«Ханш X₮ давмагц» босго зөвлөмжид алга — шалгах зүйлгүй"); return   # PASS
+    low = sorted({x for x in th if x < spot * 1.01})                           # 1%-иас бага зайтай босго
+    if low:                                                                    # ойрхон босго
+        add("WARN", chk, "«Ханш X₮ давмагц» босго өнөөдрийн ханшид хэт ойр: " + ", ".join(f"{x:,.0f}₮ (+{(x / spot - 1) * 100:.1f}%)" for x in low) + f" — одоо {spot:,.2f}₮; ≥ +1% ({spot * 1.01:,.0f}₮) болгох эсвэл «одоо» гэж бичих (R36-5)")   # WARN
+    else:                                                                      # бүгд хангалттай зайтай
+        add("PASS", chk, ", ".join(f"{x:,.0f}₮ (+{(x / spot - 1) * 100:.1f}%)" for x in sorted(set(th))) + f" ≥ одоогийн {spot:,.2f}₮ × 1.01")   # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -4671,6 +4854,10 @@ async def main():
     realwage_check(store)                                                    # 65-р шалгалт: бодит цалингийн томьёо харьцаагаар
     bondsum_check()                                                          # 66-р шалгалт: бонд гаргасан − төлсөн = үлдэгдэл
     deficit27_check(store)                                                   # 67-р шалгалт: 2027 «тулсан»/«давж» ДНБ-ий суурьтай
+    inflmb_check(store)                                                      # 68-р шалгалт: инфляцын таамаг ↔ Монголбанкны хүрээ
+    policyprob_check()                                                       # 69-р шалгалт: бодлогын хүүгийн магадлал = 100, томьёо
+    advmonth_check()                                                         # 70-р шалгалт: зөвлөмжийн сар = хамгийн хямд сар
+    fxthresh_check()                                                         # 71-р шалгалт: «Ханш X₮ давмагц» ≥ одоо +1%
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

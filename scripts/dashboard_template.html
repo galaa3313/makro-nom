@@ -1806,7 +1806,15 @@ $("code-dl").onclick = () => { const f = FILES[$("code-pick").value]; download(f
 // ===== 10. ШИНЭ ТАБУУД: үнэ, магадлал, байр, хүн ам, өгөгдөл судлаач =====
 // ======================================================================
 const AN = /*ANALYSIS*/null;                                              // data/analysis.json (Python тооцоолсон)
-const MB_INFL = `🏦 Монголбанкны албан таамаг (<a href="https://www.mongolbank.mn/file/bbc997725b854521b10f1e0c20ae8653/files/Monetary%20Policy%20Report%202026M9%201(1).pdf" target="_blank" rel="noopener">2026-09 МБТ</a>): 2027 онд <b>7.0%</b> (5.6–8.4). Сайтын тоо бол загварын тооцоо, албан таамаг биш.`;   // R28-2: Монголбанкны Мөнгөний бодлогын тайлан (2026-09)
+const MB_FC = {v: 7.0, lo: 5.6, hi: 8.4, rep: "2026-09"};                 // R36-1: Монголбанкны 2027 оны инфляцын таамаг (Мөнгөний бодлогын тайлан, 2026-09) — нэг газар
+const MB_INFL = `🏦 Монголбанкны албан таамаг (<a href="https://www.mongolbank.mn/file/bbc997725b854521b10f1e0c20ae8653/files/Monetary%20Policy%20Report%202026M9%201(1).pdf" target="_blank" rel="noopener">${MB_FC.rep} Мөнгөний бодлогын тайлан</a>): 2027 онд <b>${fmt(MB_FC.v, 1)}%</b> (${fmt(MB_FC.lo, 1)}–${fmt(MB_FC.hi, 1)}). Сайтын тоо бол загварын тооцоо, албан таамаг биш.`;   // R36-1: «МБТ» товчлолыг бүтэн нэрээр
+function mbVsTxt() {                                                       // R36-1: сайтын таамгийг Монголбанкны хүрээтэй харьцуулсан 1 мөр (analysis.json `inflation.vs_mb`)
+  const V = AN?.inflation?.vs_mb; if (!V || !Number.isFinite(V.site)) return "";   // талбаргүй бол юу ч харуулахгүй
+  const lo = Number.isFinite(V.mb_lo) ? V.mb_lo : MB_FC.lo, hi = Number.isFinite(V.mb_hi) ? V.mb_hi : MB_FC.hi;   // хүрээ (өгөгдлөөс, эс бол тогтмол)
+  const g = Number.isFinite(V.gap_pp) ? V.gap_pp : null;                   // хүрээнээс зөрсөн пп (хүрээнд бол null)
+  const pos = g == null ? "Монголбанкны хүрээнд (" + fmt(lo, 1) + "–" + fmt(hi, 1) + "%) багтаж байна" : `Монголбанкны хүрээнээс <b>${fmt(Math.abs(g), 1)} пп ${g > 0 ? "дээгүүр" : "доогуур"}</b>`;   // хүрээнд эсэх
+  return `Сайтын таамаг <b>${fmt(V.site, 1)}%</b>${V.site_month ? ` (${esc(V.site_month)})` : ""} — ${pos}${V.why ? ": " + esc(V.why) : ""}.`;   // нэг өгүүлбэр + шалтгаан
+}
 renderLive();                                                              // AN бэлэн болсны дараа шууд картуудыг дахин зурна (бодлогын хүүний огноо)
 // Өнгөт дэвсгэр дээрх бичгийн өнгө: цагаан эсвэл бараан — WCAG харьцаа аль нь их вэ (hex өнгөнд)
 function inkOn(hex) {
@@ -1829,17 +1837,18 @@ const MNM = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 function renderAdvice(f = "all") {
   if (!AN?.advice) return;
   $("adv-sub").textContent = `Дүгнэлт тооцсон: ${fmtUpd(AN.updated)} · өгөгдөл ${MODEL.as_of} хүртэл · бүх тоо өгөгдөл шинэчлэгдэх бүрт автоматаар дахин тооцогдоно`;
-  $("adv-top").innerHTML = AN.advice_top.map(topLi).join("");   // R33-2: шатахууны суурийн тайлбарыг эвхэгддэг болгож харуулна
+  const m2 = h => h.replace(/(\d)м²/g, "$1 м²");                          // R36-10: «1м²» → «1 м²» (тоо ба нэгжийн хооронд зай)
+  $("adv-top").innerHTML = m2(AN.advice_top.map(topLi).join(""));   // R33-2: шатахууны суурийн тайлбарыг эвхэгддэг болгож харуулна
   if ($("adv-top-n")) $("adv-top-n").textContent = ` (${AN.advice_top.length})`;   // R5: гарчгийн тоо = жагсаалтын бодит тоо («5» гэж хатуу бичихгүй)
   // Салбарын шүүлтүүр товчнууд
   $("adv-filter").innerHTML = `<button class="btn ${f === "all" ? "pri" : ""}" onclick="renderAdvice('all')">Бүх салбар</button>` +
     AN.advice.map((s, i) => `<button class="btn ${f === i ? "pri" : ""}" onclick="renderAdvice(${i})">${s.icon} ${esc(s.name.split(",")[0])}</button>`).join("");
   // Салбар бүрийн карт
-  $("adv-list").innerHTML = AN.advice.filter((s, i) => f === "all" || f === i).map(s => `<div class="adv-sec">
+  $("adv-list").innerHTML = m2(AN.advice.filter((s, i) => f === "all" || f === i).map(s => `<div class="adv-sec">
     <h3>${s.icon} ${esc(s.name)}</h3><p class="sub" style="margin:0 0 6px">${esc(s.summary)}</p>
     ${s.items.map(x => `<div class="adv-it"><span class="lv lv-${x.level}">${LV[x.level]}</span>
       <div><b>${esc(x.do)}</b><div style="font-size:13px;margin-top:2px">🕒 <b>${esc(x.when)}</b></div>
-      <div class="sub" style="font-size:13px;margin-top:2px">Яагаад: ${esc(x.why)}</div></div></div>`).join("")}</div>`).join("");
+      <div class="sub" style="font-size:13px;margin-top:2px">Яагаад: ${esc(x.why)}</div></div></div>`).join("")}</div>`).join(""));   // R36-10: м² зайг засна
   // Инфляцын задаргаа: ханш + шатахуун + бусад
   const I = AN.inflation;
   $("infl-card").innerHTML = I ? `<h3 style="font-size:16px">📈 Инфляцын таамаг (12 сар): ${fmt(I.now, 1)}% → <b>${fmt(I.fc, 1)}%</b></h3>
@@ -1847,6 +1856,7 @@ function renderAdvice(f = "all") {
     ${I.blend_note ? esc(I.blend_note) : `Таамаг = ½ × одоогийн ${fmt(I.now, 1)}% + ½ × загвар = <b>${fmt(I.fc, 1)}%</b>`}<br>   <!-- R28-2: «удаашрал»-ын тайлбар analysis.json-оос (blend_note) -->
     <span class="sub">${I.model_note ? esc(I.model_note) : `Ханш 10% сулрахад +${fmt(I.per_fx10, 1)} пп, шатахуун 10% өсөхөд +${fmt(I.per_fuel10, 1)} пп.`} ${I.fuel_basis ? esc(I.fuel_basis) : ""}${I.model_note ? "" : ` R² ${fmt(I.r2, 2)}.`}</span></div>   <!-- R28-2: нэг загвар (model_note) ба шатахууны суурь (fuel_basis) — «хоёр загвар» гэсэн хуучин өгүүлбэрийг хассан -->
     <p class="sub">${MB_INFL}</p>   <!-- R28-2: Монголбанкны албан таамагтай зэрэгцүүлнэ -->
+    ${mbVsTxt() ? `<p class="sub">${mbVsTxt()}</p>` : ""}   <!-- R36-1: сайтын таамаг ↔ Монголбанкны хүрээ (vs_mb байвал) -->
     <p class="sub" style="font-size:13px">Тээврийн зардал шатахуунаар дамжиж хүнс, барилгын материал бүгдэд нөлөөлдөг тул шатахуун инфляцын гол хөдөлгүүрийн нэг.</p>` : "";
   // Улирлын хүснэгт: бараа × сар
   const G = AN.goods.filter(g => g.season);
@@ -4089,7 +4099,7 @@ function renderTFlags() {                                                       
     ["repeat_pct", "④ Нэг захиалагч–нэг ялагч давтагдсан", "Нэг захиалагчийн тендерт нэг компани олон удаа шалгарсан тохиолдлын хувь."]];   // ④ сүүлд (дараалал ① ② ③ ④)
   el.style.display = "";                                                         // өгөгдөл байгаа тул картыг харуулна
   el.innerHTML = `<b>🚩 Тендерийн анхаарах шинж</b><!-- картын гарчиг -->
-    <p class="sub" style="margin:4px 0 8px">Нийт ${fmt(T.n)} тендер${F.n_rows ? ` (${fmt(F.n_rows)} мөр тайлан)` : ""}. Эдгээр нь өрсөлдөөн сул байж болзошгүйг илтгэх <b>статистик шинж</b> — зөрчил, буруутгал биш.</p><!-- нийт тоо + буруутгал биш гэсэн анхааруулга -->
+    <p class="sub" style="margin:4px 0 8px">Нийт ${fmt(T.n)} тендер${F.n_rows && F.n_rows !== T.n ? ` (${fmt(F.n_rows)} мөр тайлан)` : ""}. Эдгээр нь өрсөлдөөн сул байж болзошгүйг илтгэх <b>статистик шинж</b> — зөрчил, буруутгал биш.</p><!-- нийт тоо + буруутгал биш гэсэн анхааруулга; R36-10: мөрийн тоо тендерийн тоотой тэнцүү бол давтахгүй -->
     <div class="live">${K.map(([k, l, d]) => `<div class="it"><div class="l">${l}</div><div class="v" data-pl="1">${pc(T[k])}</div><div class="s">${d}</div></div>`).join("")}</div><!-- 4 жижиг хавтан -->
     <h4 style="margin:12px 0 4px">Захиалагч байгууллагаар</h4><!-- хүснэгтийн гарчиг -->
     <div class="tscroll"><table class="ttb" style="min-width:520px"><thead><tr><th>Захиалагч</th><th>Тендер</th>${K.map(([, l]) => `<th>${l.slice(0, 1)}</th>`).join("")}</tr></thead><!-- толгой: ①②③④ дугаар -->
@@ -4629,13 +4639,14 @@ function renderSim() {                                                     // т
   $("sim-pre").querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => { unDemo(); $("sim-pre").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b && b.dataset.pre !== "reset")); }));   // сонгосон чипийг тодруулна
   simLagInit(); simFxMount(); simHub(); simCalc();                         // бусад хэсэг
 }
+const simFlat = x => x.last === 0 && (x.stale === true || x.last_prev === 0);   // R36-9: 0.0% нь өгөгдлөөр хөдлөөгүй (stale эсвэл өмнөх үе ч 0) бол л ⚠ — таамаглахгүй
 function simRows(list, d, kind) {                                          // хүснэгтийн мөрүүд (бараа / бүлэг / салбар)
   const goods = kind === "goods";                                          // бараа бол үнэтэй
   const R = list.filter(x => (SIM.weak || !x.weak) && (!goods || !SIM.cat || x.group === SIM.cat)).map(x => ({x, e: simEff(x, d)})).filter(r => isFinite(r.e)).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));   // шүүж, нөлөөгөөр эрэмбэлнэ
   if (!R.length) return `<p class="sub">Энэ шүүлтүүрт тохирох мөр алга.</p>`;   // хоосон бол
   return `<div class="tscroll"><table class="stk"><tr><th>${goods ? "Бараа" : kind === "groups" ? "ХҮИ-ийн бүлэг" : "Салбар, материал"}</th>${goods ? `<th class="n">Одоо</th><th class="n">Таамаг үнэ</th>` : `<th class="n">Одоо${R.find(r => r.x.period) ? ` (${esc(R.find(r => r.x.period).x.period)})` : ""}</th>`}<th class="n">Өөрчлөлт</th><th>Хэзээ</th><th>Итгэл</th></tr>
     ${R.map(({x, e}) => `<tr${x.weak ? ' style="opacity:.55" title="Сул хамаарал"' : ""}><td>${esc(x.name || x.key)}${x.group && goods ? `<br><span class="sub">${esc(SIM_CAT[x.group] || x.group)}</span>` : ""}${simNegB(x) ? `<br><span class="sub">${SIM_NEG}</span>` : ""}</td>
-      ${goods ? `<td class="n" data-th="Одоо">${(x.now_price ?? x.week ?? x.last) != null ? fmt(x.now_price ?? x.week ?? x.last) + "₮" : "—"}${x.now_label ? `<br><span class="sub u-11">${esc(x.now_label)}</span>` : x.week != null ? `<br><span class="sub u-11">${esc(String(x.week_date).slice(5))} долоо хоног · сарын дундаж ${fmt(x.last)}₮</span>` : ""}</td><td class="n" data-th="Таамаг үнэ"><b>${(x.now_price ?? x.week ?? x.last) != null ? fmt((x.now_price ?? x.week ?? x.last) * (1 + e / 100)) + "₮" : "—"}</b></td>` : `<td class="n" data-th="Одоо">${x.last != null ? fmt(x.last, 1) + "%" : "—"}</td>`}   <!-- «Одоо» = fuel_pass.now_price (долоо хоног эсвэл сарын дундаж), шошго now_label; талбаргүй бол хуучин week/last -->
+      ${goods ? `<td class="n" data-th="Одоо">${(x.now_price ?? x.week ?? x.last) != null ? fmt(x.now_price ?? x.week ?? x.last) + "₮" : "—"}${x.now_label ? `<br><span class="sub u-11">${esc(x.now_label)}</span>` : x.week != null ? `<br><span class="sub u-11">${esc(String(x.week_date).slice(5))} долоо хоног · сарын дундаж ${fmt(x.last)}₮</span>` : ""}</td><td class="n" data-th="Таамаг үнэ"><b>${(x.now_price ?? x.week ?? x.last) != null ? fmt((x.now_price ?? x.week ?? x.last) * (1 + e / 100)) + "₮" : "—"}</b></td>` : `<td class="n" data-th="Одоо">${x.last != null ? fmt(x.last, 1) + "%" : "—"}${simFlat(x) ? `<br><span class="sub u-11">⚠ (ҮСХ-ны индекс өөрчлөгдөөгүй)</span>` : ""}</td>`}   <!-- «Одоо» = fuel_pass.now_price (долоо хоног эсвэл сарын дундаж), шошго now_label; талбаргүй бол хуучин week/last -->
       <td class="n" data-th="Өөрчлөлт" style="color:${simCol(e)};white-space:nowrap"><b>${simWhy(x, d, e, goods ? "%" : " пп")}</b></td><td data-th="Хэзээ" style="white-space:nowrap">${ymAdd(d.m, x.lag || 0)}${(x.lag || 0) >= 12 ? "+" : ""}<br><span class="sub">${lagT(x.lag)}</span></td><td data-th="Итгэл">${simConf(x)}</td></tr>`).join("")}</table></div>`;   // утсан дээр мөр бүр карт (.stk, data-th = баганын нэр)
 }
 function simBad() {                                                        // R18-11: оролтын шалгалт — үнэ ≤ 0 эсвэл суурийн 30%–300%-иас гадуур бол анхааруулгын мөрүүд
@@ -4655,13 +4666,16 @@ function simCalc() {                                                       // ү
   const PD = simPend();                                                    // R22-1: болсон бууралт (байхгүй бол null)
   const now = (g, e, pk) => { if (g.last == null) return ""; const p = PD?.[pk];   // «одоо → …» мөр; тухайн бүлгийн хүлээгдэж буй пп
     if (!Number.isFinite(p)) return `<br>одоо ${fmt(g.last, 1)}% → ≈${fmt(g.last + e, 1)}%`;   // талбаргүй бол хуучин хэвээр
-    return `<br>одоо ${fmt(g.last, 1)}% → бууралт орсны дараа ≈${fmt(g.last + p, 1)}%<br>таны хувилбараар ≈${fmt(g.last + p + e, 1)}%`; };   // болсон бууралт + хувилбар
+    const pm = PD.price_date ? ymAdd(String(PD.price_date).slice(0, 7), PD.lag_total ?? 1) : "";   // R36-1: бууралт ХҮИ-д орох сар (үнийн сар + хоцрогдол)
+    const I0 = AN?.inflation, full = pk === "total_pp" && I0 && Number.isFinite(I0.fc) ? `<br><span class="u-sm">Бүтэн таамаг: <a href="#" data-gotab="adv">💡 Зөвлөмж</a> ${fmt(I0.fc, 1)}%${I0.horizon ? ` (${esc(I0.horizon)})` : ""} · Монголбанк ${fmt(MB_FC.v, 1)}% (2027)</span>` : "";   // R36-1: нийт инфляцын хавтанд бүтэн таамаг руу заана
+    return `<br>одоо ${fmt(g.last, 1)}% → бууралт орсны дараа ≈${fmt(g.last + p, 1)}%${pm ? ` (${pm}, зөвхөн шатахуун)` : " (зөвхөн шатахуун)"}<br>таны хувилбараар ≈${fmt(g.last + p + e, 1)}%${full}`; };   // болсон бууралт (хугацаа, хамрах хүрээтэй) + хувилбар + бүтэн таамгийн заалт
   const tile = (re, lbl, pk) => { const g = simPick(re); if (!g) return ""; const e = simEff(g, d);   // гол хавтан (pk = fuel_cpi_pending-ийн түлхүүр)
     return `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${lbl}</div><div class="v" style="color:${simCol(e)}">${simWhy(g, d, e, " пп")}</div><div class="s">жилийн инфляцад · <b>${ymAdd(d.m, g.lag || 0)}</b>-аас (${lagT(g.lag)}) ${simConf(g)}${now(g, e, pk)}</div></div>`; };   // хавтангийн HTML (хуучин хэв маяг)
   const gTr = simPick(RE_TR), pS = sec.find(x => x.period)?.period || "";   // R31-2: ХҮИ-ийн тээврийн бүлэг, ҮҮИ-ийн хугацаа
   const idxNote = gTr?.last != null ? `<p class="fnote">ℹ «🚌 Тээврийн үнэ» ${fmt(gTr.last, 1)}% = <b>хэрэглээний үнийн индекс (ХҮИ)</b>-ийн «Тээвэр» бүлэг — иргэний төлдөг үнэ (шатахуун, автобус, такси), жилийн өөрчлөлт, ${esc(gTr.period || "⚠ хугацаа алга")}. Доорх «🏗 Салбар»-ын «Тээвэр» = <b>үйлдвэрлэгчийн үнийн индекс (ҮҮИ)</b> — тээврийн компанийн бусдад авдаг тариф, жилийн өөрчлөлт, ${esc(pS || "⚠ хугацаа алга")}; хоёр өөр индекс тул тоо нь ялгаатай.</p>` : "";   // R31-2: 2 индексийг нэг өгүүлбэрээр ялгана
   const tops = goods.filter(x => !x.weak).map(x => ({x, e: simEff(x, d)})).filter(r => isFinite(r.e)).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));   // хамгийн их нөлөөтэй бараа
-  const tg = tops[0], nw = goods.filter(x => x.weak).length + G.filter(x => x.weak).length;   // №1 бараа, сул мөрийн тоо
+  const tg = tops[0], nwG = goods.filter(x => x.weak).length, nwC = G.filter(x => x.weak).length, nwS = sec.filter(x => x.weak).length, nw = nwG + nwC + nwS;   // №1 бараа; сул мөрийн тоо (бараа, ХҮИ-ийн бүлэг, салбар тусад нь — R36-9; товч 3 хүснэгтийг хамт нууна)
+  const nwT = [nwG ? `${nwG} бараа` : "", nwC ? `${nwC} бүлэг` : "", nwS ? `${nwS} салбар` : ""].filter(Boolean).join(" + ");   // R36-9: «21 бараа + 4 бүлэг» хэлбэрийн шошго
   $("sim-res").innerHTML = `<h2>📊 2. Юу, хэзээ, хэдэн хувиар өөрчлөгдөх вэ?</h2>
     <p class="sub">Оролт: ${esc(d.m)}-аас АИ-92 <b>${sgn(d.ai, 1)}%</b>, дизель <b>${sgn(d.dz, 1)}%</b>, ханш <b>${sgn(d.fx, 1)}%</b>. «пп» = нэгж хувь (жишээ: жилийн өсөлт 12%-иас 13% болбол +1 пп).</p>
     <div class="dtiles" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${tile(RE_TOT, "📈 Нийт инфляц", "total_pp")}${tile(RE_FOOD, "🍞 Хүнсний инфляц", "food_pp")}${tile(RE_TR, "🚌 Тээврийн үнэ", "transport_pp")}   <!-- R22-1: бүлэг бүрийн хүлээгдэж буй пп-ийн түлхүүр -->
@@ -4674,7 +4688,7 @@ function simCalc() {                                                       // ү
       "Сонгосон сараас хойших сар k бүрт: нөлөө ≈ β(дизель) × дизелийн өөрчлөлт% + β(АИ-92) × АИ-92-ын өөрчлөлт% + β(ханш) × ханшийн өөрчлөлт% (хоцрогдол L ≤ k < L + 12 бол), эс бол 0. Энгийн шатлал — бодит дамжилт аажмаар байж болно." + (FP()?.tl_rule?.text ? "<br>" + esc(FP().tl_rule.text) : ""), "sim-tl")}   <!-- R31: 12 сарын цонх (fuel_pass.tl_rule) — суурь нөлөөний тайлбар -->
     ${goods.length ? `<h3 style="font-size:15px;margin:14px 0 4px">🛒 Өргөн хэрэглээний бараа, материал (нөлөөгөөр эрэмбэлсэн)</h3>
       <div class="btns" style="gap:6px;flex-wrap:wrap">${[["", "Бүгд"]].concat(Object.entries(SIM_CAT).filter(([k]) => goods.some(x => x.group === k))).map(([k, n]) => `<button class="chip${SIM.cat === k ? " on" : ""}" data-cat="${k}">${n}</button>`).join("")}
-        ${nw ? `<button class="chip${SIM.weak ? " on" : ""}" id="sim-weak">${SIM.weak ? "✓ " : ""}Сул хамаарал (${nw})</button>` : ""}</div>
+        ${nw ? `<button class="chip${SIM.weak ? " on" : ""}" id="sim-weak">${SIM.weak ? "✓ " : ""}Сул хамаарал: ${nwT}</button>` : ""}</div>
       ${simRows(goods, d, "goods")}
       ${how("ҮСХ-ны сар бүрийн үнэтэй бараа бүрийн таамаг үнэ: дизель, АИ-92 (ба ханш) өөрчлөгдөхөд тэр бараа хэдэн % өөрчлөгдөж, хэзээ ирэх вэ.",
         (FP()?.now_note ? esc(FP().now_note) : "«Одоо» = ҮСХ-ны сүүлийн сарын дундаж үнэ (УБ).") /* «Одоо» баганын тайлбар fuel_pass.now_note-оос */ + " «Таамаг үнэ» = нөлөө бүрэн ирсэн үеийн үнэ (бусад зүйл өөрчлөгдөхгүй гэж үзвэл). «Хэзээ» = сонгосон сар + хоцрогдол (12+ = 12 ба түүнээс олон сар). «Итгэл»: өндөр = R² ≥ 0.4, дунд = 0.15–0.4, сул = R² бага, хамаарлын найдвартай байдал (t-статистик) бага эсвэл коэффициент хэт том — анхдагчаар нуусан, «Сул хамаарал» товчоор бүдгэрүүлж харуулна.",
@@ -4690,6 +4704,7 @@ function simCalc() {                                                       // ү
     <div class="box" style="font-size:13.5px"><b>⚠ Анхааруулга:</b> энэ бол өнгөрсөн жилүүдийн <b>статистик хамаарал</b> — баталгаа биш. Үнэд ургац, цалин, эрэлт, Засгийн газрын шийдвэр, нийлүүлэлт зэрэг өөр олон зүйл нөлөөлнө. Дизель, бензин ихэвчлэн хамт хөдөлдөг тул зөвхөн нэгийг нь өөрчлөхөд гарах тоо хоёуланг нь өөрчлөхөөс тогтворгүй.${P?.method ? `<details style="margin-top:6px"><summary><b>Арга зүй</b></summary><p>${esc(String(P.method).replace(/b_дизель\s*\+\s*b_бензин\s*\(beta_fuel\)-ийг/g, "дизелийн ба бензиний нөлөөний нийлбэрийг").replace(/ИҮИ/g, "ХҮИ"))}</p></details>` /* R33-10: «ИҮИ» → сайт даяарх нэр «ХҮИ» */ : ""}${!P ? `<br>Одоогоор зөвхөн ХҮИ-ийн 3 бүлгийн загвар (Үнэ, инфляц таб) ашиглаж байна.` : ""}</div>`;   // 19.devtext: арга зүйн «b_дизель + b_бензин (beta_fuel)»-ийг энгийн үгээр сольж харуулна
   $("sim-res").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { SIM.cat = b.dataset.cat; simCalc(); });   // ангилал сонгох
   if ($("sim-weak")) $("sim-weak").onclick = () => { SIM.weak = !SIM.weak; simCalc(); };   // сул мөрийг асаах/унтраах
+  $("sim-res").querySelectorAll("[data-gotab]").forEach(a => a.onclick = ev => { ev.preventDefault(); goTab(a.dataset.gotab); });   // R36-1: «💡 Зөвлөмж» холбоос → таб
   simTimeline(d, goods);                                                   // хугацааны график
   setTimeout(() => collapseLong($("sim-res")), 0);                         // урт хүснэгтийг эвхэнэ
 }
@@ -5457,7 +5472,8 @@ const TIPS = {
 GLOSS.forEach(g => { const k = g.t.split(" (")[0].trim(); if (k && !TIPS[k]) TIPS[k] = g.s + (g.f ? ` <i>${esc(g.f)}</i>` : ""); });
 let GRX = new RegExp("(?<![А-Яа-яЁёӨөҮүA-Za-z])(" + Object.keys(TIPS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "i");
 function glossify(root) {                                                   // текстэн дэх нэр томьёог тасархай зураастай болгоно (нэг хэсэгт 1 удаа)
-  if (!root || root.dataset.gl) return; root.dataset.gl = 1; const seen = new Set();
+  if (!root || root.dataset.gl === String(root.textContent.length)) return; root.dataset.gl = root.textContent.length;   // R36-10: агуулга дахин зурагдвал (урт өөрчлөгдвөл) дахин тодруулна
+  const seen = new Set([...root.querySelectorAll("abbr.g")].map(a => a.dataset.g));   // аль хэдийн тодруулсан үгийг давтахгүй
   const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest("a,button,abbr,svg,script,style,input,textarea,select,summary,h1,.v,.dr-hd,nav") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
   const nodes = []; while (W.nextNode()) nodes.push(W.currentNode);
   for (const t of nodes) {
@@ -5500,9 +5516,10 @@ document.querySelectorAll(".qq [data-q]").forEach(b => b.onclick = () => {
   goTab(p); if (id) setTimeout(() => $(id)?.scrollIntoView({behavior: "smooth", block: "start"}), 250);
 });
 // Харагдаж буй хэсгийн нэр томьёог тодруулна (табыг солих бүрт)
-const glossVisible = () => document.querySelectorAll(".pane.on .card, .pane.on .hero, .pane.on .box, #dr-body").forEach(glossify);
+const glossVisible = () => document.querySelectorAll(".pane.on .card, .pane.on .hero, .pane.on .box, .pane.on .adv-sec, #td-guide, #dr-body").forEach(glossify);   // R36-10: Зөвлөмжийн салбарын карт (.adv-sec), Тендерийн заавар (#td-guide) нэмэгдсэн
 setTimeout(glossVisible, 600);
 document.addEventListener("click", e => { if (e.target.closest(".tab,.sec,.dr-row,[data-dt]")) setTimeout(() => { document.querySelectorAll("#dr-body").forEach(x => delete x.dataset.gl); glossVisible(); }, 350); });
+document.addEventListener("click", e => { if (e.target.closest(".tab,.sec")) setTimeout(glossVisible, 1500); });   // R36-10: хожуу зурагддаг карт (Тендер г.м.)-ыг дахин нэг шалгана
 
 // Хүснэгт бүрийг гүйлгэх хайрцагт хийнэ (утсан дээр хуудас хажуу тийш гүйхээс сэргийлнэ)
 function wrapTables(root = document) {
@@ -5568,6 +5585,22 @@ Object.assign(TIPS, {
   "тогтворжуулалтын сан": "Төсвийн тогтворжуулалтын сан — түүхий эдийн үнэ өндөр үеийн илүү орлогыг хуримтлуулж, орлого буурах үед төсвийг дэмжих сан.",   // сан
   "захиалагч": "Тендер зарлаж бараа, ажил, үйлчилгээ худалдан авч буй төрийн байгууллага.",   // тендер
   "нийлүүлэгч": "Төрийн байгууллагад бараа, ажил, үйлчилгээ нийлүүлж төлбөр авдаг байгууллага, иргэн.",   // тендер
+  // R36-10: энгийн монгол тайлбар (Зөвлөмж, Шатахуун → үнэ, Тендер табын англи үг, товчлол)
+  "Brent": "Дэлхийн газрын тосны жишиг үнэ — нэг баррель (≈159 литр) түүхий тосны үнэ, доллараар. Монголын шатахууны хилийн үнэ үүнийг дагаж хөдөлдөг.",   // газрын тосны жишиг үнэ
+  "маржин": "Ашгийн нэмэгдэл — өртөг дээрээ нэмж авдаг хэсэг (зарах үнэ − өртөг).",   // худалдаа
+  "форвард": "Ирээдүйд солих ханшийг өнөөдөр банктай гэрээгээр түгжих арга — ханш хэд ч болсон тохирсон ханшаар солино.",   // ханшийн эрсдэлийн хамгаалалт
+  "купон": "1) Шатахууны купон — мөнгийг нь урьдчилж төлөөд дараа нь шатахуун авах эрхийн бичиг (талон). 2) Бондын купон — бондын жил бүр төлдөг хүү (анхны дүнгийн %).",   // 2 утгатай үг
+  "нэмэгдэл": "Шатахууны тооцоонд: нийлүүлэгчийн нэмэгдэл (premium) — хилийн үнэ Brent-ээс бодсон үнээс хэдэн $/тонн илүү байгаа нь; хомсдол, хямралын үед өсдөг.",   // premium
+  "тн": "Тонн — 1,000 кг.",   // нэгж
+  "t-статистик": "Олдсон хамаарал санамсаргүй тохиолдол биш эсэхийн хэмжүүр. Ойролцоогоор 2-оос их бол хамаарал найдвартай, бага бол сул.",   // статистик
+  "BoQ": "Ажлын тоо хэмжээний жагсаалт (Bill of Quantities) — барилгын ажлын хийх ажил, материал, хэмжээ, нэгж үнийг мөр мөрөөр бичсэн хүснэгт.",   // тендер
+  "ТШЖББ": "Тендер шалгаруулалтын жишиг баримт бичиг — тендерийн шаардлага, маягтыг нэг загвараар бичсэн албан баримт.",   // тендер
+  "ГТН": "Гэрээний тусгай нөхцөл — тухайн тендерийн гэрээнд л хамаарах нөхцөл (хугацаа, төлбөр, торгууль г.м.).",   // тендер
+  "ХАБЭА": "Хөдөлмөрийн аюулгүй байдал, эрүүл ахуй.",   // тендер
+  "НДЕГ": "Нийгмийн даатгалын ерөнхий газар.",   // байгууллага
+  "ШШГЕГ": "Шүүхийн шийдвэр гүйцэтгэх ерөнхий газар.",   // байгууллага
+  "ЗГХЭГ": "Засгийн газрын хэрэг эрхлэх газар.",   // байгууллага
+  "АМГТГ": "Ашигт малтмал, газрын тосны газар — шатахууны өртгийн албан тооцоог гаргадаг төрийн агентлаг.",   // байгууллага
 });
 GRX = new RegExp("(?<![А-Яа-яЁёӨөҮүA-Za-z])(" + Object.keys(TIPS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![А-Яа-яЁёӨөҮүA-Za-z])", "i");   // шинэ үгсийг оруулж дахин бүтээнэ; үгийн дунд таарахгүй
 // Цэсийн мөрүүд: баруун тийш үргэлжлэл байвал бүдгэрүүлж, сонгосон товчийг голд нь гүйлгэнэ
