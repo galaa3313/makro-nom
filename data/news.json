@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-30T06:51+08:00",
+"updated": "2026-12-30T07:47+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
@@ -9,7 +9,7 @@
 "via": "rss",
 "err": null,
 "url": "https://www.cabinet.gov.mn/feed",
-"last_ok": "2026-12-30T06:51+08:00",
+"last_ok": "2026-12-30T07:47+08:00",
 "last_item": "2026-12-23T13:59+08:00",
 "skip": "хариунд 10 мөр; хасагдсан: 30 хоногоос хуучин 1",
 "kept": 12,
@@ -35,7 +35,7 @@
 "via": "html",
 "err": null,
 "url": "https://www.mongolbank.mn/mn/",
-"last_ok": "2026-12-30T06:51+08:00",
+"last_ok": "2026-12-30T07:47+08:00",
 "last_item": "2026-12-21T00:00+08:00",
 "skip": null,
 "kept": 5,
@@ -71,7 +71,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": "www.parliament.mn RSS биш хариу; Google News MN:mn HTTP 429; Google News US:en: parliament.mn-ийн мэдээ 0 (хариунд 3 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 3)",
+"err": "www.parliament.mn RSS биш хариу; Google News MN:mn: parliament.mn-ийн мэдээ 0 (хариунд 1 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 1); Google News US:en: parliament.mn-ийн мэдээ 0 (хариунд 3 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 3)",
 "url": null,
 "last_ok": "2026-12-29T16:54+08:00",
 "last_item": null,
@@ -137,7 +137,7 @@
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2026-12-30T06:51+08:00",
+"last_ok": "2026-12-30T07:47+08:00",
 "last_item": "2026-12-29T21:20+08:00",
 "skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 29",
 "kept": 1,
