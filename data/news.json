@@ -1,41 +1,53 @@
 {
-"updated": "2026-12-30T04:24+08:00",
+"updated": "2026-12-30T05:36+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
 "dom": "cabinet.gov.mn",
-"count": 3,
+"count": 9,
 "ok": true,
-"via": "html",
+"via": "rss",
 "err": null,
-"url": "https://mongolia.gov.mn/news/news",
-"last_ok": "2026-12-30T04:24+08:00",
+"url": "https://www.cabinet.gov.mn/feed",
+"last_ok": "2026-12-30T05:36+08:00",
 "last_item": "2026-12-23T13:59+08:00",
-"skip": null,
+"skip": "хариунд 10 мөр; хасагдсан: 30 хоногоос хуучин 1",
 "kept": 12,
-"n_ok": 3,
+"n_ok": 9,
 "delivered": true,
 "run_ids": [
-"09d1bd4fcedc",
-"ae19187f3c94",
-"5019dbfb5358"
+"f73ad712c626",
+"fc0e4010c3c7",
+"dea2f3815bd6",
+"559df14f6c4c",
+"ac746e407e20",
+"f7253284f32b",
+"9bf50921af55",
+"9adc528a537b",
+"880fe5b11e75"
 ]
 },
 {
 "n": "Монголбанк",
 "dom": "mongolbank.mn",
-"count": 0,
+"count": 5,
 "ok": true,
 "via": "html",
 "err": null,
 "url": "https://www.mongolbank.mn/mn/",
-"last_ok": "2026-12-30T04:24+08:00",
-"last_item": null,
+"last_ok": "2026-12-30T05:36+08:00",
+"last_item": "2026-12-21T00:00+08:00",
 "skip": null,
-"kept": 0,
-"n_ok": 0,
-"delivered": false,
-"run_ids": []
+"kept": 5,
+"n_ok": 5,
+"delivered": true,
+"run_ids": [
+"efe144e0920b",
+"3a8a2bb6931f",
+"eb6a247abe58",
+"88a01ea66913",
+"d7f40987cecd"
+]
 },
 {
 "n": "Сангийн яам",
@@ -125,7 +137,7 @@
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2026-12-30T04:24+08:00",
+"last_ok": "2026-12-30T05:36+08:00",
 "last_item": null,
 "skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 30",
 "kept": 0,
@@ -281,6 +293,18 @@
 "link_note": "Google News-ийн дамжуулах холбоос — эх нийтлэлийн холбоос RSS-д байгаагүй"
 },
 {
+"id": "efe144e0920b",
+"title": "Монголбанкны Хяналтын зөвлөл хуралдлаа",
+"link": "https://www.mongolbank.mn/mn/r/13622",
+"src": "Монголбанк",
+"dom": "mongolbank.mn",
+"date": "2026-12-21T00:00+08:00",
+"areas": [
+"rate"
+],
+"desc": ""
+},
+{
 "id": "a29a177584ff",
 "title": "- Монгол Улсын Их Хурал",
 "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNQjd2WFAyZ284YVY5ZEliWTViSjQ1VHFyNTlySmRoMUttQzBMZDVsbmNBenBHYVNJQXFTNGV6NkJNZEE2LWhsb0s5Tk5xSW5qa3k0LWRhNHc4LURxVldnMkVST0tEX05Kbk5nLUxfZWlmd0hfcXF5THdCSlBsUk9PbXpoRXBUSWxZTkF1cU9pVFUxY3Ex?oc=5",
@@ -328,6 +352,48 @@
 "law"
 ],
 "desc": "Монгол Улсын Ерөнхий сайд Н.Учралын санаачилгаар эхлүүлсэн “Төрийн албаны шинэчлэл” хэлэлцүүлэггурван өдөр болж, 2,400 орчим албан хаагч оролцлоо. Монгол Улсын Ерөнхий сайд Н.Учрал /2026.12.17/ “Төрийн албаны шинэчлэл” хэлэлцүүлэгт оролцож,эрх зүйн өөрчлөлт, төрийн албан хаагчдын цалин хөлс, нийгмийн баталгааг сайжруулах бодлогоо танилцуулав. Ерөнхий сайд, Засгийн газрын хэрэгжүүлж буй 100,000 айл"
+},
+{
+"id": "3a8a2bb6931f",
+"title": "Мөнгөний бодлогын хорооны ээлжит хурлын шийдвэрийг танилцуулах хэвлэлийн хуралд Монголбанкны дэд Ерөнхийлөгчийн хэлсэн үг",
+"link": "https://www.mongolbank.mn/mn/r/13603",
+"src": "Монголбанк",
+"dom": "mongolbank.mn",
+"date": "2026-12-17T00:00+08:00",
+"areas": [
+"rate"
+],
+"desc": ""
+},
+{
+"id": "eb6a247abe58",
+"title": "Мөнгөний бодлогын хорооны мэдэгдэл - 2026-08",
+"link": "https://www.mongolbank.mn/mn/r/13602",
+"src": "Монголбанк",
+"dom": "mongolbank.mn",
+"date": "2026-12-17T00:00+08:00",
+"areas": [],
+"desc": ""
+},
+{
+"id": "88a01ea66913",
+"title": "Журмын төсөлд санал авч байна",
+"link": "https://www.mongolbank.mn/mn/r/13583",
+"src": "Монголбанк",
+"dom": "mongolbank.mn",
+"date": "2026-12-11T00:00+08:00",
+"areas": [],
+"desc": ""
+},
+{
+"id": "d7f40987cecd",
+"title": "“Мандалын Бат-Очир” дурсгалын зоос худалдаанд гарлаа",
+"link": "https://www.mongolbank.mn/mn/r/13582",
+"src": "Монголбанк",
+"dom": "mongolbank.mn",
+"date": "2026-12-10T00:00+08:00",
+"areas": [],
+"desc": ""
 },
 {
 "id": "559df14f6c4c",
@@ -406,16 +472,21 @@
 "sent": [
 "09d1bd4fcedc",
 "28b3d55070e0",
+"3a8a2bb6931f",
 "5019dbfb5358",
 "559df14f6c4c",
 "7d75dd5584bd",
 "880fe5b11e75",
+"88a01ea66913",
 "9adc528a537b",
 "9bf50921af55",
 "a29a177584ff",
 "ac746e407e20",
 "ae19187f3c94",
+"d7f40987cecd",
 "dea2f3815bd6",
+"eb6a247abe58",
+"efe144e0920b",
 "f7253284f32b",
 "f73ad712c626",
 "fc0e4010c3c7"
@@ -429,9 +500,8 @@
 "Ерөнхийлөгч",
 "МОНЦАМЭ (төрийн мэдээллийн агентлаг)"
 ],
-"sources_delivered": 1,
+"sources_delivered": 2,
 "sources_empty": [
-"Монголбанк",
 "МҮОНРТ (олон нийтийн радио, телевиз)"
 ],
 "sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; n_ok = энэ удаа ирсэн, off биш (албан) мэдээ; delivered = n_ok ≥ 1 («ирүүлсэн»); count = энэ удаа авсан мэдээ (off-той); last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо.",
