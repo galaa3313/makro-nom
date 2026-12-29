@@ -938,6 +938,23 @@ mut = seas("Mutton, with bones") or {"low": 11, "high": 4, "amp": 0, "amp_pct": 
 beef = seas("Beef, with bones") or mut
 cem = seas("Cement") or {"low": 1, "high": 6, "amp": 0, "amp_pct": 0}
 fw = seas("Fuelwood") or {"low": 7, "high": 12, "amp": 0, "amp_pct": 0}
+# R39-6: Хичээлийн толь «Улирлын хэв маяг»-ийг Зөвлөмжийн тооцоотой (ижил season талбар) нэг тоогоор бичнэ
+if seas("Mutton, with bones"):                                               # хонины махны улирал бодогдсон үед л
+    _bf39 = seas("Beef, with bones")                                         # үхрийн мах (ястай) — нэмэлт жишээ
+    OUT["season_meat_text"] = (f"ҮСХ-ны Улаанбаатарын сарын дундаж үнээр (сүүлийн 8 жил) хонины мах {MN_M[mut['low'] - 1]}д хамгийн хямд, "   # хямд сар
+                               f"{MN_M[mut['high'] - 1]}д хамгийн үнэтэй — зөрүү ≈{mut['amp_pct']:.0f}%"   # үнэтэй сар ба зөрүү (Зөвлөмжтэй ижил формат)
+                               + (f"; үхрийн мах {MN_M[_bf39['low'] - 1]}д хямд, {MN_M[_bf39['high'] - 1]}д үнэтэй (≈{_bf39['amp_pct']:.0f}%)" if _bf39 else "")   # үхрийн мах байвал
+                               + ". Мах бүр өөр сартай байж болно — дэлгэрэнгүйг 💡 Зөвлөмж табаас. Үүнийг мэдвэл худалдан авалтаа хямд сард төлөвлөж болно.")   # эх сурвалж, таб
+    _gp39 = os.path.join(D, "glossary.json")                                 # толийн файл
+    try:                                                                     # толь уншиж чадахгүй бол analysis-ыг зогсоохгүй
+        _gl39 = json.load(open(_gp39, encoding="utf-8"))                     # 39 нэр томьёо
+        for _e39 in _gl39:                                                   # нэр томьёо бүр
+            if _e39.get("t") == "Улирлын хэв маяг" and _e39.get("m") != OUT["season_meat_text"]:   # зөвхөн өөрчлөгдсөн үед
+                _e39["m"] = OUT["season_meat_text"]                          # тайлбарыг analysis-ын тоогоор солино
+                with open(_gp39, "w", encoding="utf-8") as _f39:             # файлын хэлбэр (indent 1) хэвээр
+                    json.dump(_gl39, _f39, ensure_ascii=False, indent=1)     # хадгална
+    except (OSError, ValueError) as _x39:                                    # алдааг л хэвлэнэ
+        print("⚠ glossary.json шинэчлэгдсэнгүй:", _x39)                      # анхааруулга
 hav = [h for h in house if h["district"] == "Average"]
 h_old = next((h for h in hav if h["type"] == "Хуучин"), None)
 h_new = next((h for h in hav if h["type"] == "Шинэ"), None)

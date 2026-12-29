@@ -241,6 +241,9 @@ def post(path, sel):
     raise RuntimeError("татаж чадсангүй")
 
 
+LEAD_ZERO_NULL = {"loan_rates"}                                       # R39-8: эхний 0-ийг null болгох хүүгийн өгөгдөл (бодлогын хүү, зээлийн хүү 0% байдаггүй)
+
+
 def fetch(name, title, unit, path):
     meta = requests.get(url(path), headers=H, timeout=60).json()
     vars_ = meta["variables"]
@@ -294,6 +297,14 @@ def fetch(name, title, unit, path):
     out = {"name": name, "title": title, "unit": unit, "source": "ҮСХ · data.1212.mn · " + path.split("/")[-1].replace(".px", ""),
            "dims": [names[c] for c in dims], "dimValues": [sorted({k[i] for k in series}) for i in range(len(dims))],
            "times": times, "series": [{"k": list(k), "v": v} for k, v in series.items() if any(x is not None for x in v)]}
+    if name in LEAD_ZERO_NULL:                                        # R39-8: хүүгийн цуваанд ҮСХ өгөгдөлгүй сарыг 0 гэж өгдөг
+        for _s in out["series"]:                                      # цуваа бүр (цуваа хасахгүй)
+            _st = False                                               # бодит утга эхэлсэн эсэх
+            for _i, _x in enumerate(_s["v"]):                         # сар бүр
+                if not _st and _x not in (0, None):                   # анхны бодит утга
+                    _st = True
+                if not _st and _x == 0:                               # эхлээгүй үеийн 0
+                    _s["v"][_i] = None                                # → null (өгөгдөлгүй)
     if name in DS_NOTES:                                              # R13-5: тодорхойлолтын тайлбар
         out["note"] = DS_NOTES[name]
     left = dup_time_labels(rows, tcode)                               # R13-4: засаж чадаагүй давхардал үлдсэн эсэх

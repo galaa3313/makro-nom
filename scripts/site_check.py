@@ -4856,6 +4856,170 @@ def loansrc_check(store, A=None):                                              #
         add("PASS", chk, f"{desc}; Тойм «Банкны зээл» задаргаанд огноо ба «ҮСХ» тайлбартай (R39-4)")   # PASS
 
 
+WINTER = {12, 1, 2}                                                            # 79: өвлийн сарууд
+SEAS_T_RE = re.compile(r"Улирл\S*\s+(?:хэв\s+маяг|нөлөө|хэлбэлзэл)", re.I)     # 79: «Улирлын хэв маяг» мэт толийн нэр
+MON_RE = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*-?\s*р\s+сар\S*\s+(?:хамгийн\s+)?(хямд|үнэтэй)")   # 79: «12-р сард (хамгийн) хямд/үнэтэй»
+WDEAR_RE = re.compile(r"өвөл\S*(?:\s+сар\S*)?\s+(?:хамгийн\s+)?үнэтэй", re.I) # 79: «өвөл-хавар үнэтэй», «өвөл үнэтэй»
+WCHEAP_RE = re.compile(r"өвөл\S*(?:\s+сар\S*)?\s+(?:хамгийн\s+)?хямд", re.I)  # 79: «өвөл хямд»
+TRADE_RE = re.compile(r"Худалдааны\s+тэнцэл|[Ээ]кспорт|[Ии]мпорт")             # 79: гадаад худалдааны нэр томьёо
+
+
+def season_check(A=None, G=None, html=None):                                   # 79-р шалгалт (A, G, html — тестэд орлуулна)
+    """79. Толь «Улирлын хэв маяг» ↔ analysis.json goods «Хонины мах» season.low/high (Зөвлөмж «12-р сард хамгийн хямд»): өвлийг үнэтэй гэвэл FAIL, ижил хямд сар нэрлэвэл PASS; толийн бүх `p` → pane-<p> байх (FAIL), худалдааны нэр «pop» руу (WARN) (R39-6)."""
+    chk = "79.season"                                                          # шалгалтын нэр
+    if A is None:                                                              # тест биш бол
+        A, err = r36_load()                                                    # analysis.json
+        if A is None:                                                          # уншиж чадсангүй
+            add("WARN", chk, f"analysis.json уншсангүй: {err} (R39-6)"); A = {}   # WARN, үргэлжлүүлнэ
+    if G is None:                                                              # тест биш бол
+        try:                                                                   # унших оролдлого
+            G = json.load(open(os.path.join(DATA_DIR, "glossary.json"), encoding="utf-8"))   # толь
+        except Exception as e:                                                 # уншиж чадсангүй
+            add("WARN", chk, f"data/glossary.json уншсангүй: {type(e).__name__} (R39-6)"); return   # WARN
+    if isinstance(G, dict):                                                    # {"terms": [...]} хэлбэртэй бол
+        G = G.get("terms") or G.get("items") or list(G.values())               # жагсаалтыг гаргана
+    G = [e for e in G if isinstance(e, dict)]                                  # зөвхөн dict мөрүүд
+    # --- 1) махны улирал: толь ↔ өгөгдөл ---
+    goods = A.get("goods") or []                                               # барааны жагсаалт
+    gd = next((g for g in goods if "Хонины мах" in str(g.get("name", "")) and (g.get("season") or {}).get("low")), None) \
+        or next((g for g in goods if "мах" in str(g.get("name", "")).lower() and (g.get("season") or {}).get("low")), None)   # хонины мах, эсвэл эхний мах
+    ent = next((e for e in G if SEAS_T_RE.search(str(e.get("t", "")))), None)  # толийн «Улирлын хэв маяг»
+    if not gd:                                                                 # өгөгдөлд махны улирал алга
+        add("WARN", chk, "analysis.json goods-д махны season.low/high алга — толийг тулгаж чадсангүй (R39-6)")   # WARN
+    elif not ent:                                                              # толинд улирлын нэр алга
+        add("WARN", chk, "glossary.json-д «Улирлын хэв маяг» нэр олдсонгүй (R39-6)")   # WARN
+    else:                                                                      # хоёулаа байна
+        lo, hi = int(gd["season"]["low"]), int(gd["season"].get("high") or 0)  # хямд, үнэтэй сар
+        txt = " ".join(str(ent.get(k, "")) for k in ("s", "m", "f")).replace("\u00a0", " ")   # толийн текст
+        sents = [s for s in re.split(r"(?<=[.;!?])\s+|\n", txt) if "мах" in s.lower()]   # махтай өгүүлбэрүүд
+        dear_w = [s for s in sents if WDEAR_RE.search(s)]                      # «өвөл … үнэтэй»
+        mons = [(int(m.group(1)), m.group(2)) for s in sents for m in MON_RE.finditer(s)]   # (сар, хямд/үнэтэй)
+        dear_m = [mo for mo, w in mons if w == "үнэтэй" and mo in WINTER]      # өвлийн сарыг үнэтэй гэсэн
+        cheap_m = [mo for mo, w in mons if w == "хямд"]                        # хямд гэж нэрлэсэн сарууд
+        desc = f"толь «{ent.get('t')}»: «{re.sub(chr(10), ' ', ' '.join(sents) or txt)[:110]}» ↔ өгөгдөл {gd.get('name')}: {lo}-р сард хамгийн хямд, {hi}-р сард хамгийн үнэтэй"   # тайлбар
+        if re.search(r"Мах\s+өвөл-хавар\s+үнэтэй", txt) or ((dear_w or dear_m) and lo in WINTER):   # өвлийг үнэтэй гэсэн ч өгөгдөлд өвөл хямд
+            add("FAIL", chk, f"махны улирал зөрчилтэй: {desc} — Хичээлийн толь Зөвлөмжтэй эсрэг (R39-6, R17-11)")   # FAIL
+        elif lo in cheap_m:                                                    # ижил хямд сар нэрлэсэн
+            add("PASS", chk, f"махны хямд сар толь = Зөвлөмж: {desc} (R39-6)") # PASS
+        elif cheap_m:                                                          # өөр хямд сар нэрлэсэн
+            add("WARN", chk, f"толь махны хямд сарыг {cheap_m} гэж, өгөгдөл {lo} гэж: {desc} (R39-6)")   # WARN
+        elif lo in WINTER and WCHEAP_RE.search(" ".join(sents)):               # «өвөл хямд» гэж ерөнхийд нь зөв
+            add("PASS", chk, f"толь махыг өвөл хямд гэсэн = өгөгдөл: {desc} (R39-6)")   # PASS
+        else:                                                                  # тодорхой сар нэрлээгүй
+            add("WARN", chk, f"толь махны хямд сарыг тодорхой нэрлээгүй: {desc} — «{lo}-р сард хамгийн хямд» гэж бич (R39-6)")   # WARN
+    # --- 2) толийн `p` → pane-<p> ---
+    if html is None:                                                           # тест биш бол
+        try:                                                                   # унших оролдлого
+            html = open(HTML_PATH, encoding="utf-8").read()                    # бүтээгдсэн хуудас
+        except Exception as e:                                                 # уншиж чадсангүй
+            add("WARN", chk, f"index.html уншсангүй: {type(e).__name__} — толийн табыг шалгасангүй (R39-6)"); return   # WARN
+    panes = set(re.findall(r'id="pane-([\w-]+)"', html))                       # pane-ийн id-нууд
+    ids = set(re.findall(r'id="([\w-]+)"', html))                              # бүх id (#fuel-card мэт)
+    bad, warn, n = [], [], 0                                                   # буруу таб, анкор WARN, шалгасан тоо
+    for e in G:                                                                # толийн нэр бүр
+        p = str(e.get("p") or "")                                              # зорилтот таб
+        if not p:                                                              # таб заагаагүй
+            continue                                                           # алгасна
+        n += 1                                                                 # тоолно
+        base, _, anc = p.partition("#")                                        # «prices#fuel-card» → таб, анкор
+        if base not in panes:                                                  # pane алга
+            bad.append(f"«{e.get('t')}» → {p}")                                # буруу
+        elif anc and anc not in ids:                                           # анкор алга
+            warn.append(f"«{e.get('t')}» → {p} (#{anc} алга)")                 # WARN
+        if base == "pop" and TRADE_RE.search(str(e.get("t", ""))):             # худалдааны нэр Хүн ам руу
+            warn.append(f"«{e.get('t')}» → pop (Хүн ам) — худалдааны нэр Тойм/Ханш/Судлаач руу очих ёстой")   # WARN
+    if bad:                                                                    # байхгүй таб руу
+        add("FAIL", chk, f"толийн {len(bad)} нэр байхгүй таб руу заасан: " + "; ".join(bad[:8]) + " (R39-6)")   # FAIL
+    if warn:                                                                   # анкор алга / буруу таб
+        add("WARN", chk, "толийн холбоос: " + "; ".join(warn[:8]) + " (R39-6)")   # WARN
+    if not bad and not warn:                                                   # бүгд зөв
+        add("PASS", chk, f"толийн {n} нэрийн таб бүгд pane-<p>-тэй, худалдааны нэр «pop» руу заагаагүй (R39-6)")   # PASS
+
+
+def ex_tnum(t):                                                                # 80: хугацааг сарын дугаар болгоно (он×12 + сар)
+    """«2026-11» → сар, «2026-3» (улирал) → 3×улирал, «2026» → 12-р сар, «2026-12-21» → сар, «2026.02» → сар; уншигдахгүй бол None."""
+    m = re.match(r"^(\d{4})(?:[-.](\d{1,2}))?(?:-(\d{1,2}))?", str(t))         # он, сар/улирал, өдөр
+    if not m:                                                                  # он алга
+        return None                                                            # None
+    y, a, d = int(m.group(1)), m.group(2), m.group(3)                          # хэсгүүд
+    if a is None:                                                              # зөвхөн он
+        return y * 12 + 12                                                     # жилийн сүүл
+    a = int(a)                                                                 # сар эсвэл улирал
+    if re.match(r"^\d{4}-\d$", str(t)):                                        # «2026-3» — улирал
+        return y * 12 + a * 3                                                  # улирлын сүүлийн сар
+    return y * 12 + a                                                          # сар
+
+
+EXPREF_RE = re.compile(r"s\.options\]\.find\(o\s*=>\s*/((?:[^/\\]|\\.)+)/(\w*)\.test\(o\.value\)\)")   # 80: анхдагч сонголтын regex (exPick)
+
+
+def exfresh_check(html=None, today=None):                                      # 80-р шалгалт (html, today — тестэд орлуулна)
+    """80. data/explorer/*.json: %-ийн сарын цуваанд ≥12 сар дараалсан 0.0 (null байх ёстой) → WARN; exPick-ийн анхдагч сонголт (regex эсвэл эхний утга) бүхий цуваа өнөөдрөөс 2+ жилийн өмнө дууссан → WARN (R39-8)."""
+    chk = "80.exfresh"                                                         # шалгалтын нэр
+    t0 = time.time()                                                           # хугацаа хэмжинэ
+    xd = os.path.join(DATA_DIR, "explorer")                                    # explorer хавтас
+    try:                                                                       # унших оролдлого
+        idx = json.load(open(os.path.join(xd, "index.json"), encoding="utf-8")).get("datasets") or []   # өгөгдлийн жагсаалт
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"data/explorer/index.json уншсангүй: {type(e).__name__} (R39-8)"); return   # WARN
+    if html is None:                                                           # тест биш бол
+        try:                                                                   # унших оролдлого
+            html = open(HTML_PATH, encoding="utf-8").read()                    # бүтээгдсэн хуудас
+        except Exception:                                                      # уншиж чадсангүй
+            html = ""                                                          # анхдагчийг шалгахгүй
+    mp = EXPREF_RE.search(html)                                                # анхдагч сонголтын regex
+    pref = None                                                                # JS regex → Python
+    if mp:                                                                     # олдсон
+        try:                                                                   # унших оролдлого
+            pref = re.compile(mp.group(1), re.I if "i" in mp.group(2) else 0)  # хөрвүүлнэ
+        except re.error:                                                       # Python-д хөрвөхгүй
+            pref = None                                                        # анхдагчийг алгасна
+    td = today or time.localtime()                                             # өнөөдөр
+    now = (td.tm_year * 12 + td.tm_mon) if hasattr(td, "tm_year") else int(td)   # өнөөдрийн сарын дугаар
+    zero, stale, nodef, nds = [], [], [], 0                                    # тэг, хуучирсан, анхдагчгүй, файлын тоо
+    for ds in idx:                                                             # өгөгдөл бүр
+        name = ds.get("name")                                                  # түлхүүр
+        try:                                                                   # унших оролдлого
+            d = json.load(open(os.path.join(xd, f"{name}.json"), encoding="utf-8"))   # өгөгдлийн файл
+        except Exception:                                                      # файл алга / эвдэрсэн
+            continue                                                           # алгасна (бусад шалгалт барина)
+        nds += 1                                                               # тоолно
+        T = d.get("times") or []                                               # хугацааны тэнхлэг
+        monthly = bool(T) and all(re.match(r"^\d{4}[-.]\d{2}$", str(t)) for t in T[:3])   # сарын цуваа эсэх
+        if "%" in str(d.get("unit", "")) and monthly:                          # хувь, сараар
+            hit = []                                                           # тэгтэй цуваа
+            for s in d.get("series") or []:                                    # цуваа бүр
+                run = best = 0                                                 # одоогийн, хамгийн урт тэгийн дараалал
+                for v in s.get("v") or []:                                     # утга бүр
+                    run = run + 1 if v == 0 else 0                             # 0.0 дараалал
+                    best = max(best, run)                                      # дээд урт
+                if best >= 12:                                                 # ≥ 12 сар тэг
+                    hit.append(f"{' / '.join(map(str, s.get('k', [])))[:45]} ({best} сар)")   # тэмдэглэнэ
+            if hit:                                                            # олдсон
+                zero.append(f"{name}: {len(hit)} цуваа, ж. {hit[0]}")         # нэгтгэнэ
+        if pref is None or not d.get("dimValues"):                             # анхдагч тодорхойгүй
+            continue                                                           # алгасна
+        k = [next((v for v in dv if pref.search(str(v))), dv[0] if dv else None) for dv in d["dimValues"]]   # exPick-ийн анхдагч сонголт
+        s = next((s for s in d.get("series") or [] if s.get("k") == k), None)  # тохирох цуваа
+        if s is None:                                                          # хослолд цуваа алга → «өгөгдөл алга» гарна
+            nodef.append(f"{name} [{' / '.join(map(str, k))[:50]}]"); continue # тэмдэглэнэ
+        li = max((i for i, v in enumerate(s.get("v") or []) if v is not None), default=-1)   # сүүлийн утгатай индекс
+        tn = ex_tnum(T[li]) if 0 <= li < len(T) else None                      # сүүлийн хугацаа
+        if tn is not None and now - tn > 24:                                   # 2 жилээс хуучин
+            stale.append(f"{name} ({ds.get('title', '')[:30]}): «{' / '.join(map(str, k))[:50]}» → {T[li]}")   # тэмдэглэнэ
+    dt = time.time() - t0                                                      # зарцуулсан хугацаа
+    if zero:                                                                   # тэгтэй цуваа
+        add("WARN", chk, f"%-ийн цуваанд ≥12 сар дараалсан 0.0 (null байх ёстой — «тэг эсвэл сөрөг утгатай» гэж худал гарна): " + "; ".join(zero[:8]) + " (R39-8)")   # WARN
+    if stale:                                                                  # хуучирсан анхдагч
+        add("WARN", chk, f"анхдагч сонголт 2+ жилийн өмнө дууссан {len(stale)}: " + "; ".join(stale[:8]) + " — шинэ цуваа (Нийт/Улаанбаатар) анхдагч болго (R39-8)")   # WARN
+    if nodef:                                                                  # анхдагч хослолд өгөгдөлгүй
+        add("WARN", chk, f"анхдагч хослолд цуваа алга {len(nodef)}: " + "; ".join(nodef[:6]) + " — «Энэ хослолд өгөгдөл алга» гарна (R39-8)")   # WARN
+    if pref is None:                                                           # анхдагчийн regex олдсонгүй
+        add("WARN", chk, "index.html-д exPick-ийн анхдагч сонголт (s.options].find(o => /…/.test(o.value))) олдсонгүй — анхдагчийн шинэлгийг шалгасангүй (R39-8)")   # WARN
+    if not (zero or stale or nodef) and pref is not None:                      # бүгд зөв
+        add("PASS", chk, f"{nds} өгөгдөл: %-ийн цуваанд урт 0.0 дараалал алга, анхдагч цуваа бүгд сүүлийн 2 жилд хүрсэн ({dt:.2f} с) (R39-8)")   # PASS
+
+
 def suffix_check(store):                                                       # 74-р шалгалт
     """74. Хуудасны харагдах текст (+popup)-д ₮ болон тоо/огнооны араас буруу нөхцөл («₮-аас», «29-ны», «12-наас») → WARN (эхний удаа, хуурамч олдвор харах) (R37-5)."""
     chk = "74.suffix"                                                          # шалгалтын нэр
@@ -5471,6 +5635,8 @@ async def main():
     fxpct_check(store)                                                       # 76-р шалгалт: Тойм картын 12 сарын ханшийн % = Гол дүгнэлтийн %
     spotdate_check(store)                                                    # 77-р шалгалт: албан ханшийн хажуудах огноо = тогтоосон өдөр
     loansrc_check(store)                                                     # 78-р шалгалт: 2 эхийн зээлийн дүн зөрвөл Тоймд огноо, ҮСХ тайлбар
+    season_check()                                                           # 79-р шалгалт: толийн махны улирал ↔ Зөвлөмж, толийн таб
+    exfresh_check()                                                          # 80-р шалгалт: судлагчийн 0.0 дараалал, анхдагч цувааны шинэлэг
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

@@ -75,6 +75,16 @@ def num(v):
         return None
 
 
+def lead_zero_null(v):
+    """R39-8: эхний тэгээс өөр утга хүртэлх 0 (цуваа эхлээгүй сар) → None; дундах 0-д хүрэхгүй."""
+    out, started = [], False                                      # started = бодит утга эхэлсэн эсэх
+    for x in v:                                                   # сар бүр
+        if not started and x not in (0, None):                    # анхны бодит утга
+            started = True
+        out.append(None if (not started and x == 0) else x)       # эхлээгүй үеийн 0 → None
+    return out
+
+
 def fetch(name, title, unit, rid, parent, maxdepth=9):
     """Нэг тайлангийн бүх индикаторыг татаж судлаачийн JSON болгоно."""
     lst = post(f"indicator/list?lang=mn&reportId={rid}")          # индикаторын мод
@@ -111,7 +121,10 @@ def fetch(name, title, unit, rid, parent, maxdepth=9):
         if all(v is None for v in vals.values()):
             continue
         names.append(nm)
-        series.append({"k": [nm], "v": [vals.get(t) for t in times]})
+        vv = [vals.get(t) for t in times]                         # хугацааны дарааллаар
+        if unit == "%":                                           # R39-8: хүүгийн цуваанд Монголбанк өгөгдөлгүй сарыг 0.00 гэж өгдөг
+            vv = lead_zero_null(vv)                               # эхний утгатай сар хүртэлх 0-ийг null (өгөгдөлгүй) болгоно
+        series.append({"k": [nm], "v": vv})
     out = {"name": name, "title": title, "unit": unit, "source": f"Монголбанк · stat.mongolbank.mn · тайлан {rid}",
            "dims": ["Үзүүлэлт"], "dimValues": [names], "times": times, "series": series}
     json.dump(out, open(os.path.join(EXPL, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False)

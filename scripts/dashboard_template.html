@@ -1020,6 +1020,7 @@
       <b>Ирээдүйн утга = сүүлийн утга × (1 + жилийн дундаж өсөлт)^(хугацаа)</b>. Жилийн өсөлтийг сүүлийн 3 жилийн логарифм өөрчлөлтийн дунджаар бодно.
       Хүрээ = ± түүхэн 12 сарын өөрчлөлтийн стандарт хазайлт × √(хугацаа). Энэ нь «одоогийн чиг үргэлжилбэл» гэсэн энгийн таамаг. Шок, бодлогын өөрчлөлтийг тооцохгүй.
       «1 жилд» = өмнөх оны яг ижил сар (улирал, он)-тай харьцуулна; тэр сар байхгүй бол «—». Сөрөг утгатай (жишээ нь төсвийн алдагдал) цуваанд хувиар таамаглах боломжгүй тул «—» гэж харуулна.   <!-- R13-2, R13-4: тооцооны дүрмийг иргэнд тайлбарлана -->
+      <span id="ex-pp-note">Хүү, инфляц, ажилгүйдэл зэрэг «%»-иар хэмжигддэг цуваанд өөрчлөлтийг <b>нэгж хувиар (пп)</b> харуулна: 12.0% → 13.0% = +1.0 пп (хувийн хувь +8.3% биш). Хоосон (өгөгдөлгүй) сарыг тооцоонд оруулахгүй; ирээдүйн төсөөлөл (жишээ нь хүн амын 2050 он хүртэлх төсөөлөл) дээр нэмэлт таамаг бодохгүй.</span>   <!-- R39-8: пп, хоосон утга, төсөөллийн дүрмийг иргэнд тайлбарлана -->
     </div></details>
   </div>
 </main></section>
@@ -3324,6 +3325,9 @@ const EXMN = {                                                             // а
   "Employed": "Ажиллагчид", "Unemployed": "Ажилгүй", "Unemployment rate,%": "Ажилгүйдлийн түвшин, %", "Labour fource": "Ажиллах хүч", "Labour force participation rate,%": "Ажиллах хүчний оролцоо, %",
   "Employment-to-population ratio,%": "Хөдөлмөр эрхлэлтийн түвшин, %", "Persons outside the labour force": "Ажиллах хүчнээс гадуурх", "Other outside the labour force": "Бусад (ажиллах хүчнээс гадуур)",
   "Potential labour force": "Боломжит ажиллах хүч", "Time-related underemployment": "Дутуу ажил эрхлэлт",
+  "Combined rate of time-related underemployment and unemployment, %": "Ажилгүйдэл ба дутуу ажил эрхлэлтийн нийлмэл түвшин, %",   // R39-8: ҮСХ-ны англи нэрийг монголоор
+  "Combined rate of unemployment and potential labour force, %": "Ажилгүйдэл ба боломжит ажиллах хүчний нийлмэл түвшин, %",   // R39-8: ажилгүй + ажил хайгаагүй ч ажиллах боломжтой
+  "Composite measure of labour underutilization, %": "Ажиллах хүчний дутуу ашиглалтын нийлмэл түвшин, %",   // R39-8: ажилгүй + дутуу ажил эрхлэлт + боломжит ажиллах хүч
   // зээл, өр
   "Loans outstanding": "Зээлийн үлдэгдэл", "Non-performing loans": "Чанаргүй зээл", "Principal in arrears": "Хугацаа хэтэрсэн", "Standard loans": "Хэвийн зээл",
   "Individuals": "Иргэд", "Private sector": "Хувийн хэвшил", "Public sector": "Төрийн сектор", "Other financial corporations": "Бусад санхүүгийн байгууллага", "Private": "Хувийн хэвшил", "Public": "Төрийн",
@@ -3389,11 +3393,23 @@ const EXGRP = [["💲 Үнэ, инфляц", /^(prices|livestock_prices|crop_pri
 const exGrp = k => (EXGRP.find(([, re]) => re.test(k)) || ["Бусад"])[0];      // түлхүүрийн ангилал
 const exLbl = l => l.replace(/^[^\p{L}\d(]+/u, "");                         // эхний эможийг хасна (ангиллын гарчигт байгаа)
 $("ex-ds").innerHTML = [...new Set(EXDS.map(([k]) => exGrp(k)))].map(g => `<optgroup label="${esc(g)}">${EXDS.filter(([k]) => exGrp(k) === g).map(([k, l]) => `<option value="${k}">${esc(exLbl(l))}</option>`).join("")}</optgroup>`).join("");   // ангиллаар бүлэглэсэн жагсаалт
+const exCpiBase = d => {                                                    // R39-8: ерөнхий индексийн хамгийн сүүлийн сарын утгатай, хамгийн шинэ суурь он (Тоймын инфляцтай ижил)
+  const L = d.series.filter(x => x.k[1] === "Overall index").map(x => [x.k[0], d.times.filter((_, i) => x.v[i] != null).at(-1) || ""]);   // [суурь он, сүүлийн утгатай сар]
+  return L.sort((p, q) => p[1] === q[1] ? (p[0] < q[0] ? 1 : -1) : (p[1] < q[1] ? 1 : -1))[0]?.[0];   // хамгийн сүүлийн сар, тэнцвэл шинэ суурь
+};
+const EXDEF = {cpi_groups: d => [exCpiBase(d), "Overall index"],          // R39-8: Инфляц → одоогийн суурь оны ерөнхий индекс (2026-11: 2023=100 → Тоймын 14.0%)
+  labour_main: ["Unemployment rate,%", "Total"],                            // R39-8: Ажиллах хүч → «Ажилгүйдлийн түвшин, %», нийт
+  min_subsist: ["Ulaanbaatar"]};                                            // R39-8: Амьжиргааны доод түвшин → Улаанбаатар
 async function exPick(name) {
   const d = await exLoad(name); if (!d) return; EX.ds = d; EX.dsKey = name;   // R29-1/2: өгөгдлийн түлхүүрийг хадгална (сайтын таамагтай тулгах, нэрлэх)
-  $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(exT(dm))}<select data-i="${i}">${d.dimValues[i].map(v => `<option value="${esc(v)}">${esc(exT(v))}</option>`).join("")}</select></label>`).join("");
+  const full = d.series.filter(x => x.v.some(v => v != null));             // R39-8: дор хаяж нэг утгатай цуваанууд
+  const used = d.dims.map((_, i) => new Set(full.map(x => x.k[i])));   // R39-8: хэмжээс бүрт өгөгдөлтэй (хоосон биш) утгууд
+  const dv = d.dimValues.map((vals, i) => { const f = vals.filter(v => used[i].has(v)); return f.length ? f : vals; });   // R39-8: өгөгдөлгүй сонголтыг нууна («Улаанбаатар» ↔ «Улаанбаатар хот» давхар); бүгд хоосон бол хэвээр
+  $("ex-dims").innerHTML = d.dims.map((dm, i) => `<label>${esc(exT(dm))}<select data-i="${i}">${dv[i].map(v => `<option value="${esc(v)}">${esc(exT(v))}</option>`).join("")}</select></label>`).join("");
   // Анхны сонголт: Улаанбаатар + 1-р гурил (R13-1: тогтвортой үнэ; шатахуун шийдвэрээр өөрчлөгддөг) гэх мэт ухаалаг утга
   $("ex-dims").querySelectorAll("select").forEach(s => { const pref = [...s.options].find(o => /Ulaanbaatar city|^Flour, first grade|National average|Domestic currency|Average|Total/i.test(o.value)); if (pref) s.value = pref.value; });
+  const df = typeof EXDEF[name] === "function" ? EXDEF[name](d) : EXDEF[name];   // R39-8: өгөгдөл тус бүрийн анхдагч сонголт (функц бол өгөгдлөөс бодно)
+  if (df) $("ex-dims").querySelectorAll("select").forEach((s, i) => { if (df[i] != null && [...s.options].some(o => o.value === df[i])) s.value = df[i]; });   // сонголт жагсаалтад байвал л тавина
 }
 $("ex-ds").onchange = async () => { await exPick($("ex-ds").value); exLive(); };   // өгөгдөл солиход шууд зурна
 $("ex-dims").addEventListener("change", () => exLive());                     // шүүлтүүр солиход шууд зурна (товч дарах шаардлагагүй)
@@ -3423,8 +3439,11 @@ $("ex-add").onclick = () => {                                               // �
 $("ex-clear").onclick = () => { EX.sel = []; exLive(); };                  // тогтоосон цуваануудыг арилгаад одоогийн сонголтыг үлдээнэ
 $("ex-fc").onchange = exDraw; $("ex-idx").onchange = exDraw;
 function exForecast(times, v, s) {                                        // энгийн чигийн таамаг (лог); s = цуваа (шатахуун/тэнцэл таних)
-  const f = freqOf(times[0]), raw = times.map((t, i) => [t, v[i]]).filter(p => p[1] != null);   // хоосон утгыг хасна
-  if (raw.some(p => p[1] <= 0)) return {none: /тэнцэл/i.test(s?.name || "") ? "алдагдал (сөрөг) утгатай тул хувиар сунгах боломжгүй" : "тэг эсвэл сөрөг утгатай тул хувиар сунгах боломжгүй"};   // R13-4: лог таамаг зөвхөн эерэг цуваанд
+  const f = freqOf(times[0]), raw0 = times.map((t, i) => [t, v[i]]).filter(p => p[1] != null);   // хоосон утгыг хасна
+  if (exProj(s || {times, v})) return {none: "энэ нь ҮСХ-ны ирээдүйн төсөөлөл тул дээр нь энгийн чиг нэмж бодохгүй"};   // R39-8: төсөөллийг дахин сунгахгүй
+  const bad = raw0.reduce((b, p, i) => p[1] <= 0 ? i : b, -1);             // R39-8: хамгийн сүүлийн тэг/сөрөг утгын байрлал
+  if (bad >= 0 && bad >= raw0.length - 1 - f * 3) return {none: /тэнцэл/i.test(s?.name || "") ? "сүүлийн гурван жилд алдагдал (сөрөг) утгатай тул хувиар сунгах боломжгүй" : "сүүлийн гурван жилд тэг эсвэл сөрөг утгатай тул хувиар сунгах боломжгүй"};   // R13-4, R39-8: зөвхөн таамагт ашиглах сүүлийн 3 жилийг шалгана
+  const raw = raw0.slice(bad + 1);                                         // R39-8: хуучин тэг утгын (өгөгдөлгүй сар) дараах эерэг хэсгийг л ашиглана
   const fu = s ? exFuel(s) : null;                                        // R13-1: сарын дунджаас хойш шатахууны үнэ өөрчлөгдсөн эсэх
   if (fu) return {none: `сарын дунджаас хойш үнэ өөрчлөгдсөн (УБ-д одоо ${fmt(fu.price)}₮) тул хуучин хандлагыг сунгахгүй`};   // хуучирсан үнээс таамаглахгүй
   const pts = raw;                                                        // эерэг утгууд
@@ -3479,8 +3498,21 @@ function exYrNum(t) {                                                     // х�
   const y = +t.slice(0, 4);                                               // он
   return /^\d{4}-\d{2}-\d{2}$/.test(t) ? y + (Date.parse(t) - Date.parse(y + "-01-01")) / (365.25 * 864e5) : /^\d{4}-\d{2}$/.test(t) ? y + (+t.slice(5) - 1) / 12 : /^\d{4}-\d$/.test(t) ? y + (+t.slice(5) - 1) / 4 : y;   // өдөр/сар/улирал/он
 }
+function exIsPct(s) {                                                     // R39-8: «%»-иар хэмжигддэг цуваа (хүү, инфляц, ажилгүйдэл) эсэх
+  const k = (s?.key || []).map(String);                                   // сонгосон түлхүүрүүд
+  return (s?.unit === "%" && !/хугацаа/i.test(k.join(" "))) || k.some(x => /%\s*$/.test(x));   // нэгж нь % (зээлийн хугацаа биш) эсвэл нэр нь «…, %»-иар төгссөн
+}
+function exProj(s) {                                                      // R39-8: сүүлийн утга нь ирээдүйн онд байвал = төсөөлөл (жишээ нь хүн ам 2050)
+  const t = (s?.times || []).filter((_, i) => s.v?.[i] != null).at(-1);   // хамгийн сүүлийн утгатай хугацаа
+  return !!t && +String(t).slice(0, 4) > new Date().getFullYear();        // одоогийн оноос хойш бол төсөөлөл
+}
+function exStep(pts) {                                                    // R39-8: жилийн цувааны сүүлийн 2 утгын хоорондох жил (5 жилийн алхамтай бол 5)
+  if (pts.length < 2 || freqOf(String(pts.at(-1)[0]).replace(/\*$/, "")) !== 1) return 1;   // жилийн биш эсвэл цөөн бол 1
+  return Math.max(1, Math.round(exYrNum(String(pts.at(-1)[0])) - exYrNum(String(pts.at(-2)[0]))));   // онуудын зөрүү
+}
 function exChg(a, b, s) {                                                 // R13-4: өөрчлөлтийг тэмдгийг нь тайлбарлаж харуулна
   if (a == null || b == null || b === 0) return "—";                      // харьцуулах утга алга
+  if (exIsPct(s)) return sgn(a - b, 2) + " пп";                           // R39-8: хувьтай цуваанд нэгж хувиар (12.0 → 13.0 = +1.00 пп), «хувийн хувь» биш
   const bal = /тэнцэл/i.test(s.name || ""), pct = (a / b - 1) * 100;      // тэнцэл эсэх, өөрчлөлтийн хувь
   if (a > 0 && b > 0) return sgn(pct) + "%";                              // энгийн эерэг цуваа
   if (a < 0 && b < 0) return `${fmt(Math.abs(pct), 1)}%<div class="sub">${bal ? "алдагдал" : "сөрөг дүн"} ${pct > 0 ? "томорсон" : pct < 0 ? "багассан" : "өөрчлөгдөөгүй"}</div>`;   // сөрөг: «алдагдал 23% томорсон»
@@ -3497,7 +3529,8 @@ function exDraw() {
     const m = Object.fromEntries(s.times.map((t, j) => [t, s.v[j]]));
     let y = T.map(t => m[t] ?? null);
     let ib = 1;                                                           // R13-3: индексийн үржүүлэгч (таамагт мөн хэрэглэнэ)
-    if (idx) { const b = y.find(v => v != null); ib = 100 / b; y = y.map(v => v == null ? null : v * ib); }   // эхний утга = 100
+    if (idx) { const b = y.find(v => v != null && v !== 0); ib = b ? 100 / b : 1;   // R39-8: эхний хоосон/тэг (өгөгдөлгүй) утгыг алгасна
+      y = y.map(v => v == null ? null : v * ib); }                          // эхний утга = 100
     return {name: s.name, y, color: COLORS[i], ib};
   });
   let xs = T, band = null;
@@ -3511,7 +3544,8 @@ function exDraw() {
   exChart($("ex-chart"), xs, ser, band);
   const st = useFc ? exSite(EX.sel[0]) : null, sx = st?.x;               // R29-1/3: сайтын таамагтай цуваа
   const fcP = fc ? (Math.exp(fc.g * fc.steps) - 1) * 100 : null, fcY = fc ? fmt(fc.yrs, fc.yrs % 1 ? 1 : 0) : "";   // энгийн чигийн хувь ба хэдэн жил
-  const trT = fc ? `<b>Энгийн чиг (${fcY} жил): ${sgn(fcP)}%</b> (≈${fmt(fc.path[fc.steps - 1].mid, st?.d ?? 2)})` : `Энгийн чиг: — (${esc(fc0?.none || "")})`;   // энгийн чигийн хэсэг
+  const fcPp = fc && exIsPct(EX.sel[0]) ? sgn(fc.path[fc.steps - 1].mid - fc.last, 2) + " пп" : null;   // R39-8: хувьтай цуваанд таамгийн өөрчлөлтийг пп-ээр
+  const trT = fc ? `<b>Энгийн чиг (${fcY} жил): ${fcPp ?? sgn(fcP) + "%"}</b> (≈${fmt(fc.path[fc.steps - 1].mid, st?.d ?? 2)})` : `Энгийн чиг: — (${esc(fc0?.none || "")})`;   // энгийн чигийн хэсэг
   const dec = sx && sx.fc_fx_pp != null && sx.fc_rest_pp != null ? ` = ханш ${sgn(sx.fc_fx_pp)} пп + бусад ${sgn(sx.fc_rest_pp)} пп` : "";   // R29-3: задаргаа (өгөгдөлд байвал л)
   const lnk = st ? ` — <a href="#" data-gotab="${st.go}">«${st.tab}» таб</a>` : "";   // тухайн таб руу холбоос
   const stT = !st ? "" : st.go === "house"                                // сайтын таамгийн хэсэг
@@ -3523,18 +3557,23 @@ function exDraw() {
     (st ? `${fc ? "<br>" : ""}${trT} ·<br>${stT}<br>${baseT.trim()}` : fc ? "" : fc0?.none ? `Энгийн чиг таамаг харуулаагүй: ${esc(fc0.none)}.` : "");   // R29-3: хоёр таамгийг зэрэгцүүлнэ (утсанд мөр мөрөөр)
   $("ex-fcnote").querySelector("[data-gotab]")?.addEventListener("click", e => { e.preventDefault(); goTab(e.currentTarget.dataset.gotab); });   // Байр / Үнэ таб руу
   $("ex-leg").innerHTML = ser.map(s => `<span style="--c:${s.color}">${esc(s.name)}</span>`).join("");
-  $("ex-stats").innerHTML = "<tr><th>Цуваа</th><th class='n'>Сүүлийн</th><th class='n'>1 жилд</th><th class='n'>Урт<br>хугацаанд/жил</th><th class='n'>Таамаг (1 жил)</th></tr>" + EX.sel.map(s => {
+  const allSt = EX.sel.every(s => exStep(s.times.map((t, i) => [t, s.v[i]]).filter(p => p[1] != null)) > 1);   // R39-8: бүх цуваа олон жилийн алхамтай эсэх
+  const noFc = EX.sel.every(s => exProj(s) || exStep(s.times.map((t, i) => [t, s.v[i]]).filter(p => p[1] != null)) > 1);   // R39-8: бүгд төсөөлөл/алхамтай бол «Таамаг»-ийн баганыг нууна
+  const hFc = noFc ? " hidden" : "";                                        // R39-8: нуух шинж (нүдний тоо хэвээр → site_check 23 эвдрэхгүй)
+  $("ex-stats").innerHTML = `<tr><th>Цуваа</th><th class='n'>Сүүлийн</th><th class='n'>${allSt ? "Өмнөх үеэс" : "1 жилд"}</th><th class='n'>Урт<br>хугацаанд/жил</th><th class='n'${hFc}>Таамаг (1 жил)</th></tr>` + EX.sel.map(s => {   // R39-8: алхамтай цуваанд «Өмнөх үеэс»
     const pts = s.times.map((t, i) => [t, s.v[i]]).filter(p => p[1] != null), f = freqOf(s.times[0]), n = pts.length;
-    const last = pts[n - 1], y1 = exChg(last[1], exYrAgo(pts, last[0], 1), s);   // R13-4: 1 жилийн өмнөх ижил сартай огноогоор харьцуулна
+    const stp = exStep(pts), last = pts[n - 1];                             // R39-8: алхам (жил); сүүлийн [огноо, утга]
+    const y1 = stp > 1 ? `${exChg(last[1], pts[n - 2][1], s)}<div class="sub">өмнөх үеэс (${stp} жил)</div>` : exChg(last[1], exYrAgo(pts, last[0], 1), s);   // R13-4: 1 жилийн өмнөх ижил сар; R39-8: 5 жилийн алхамтай бол өмнөх цэгээс
     const p5 = exYrAgoP(pts, last[0], 5), b5 = p5 || pts[0], yr5 = p5 ? 5 : exYrNum(last[0]) - exYrNum(pts[0][0]);   // 5 жилийн өмнөх [огноо, утга]; байхгүй бол эхний утга (R29-1: эхлэлийг харуулна)
-    const c5 = yr5 >= 1 && last[1] > 0 && b5[1] > 0 ? (Math.pow(last[1] / b5[1], 1 / yr5) - 1) * 100 : null, fx = exForecast(s.times, s.v, s), fu = exFuel(s);   // сөрөг цуваанд жилийн дундаж хурд утгагүй
+    const isP = exIsPct(s);                                                 // R39-8: хувьтай цуваа эсэх
+    const c5 = yr5 >= 1 && isP && b5[1] != null && b5[1] !== 0 ? (last[1] - b5[1]) / yr5 : yr5 >= 1 && last[1] > 0 && b5[1] > 0 ? (Math.pow(last[1] / b5[1], 1 / yr5) - 1) * 100 : null, fx = exForecast(s.times, s.v, s), fu = exFuel(s);   // сөрөг цуваанд жилийн дундаж хурд утгагүй
     const dd = last[1] < 100 ? 2 : 0, st = exSite(s);                    // орны тоо; R29-1: сайтын таамаг (Байр / Үнэ таб)
-    const trS = fx && !fx.none ? `≈${fmt(fx.path[fx.steps - 1].mid, dd)} (${sgn((Math.exp(fx.g * fx.steps) - 1) * 100)}%)` : "—";   // энгийн чигийн утга
+    const trS = fx && !fx.none ? `≈${fmt(fx.path[fx.steps - 1].mid, dd)} (${isP ? sgn(fx.path[fx.steps - 1].mid - fx.last, 2) + " пп" : sgn((Math.exp(fx.g * fx.steps) - 1) * 100) + "%"})` : "—";   // R39-8: хувьтай цуваанд пп   // энгийн чигийн утга
     const fcTd = st ? `<div class="u-sm">сайтын таамаг (${esc(st.tab)} таб):</div><b>≈${fmt(st.price, dd)} (${sgn(st.pct)}%)</b><div class="sub">энгийн чиг (${fx && !fx.none ? fmt(fx.yrs, fx.yrs % 1 ? 1 : 0) + " жил" : "—"}): ${trS}</div>`   // R29-1: сайтын таамаг эхэнд, энгийн чиг доор
       : fx && !fx.none ? `${trS}<div class="sub">энгийн чиг: сүүлийн ${fmt(fx.yrs, fx.yrs % 1 ? 1 : 0)} жилийн дундаж хурдаар</div>` : `—${fx?.none ? `<div class="sub">${esc(fx.none)}</div>` : ""}`;   // таамаг эсвэл «—» + шалтгаан
-    const c5Td = c5 == null ? "—" : `<span title="Жилийн дундаж өсөлт: ${esc(b5[0])} → ${esc(last[0])} (${fmt(yr5, yr5 % 1 ? 2 : 0)} жил)">${sgn(c5)}%</span><div class="sub">${esc(b5[0])} оноос</div>`;   // R29-1: урт хугацааны хурд + эхлэх хугацаа
+    const c5Td = c5 == null ? "—" : `<span title="Жилийн дундаж өсөлт: ${esc(b5[0])} → ${esc(last[0])} (${fmt(yr5, yr5 % 1 ? 2 : 0)} жил)">${isP ? sgn(c5, 2) + " пп" : sgn(c5) + "%"}</span><div class="sub">${esc(b5[0])} оноос</div>`;   // R29-1: урт хугацааны хурд + эхлэх хугацаа
     return `<tr><td>${esc(s.name)}<div class="sub" title="${esc(s.src)}">${esc(String(s.src || "").replace(/\s*·\s*DT_NSO_\w+/g, ""))}${/бензин|дизель|шатахуун/i.test(s.name) && !fu ? ` · <span title="Одоогийн (долоо хоногийн) үнийг «Үнэ, инфляц» табаас үзнэ">сарын дундаж</span>` : ""}</div></td><td class="n"><b>${fmt(last[1], Math.abs(last[1]) < 100 ? 2 : 0)}</b><span class="sub">${s.unit === "₮" ? "" : " "}${esc(s.unit)} · ${esc(last[0])}</span>${fu ? `<div class="sub">${esc(fu.lastT)} сарын дундаж · УБ-д одоо <b>${fmt(fu.price)}₮</b> (${esc(fu.since)} байдлаар)</div>` : ""}</td>
-      <td class="n">${y1}</td><td class="n">${c5Td}</td><td class="n">${fcTd}</td></tr>`;   // R13-1: шатахуунд одоогийн үнийг нэмж харуулна
+      <td class="n">${y1}</td><td class="n">${c5Td}</td><td class="n"${hFc}>${fcTd}</td></tr>`;   // R39-8: таамгийн нүдийг шаардлагатай бол нууна   // R13-1: шатахуунд одоогийн үнийг нэмж харуулна
   }).join("");
 }
 function exChart(el, xs, series, band) {                                  // олон цуваатай SVG график
@@ -3619,6 +3658,22 @@ const goSec = s => { const [p, id] = goRes(s); if (!p) return; goTab(p); if (id)
 const tabBtn = (s, txt) => { const [p] = goRes(s); return p ? `<button class="btn" data-go="${esc(s)}">→ ${esc(TABN[p])} ${txt}</button>` : ""; };   // табын нэртэй товч; таб олдохгүй бол товч гаргахгүй
 const LVN = {1: "Анхан", 2: "Дунд", 3: "Ахисан"};                          // түвшний нэр
 const lvb = l => `<span class="lv lv${l}">${LVN[l]}</span> `;              // түвшний шошго (ард нь зай → дэлгэц уншигчид нийлэхгүй)
+// R39-5: бензиний хичээлд дизелийн хилийн үнэ ≈ колонкийн үнэ, өртгөөс доогуур барьж буйг analysis.diesel.below_cost-оос
+function lesDz(Dz) {
+  const B = Dz?.below_cost, out = [];                                       // өртгийн тооцоо; мөрүүдийг цуглуулна
+  if (B && B.imp > 0 && B.now > 0 && B.per_l > 0) {                         // хилийн үнэ ₮/л, колонкийн үнэ, өртгөөс доогуур бол л
+    out.push(`<p>⚠ <b>Яагаад томьёогоор колонкийн үнээс их гарч байна вэ?</b> Одоо дизелийн хилийн үнэ дангаараа ${fmt(B.border)} $/т × ${fmt(B.fx, 2)}₮ ÷ ${fmt(B.lt)} л ≈ <b>${fmt(B.imp)}₮/л</b> — колонкийн ${fmt(B.now)}₮-ийн ≈${fmt(B.imp / B.now * 100)}%. Тээвэр, татвар, НӨАТ нэмбэл өртөг ≈${fmt(B.cost)}₮ болж, үнийг өртгөөс ≈<b>${fmt(B.per_l)}₮/л</b> доогуур барьж байна (зөрүүг импортлогч эсвэл төсөв үүрнэ).</p>`);   // хилийн үнэ, өртөг, зөрүү — бүгд өгөгдлөөс
+  }
+  if (Dz?.prem_norm != null && Dz?.prem_crisis != null) out.push(`<p class="sub"><b>Нэмэгдэл</b> = хилийн үнэ − Brent-ээс бодсон үнэ (Brent $/баррель × 7.45 баррель/т): хэвийн үед ${fmt(Dz.prem_norm)} $/т, одоо ${fmt(Dz.prem_crisis)} $/т — дэлхийн дизелийн хомсдол хилийн үнийг Brent-ээс илүү өсгөсөн.</p>`);   // 188 → 671 $/т юуны нэмэгдэл болохыг тайлбарлана
+  if (!out.length) return "";                                               // өгөгдөлгүй бол юу ч нэмэхгүй
+  return `<div class="box wrn tight" id="les-dz">${out.join("")}${tabBtn("prices#diesel-card", "табын 🚛 Дизель")}</div>`;   // шар ⚠ хайрцаг + Үнэ табын дизелийн хэсэг рүү товч
+}
+// R39-5: Тейлорын 20% бол сурах бичгийн томьёо гэдгийг 1 мөрөөр (шийдвэрийн огноо analysis.policy-оос)
+function lesTaylor(P) {
+  if (P?.taylor == null || P?.current == null) return "";                    // тоо алга бол юу ч нэмэхгүй
+  const d = P.last_decision?.date || P.since || P.effective_from || "";     // сүүлийн шийдвэрийн огноо
+  return `<p class="sub" id="les-taylor">${fmt(P.taylor, 1)}% нь сурах бичгийн томьёо (зөвхөн инфляцаар) — Монголбанк ханш, санхүүгийн тогтвортой байдлыг ч харгалздаг тул одоогийн бодлогын хүү (${fmt(P.current, 1)}%) өөр байж болно.${d ? ` ⚠ ${esc(d)}-ны шийдвэрийн албан үндэслэлийг энд хараахан хураангуйлаагүй.` : ""}</p>`;   // томьёо ≠ шийдвэр, ⚠ үндэслэл дутуу
+}
 // Хичээлүүд: тоонууд AN (шинэ өгөгдөл)-өөс шууд авна → сайт шинэчлэгдэхэд хичээл ч шинэчлэгдэнэ
 function lessons() {
   const F = AN?.fuel || {}, Dz = AN?.diesel || {}, S = AN?.state || {}, P = AN?.policy || {};
@@ -3644,7 +3699,7 @@ function lessons() {
      f: "Жижиглэн ₮/л = (Хилийн үнэ $/т × Ханш ÷ л/т + Тээвэр, ашиг + Онцгой албан татвар) × 1.1 (НӨАТ)",
      b: `<p>1 тонн бензин ≈ 1,316 л (нягт 0.760, АМГТГ), дизель ≈ 1,190 л. Хилийн үнийг гаалийн импортын мэдээгээр тооцдог (импортын $ ÷ тонн).</p>
          <p>Одоо АИ-92: <b>${fmt(F.now)}₮</b> (${esc(F.now_since || "")}), дизель: <b>${fmt(Dz.now)}₮</b>. Дизелийн хилийн үнэ ${esc(Dz.border_last_t || "")}: <b>${fmt(Dz.border_last)} $/т</b> (хэвийн үеийн нэмэгдэл ${fmt(Dz.prem_norm)} $/т, одоо ${fmt(Dz.prem_crisis)} $/т).</p>
-         <p>Засгийн газар татвараа бууруулж, эсвэл импортлогчидтой тохиролцож үнийг барьж болно — гэхдээ хилийн үнэ өндөр хэвээр бол импортлогч алдагдалд орж нийлүүлэлт тасрах эрсдэлтэй.</p>`, go: "prices"},
+         <p>Засгийн газар татвараа бууруулж, эсвэл импортлогчидтой тохиролцож үнийг барьж болно — гэхдээ хилийн үнэ өндөр хэвээр бол импортлогч алдагдалд орж нийлүүлэлт тасрах эрсдэлтэй.</p>${lesDz(Dz)}`, go: "prices"},   // R39-5: дизелийн хилийн үнэ ≈ колонкийн үнэ гэдгийг өгөгдлөөс (lesDz)
     {l: 2, t: "Дэлхийн үнэ Монголд хэдэн сарын дараа мэдрэгддэг вэ?", s: `Brent×ханш (Brent төгрөгөөр) өөрчлөгдөхөд АИ-92 ~${F.lag ?? "—"} сар, дизель ~${Dz.reg?.lag ?? "—"} сарын дараа хөдөлдөг.`,   // R17-4: «Үнэ» табын адил Brent×ханш
      f: `АИ-92 % ≈ ${fmt(F.beta, 2)} × (Brent×ханш) % (${F.lag ?? "—"} сарын дараа) · Дизель % ≈ ${fmt(Dz.reg?.beta, 2)} × (Brent×ханш) % (${Dz.reg?.lag ?? "—"} сар)`,   // R17-4: β = дамжих нөлөө (analysis.py: Brent төгрөгөөр)
      b: `<p>Яагаад шууд биш вэ? Гэрээний үнэ сар бүр тохирогддог, агуулахад хуучин үнээр авсан нөөц байдаг, тээвэрт 2–4 долоо хоног ордог, засгийн газар үнийг барьдаг.</p>
@@ -3652,7 +3707,7 @@ function lessons() {
          <p>${fccTxt(false)}; Brent×ханш 10% өсөхөд (ханш тогтмол бол Brent 10%) ≈<b>${sgn(fcc()?.brent10, 1)} пп</b> (шатахуун тээвэр, хүнсний үнээр дамжина). Графикийн «хоцрогдлоор шилжүүлэх» товчийг дарж өөрөө шалгаарай.</p>`, go: "prices"},   // R17-4: brent10 нь Brent×ханшийн β-гаас
     {l: 2, t: "Бодлогын хүү яагаад өсдөг/буурдаг вэ?", s: "Инфляц зорилтоос дээш бол Монголбанк хүүгээ өсгөнө.",
      f: "Тейлорын дүрэм: Хүү = 2 + Инфляц + 0.5 × (Инфляц − 6)",
-     b: `<p>Монголбанкны инфляцын зорилт 6% (±2). Одоогийн бодлогын хүү <b>${fmt(P.current, 1)}%</b>, Тейлорын дүрмээр «байх ёстой» хүү <b>${fmt(P.taylor, 1)}%</b>.</p><p>Хүү өсөх нь зээлдэгчдэд муу, хадгаламж эзэмшигчдэд сайн. Хэрэв та зээл авах гэж байгаа бол хүүгийн чиглэлийг «🎲 Магадлал, хүү» табаас хараарай.</p>`, go: "prob"},
+     b: `<p>Монголбанкны инфляцын зорилт 6% (±2). Одоогийн бодлогын хүү <b>${fmt(P.current, 1)}%</b>, Тейлорын дүрмээр «байх ёстой» хүү <b>${fmt(P.taylor, 1)}%</b>.</p>${lesTaylor(P)}<p>Хүү өсөх нь зээлдэгчдэд муу, хадгаламж эзэмшигчдэд сайн. Хэрэв та зээл авах гэж байгаа бол хүүгийн чиглэлийг «🎲 Магадлал, хүү» табаас хараарай.</p>`, go: "prob"},
     {l: 3, t: "Таамаг ба магадлалыг унших", s: "Таамаг = нэг тоо биш, боломжит хүрээ.",
      f: AN?.fx_fc?.formula_band ? `${esc(String(AN.fx_fc.formula_band).replace(/model\.json-ийн /g, "загварын "))} · ± 2 алдаа → ≈${fxBand(2).p}%: ${fmt(AN.fx_fc.lo2 ?? fxBand(2).lo)}–${fmt(AN.fx_fc.hi2 ?? fxBand(2).hi)}₮` : `Хүрээ = Суурь сарын дундаж ханш × (1 + (Таамаг % ± k × RMSE %) ÷ 100) · k = 1 → ≈${fxBand(1).p}% · k = 2 → ≈${fxBand(2).p}%`,   // R31-4: суурь = сарын дундаж (fx_fc.formula_band, файлын нэрийг «загварын» болгоно), хүрээ томьёотой таарна; талбаргүй бол хуучин томьёо
      b: `<p>Ханшийн загвар түүхэн өгөгдөл дээр шалгагдсан (өнгөрсөн сар бүрт «тэр үед таамагласан бол» гэж туршсан): алдаа RMSE (том алдааг илүү шийтгэдэг дундаж квадрат алдааны язгуур) ${fmt(MODEL.rmse_pct, 1)}%. Тиймээс «ханш ${fmt(MODEL.forecast_usd)}₮ болно» гэхээс илүү «<b>${fmt(fxBand(1).lo)}–${fmt(fxBand(1).hi)}₮</b>-ийн хооронд байх магадлал ≈${fxBand(1).p}%» (Ханш табын хүрээ, ± 1 алдаа) гэж унших нь зөв. Илүү болгоомжтой төлөвлөхөд ± 2 алдаа: ${fmt(fxBand(2).lo)}–${fmt(fxBand(2).hi)}₮ ≈${fxBand(2).p}%.</p>   <!-- R17-5: хүрээ fxBand (MODEL)-аас — Ханш таб, толь ижил --><p>Магадлал 70% = 10 удаагийн 7-д ингэж болно, 3-д нь болохгүй. Шийдвэрээ эрсдэлээ хуваах байдлаар гаргаарай.</p>`, go: "prob"},
