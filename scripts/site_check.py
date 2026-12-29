@@ -4519,7 +4519,7 @@ def news_check(store=None, N=None):                                            #
             c = s.get("count", s.get("n") if isinstance(s.get("n"), (int, float)) else None)   # мэдээний тоо
             return bool(s.get("ok")) if c is None and "ok" in s else bool(c) and (s.get("ok", True) is not False)   # ok туг эсвэл тоо > 0
         nm = lambda s: str(s.get("name") or (s.get("n") if isinstance(s.get("n"), str) else "") or s.get("dom") or "?")   # эхийн нэр
-        tot, dead = len(S), [nm(s) for s in S if not got(s)]                   # нийт, мэдээ өгөөгүй эхүүд
+        tot, dead = len(S), [nm(s) + (f" (сүүлийн мэдээ {str(s['last_item'])[:10]})" if s.get("last_item") else "") for s in S if not got(s)]   # нийт, мэдээ өгөөгүй эхүүд (+ хадгалсан сүүлийн мэдээний огноо)
         live = tot - len(dead)                                                 # мэдээ өгсөн эхийн тоо
     elif isinstance(S, (int, float)) and S > 0:                                # зөвхөн тоо (хуучин хэлбэр)
         dv = N.get("sources_delivered")                                        # мэдээ хүргэсэн эхийн тоо (шинэ талбар)
@@ -4529,7 +4529,8 @@ def news_check(store=None, N=None):                                            #
     if tot is None:                                                            # эхийн тоо алга
         add("WARN", chk, f"news.json «sources» талбар алга — мэдээ өгсөн эх {len(srcs)} ({', '.join(srcs) or '—'}), тохируулсантай харьцуулж чадсангүй (R37-1)")   # WARN
     elif live * 2 < tot:                                                       # талаас бага нь мэдээ өгсөн
-        add("WARN", chk, f"тохируулсан {tot} эхийн {live} нь л мэдээ өгсөн (< тал)" + (f"; 0 мэдээтэй: {', '.join(dead[:8])}" if dead else f"; мэдээтэй: {', '.join(srcs)}") + " — news_fetch.py-ийн RSS/шүүлтүүрийг шалга (R37-1)")   # WARN
+        run = f"news.json татсан: {N.get('updated')}" + (f", {age:.1f} ц өмнө" if age is not None else "") if isinstance(N, dict) and N.get("updated") else "news.json татсан огноо алга"   # аль ажиллагааны үр дүн болохыг (хуучирсан эсэх) харуулна
+        add("WARN", chk, f"тохируулсан {tot} эхийн {live} нь л мэдээ өгсөн (< тал; {run})" + (f"; 0 мэдээтэй: {', '.join(dead[:8])}" if dead else f"; мэдээтэй: {', '.join(srcs)}") + " — news_fetch.py-ийн RSS/шүүлтүүрийг шалга (R37-1)")   # WARN (татсан огноотой)
     else:                                                                      # хангалттай
         ok.append(f"{live}/{tot} эх мэдээ өгсөн")                              # PASS тайлбар
     bad = [i for i in all_items if re.search(r"iltod[\s._-]?medee", json.dumps(i, ensure_ascii=False), re.I)]   # хуулбар сайт
@@ -4866,6 +4867,146 @@ def loansrc_check(store, A=None):                                              #
         add("WARN", chk, f"{desc}; Тойм «💳 Банкны зээл» мөр/задаргаанд {', '.join(miss)} алга (мөр: «{rw}») — Судлаачийн ҮСХ-ны тоотой зөрөхийг тайлбарла (R39-4)")   # WARN
     else:                                                                      # бүгд байна
         add("PASS", chk, f"{desc}; Тойм «Банкны зээл» задаргаанд огноо ба «ҮСХ» тайлбартай (R39-4)")   # PASS
+
+
+# ---------- 87. Бага суурьтай (small_base) зээлийн мөрөнд том жилийн % харагдахгүй ----------
+SMALLBASE_MAX_PCT = 300                                                        # 87: бага суурьтай мөрөнд үүнээс их % харагдвал FAIL
+SMALLBASE_JS = """(key)=>{                                                     // 87: Санхүү табын зээлийн хавтан → drill-ийн мөрүүдийг шат шатаар уншина
+  const t=document.querySelector('#fin-loans [data-dt="'+key+'"]');            // хавтан («ind» = Иргэд, «pri» = Хувийн байгууллага)
+  if(!t) return {err:'#fin-loans [data-dt='+key+'] хавтан олдсонгүй'};          // хавтан алга
+  t.click();                                                                    // drill нээнэ (drillOpen синхрон зурна)
+  const dr=document.getElementById('drill');                                    // drill цонх
+  if(!dr||!dr.classList.contains('on')) return {err:'drill нээгдсэнгүй ('+key+')'};   // нээгдээгүй
+  const out=[], rows=()=>[...document.querySelectorAll('#dr-body .dr-row[data-k]')];   // үр дүн, одоогийн мөрүүд
+  const depth=()=>document.querySelectorAll('#dr-bc a').length;                 // одоогийн шат (breadcrumb-ийн холбоосын тоо)
+  const cur=()=>(document.querySelector('#dr-bc b')?.innerText||'').trim();     // одоогийн зангилааны нэр (мөрүүдийн эцэг)
+  const walk=(lvl)=>{                                                           // нэг шатны мөрүүдийг уншаад дэд шат руу орно
+    const par=cur(), R=rows();                                                  // эцгийн нэр, мөрүүд
+    const info=R.map(r=>({n:((r.children[1]?.children[0]?.innerText)||'').trim(), t:(r.innerText||''), sub:/задлах ›/.test(r.children[1]?.children[0]?.innerText||'')&&!/🏢/.test(r.innerText||'')}));   // нэр, бүтэн текст, дэд шаттай эсэх (байгууллагын 🏢 задаргааг алгасна)
+    info.forEach(x=>out.push({par, n:x.n, t:x.t}));                             // бүртгэнэ
+    if(lvl>=3) return;                                                          // 3 шатнаас гүнзгий орохгүй
+    info.forEach((x,i)=>{ if(!x.sub) return;                                    // дэд шатгүй мөрийг алгасна
+      const d0=depth(); rows()[i]?.click();                                     // мөр дээр дарна
+      if(depth()<=d0) return;                                                   // шат нэмэгдээгүй (өөр үйлдэл) → алгасна
+      walk(lvl+1);                                                              // дэд шатыг уншина
+      document.getElementById('dr-back')?.click(); });                          // буцна
+  };
+  walk(1);                                                                      // эхний шатнаас эхэлнэ
+  document.getElementById('dr-x')?.click();                                     // drill хаана
+  return {rows:out};                                                            // буцаана
+}"""   # 87: JS төгсгөл
+
+
+async def worker_smallbase(browser, tabs, store):                              # 87 + 88: Санхүү табын зээлийн drill, хуудасны гадна текст
+    """87. pane-fin → #fin-loans «Иргэд»/«Хувийн байгууллага» хавтан → drill-ийн мөр бүрийг (3 шат) store['smallbase']-д; 88: body-ийн pane-аас гадуурх текст store['outside_text']-д."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        store["outside_text"] = await page.evaluate("""()=>{const c=document.body.cloneNode(true);   // 88: pane-ууд, drill-ийг хассан хуулбар (толгой, хөл)
+            c.querySelectorAll('.pane,#drill,script,style,template,svg').forEach(e=>e.remove()); return c.innerText||c.textContent||''}""")   # 88: pane-аас гадуурх текст
+        g = next((g for q, g in tabs if q == "fin"), None)                     # fin табын бүлэг
+        if not await goto_tab(page, "fin", g):                                 # таб нээгдсэнгүй
+            store["smallbase_err"] = "pane-fin нээгдсэнгүй"; return            # дараа нь WARN
+        try:                                                                   # зээлийн хэсэг зурагдахыг хүлээнэ
+            await page.wait_for_function("()=>document.querySelector('#fin-loans [data-dt]')", timeout=8000)   # хавтан гарч иртэл
+        except PWTimeout:                                                      # зурагдаагүй ч үргэлжилнэ
+            pass                                                               # доор err гэж гарна
+        res = {}                                                               # хавтан бүрийн үр дүн
+        for key in ("ind", "pri"):                                             # Иргэд, Хувийн байгууллага
+            res[key] = await asyncio.wait_for(page.evaluate(SMALLBASE_JS, key), 15)   # drill-ийн мөрүүд
+        store["smallbase"] = res                                               # хадгална
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["smallbase_err"] = f"{type(e).__name__}: {str(e)[:100]}"         # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def sb_norm(s):                                                                # 87: нэрийг харьцуулахад хэвийн болгоно
+    return re.sub(r"\s+", " ", str(s or "").replace("\u00a0", " ")).strip()   # зай, NBSP-г нэг зай болгоно
+
+
+def smallbase_nodes(A):                                                        # 87: analysis.json-ийн loan_tree-ээс small_base зангилаанууд
+    out = []                                                                   # (эцгийн нэр, нэр, yoy)
+    def walk(n, par):                                                          # модыг тойрно
+        for c in (n.get("c") or []):                                           # хүүхэд бүр
+            if isinstance(c, dict):                                            # зөв бүтэцтэй
+                if c.get("small_base") is True:                                # бага суурьтай мөр
+                    out.append((sb_norm(n.get("n")), sb_norm(c.get("n")), c.get("yoy")))   # бүртгэнэ
+                walk(c, c)                                                     # дэд шат
+    T = (((A or {}).get("finance") or {}).get("loan_tree") or {}).get("tree")  # зээлийн мод
+    if isinstance(T, dict):                                                    # мод байвал
+        walk(T, T)                                                             # эхнээс нь
+    return out                                                                 # буцаана
+
+
+SB_PCT_RE = re.compile(r"([+−\-]?)(\d[\d,]*(?:\.\d+)?)\s*%")                  # 87: мөрийн текст дэх хувь («+676.0%», «−34.2%»)
+
+
+def smallbase_check(store, A=None):                                            # 87-р шалгалт (A — тестэд analysis.json-ийг орлуулна)
+    """87. analysis.json finance.loan_tree-ийн small_base: true мөр Санхүү табын зээлийн drill-д |%| > 300 (жишээ «+676.0%») харуулбал FAIL; drill уншигдахгүй/мөр олдохгүй бол WARN (R41-8)."""
+    chk = "87.smallbase"                                                       # шалгалтын нэр
+    if A is None:                                                              # тест биш бол
+        A, err = r36_load()                                                    # analysis.json
+        if A is None:                                                          # уншиж чадсангүй
+            add("WARN", chk, f"analysis.json уншсангүй: {err}"); return        # WARN
+    SB = smallbase_nodes(A)                                                    # бага суурьтай зангилаанууд
+    if not SB:                                                                 # тэмдэглэсэн мөр алга
+        add("PASS", chk, "loan_tree-д small_base мөр алга — шалгах зүйлгүй (R41-8)"); return   # PASS
+    big_data = [f"«{n[:40]}» {y:+.1f}%" for _, n, y in SB if isinstance(y, (int, float)) and abs(y) > SMALLBASE_MAX_PCT]   # өгөгдөлд том % бүхий мөрүүд (тайланд)
+    if store.get("smallbase_err") or not store.get("smallbase"):               # ажилчин алдсан
+        add("WARN", chk, f"{len(SB)} small_base мөр ({len(big_data)} нь >{SMALLBASE_MAX_PCT}%); Санхүү табын зээлийн drill-г уншсангүй: {store.get('smallbase_err') or 'өгөгдөл алга'} (R41-8)"); return   # WARN
+    rows, errs = [], []                                                        # drill-ийн бүх мөр, хавтангийн алдаа
+    for key, r in store["smallbase"].items():                                  # хавтан бүр
+        if not isinstance(r, dict) or r.get("err"):                            # хавтан/drill алга
+            errs.append(f"{key}: {(r or {}).get('err') if isinstance(r, dict) else r}"); continue   # тэмдэглэнэ
+        rows += r.get("rows") or []                                            # мөрүүдийг нэмнэ
+    if not rows:                                                               # нэг ч мөр уншигдсангүй
+        add("WARN", chk, f"{len(SB)} small_base мөр; drill-ийн мөр олдсонгүй ({'; '.join(errs) or 'хоосон'}) (R41-8)"); return   # WARN
+    seen, bad = set(), []                                                      # олдсон small_base, том % харуулсан мөрүүд
+    for row in rows:                                                           # drill-ийн мөр бүр
+        rn, rp = sb_norm(row.get("n")), sb_norm(row.get("par"))                # мөрийн нэр, эцгийн нэр
+        for par, n, y in SB:                                                   # small_base зангилаа бүр
+            if not rn.startswith(n) or (rp and par and rp != par and not rp.startswith(par[:30])):   # нэр (эхлэл) ба эцэг таарахгүй
+                continue                                                       # дараагийн зангилаа
+            seen.add((par, n))                                                 # drill-д харагдсан
+            pcts = [float(m.group(2).replace(",", "")) for m in SB_PCT_RE.finditer(row.get("t") or "")]   # мөрийн бүх хувь
+            hi = [p for p in pcts if p > SMALLBASE_MAX_PCT]                    # хэт том хувь
+            if hi:                                                             # том % харагдсан
+                bad.append(f"«{n[:45]}» ({par[:25]}): {max(hi):,.1f}%")        # бүртгэнэ
+    if bad:                                                                    # олдсон
+        add("FAIL", chk, f"бага суурьтай (<10 тэрбум ₮) {len(bad)} мөр drill-д >{SMALLBASE_MAX_PCT}% жилийн өсөлт харуулж байна: " + "; ".join(bad[:5]) + " — «бага суурьтай» гэж % нуух/тэмдэглэх (R41-8)")   # FAIL
+    elif not seen:                                                             # нэг ч small_base мөр drill-д таарсангүй
+        add("WARN", chk, f"{len(SB)} small_base мөрийн нэг нь ч drill-д олдсонгүй ({len(rows)} мөр уншсан{'; ' + '; '.join(errs) if errs else ''}) — нэр өөрчлөгдсөн эсэхийг шалга (R41-8)")   # WARN
+    else:                                                                      # бүгд зөв
+        add("PASS", chk, f"{len(seen)}/{len(SB)} small_base мөр drill-д харагдсан, >{SMALLBASE_MAX_PCT}% жилийн өсөлт харуулаагүй ({len(rows)} мөр уншсан) (R41-8)")   # PASS
+
+
+# ---------- 88. Харагдах текстэд «Wikipedia», «DT_NSO_», «e-barimt» ----------
+FORBID_TXT = [                                                                 # 88: (хэв маяг, түвшин, тайлбар)
+    (re.compile(r"wikipedia|википеди", re.I), "FAIL", "албан бус эх «Wikipedia» (дүрэм 3)"),   # хориотой эх сурвалж
+    (re.compile(r"DT_NSO_\w*"), "WARN", "ҮСХ-ны дотоод хүснэгтийн код"),       # иргэнд ойлгогдохгүй код
+    (re.compile(r"e-barimt", re.I), "WARN", "«e-barimt» → «И-баримт»"),        # латин бичлэг
+]
+
+
+def forbidtext_check(store):                                                   # 88-р шалгалт
+    """88. Таб бүрийн харагдах текст (+popup, + pane-аас гадуурх толгой/хөл)-д «Wikipedia» → FAIL; «DT_NSO_…», «e-barimt» → WARN (code/docs табыг алгасна)."""
+    chk = "88.forbidtext"                                                      # шалгалтын нэр
+    T, X = store.get("text", {}), store.get("devx", {})                        # pane текст, popup
+    if not T:                                                                  # текст уншигдаагүй
+        add("WARN", chk, "pane-уудын текст алга — шалгаж чадсангүй"); return   # WARN
+    srcs = [(p, t + "\n" + "\n".join(X.get(p, {}).get("why", []))) for p, t in T.items() if p not in CODE_PANES]   # (pane, харагдах текст + popup)
+    srcs.append(("толгой/хөл", store.get("outside_text") or ""))              # pane-аас гадуурх текст
+    hits = {}                                                                  # (түвшин, тайлбар) → [жишээ]
+    for p, body in srcs:                                                       # эх бүр
+        for rg, lvl, name in FORBID_TXT:                                       # хэв маяг бүр
+            ms = list(rg.finditer(body))                                       # олдсон бүх тохирол
+            if ms:                                                             # олдсон
+                m = ms[0]; ex = re.sub(r"\s+", " ", body[max(0, m.start() - 30):m.end() + 20]).strip()   # эхний жишээний орчин
+                hits.setdefault((lvl, name), []).append(f"{p} ×{len(ms)} «…{ex}…»")   # бүртгэнэ
+    for (lvl, name), ex in sorted(hits.items()):                               # олдвор бүр
+        add(lvl, chk, f"{name}: {len(ex)} хэсэгт — " + "; ".join(ex[:4]))     # FAIL / WARN
+    if not hits:                                                               # юу ч олдсонгүй
+        add("PASS", chk, f"{len(srcs)} хэсэгт «Wikipedia», «DT_NSO_», «e-barimt» алга")   # PASS
 
 
 WINTER = {12, 1, 2}                                                            # 79: өвлийн сарууд
@@ -5971,6 +6112,7 @@ async def main():
             worker_pmbond(browser, tabs, store),                             # 59 + 60: Ерөнхий сайдын тэнцлийн тэмдэг, бондын шошго
             worker_loansrc(browser, tabs, store),                            # 78: Тойм «Банкны зээл» задаргааны огноо, ҮСХ тайлбар
             worker_news(browser, tabs, store),                               # 72: мэдээний таб, нүүрийн картын холбоосын бүс
+            worker_smallbase(browser, tabs, store),                          # 87 + 88: Санхүү табын зээлийн drill-ийн бага суурьтай мөр, толгой/хөлийн текст
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -6079,6 +6221,8 @@ async def main():
     seasongap_check(store)                                                   # 84-р шалгалт: season_gap бараанд «улирал»-ын тайлбар
     formula86_check(store)                                                   # 86-р шалгалт: задаргааны «X = a + b + …», «= N ✓» (R41-1)
     expmix_check(store)                                                      # 85-р шалгалт: экспортын хувь нэмрийн нийлбэр, #fx-exp-mix, «загварт ордоггүй»
+    smallbase_check(store)                                                   # 87-р шалгалт: small_base мөрөнд >300% жилийн өсөлт харагдахгүй
+    forbidtext_check(store)                                                  # 88-р шалгалт: «Wikipedia» (FAIL), «DT_NSO_», «e-barimt» (WARN)
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
