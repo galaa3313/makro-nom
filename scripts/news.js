@@ -58,6 +58,10 @@
       ${ar.length ? `<div class="nw-a">${ar.map(a => `<button data-go="${E(a.tab)}" title="${E(a.who)} — сайтын холбогдох хэсэг рүү">${E(a.n)}</button>`).join("")}</div>
       ${short ? "" : `<div class="nw-who">Хэнд хамаатай: ${ar.map(a => E(a.who)).join(" · ")}</div>`}` : ""}</div>`;
   };
+  const NAMES = () => new Set([...(Array.isArray(D?.sources) ? D.sources.flatMap(s => [sNm(s), s?.dom]) : []), ...(D?.items || []).flatMap(n => [n.src, n.dom])].filter(Boolean).map(x => String(x).toLowerCase().trim()));   // R39-1: мэдэгдэж буй эх сурвалжийн нэр, домэйн
+  const core = t => String(t ?? "").trim().replace(/^[-–—|]\s+.*$/, "").replace(/\s+[-–—|]\s+[^-–—|]*$/, "").replace(/[\p{P}\p{S}]+/gu, " ").replace(/\s+/g, " ").trim();   // R39-1: эхэнд «- Сайт» бол бүгдийг, төгсгөлийн « - Сайт» хэсэг ба цэг таслалыг хасна
+  const junk = n => { const c = core(n?.title), w = c.split(" ").filter(x => (x.match(/\p{L}/gu) || []).length >= 2);   // R39-1: цэвэр гарчиг ба 2+ үсэгтэй жинхэнэ үгс
+    return w.length < 3 || NAMES().has(c.toLowerCase()); };                   // R39-1: 3-аас цөөн үг, эсвэл зөвхөн эхийн нэр бол мэдээ биш
   const go = root => root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (typeof goTab === "function") goTab(b.dataset.go); });   // шошго → таб
   function draw() {                                                           // табыг зурна
     if (!host || !D) return;
@@ -92,6 +96,7 @@
   }
   fetch("data/news.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {   // мэдээ ачаална
     D = d && d.items ? d : null;
+    if (D) D.items = D.items.filter(n => !junk(n));                           // R39-1: гарчиг нь зөвхөн сайтын нэр бол хаяна (таб, нүүр, тоо бүгдээс)
     if (D) { OFF = D.items.filter(n => n.off); D.items = D.items.filter(n => !n.off); }   // R39: off: true мэдээг албан жагсаалт, тоо, нүүрээс салгана
     if (!D) { if (host) host.innerHTML = '<main><h2>📰 Шуурхай мэдээ</h2><p class="sub">⚠ Мэдээ ачаалж чадсангүй.</p></main>'; if (home) home.hidden = true; return; }
     draw(); drawHome();

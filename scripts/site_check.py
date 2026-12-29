@@ -27,6 +27,7 @@ import re                           # текстээс тоо, үг хайх
 import sys                          # гарах код, аргумент
 import time                         # хугацаа хэмжих
 from playwright.async_api import async_playwright   # хөтөч удирдах сан
+from playwright.async_api import TimeoutError as PWTimeout   # goto-гийн хугацаа хэтрэлтийн алдаа (дахин оролдоход)
 
 # ---------- Тохиргоо ----------
 URL = os.environ.get("SITE_URL", "http://localhost:8765/index.html")       # шалгах хуудасны хаяг (орчноор сольж болно)
@@ -38,6 +39,10 @@ PHONE = {"width": 390, "height": 844}              # утасны дэлгэци
 DESK = {"width": 1300, "height": 950}              # компьютерийн дэлгэцийн хэмжээ
 TAB_WAIT_MS = 250                                  # таб солиход зурагдах хүлээлт (мс)
 STEP_TIMEOUT_MS = 15000                            # нэг алхмын дээд хугацаа (мс)
+NAV_TIMEOUT_MS = int(os.environ.get("NAV_TIMEOUT_MS", "45000"))   # page.goto-гийн дээд хугацаа (мс; 2 CPU дээр зэрэг ачаалалд урт)
+NAV_CONC = int(os.environ.get("NAV_CONC", "6"))                  # зэрэг ачаалах хуудасны дээд тоо (goto-г дараалуулна)
+WORKER_BUDGET_S = int(os.environ.get("WORKER_BUDGET_S", "150"))  # нэг ажилчны нийт хугацаа (с; goto хүлээлтийг багтаана)
+_NAV_SEM = None                                                  # goto-гийн семафор (event loop дотор үүсгэнэ)
 MAX_DRILL_OPENS = 300                              # задаргааны нийт нээлтийн дээд хязгаар (DOM дотор хурдан тул 300)
 MAX_DRILL_DEPTH = 4                                # задаргааны гүний хязгаар
 PER_TILE = 60                                      # нэг хавтангийн нээлтийн хязгаар (нэг хавтан бүгдийг идэхгүй)
@@ -86,7 +91,17 @@ async def new_page(browser, viewport, theme):
     page.on("pageerror", lambda e: page._errs.append((page._cur, "pageerror", str(e)[:200])))   # JS алдаа
     page.on("console", lambda m: (m.type == "error" and not ignorable(m.text + str(m.location)))
             and page._errs.append((page._cur, "console", (m.text[:160] + (" ← " + m.location.get("url", "")[-70:] if "Failed to load" in m.text else "")))))  # консолын алдаа (+ ямар файл)
-    await page.goto(URL, wait_until="load")                                  # хуудсыг ачаална
+    global _NAV_SEM                                                          # дундын семафор
+    if _NAV_SEM is None:                                                     # анх удаа бол
+        _NAV_SEM = asyncio.Semaphore(NAV_CONC)                               # одоогийн loop дотор үүсгэнэ
+    async with _NAV_SEM:                                                     # зэрэг ачаалалтыг NAV_CONC-оор хязгаарлана
+        for k in range(2):                                                   # TimeoutError бол 1 удаа дахин оролдоно
+            try:
+                await page.goto(URL, wait_until="load", timeout=NAV_TIMEOUT_MS)   # хуудсыг ачаална (урт хугацаатай)
+                break                                                        # амжилттай → гарна
+            except PWTimeout:                                                # хугацаа хэтэрсэн (дэд бүтэц, сайтын алдаа биш)
+                if k:                                                        # 2 дахь удаа ч бүтсэнгүй
+                    raise                                                    # ажилчинд дамжуулна
     return ctx, page                                                         # буцаана
 
 
@@ -4397,7 +4412,7 @@ def news_age_h(s):                                                             #
 
 
 def news_check():                                                              # 72-р шалгалт
-    """72. data/news.json: updated ≤ 6 ц (WARN), тохируулсан эхийн тал нь ч мэдээ өгөөгүй (WARN), iltodmedee (FAIL), гадаадын элчин сайдын яамны мэдээ албан гэж тооцогдсон (WARN) (R37-1, R37-4)."""
+    """72. data/news.json: updated ≤ 6 ц (WARN), тохируулсан эхийн тал нь ч мэдээ өгөөгүй (WARN), iltodmedee (FAIL), гадаадын элчин сайдын яамны мэдээ албан гэж тооцогдсон (WARN; `off: true` мэдээг алгасна), гарчиг нь зөвхөн сайтын нэр / < 3 үг (WARN) (R37-1, R37-4, R39-1)."""
     chk = "72.news"                                                            # шалгалтын нэр
     try:
         N = json.load(open(os.path.join(DATA_DIR, "news.json"), encoding="utf-8"))   # мэдээний файл
@@ -4435,7 +4450,10 @@ def news_check():                                                              #
     if bad:                                                                    # олдсон
         add("FAIL", chk, f"{len(bad)} мэдээнд iltodmedee (хуулбар сайт) байна: " + "; ".join(str(i.get("title"))[:60] for i in bad[:3]) + " — багийн дүрэм 3")   # FAIL
     emb = []                                                                   # гадаадын элчин сайдын яамны мэдээ
+    n_off = 0                                                                  # «off: true» (албан бус, тусад нь харуулсан) мэдээний тоо
     for i in items:                                                            # мэдээ бүр
+        if i.get("off") is True:                                               # албан бус гэж тэмдэглэсэн → аль хэдийн тусад нь
+            n_off += 1; continue                                               # тоолоод алгасна
         t = f"{i.get('title') or ''} {i.get('desc') or ''}"                    # гарчиг + тайлбар
         if EMBASSY_RE.search(t) and not MN_EMBASSY_RE.search(t):               # Монгол Улсынх биш элчин сайдын яам
             emb.append(f"«{str(i.get('title'))[:70]}» ({i.get('src') or i.get('dom')})")   # жишээ
@@ -4444,7 +4462,23 @@ def news_check():                                                              #
     if not bad:                                                                # iltodmedee алга
         ok.append(f"{len(items)} мэдээнд iltodmedee 0")                        # PASS тайлбар
     if not emb:                                                                # элчин сайдын яам алга
-        ok.append("гадаадын элчин сайдын яамны мэдээ 0")                       # PASS тайлбар
+        ok.append("гадаадын элчин сайдын яамны мэдээ албан гэж тооцогдсон 0" + (f" (off: {n_off} тусад нь)" if n_off else ""))   # PASS тайлбар
+    snames = {str(s.get("name") or s.get("n") or "").strip().lower() for s in S if isinstance(s, dict)} if isinstance(S, list) else set()   # тохируулсан эхийн нэрс
+    snames |= {str(i.get(k) or "").strip().lower() for i in items for k in ("src", "dom")}   # мэдээний эх, домэйн нэрс
+    snames.discard("")                                                         # хоосныг хасна
+    junk = []                                                                  # мэдээ биш гарчгууд (R39-1)
+    for i in items:                                                            # мэдээ бүр
+        if i.get("off") is True:                                               # албан бус / нуусан мэдээ → алгасна
+            continue                                                           # дараагийн мэдээ
+        raw = str(i.get("title") or "").strip()                                # түүхий гарчиг
+        head = re.sub(r"(?:^|\s+)[-–—]\s+[^-–—]+$", "", raw).strip()           # «Гарчиг - Эх» → «Гарчиг» («- Эх» → хоосон)
+        nw = len(re.findall(r"[0-9A-Za-zА-Яа-яЁёӨөҮү]+", head))               # үгийн тоо
+        if nw < 3 or head.lower() in snames:                                   # < 3 үг эсвэл зөвхөн сайтын/эхийн нэр
+            junk.append(f"«{raw[:60]}» ({i.get('src') or i.get('dom')})")      # жишээ
+    if junk:                                                                   # олдсон
+        add("WARN", chk, f"{len(junk)} мэдээний гарчиг нь мэдээ биш (« - Эх»-ийг хассаны дараа сайтын нэр эсвэл < 3 үг): " + "; ".join(junk[:4]) + " — news_fetch.py-д шүүх (R39-1)")   # WARN
+    else:                                                                      # бүгд жинхэнэ гарчиг
+        ok.append("сайтын нэр / < 3 үгтэй гарчиг 0")                           # PASS тайлбар
     if ok:                                                                     # PASS хэсэг
         add("PASS", chk, " · ".join(ok))                                       # нэг мөр PASS
 
@@ -4525,7 +4559,7 @@ MN_NUM_ABL = {1: "ээ", 2: "оо", 3: "аа", 4: "өө", 5: "аа", 6: "аа", 
 MN_NUM_FRONT = {1, 4, 9, 40, 90}                                               # нэг, дөрөв, ес, дөч, ер → -ний / -ийн (бусад нь -ны / -ын)
 MN_NUM_WORD = {1: "нэг", 2: "хоёр", 3: "гурав", 4: "дөрөв", 5: "тав", 6: "зургаа", 7: "долоо", 8: "найм", 9: "ес", 10: "арав", 20: "хорь", 30: "гуч", 40: "дөч", 50: "тавь", 60: "жар", 70: "дал", 80: "ная", 90: "ер", 100: "зуу", 1000: "мянга"}   # тайланд харуулах үг
 # 74: ⚑ ЗОХИЦУУЛАГЧИЙН ТУГ — False: буруу нөхцөл WARN (мөчлөг 39: бусад агент хэлбэрийг засаж байна); True: FAIL (дараагийн мөчлөгт солино)
-SUFFIX_FAIL = False                                                            # 74: True болговол «74.suffix» FAIL болно
+SUFFIX_FAIL = True                                                             # 74: мөчлөг 39 — сүүлийн «2023-оос» засагдаж байгаа тул FAIL горим
 if os.environ.get("SUFFIX_FAIL") == "1":                                       # 74: орчноор түр асаах (SUFFIX_FAIL=1)
     SUFFIX_FAIL = True                                                         # 74: FAIL горим
 MN_NUM_LONG = {6, 7, 100}                                                      # 74: урт эгшгээр төгсөх тоо (зургаа, долоо, зуу) → «-гаас/-гоос», «-гийн» ч зөв
@@ -4560,6 +4594,32 @@ def suf_ok(suf, abl, front, long_v=False):                                     #
     if core.endswith("с"):                                                     # гарах тийн ялгал
         return core[:2] == abl, f"-{abl}с"                                     # эгшиг таарах ёстой
     return ("и" in core) == front, ("-ний/-ийн" if front else "-ны/-ын")       # харьяалах: урд/хойд эгшиг
+
+
+FXP_CARD_RE = re.compile(r"12 сарын дараа\s*\n\s*≈?\s*([\d,]+)\s?₮\s*\n[^\n]*?өнөөдрийн\s+([\d,.]+)\s?₮[^\n%]*?([+−-]\d+(?:\.\d+)?)\s?%")   # 76: картын «12 сарын дараа / 3,838₮ / өнөөдрийн 3,629₮-өөс +5.7%»
+FXP_SUM_RE = re.compile(r"12 сарын дараа\s*≈?\s*([\d,]+)\s?₮\s*\(\s*өнөөдрийн\s+([\d,.]+)\s?₮[^)%\n]*?([+−-]\d+(?:\.\d+)?)\s?%")   # 76: «Ханш 12 сарын дараа ≈3,838₮ (өнөөдрийн 3,629₮-өөс +5.8%»
+
+
+def fxpct_check(store):                                                        # 76-р шалгалт
+    """76. Тойм: «🔮 Төгрөгийн ханшийн таамаг» картын 12 сарын % ба «🎯 Өнөөдрийн гол дүгнэлт»-ийн % (хоёулаа өнөөдрийн ханшаас) ≥ 0.1 пп зөрвөл FAIL (R39-2)."""
+    chk = "76.fxpct"                                                           # шалгалтын нэр
+    h = ((store.get("text") or {}).get("home") or "").replace("\u00a0", " ")   # Тойм табын текст
+    if not h:                                                                  # текст алга
+        add("WARN", chk, "Тойм табын текст цуглаагүй — шалгаж чадсангүй (R39-2)"); return   # WARN
+    i, j = h.find("Төгрөгийн ханшийн таамаг"), h.find("Өнөөдрийн гол дүгнэлт")   # 2 хэсгийн эхлэл
+    card = FXP_CARD_RE.search(h[i:i + 1500]) if i >= 0 else None               # картаас (эхний 1500 тэмдэгт)
+    summ = FXP_SUM_RE.search(h[j:j + 1500]) if j >= 0 else None                # Гол дүгнэлтээс
+    if not card or not summ:                                                   # аль нэг нь олдсонгүй
+        add("WARN", chk, f"12 сарын ханшийн % олдсонгүй (карт {'✓' if card else '✗'}, Гол дүгнэлт {'✓' if summ else '✗'}) — шошго өөрчлөгдсөн? (R39-2)"); return   # WARN
+    (cv, cb, cp), (sv, sb, sp) = [tuple(to_num(x) for x in m.groups()) for m in (card, summ)]   # (таамаг, суурь, %) хоёулангаас
+    calc = lambda v, b: (v / b - 1) * 100 if b else float("nan")               # харагдах тоогоор дахин бодно
+    desc = f"карт {cv:,.0f}₮ ÷ {cb:,.0f}₮ → «{cp:+.1f}%» (≈{calc(cv, cb):+.2f}%) ↔ Гол дүгнэлт {sv:,.0f}₮ ÷ {sb:,.0f}₮ → «{sp:+.1f}%» (≈{calc(sv, sb):+.2f}%)"   # тайлбар
+    if abs(cp - sp) >= 0.1 - 1e-9:                                             # ≥ 0.1 пп зөрүү
+        add("FAIL", chk, f"Тойм дээр ханшийн 12 сарын таамаг 2 янз: {desc} — хоёулаа «өнөөдрийн» ханшаас тул нэг бүхэлтгэл, нэг тоо байх ёстой (R39-2)")   # FAIL
+    elif abs(cb - sb) > 0.5 or abs(cv - sv) > 0.5:                             # % таарсан ч суурь / таамаг өөр
+        add("WARN", chk, f"% таарсан ч ханш өөр: {desc} (R39-2)")             # WARN
+    else:                                                                      # таарсан
+        add("PASS", chk, f"12 сарын ханшийн таамаг карт = Гол дүгнэлт: {desc} (R39-2)")   # PASS
 
 
 def suffix_check(store):                                                       # 74-р шалгалт
@@ -5081,7 +5141,7 @@ async def main():
         ]
         if "--no-visual" not in ARGS:                                        # 18: зургийн регресс (суурь байвал)
             jobs.append(worker_visual(browser, tabs, store))
-        rs = await asyncio.gather(*[asyncio.wait_for(j, 100) for j in jobs], return_exceptions=True)  # бүгдийг зэрэг
+        rs = await asyncio.gather(*[asyncio.wait_for(j, WORKER_BUDGET_S) for j in jobs], return_exceptions=True)  # бүгдийг зэрэг
         try:                                                                 # 61 (+62): бусад ажилчны дараа дангаар (зэрэг ачааллаас зайлсхийнэ)
             await asyncio.wait_for(worker_spark(browser, tabs, store), 60)   # Үнэ/Байр табын sparkline, Үнэ табын текст
         except Exception as e:                                               # хугацаа хэтэрсэн → 61-д WARN
@@ -5172,6 +5232,7 @@ async def main():
     loanser_check(store)                                                     # 73-р шалгалт: зээлийн хүүгийн карт нэг сар, нэг цуваа
     subsnote_check(store)                                                    # 75-р шалгалт: Зарлага ↔ Татаас «Төрийн өмчит» зөрүүний тайлбар
     suffix_check(store)                                                      # 74-р шалгалт: ₮ ба тоо/огнооны араас нөхцөлийн эгшиг зохицол
+    fxpct_check(store)                                                       # 76-р шалгалт: Тойм картын 12 сарын ханшийн % = Гол дүгнэлтийн %
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

@@ -46,8 +46,8 @@
 "err": null,
 "url": null,
 "last_ok": "2026-12-29T16:54+08:00",
-"last_item": "2026-12-21T07:18+08:00",
-"kept": 2
+"last_item": null,
+"kept": 0
 },
 {
 "n": "ҮСХ",
@@ -206,7 +206,9 @@
 "dom": "parliament.mn",
 "date": "2026-12-21T07:18+08:00",
 "areas": [],
-"desc": ""
+"desc": "",
+"off": true,
+"off_why": "Гарчиггүй — зөвхөн сайтын нэр (Google News-ийн хоосон мөр)"
 },
 {
 "id": "a29a177584ff",
@@ -216,7 +218,9 @@
 "dom": "parliament.mn",
 "date": "2026-12-20T20:35+08:00",
 "areas": [],
-"desc": ""
+"desc": "",
+"off": true,
+"off_why": "Гарчиггүй — зөвхөн сайтын нэр (Google News-ийн хоосон мөр)"
 },
 {
 "id": "f73ad712c626",
