@@ -4431,13 +4431,18 @@ def news_check():                                                              #
     srcs = sorted({str(i.get("src") or i.get("source") or i.get("dom") or "") for i in items} - {""})   # мэдээ өгсөн эхүүд (items-ээс)
     if isinstance(S, list) and S and all(isinstance(s, dict) for s in S):      # [{name,n,ok}] / [{n,dom,count}] хэлбэр
         def got(s):                                                            # энэ эх мэдээ өгсөн эсэх
+            if "delivered" in s:                                               # шинэ хэлбэр: энэ ажиллагаанд мэдээ хүргэсэн туг (R39-1)
+                return bool(s.get("delivered"))                                # түүнийг шууд ашиглана
+            if isinstance(s.get("n_ok"), (int, float)):                        # шинэ хэлбэр: шүүлтүүр давсан мэдээний тоо
+                return s["n_ok"] > 0                                           # 0-ээс их бол мэдээ өгсөн
             c = s.get("count", s.get("n") if isinstance(s.get("n"), (int, float)) else None)   # мэдээний тоо
             return bool(s.get("ok")) if c is None and "ok" in s else bool(c) and (s.get("ok", True) is not False)   # ok туг эсвэл тоо > 0
         nm = lambda s: str(s.get("name") or (s.get("n") if isinstance(s.get("n"), str) else "") or s.get("dom") or "?")   # эхийн нэр
         tot, dead = len(S), [nm(s) for s in S if not got(s)]                   # нийт, мэдээ өгөөгүй эхүүд
         live = tot - len(dead)                                                 # мэдээ өгсөн эхийн тоо
     elif isinstance(S, (int, float)) and S > 0:                                # зөвхөн тоо (хуучин хэлбэр)
-        tot, live, dead = int(S), len(srcs), []                                # items-ээс тоолно
+        dv = N.get("sources_delivered")                                        # мэдээ хүргэсэн эхийн тоо (шинэ талбар)
+        tot, live, dead = int(S), (int(dv) if isinstance(dv, (int, float)) else len(srcs)), []   # байвал түүгээр, үгүй бол items-ээс тоолно
     else:                                                                      # талбар алга
         tot = None                                                             # тохируулсан тоо мэдэгдэхгүй
     if tot is None:                                                            # эхийн тоо алга
@@ -4620,6 +4625,116 @@ def fxpct_check(store):                                                        #
         add("WARN", chk, f"% таарсан ч ханш өөр: {desc} (R39-2)")             # WARN
     else:                                                                      # таарсан
         add("PASS", chk, f"12 сарын ханшийн таамаг карт = Гол дүгнэлт: {desc} (R39-2)")   # PASS
+
+
+SPOT_DATE_RE = re.compile(r"(?<!\d)(20\d\d)[-./](\d\d)[-./](\d\d)(?!\d)")       # 77: «2026-12-29», «2026.12.29» огноо
+SPOT_OK_RE = re.compile(r"байдлаар|хүчинтэй")                                   # 77: огноог үгээр тайлбарласан («… байдлаар», «… хүчинтэй»)
+
+
+def spotdate_check(store, A=None):                                             # 77-р шалгалт (A — тестэд analysis.json-ийг орлуулна)
+    """77. Албан ханш (fx_spot.usd, ж. «3,629₮») огноотой зэрэгцэн гарах газар бүрт тэр огноо = fx_spot.valid_from (тогтоосон өдөр), эсвэл «… байдлаар»/«хүчинтэй» гэж үгтэй. Өөр нүцгэн огноотой табуудыг WARN (R39-3)."""
+    chk = "77.spotdate"                                                        # шалгалтын нэр
+    if A is None:                                                              # тест биш бол
+        A, err = r36_load()                                                    # analysis.json
+        if A is None:                                                          # уншиж чадсангүй
+            add("WARN", chk, f"analysis.json уншсангүй: {err}"); return        # WARN
+    S = A.get("fx_spot") or {}                                                 # албан ханшийн өгөгдөл
+    usd, vf = S.get("usd"), str(S.get("valid_from") or "")                     # ханш, тогтоосон өдөр
+    if not usd or not vf:                                                      # талбар алга
+        add("WARN", chk, "analysis.json fx_spot.usd / valid_from алга — шалгаж чадсангүй (R39-3)"); return   # WARN
+    ip = f"{int(float(usd)):,}"                                                # бүхэл хэсэг «3,629»
+    rate_re = re.compile(r"(?<![\d,.])" + re.escape(ip) + r"(?:[.,]\d{1,2})?(?![\d,])")   # «3,629», «3,629.48», «3,629.5»
+    T, X = store.get("text", {}), store.get("devx", {})                        # pane текст, popup / далд текст
+    if not T:                                                                  # текст цуглаагүй
+        add("WARN", chk, "хуудасны текст цуглаагүй — шалгаж чадсангүй (R39-3)"); return   # WARN
+    bad, n_ok, n_all = {}, 0, 0                                                # pane → олдвор, зөв тоо, нийт
+    for p, t in T.items():                                                     # pane бүр
+        if p in CODE_PANES:                                                    # код/баримт табыг алгасна
+            continue                                                           # алгасна
+        x = X.get(p) or {}                                                     # popup, далд текст
+        body = "\n".join([t] + list(x.get("why", [])) + [x.get("all", "")]).replace("\u00a0", " ")   # харагдах + popup + хаалттай хичээл
+        seen = set()                                                           # давхардлыг хасна (innerText ба textContent)
+        for m in rate_re.finditer(body):                                       # ханш гарсан газар бүр
+            a = body[m.end():m.end() + 50].split("\n\n")[0]                    # араас 50 тэмдэгт (хоосон мөр хүртэл)
+            b = body[max(0, m.start() - 30):m.start()].split("\n")[-1]         # өмнөөс 30 тэмдэгт (нэг мөрөнд)
+            for seg, off in ((a, m.end()), (b, m.start() - len(b))):           # араас, өмнөөс
+                for d in SPOT_DATE_RE.finditer(seg):                           # огноо бүр
+                    tail = body[off + d.end():off + d.end() + 40]              # огнооны араас 40 тэмдэгт
+                    if re.match(r"\s*\d{1,2}:\d\d", tail):                     # «2026-12-29 17:27» — шалгасан цаг, ханшийн огноо биш
+                        continue                                               # алгасна
+                    ds = "-".join(d.groups())                                  # «2026-12-29» хэлбэрт
+                    n_all += 1                                                 # тоолно
+                    if ds == vf or SPOT_OK_RE.search(tail):                    # тогтоосон өдөр эсвэл үгээр тайлбарласан
+                        n_ok += 1; continue                                    # зөв
+                    ctx = re.sub(r"\s+", " ", body[max(0, m.start() - 20):m.end() + 30]).strip()   # харуулах хэсэг
+                    key = (ds, re.sub(r"\W+", "", body[max(0, m.start() - 40):m.start()])[-12:])   # давхардлын түлхүүр (огноо + ханшийн өмнөх үгс; innerText/textContent зайн ялгааг үл тооно)
+                    if key not in seen:                                        # шинэ олдвор
+                        seen.add(key); bad.setdefault(p, []).append(f"«{ctx}»")   # хадгална
+    if bad:                                                                    # өөр нүцгэн огноо олдсон
+        add("WARN", chk, f"албан ханш {ip}₮ (тогтоосон {vf}) өөр огноотой: " + "; ".join(f"{p}: {', '.join(v[:3])}" for p, v in bad.items()) + f" — {vf}-нд тогтоосон гэж, эсвэл «… байдлаар»/«хүчинтэй» гэж бич (R39-3)")   # WARN
+    elif n_all:                                                                # бүгд зөв
+        add("PASS", chk, f"албан ханш {ip}₮-ийн хажуудах {n_all} огноо бүгд {vf} эсвэл «байдлаар»/«хүчинтэй» үгтэй (R39-3)")   # PASS
+    else:                                                                      # огноотой ханш олдсонгүй
+        add("WARN", chk, f"хуудсанд {ip}₮ ханш огноотой зэрэгцэн олдсонгүй — шошго өөрчлөгдсөн? (R39-3)")   # WARN
+
+
+LOANSRC_JS = """()=>{const b=document.querySelector('#dr-body'); return b?(b.innerText||''):''}"""   # 78: задаргааны цонхны текст
+
+
+async def worker_loansrc(browser, tabs, store):                                # 78: Тойм «🏦 Мөнгө, санхүү» → «💳 Банкны зээл» задаргаа
+    """78. pane-home → #emap «Мөнгө» хавтан → drill-ийн «Банкны зээл» мөр (текст) → дарж дэд түвшний текстийг store['loansrc']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "home"), None)                    # home табын бүлэг
+        if not await goto_tab(page, "home", g):                                # таб нээгдсэнгүй
+            store["loansrc_err"] = "pane-home нээгдсэнгүй"; return             # дараа нь WARN
+        ok = await page.evaluate("""()=>{const t=[...document.querySelectorAll('#emap [data-dt]')].find(e=>/Мөнгө/.test(e.innerText||''));
+            if(!t) return false; t.click(); return true}""")                  # «Мөнгө, санхүү» хавтанг дарна
+        if not ok:                                                             # хавтан алга
+            store["loansrc_err"] = "#emap-д «Мөнгө» хавтан олдсонгүй"; return  # дараа нь WARN
+        await page.wait_for_timeout(400)                                       # drill зурагдахыг хүлээнэ
+        row = await page.evaluate("""()=>{const r=[...document.querySelectorAll('#dr-body .dr-row')].find(e=>/Банкны зээл/.test(e.innerText||''));
+            if(!r) return null; const t=r.innerText||''; if(r.classList.contains('go')&&!/хэсэг рүү очих/.test(t)) r.click(); return t}""")   # мөрийн текст, дэд түвшинтэй бол дарна
+        if row is None:                                                        # мөр алга
+            store["loansrc_err"] = "drill-д «Банкны зээл» мөр олдсонгүй"; return   # дараа нь WARN
+        await page.wait_for_timeout(400)                                       # дэд түвшин зурагдахыг хүлээнэ
+        sub = await asyncio.wait_for(page.evaluate(LOANSRC_JS), 5)             # дэд түвшний текст
+        store["loansrc"] = {"row": row, "sub": sub if "Банкны зээл" in sub else ""}   # хадгална (дэд түвшин нээгдээгүй бол хоосон)
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["loansrc_err"] = f"{type(e).__name__}: {str(e)[:100]}"           # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def loansrc_check(store, A=None):                                              # 78-р шалгалт (A — тестэд analysis.json-ийг орлуулна)
+    """78. finance.loans.nso_total_bn ба total_bn > 0.5% зөрвөл Тойм «Банкны зээл» мөр/задаргаанд огноо (period) ба «ҮСХ» тайлбар байх; алга бол WARN (R39-4)."""
+    chk = "78.loansrc"                                                         # шалгалтын нэр
+    if A is None:                                                              # тест биш бол
+        A, err = r36_load()                                                    # analysis.json
+        if A is None:                                                          # уншиж чадсангүй
+            add("WARN", chk, f"analysis.json уншсангүй: {err}"); return        # WARN
+    L = (A.get("finance") or {}).get("loans") or {}                            # зээлийн өгөгдөл
+    mb, nso, per = L.get("total_bn"), L.get("nso_total_bn"), str(L.get("period") or "")   # Монголбанк, ҮСХ, сар
+    if not mb or not nso:                                                      # аль нэг нь алга
+        add("PASS" if mb else "WARN", chk, f"finance.loans: total_bn {mb}, nso_total_bn {nso} — 2 эхийн харьцуулалт алга (R39-4)"); return   # харьцуулах зүйлгүй
+    gap = abs(float(nso) - float(mb)) / float(mb) * 100                        # зөрүү, %
+    desc = f"Монголбанк {float(mb):,.0f} ↔ ҮСХ {float(nso):,.0f} тэрбум ₮ ({per}, зөрүү {gap:.2f}%)"   # тайлбар
+    if gap <= 0.5:                                                             # бага зөрүү
+        add("PASS", chk, f"{desc} ≤ 0.5% — тайлбар шаардлагагүй (R39-4)"); return   # PASS
+    if store.get("loansrc_err") or not store.get("loansrc"):                   # ажилчин алдсан
+        add("WARN", chk, f"{desc}; Тойм задаргааг уншсангүй: {store.get('loansrc_err') or 'өгөгдөл алга'} (R39-4)"); return   # WARN
+    D = store["loansrc"]                                                       # мөр, дэд түвшний текст
+    txt = (D.get("row", "") + "\n" + D.get("sub", "")).replace("\u00a0", " ")  # нэгтгэсэн текст
+    m = re.match(r"^(\d{4})-(\d{2})", per)                                     # он, сар
+    pats = [re.escape(per)] + ([f"{m.group(1)} оны {int(m.group(2))}", f"{int(m.group(2))}-р сар"] if m else [])   # «2026-11», «2026 оны 11», «11-р сар»
+    has_date = bool(per) and any(re.search(x, txt) for x in pats)              # огноо харагдсан эсэх
+    has_nso = "ҮСХ" in txt                                                     # ҮСХ-ны тайлбар байгаа эсэх
+    miss = ([] if has_date else [f"огноо «{per}»"]) + ([] if has_nso else ["«ҮСХ»-ны тоотой ялгааны тайлбар"])   # дутуу зүйлс
+    rw = re.sub(r"\s+", " ", D.get("row", "")).strip()[:80]                   # мөрийн текст (тайланд)
+    if miss:                                                                   # дутуу
+        add("WARN", chk, f"{desc}; Тойм «💳 Банкны зээл» мөр/задаргаанд {', '.join(miss)} алга (мөр: «{rw}») — Судлаачийн ҮСХ-ны тоотой зөрөхийг тайлбарла (R39-4)")   # WARN
+    else:                                                                      # бүгд байна
+        add("PASS", chk, f"{desc}; Тойм «Банкны зээл» задаргаанд огноо ба «ҮСХ» тайлбартай (R39-4)")   # PASS
 
 
 def suffix_check(store):                                                       # 74-р шалгалт
@@ -5135,6 +5250,7 @@ async def main():
             worker_evsrc(browser, tabs, store),                              # 57: үйл явдлын мөр эх сурвалжтай эсэх
             worker_exprate(browser, tabs, store),                            # 58: «хүлээгдэх N%» табуудад нэг утга, «өсгөвөл» хувилбар
             worker_pmbond(browser, tabs, store),                             # 59 + 60: Ерөнхий сайдын тэнцлийн тэмдэг, бондын шошго
+            worker_loansrc(browser, tabs, store),                            # 78: Тойм «Банкны зээл» задаргааны огноо, ҮСХ тайлбар
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -5233,6 +5349,8 @@ async def main():
     subsnote_check(store)                                                    # 75-р шалгалт: Зарлага ↔ Татаас «Төрийн өмчит» зөрүүний тайлбар
     suffix_check(store)                                                      # 74-р шалгалт: ₮ ба тоо/огнооны араас нөхцөлийн эгшиг зохицол
     fxpct_check(store)                                                       # 76-р шалгалт: Тойм картын 12 сарын ханшийн % = Гол дүгнэлтийн %
+    spotdate_check(store)                                                    # 77-р шалгалт: албан ханшийн хажуудах огноо = тогтоосон өдөр
+    loansrc_check(store)                                                     # 78-р шалгалт: 2 эхийн зээлийн дүн зөрвөл Тоймд огноо, ҮСХ тайлбар
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

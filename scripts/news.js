@@ -33,6 +33,7 @@
   const sNm = s => String(s?.name ?? (typeof s?.n === "string" ? s.n : "") ?? "");   // R37-1: эхийн нэр — шинэ схем {name}, хуучин {n: "нэр"}
   const sCnt = s => typeof s?.n === "number" ? s.n : typeof s?.count === "number" ? s.count : null;   // R37-1: эхээс ирсэн мэдээний тоо — шинэ {n: тоо}, хуучин {count}
   const sOk = s => typeof s?.ok === "boolean" ? s.ok : (sCnt(s) ?? 0) > 0;   // R37-1: энэ удаа мэдээ ирүүлсэн эсэх (ok алга бол тоо > 0)
+  const sDel = s => typeof s?.delivered === "boolean" ? s.delivered : typeof s?.n_ok === "number" ? s.n_ok > 0 : sOk(s);   // R39-1: албан мэдээ ирүүлсэн эсэх (delivered → n_ok → хуучин ok)
   const hm = iso => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const t = String(iso).slice(11, 16), td = new Date().toDateString() === d.toDateString(); return td ? t : `${String(iso).slice(0, 10)} ${t}`; };   // R37-1: «HH:MM», өнөөдөр биш бол огноотой
   function head() {                                                           // R37-1: толгойн мөрийг өгөгдлөөс (тогтмол «2 цаг тутам / 7 эх» гэж бичихгүй)
     const S = Array.isArray(D?.sources) ? D.sources.filter(s => sNm(s)) : [];   // эхийн жагсаалт (нэргүйг хасна)
@@ -40,9 +41,13 @@
     const when = t ? ` · сүүлд шинэчилсэн ${E(t)}` : "";                      // огноо алга бол бичихгүй
     let txt, miss = "";                                                       // үндсэн өгүүлбэр ба уншигдаагүй эхийн мөр
     if (S.length) {                                                           // news.json-д эхийн төлөв байвал
-      const ok = S.filter(sOk), bad = S.filter(s => !sOk(s));                 // мэдээ ирүүлсэн / ирүүлээгүй эхүүд
-      txt = `${S.length} эх сурвалжаас ${ok.length} нь мэдээ ирүүлсэн${when}.`;   // хэд нь ажилласныг шударгаар
+      const del = S.filter(sDel), bad = S.filter(s => !sOk(s));               // R39-1: албан мэдээ ирүүлсэн / уншигдаагүй эхүүд
+      const EN = Array.isArray(D?.sources_empty) ? new Set(D.sources_empty.map(String)) : null;   // R39-1: холбогдсон ч мэдээгүй эхийн нэрс (news.json)
+      const emp = S.filter(s => sOk(s) && !sDel(s) || EN?.has(sNm(s)) && !bad.includes(s));   // R39-1: уншигдсан ч албан мэдээ ирүүлээгүй
+      const nDel = typeof D?.sources_delivered === "number" ? D.sources_delivered : del.length;   // R39-1: тоо — sources_delivered, алга бол тоолно
+      txt = `${S.length} эх сурвалжаас ${nDel} нь мэдээ ирүүлсэн${when}.`;   // хэд нь ажилласныг шударгаар
       if (bad.length) miss = `<p class="fnote">⚠ Энэ удаа уншигдаагүй: ${bad.map(s => E(sNm(s))).join(", ")} — эдгээрийн мэдээ доор дутуу байж болно.</p>`;   // тусдаа мөр (товчлогдож нуугдахгүй)
+      if (emp.length) miss += `<p class="fnote">ⓘ Холбогдсон ч энэ удаа албан мэдээ ирүүлээгүй: ${emp.map(s => E(sNm(s))).join(", ")}.</p>`;   // R39-1: уншигдсан ч хоосон эхүүд
     } else {                                                                  // эхийн төлөв алга бол мэдээнээс тоолно
       const n = new Set((D?.items || []).map(x => x.src).filter(Boolean)).size;   // мэдээнд гарсан ялгаатай эхийн тоо
       txt = `${n} эх сурвалжийн мэдээ${when}.`;

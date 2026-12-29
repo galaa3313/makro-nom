@@ -95,9 +95,11 @@ if _past:
         SPOT_FROM = _d                                                # ижил ханштай өдөр
 FC_LEVEL = round(BASE * (1 + FC / 100), 1)                            # R18-1: 12 сарын төв таамгийн түвшин (₮), 2 суурьт ижил
 FC_SPOT = round((BASE * (1 + FC / 100) / SPOT - 1) * 100, 2)          # 12 сарын таамаг — өнөөдрийн ханшаас хэдэн %
-_vnote = f"Монголбанкны албан ханш, {SPOT_DATE}-нд хүчинтэй"         # R18-1: ханшийн хүчинтэй өдрийн тайлбар
+SPOT_SET = SPOT_FROM or SPOT_DATE                                     # R39-3: ханшийг тогтоосон өдөр (valid_from), байхгүй бол хүчинтэй өдөр
+SPOT_SET_TXT = f"{SPOT_SET}-нд тогтоосон"                             # R39-3: текст бүрт ижил «2026-12-28-нд тогтоосон» хэлбэр
+_vnote = f"Монголбанкны албан ханш, {SPOT_SET_TXT}"                   # R39-3: тогтоосон өдрийг үгээр
 if SPOT_FROM and SPOT_FROM != SPOT_DATE:
-    _vnote += f"; {mn_d(SPOT_FROM, 'abl')} хойш өөрчлөгдөөгүй"               # ижил ханш хэд хоног үргэлжилсэн
+    _vnote += f"; шинэ ханш гартал хүчинтэй ({mn_d(SPOT_DATE)} байдлаар өөрчлөгдөөгүй)"   # R39-3: хүчинтэй өдөр нь тогтоосон өдрөөс өөр бол тайлбарлана
     if datetime.fromisoformat(SPOT_FROM).weekday() == 4:
         _vnote += " (Баасан гаригийн ханш амралтын өдрүүдэд үйлчилнэ)"  # Баасан бол амралтын өдрийн тайлбар
 OUT = {"updated": datetime.now(UB).isoformat(timespec="minutes"), "fx_fc_pct": FC,
@@ -105,6 +107,7 @@ OUT = {"updated": datetime.now(UB).isoformat(timespec="minutes"), "fx_fc_pct": F
        "fx_spot": {"usd": SPOT, "date": SPOT_DATE, "base": BASE, "base_period": model.get("as_of"), "fc_pct_base": FC, "fc_pct_spot": FC_SPOT,
                    "fc_level": FC_LEVEL,                              # R18-1: төв таамаг ₮ (usd×(1+fc_pct_spot%) ≈ base×(1+fc_pct_base%))
                    "valid_from": SPOT_FROM,                           # R18-1: энэ ханш хүчинтэй болсон эхний өдөр
+                   "set_txt": SPOT_SET_TXT,                           # R39-3: «2026-12-28-нд тогтоосон» — дэлгэцэнд харуулах огнооны хэлбэр
                    "valid_note": _vnote}}                             # R18-1: уншигчид харуулах тайлбар
 # R31-4: ханшийн 1 жилийн таамгийн НЭГ каноник блок — Сурах, Тооцоолуур, Ханш таб бүгд үүнийг уншина (2 суурийг нэрээр нь ялгана)
 _fl, _fh = model.get("low_usd"), model.get("high_usd")                # ±1 алдааны хүрээ ₮ (model.py, суурь сарын дунджаас)
@@ -116,15 +119,16 @@ OUT["fx_fc"] = {"horizon": model.get("horizon"),                      # таам
                 "base_rate": BASE, "base_period": _bp,                # суурь = суурь сарын дундаж албан ханш
                 "pct_from_base": round(FC, 2),                        # суурь сарын дунджаас өсөлт %
                 "spot_rate": SPOT, "spot_date": SPOT_DATE,            # өнөөдрийн албан ханш ба огноо
+                "spot_set_date": SPOT_SET, "spot_set_txt": SPOT_SET_TXT,   # R39-3: ханшийг тогтоосон өдөр ба үгээр бичсэн хэлбэр
                 "pct_from_spot": FC_SPOT,                             # өнөөдрийн ханшаас өсөлт % (уншигчид үндсэн тоо)
                 "rmse_pct": RMSE,                                     # түүхэн алдаа %
                 "lo": _fl, "hi": _fh, "lo2": _fl2, "hi2": _fh2,       # ±1 ба ±2 алдааны хүрээ ₮
                 "lo_pct_spot": round((_fl / SPOT - 1) * 100, 1) if _fl else None,   # доод хил өнөөдрийн ханшаас %
                 "hi_pct_spot": round((_fh / SPOT - 1) * 100, 1) if _fh else None,   # дээд хил өнөөдрийн ханшаас %
-                "label_main": (f"Ханшийн 1 жилийн таамаг: {FC_SPOT:+.1f}% — өнөөдрийн {SPOT:,.0f}₮ ({SPOT_DATE})-өөс {FC_LEVEL:,.0f}₮ ({model.get('horizon')}) хүртэл; "   # үндсэн шошго
+                "label_main": (f"Ханшийн 1 жилийн таамаг: {FC_SPOT:+.1f}% — {SPOT_SET_TXT} өнөөдрийн албан ханш {SPOT:,.0f}₮-{mn_sfx(f'{SPOT:,.0f}', 'abl')} {FC_LEVEL:,.0f}₮ ({model.get('horizon')}) хүртэл; "   # үндсэн шошго
                                f"{_bp} сарын дундаж {BASE:,.0f}₮-өөс бодвол {FC:+.1f}%"),
                 "label_base": f"{_bp} сарын дундаж ханш ({BASE:,.0f}₮)-өөс {FC:+.1f}%",   # суурь сарын шошго
-                "label_spot": f"өнөөдрийн албан ханш ({SPOT:,.0f}₮, {SPOT_DATE})-өөс {FC_SPOT:+.1f}%",   # өнөөдрийн шошго
+                "label_spot": f"{SPOT_SET_TXT} өнөөдрийн албан ханш {SPOT:,.0f}₮-{mn_sfx(f'{SPOT:,.0f}', 'abl')} {FC_SPOT:+.1f}%",   # R39-3: өнөөдрийн шошго, тогтоосон өдрөөр
                 "formula_level": f"{BASE:,.0f} × (1 + {FC:.2f} ÷ 100) = {FC_LEVEL:,.0f}₮ ≈ {SPOT:,.0f} × (1 + {FC_SPOT:.2f} ÷ 100)",   # төв таамгийн томьёо (2 суурь)
                 "formula_band": (f"Хүрээ = {_bp} сарын дундаж ханш {BASE:,.0f}₮ × (1 + ({FC:.2f} ± {RMSE:.2f}) ÷ 100) ≈ {_fl:,}–{_fh:,}₮ (±1 алдаа, ≈68%; model.json-ийн бүхэлтгээгүй тоогоор)"   # хүрээний томьёо — суурь нь 11-р сарын дундаж (өнөөдрийн ханш биш)
                                  if _fl and _fh else None),
@@ -633,7 +637,7 @@ if dz is not None and "fuel" in OUT:
     #   өртөг ₮/л (НӨАТ-тай) = (хилийн үнэ × ханш ÷ 1,190 + 455 + 20) × 1.1
     #   даах хилийн үнэ $/т = (жижиглэн ÷ 1.1 − 455 − 20) × 1,190 ÷ ханш
     be_fx = SPOT                                                      # R20-3: өнөөдрийн албан ханш (хүснэгтийн «Одоо*»-той ижил)
-    be_fx_label = f"Монголбанкны {mn_d(SPOT_DATE)} албан ханш {be_fx:,.2f}₮"   # R20-3: картад харуулах ханшийн шошго
+    be_fx_label = f"Монголбанкны {SPOT_SET_TXT} албан ханш {be_fx:,.2f}₮"   # R39-3: картын ханшийн шошго, тогтоосон өдрөөр
     be_border = (now / 1.1 - FG_C - FG_TAX) * L_T / be_fx            # R20-3: одоогийн үнэ даах хилийн үнэ (хүснэгтийн зардлаар)
     _imp = border_known["last"] * be_fx / L_T                        # R20-3: импортын өртөг ₮/л (сүүлийн хилийн үнэ × ханш ÷ 1,190)
     _cost = (_imp + FG_C + FG_TAX) * 1.1                              # R20-3: бүрэн өртөг ₮/л, НӨАТ-тай (ашиггүй)
@@ -664,7 +668,7 @@ if dz is not None and "fuel" in OUT:
                      "gap_now": round(_cost - now),                               # R22-2: өртөг − одоогийн жижиглэн, ₮/л (+ бол өртгөөс доогуур зарж байна; site_check 33 тоо шаардана)
                      "gap_now_pct": round((_cost / now - 1) * 100, 1),            # R22-2: зөрүү ÷ одоогийн үнэ, % (өртөг одоогийн үнээс хэдэн % өндөр)
                      "gap_now_pct_of_cost": round((1 - now / _cost) * 100, 1),    # R22-2: жижиглэн өртгөөсөө хэдэн % доогуур
-                     "basis_note": (f"Өртөг ≈{_cost:,.0f}₮/л ба даах хилийн үнэ {be_border:,.0f} $/т: өнөөдрийн ханш {be_fx:,.0f}₮ ({SPOT_DATE}), "   # R22-2: аль тоо ямар суурьтайг нэг мөрөнд
+                     "basis_note": (f"Өртөг ≈{_cost:,.0f}₮/л ба даах хилийн үнэ {be_border:,.0f} $/т: өнөөдрийн ханш {be_fx:,.0f}₮ ({SPOT_SET_TXT}), "   # R22-2: аль тоо ямар суурьтайг нэг мөрөнд
                                     f"{mn_d(border_known['last_t'])} хилийн үнэ {border_known['last']:,} $/т, дотоод зардал {FG_C}₮ + замын татвар {FG_TAX}₮, НӨАТ 10%. "
                                     f"Хувилбарууд: 12 сарын таамаг ханш {fx_fc:,.0f}₮-өөр, мөн {FG_C}₮ + {FG_TAX}₮ зардалтай; "   # R22-2: хувилбарын суурь
                                     f"тиймээс «хилийн үнэ одоогийнхоороо» хувилбар өртгөөс ялгарах шалтгаан нь зөвхөн ханшийн таамаг."),
@@ -983,7 +987,7 @@ sector("🏠", "Өрх гэр бүл", f"Инфляц {pi:.1f}% → {cpi_fc:.1f}
         + (f"⚠ Одоогийн үнэ өртгөөс ≈{F['gap_vat']:,}₮/л доогуур (өртөг ≈{F['cost_vat']:,}₮, НӨАТ-тай) — энэ нь тооцоонд ороогүй." if F.get("gap_vat", 0) > 0 else ""))(F['scenarios'][0], F['scenarios'][1]), "anhaar"),   # R36-6: загварт ороогүй хүчин зүйл
 ])
 sector("🛒", "Жижиглэн худалдаа, хүнсний дэлгүүр", f"Импортын бараа ханшаас {fl} сар хүртэл хоцорч үнэ нэмэгдэнэ → эрт худалдан авалт маржин хамгаална.", [
-    it(f"Импортын гурил, будаа, тосны нөөцийг 2–3 сараар нэмэгдүүл", f"Одооноос үе шаттай (ханш {SPOT:,.0f}₮, {SPOT_DATE})",   # R36-5: аль хэдийн хүрсэн босгын оронд өнөөдрийн ханш
+    it(f"Импортын гурил, будаа, тосны нөөцийг 2–3 сараар нэмэгдүүл", f"Одооноос үе шаттай (ханш {SPOT:,.0f}₮, {SPOT_SET_TXT})",   # R36-5: аль хэдийн хүрсэн босгын оронд өнөөдрийн ханш
        f"Ханш өнөөдөр {SPOT:,.0f}₮; 12 сард {_thr36['x']:,}₮ давах магадлал {_thr36['p_above']:.0f}%. "   # R36-5: өнөөдрөөс ≥3% дээших босго (магадлалын хүснэгтээс)
        f"Ханш 10% сулрахад гурил ≈{G['Flour, first grade']['beta'] * 10:.0f}% {fl} сарын дараа өснө. Одоо авсан бараа = дараа нь хямд өртөг. {FLOUR_SPLIT}", "hiih"),   # R29-3: гурилын таамгийн задаргаа
     it("Үнээ огцом биш, сар бүр бага багаар нэмэгдүүл", "Сар бүр",
@@ -1102,6 +1106,7 @@ if dm:
                       # QA: тэнцэх ханш = өнөөдрийн ханш × (1 + тэнцэх %); магадлал = P(12 сарын дараах ханш > тэнцэх ханш), төв = BASE × (1 + FC)
                       "spot": SPOT, "fc_spot": FC_SPOT,
                       "spot_date": SPOT_DATE,                                    # R12-5: «өнөөдрийн» ханшийн огноо (Монголбанк, macro.json)
+                      "spot_set_txt": SPOT_SET_TXT,                              # R39-3: «…-нд тогтоосон» хэлбэр (дэлгэцэнд)
                       "breakeven_usd": round(SPOT * (1 + mnt12 / 100) / (1 + f12 / 100)),
                       "p_fx_wins": round(100 * (1 - Phi((math.log(SPOT * (1 + mnt12 / 100) / (1 + f12 / 100)) - math.log(BASE * (1 + FC / 100))) / (RMSE / 100))), 0)}
 # 10.2 Зээлийн хүү (шинээр олгосон)
@@ -1187,7 +1192,26 @@ if T_all and T_all.get("c"):                                           # P2-17: 
     FIN["loans"]["indiv_nso_src"] = f"ҮСХ · DT_NSO_0700_002V2 (банкны зээлийн үлдэгдэл, ангиллаар) · {FIN['loans']['by_borrower'].get('period')}"   # R15-4: ҮСХ-ны утгын эх хүснэгт, сар
     FIN["loans"]["indiv_bn"] = FIN["loans"]["indiv_mb_bn"]               # R15-4: дүгнэлтийн «иргэд»-ийг нийт 50,846-тай нэг эх (Монголбанк)-оос авна → хавтан, drill-тэй нэг тоо
     FIN["loans"]["indiv_src"] = f"Монголбанк · stat.mongolbank.mn · тайлан 103 (иргэдийн зээлийн үлдэгдэл) · {(load_ex('mb_loans_indiv') or {}).get('times', [None])[-1]}"   # R15-4: indiv_bn-ийн эх хүснэгт, сар
-FIN["loan_tree"] = {"period": (load_ex("mb_loans_out") or {}).get("times", [None])[-1], "tree": T_all, "mortgage": T_mor}
+# R39-4: ҮСХ-ны нийт зээл (Өгөгдөл судлаачийн loans_class.json) ба Монголбанкны нийт (Тойм) — 2 тоог нэг газарт тайлбартай
+_bb = FIN["loans"].get("by_borrower") or {}                           # ҮСХ DT_NSO_0700_002V2, зээлдэгчээр (тэрбум ₮)
+if _bb.get("Total") is not None and tot:
+    FIN["loans"]["nso_total_bn"] = round(_bb["Total"])                # ҮСХ-ны нийт зээлийн үлдэгдэл, тэрбум ₮
+    FIN["loans"]["nso_period"] = _bb.get("period")                    # ҮСХ-ны утгын сар
+    FIN["loans"]["nso_src"] = "ҮСХ · DT_NSO_0700_002V2 (data/explorer/loans_class.json)"   # ҮСХ-ны эх хүснэгт
+    _gap = _bb["Total"] - last(tot) / 1000                            # ҮСХ − Монголбанк, тэрбум ₮ (бүхэлтгээгүй)
+    FIN["loans"]["nso_gap_bn"] = round(_gap)                          # нийт зөрүү, тэрбум ₮
+    _ig = None                                                        # иргэдийн зээлийн зөрүү (байхгүй бол None)
+    if _bb.get("Individuals") is not None and T_all and T_all.get("c"):
+        _ig = _bb["Individuals"] - T_all["c"][0]["v"]                 # ҮСХ иргэд − Монголбанк иргэд, тэрбум ₮
+        FIN["loans"]["nso_gap_indiv_bn"] = round(_ig)                 # иргэдийн хэсгийн зөрүү, тэрбум ₮
+    _same = _bb.get("period") == FIN["loans"].get("period")          # 2 эх ижил сартай эсэх
+    FIN["loans"]["note"] = (                                          # уншигчид 1 өгүүлбэр
+        f"Монголбанкны нийт зээл {last(tot) / 1000:,.0f} тэрбум ₮ ({FIN['loans'].get('period')}), ҮСХ-ны {_bb['Total']:,.0f} тэрбум ₮ ({_bb.get('period')})"
+        + ("" if _same else " — сар өөр")                            # сар зөрвөл анхааруулна
+        + f": зөрүү {_gap:,.0f} тэрбум ₮"                              # нийт зөрүү
+        + (f", үүний {_ig:,.0f} тэрбум ₮ нь иргэдийн зээл (ҮСХ {_bb['Individuals']:,.0f} − Монголбанк {T_all['c'][0]['v']:,.0f})" if _ig is not None else "")   # иргэдийн хэсэг
+        + " ⚠ хамрах хүрээний ялгааг албан тайлбараар батлаагүй.")   # шалтгааныг зохиохгүй
+FIN["loan_tree"] = {"period":(load_ex("mb_loans_out") or {}).get("times", [None])[-1], "tree": T_all, "mortgage": T_mor}
 # 10.4 Ипотек
 mo = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл")
 mb_ = ser("mb_mortgage_out", "Нийт зээлийн үлдэгдэл › Банкны эх үүсвэр")

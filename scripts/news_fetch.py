@@ -214,6 +214,7 @@ def main():
     for src, dom, feeds in SOURCES:
         L, inf = fetch_source(src, dom, feeds)                    # эх бүрээс (мэдээ, төлөв)
         stat[src], info[src] = len(L), inf
+        inf["ids"] = [n["id"] for n in L]                         # R39: энэ удаа ирсэн мэдээний ID (n_ok тоолоход)
         got += L
     for n in got:                                                 # шинэ мэдээг нэмнэ (хуучны ангиллыг шинэ дүрмээр шинэчилнэ)
         have[n["id"]] = {**have.get(n["id"], {}), **n}
@@ -256,8 +257,11 @@ def source_rows(old, items, stat, info):
     """R37-1: Эх бүрийн бодит төлөв: n (нэр), dom, count (энэ удаа), ok, via, err, last_ok (сүүлд амжилттай уншсан цаг — хуучнаас үлдээнэ), last_item (хамгийн сүүлийн мэдээний огноо)."""
     prev = {s.get("n"): s for s in old.get("sources", [])}        # өмнөх ажиллагааны төлөв
     rows = []
+    off = {n["id"] for n in items if n.get("off")}                # R39: албан бус/хоосон гэж тэмдэглэсэн мэдээний ID
+    have = {n["id"] for n in items}                               # R39: хадгалагдсан мэдээний ID
     for src, dom, feeds in SOURCES:                               # тохируулсан эх бүрээр
         p, inf = prev.get(src, {}), info.get(src)                 # өмнөх ба одоогийн төлөв
+        ids = inf.get("ids") if inf is not None else p.get("run_ids")   # R39: сүүлийн татлагаар ирсэн ID (recheck-д өмнөхөөс)
         if inf is None:                                           # --recheck: сүлжээгүй — өмнөх төлөвийг хадгална
             ok = p.get("ok", p.get("count", 0) > 0)               # хуучин бүтэцд ok алга бол count > 0-оор
             inf = {"ok": ok, "via": p.get("via"), "err": p.get("err"), "url": p.get("url")}
@@ -267,9 +271,16 @@ def source_rows(old, items, stat, info):
             cnt = stat.get(src, 0)                                # энэ удаа авсан мэдээ
             last_ok = NOW.isoformat(timespec="minutes") if inf["ok"] else p.get("last_ok")   # амжилтгүй бол өмнөх амжилтын цагийг үлдээнэ
         mine = [n["date"] for n in items if n.get("dom") == dom and not n.get("off")]   # энэ эхийн (албан) мэдээний огноо
+        if ids is not None:                                       # R39: ID-ийн жагсаалт байвал
+            n_ok = sum(1 for i in ids if i in have and i not in off)   # R39: off биш (жинхэнэ албан) мэдээний тоо
+        else:                                                     # R39: хуучин бүтэц — ID хадгалаагүй
+            n_ok = 0 if cnt == 0 else None                        # R39: 0 ирсэн бол 0, эс бол тодорхойгүй (зохиохгүй)
         rows.append({"n": src, "dom": dom, "count": cnt, "ok": bool(inf["ok"]), "via": inf.get("via"), "err": inf.get("err"),
                      "url": inf.get("url"), "last_ok": last_ok, "last_item": max(mine) if mine else None,
-                     "kept": len(mine)})                          # kept = хадгалагдсан (30+ хоногийн) албан мэдээний тоо
+                     "kept": len(mine),                           # kept = хадгалагдсан (30+ хоногийн) албан мэдээний тоо
+                     "n_ok": n_ok,                                # R39: сүүлийн татлагын off биш мэдээний тоо (None = тодорхойгүй)
+                     "delivered": bool(n_ok),                     # R39: «ирүүлсэн» = ≥1 off биш мэдээ (ok = зөвхөн уншигдсан)
+                     "run_ids": list(ids or [])})                 # R39: сүүлийн татлагын ID (дараагийн recheck-д)
     return rows
 
 
@@ -277,7 +288,9 @@ def source_summary(rows):
     """R37-1: Толгойн мөрөнд: хэдэн эх уншигдсан, аль нь уншигдаагүй."""
     return {"sources_ok": sum(1 for s in rows if s["ok"]), "sources_total": len(rows),   # уншигдсан / нийт эх
             "sources_failed": [s["n"] for s in rows if not s["ok"]],   # уншигдаагүй эхийн нэрс
-            "sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; count = энэ удаа авсан мэдээ; last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо."}
+            "sources_delivered": sum(1 for s in rows if s.get("delivered")),   # R39: ≥1 албан мэдээ ирүүлсэн эхийн тоо
+            "sources_empty": [s["n"] for s in rows if s["ok"] and not s.get("delivered")],   # R39: уншигдсан ч албан мэдээ 0 эхүүд
+            "sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; n_ok = энэ удаа ирсэн, off биш (албан) мэдээ; delivered = n_ok ≥ 1 («ирүүлсэн»); count = энэ удаа авсан мэдээ (off-той); last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо."}
 
 
 def recheck_only():
@@ -287,7 +300,7 @@ def recheck_only():
     old["sources"] = source_rows(old, old["items"], {}, {})       # төлвийг шинэ бүтцээр (хуучин утгаас)
     old.update(source_summary(old["sources"]))                    # нийлбэр төлөв
     json.dump(old, open(NP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print("recheck:", sum(1 for n in old["items"] if n.get("off")), "албан бус тэмдэглэв ·", old["sources_ok"], "/", old["sources_total"], "эх ok")
+    print("recheck:", sum(1 for n in old["items"] if n.get("off")), "албан бус тэмдэглэв ·", old["sources_ok"], "/", old["sources_total"], "эх ok ·", old["sources_delivered"], "эх ирүүлсэн")   # R39: ирүүлсэн эхийн тоо
 
 
 def probe():
