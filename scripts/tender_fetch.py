@@ -128,6 +128,57 @@ def date_fields(v):
         return {"date": None, "date_note": f"эх өгөгдөлд {d} (алдаатай)"}  # огноог хоосон, тэмдэглэлтэй
     return {"date": d}                                             # хэвийн огноо
 
+# --- R36-3: «Сүүлийн тендерүүд»-ийн тэмдэглэгээ (огноо, төсөв, удаан хүлээгдэж буй) ---------------
+DATE_KIND = "form_1831_J"                                          # R36-3: огноо = 1831-р маягтын J багана («огноо» гэж л нэрлэгдсэн)
+DATE_KIND_NOTE = ("📅 огноо = захиалагчийн Шилэн дансны 1831-р маягтын «огноо» (J) багана. Маягт энэ огноо нээлт, гэрээ, "   # R36-3: огноо юуг заахыг тодорхойлоогүй
+                  "эсвэл тайлангийнх эсэхийг тодорхойлоогүй; зарим мөрөнд өнөөдрөөс хойших огноо бичигдсэн тул "   # R36-3: ирээдүйн огноо байдаг нь
+                  "төлөвлөсөн (гэрээ/нээлтийн) огноо байж болзошгүй. Өнөөдрөөс хойших огноо = future (болоогүй).")   # R36-3: future тугийн утга
+STALE_D = 60                                                       # R36-3: ялагч тайлагнагдаагүй + огноо 60 хоногоос хуучин = удаан хүлээгдэж буй
+BUDGET_SUSPECT_MAX = 100_000                                       # R36-3: 100 мянган ₮-өөс бага төсөвт өртөг = нэгж (мянга/сая ₮) буруу байж болзошгүй
+RECENT_N, STALE_N = 20, 12                                         # R36-3: «сүүлийн» ба «удаан хүлээгдэж буй» мөрийн дээд тоо
+
+def ub_today():                                                    # R36-3: УБ-ын өнөөдөр
+    """R36-3: Улаанбаатарын өнөөдрийн огноо (ISO)."""
+    try:                                                           # R36-3: zoneinfo байвал УБ цаг
+        from zoneinfo import ZoneInfo                              # R36-3: цагийн бүс
+        return dt.datetime.now(ZoneInfo("Asia/Ulaanbaatar")).date().isoformat()   # R36-3: УБ-ын өнөөдөр
+    except Exception:                                              # R36-3: zoneinfo алга
+        return dt.date.today().isoformat()                         # R36-3: системийн өнөөдөр
+
+def annotate_lot(x, today):                                        # R36-3: нэг мөрийг тэмдэглэх
+    """R36-3: нэг тендерт budget (0/хоосон → null), future, stale, date_kind, status-ыг тэмдэглэнэ (тоо зохиохгүй)."""
+    x = dict(x)                                                    # R36-3: эх dict-ийг өөрчлөхгүй
+    b = x.get("budget")                                            # R36-3: төсөвт өртөг (C)
+    x["budget"] = b if isinstance(b, (int, float)) and b > 0 else None   # R36-3: 0/хоосон = «тайлагнаагүй» → null (0 биш)
+    x["budget_reported"] = x["budget"] is not None                 # R36-3: төсөв тайлагнасан эсэх
+    if x["budget"] is not None and x["budget"] < BUDGET_SUSPECT_MAX:   # R36-3: жнь 4,180₮ — мянгаар бичсэн бололтой
+        x["budget_unit_suspect"] = True                            # R36-3: дүнг өөрчлөхгүй, зөвхөн ⚠ туг
+    else:                                                          # R36-3: хэвийн дүн
+        x.pop("budget_unit_suspect", None)                         # R36-3: хэвийн бол туггүй
+    d = x.get("date")                                              # R36-3: J огноо (ISO эсвэл None)
+    x["future"] = bool(d and d > today)                            # R36-3: өнөөдрөөс хойших = болоогүй (хадгална, туглана)
+    if d:                                                          # R36-3: огноотой бол
+        x["date_kind"] = DATE_KIND                                 # R36-3: огноо аль баганаас ирснийг мөр бүрт
+    lim = (dt.date.fromisoformat(today) - dt.timedelta(days=STALE_D)).isoformat()   # R36-3: өнөөдөр − 60 хоног
+    x["stale"] = bool(not x.get("winner") and d and d < lim)       # R36-3: ялагчгүй + 60 хоногоос хуучин = удаан хүлээгдэж буй
+    x["status"] = "шалгарсан" if x.get("winner") else "явагдаж буй"   # R36-3: төлөв хуучин 2 утгатай хэвээр (удаан хүлээгдэж буйг stale тугаар ялгана)
+    return x                                                       # R36-3: тэмдэглэсэн мөр
+
+def recent_list(items, today):                                     # R36-3: «сүүлийн» жагсаалт
+    """R36-3: бодит огноогоор (шинээс хуучин, огноогүй нь сүүлд) эрэмбэлж, удаан хүлээгдэж буйг жагсаалтын төгсгөлд тусад нь тавина."""
+    A = [annotate_lot(x, today) for x in items]                    # R36-3: бүгдийг тэмдэглэнэ
+    A.sort(key=lambda x: (x.get("date") or "", x.get("budget") or 0), reverse=True)   # R36-3: огноо ↓ (тайлангийн сараар биш), дараа нь төсөв ↓
+    A.sort(key=lambda x: 0 if x.get("date") else 1)                # R36-3: огноогүйг хамгийн сүүлд (тогтвортой эрэмбэ)
+    fresh = [x for x in A if not x["stale"]][:RECENT_N]            # R36-3: «Сүүлийн тендерүүд» — удаан хүлээгдэж буйгүй
+    stale = [x for x in A if x["stale"]][:STALE_N]                 # R36-3: тусдаа хэсэг (stale: true), шинээс хуучин
+    return fresh + stale, len([x for x in A if x["stale"]])        # R36-3: хуучин бүтэц (нэг жагсаалт) + нийт удаан хүлээгдэж буйн тоо
+
+def recent_meta(today):                                            # R36-3: дээд түвшний тайлбар
+    """R36-3: tenders_latest.json-ийн дээд түвшинд нэмэх тайлбар талбарууд."""
+    return {"recent_rule": "date_desc_v1", "recent_asof": today,   # R36-3: эрэмбийн дүрэм ба тэмдэглэсэн өдөр
+            "date_kind": DATE_KIND, "date_kind_note": DATE_KIND_NOTE,   # R36-3: огноо юу болох
+            "stale_days": STALE_D, "budget_suspect_max": BUDGET_SUSPECT_MAX}   # R36-3: босго утгууд
+
 # --- Тендерийн анхаарах шинж (OCP red flags), захиалагчийн түвшинд ------------------------------
 # E (арга) чөлөөт текст → нормчилсон ангилал. Дараалал чухал: эхэнд таарсан нь.
 METHOD_RX = [
@@ -209,6 +260,18 @@ def fetch(group, y, m):
     d = r.json()
     return d if isinstance(d, list) else []
 
+def offline():                                                     # R36-3: сүлжээгүй горим
+    """R36-3: сүлжээгүй/хаалттай үед одоо байгаа tenders_latest.json-ийн cats-ыг шинэ дүрмээр дахин тэмдэглэнэ (тоо, мөр устгахгүй)."""
+    d = json.load(open(OUT, encoding="utf-8"))                     # R36-3: одоогийн файл
+    for k, items in (d.get("cats") or {}).items():                 # R36-3: салбар бүр
+        d["cats"][k], n_stale = recent_list(items, TODAY)          # R36-3: хадгалсан мөрүүдийг дахин эрэмбэлнэ (≤ 20 + 12 тул мөр хасагдахгүй)
+        d.setdefault("stats", {}).setdefault(k, {})["stale_sample"] = n_stale   # R36-3: түүвэр доторх stale тоо (бүх мөрийнх биш)
+    d.update(recent_meta(TODAY))                                   # R36-3: тайлбар талбарууд
+    d["recent_note"] = "offline: хадгалсан түүврийг дахин эрэмбэлэв (сүлжээнээс шинээр татаагүй)"   # R36-3: офлайн боловсруулсныг тэмдэглэнэ
+    json.dump(d, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)   # R36-3: хадгална
+    for k, v in d["cats"].items():                                 # R36-3: товч тайлан
+        print(k, len(v), "мөр, future", sum(x["future"] for x in v), "stale", sum(x["stale"] for x in v), "төсөвгүй", sum(x["budget"] is None for x in v))   # R36-3
+
 def main():
     lots, rej, calls = {}, [], []
     nrej, seen = {}, set()                                         # тендер бүрийн татгалзсан оролцогчийн тоо (H мөр)
@@ -259,9 +322,8 @@ def main():
     for k in TYPE_CODE.values():
         items = [x for x in L if x["kind"] == k]
         items.sort(key=lambda x: (x.get("ym", ""), x.get("date") or "", x.get("budget") or 0), reverse=True)
-        open_ = [x for x in items if not x.get("winner")]          # шалгарсан нь тайлагнагдаагүй = явагдаж буй/зарласан
-        done = [x for x in items if x.get("winner")]
-        cats[k] = [dict(x, status="явагдаж буй" if not x.get("winner") else "шалгарсан") for x in (open_[:12] + done[:8])]
+        done = [x for x in items if x.get("winner")]               # шалгарсан нь тайлагнагдсан
+        cats[k], n_stale = recent_list(items, TODAY)               # R36-3: огноогоор эрэмбэлсэн «сүүлийн» + төгсгөлд stale (хуучин квот 12+8-ийн оронд)
         rk = [t for kk, t in rej if kk == k]
         rc = collections.Counter(c for c in map(reason_of, rk) if c != "_skip")
         ex = {}
@@ -272,6 +334,7 @@ def main():
                 ex[c].append(a)
         top = rc.most_common(12)                                   # R11-1: харуулах дээд 12 ангилал
         stats[k] = {"lots": len(items), "budget": sum(x.get("budget") or 0 for x in items), "awarded": len(done),
+                    "stale": n_stale,                              # R36-3: ялагч тайлагнагдаагүй, 60+ хоногийн өмнөх тендерийн тоо (салбарын бүх мөрөөс)
                     "rejections": sum(rc.values()), "reasons": [[c, n, ex.get(c, [])] for c, n in top],
                     "reasons_rest": sum(rc.values()) - sum(n for _, n in top),   # R11-1: харуулаагүй жижиг ангиллын нийлбэр (rejections = 12 мөр + энэ)
                     "methods": collections.Counter((x.get("method") or "?")[:25] for x in items).most_common(5)}
@@ -286,7 +349,8 @@ def main():
     out = {"updated": dt.date.today().isoformat(), "source": "Шилэн данс · 1831-р маягт (тендерийн ерөнхий мэдээлэл), нээлттэй өгөгдөл",
            "months": sorted({x.get("ym") for x in L if x.get("ym")}), "calls": calls, "cats": cats, "stats": stats,
            "awarded_rule": "no_win_v2",                            # stats.awarded-д «=», «-», «ирээгүй» г.м. ялагчгүй утгыг тооцоогүй (NO_WIN)
-           "flags": tender_flags(L, dt.date.today().isoformat())}  # БҮХ тендерээс анхаарах шинж (analysis.py-д tender_flags болно)
+           "flags": tender_flags(L, dt.date.today().isoformat()),  # БҮХ тендерээс анхаарах шинж (analysis.py-д tender_flags болно)
+           **recent_meta(TODAY)}                                   # R36-3: date_kind, stale_days г.м. тайлбар
     if not L:
         sys.exit("Өгөгдөл ирсэнгүй — хуучин файлыг хэвээр үлдээв. " + "; ".join(calls))
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -294,5 +358,10 @@ def main():
     for k, s in stats.items():
         print(k, s["lots"], "тендер", s["rejections"], "татгалзал", s["reasons"][:3] and [r[:2] for r in s["reasons"][:4]])
 
+TODAY = ub_today()                                                 # R36-3: future/stale-ийн суурь өдөр (УБ)
+
 if __name__ == "__main__":
-    main()
+    if "--offline" in sys.argv:                                    # R36-3: python3 scripts/tender_fetch.py --offline
+        offline()                                                  # R36-3: сүлжээгүй дахин боловсруулалт
+    else:                                                          # R36-3: ердийн (сүлжээгээр татах) горим
+        main()

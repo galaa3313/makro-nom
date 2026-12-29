@@ -177,12 +177,22 @@ H["d6"] = H["policy_rate"].shift(-6) - H["policy_rate"]               # дара
 H["real"] = H["policy_rate"] - H["cpi_yoy"]
 cond = H[(H["cpi_yoy"] > 10) & (H["real"] < 0)].dropna()              # одоогийнхтой төстэй нөхцөл
 n = len(cond)
+def lr_round(vals, total=100):                                        # R36-2: хамгийн их үлдэгдлийн арга — бүхэлтгэсэн хувиудын нийлбэр яг 100
+    fl = [math.floor(v) for v in vals]                                # R36-2: эхлээд доош бүхэлтгэнэ
+    order = sorted(range(len(vals)), key=lambda i: -(vals[i] - fl[i]))   # R36-2: бутархай хэсэг ихээс бага руу
+    for i in order[:total - sum(fl)]:                                 # R36-2: дутуу нэгжийг хамгийн их үлдэгдэлтэйд нэмнэ
+        fl[i] += 1                                                    # R36-2: +1 нэгж
+    return [float(v) for v in fl]                                     # R36-2: float (хуучин бүтэцтэй ижил төрөл)
+_p3raw = ([100 * (cond["d6"] > 0).mean(), 100 * (cond["d6"] == 0).mean(), 100 * (cond["d6"] < 0).mean()] if n else None)   # R36-2: өсөх/хэвээр/буурах бүхэлтгээгүй хувь
+_p3 = lr_round(_p3raw) if n else [None, None, None]                   # R36-2: нийлбэр 100 болох бүхэл хувь (бүх газар нэг утга)
 OUT["policy"] = {
     "current": pol, "cpi": pi, "real": round(pol - pi, 2), "taylor": round(taylor, 1),
     "similar_months": n,
-    "p_up": round(100 * (cond["d6"] > 0).mean(), 0) if n else None,
-    "p_hold": round(100 * (cond["d6"] == 0).mean(), 0) if n else None,
-    "p_down": round(100 * (cond["d6"] < 0).mean(), 0) if n else None,
+    "p_up": _p3[0],                                                   # R36-2: өсөх магадлал, % (нийлбэр 100 бүхэлтгэлтэй)
+    "p_hold": _p3[1],                                                 # R36-2: хэвээр магадлал, %
+    "p_down": _p3[2],                                                 # R36-2: буурах магадлал, %
+    "p_raw": [round(v, 2) for v in _p3raw] if n else None,            # R36-2: бүхэлтгэхээс өмнөх [өсөх, хэвээр, буурах] хувь (лавлах)
+    "p_rounding": "largest_remainder",                                # R36-2: бүхэлтгэлийн арга (нийлбэр = 100)
     "avg_up": round(float(cond.loc[cond["d6"] > 0, "d6"].mean()), 2) if n and (cond["d6"] > 0).any() else None,
     "avg_down": round(float(-cond.loc[cond["d6"] < 0, "d6"].mean()), 2) if n and (cond["d6"] < 0).any() else None,   # R33-3: буурсан үеийн дундаж бууралт, пп (эерэг хэмжээ; avg_up-тэй ижил түүхээс)
     "horizon": "6 сарын дараа",                                      # R33-3: магадлал = түүхэнд ижил нөхцөлд 6 сарын дараах хүүгийн өөрчлөлт (d6)
@@ -787,6 +797,19 @@ po["exp"] = round(exp_pol, 2)                                              # R33
 po["if_up"] = round(po["current"] + po["avg_up"], 2) if po.get("avg_up") is not None else None   # R33-3: «хэрэв өсгөвөл» = одоогийн + дундаж өсөлт
 po["if_down"] = round(po["current"] - po["avg_down"], 2) if po.get("avg_down") is not None else None   # R33-3: «хэрэв бууруулбал» = одоогийн − дундаж бууралт
 po["exp_formula"] = (f"{po['current']:g} + {(po['p_up'] or 0) / 100:.2f} × {po['avg_up'] or 0:g} − {(po['p_down'] or 0) / 100:.2f} × {po['avg_down'] or 0:g} = {exp_pol:.2f}%")   # R33-3: давтан бодох томьёо
+_sg36 = lambda v: f"{'+' if v > 0 else '−' if v < 0 else ''}{abs(v):g}"   # R36-2: тэмдэгтэй тоо (жинхэнэ хасах тэмдэг «−»)
+po["exp_scen"] = " · ".join(x for x in (                                  # R36-2: гурван хувилбар нэг мөрөнд (бүхэлтгэсэн, нийлбэр 100)
+    f"өсөх {po['p_up']:.0f}%" + (f" (дунджаар {_sg36(po['avg_up'])} пп)" if po.get("avg_up") is not None else ""),   # R36-2: өсөх магадлал + дундаж өсөлт
+    f"хэвээр {po['p_hold']:.0f}%" if po.get("p_hold") is not None else "",   # R36-2: хэвээр магадлал (өөрчлөлт 0)
+    f"буурах {po['p_down']:.0f}%" + (f" ({_sg36(-po['avg_down'])} пп)" if po.get("avg_down") is not None else "")) if x)   # R36-2: буурах магадлал + дундаж бууралт
+po["exp_full"] = f"{po['exp_scen']}: {po['exp_formula']}"                 # R36-2: хувилбарууд + томьёо («өсөх 65% (…) · хэвээр 20% · буурах 15% (…): 12.5 + … = 13.48%»)
+po["exp_parts"] = {"base": po["current"], "result": po["exp"], "formula": po["exp_formula"], "text": po["exp_full"],   # R36-2: UX-д задлах бүтэц (одоогийн хүү, үр дүн, томьёо, мөр)
+                   "sum_p": sum(v for v in (po["p_up"], po["p_hold"], po["p_down"]) if v is not None),   # R36-2: магадлалын нийлбэр (= 100)
+                   "scen": [{"key": "up", "label": "өсөх", "p": po["p_up"], "delta_pp": po.get("avg_up"), "rate": po["if_up"]},   # R36-2: өсөх хувилбар (магадлал, дундаж өөрчлөлт, хүү)
+                            {"key": "hold", "label": "хэвээр", "p": po["p_hold"], "delta_pp": 0.0, "rate": po["current"]},   # R36-2: хэвээр хувилбар (өөрчлөлт 0)
+                            {"key": "down", "label": "буурах", "p": po["p_down"], "delta_pp": -po["avg_down"] if po.get("avg_down") is not None else None, "rate": po["if_down"]}],   # R36-2: буурах хувилбар
+                   "src": "Түүхэнд инфляц 10%-иас өндөр, бодит хүү сөрөг байсан сарууд (Монголбанк/ҮСХ-ийн бодлогын хүүгийн түүх)", "similar_months": po.get("similar_months")}   # R36-2: аргачлалын эх
+po["taylor_txt"] = f"онолын (Тейлорын дүрмийн) хүү {po['taylor']:.0f}% — шийдвэр биш"   # R36-2: «Тейлор 20%»-ийг энгийн үгээр
 _pr33 = sorted(json.load(open(_mb_p, encoding="utf-8")).get("rows", []), key=lambda r: r["effective_from"]) if os.path.exists(_mb_p) else []   # R33-3: Монголбанкны шийдвэрүүд (огноогоор)
 _kept33 = len(_pr33) >= 2 and _pr33[-1]["rate"] == _pr33[-2]["rate"]      # R33-3: сүүлийн шийдвэр өмнөхтэйгөө ижил = хүүг хэвээр үлдээсэн
 po["last_decision"] = ({"date": _pr33[-1]["effective_from"], "rate": _pr33[-1]["rate"], "kept": _kept33} if _pr33 else None)   # R33-3: сүүлийн шийдвэр (огноо, хүү, хэвээр эсэх)
@@ -795,9 +818,9 @@ _ld33 = (f" Монголбанк {_pr33[-1]['effective_from']}-нд хүүг {_p
 from decimal import Decimal as _D33, ROUND_HALF_UP as _H33                 # R33-3: уншигч гараар бодоход таарах «5 бол дээш» бүхэлтгэл
 _r33 = lambda v: f"{_D33(str(round(v, 6))).quantize(_D33('0.1'), rounding=_H33)}"   # R33-3: 14.35 → «14.4»
 po["exp_note"] = (f"{po['horizon'].capitalize()} хүлээгдэх ≈{_r33(exp_pol)}% — магадлалаар жигнэсэн дундаж (түүхэнд инфляц 10%-иас өндөр, бодит хүү сөрөг байсан {po['similar_months']} сараар): "   # R33-3: хугацаа ба аргачлал
-                  f"{po['exp_formula']} (өсгөх {po['p_up']:.0f}%, хэвээр {po['p_hold']:.0f}%, бууруулах {po['p_down']:.0f}%). "   # томьёо ба 3 магадлал
+                  f"{po['exp_full']}. "   # R36-2: 3 хувилбар (магадлал + дундаж өөрчлөлт) ба томьёо
                   + (f"Хэрэв өсгөвөл ≈{_r33(po['if_up'])}%" if po['if_up'] is not None else "") + (f", бууруулбал ≈{_r33(po['if_down'])}%." if po['if_down'] is not None else ".") + f"{_ld33} Энэ нь ирээдүйн шийдвэрийн баталгаа биш.")   # R33-3: хувилбар бүрийн утга + сүүлийн шийдвэр
-EXP_TXT = f"{po['horizon']} хүлээгдэх ≈{_r33(exp_pol)}% (магадлалаар жигнэсэн" + (f"; өсгөвөл ≈{_r33(po['if_up'])}%)" if po['if_up'] is not None else ")")   # R33-3: зөвлөмжийн текстэд нэг хэлбэрээр
+EXP_TXT = f"{po['horizon']} хүлээгдэх ≈{_r33(exp_pol)}% (магадлалаар жигнэсэн — {po['exp_full']}" + (f"; өсгөвөл ≈{_r33(po['if_up'])}%)" if po['if_up'] is not None else ")")   # R36-2: 3 хувилбар + томьёо зөвлөмжийн текстэд
 cpi_fc = INF.get("fc", pi)
 def nm(k): return G[k]["name"].split(" (")[0] if k in G else k
 def lag(k): return G[k]["lag"] if k in G and G[k]["fx_used"] else None
@@ -835,7 +858,7 @@ sector("🏠", "Өрх гэр бүл", f"Инфляц {pi:.1f}% → {cpi_fc:.1f}
     it(f"Идэшний махаа {MN_M[mut['low'] - 1]}д ав", f"Жил бүр {MN_M[mut['low'] - 1]}",
        f"Хонины мах {MN_M[mut['low'] - 1]}д хамгийн хямд, {MN_M[mut['high'] - 1]}д хамгийн үнэтэй, үнэ ≈{mut['amp_pct']:.0f}%-иар зөрнө. Хонины махны үнэ (сарын дунджаар) жилд {sgnf(G['Mutton, with bones']['yoy'])}% өссөн.", "hiih"),   # R16-9: үнийн харьцаа; аль үнэ болохыг нэрлэв
     it("Хувьсах хүүтэй зээлээ эрт төл, шинэ зээлийг тогтмол хүүгээр ав", "Ойрын 6 сард",
-       f"Бодлогын хүү {po['current']:.1f}% → {EXP_TXT}, Тейлор {po['taylor']:.0f}%. Зээлийн хүү ≈ бодлогын хүү + {L.get('spread', 5.5):.1f} пп.", "hiih"),   # R33-3: хугацаа, жигнэсэн дундаж, «өсгөвөл» утга
+       f"Бодлогын хүү {po['current']:.1f}% → {EXP_TXT}, {po['taylor_txt']}. Зээлийн хүү ≈ бодлогын хүү + {L.get('spread', 5.5):.1f} пп.", "hiih"),   # R33-3: хугацаа, жигнэсэн дундаж, «өсгөвөл» утга
     it("Хадгаламжаа төгрөг/долларт хуваа", "Одоо",
        f"Долларын хадгаламжийн төгрөгөөрх өгөөж ≈ долларын хүү + ханшийн өсөлт {FX_TODAY}. Ханш 3,800₮ давах магадлал {p3800:.0f}%. Нэг валютад бүгдийг бүү тавь.", "anhaar"),   # R10-8: ханшийн таамаг өнөөдрийн ханшаас
     it(f"Бензиний зардлаа одоогийн үнээс +{F['scenarios'][0]['pct']:.0f}–{F['scenarios'][1]['pct']:.0f}%-иар төсөвлө", "2027 он",
@@ -895,7 +918,7 @@ sector("🏘", "Үл хөдлөх хөрөнгө (зарах / авах)", f"Н�
        src=["https://mongolia.gov.mn/news/view/27903",   # R10-1: Засгийн газар 2026-11-16 «анх удаа худалдсан… 2%-иас чөлөөлөгдөнө»
             "https://parliament.mn/uploads/richtext/pdfs/25fdbc3b7a7d459d9b35a31afa17f548.pdf"]),   # R10-1: УИХ 2026-06-26 хуралдааны тэмдэглэл
     it("Авах бол тогтмол хүүтэй зээлийг одоо түгж", "Ойрын 3–6 сар",
-       f"Хүү өсөх магадлал {po['p_up']:.0f}%, бууруулах {po['p_down']:.0f}%; бодлогын хүү {EXP_TXT}.", "hiih"),   # R33-3: буурах магадлалыг ч нэрлэв
+       f"Бодлогын хүү {EXP_TXT}.", "hiih"),   # R36-2: 3 магадлал EXP_TXT дотор (давхардуулахгүй)
     it("Түрээсийн үнээ жил бүр инфляцаар индексжүүл", "Гэрээ сунгах бүрт", f"Инфляц {pi:.1f}% → {cpi_fc:.1f}%.", "anhaar"),
 ])
 sector("💼", "Ажил олгогч, цалин", "Цалинг бодит утгаар хадгалах дарамт өндөр.", [
@@ -905,8 +928,8 @@ sector("💼", "Ажил олгогч, цалин", "Цалинг бодит у�
 OUT["advice"] = ADV
 OUT["advice_top"] = [  # 5 гол дүгнэлт
     f"Ханш 12 сарын дараа {FX_BOTH}; 4,000₮ давах магадлал {p4000:.0f}%.",   # R10-8: үндсэн суурь өнөөдрийн ханш, сарын дунджийг хамт нэрлэнэ
-    f"Бодлогын хүү {po['current']:g}% (Монголбанк {po['last_decision']['date']}-нд {'хэвээр үлдээсэн' if po['last_decision']['kept'] else 'тогтоосон'}); {EXP_TXT}, өсөх магадлал {po['p_up']:.0f}%, буурах {po['p_down']:.0f}% → хүү өсвөл тогтмол хүүтэй зээл ашигтай."   # R33-3: сүүлийн шийдвэр, хугацаа, жигнэсэн дундаж
-    if po.get("last_decision") else f"Бодлогын хүү {po['current']:g}%; {EXP_TXT}, өсөх магадлал {po['p_up']:.0f}%, буурах {po['p_down']:.0f}% → хүү өсвөл тогтмол хүүтэй зээл ашигтай.",   # R33-3: шийдвэрийн өгөгдөлгүй үед
+    f"Бодлогын хүү {po['current']:g}% (Монголбанк {po['last_decision']['date']}-нд {'хэвээр үлдээсэн' if po['last_decision']['kept'] else 'тогтоосон'}); {EXP_TXT} → хүү өсвөл тогтмол хүүтэй зээл ашигтай."   # R36-2: сүүлийн шийдвэр, 3 хувилбар + томьёо (EXP_TXT)
+    if po.get("last_decision") else f"Бодлогын хүү {po['current']:g}%; {EXP_TXT} → хүү өсвөл тогтмол хүүтэй зээл ашигтай.",   # R36-2: шийдвэрийн өгөгдөлгүй үед (3 хувилбар EXP_TXT-д)
     (f"Инфляц одоо {pi:.1f}% → {INF['horizon']} гэхэд ≈{cpi_fc:.1f}% (таамаг): суурь {INF['base']:.1f} + ханш {INF['fx_part']:+.1f} + шатахуун {INF['fuel_part']:+.1f} + бусад (инерц) {INF['other_part']:+.1f} = {cpi_fc:.1f}."   # хугацаа, нийлбэр нь таарах томьёо
      if INF.get("horizon") else f"Инфляц одоо {pi:.1f}% (таамаг тооцоогүй)."),   # загвар олдоогүй үед тоо зохиохгүй
     f"Ханш сулрахад будаа {lagtxt(rc)}, гурил {lagtxt(fl)} үнэ нэмэгдэнэ → гурилыг улирлын хямд {MN_M[fls['low'] - 1]}д нөөцөл. Мах {MN_M[mut['low'] - 1]}д хамгийн хямд.",   # R29-3: нөөцийн хугацааг улирлын хямд сартай уялдуулав
@@ -1170,7 +1193,7 @@ if FIN.get("loan_rate", {}).get("mnt_new") is not None:
         for s_ in ADV:
             for x in s_["items"]:
                 if x["do"].startswith("Хувьсах хүүтэй зээлээ"):          # Өрхийн зээлийн зөвлөмж
-                    x["why"] = (f"Бодлогын хүү {po['current']:.1f}% → {EXP_TXT}, Тейлор {po['taylor']:.0f}%. "   # R33-3: хугацаа, жигнэсэн дундаж
+                    x["why"] = (f"Бодлогын хүү {po['current']:.1f}% → {EXP_TXT}, {po['taylor_txt']}. "   # R33-3: хугацаа, жигнэсэн дундаж
                                 f"Шинэ төгрөгийн зээлийн хүү {FIN['loan_rate']['mnt_new']:.1f}% (= бодлогын хүү {_pin[-1]:.1f} + зөрүү "   # R29-2: ижил сарын задаргаа
                                 f"{FIN['loan_rate']['spread_same']:.1f} пп, {lr_period}, Монголбанк).")   # хугацаа ба эх сурвалж
 # Хадгаламжийн зөвлөмжийг бодит тоогоор шинэчилнэ (Өрх салбарын 4-р зөвлөмж)
