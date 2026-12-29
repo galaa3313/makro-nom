@@ -114,6 +114,7 @@ def fix_t(s):
     """ҮСХ-ны үсгийн алдааг засна: «22026-08» → «2026-08»."""
     s = s.strip()
     s = s[1:] if re.match(r"^2\d{4}-", s) else s
+    s = f"{s[:4]}-{s[5:]}" if re.match(r"^\d{4}\.\d{2}$", s) else s    # 80.exfresh: «2026.02» (ҮСХ цэгээр бичсэн сар) → «2026-02»
     m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})$", s)            # долоо хоногийн огноо → YYYY-MM-DD
     return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else s
 
@@ -269,6 +270,74 @@ def rate_zero_null_offline():
         print(f"✓ {name}: {n} утга 0 → null")                         # тайлан
 
 
+PPI_ZERO_CHECK = {"ppi_industry", "ppi_transport"}                    # 80.exfresh: 0.0-ийг суурь индексээр шалгах ҮҮИ-ийн өгөгдөл
+
+
+def ppi_zero_verify(d):
+    """80.exfresh: ҮҮИ-ийн өөрчлөлтийн 0.0 нь жинхэнэ эсэхийг ижил хүснэгтийн суурь индексээр (2024=100) шалгана; утгыг өөрчлөхгүй, зөвхөн тэмдэглэнэ."""
+    T = [str(t).replace(".", "-") for t in d.get("times") or []]       # хугацаа (цэгийг зураасаар)
+    ti = {t: i for i, t in enumerate(T)}                              # хугацаа → индекс
+    base = {s["k"][-1]: s["v"] for s in d.get("series") or [] if str(s["k"][0]).startswith("Base")}   # дэд салбар → суурь индексийн цуваа
+    ok = bad = unv = 0                                                # таарсан, зөрсөн, шалгах боломжгүй
+    for s in d.get("series") or []:                                   # цуваа бүр
+        ind = str(s["k"][0])                                          # үзүүлэлт (өмнөх сар/оны эцэс/өмнөх оны мөн үе)
+        if ind.startswith("Base"):                                    # суурь индекс өөрөө
+            continue                                                  # алгасна
+        b = base.get(s["k"][-1])                                      # тухайн дэд салбарын суурь индекс
+        for i, x in enumerate(s.get("v") or []):                      # сар бүр
+            if x != 0 or not re.match(r"^\d{4}-\d{2}$", T[i]):         # зөвхөн сарын 0.0
+                continue
+            y, m = int(T[i][:4]), int(T[i][5:])                       # он, сар
+            if "previous month" in ind:                               # өмнөх сартай харьцуулсан
+                r = f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"   # өмнөх сар
+            elif "end of" in ind:                                     # өмнөх оны эцэстэй
+                r = f"{y - 1}-12"                                     # өмнөх оны 12-р сар
+            else:                                                     # өмнөх оны мөн үетэй
+                r = f"{y - 1}-{m:02d}"                                # өмнөх оны мөн сар
+            if b is None or r not in ti or b[ti[r]] in (None, 0) or b[i] is None:   # харьцуулах суурь алга (ж. 2020 он татагдаагүй)
+                unv += 1; continue                                    # шалгах боломжгүй гэж тоолно
+            if abs(b[i] - b[ti[r]]) / b[ti[r]] < 0.0015:              # суурь индекс өөрчлөгдөөгүй (1 оронтой бутархайн дугуйруулалт)
+                ok += 1                                               # 0.0 жинхэнэ (үнэ өөрчлөгдөөгүй)
+            else:
+                bad += 1                                              # суурь индекс өөрчлөгдсөн атлаа 0.0 → сэжигтэй
+    d["zero_real"] = {"ok": ok, "mismatch": bad, "unverified": unv,   # тоог хадгална (QA 80.exfresh ашиглаж болно)
+                      "note": "0.0 = үнэ өөрчлөгдөөгүй (суурь индекс 2024=100 тогтмол) — ҮСХ-ны бодит утга, хоосон биш"}   # тайлбар
+    return d["zero_real"]                                             # дүнг буцаана
+
+
+def repair_dot_times():
+    """80.exfresh: аль хэдийн татсан JSON-д «2026.02» хэлбэрийн сарыг «2026-02» болгож, хугацааг эрэмбэлнэ (утга хасахгүй)."""
+    for p in sorted(os.listdir(EXPL)):                                # explorer файл бүр
+        if not p.endswith(".json") or p == "index.json":              # зөвхөн өгөгдлийн файл
+            continue
+        fp = os.path.join(EXPL, p)                                    # файлын зам
+        d = json.load(open(fp, encoding="utf-8"))                     # уншина
+        T = d.get("times") if isinstance(d, dict) else None           # хугацааны тэнхлэг
+        if not T or not any(re.match(r"^\d{4}\.\d{2}$", str(t)) for t in T):   # цэгтэй сар алга
+            continue                                                  # алгасна
+        new = [fix_t(str(t)) for t in T]                              # засварласан шошго
+        if len(set(new)) != len(new):                                 # засвараар давхардал үүсвэл
+            print(f"  ⚠ {p}: «.» засвар давхардал үүсгэнэ — хэвээр үлдээв", file=sys.stderr); continue   # өгөгдөл устгахгүй
+        order = sorted(range(len(new)), key=lambda i: new[i])         # шинэ эрэмбэ
+        d["times"] = [new[i] for i in order]                          # эрэмбэлсэн хугацаа
+        for s in d.get("series") or []:                               # цуваа бүр
+            s["v"] = [s["v"][i] for i in order]                       # утгыг ижил эрэмбээр
+        json.dump(d, open(fp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))   # хадгална
+        print(f"✓ {p}: цэгтэй сарын шошго засав, {d['times'][0]}..{d['times'][-1]}")   # тайлан
+
+
+def ppi_zero_verify_offline():
+    """80.exfresh: сүлжээгүйгээр ҮҮИ-ийн файлуудад ppi_zero_verify-г хэрэглэнэ."""
+    for name in sorted(PPI_ZERO_CHECK):                               # ҮҮИ бүр
+        p = os.path.join(EXPL, name + ".json")                        # файлын зам
+        if not os.path.exists(p):                                     # татагдаагүй бол
+            continue                                                  # алгасна
+        d = json.load(open(p, encoding="utf-8"))                      # уншина
+        z = ppi_zero_verify(d)                                        # шалгана
+        json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))   # хадгална
+        print(f"✓ {name}: 0.0 суурь индекстэй таарсан {z['ok']}, зөрсөн {z['mismatch']}, шалгах боломжгүй {z['unverified']}")   # тайлан
+
+
 def fetch(name, title, unit, path):
     meta = requests.get(url(path), headers=H, timeout=60).json()
     vars_ = meta["variables"]
@@ -332,6 +401,8 @@ def fetch(name, title, unit, path):
                     _st = True
                 if not _st and _x == 0:                               # эхлээгүй үеийн 0
                     _s["v"][_i] = None                                # → null (өгөгдөлгүй)
+    if name in PPI_ZERO_CHECK:                                        # 80.exfresh: ҮҮИ-ийн 0.0-ийг суурь индексээр шалгаж тэмдэглэнэ
+        ppi_zero_verify(out)                                          # утгыг өөрчлөхгүй
     if name in DS_NOTES:                                              # R13-5: тодорхойлолтын тайлбар
         out["note"] = DS_NOTES[name]
     left = dup_time_labels(rows, tcode)                               # R13-4: засаж чадаагүй давхардал үлдсэн эсэх
@@ -346,6 +417,8 @@ if __name__ == "__main__":
     if "--offline" in sys.argv:                                       # R13-4/5: сүлжээгүйгээр татсан файлыг засаад гарна
         repair_budget_bal()
         rate_zero_null_offline()                                      # 80.exfresh: хүүгийн 0 → null (сүлжээгүй)
+        repair_dot_times()                                            # 80.exfresh: «2026.02» → «2026-02»
+        ppi_zero_verify_offline()                                     # 80.exfresh: ҮҮИ-ийн 0.0-ийг суурь индексээр шалгана
         sync_meta()
         sys.exit(0)
     index = []

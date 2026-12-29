@@ -622,6 +622,11 @@ async def worker_drill(browser, tabs, store):
             store["links"] = await page.evaluate(LINKS_JS)                   # [(pane, href)] — бүх pane DOM-д
         except Exception as e:                                               # уншиж чадсангүй → links_check WARN өгнө
             store["links_err"] = f"{type(e).__name__}: {str(e)[:120]}"       # алдааг хадгална
+        try:                                                                 # 85: экспортын задаргааны элемент
+            store["expmix"] = await page.evaluate("()=>{const e=document.querySelector('#pane-dash #fx-exp-mix'); return e?e.textContent:null;}")   # 85: #fx-exp-mix текст (алга бол null)
+            store["dash_full"] = await page.evaluate("()=>{const e=document.querySelector('#pane-dash'); return e?e.textContent:null;}")   # 85: Ханш табын бүх текст (нуугдсан хэсэг орно)
+        except Exception as e:                                               # уншиж чадсангүй
+            store["expmix_err"] = f"{type(e).__name__}: {str(e)[:120]}"      # 85: алдааг хадгална
         await tax_card_check(page, tabs, store)                            # 12-р шалгалт: «Миний татвар» карт (байвал)
         # --- 5. тайлбар толь ---
         try:
@@ -5258,6 +5263,54 @@ def seasongap_check(store):                                                    #
         add("PASS", chk, f"{len(gap)} зөрүүтэй бараа бүгд «улирал»-ын тайлбартай: " + ", ".join(ok[:6]))   # PASS
 
 
+def expmix_check(store):                                                       # 85-р шалгалт
+    """85. analysis.json fx_exp_mix: (a) rows[].contrib_pp-ийн нийлбэр ≈ total_yoy (>1 пп → FAIL, 0.3–1 → WARN); (b) Ханш табын #fx-exp-mix-д нийт % ба мөр бүрийн хувь нэмэр («+16.4») бий эсэх → алга бол WARN; (c) model.json factors-д in_model=false байвал Ханш табад «загварт ордоггүй» бичигдсэн байх → алга бол WARN."""
+    chk = "85.expmix"                                                          # шалгалтын нэр
+    try:                                                                       # унших оролдлого
+        M = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("fx_exp_mix")   # analysis.json → fx_exp_mix
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    if not isinstance(M, dict) or not M.get("rows"):                           # өгөгдөл алга
+        add("WARN", chk, "analysis.json fx_exp_mix.rows алга — шалгасангүй (Өгөгдлийн инженер)"); return   # WARN
+    rows, tot = M["rows"], M.get("total_yoy")                                  # мөрүүд, нийт жилийн %
+    cps = [r.get("contrib_pp") for r in rows]                                  # хувь нэмрүүд
+    if not isinstance(tot, (int, float)) or not all(isinstance(c, (int, float)) for c in cps):   # тоо дутуу
+        add("WARN", chk, f"fx_exp_mix.total_yoy / rows[].contrib_pp тоо биш: total={tot}, contrib={cps}")   # WARN
+    else:                                                                      # (a) нийлбэр шалгана
+        sm = sum(cps); d = abs(sm - tot)                                       # нийлбэр, зөрүү
+        frm = (f"{cps[0]:.1f}" + "".join(f" {'+' if c >= 0 else '−'} {abs(c):.1f}" for c in cps[1:]) + f" = {sm:+.1f} пп ↔ нийт {tot:+.1f}%").replace("-", "−")   # томьёо («8.2 + 16.4 − 2.7»)
+        lvl = "FAIL" if d > 1 else ("WARN" if d > 0.3 else "PASS")             # >1 FAIL, 0.3–1 WARN
+        add(lvl, chk, f"(a) экспортын хувь нэмрийн нийлбэр: {frm} (зөрүү {d:.2f} пп)" + ("" if lvl == "PASS" else " (Өгөгдлийн инженер)"))   # үр дүн
+    if "expmix" not in store:                                                  # ажилчин цуглуулж чадсангүй
+        add("WARN", chk, "Ханш табыг уншиж чадсангүй — #fx-exp-mix шалгасангүй " + store.get("expmix_err", ""))   # WARN
+    else:                                                                      # (b) элемент шалгана
+        txt = store.get("expmix")                                              # элементийн текст
+        if txt is None:                                                        # элемент алга
+            add("WARN", chk, f"(b) #pane-dash #fx-exp-mix алга — нийт экспорт {tot:+.1f}% ба мөр бүрийн хувь нэмэр харагдах ёстой (UX)")   # WARN
+        else:                                                                  # элемент бий
+            t = txt.replace("−", "-").replace("−", "-")                  # хасах тэмдгийг нэгтгэнэ
+            want = [(f"нийт {tot:+.1f}%", [f"{tot:+.1f}", f"{tot:.1f}"])] if isinstance(tot, (int, float)) else []   # нийт %
+            want += [(f"{r.get('name')} {r['contrib_pp']:+.1f}", [f"{r['contrib_pp']:+.1f}"]) for r in rows if isinstance(r.get("contrib_pp"), (int, float))]   # мөр бүрийн хувь нэмэр
+            miss = [lab for lab, alts in want if not any(a in t for a in alts)]   # дутуу тоо
+            if miss:                                                           # дутуу
+                add("WARN", chk, f"(b) #fx-exp-mix-д алга: " + ", ".join(miss) + f" — «{txt.strip()[:100]}» (UX)")   # WARN
+            else:                                                              # бүгд бий
+                add("PASS", chk, f"(b) #fx-exp-mix-д нийт {tot:+.1f}% ба {len(rows)} мөрийн хувь нэмэр бүгд харагдаж байна")   # PASS
+    try:                                                                       # (c) model.json унших
+        F = json.load(open(MODEL_JSON, encoding="utf-8")).get("factors") or {}   # хүчин зүйлс
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"(c) model.json уншсангүй: {type(e).__name__}"); return   # WARN
+    FL = F.values() if isinstance(F, dict) else F                              # dict эсвэл жагсаалт
+    out = [str(f.get("name") or "?") for f in FL if isinstance(f, dict) and f.get("in_model") is False]   # загварт ороогүй хүчин зүйлс
+    if not out:                                                                # бүгд загварт
+        add("PASS", chk, "(c) model.json factors бүгд in_model — «загварт ордоггүй» тайлбар шаардлагагүй"); return   # PASS
+    dash = (store.get("dash_full") or "") + "\n" + (store.get("text") or {}).get("dash", "")   # Ханш табын текст (нуугдсан + харагдах)
+    if "загварт ордоггүй" in dash.lower():                                     # тайлбар бий
+        add("PASS", chk, f"(c) {len(out)} хүчин зүйл загварт ороогүй ({', '.join(out[:4])}) — Ханш табад «загварт ордоггүй» бичигдсэн")   # PASS
+    else:                                                                      # тайлбар алга
+        add("WARN", chk, f"(c) {len(out)} хүчин зүйл in_model=false ({', '.join(out[:4])}) боловч Ханш табад «загварт ордоггүй» алга (UX)")   # WARN
+
+
 def suffix_check(store):                                                       # 74-р шалгалт
     """74. Хуудасны харагдах текст (+popup)-д ₮ болон тоо/огнооны араас буруу нөхцөл («₮-аас», «29-ны», «12-наас») → WARN (эхний удаа, хуурамч олдвор харах) (R37-5)."""
     chk = "74.suffix"                                                          # шалгалтын нэр
@@ -5879,6 +5932,7 @@ async def main():
     evtprice_check()                                                         # 82-р шалгалт: events.json-ийн шатахууны ₮ үнэ ↔ ҮСХ (±5%)
     english_check(store)                                                     # 83-р шалгалт: Ханш/Үнэ/Байрт тайлбаргүй англи үг, түүхий код
     seasongap_check(store)                                                   # 84-р шалгалт: season_gap бараанд «улирал»-ын тайлбар
+    expmix_check(store)                                                      # 85-р шалгалт: экспортын хувь нэмрийн нийлбэр, #fx-exp-mix, «загварт ордоггүй»
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

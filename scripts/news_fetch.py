@@ -136,9 +136,11 @@ def good_title(t):
     return len(words) >= 4 and cyr > 0.4 and not junk and not site
 
 
-def parse_rss(xml, src, dom, via_google=False):
-    """RSS-ээс мэдээний жагсаалт гаргана; Google News бол зөвхөн тухайн албан домэйны мэдээг үлдээнэ."""
+def parse_rss(xml, src, dom, via_google=False, why=None):
+    """RSS-ээс мэдээний жагсаалт гаргана; Google News бол зөвхөн тухайн албан домэйны мэдээг үлдээнэ. why = {шалтгаан: тоо} — R42-2: хасагдсан мөрийн шалтгааныг тоолно."""
     out = []
+    why = {} if why is None else why                              # R42-2: шалтгааны тоолуур (өгөөгүй бол дотоод)
+    skip = lambda k: why.__setitem__(k, why.get(k, 0) + 1)        # R42-2: нэг мөрийг тухайн шалтгаанаар тоолно
     doms = allowed_doms(src, dom)                                 # S40-1.3: энэ эхийн зөвшөөрсөн домэйнүүд
     try:
         root = ET.fromstring(xml)                                 # XML задлана
@@ -152,7 +154,7 @@ def parse_rss(xml, src, dom, via_google=False):
             surl = s.get("url", "") if s is not None else ""
             host = urlparse(surl).netloc.lower()                  # эх сайтын домэйн
             if not (host == dom or host.endswith("." + dom)):     # R37-1: яг тухайн албан домэйн (эсвэл түүний дэд домэйн) биш бол алгасна
-                continue
+                skip("өөр домэйн"); continue                     # R42-2: шалтгааныг тоолно
             title = re.sub(r"\s+-\s+[^-]+$", "", title)           # «… - montsame.mn» төгсгөлийг хасна
             if not host_ok(link, doms):                           # S40-1.4: холбоос нь Google-ийн дамжуулах холбоос бол
                 orig = [u for u in re.findall(r"""href\s*=\s*["']([^"']+)["']""", html.unescape(it.findtext("description") or ""), re.I)
@@ -160,19 +162,21 @@ def parse_rss(xml, src, dom, via_google=False):
                 if orig:                                          # S40-1.4: эх нийтлэлийн бүтэн холбоос олдвол
                     link = orig[0]                                # S40-1.4: Google-ийн холбоосын оронд эхийнхийг хадгална
                 elif not host_ok(link, {GN_HOST}):                # S40-1.4: Google ч биш, эх ч биш домэйн → алгасна
-                    continue
+                    skip("холбоос өөр домэйн"); continue          # R42-2: шалтгааныг тоолно
         elif link and not host_ok(link, doms):                    # S40-1.3: шууд RSS-ийн холбоос өөр домэйн руу заавал → алгасна
-            continue
+            skip("холбоос өөр домэйн"); continue                  # R42-2: шалтгааныг тоолно
         try:
             d = parsedate_to_datetime(it.findtext("pubDate")).astimezone(UB)   # огноо (УБ цаг)
         except Exception:
-            continue
-        if not title or not link or d < NOW - timedelta(days=30):  # хоосон эсвэл 30 хоногоос хуучин → алгасна
-            continue
+            skip("огноо задрахгүй"); continue                     # R42-2: pubDate алга/буруу хэлбэр
+        if not title or not link:                                 # хоосон гарчиг/холбоос → алгасна
+            skip("гарчиг/холбоос хоосон"); continue               # R42-2: шалтгааныг тоолно
+        if d < NOW - timedelta(days=30):                          # 30 хоногоос хуучин → алгасна
+            skip("30 хоногоос хуучин"); continue                  # R42-2: шалтгааныг тоолно
         if not good_title(title):                                 # «MARC View» шиг мэдээ биш хуудсыг алгасна
-            continue
+            skip("гарчиг биш (сайтын нэр/богино)"); continue      # R42-2: шалтгааныг тоолно
         if dom in FILTER and not is_official(title + " " + clean(it.findtext("description"))):   # төрийн байгууллагын тухай биш (элчин сайдын яамыг тооцохгүй) → алгасна
-            continue
+            skip("төрийн байгууллагын тухай биш"); continue        # R42-2: шалтгааныг тоолно
         desc = clean(it.findtext("description"))[:400]            # товч тайлбар
         nid = hashlib.sha1((dom + "|" + title.lower()).encode()).hexdigest()[:12]   # давхардлыг илрүүлэх ID (гарчгаар)
         row = {"id": nid, "title": title, "link": link, "src": src, "dom": dom, "date": d.isoformat(timespec="minutes"),
@@ -180,6 +184,16 @@ def parse_rss(xml, src, dom, via_google=False):
         gn_mark(row)                                              # S40-1.4: Google-ийн холбоос үлдсэн бол тэмдэглэнэ
         out.append(row)                                           # хадгална
     return out
+
+
+def skip_note(n_raw, why):
+    """R42-2: «хариунд N мөр; хасагдсан: шалтгаан × тоо» — эх 0 мэдээ өгсөн шалтгааныг news.json-д үлдээнэ (зохиохгүй, тоолсон л)."""
+    if n_raw is None:                                             # R42-2: XML биш хариу
+        return "RSS биш хариу"
+    s = f"хариунд {n_raw} мөр"                                    # R42-2: шүүлтээс өмнөх мөрийн тоо
+    if why:                                                       # R42-2: хасагдсан мөр байвал
+        s += "; хасагдсан: " + ", ".join(f"{k} {v}" for k, v in sorted(why.items(), key=lambda x: -x[1]))   # R42-2: олноос нь
+    return s
 
 
 def gn_mark(n):
@@ -310,9 +324,10 @@ def fetch_source(src, dom, feeds):
             n_raw = rss_items(r.content)                          # шүүлтээс өмнөх мөрийн тоо
             if n_raw is None:                                     # RSS биш хариу
                 errs.append(f"{urlparse(feed).netloc} RSS биш хариу"); continue
-            L = parse_rss(r.content, src, dom)                    # 30 хоног, гарчиг, төрийн байгууллагын шүүлттэй мэдээ
+            why = {}                                              # R42-2: хасагдсан шалтгаан
+            L = parse_rss(r.content, src, dom, why=why)           # 30 хоног, гарчиг, төрийн байгууллагын шүүлттэй мэдээ
             if L or n_raw:                                        # RSS уншигдсан (шүүлтээр 0 үлдсэн ч эх ажиллаж байна)
-                return L, {"via": "rss", "ok": True, "err": None, "url": feed}
+                return L, {"via": "rss", "ok": True, "err": None, "url": feed, "skip": skip_note(n_raw, why)}   # R42-2: 0 ирсэн шалтгаан
             errs.append(f"{urlparse(feed).netloc} хоосон RSS")    # мөргүй RSS → дараагийн хувилбар
         except Exception as e:
             errs.append(f"{urlparse(feed).netloc} {type(e).__name__}")   # холболтын алдаа (токен, нууц хэвлэгдэхгүй)
@@ -324,10 +339,11 @@ def fetch_source(src, dom, feeds):
                 errs.append(f"Google News {ceid} HTTP {r.status_code}"); continue
             if not host_ok(r.url, {GN_HOST}):                     # S40-1.3: Google News-ээс өөр домэйн руу шилжүүлсэн (зөвшөөрлийн хуудас г.м.) → хаяна
                 errs.append(f"Google News {ceid} өөр домэйн руу шилжүүлсэн ({urlparse(r.url).hostname})"); continue
-            L = parse_rss(r.content, src, dom, via_google=True)   # домэйн шүүлттэй
+            why = {}                                              # R42-2: хасагдсан шалтгаан
+            L = parse_rss(r.content, src, dom, via_google=True, why=why)   # домэйн шүүлттэй
             if L:                                                 # тухайн домэйны мэдээ олдвол
                 return L, {"via": "google", "ok": True, "err": None, "url": None}
-            errs.append(f"Google News {ceid}: {dom}-ийн мэдээ 0")   # хариу ирсэн ч энэ домэйны мэдээ алга
+            errs.append(f"Google News {ceid}: {dom}-ийн мэдээ 0 ({skip_note(rss_items(r.content), why)})")   # R42-2: хариу хоосон уу, шүүлтээр хасагдсан уу
         except Exception as e:                                    # нэг эх алдаатай бол бусдыг үргэлжлүүлнэ
             errs.append(f"Google News {ceid} {type(e).__name__}")
     L, inf = fetch_html_list(src, dom)                            # R40-1: 3) албан сайтын HTML мэдээний жагсаалт (тохируулсан эхэд)
@@ -338,7 +354,7 @@ def fetch_source(src, dom, feeds):
     if inf:                                                       # R40-1: HTML алхам алдаатай бол алдааны жагсаалтад нэмнэ
         errs.append(inf)
     print("⚠", src, "; ".join(errs), file=sys.stderr)             # лог (Actions-д)
-    return [], {"via": None, "ok": False, "err": "; ".join(errs)[:300], "url": None}
+    return [], {"via": None, "ok": False, "err": "; ".join(errs)[:500], "url": None}   # R42-2: шалтгаан нэмэгдсэн тул 500 тэмдэгт
 
 
 def tg_send(text):
@@ -485,7 +501,7 @@ def source_rows(old, items, stat, info):
         ids = inf.get("ids") if inf is not None else p.get("run_ids")   # R39: сүүлийн татлагаар ирсэн ID (recheck-д өмнөхөөс)
         if inf is None:                                           # --recheck: сүлжээгүй — өмнөх төлөвийг хадгална
             ok = p.get("ok", p.get("count", 0) > 0)               # хуучин бүтэцд ok алга бол count > 0-оор
-            inf = {"ok": ok, "via": p.get("via"), "err": p.get("err"), "url": p.get("url")}
+            inf = {"ok": ok, "via": p.get("via"), "err": p.get("err"), "url": p.get("url"), "skip": p.get("skip")}   # R42-2: skip-ийг хадгална
             cnt = p.get("count", 0)                               # өмнөх тоо
             last_ok = p.get("last_ok", old.get("updated") if ok else None)   # ok байсан бол тэр ажиллагааны цаг
         else:                                                     # энэ удаагийн татлага
@@ -498,6 +514,7 @@ def source_rows(old, items, stat, info):
             n_ok = 0 if cnt == 0 else None                        # R39: 0 ирсэн бол 0, эс бол тодорхойгүй (зохиохгүй)
         rows.append({"n": src, "dom": dom, "count": cnt, "ok": bool(inf["ok"]), "via": inf.get("via"), "err": inf.get("err"),
                      "url": inf.get("url"), "last_ok": last_ok, "last_item": max(mine) if mine else None,
+                     "skip": inf.get("skip"),                     # R42-2: RSS уншигдсан ч 0 ирсэн шалтгаан (мөрийн тоо, шүүлт)
                      "kept": len(mine),                           # kept = хадгалагдсан (30+ хоногийн) албан мэдээний тоо
                      "n_ok": n_ok,                                # R39: сүүлийн татлагын off биш мэдээний тоо (None = тодорхойгүй)
                      "delivered": bool(n_ok),                     # R39: «ирүүлсэн» = ≥1 off биш мэдээ (ok = зөвхөн уншигдсан)
@@ -609,6 +626,11 @@ def selftest():
                ("S1.4: эх холбоос сэргээнэ", bool(G2) and G2[0]["link"] == "https://bloombergtv.mn/news/123" and not G2[0].get("gn_link")),   # S40-1.4: Google-ийн оронд эх
                ("S1.4: Google холбоос тэмдэглэнэ", bool(M) and M[0].get("gn_link") is True and M[0].get("link_note")),   # S40-1.4: эх холбоос алга → тэмдэг
                ("S1.5: makro-nom токен", not rp_.can_fetch(ROBOTS_AGENT, "https://x.mn/a") and rp_.can_fetch(UA["User-Agent"], "https://x.mn/a"))]   # S40-1.5: тусгай дүрэм таарна (бүтэн UA таардаггүй)
+    W = {}                                                        # R42-2: хасагдсан шалтгааны тоолуур
+    old_rs = f"""<rss><channel><item><title>Засгийн газрын хуралдаанаар төсвийг хэлэлцэв</title><link>https://www.cabinet.gov.mn/a2</link><pubDate>Mon, 01 Jan 2024 10:00:00 GMT</pubDate></item></channel></rss>""".encode()   # R42-2: хуучин мэдээ
+    parse_rss(old_rs, "Засгийн газар", "cabinet.gov.mn", why=W)   # R42-2: задлана (30 хоногоос хуучин → тоологдоно)
+    checks += [("R42-2: шалтгаан тоологдоно", W == {"30 хоногоос хуучин": 1} and skip_note(1, W) == "хариунд 1 мөр; хасагдсан: 30 хоногоос хуучин 1"),   # R42-2: skip тайлбар
+               ("R42-2: RSS биш хариу", skip_note(None, {}) == "RSS биш хариу")]   # R42-2: XML биш
     bad = [n for n, ok in checks if not ok]                       # R40-1: унасан шалгалтууд
     for n, ok in checks:                                          # R40-1: үр дүн хэвлэнэ
         print("✅" if ok else "❌", n)
