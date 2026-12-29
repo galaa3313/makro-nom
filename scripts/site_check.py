@@ -4288,6 +4288,177 @@ def fxthresh_check():                                                          #
         add("PASS", chk, ", ".join(f"{x:,.0f}₮ (+{(x / spot - 1) * 100:.1f}%)" for x in sorted(set(th))) + f" ≥ одоогийн {spot:,.2f}₮ × 1.01")   # PASS
 
 
+NEWS_MAX_AGE_H = 6                                                             # 72: мэдээ шинэчлэгдсэн байх дээд хугацаа (цаг)
+EMBASSY_RE = re.compile(r"[Ээ]лчин\s+сайдын\s+яам")                            # 72: «Элчин сайдын яам»
+MN_EMBASSY_RE = re.compile(r"Монгол\s+Улсын\s+[^.\n]{0,40}?[Ээ]лчин|Монголын\s+[Ээ]лчин")   # 72: Монгол Улсын элчин сайдын яам (албан, OK)
+
+
+def news_age_h(s):                                                             # 72: ISO огнооноос хэдэн цаг өнгөрсөн
+    """«2026-12-29T15:24+08:00» → одооноос хойш өнгөрсөн цаг (float); уншиж чадахгүй бол None."""
+    from datetime import datetime, timezone, timedelta                         # огноо, цагийн бүс
+    try:
+        d = datetime.fromisoformat(str(s).replace("Z", "+00:00"))              # ISO уншина
+    except Exception:                                                          # формат буруу
+        return None                                                            # мэдэгдэхгүй
+    if d.tzinfo is None:                                                       # цагийн бүсгүй бол
+        d = d.replace(tzinfo=timezone(timedelta(hours=8)))                     # Улаанбаатарын цаг гэж үзнэ
+    return (datetime.now(timezone.utc) - d).total_seconds() / 3600             # өнгөрсөн цаг
+
+
+def news_check():                                                              # 72-р шалгалт
+    """72. data/news.json: updated ≤ 6 ц (WARN), тохируулсан эхийн тал нь ч мэдээ өгөөгүй (WARN), iltodmedee (FAIL), гадаадын элчин сайдын яамны мэдээ албан гэж тооцогдсон (WARN) (R37-1, R37-4)."""
+    chk = "72.news"                                                            # шалгалтын нэр
+    try:
+        N = json.load(open(os.path.join(DATA_DIR, "news.json"), encoding="utf-8"))   # мэдээний файл
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"data/news.json уншсангүй: {type(e).__name__}"); return   # WARN
+    items = N.get("items") or [] if isinstance(N, dict) else []                # мэдээнүүд
+    ok = []                                                                    # PASS тайлбарууд
+    age = news_age_h(N.get("updated")) if isinstance(N, dict) and N.get("updated") else None   # шинэчилснээс хойшх цаг
+    if age is None:                                                            # огноо алга/уншигдахгүй
+        add("WARN", chk, "news.json «updated» талбар алга эсвэл уншигдсангүй — шинэ эсэхийг шалгаж чадсангүй (R37-1)")   # WARN
+    elif age > NEWS_MAX_AGE_H:                                                 # хэт хуучин
+        add("WARN", chk, f"мэдээ {age:.1f} цагийн өмнө шинэчлэгдсэн (updated {N.get('updated')}) > {NEWS_MAX_AGE_H} ц — «2 цаг тутам» гэсэнтэй зөрнө (R37-1)")   # WARN
+    else:                                                                      # шинэ
+        ok.append(f"{age:.1f} ц өмнө шинэчлэгдсэн")                            # PASS тайлбар
+    S = N.get("sources")                                                       # тохируулсан эхүүд
+    srcs = sorted({str(i.get("src") or i.get("source") or i.get("dom") or "") for i in items} - {""})   # мэдээ өгсөн эхүүд (items-ээс)
+    if isinstance(S, list) and S and all(isinstance(s, dict) for s in S):      # [{name,n,ok}] / [{n,dom,count}] хэлбэр
+        def got(s):                                                            # энэ эх мэдээ өгсөн эсэх
+            c = s.get("count", s.get("n") if isinstance(s.get("n"), (int, float)) else None)   # мэдээний тоо
+            return bool(s.get("ok")) if c is None and "ok" in s else bool(c) and (s.get("ok", True) is not False)   # ok туг эсвэл тоо > 0
+        nm = lambda s: str(s.get("name") or (s.get("n") if isinstance(s.get("n"), str) else "") or s.get("dom") or "?")   # эхийн нэр
+        tot, dead = len(S), [nm(s) for s in S if not got(s)]                   # нийт, мэдээ өгөөгүй эхүүд
+        live = tot - len(dead)                                                 # мэдээ өгсөн эхийн тоо
+    elif isinstance(S, (int, float)) and S > 0:                                # зөвхөн тоо (хуучин хэлбэр)
+        tot, live, dead = int(S), len(srcs), []                                # items-ээс тоолно
+    else:                                                                      # талбар алга
+        tot = None                                                             # тохируулсан тоо мэдэгдэхгүй
+    if tot is None:                                                            # эхийн тоо алга
+        add("WARN", chk, f"news.json «sources» талбар алга — мэдээ өгсөн эх {len(srcs)} ({', '.join(srcs) or '—'}), тохируулсантай харьцуулж чадсангүй (R37-1)")   # WARN
+    elif live * 2 < tot:                                                       # талаас бага нь мэдээ өгсөн
+        add("WARN", chk, f"тохируулсан {tot} эхийн {live} нь л мэдээ өгсөн (< тал)" + (f"; 0 мэдээтэй: {', '.join(dead[:8])}" if dead else f"; мэдээтэй: {', '.join(srcs)}") + " — news_fetch.py-ийн RSS/шүүлтүүрийг шалга (R37-1)")   # WARN
+    else:                                                                      # хангалттай
+        ok.append(f"{live}/{tot} эх мэдээ өгсөн")                              # PASS тайлбар
+    bad = [i for i in items if re.search(r"iltod[\s._-]?medee", json.dumps(i, ensure_ascii=False), re.I)]   # хуулбар сайт
+    if bad:                                                                    # олдсон
+        add("FAIL", chk, f"{len(bad)} мэдээнд iltodmedee (хуулбар сайт) байна: " + "; ".join(str(i.get("title"))[:60] for i in bad[:3]) + " — багийн дүрэм 3")   # FAIL
+    emb = []                                                                   # гадаадын элчин сайдын яамны мэдээ
+    for i in items:                                                            # мэдээ бүр
+        t = f"{i.get('title') or ''} {i.get('desc') or ''}"                    # гарчиг + тайлбар
+        if EMBASSY_RE.search(t) and not MN_EMBASSY_RE.search(t):               # Монгол Улсынх биш элчин сайдын яам
+            emb.append(f"«{str(i.get('title'))[:70]}» ({i.get('src') or i.get('dom')})")   # жишээ
+    if emb:                                                                    # олдсон
+        add("WARN", chk, f"{len(emb)} мэдээ гадаадын элчин сайдын яамных боловч албан (төрийн байгууллага) гэж тооцогдсон: " + "; ".join(emb[:4]) + " (R37-4)")   # WARN
+    if not bad:                                                                # iltodmedee алга
+        ok.append(f"{len(items)} мэдээнд iltodmedee 0")                        # PASS тайлбар
+    if not emb:                                                                # элчин сайдын яам алга
+        ok.append("гадаадын элчин сайдын яамны мэдээ 0")                       # PASS тайлбар
+    if ok:                                                                     # PASS хэсэг
+        add("PASS", chk, " · ".join(ok))                                       # нэг мөр PASS
+
+
+def loanser_check():                                                           # 73-р шалгалт
+    """73. analysis.json зээлийн хүүгийн карт (Магадлал «💰 Хадгаламж, зээлийн хүү»): картад харагдах ₮ зээл, валютын зээл, 2 жилийн дундаж зөрүү нэг сар, нэг цувааных эсэх — өөр бол WARN; сар/цувааны талбар алга бол WARN (R37-3)."""
+    chk = "73.loanser"                                                         # шалгалтын нэр
+    A, err = r36_load()                                                        # analysis.json
+    if A is None:                                                              # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {err}"); return            # WARN
+    L = A.get("loan_rates") or {}                                              # ҮСХ-ны зээлийн хүү (mnt, fx, spread)
+    R = (A.get("finance") or {}).get("loan_rate") or {}                        # Монголбанкны шинэ зээлийн хүү
+    if not L and not R:                                                        # хоёулаа алга
+        add("WARN", chk, "analysis.json loan_rates / finance.loan_rate алга — шалгаж чадсангүй"); return   # WARN
+    rows = []                                                                  # (нэр, утга, сар, цуваа)
+    if R.get("mnt_new") is not None:                                           # template: mnt_new-ийг түрүүлж харуулна
+        rows.append(("₮ зээл", R["mnt_new"], R.get("period"), R.get("series") or "finance.loan_rate (Монголбанк, шинэ зээл)"))   # ₮ зээлийн хүү
+    elif L.get("mnt") is not None:                                             # Монголбанкных алга бол ҮСХ
+        rows.append(("₮ зээл", L["mnt"], L.get("mnt_period"), L.get("series") or L.get("mnt_series") or "loan_rates (ҮСХ)"))   # ₮ зээлийн хүү
+    if R.get("fx_new") is not None:                                            # Монголбанкны валютын зээл (ирээдүйд нэмэгдэж болно)
+        rows.append(("валютын зээл", R["fx_new"], R.get("fx_period") or R.get("period"), R.get("fx_series") or R.get("series") or "finance.loan_rate (Монголбанк, шинэ зээл)"))   # валютын зээл
+    elif L.get("fx") is not None:                                              # template: L.fx, сар нь L.mnt_period
+        rows.append(("валютын зээл", L["fx"], L.get("fx_period") or L.get("mnt_period"), L.get("fx_series") or L.get("series") or "loan_rates (ҮСХ)"))   # валютын зээл
+    if R.get("spread_avg") is not None:                                        # дундаж зөрүү Монголбанкны цуваагаар (ирээдүйд)
+        rows.append(("2 жилийн дундаж зөрүү", R["spread_avg"], R.get("spread_period") or R.get("period"), R.get("spread_series") or R.get("series") or "finance.loan_rate (Монголбанк, шинэ зээл)"))   # дундаж зөрүү
+    elif L.get("spread") is not None:                                          # ҮСХ-ны цуваагаар бодсон дундаж зөрүү
+        rows.append(("2 жилийн дундаж зөрүү", L["spread"], L.get("spread_period") or L.get("mnt_period"), L.get("spread_series") or L.get("series") or "loan_rates (ҮСХ)"))   # дундаж зөрүү
+    if not rows:                                                               # картад тоо алга
+        add("WARN", chk, "зээлийн хүүгийн картын тоо (mnt_new / mnt / fx / spread) алга — шалгах талбар алга"); return   # WARN
+    if all(r[2] in (None, "") for r in rows):                                  # сарын талбар нэг ч алга
+        add("WARN", chk, "зээлийн хүүгийн картад сар (period / mnt_period) шалгах талбар алга — " + ", ".join(f"{r[0]} {r[1]}%" for r in rows)); return   # WARN
+    desc = "; ".join(f"{n} {v}% ({p or 'сар?'} · {s})" for n, v, p, s in rows) # бүх мөрийн тайлбар
+    months, series = {r[2] for r in rows if r[2]}, {r[3] for r in rows}        # ялгаатай сар, цуваа
+    if len(months) > 1 or len(series) > 1 or any(not r[2] for r in rows):      # холилдсон
+        why = (["өөр сар: " + "/".join(sorted(months))] if len(months) > 1 else []) + (["өөр цуваа"] if len(series) > 1 else []) + (["зарим мөрөнд сар алга"] if any(not r[2] for r in rows) else [])   # шалтгаан
+        add("WARN", chk, f"зээлийн хүүгийн картын тоо нэг цуваа/сарынх биш ({', '.join(why)}): {desc} — нэг цуваа (Монголбанк, шинэ зээл)-аар нэгтгэх эсвэл сар бүрийг шошголох (R37-3)")   # WARN
+    else:                                                                      # нэг сар, нэг цуваа
+        add("PASS", chk, f"зээлийн хүүгийн картын {len(rows)} тоо нэг сар, нэг цуваа: {desc}")   # PASS
+
+
+# 74: Монгол тооны үгийн эгшиг зохицол — (гарах -аас нөхцөл, илүү эгшигтэй (-ний) эсэх)
+MN_NUM_ABL = {1: "ээ", 2: "оо", 3: "аа", 4: "өө", 5: "аа", 6: "аа", 7: "оо", 8: "аа", 9: "өө",   # нэг, хоёр, гурав, дөрөв, тав, зургаа, долоо, найм, ес
+              10: "аа", 20: "ио", 30: "аа", 40: "өө", 50: "иа", 60: "аа", 70: "аа", 80: "аа", 90: "өө",   # арав, хорь, гуч, дөч, тавь, жар, дал, ная, ер
+              100: "аа", 1000: "аа"}                                           # зуу, мянга
+MN_NUM_FRONT = {1, 4, 9, 40, 90}                                               # нэг, дөрөв, ес, дөч, ер → -ний / -ийн (бусад нь -ны / -ын)
+MN_NUM_WORD = {1: "нэг", 2: "хоёр", 3: "гурав", 4: "дөрөв", 5: "тав", 6: "зургаа", 7: "долоо", 8: "найм", 9: "ес", 10: "арав", 20: "хорь", 30: "гуч", 40: "дөч", 50: "тавь", 60: "жар", 70: "дал", 80: "ная", 90: "ер", 100: "зуу", 1000: "мянга"}   # тайланд харуулах үг
+SUF_RE = r"(н?(?:аас|ээс|оос|өөс|иас|иос|ний|ийн|ны|ын))(?![А-Яа-яӨөҮүЁё])"     # 74: гарах / харьяалахын нөхцөл (н-тэй ч)
+NUMSUF_RE = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)*)\s?[-‑]\s?" + SUF_RE)     # 74: «29-ны», «3,629-аас», «2026-08-12-наас»
+TUGSUF_RE = re.compile(r"(\d[\d,.]*\s?₮)\s?[-‑]\s?" + SUF_RE)                  # 74: «3,629₮-аас» (₮ = төгрөг → -өөс / -ийн)
+
+
+def mn_last_word(numstr):                                                      # 74: тооны сүүлийн дуудагдах үг
+    """«3,629» → 9, «2026-12-29»-ийн «29» → 9, «120» → 20, «1.25» → 5, «1000» → 1000 (MN_NUM_ABL-ийн түлхүүр)."""
+    s = numstr.replace(",", "")                                                # мянганы таслалыг хасна
+    if "." in s:                                                               # аравтын бутархай
+        s = s.split(".")[-1].rstrip("0") or s.split(".")[0]                    # бутархай хэсгийн сүүлийн цифрээр дуудна («1.20» → «2»)
+    n = int(s or 0)                                                            # бүхэл тоо
+    if n == 0:                                                                 # «0» (тэг) — дүрэмд ороогүй
+        return None                                                            # алгасна
+    if n % 10:                                                                 # нэгжийн орон
+        return n % 10                                                          # 1–9
+    if n % 100:                                                                # аравтын орон
+        return n % 100                                                         # 10–90
+    return 100 if n % 1000 else 1000                                           # зуу / мянга (сая+ → мянга шиг -аас)
+
+
+def suf_ok(suf, abl, front):                                                   # 74: нөхцөл тооны үгтэй зохицох эсэх
+    """suf = олдсон нөхцөл, abl = хүлээгдэх 2 эгшиг, front = -ний/-ийн эсэх → (зөв эсэх, зөв хэлбэр)."""
+    core = suf[1:] if suf.startswith("н") and len(suf) > 3 else suf            # «наас» → «аас» (н холбох)
+    if core.endswith("с"):                                                     # гарах тийн ялгал
+        return core[:2] == abl, f"-{abl}с"                                     # эгшиг таарах ёстой
+    return ("и" in core) == front, ("-ний/-ийн" if front else "-ны/-ын")       # харьяалах: урд/хойд эгшиг
+
+
+def suffix_check(store):                                                       # 74-р шалгалт
+    """74. Хуудасны харагдах текст (+popup)-д ₮ болон тоо/огнооны араас буруу нөхцөл («₮-аас», «29-ны», «12-наас») → WARN (эхний удаа, хуурамч олдвор харах) (R37-5)."""
+    chk = "74.suffix"                                                          # шалгалтын нэр
+    T, X = store.get("text", {}), store.get("devx", {})                        # pane текст, popup
+    if not T:                                                                  # текст цуглаагүй
+        add("WARN", chk, "хуудасны текст цуглаагүй — шалгаж чадсангүй"); return   # WARN
+    hits, n = {}, 0                                                            # олдвор (хэлбэр → (pane, контекст)), шалгасан тоо
+    for p, t in T.items():                                                     # pane бүр
+        if p in CODE_PANES:                                                    # код/баримт табыг алгасна
+            continue                                                           # алгасна
+        body = t + "\n" + "\n".join((X.get(p) or {}).get("why", []))           # текст + popup
+        for m in TUGSUF_RE.finditer(body):                                     # ₮-ийн араас
+            n += 1                                                             # тоолно
+            good, want = suf_ok(m.group(2), "өө", True)                        # төгрөг → -өөс / -ийн
+            if not good:                                                       # буруу
+                hits.setdefault(f"₮-{m.group(2)} → ₮{want}", (p, body[max(0, m.start() - 25):m.end() + 10].replace("\n", " ")))   # жишээ
+        for m in NUMSUF_RE.finditer(body):                                     # тооны араас
+            w = mn_last_word(m.group(1))                                       # сүүлийн дуудагдах үг
+            if w is None:                                                      # тэг — алгасна
+                continue                                                       # алгасна
+            n += 1                                                             # тоолно
+            good, want = suf_ok(m.group(2), MN_NUM_ABL[w], w in MN_NUM_FRONT)  # дүрмээр шалгана
+            if not good:                                                       # буруу
+                hits.setdefault(f"{m.group(1)}-{m.group(2)} → {want} ({MN_NUM_WORD[w]})", (p, body[max(0, m.start() - 25):m.end() + 10].replace("\n", " ")))   # жишээ
+    if hits:                                                                   # олдсон
+        ex = [f"{k} [{p}: «…{c.strip()}…»]" for k, (p, c) in list(hits.items())[:None if VERBOSE else 8]]   # ихдээ 8 жишээ (-v бол бүгд)
+        add("WARN", chk, f"{len(hits)} өөр буруу нөхцөл ({n} тоо/₮ + нөхцөл шалгав): " + "; ".join(ex) + " (R37-5; эхний удаа WARN — хуурамч олдвор байвал дүрмийг засна)")   # WARN
+    else:                                                                      # алга
+        add("PASS", chk, f"{n} тоо/₮ + нөхцөлд эгшиг зохицлын алдаа алга")     # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -4858,6 +5029,9 @@ async def main():
     policyprob_check()                                                       # 69-р шалгалт: бодлогын хүүгийн магадлал = 100, томьёо
     advmonth_check()                                                         # 70-р шалгалт: зөвлөмжийн сар = хамгийн хямд сар
     fxthresh_check()                                                         # 71-р шалгалт: «Ханш X₮ давмагц» ≥ одоо +1%
+    news_check()                                                             # 72-р шалгалт: мэдээ шинэ, эх сурвалж, iltodmedee, элчин сайдын яам
+    loanser_check()                                                          # 73-р шалгалт: зээлийн хүүгийн карт нэг сар, нэг цуваа
+    suffix_check(store)                                                      # 74-р шалгалт: ₮ ба тоо/огнооны араас нөхцөлийн эгшиг зохицол
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

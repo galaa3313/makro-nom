@@ -224,6 +224,71 @@ if mnt is not None:
     OUT["loan_rates"] = {"mnt": round(float(mnt.iloc[-1]), 2), "mnt_period": str(mnt.index[-1]),
                          "fx": round(float(fxl.iloc[-1]), 2) if fxl is not None else None,
                          "spread": round(spread, 2)}
+    OUT["loan_rates"]["nso_mnt"] = OUT["loan_rates"]["mnt"]           # R37-3: ҮСХ-ны цувааны төгрөгийн хүү (лавлах, картад хэрэглэхгүй)
+    OUT["loan_rates"]["nso_fx"] = OUT["loan_rates"]["fx"]             # R37-3: ҮСХ-ны цувааны валютын хүү (лавлах)
+    OUT["loan_rates"]["nso_spread"] = OUT["loan_rates"]["spread"]     # R37-3: ҮСХ-ны цуваагаар бодсон 2 жилийн дундаж зөрүү (лавлах)
+    OUT["loan_rates"]["nso_period"] = OUT["loan_rates"]["mnt_period"]   # R37-3: ҮСХ-ны цувааны сүүлийн сар
+    OUT["loan_rates"]["nso_series"] = "ҮСХ DT_NSO_0700_018V1 «Зээлийн жигнэсэн дундаж хүү» (⚠ шинэ эсвэл үлдэгдлийн зээл болох нь хүснэгтэд тодорхойгүй)"   # R37-3: цувааны нэр
+    OUT["loan_rates"]["series"] = OUT["loan_rates"]["nso_series"]     # R37-3: картын бүх тоо аль цуваанаас (доор Монголбанкныхаар солигдож болно)
+    OUT["loan_rates"]["series_kind"] = None                           # R37-3: «шинэ» | «үлдэгдэл» — ҮСХ-нд тодорхойгүй тул None
+    OUT["loan_rates"]["fx_period"] = OUT["loan_rates"]["mnt_period"]  # R37-3: валютын хүүгийн сар (ижил цуваа)
+# R37-3: Картын БҮХ тоог нэг цуваа, нэг сараар — Монголбанк «Тайлант сард олгосон» (шинэ зээл) төгрөг + валют, бодлогын хүү нь тухайн сарын эцэст хүчинтэй Монголбанкны хүү
+_mbl = load_ex("mb_loan_rates")                                       # Монголбанкны зээлийн хүүгийн хүснэгт
+_MB_MNT = "Тайлант сард олгосон төгрөгийн зээлийн ЖДХүү, салбарын ангилал болон секторын ангиллаар"   # шинэ төгрөгийн зээл (fin табын mnt_new-тэй ижил)
+_MB_FX = "Тайлант сард олгосон гадаад валютын зээлийн ЖДХүү, салбарын ангилал болон секторын ангиллаар"   # шинэ валютын зээл (ижил хүснэгт)
+def _mb_s(key):
+    """Монголбанкны хүснэгтээс нэрээр (бүтэн тааруулалт) цуваа → pandas Series (сараар)."""
+    for s in (_mbl or {}).get("series", []):                          # цуваа бүрээр
+        if " · ".join(s["k"]) == key:                                 # нэр таарвал
+            pv = [(t, v) for t, v in zip(_mbl["times"], s["v"]) if v is not None]   # хоосныг хасна
+            return pd.Series([v for _, v in pv], index=pd.PeriodIndex([t for t, _ in pv], freq="M")) if pv else None   # Series
+    return None                                                       # олдсонгүй
+_mbm, _mbf = _mb_s(_MB_MNT), _mb_s(_MB_FX)                            # шинэ зээлийн хүү: төгрөг, валют
+_prow = sorted(json.load(open(_mb_p, encoding="utf-8")).get("rows", []), key=lambda r: r["effective_from"]) if os.path.exists(_mb_p) else []   # Монголбанкны бодлогын хүүгийн шийдвэрүүд
+def _pol_at(per):
+    """Тухайн сарын сүүлийн өдөр хүчинтэй байсан бодлогын хүү (Монголбанк), олдохгүй бол None."""
+    end = str(per.end_time.date())                                    # сарын сүүлийн өдөр
+    r_ = [r["rate"] for r in _prow if r["effective_from"] <= end]     # тэр өдөр хүртэлх шийдвэрүүд
+    return float(r_[-1]) if r_ else None                              # хамгийн сүүлийнх
+if _mbm is not None and len(_mbm) and _prow:                          # Монголбанкны цуваа ба бодлогын хүү бий бол
+    _pp = pd.Series([_pol_at(t) for t in _mbm.index], index=_mbm.index, dtype=float)   # сар бүрийн эцэст хүчинтэй бодлогын хүү
+    _jm = pd.concat([_mbm.rename("l"), _pp.rename("p")], axis=1).dropna()   # зээлийн хүү ба бодлогын хүү (ижил сар)
+    _per = str(_mbm.index[-1])                                        # картын нэг сар
+    _sp24 = (_jm["l"] - _jm["p"]).tail(24)                            # сүүлийн 24 сарын зөрүү (ижил цуваа)
+    _d12 = pd.concat([_jm["l"].diff(12).rename("d"), _jm["p"].diff(12).rename("p")], axis=1).dropna()   # 12 сарын өөрчлөлт (хадгаламжийн β-тай ижил арга)
+    _beta_l = float(np.polyfit(_d12["p"], _d12["d"], 1)[0]) if len(_d12) > 24 and _d12["p"].std() > 0 else None   # зээлийн хүүгийн дамжилт β (≥25 ажиглалт)
+    _r2_l = float(np.corrcoef(_d12["p"], _d12["d"])[0, 1] ** 2) if _beta_l is not None else None   # β-гийн тайлбарлах чадвар R² (0–1)
+    _fx_same = float(_mbf[_per]) if _mbf is not None and pd.Period(_per, "M") in _mbf.index else None   # ИЖИЛ сарын валютын зээлийн хүү
+    OUT.setdefault("loan_rates", {})                                  # ҮСХ-ны цуваа алга байсан ч бүтэц үүсгэнэ
+    OUT["loan_rates"].update({
+        "mnt": round(float(_mbm.iloc[-1]), 2),                        # шинэ төгрөгийн зээлийн хүү, % (= finance.loan_rate.mnt_new)
+        "mnt_period": _per,                                           # сар (төгрөг, валют, зөрүү бүгд энэ сар)
+        "fx": round(_fx_same, 2) if _fx_same is not None else None,   # шинэ валютын зээлийн хүү, % (ижил сар)
+        "fx_period": _per if _fx_same is not None else None,          # валютын хүүгийн сар
+        "spread": round(float(_sp24.mean()), 2),                      # 2 жилийн дундаж зөрүү, пп (ижил цуваа)
+        "spread_n": int(len(_sp24)),                                  # дунджид орсон сарын тоо
+        "spread_from": str(_sp24.index[0]), "spread_to": str(_sp24.index[-1]),   # дунджийн хугацаа
+        "spread_now": round(float(_jm["l"].iloc[-1] - _jm["p"].iloc[-1]), 2),   # одоогийн зөрүү, пп (ижил сар)
+        "policy_at": float(_jm["p"].iloc[-1]),                        # тэр сарын эцэст хүчинтэй бодлогын хүү, %
+        "series": "Монголбанк — тайлант сард шинээр олгосон зээлийн жигнэсэн дундаж хүү (төгрөг / гадаад валют)",   # цувааны нэр
+        "series_kind": "шинэ",                                        # шинээр олгосон зээл (үлдэгдэл биш)
+        "source": "Монголбанк",                                       # эх сурвалж
+        "beta_policy": round(_beta_l, 2) if _beta_l is not None else None,   # бодлогын хүүгийн 1 пп өөрчлөлт зээлийн хүүг хэдэн пп өөрчилдөг (түүхэн)
+        "beta_n": int(len(_d12)),                                     # β-д орсон ажиглалтын тоо
+        "beta_method": "12 сарын өөрчлөлтийн регресс: Δ12(шинэ төгрөгийн зээлийн хүү) = β × Δ12(бодлогын хүү), Монголбанк" if _beta_l is not None else None,   # аргачлал
+        "beta_r2": round(_r2_l, 3) if _r2_l is not None else None,    # R²: β хэр найдвартай (бага бол ⚠)
+        "pass_note": ("⚠ Зээлийн хүүгийн дамжилт тооцоогүй — бодлогын хүүгийн өөрчлөлт 1:1 дамжина гэсэн таамаг." if _beta_l is None else   # β алга бол таамаг
+                      (f"⚠ Түүхэн дамжилт β {_beta_l:.2f} сул (R² {_r2_l:.2f}, {len(_d12)} сар) — түүх зээлийн хүүгийн хариуг тодорхой хэлэхгүй; β-гаар (if_up) ба бүрэн 1:1 (if_up_1to1) хоёр хувилбарыг хамт харуулна." if _r2_l < 0.3 else None)),   # R² бага бол сэрэмжлүүлэг
+    })
+    _up = OUT.get("policy", {}).get("avg_up")                         # бодлогын хүүг өсгөсөн үеийн дундаж өсөлт, пп
+    if _up is not None:                                               # өсөлтийн дундаж бий бол зээлийн хүүгийн хувилбар
+        _k = _beta_l if _beta_l is not None else 1.0                  # дамжилт: тооцоолсон β, алга бол ⚠ 1:1
+        OUT["loan_rates"]["up_pp"] = round(float(_up), 2)             # бодлогын хүүгийн өсөлт, пп
+        OUT["loan_rates"]["if_up"] = round(float(_mbm.iloc[-1]) + _k * float(_up), 2)   # зээлийн хүү ≈ одоогийн + β × өсөлт, %
+        OUT["loan_rates"]["if_up_1to1"] = round(float(_mbm.iloc[-1]) + float(_up), 2)   # бүрэн (1:1) дамжвал, % (харьцуулах)
+        OUT["loan_rates"]["if_up_formula"] = f"{float(_mbm.iloc[-1]):.2f} + {_k:.2f} × {float(_up):.2f} = {float(_mbm.iloc[-1]) + _k * float(_up):.2f}%"   # давтан бодох томьёо
+    if OUT["loan_rates"].get("fx") is None:                           # ижил сарын валютын хүү алга бол
+        OUT["loan_rates"]["fx_note"] = f"⚠ Монголбанкны валютын шинэ зээлийн хүү {_per}-нд алга."   # тоо зохиохгүй
 
 # ---------------------------------------------------------------- 3–4. Барааны үнэ ба ханшийн дамжих нөлөө
 pr = load_ex("prices")

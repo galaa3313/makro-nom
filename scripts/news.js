@@ -1,6 +1,6 @@
 // ======================================================================
 // «📰 Мэдээ» — албан байгууллагын шуурхай мэдээ (scripts/news.js)
-// Томьёо: Мэдээ = data/news.json (scripts/news_fetch.py, 2 цаг тутам) → Шүүлтүүр (хүрээ, эх) → Жагсаалт + нүүрт сүүлийн 4
+// Томьёо: Мэдээ = data/news.json (scripts/news_fetch.py, товлосон ажиллагаа; толгой нь sources/updated-аас) → Шүүлтүүр (хүрээ, эх) → Жагсаалт + нүүрт сүүлийн 4
 // Нөлөөллийн хүрээ = түлхүүр үгийн автомат ангилал (дүгнэлт биш); дарвал тухайн хүрээний сайтын таб руу очно
 // build_dashboard.py энэ файлыг /*NEWS_JS*/-ийн оронд суулгана
 // ======================================================================
@@ -29,6 +29,26 @@
   const st = {area: "", src: ""};                                             // шүүлтүүрийн төлөв
   let D = null;                                                               // news.json
   const ago = iso => { const m = (Date.now() - new Date(iso)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} минутын` : m < 1440 ? `${Math.round(m / 60)} цагийн` : `${Math.round(m / 1440)} өдрийн`; };   // хэдий өмнө
+  const sNm = s => String(s?.name ?? (typeof s?.n === "string" ? s.n : "") ?? "");   // R37-1: эхийн нэр — шинэ схем {name}, хуучин {n: "нэр"}
+  const sCnt = s => typeof s?.n === "number" ? s.n : typeof s?.count === "number" ? s.count : null;   // R37-1: эхээс ирсэн мэдээний тоо — шинэ {n: тоо}, хуучин {count}
+  const sOk = s => typeof s?.ok === "boolean" ? s.ok : (sCnt(s) ?? 0) > 0;   // R37-1: энэ удаа мэдээ ирүүлсэн эсэх (ok алга бол тоо > 0)
+  const hm = iso => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const t = String(iso).slice(11, 16), td = new Date().toDateString() === d.toDateString(); return td ? t : `${String(iso).slice(0, 10)} ${t}`; };   // R37-1: «HH:MM», өнөөдөр биш бол огноотой
+  function head() {                                                           // R37-1: толгойн мөрийг өгөгдлөөс (тогтмол «2 цаг тутам / 7 эх» гэж бичихгүй)
+    const S = Array.isArray(D?.sources) ? D.sources.filter(s => sNm(s)) : [];   // эхийн жагсаалт (нэргүйг хасна)
+    const t = hm(D?.updated), hrs = t ? (Date.now() - new Date(D.updated)) / 36e5 : NaN;   // сүүлд шинэчилсэн цаг ба хэдэн цагийн өмнө
+    const when = t ? ` · сүүлд шинэчилсэн ${E(t)}` : "";                      // огноо алга бол бичихгүй
+    let txt, miss = "";                                                       // үндсэн өгүүлбэр ба уншигдаагүй эхийн мөр
+    if (S.length) {                                                           // news.json-д эхийн төлөв байвал
+      const ok = S.filter(sOk), bad = S.filter(s => !sOk(s));                 // мэдээ ирүүлсэн / ирүүлээгүй эхүүд
+      txt = `${S.length} эх сурвалжаас ${ok.length} нь мэдээ ирүүлсэн${when}.`;   // хэд нь ажилласныг шударгаар
+      if (bad.length) miss = `<p class="fnote">⚠ Энэ удаа уншигдаагүй: ${bad.map(s => E(sNm(s))).join(", ")} — эдгээрийн мэдээ доор дутуу байж болно.</p>`;   // тусдаа мөр (товчлогдож нуугдахгүй)
+    } else {                                                                  // эхийн төлөв алга бол мэдээнээс тоолно
+      const n = new Set((D?.items || []).map(x => x.src).filter(Boolean)).size;   // мэдээнд гарсан ялгаатай эхийн тоо
+      txt = `${n} эх сурвалжийн мэдээ${when}.`;
+    }
+    const stale = isFinite(hrs) && hrs > 4 ? `<p class="box wrn tight">⚠ ${Math.floor(hrs)} цагийн өмнө шинэчлэгдсэн — сүүлийн мэдээ ороогүй байж болно.</p>` : "";   // 4 цагаас хуучин бол анхааруулна
+    return `<p class="sub">${txt} Шинэ мэдээ Telegram руу шууд холбоостой очно.</p>${stale}${miss}`;   // толгой + ⚠ хуучирсан + уншигдаагүй эхүүд
+  }
   const A = () => Object.fromEntries((D?.areas || []).map(a => [a.k, a]));    // хүрээний толь
   const item = (n, short) => {                                                // нэг мэдээний HTML
     const AA = A(), ar = (n.areas || []).map(k => AA[k]).filter(Boolean);     // энэ мэдээний хүрээ
@@ -44,12 +64,12 @@
     const cnt = k => D.items.filter(n => (n.areas || []).includes(k)).length;   // хүрээ бүрийн тоо
     const chip = (on, lab, attr) => `<button class="btn ${on ? "pri" : ""}" ${attr}>${lab}</button>`;   // чип
     host.innerHTML = `<main id="nw"><h2>📰 Шуурхай мэдээ — албан эх сурвалжаас</h2>
-      <p class="sub">Засгийн газар, Монголбанк, Сангийн яам, УИХ, ҮСХ, Ерөнхийлөгч, МОНЦАМЭ-гийн мэдээ 2 цаг тутам автоматаар шинэчлэгдэнэ · сүүлд ${E(String(D.updated).slice(0, 16).replace("T", " "))} · шинэ мэдээ Telegram руу шууд холбоостой очно.</p>
+      ${head()}
       <div class="formula">Мэдээ → Нөлөөлж болох хүрээ (💲 үнэ, 🏛 төсөв, 🏦 зээл…) → Хэнд хамаатай → дарвал сайтын холбогдох тоо руу</div>
       <div class="nw-f">${chip(!st.area, "Бүгд " + D.items.length, 'data-a=""')}${(D.areas || []).filter(a => cnt(a.k)).map(a => chip(st.area === a.k, `${E(a.n)} ${cnt(a.k)}`, `data-a="${E(a.k)}"`)).join("")}</div>
-      <div class="nw-f">${chip(!st.src, "Бүх эх", 'data-s=""')}${(D.sources || []).filter(s => D.items.some(n => n.src === s.n)).map(s => chip(st.src === s.n, E(s.n), `data-s="${E(s.n)}"`)).join("")}</div>
+      <div class="nw-f">${chip(!st.src, "Бүх эх", 'data-s=""')}${(Array.isArray(D.sources) ? D.sources : []).filter(s => D.items.some(n => n.src === sNm(s))).map(s => chip(st.src === sNm(s), E(sNm(s)), `data-s="${E(sNm(s))}"`)).join("")}</div>
       <div class="card">${L.length ? L.slice(0, 80).map(n => item(n)).join("") : '<p class="sub">Энэ шүүлтүүрээр мэдээ алга.</p>'}</div>
-      <p class="sub u-xs">ⓘ ${E(D.note || "")} Эх сурвалж: ${(D.sources || []).map(s => `${E(s.n)} (${E(s.dom)})`).join(", ")}. Мэдээний агуулгыг эх сайтаас уншина уу.</p></main>`;
+      <p class="sub u-xs">ⓘ ${E(D.note || "")} Эх сурвалж: ${(Array.isArray(D.sources) && D.sources.some(s => sNm(s)) ? D.sources.filter(s => sNm(s)) : [...new Map(D.items.filter(n => n.src).map(n => [n.src, {name: n.src, dom: n.dom}])).values()]).map(s => `${E(sNm(s))}${s.dom ? ` (${E(s.dom)})` : ""}`).join(", ")}. Мэдээний агуулгыг эх сайтаас уншина уу.</p></main>`;
     host.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { st.area = b.dataset.a; draw(); });   // хүрээгээр шүүх
     host.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { st.src = b.dataset.s; draw(); });   // эхээр шүүх
     go(host);

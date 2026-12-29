@@ -1450,7 +1450,8 @@ $("fac").innerHTML = "<tr><th>Хүчин зүйл ба тайлбар</th><th cl
 // Томьёо: GitHub Actions (өдөр бүр) → data/macro.json → энэ самбар. Pages дээр нээвэл файлыг шууд дахин уншина.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));  // аюулгүй текст
 const safeUrl = u => { const t = String(u ?? "").trim(); return /^https:\/\//i.test(t) ? t : ""; };   // зөвхөн https:// холбоос зөвшөөрнө (javascript: г.м. хаана)
-const safeHref = u => esc(safeUrl(u) || "#");                                  // href-д аюулгүй, escape хийсэн утга; буруу бол «#»
+const safeHref = u => esc(safeUrl(u) || "#");
+function mbMn(u) { return String(u || "").replace(/^(https:\/\/(?:www\.)?mongolbank\.mn)\/en\/r\//, "$1/mn/r/"); }   // R37-6: Монголбанкны мэдэгдлийн англи хуудсыг монгол хувилбар руу (ижил r/ дугаар 2 хэлэнд — r/8942, r/2946 шалгасан)                                  // href-д аюулгүй, escape хийсэн утга; буруу бол «#»
 const safeLink = (u, txt, attrs = ' target="_blank" rel="noopener"') => safeUrl(u) ? `<a href="${esc(safeUrl(u))}"${attrs}>${esc(txt)}</a>` : esc(txt);   // https бол холбоос, үгүй бол энгийн текст
 // өөрчлөлт: upGood = өсөх нь төгрөгт сайн уу (ногоон), эсрэг тохиолдолд улаан
 const pc = (v, upGood = true, d = 1) => v == null ? "" : `<span class="${(v > 0) === upGood ? "dn" : "up"}">${v > 0 ? "+" : ""}${fmt(v, d)}%</span>`;
@@ -1486,7 +1487,7 @@ function updLine(m) {                                                      // «
 // R20-4: ФЕД-ийн огноо — fed.period нь цувааг сүүлд шалгасан өдөр, шийдвэрийн огноо биш
 function fedL(m) {                                                         // ФЕД-ийн хавтангийн огнооны шошго
   const F = m?.fed; if (!F) return "";                                     // ФЕД-ийн өгөгдөл алга бол хоосон
-  if (F.decided) return `${String(F.decided).slice(0, 10)}-ны шийдвэр`;   // шийдвэр гарсан өдөр мэдэгдэж байвал
+  if (F.decided) return `${String(F.decided).slice(0, 10)}-${mnSfx(String(F.decided).slice(0, 10))} шийдвэр`;   // R37-5: нөхцөлийг огнооноос   // шийдвэр гарсан өдөр мэдэгдэж байвал
   return `шийдвэрийн огноо ⚠ тодорхойгүй · сүүлд шалгасан ${String(F.period || "").slice(0, 10)}`;   // мэдэгдэхгүй бол шууд хэлнэ
 }
 const FED_SRC = "АНУ-ын Холбооны нөөцийн сан (federalreserve.gov)";        // R20-4: ФЕД-ийн албан эх сурвалж
@@ -1540,7 +1541,7 @@ const IND = [
   up: "Үнэ хурдан өсөж байна → Монголбанк хүү өсгөх дарамт → зээл үнэтэй. Төгрөгийн худалдан авах чадвар суларна (урт хугацаанд төгрөгт сөрөг).",
   down: "Үнийн өсөлт удааширч байна → хүү буурах орон зай → зээл хямдрах боломж.", factor: null},
  {k: "rate", name: "Бодлогын хүү", impact: 3, unit: "%", dec: 2, upGood: true, series: "policy_rate", seriesName: "Бодлогын хүү, %",
-  cur: m => m.policy_rate?.value, curL: m => polSince() ? polSince() + "-ны шийдвэрээс" : mnName(m.policy_rate?.period),   // шийдвэрийн огноо
+  cur: m => m.policy_rate?.value, curL: m => polSince() ? polSince() + "-" + mnSfx(polSince()) + " шийдвэрээс" : mnName(m.policy_rate?.period),   // шийдвэрийн огноо
   prev: m => m.policy_rate?.prev, prevL: m => "өмнөх сар",
   src: "Монголбанк (ҮСХ-ээр) · МБХ жилд ~4–8 хурал", book: "3-бодлогын-хүү",
   what: "Монголбанкны банкуудад мөнгө зээлдэг үндсэн хүү. Бүх зээл, хадгаламжийн хүү үүнээс эхэлдэг.",
@@ -2200,7 +2201,7 @@ function eventChart(elId, listId, times, series, cats, from, unitL, unitR, opt =
     html: i => { const e = evs.find(z => z.date.slice(0, 7) === T[i]);     // тухайн сарын үйл явдал
       return `<span class="vz-h">${VZ.e(T[i])}</span>` + S.map(z => VZ.row(cssv(z.color), z.name.split(" (")[0], z.y[i] == null ? "—" : fmt(z.y[i], Math.abs(z.y[i]) < 100 ? 1 : 0))).join("<br>") + (e ? `<br><span class="vz-s">📌 ${VZ.e(e.title)}</span>` : ""); }});
 const spFix = t => String(t ?? "").replace(/үүсч/g, "үүсэж").replace(/өсч/g, "өсөж");   // R8-12: өгөгдөлд үлдсэн «үүсч», «өсч» → «үүсэж», «өсөж» (эх файлыг өгөгдлийн инженер засна)
-  $(listId).innerHTML = evs.length ? `<ol style="padding-left:20px;margin:8px 0;font-size:13px">${evs.map(e => `<li style="margin:5px 0"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${EVC[e.cat]};margin-right:5px;vertical-align:baseline"></i><b>${esc(e.date)} · ${esc(e.title)}</b> <span class="tag">${EVN[e.cat]}</span><br>${esc(spFix(e.text))}${e.src && !/^⚠/.test(e.src) ? ` <a href="${safeHref(e.src)}" target="_blank" rel="noopener">эх сурвалж</a>` : ` <span class="sub">⚠ албан эх сурвалж хайж байна</span>`}</li>`).join("")}</ol>` : "";   // R8-12: үйл явдлын текстийн үг үсгийг засаж харуулна; R32-9: эх сурвалжгүй бол «⚠ албан эх сурвалж хайж байна»
+  $(listId).innerHTML = evs.length ? `<ol style="padding-left:20px;margin:8px 0;font-size:13px">${evs.map(e => `<li style="margin:5px 0"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${EVC[e.cat]};margin-right:5px;vertical-align:baseline"></i><b>${esc(e.date)} · ${esc(e.title)}</b> <span class="tag">${EVN[e.cat]}</span><br>${esc(spFix(e.text))}${e.src && !/^⚠/.test(e.src) ? ` <a href="${safeHref(mbMn(e.src))}" target="_blank" rel="noopener">эх сурвалж</a>` : ` <span class="sub">⚠ албан эх сурвалж хайж байна</span>`}</li>`).join("")}</ol>` : "";   // R8-12: үйл явдлын текстийн үг үсгийг засаж харуулна; R32-9: эх сурвалжгүй бол «⚠ албан эх сурвалж хайж байна»
 }
 function chartPNG(id) {                                                    // SVG-г PNG зураг болгон татна
   const svg = $(id).querySelector("svg"), xh = svg.querySelector(".xh"); if (xh) xh.style.display = "none";
@@ -3074,6 +3075,17 @@ function renderFuel() {
 // ----- 10.2 Магадлал ба хүү -----
 const pbPct = p => p == null ? "—" : p < 0.5 ? "&lt;1%" : p > 99.5 ? "&gt;99%" : fmt(p, 0) + "%";   // R32-6: 0.2% → «<1%», 99.7% → «>99%» (тэг гэж ойлгуулахгүй)
 const pbEx = r => (r?.thr || []).filter(t => t.p_above >= 20 && t.p_above <= 80).sort((a, b) => Math.abs(a.p_above - 50) - Math.abs(b.p_above - 50))[0] || null;   // R32-6: 50%-д хамгийн ойр (20–80%) босго — жишээнд
+// R37-5: монгол тооны нөхцөл — огноо/тооны сүүлийн цифрийн уншлагаар (1 нэг, 2 хоёр … 9 ес, 10 арав, 20 хорь …)
+function mnSfxT() { return {gen: {1: "ний", 2: "ны", 3: "ны", 4: "ний", 5: "ны", 6: "ны", 7: "ны", 8: "ны", 9: "ний", 10: "ны", 20: "ны", 30: "ны", 40: "ний", 50: "ны", 60: "ны", 70: "ны", 80: "ны", 90: "ний", 100: "ны", 1000: "ны"},   // харьяалахын тийн ялгал (-ны / -ний): «29-ний», «17-ны»
+  abl: {1: "ээс", 2: "оос", 3: "аас", 4: "өөс", 5: "аас", 6: "гаас", 7: "гоос", 8: "аас", 9: "өөс", 10: "аас", 20: "иос", 30: "аас", 40: "өөс", 50: "иас", 60: "аас", 70: "аас", 80: "наас", 90: "өөс", 100: "гаас", 1000: "наас"}}; }   // hoisted функц (KPI-ийн шошго renderProb-оос өмнө дуудна — TDZ алдаагүй); гарахын тийн ялгал (-аас / -ээс / -оос / -өөс): «12-оос», «15-аас»
+function mnSfx(x, kind = "gen") {                                          // «2026-12-29» → «ний»; x-ийн хамгийн сүүлийн тоогоор нөхцөл сонгоно
+  const TT = mnSfxT(), T = TT[kind] || TT.gen, m = String(x ?? "").match(/(\d+)\D*$/);   // нөхцөлийн хүснэгт ба сүүлийн тоо
+  if (!m) return kind === "abl" ? "аас" : "ны";                            // тоо алга бол түгээмэл хэлбэр
+  const n = +m[1];                                                         // сүүлийн тоо
+  const k = n % 10 ? n % 10 : n % 100 ? n % 100 : n % 1000 ? 100 : 1000;   // уншлагын сүүлийн үг: нэгж → арав → зуу → мянга
+  return T[k] || (kind === "abl" ? "аас" : "ны");                          // хүснэгтэд байхгүй бол түгээмэл хэлбэр
+}
+function mnD(x, kind = "gen") { return `${esc(x)}-${mnSfx(x, kind)}`; }         // огноо + зураас + зөв нөхцөл, HTML-д аюулгүй: «2026-12-29-ний»
 function renderProb(h = 12) {
   const r = AN?.fx_prob?.find(x => x.months === h); if (!r) return;
   $("pb-h").innerHTML = AN.fx_prob.map(x => `<button class="btn ${x.months === h ? "on" : ""}" title="${x.months} сарын дараа" onclick="renderProb(${x.months})">${x.months} сар</button>`).join("");   // богино шошго → 390 px-д багтана; сонгосон = сегментийн «on»
@@ -3082,7 +3094,7 @@ function renderProb(h = 12) {
   const pS = x => S ? (x / S - 1) * 100 : null, pB = x => B0 ? (x / B0 - 1) * 100 : null;   // R32-4: өнөөдрийн ханшаас / сарын дунджаас хувиар
   const pcS = h === 12 && FC.pct_from_spot != null ? FC.pct_from_spot : pS(r.center), pcB = h === 12 && FC.pct_from_base != null ? FC.pct_from_base : pB(r.center);   // R32-4: 12 сард fx_fc-ийн тоо (+5.8%), бусад хугацаанд тооцоолно
   $("pb-bars").innerHTML = (S ? `<p>Өнөөдөр: <b>${fmt(S)}₮</b> (${esc(SD || "")}, Монголбанкны албан ханш). Босго бүрийн доорх % = өнөөдрийн ханшаас зөрүү.</p>` : `<p>⚠ Өнөөдрийн албан ханш өгөгдөлд алга.</p>`) +   // R32-4: өнөөдрийн ханшийг огноотой нь
-    `<p>Төв таамаг (${h} сарын дараа${h === 12 && FC.horizon ? ", " + esc(FC.horizon) : ""}): <b>≈${fmt(r.center)}₮</b>${pcS != null ? ` = өнөөдрөөс <b>${sgn(pcS, 1)}%</b>` : ""}${pcB != null && FC.base_period ? ` (${esc(FC.base_period)} сарын дундаж ${fmt(B0)}₮-өөс ${sgn(pcB, 1)}%)` : ""}. Төгрөг өнөөдрийн ${S ? fmt(S) + "₮" : "ханш"}-аас <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +   // R32-4: таамгийг өнөөдрийн ханштай харьцуулна
+    `<p>Төв таамаг (${h} сарын дараа${h === 12 && FC.horizon ? ", " + esc(FC.horizon) : ""}): <b>≈${fmt(r.center)}₮</b>${pcS != null ? ` = өнөөдрөөс <b>${sgn(pcS, 1)}%</b>` : ""}${pcB != null && FC.base_period ? ` (${esc(FC.base_period)} сарын дундаж ${fmt(B0)}₮-өөс ${sgn(pcB, 1)}%)` : ""}. Төгрөг өнөөдрийн ${S ? fmt(S) + "₮-өөс" : "ханшаас"} <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +   // R32-4: таамгийг өнөөдрийн ханштай харьцуулна
     r.thr.map(t => `<div class="pbar"><span>&gt; ${fmt(t.x)}₮${pS(t.x) != null ? `<em class="pb-d">${sgn(pS(t.x), 1)}%</em>` : ""}</span><div class="tr"><i style="width:${t.p_above}%;background:${t.p_above > 50 ? "var(--bad)" : "var(--acc)"}"></i></div><b>${pbPct(t.p_above)}</b></div>`).join("") +   // R32-4: босго бүрт өнөөдрийн ханшаас зөрүү; R32-6: 0.2% → «<1%»
     (pbEx(r) ? `<div class="box"><b>Хэрхэн ашиглах:</b> «Ханш ${fmt(pbEx(r).x)}₮ давах магадлал ${pbPct(pbEx(r).p_above)}» гэдэг нь ижил нөхцөл 100 удаа давтагдвал 100-аас ≈${fmt(pbEx(r).p_above, 0)} удаа давна гэсэн үг. Доллараар төлөх өр, импортын захиалгаа эрсдэлээс хамгаалах эсэхээ энэ магадлалаар шийднэ.</div>` : "");   // R32-6: жишээ босгыг өгөгдлөөс (≈50%), «хэдж» үггүй; .box = 14px анги
 }
@@ -3097,7 +3109,7 @@ function renderPolicy() {
     <div class="btns" id="mac-rng"></div><div id="mac-chart"></div>
     <details class="box" style="font-size:13px"><summary><b>Дугаарласан үйл явдлууд</b></summary><div id="mac-ev"></div></details>
     <div class="live" style="margin:8px 0">
-      <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div>${heldOn ? `<div class="s">${esc(setOn)}-нд тогтоосон, ${esc(p.since)}-ны хурлаар хэвээр үлдээсэн</div>` : p.since ? `<div class="s">${esc(p.since)}-ны шийдвэрээс</div>` : ""}</div>
+      <div class="it"><div class="l">Одоогийн бодлогын хүү</div><div class="v">${fmt(p.current, 2)}%</div>${heldOn ? `<div class="s">${esc(setOn)}-нд тогтоосон, ${mnD(p.since)} хурлаар хэвээр үлдээсэн</div>` : p.since ? `<div class="s">${mnD(p.since)} шийдвэрээс</div>` : ""}</div>
       <div class="it"><div class="l">Инфляц</div><div class="v">${fmt(p.cpi, 1)}%</div><div class="s">зорилт 6 ±2%</div></div>
       <div class="it"><div class="l">Бодит хүү</div><div class="v ${(realPol()?.r ?? p.real) < 0 ? "neg" : "pos"}">${sgn(realPol()?.r ?? p.real, 1)}%</div>${realPol() ? `<div class="s">${realPol().lbl}: ${realPol().f}${AN?.finance?.deposit?.real != null ? ` · хадгаламжийн үлдэгдлээр ${sgn(AN.finance.deposit.real, 1)}%` : ""}</div>` : ""}</div>   <!-- R32-3: Мөнгө табтай нэг томьёо, инфляцын сартай -->
       <div class="it"><div class="l">Тейлорын дүрмээр «байх ёстой»</div><div class="v">${fmt(p.taylor, 1)}%</div></div>
@@ -3109,10 +3121,10 @@ function renderPolicy() {
     <div class="pbar"><span>▲ Өсгөсөн</span><div class="tr"><i style="width:${p.p_up}%;background:var(--bad)"></i></div><b>${fmt(PR3[0], 0)}%</b></div>
     <div class="pbar"><span>■ Хэвээр</span><div class="tr"><i style="width:${p.p_hold}%;background:var(--mut)"></i></div><b>${fmt(PR3[1], 0)}%</b></div>
     <div class="pbar"><span>▼ Бууруулсан</span><div class="tr"><i style="width:${p.p_down}%;background:var(--good)"></i></div><b>${fmt(PR3[2], 0)}%</b></div>
-    <p class="fnote">${PRS !== 100 ? `Хувийг бүхэл тоо болгон бүхэлтгэсэн тул нийлбэр нь 100% биш байж болно (энд ${fmt(PRS, 0)}%).` : `Гурван хувийн нийлбэр ${fmt(PRS, 0)}%.`}<!-- R36-2: нийлбэр 100 бол «биш байж болно» гэж бичихгүй --> Энэ нь өнгөрсөн ${p.similar_months} сарын түүх — энэ удаагийн шийдвэрийн таамаг биш.${heldOn ? ` Монголбанк ${esc(setOn)}-наас хойш хүүг ${fmt(p.current, 2)}%-д хэвээр барьж байна.` : ""}</p>
+    <p class="fnote">${PRS !== 100 ? `Хувийг бүхэл тоо болгон бүхэлтгэсэн тул нийлбэр нь 100% биш байж болно (энд ${fmt(PRS, 0)}%).` : `Гурван хувийн нийлбэр ${fmt(PRS, 0)}%.`}<!-- R36-2: нийлбэр 100 бол «биш байж болно» гэж бичихгүй --> Энэ нь өнгөрсөн ${p.similar_months} сарын түүх — энэ удаагийн шийдвэрийн таамаг биш.${heldOn ? ` Монголбанк ${mnD(setOn, "abl")} хойш хүүг ${fmt(p.current, 2)}%-д хэвээр барьж байна.` : ""}</p>
     <div class="box"><b>Дүгнэлт:</b> Дээрх хувь бол өнгөрсөн ${p.similar_months} сарын <b>түүх</b>, Монголбанкны шийдвэрийн таамаг биш. ${p.exp != null ? `Түүхээр жигнэвэл ${esc(p.horizon || "6 сарын дараа")} хүлээгдэх <b>≈${fmt(p.exp, 1)}%</b> (магадлалаар жигнэсэн).${p.if_up != null ? ` Хэрэв өсгөвөл ≈${fmt(p.if_up, 1)}%` : ""}${p.if_down != null ? `, бууруулбал ≈${fmt(p.if_down, 1)}%` : ""}.` : `Түүхэнд хамгийн олон тохиолдсон нь хүүг <b>өсгөх</b> (${fmt(p.p_up, 0)}%).`}   <!-- R32-8: «түүх, таамаг биш» гэж эхэнд нь, inline хэмжээг .box (14px)-оор солив; R33-3: хүлээгдэх хүү = өгөгдлийн exp (өсгөх, бууруулах хоёуланг жигнэсэн), хувилбар if_up / if_down; exp алга бол хуучин өгүүлбэр -->
       ${p.exp_formula ? `<div class="formula">${esc(p.exp_formula)} <span class="sub">(өсгөх ${fmt(p.p_up, 0)}% · хэвээр ${fmt(p.p_hold, 0)}% · бууруулах ${fmt(p.p_down, 0)}%)</span></div>` : ""}   <!-- R33-3: томьёо өгөгдлөөс (exp_formula), магадлалуудтай -->
-      ${p.last_decision ? `Монголбанк ${esc(p.last_decision.date)}-нд ${fmt(p.last_decision.rate, 1)}%-д ${p.last_decision.kept ? "хэвээр үлдээсэн" : "өөрчилсөн"}${p.last_decision_src ? ` (<a href="${esc(p.last_decision_src)}" target="_blank" rel="noopener">Монголбанкны мэдэгдэл ↗</a>)` : ""}.` : heldOn ? `Монголбанк ${esc(p.since)}-ны хурлаар хүүг ${fmt(p.current, 2)}%-д хэвээр үлдээсэн.` : ""}   <!-- R33-3: сүүлийн шийдвэр ба албан эх сурвалжийн холбоос; R32-8: last_decision алга бол heldOn-оор «хэвээр» -->
+      ${p.last_decision ? `Монголбанк ${esc(p.last_decision.date)}-нд ${fmt(p.last_decision.rate, 1)}%-д ${p.last_decision.kept ? "хэвээр үлдээсэн" : "өөрчилсөн"}${p.last_decision_src ? ` (<a href="${esc(mbMn(p.last_decision_src))}" target="_blank" rel="noopener">Монголбанкны мэдэгдэл ↗</a>)` : ""}.` : heldOn ? `Монголбанк ${mnD(p.since)} хурлаар хүүг ${fmt(p.current, 2)}%-д хэвээр үлдээсэн.` : ""}   <!-- R33-3: сүүлийн шийдвэр ба албан эх сурвалжийн холбоос; R32-8: last_decision алга бол heldOn-оор «хэвээр» -->
       Ханш огцом сулрах (&gt;4,000₮) үед өсгөх магадлал улам нэмэгдэнэ.</div>` : ""}`;   // хуучин анхааруулга хэвээр
   const L = AN.loan_rates, r1 = x => Math.round(x * 10) / 10;             // R27-3: 1 оронтой бүхэлтгэл (харагдах тоогоор нэмэхэд таарна)
   const LR = r1(AN.finance?.loan_rate?.mnt_new ?? L?.mnt ?? NaN), PC = r1(p.current);   // R27-3: картад харагдах зээлийн хүү ба бодлогын хүү
@@ -3122,13 +3134,13 @@ function renderPolicy() {
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Төгрөгийн зээлийн дундаж хүү</div><div class="v">${fmt(AN.finance?.loan_rate?.mnt_new ?? L.mnt, 1)}%</div><div class="s">${AN.finance?.loan_rate ? mnName(AN.finance.loan_rate.period) + " · Монголбанк, шинэ зээл" : mnName(L.mnt_period) + " · ҮСХ/Монголбанк"}</div></div>
       <div class="it"><div class="l">Валютын (долларын) зээлийн хүү</div><div class="v">${fmt(L.fx, 1)}%</div><div class="s">${mnName(L.mnt_period)}</div></div>
-      <div class="it"><div class="l">Бодлогын хүүнээс зөрүү (одоо)</div><div class="v">${isFinite(SPn) ? sgn(SPn, 1) + " пп" : "—"}</div><div class="s">${fmt(LR, 1)} − ${fmt(PC, 1)}${L.spread != null ? ` · 2 жилийн дундаж +${fmt(L.spread, 1)} пп` : ""}</div></div>   <!-- R27-3: гол тоо = одоогийн зөрүү, 2 жилийн дундаж нь туслах -->
+      <div class="it"><div class="l">Бодлогын хүүгээс зөрүү (одоо)</div><div class="v">${isFinite(SPn) ? sgn(SPn, 1) + " пп" : "—"}</div><div class="s">${fmt(LR, 1)} − ${fmt(PC, 1)}${L.spread != null ? ` · 2 жилийн дундаж +${fmt(L.spread, 1)} пп` : ""}</div></div>   <!-- R27-3: гол тоо = одоогийн зөрүү, 2 жилийн дундаж нь туслах -->
     </div>
     <div class="formula"><b>Төгрөгийн зээлийн хүү = бодлогын хүү + зөрүү:</b> ${fmt(PC, 1)} + ${fmt(SPn, 1)} = <b>${fmt(LR, 1)}%</b>${L.spread != null ? ` <span class="sub">(сүүлийн 2 жилийн дундаж зөрүү ${fmt(L.spread, 1)} пп — одоо түүнээс ${fmt(Math.abs(r1(L.spread - SPn)), 1)} пп ${SPn < L.spread ? "бага" : "их"})</span>` : ""}.   <!-- R27-3: одоогийн зөрүүгээр бичсэн томьёо -->
-    ${UP != null ? `Бодлогын хүү +${fmt(UP, 1)} пп өсвөл (өсгөсөн үеийн дундаж) → зээлийн хүү ≈ ${fmt(LR, 1)} + ${fmt(UP, 1)} = <b>${fmt(r1(LR + UP), 1)}%</b>.` : ""}   <!-- R27-3: өсөлтийг картын бодит хүүнээс бодно -->
+    ${UP != null ? `Бодлогын хүү +${fmt(UP, 1)} пп өсвөл (өсгөсөн үеийн дундаж) → зээлийн хүү ≈ ${fmt(LR, 1)} + ${fmt(UP, 1)} = <b>${fmt(r1(LR + UP), 1)}%</b>.` : ""}   <!-- R27-3: өсөлтийг картын бодит хүүгээс бодно -->
     ${DP?.beta_policy != null ? `Шинэ хадгаламжийн хүү бодлогын хүүг дагаж өсдөг ч бүх хадгаламжийн үлдэгдлийн дундаж хүү бодлогын хүүгийн өөрчлөлтийн <b>≈${fmt(DP.beta_policy * 100, 0)}%</b>-ийг л дагадаг${UP != null ? ` (+${fmt(UP, 1)} пп → ≈${sgn(DP.beta_policy * UP, 1)} пп)` : ""}.` : "⚠ Хадгаламжийн хүү бодлогын хүүг хэр дагадаг тоо өгөгдөлд алга."} Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>   <!-- R32-3: «ойролцоо»-г Мөнгө табын 26%-иар (finance.deposit.beta_policy) сольсон -->
     <div class="box" style="font-size:13.5px"><b>Төгрөг ба доллар хадгаламжийн харьцуулалт (томьёо):</b><br>
-      Долларын хадгаламжийн төгрөгөөрх өгөөж = (1 + долларын хүү) × (1 + ханшийн өсөлт) − 1 (хүүгийн хүү шиг үржинэ). Жишээ нь (1 + ${fmt(DP?.fx12 ?? 4, 1)}%) × (1 + ${fmt(FC.pct_from_spot ?? AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}%) − 1 ≈ <b>${fmt(DP?.fx_total ?? (1.04 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> (ханшийн өсөлтийг ${FC.spot_rate && FC.spot_date ? `${esc(FC.spot_date)}-ны албан ханш ${fmt(FC.spot_rate)}₮-өөс ${fmt(FC.level)}₮ хүртэл` : AN.fx_spot?.usd && AN.fx_spot?.date ? `${esc(AN.fx_spot.date)}-ны албан ханш ${fmt(AN.fx_spot.usd)}₮-өөс` : `сүүлийн албан ханш ${fmt(MODEL.usd_base)}₮-өөс`} бодсон — дээрх ханшийн магадлалтай ижил суурь).<br>   <!-- R12-5 / R32-4: үржих томьёо; суурь = fx_fc (Тооцоолуур, Сурах табтай нэг) -->
+      Долларын хадгаламжийн төгрөгөөрх өгөөж = (1 + долларын хүү) × (1 + ханшийн өсөлт) − 1 (хүүгийн хүү шиг үржинэ). Жишээ нь (1 + ${fmt(DP?.fx12 ?? 4, 1)}%) × (1 + ${fmt(FC.pct_from_spot ?? AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}%) − 1 ≈ <b>${fmt(DP?.fx_total ?? (1.04 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> (ханшийн өсөлтийг ${FC.spot_rate && FC.spot_date ? `${mnD(FC.spot_date)} албан ханш ${fmt(FC.spot_rate)}₮-өөс ${fmt(FC.level)}₮ хүртэл` : AN.fx_spot?.usd && AN.fx_spot?.date ? `${mnD(AN.fx_spot.date)} албан ханш ${fmt(AN.fx_spot.usd)}₮-өөс` : `сүүлийн албан ханш ${fmt(MODEL.usd_base)}₮-өөс`} бодсон — дээрх ханшийн магадлалтай ижил суурь).<br>   <!-- R12-5 / R32-4: үржих томьёо; суурь = fx_fc (Тооцоолуур, Сурах табтай нэг) -->
       ${DP?.mnt12 != null && DP?.breakeven_fx != null ? `Төгрөгийн 12 сарын хадгаламж <b>${fmt(DP.mnt12, 1)}%</b> ${DP.mnt12 > DP.fx_total ? "&gt;" : "&lt;"} доллар ≈${fmt(DP.fx_total, 1)}% (төв таамгаар). Доллар ашигтай болох босго: ханш <b>+${fmt(DP.breakeven_fx, 1)}%</b>-иас их сулрах${DP.breakeven_usd ? ` (1$ &gt; ≈${fmt(DP.breakeven_usd)}₮)` : ""} — магадлал ≈${fmt(DP.p_fx_wins, 0)}%.` : "⚠ Төгрөг ба долларын хадгаламжийн тэнцэх цэгийн өгөгдөл алга."} Инфляц ${fmt(p.cpi, 1)}% тул аль аль нь <b>бодитоор</b> бага өгөөжтэй.<br>   <!-- R32-3: зохиосон «13–15%»-ийн оронд Мөнгө табын тэнцэх цэг (finance.deposit) -->
       ${AN.finance?.deposit ? `<b>Бодит (Монголбанк, ${mnName(AN.finance.deposit.period)}):</b> шинэ 12 сарын хадгаламж төгрөг ${fmt(AN.finance.deposit.mnt12, 1)}%, доллар ${fmt(AN.finance.deposit.fx12, 1)}%.` : ""}
       <div class="btns">${tabBtn("fin", "табаас дэлгэрэнгүй")}</div></div>` : "Өгөгдөл алга";   // R32-3: байхгүй табын нэрийн оронд жинхэнэ таб руу шилжих товч (TABN)
@@ -5256,7 +5268,7 @@ function depExplain(D) {
         ${[[0, "өөрчлөгдөхгүй"], [fc, "загварын таамаг"], [(fxBE / fx - 1) * 100, "тэнцэх цэг"], [be + 4, ""]].map(([g, n]) => { const r = fx * (1 + g / 100), v = usd1 * r, w = Math.abs(v - tg) < 500 ? "Хоёулаа ижил" : v > tg ? "Доллар" : "Төгрөг";
           return `<tr${n === "тэнцэх цэг" ? ' style="font-weight:700"' : ""}><td>${fmt(r)}₮${n ? ` <span class="sub">(${n})</span>` : ""}</td><td class="n" data-th="Ханшийн өсөлт">${g > 0 ? "+" : ""}${fmt(g, 1)}%</td><td class="n" data-th="1 сая ₮ → доллараар">${fmt(v)}₮</td><td data-th="Аль нь ашигтай"><b>${w}</b></td></tr>`; }).join("")}
         <tr><td colspan="4" class="sub">Төгрөгийн хадгаламж: 1 сая ₮ → ${fmt(tg)}₮ (ханшаас хамаарахгүй)</td></tr></table>
-      <p style="margin:6px 0"><b>Өөр нэг тохиолдол:</b> ханш огт өөрчлөгдөхгүй (0%) бол долларын хүү <b>${fmt(D.mnt12, 1)}%-иас дээш</b> гарсан үед л төгрөгийг гүйцнэ (${fmt(be, 1)}% биш) — учир нь ханш өсөхгүй бол долларын өгөөж зөвхөн хүүнээс бүрдэнэ.</p>
+      <p style="margin:6px 0"><b>Өөр нэг тохиолдол:</b> ханш огт өөрчлөгдөхгүй (0%) бол долларын хүү <b>${fmt(D.mnt12, 1)}%-иас дээш</b> гарсан үед л төгрөгийг гүйцнэ (${fmt(be, 1)}% биш) — учир нь ханш өсөхгүй бол долларын өгөөж зөвхөн хүүгээс бүрдэнэ.</p>
       <p style="margin:6px 0"><b>Товчоор:</b> доллар төгрөгийг гүйцэх 2 зам бий: ① хүү ${fmt(D.fx12, 1)}% хэвээр, доллар <b>${fmt(be, 1)}%-иас илүү</b> үнэтэй болох; ② ханш хэвээр, долларын хүү <b>${fmt(D.mnt12, 1)}%-иас</b> дээш гарах. Бодит байдалд долларын хүү бараг өөрчлөгддөггүй тул ихэвчлэн <b>ханш</b> шийддэг.</p></div></div>`;
 }
 
@@ -5661,7 +5673,7 @@ const taxSrc = u => u ? ` <a href="${safeHref(u)}" target="_blank" rel="noopener
 const TAX_ST = {in_force: "мөрдөгдөж буй хууль", announced: "Засгийн газрын мэдэгдэл — хуулиар батлагдаагүй", target: "Засгийн газрын зорилт — батлагдаагүй"};   // оны төлөв монголоор
 const taxYears = T => Object.keys(T?.pit || {}).filter(k => /^\d{4}$/.test(k)).sort();   // json-д байгаа онууд (2026, 2027, …)
 const taxNum = s => { const d = String(s || "").replace(/[^\d]/g, ""); return d ? +d : null; };   // «2 000 000», «2,000,000» → тоо
-const taxRange = (a, b) => b == null ? `${fmt(a)}₮-аас дээш` : `${fmt(a)}–${fmt(b)}₮`;   // шатлалын хил текстээр
+const taxRange = (a, b) => b == null ? `${fmt(a)}₮-өөс дээш` : `${fmt(a)}–${fmt(b)}₮`;   // шатлалын хил текстээр
 function taxBands(A, list) {                                               // шатлал бүрт ногдох суурь ба татвар
   return list.filter(b => b.rate_pct != null && b.from != null).map(b => { const hi = b.to == null ? A : Math.min(A, b.to); const base = Math.max(0, hi - b.from); return {...b, base, tax: base * b.rate_pct / 100}; });   // хилгүй (null) шатлалыг тооцохгүй
 }

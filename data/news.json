@@ -4,42 +4,98 @@
 {
 "n": "Засгийн газар",
 "dom": "cabinet.gov.mn",
-"count": 0
+"count": 0,
+"ok": false,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": "2026-12-18T09:42+08:00",
+"kept": 5
 },
 {
 "n": "Монголбанк",
 "dom": "mongolbank.mn",
-"count": 0
+"count": 0,
+"ok": false,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": null,
+"kept": 0
 },
 {
 "n": "Сангийн яам",
 "dom": "mof.gov.mn",
-"count": 0
+"count": 0,
+"ok": false,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": null,
+"kept": 0
 },
 {
 "n": "УИХ",
 "dom": "parliament.mn",
-"count": 0
+"count": 0,
+"ok": false,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": null,
+"kept": 0
 },
 {
 "n": "ҮСХ",
 "dom": "1212.mn",
-"count": 0
+"count": 0,
+"ok": false,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": null,
+"kept": 0
 },
 {
 "n": "Ерөнхийлөгч",
 "dom": "president.mn",
-"count": 0
+"count": 0,
+"ok": false,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": null,
+"kept": 0
 },
 {
 "n": "МОНЦАМЭ (төрийн мэдээллийн агентлаг)",
 "dom": "montsame.mn",
-"count": 0
+"count": 0,
+"ok": false,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": null,
+"kept": 0
 },
 {
 "n": "МҮОНРТ (олон нийтийн радио, телевиз)",
 "dom": "mnb.mn",
-"count": 1
+"count": 1,
+"ok": true,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": "2026-12-29T15:24+08:00",
+"last_item": null,
+"kept": 0
 }
 ],
 "areas": [
@@ -138,7 +194,9 @@
 "dom": "mnb.mn",
 "date": "2026-12-29T07:11+08:00",
 "areas": [],
-"desc": "АНУ-ын Элчин сайдын яамд иргэддээ сэрэмжлүүлэг гаргажээ"
+"desc": "АНУ-ын Элчин сайдын яамд иргэддээ сэрэмжлүүлэг гаргажээ",
+"off": true,
+"off_why": "Гадаад улсын элчин сайдын яамны мэдээ — Монголын төрийн байгууллага биш"
 },
 {
 "id": "f73ad712c626",
@@ -204,5 +262,17 @@
 "dea2f3815bd6",
 "f73ad712c626",
 "fc0e4010c3c7"
-]
+],
+"sources_ok": 1,
+"sources_total": 8,
+"sources_failed": [
+"Засгийн газар",
+"Монголбанк",
+"Сангийн яам",
+"УИХ",
+"ҮСХ",
+"Ерөнхийлөгч",
+"МОНЦАМЭ (төрийн мэдээллийн агентлаг)"
+],
+"sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; count = энэ удаа авсан мэдээ; last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо."
 }

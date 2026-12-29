@@ -6,6 +6,7 @@
 Нөлөөллийн ангилал = түлхүүр үгийн автомат шүүлт (дүгнэлт биш) — хэнд хамаатай болохыг л заана.
 Ажиллуулах: python scripts/news_fetch.py            (татах + шинэ мэдээг Telegram руу)
             python scripts/news_fetch.py --no-send  (зөвхөн татах, илгээхгүй)
+            python scripts/news_fetch.py --recheck  (сүлжээгүй: хадгалсан мэдээг шинэ шүүлтүүрээр дахин шалгаж, эхийн төлвийг шинэ бүтцэд оруулна)
 """
 import json, os, re, sys, html, hashlib                           # стандарт сангууд
 from datetime import datetime, timedelta, timezone                # огноо
@@ -23,19 +24,30 @@ UA = {"User-Agent": "Mozilla/5.0 (makro-nom news bot; +https://galaa3313.github.
 KEEP = 300                                                        # хадгалах мэдээний дээд тоо
 SEND_MAX = 6                                                      # нэг удаад Telegram руу илгээх дээд тоо (спам болгохгүй)
 
-# Албан эх сурвалжууд: (товч нэр, домэйн, шууд RSS эсвэл None → Google News site:)
+# Албан эх сурвалжууд: (товч нэр, домэйн, шууд RSS-ийн жагсаалт — дарааллаар оролдоно; бүгд бүтэхгүй бол Google News site:)
+# R37-1: өмнө нь 6 эх None (зөвхөн Google News) байсан → албан сайтын өөрийн RSS-ийг эхэлж оролдоно (URL-ууд нь --probe-ийн жагсаалтаас; GitHub-аас уншигдах эсэхийг news.yml probe=1-ээр шалгана)
 SOURCES = [
-    ("Засгийн газар", "cabinet.gov.mn", "https://cabinet.gov.mn/feed"),
-    ("Монголбанк", "mongolbank.mn", None),
-    ("Сангийн яам", "mof.gov.mn", None),
-    ("УИХ", "parliament.mn", None),
-    ("ҮСХ", "1212.mn", None),
-    ("Ерөнхийлөгч", "president.mn", None),
-    ("МОНЦАМЭ (төрийн мэдээллийн агентлаг)", "montsame.mn", None),
-    ("МҮОНРТ (олон нийтийн радио, телевиз)", "mnb.mn", "https://mnb.mn/rss"),   # хуулиар байгуулсан олон нийтийн өргөн нэвтрүүлэг — зөвхөн төрийн байгууллагын тухай мэдээг авна
+    ("Засгийн газар", "cabinet.gov.mn", ["https://cabinet.gov.mn/feed", "https://www.cabinet.gov.mn/feed"]),   # Засгийн газрын хэрэгжүүлэгч агентлаг (WordPress RSS)
+    ("Монголбанк", "mongolbank.mn", ["https://www.mongolbank.mn/mn/rss"]),   # Монголбанкны мэдээллийн RSS
+    ("Сангийн яам", "mof.gov.mn", ["https://mof.gov.mn/feed"]),       # Сангийн яамны RSS
+    ("УИХ", "parliament.mn", ["https://www.parliament.mn/rss"]),     # УИХ-ын RSS
+    ("ҮСХ", "1212.mn", ["https://www.1212.mn/mn/rss"]),               # ҮСХ-ны RSS
+    ("Ерөнхийлөгч", "president.mn", ["https://president.mn/feed"]),   # Ерөнхийлөгчийн Тамгын газрын RSS
+    ("МОНЦАМЭ (төрийн мэдээллийн агентлаг)", "montsame.mn", ["https://montsame.mn/mn/rss"]),   # МОНЦАМЭ-гийн RSS
+    ("МҮОНРТ (олон нийтийн радио, телевиз)", "mnb.mn", ["https://mnb.mn/rss"]),   # хуулиар байгуулсан олон нийтийн өргөн нэвтрүүлэг — зөвхөн төрийн байгууллагын тухай мэдээг авна
 ]
 FILTER = {"mnb.mn"}                                               # эдгээр эхээс зөвхөн төрийн байгууллагын шийдвэр, мэдээллийг үлдээнэ
 OFFICIAL = r"засгийн газ|ерөнхий сайд|шадар сайд|сайд\b|яам|монголбанк|төв банк|улсын их хурал|уих|чуулган|ерөнхийлөгч|үндэсний статистик|үсх|тогтоол|хууль|төсөв|төсв|захирамж|онцгой комисс|нийслэлийн засаг|засаг дарга"   # төрийн байгууллага, шийдвэр
+# R37-4: гадаад улсын элчин сайдын яам, элчин сайд нь Монголын төрийн байгууллага биш → OFFICIAL-ийн «яам», «сайд»-д тооцохгүй
+FOREIGN = r"элчин\s+сайд[а-яөүё]*(?:\s+яам[а-яөүё]*)?|консулын\s+газ[а-яөүё]*|консул[а-яөүё]*\s+яам[а-яөүё]*"   # элчин сайдын яам, элчин сайд, консулын газар
+GN_EDITIONS = [("mn", "MN", "MN:mn"), ("en-US", "US", "US:en")]   # R37-1: Google News-ийн хувилбарууд — монгол хувилбар хоосон буцаадаг тул дараа нь олон улсын хувилбараар (домэйн шүүлт хэвээр)
+TIMEOUT = (8, 20)                                                 # холболт 8 с, унших 20 с (хаалттай сайт workflow-ийн 10 минутыг идэхгүй)
+
+
+def is_official(text):
+    """R37-4: Текст Монголын төрийн байгууллага, шийдвэрийн тухай эсэх (гадаадын элчин сайдын яамыг хасаад шалгана)."""
+    t = re.sub(FOREIGN, " ", (text or "").lower())                # элчин сайдын яам, консулын газрыг арилгана
+    return bool(re.search(r"(?<![а-яөүё])(?:" + OFFICIAL + ")", t))   # үлдсэн текстэд төрийн байгууллага байгаа эсэх
 
 # Нөлөөллийн хүрээ: (түлхүүр, шошго, хэнд хамаатай, сайтын таб, түлхүүр үгс)
 AREAS = [
@@ -93,7 +105,8 @@ def parse_rss(xml, src, dom, via_google=False):
         if via_google:                                            # Google News: эх сайт нь албан домэйн мөн эсэхийг шалгана
             s = it.find("source")
             surl = s.get("url", "") if s is not None else ""
-            if dom not in urlparse(surl).netloc:                  # өөр сайтын мэдээ → алгасна
+            host = urlparse(surl).netloc.lower()                  # эх сайтын домэйн
+            if not (host == dom or host.endswith("." + dom)):     # R37-1: яг тухайн албан домэйн (эсвэл түүний дэд домэйн) биш бол алгасна
                 continue
             title = re.sub(r"\s+-\s+[^-]+$", "", title)           # «… - montsame.mn» төгсгөлийг хасна
         try:
@@ -104,7 +117,7 @@ def parse_rss(xml, src, dom, via_google=False):
             continue
         if not good_title(title):                                 # «MARC View» шиг мэдээ биш хуудсыг алгасна
             continue
-        if dom in FILTER and not re.search(r"(?<![а-яөүё])(?:" + OFFICIAL + ")", (title + " " + clean(it.findtext("description"))).lower()):   # төрийн байгууллагын тухай биш → алгасна
+        if dom in FILTER and not is_official(title + " " + clean(it.findtext("description"))):   # төрийн байгууллагын тухай биш (элчин сайдын яамыг тооцохгүй) → алгасна
             continue
         desc = clean(it.findtext("description"))[:400]            # товч тайлбар
         nid = hashlib.sha1((dom + "|" + title.lower()).encode()).hexdigest()[:12]   # давхардлыг илрүүлэх ID (гарчгаар)
@@ -113,23 +126,46 @@ def parse_rss(xml, src, dom, via_google=False):
     return out
 
 
-def fetch_source(src, dom, feed):
-    """Нэг эх сурвалжаас мэдээ татна (шууд RSS, эсвэл Google News site:домэйн)."""
-    if feed:                                                      # 1) шууд RSS (гадаадын IP-г хаадаг бол алдаа өгнө)
+def rss_items(content):
+    """RSS/Atom хариунд хэдэн <item>/<entry> байгааг тоолно (задлагдахгүй бол None) — «уншигдсан» эсэхийг шүүлтээс өмнө мэдэхэд."""
+    try:
+        root = ET.fromstring(content)                             # XML задлана
+    except ET.ParseError:
+        return None                                               # RSS биш (HTML алдааны хуудас, бот хориг г.м.)
+    return sum(1 for _ in root.iter("item"))                      # мэдээний мөрийн тоо
+
+
+def fetch_source(src, dom, feeds):
+    """Нэг эх сурвалжаас мэдээ татна → (мэдээ, төлөв). Төлөв: via (rss|google|None), ok (эх уншигдсан эсэх), err (алдааны товч)."""
+    errs = []                                                     # оролдлого бүрийн алдаа
+    for feed in feeds or []:                                      # 1) албан сайтын өөрийн RSS-ууд (гадаадын IP-г хаадаг бол алдаа өгнө — тойрохгүй)
         try:
-            r = requests.get(feed, headers=UA, timeout=30)
-            L = parse_rss(r.content, src, dom) if r.ok else []
-            if L:
-                return L
+            r = requests.get(feed, headers=UA, timeout=TIMEOUT)   # хүсэлт
+            if not r.ok:                                          # HTTP алдаа (403, 404 …)
+                errs.append(f"{urlparse(feed).netloc} HTTP {r.status_code}"); continue
+            n_raw = rss_items(r.content)                          # шүүлтээс өмнөх мөрийн тоо
+            if n_raw is None:                                     # RSS биш хариу
+                errs.append(f"{urlparse(feed).netloc} RSS биш хариу"); continue
+            L = parse_rss(r.content, src, dom)                    # 30 хоног, гарчиг, төрийн байгууллагын шүүлттэй мэдээ
+            if L or n_raw:                                        # RSS уншигдсан (шүүлтээр 0 үлдсэн ч эх ажиллаж байна)
+                return L, {"via": "rss", "ok": True, "err": None, "url": feed}
+            errs.append(f"{urlparse(feed).netloc} хоосон RSS")    # мөргүй RSS → дараагийн хувилбар
         except Exception as e:
-            print("⚠", src, "шууд RSS:", type(e).__name__, "→ Google News-ээр", file=sys.stderr)
-    try:                                                          # 2) Google News: зөвхөн тухайн албан домэйны мэдээ
-        url = f"https://news.google.com/rss/search?q={quote('site:' + dom)}+when:14d&hl=mn&gl=MN&ceid=MN:mn"   # сүүлийн 14 хоног
-        r = requests.get(url, headers=UA, timeout=30)
-        return parse_rss(r.content, src, dom, via_google=True) if r.ok else []
-    except Exception as e:                                        # нэг эх алдаатай бол бусдыг үргэлжлүүлнэ
-        print("⚠", src, type(e).__name__, file=sys.stderr)
-        return []
+            errs.append(f"{urlparse(feed).netloc} {type(e).__name__}")   # холболтын алдаа (токен, нууц хэвлэгдэхгүй)
+    for hl, gl, ceid in GN_EDITIONS:                              # 2) Google News: зөвхөн тухайн албан домэйны мэдээ (хувилбар бүрээр)
+        try:
+            url = f"https://news.google.com/rss/search?q={quote('site:' + dom)}+when:14d&hl={hl}&gl={gl}&ceid={quote(ceid)}"   # сүүлийн 14 хоног
+            r = requests.get(url, headers=UA, timeout=TIMEOUT)    # хүсэлт
+            if not r.ok:                                          # HTTP алдаа
+                errs.append(f"Google News {ceid} HTTP {r.status_code}"); continue
+            L = parse_rss(r.content, src, dom, via_google=True)   # домэйн шүүлттэй
+            if L:                                                 # тухайн домэйны мэдээ олдвол
+                return L, {"via": "google", "ok": True, "err": None, "url": None}
+            errs.append(f"Google News {ceid}: {dom}-ийн мэдээ 0")   # хариу ирсэн ч энэ домэйны мэдээ алга
+        except Exception as e:                                    # нэг эх алдаатай бол бусдыг үргэлжлүүлнэ
+            errs.append(f"Google News {ceid} {type(e).__name__}")
+    print("⚠", src, "; ".join(errs), file=sys.stderr)             # лог (Actions-д)
+    return [], {"via": None, "ok": False, "err": "; ".join(errs)[:300], "url": None}
 
 
 def tg_send(text):
@@ -164,16 +200,16 @@ def main():
     old = json.load(open(NP, encoding="utf-8")) if os.path.exists(NP) else {"items": [], "sent": []}
     first = not old.get("items")                                  # анх удаа бол хуучин мэдээг илгээхгүй (спамгүй)
     have = {n["id"]: n for n in old.get("items", [])}             # өмнө хадгалсан
-    got, stat = [], {}
-    for src, dom, feed in SOURCES:
-        L = fetch_source(src, dom, feed)                          # эх бүрээс
-        stat[src] = len(L)
+    got, stat, info = [], {}, {}
+    for src, dom, feeds in SOURCES:
+        L, inf = fetch_source(src, dom, feeds)                    # эх бүрээс (мэдээ, төлөв)
+        stat[src], info[src] = len(L), inf
         got += L
     for n in got:                                                 # шинэ мэдээг нэмнэ (хуучны ангиллыг шинэ дүрмээр шинэчилнэ)
         have[n["id"]] = {**have.get(n["id"], {}), **n}
-    items = sorted(have.values(), key=lambda n: n["date"], reverse=True)[:KEEP]   # шинэ нь эхэндээ
+    items = recheck(sorted(have.values(), key=lambda n: n["date"], reverse=True)[:KEEP])   # шинэ нь эхэндээ; хуучин мэдээг шинэ шүүлтүүрээр тэмдэглэнэ (устгахгүй)
     sent = set(old.get("sent", []))                               # илгээсэн ID-ууд
-    new = [n for n in items if n["id"] not in sent]               # илгээгээгүй
+    new = [n for n in items if n["id"] not in sent and not n.get("off")]   # илгээгээгүй (албан бус тэмдэгтэйг илгээхгүй)
     if first:                                                     # анхны ажиллагаа: бүгдийг «илгээсэн» гэж тэмдэглээд зогсоно
         sent |= {n["id"] for n in new}; new = []
     fresh = (NOW - timedelta(days=2)).isoformat()                 # 2 хоногоос хуучин мэдээг илгээхгүй (шуурхай биш)
@@ -181,12 +217,64 @@ def main():
     for n in sorted([n for n in new if n["date"] >= fresh], key=lambda n: n["date"])[-SEND_MAX:]:   # шинэ хэдийг л илгээнэ
         if send and tg_send(tg_text(n)):
             sent.add(n["id"])
-    out = {"updated": NOW.isoformat(timespec="minutes"), "sources": [{"n": s, "dom": d, "count": stat.get(s, 0)} for s, d, _ in SOURCES],
+    out = {"updated": NOW.isoformat(timespec="minutes"), "sources": source_rows(old, items, stat, info),
            "areas": [{"k": k, "n": lab, "who": who, "tab": tab} for k, lab, who, tab, _ in AREAS],
            "note": "Нөлөөллийн хүрээ = гарчиг, тайлбар дахь түлхүүр үгийн автомат ангилал (дүгнэлт, үнэлгээ биш).",
            "items": items, "sent": sorted(sent & {n["id"] for n in items})}
+    out.update(source_summary(out["sources"]))                    # R37-1: хэдэн эх уншигдсан (толгойд бодит төлөв)
     json.dump(out, open(NP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("Мэдээ:", len(items), "· эх:", stat, "· шинэ:", len(new))
+
+
+def recheck(items):
+    """R37-4: Хадгалсан мэдээг шинэ шүүлтүүрээр дахин шалгана — албан бус болсныг УСТГАХГҮЙ, `off: true` + `off_why` гэж тэмдэглэнэ (сайт нууж болно)."""
+    for n in items:                                               # мэдээ бүрээр
+        n["areas"] = areas_of(n.get("title", "") + " " + n.get("desc", ""))   # нөлөөллийн хүрээг шинэ дүрмээр
+        if n.get("dom") in FILTER and not is_official(n.get("title", "") + " " + n.get("desc", "")):   # шүүлттэй эх, төрийн байгууллагын тухай биш
+            n["off"] = True                                       # албан бус гэж тэмдэглэнэ
+            n["off_why"] = ("Гадаад улсын элчин сайдын яамны мэдээ — Монголын төрийн байгууллага биш" if re.search(FOREIGN, (n.get("title", "") + " " + n.get("desc", "")).lower())
+                            else "Төрийн байгууллагын шийдвэр, мэдээлэл биш")   # шалтгаан
+        else:                                                     # албан хэвээр
+            n.pop("off", None); n.pop("off_why", None)            # өмнөх тэмдгийг арилгана
+    return items
+
+
+def source_rows(old, items, stat, info):
+    """R37-1: Эх бүрийн бодит төлөв: n (нэр), dom, count (энэ удаа), ok, via, err, last_ok (сүүлд амжилттай уншсан цаг — хуучнаас үлдээнэ), last_item (хамгийн сүүлийн мэдээний огноо)."""
+    prev = {s.get("n"): s for s in old.get("sources", [])}        # өмнөх ажиллагааны төлөв
+    rows = []
+    for src, dom, feeds in SOURCES:                               # тохируулсан эх бүрээр
+        p, inf = prev.get(src, {}), info.get(src)                 # өмнөх ба одоогийн төлөв
+        if inf is None:                                           # --recheck: сүлжээгүй — өмнөх төлөвийг хадгална
+            ok = p.get("ok", p.get("count", 0) > 0)               # хуучин бүтэцд ok алга бол count > 0-оор
+            inf = {"ok": ok, "via": p.get("via"), "err": p.get("err"), "url": p.get("url")}
+            cnt = p.get("count", 0)                               # өмнөх тоо
+            last_ok = p.get("last_ok", old.get("updated") if ok else None)   # ok байсан бол тэр ажиллагааны цаг
+        else:                                                     # энэ удаагийн татлага
+            cnt = stat.get(src, 0)                                # энэ удаа авсан мэдээ
+            last_ok = NOW.isoformat(timespec="minutes") if inf["ok"] else p.get("last_ok")   # амжилтгүй бол өмнөх амжилтын цагийг үлдээнэ
+        mine = [n["date"] for n in items if n.get("dom") == dom and not n.get("off")]   # энэ эхийн (албан) мэдээний огноо
+        rows.append({"n": src, "dom": dom, "count": cnt, "ok": bool(inf["ok"]), "via": inf.get("via"), "err": inf.get("err"),
+                     "url": inf.get("url"), "last_ok": last_ok, "last_item": max(mine) if mine else None,
+                     "kept": len(mine)})                          # kept = хадгалагдсан (30+ хоногийн) албан мэдээний тоо
+    return rows
+
+
+def source_summary(rows):
+    """R37-1: Толгойн мөрөнд: хэдэн эх уншигдсан, аль нь уншигдаагүй."""
+    return {"sources_ok": sum(1 for s in rows if s["ok"]), "sources_total": len(rows),   # уншигдсан / нийт эх
+            "sources_failed": [s["n"] for s in rows if not s["ok"]],   # уншигдаагүй эхийн нэрс
+            "sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; count = энэ удаа авсан мэдээ; last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо."}
+
+
+def recheck_only():
+    """--recheck: сүлжээнд гарахгүй — хадгалсан мэдээг шинэ шүүлтүүрээр тэмдэглэж, эхийн төлвийг шинэ бүтцэд хөрвүүлнэ (updated хэвээр)."""
+    old = json.load(open(NP, encoding="utf-8"))                   # одоогийн файл
+    old["items"] = recheck(old.get("items", []))                  # мэдээг устгахгүй, зөвхөн тэмдэглэнэ
+    old["sources"] = source_rows(old, old["items"], {}, {})       # төлвийг шинэ бүтцээр (хуучин утгаас)
+    old.update(source_summary(old["sources"]))                    # нийлбэр төлөв
+    json.dump(old, open(NP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("recheck:", sum(1 for n in old["items"] if n.get("off")), "албан бус тэмдэглэв ·", old["sources_ok"], "/", old["sources_total"], "эх ok")
 
 
 def probe():
@@ -204,18 +292,18 @@ def probe():
                     print("   ·", (it.findtext("pubDate") or "")[:40], "|", clean(it.findtext("title"))[:90], "|", (it.findtext("link") or "")[:80])
         except Exception as e:
             print("URL ERR", type(e).__name__, u)
-    for q in ["Засгийн газар", "Монголбанк", "Сангийн яам", "УИХ чуулган", "Ерөнхий сайд", "site:montsame.mn", "site:gov.mn"]:   # Google News
+    for q, (hl, gl, ceid) in [(q, e) for q in ["Засгийн газар", "Монголбанк"] + ["site:" + d for _, d, _ in SOURCES] for e in GN_EDITIONS]:   # R37-1: Google News — эх бүрийн site: хайлт, хувилбар бүрээр
         try:
-            r = requests.get(f"https://news.google.com/rss/search?q={quote(q)}+when:3d&hl=mn&gl=MN&ceid=MN:mn", headers=UA, timeout=20)
+            r = requests.get(f"https://news.google.com/rss/search?q={quote(q)}+when:14d&hl={hl}&gl={gl}&ceid={quote(ceid)}", headers=UA, timeout=20)
             root = ET.fromstring(r.content)
             doms = {}
             for it in root.iter("item"):
                 s_ = it.find("source"); d_ = urlparse(s_.get("url", "")).netloc if s_ is not None else "?"
                 doms[d_] = doms.get(d_, 0) + 1
-            print("GN", r.status_code, q, sorted(doms.items(), key=lambda x: -x[1])[:12])
+            print("GN", r.status_code, ceid, q, sorted(doms.items(), key=lambda x: -x[1])[:12])
         except Exception as e:
             print("GN ERR", q, type(e).__name__)
 
 
 if __name__ == "__main__":
-    probe() if "--probe" in sys.argv else main()
+    probe() if "--probe" in sys.argv else recheck_only() if "--recheck" in sys.argv else main()   # горим сонгох
