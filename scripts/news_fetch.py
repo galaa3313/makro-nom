@@ -254,6 +254,12 @@ def _tree(text, p, q):
     return -low + (dep - low)                                     # R44-1: дээш алхам + доош алхам
 
 
+def html_link_ok(link, src, dom):
+    """R45-1: HTML жагсаалтын мэдээний холбоос бүтэн (https://…), албан домэйнд, нийтлэлийн замтай эсэх — үгүй бол мэдээг хаяна."""
+    p = urlparse(link or "")                                      # R45-1: холбоосыг задлана (None → хоосон)
+    return p.scheme == "https" and host_ok(link, allowed_doms(src, dom)) and p.path not in ("", "/")   # R45-1: https + албан домэйн + нүүр хуудас биш
+
+
 def parse_html_list(text, src, dom, cfg, diag=None):
     """R40-1: HTML мэдээний жагсаалтаас (гарчиг, холбоос, огноо) гаргана → (мэдээ, түүхий холбоосын тоо). Ангигүй, тэсвэртэй: холбоосын regex + ойролцоох огноо.
     R44-1: diag = {} өгвөл оношлогооны тоо (хэмжээ, холбоос, огнооны тоо, эхний 2 холбоос/огноо, хасагдсан шалтгаан) бөглөнө — хуудасны өөр текст хадгалахгүй."""
@@ -349,6 +355,8 @@ def parse_html_list(text, src, dom, cfg, diag=None):
             drop("гарчиг биш"); continue
         if dom in FILTER and not is_official(t):                  # R40-1: шүүлттэй эх бол төрийн байгууллагын тухай эсэх
             drop("төрийн байгууллагын тухай биш"); continue
+        if not html_link_ok(b.get("link"), src, dom):             # R45-1: бүтэн https албан холбоосгүй мэдээг эх сурвалжгүй харуулахгүй → хаяна
+            drop("холбоосгүй"); continue
         hid = hashlib.sha1((dom + "|" + t.lower()).encode()).hexdigest()[:12]   # R40-1: RSS-тэй ижил ID (гарчгаар давхардлыг илрүүлнэ)
         out.append({"id": hid, "title": t, "link": b["link"], "src": src, "dom": dom, "date": dt.isoformat(timespec="minutes"),
                     "areas": areas_of(t), "desc": ""})            # R40-1: RSS-ийн мөртэй ижил бүтэц
@@ -782,6 +790,17 @@ def selftest():
                ("R44-1: оношлогооны тоо", G.get("link_ids") == 4 and G.get("dated") == 3 and G.get("Ром/сар") == 2 and G.get("ISO") == 1 and G.get("first_links") == ["/mn/r/2940", "/mn/r/13630"]),   # R44-1: diag
                ("R44-1: 0 мэдээ → skip тайлбар", zn.startswith("HTML ") and "<a>-д 1 (ялгаатай 1)" in zn and "огноотой холбоос 0" in zn and "огноогүй 1" in zn and "эхний холбоос: /mn/r/2940" in zn and "эхний огноо: —" in zn),   # R44-1: оношлогоо
                ("R44-1: _month", _month("ХII") == 12 and _month("xi") == 11 and _month("7") == 7 and _month("XIII") == 0)]   # R44-1: сар хөрвүүлэлт
+    allh = L + B + B2                                             # R45-1: HTML жагсаалтын тестээс гарсан бүх мэдээ
+    W = {**HTML_LISTS["Монголбанк"], "url": "http://www.mongolbank.mn/mn/"}   # R45-1: суурь хаяг https биш болсон тохиолдол (харьцангуй холбоос https болж чадахгүй)
+    WL, _ = parse_html_list(mb, "Монголбанк", "mongolbank.mn", W, diag=(WD := {}))   # R45-1: задлана
+    sj = json.load(open(NP, encoding="utf-8")) if os.path.exists(NP) else {"items": []}   # R45-1: хадгалсан news.json (байхгүй бол хоосон)
+    hs = [n for n in sj.get("items", []) if n.get("src") in HTML_LISTS and not n.get("off")]   # R45-1: HTML жагсаалттай эхийн харагдах мэдээ
+    checks += [("R45-1: HTML мэдээ бүр бүтэн https албан холбоостой", bool(allh) and all(html_link_ok(n.get("link"), n["src"], n["dom"]) for n in allh)),   # R45-1: холбоосгүй мэдээ гарахгүй
+               ("R45-1: html_link_ok хоосон/харьцангуй/http/өөр домэйн/нүүрийг хаяна", not any(html_link_ok(u, "Монголбанк", "mongolbank.mn") for u in
+                   [None, "", "/mn/r/13622", "mn/r/13622", "http://www.mongolbank.mn/mn/r/1", "https://evil.mn/mn/r/1", "https://www.mongolbank.mn/"])
+                   and html_link_ok("https://www.mongolbank.mn/mn/r/13622", "Монголбанк", "mongolbank.mn")),   # R45-1: зөв нь л өнгөрнө
+               ("R45-1: https биш холбоостой МБ мэдээ хасагдана", not any(n["link"].startswith("http://") for n in WL) and WD.get("drop", {}).get("холбоосгүй", 0) >= 1),   # R45-1: «холбоосгүй» шалтгаанаар
+               ("R45-1: news.json-ийн HTML эхийн харагдах мэдээ бүр холбоостой", all(html_link_ok(n.get("link"), n["src"], n.get("dom", "")) for n in hs))]   # R45-1: хадгалсан өгөгдөл ч
     bad = [n for n, ok in checks if not ok]                       # R40-1: унасан шалгалтууд
     for n, ok in checks:                                          # R40-1: үр дүн хэвлэнэ
         print("✅" if ok else "❌", n)
