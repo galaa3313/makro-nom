@@ -1348,6 +1348,46 @@ def _ext_hist():
             out.append(row)
     return out
 FIN["debt"]["ext_hist"] = _ext_hist()
+# R41-1: Дэлхийн банкны (IDS) өрийн түүхэнд «үлдэгдэл − (эхний үлдэгдэл + авсан − төлсөн)» зөрүүг үе бүрээр бодно (сая $)
+def _wb_adj():
+    try:                                                                 # data/debt_history.json (Судлаач бэлтгэсэн)
+        DH = json.load(open(os.path.join(D, "debt_history.json"), encoding="utf-8"))
+    except Exception:                                                    # файл алга бол алгасна
+        return None
+    W = {r["year"]: r for r in DH.get("wb_usd", []) if r.get("stock") is not None}   # он → {stock, borrowed, paid}
+    if not W:                                                            # мэдээ алга
+        return None
+    y0, y1 = min(W), max(W)                                              # эхний (1992), сүүлийн (2025) он
+    ymid = 2011 if 2011 in W else None                                   # 2 үеийн зааг (хөнгөлөлттэй ↔ арилжааны бонд)
+    def per(a, b, incl_a):                                               # a оны эцсийн үлдэгдлээс b оны эцэс хүртэл
+        ys = [y for y in W if (a <= y if incl_a else a < y) and y <= b]   # урсгал авах онууд
+        bor = sum(W[y]["borrowed"] for y in ys); paid = sum(W[y]["paid"] for y in ys)   # авсан, төлсөн (сая $)
+        exp = W[a]["stock"] + bor - paid                                 # урсгалаар бол гарах үлдэгдэл
+        return {"from": a, "to": b, "start": W[a]["stock"], "borrowed": round(bor, 1), "paid": round(paid, 1),   # эхний үлдэгдэл, урсгал
+                "expected": round(exp, 1), "end": W[b]["stock"], "adj": round(W[b]["stock"] - exp, 1),           # бодит үлдэгдэл ба зөрүү
+                "flows_from": a if incl_a else a + 1}                    # урсгалыг аль оноос эхлэн нэмсэн
+    out = {"unit": "сая $",                                              # нэгж
+           # хуудасны томьёотой ижил арга: 1992 оны үлдэгдэл + 1992 оны урсгалыг давхар нэмсэн (wb_sum-тай нийцнэ)
+           "p1": per(y0, ymid, True) if ymid else None,                  # 1992–2011 (1992 оны урсгал орсон)
+           "p2": per(ymid, y1, False) if ymid else None,                 # 2012–2025 (2011 оны эцсийн үлдэгдлээс)
+           "all": per(y0, y1, True),                                     # бүх хугацаа (хуудасны 0.28 + 20.17 − 8.73)
+           # нарийн арга: 1992 оны эцсийн үлдэгдэлд 1992 оны урсгал аль хэдийн орсон тул 1993 оноос нэмнэ
+           "p1_strict": per(y0, ymid, False) if ymid else None,          # 1993–2011
+           "all_strict": per(y0, y1, False),                             # 1993–2025
+           "by_year": [{"year": y, "adj": round(W[y]["stock"] - W[y - 1]["stock"] - W[y]["borrowed"] + W[y]["paid"], 1)}   # он бүрийн зөрүү
+                       for y in sorted(W) if y - 1 in W]}
+    _bf = {r["year"]: r["adj"] for r in out["by_year"]}                  # он → зөрүү
+    out["adj_note"] = ("⚠ Манай өгөгдөлд (debt_history.json — Дэлхийн банкны IDS-ийн DT.DOD/DIS/AMT.DPPG.CD 3 цуваа) "   # тайлбар
+                       "«валютын ханшийн тохируулга» (cross-currency valuation), «өр хөнгөлөлт/цуцлалт» (debt forgiveness, stock reduction) "
+                       "гэсэн тусдаа мөр байхгүй — зөрүүг ханш, хөнгөлөлт, бусад гэж задлах албан тоо алга; IDS-ээс татах шаардлагатай "
+                       "(энэ орчинд api.worldbank.org хаалттай). Үе бүрийн adj = бодит үлдэгдэл − (эхний үлдэгдэл + авсан − төлсөн). "
+                       f"Он бүрээр хамгийн их зөрүү: 2003 он {_bf.get(2003, 0):+.1f} сая $ (тэр жил төлсөн {W.get(2003, {}).get('paid', 0)} сая $ — "
+                       "Оросын өрийн 250 сая $-ын төлбөр урсгалд орсон ч Оросын өр үлдэгдэлд ороогүй байж болзошгүй ⚠ таамаг, src_wb_note-ыг үз); "
+                       f"2006 онд зөрүү {_bf.get(2006, 0):+.1f} сая $ — өр хөнгөлөлт үлдэгдлийг бууруулсан нь энэ өгөгдөлд харагдахгүй ⚠. "
+                       "«p1/all» нь хуудасны томьёотой ижил (1992 оны урсгал 1992 оны эцсийн үлдэгдэлд давхар орсон); «*_strict» нь 1993 оноос урсгал нэмсэн зөв арга.")
+    out["src"] = DH.get("src_wb")                                        # эх сурвалж
+    return out
+FIN["debt"]["wb_adj"] = _wb_adj()                                        # R41-1: үе бүрийн зөрүү (сая $)
 try:                                                                    # ЗГ-ын гадаад зээл зээлдүүлэгчээр (Сангийн яамны товхимол)
     FIN["debt"]["creditors"] = json.load(open(os.path.join(D, "gov_creditors.json"), encoding="utf-8"))
 except Exception:                                                       # файл алга бол алгасна
@@ -2161,6 +2201,23 @@ if BM:
                          "prev_annual": full,                                       # ҮСХ-ны өмнөх оны жилийн албан тоо
                          "annual_gap": (full - pms) if full and pms else None,      # жилийн ба сарын цувааны зөрүү
                          "monthly": [[k, v] for k, v in sorted(bmT.items()) if v is not None and k >= str(int(cy_) - 4)]}
+    # R41-3: сарын бүртгэлийн тооцоог ҮСХ-ны жилийн албан тооны түвшинд шилжүүлэх (өнгөрсөн онуудын харьцаагаар)
+    _BRt = BR.get(("Total",)) or {}                                                 # ҮСХ-ны жилийн төрөлт (он → тоо)
+    _rat = {}                                                                       # он → жилийн албан ÷ 12 сарын нийлбэр
+    for y_ in sorted({k[:4] for k in bmT}):                                         # сарын цуваатай он бүр
+        mv_ = [v for k, v in bmT.items() if k[:4] == y_ and v is not None]          # тухайн оны сарын утгууд
+        if len(mv_) == 12 and _BRt.get(y_):                                         # 12 сар бүрэн, жилийн тоо байгаа үед л
+            _rat[y_] = round(_BRt[y_] / sum(mv_), 4)                                # харьцаа
+    if est_ and basis_ == "сарын цуваа" and _rat.get(py_):                          # сарын цуваагаар бодсон бол л шилжүүлнэ
+        _eo = round(est_ * _rat[py_])                                               # өмнөх оны харьцаагаар үржүүлсэн
+        SOC["births_now"].update({
+            "est_full_official": _eo,                                               # ҮСХ-ны жилийн тооны түвшинд шилжүүлсэн тооцоо
+            "est_full_official_pct": round(100 * (_eo / full - 1), 1) if full else None,   # өмнөх оны албан тоотой харьцуулсан өөрчлөлт, %
+            "official_ratio_hist": _rat,                                            # он бүрийн «жилийн албан ÷ сарын нийлбэр»
+            "est_official_note": (f"Тооцоолол ⚠: est_full (сарын бүртгэлээр {est_:,}) × {py_} оны «ҮСХ-ны жилийн албан тоо ÷ 12 сарын бүртгэлийн нийлбэр» "
+                                  f"({full:,.0f} ÷ {pms:,.0f} = {_rat[py_]}) ≈ {_eo:,}. Өнгөрсөн онуудын харьцаа "
+                                  f"{min(_rat.values())}–{max(_rat.values())} ({min(_rat)}–{max(_rat)}) — жил бүр өөр тул {cy_} оны жилийн албан тоо гарахаар солигдоно. "
+                                  "Эх: ҮСХ — сар бүрийн төрөлт (births_month) ба жилийн төрөлт (1212.mn).")})
 OUT["social"] = SOC
 # ── 16б. Төсвийн бүрэн мод (ҮСХ сарын өссөн дүн «Reporting period» + жилийн хүснэгт) — шат бүрийн нийлбэр эцэгтэйгээ яг тэнцэнэ ──
 def _ftab(name):

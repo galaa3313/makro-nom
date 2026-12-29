@@ -583,6 +583,7 @@ async def worker_drill(browser, tabs, store):
             try:
                 if not await goto_tab(page, p, g):                           # нээгдээгүй бол алгасна (1-р шалгалт мэдээлнэ)
                     continue
+                store.setdefault("pane_formulas", {})[p] = await page.evaluate(f"()=>[...document.querySelectorAll('#pane-{p} .formula')].map(f=>f.textContent)")   # 86: нуугдсан хэсэг орсон бүх .formula текст
                 # --- pane доторх томьёо ---
                 for f in await page.evaluate("()=>[...document.querySelectorAll('.pane.on .formula')].map(f=>f.innerText)"):
                     r = check_formula(f)                                     # шалгана
@@ -607,6 +608,8 @@ async def worker_drill(browser, tabs, store):
                         seen_bad.setdefault(s, [it["path"], 0])[1] += 1
                 for s, (path, cnt) in seen_bad.items():
                     add("FAIL", "3.drill-text", f"{p}: «…{s}…» — {cnt} түвшинд, жишээ: {path[:90]}")
+                for it in res["items"]:                                      # 86: задаргааны томьёо, текстийг хадгална
+                    store.setdefault("drill_items", []).append((p, it["path"], it["formulas"], it["text"]))   # 86: (таб, зам, томьёонууд, текст)
                 for it in res["items"]:                                      # задаргааны томьёонууд
                     for f in it["formulas"]:
                         r = check_formula(f)
@@ -5057,6 +5060,7 @@ def exfresh_check(html=None, today=None):                                      #
     td = today or time.localtime()                                             # өнөөдөр
     now = (td.tm_year * 12 + td.tm_mon) if hasattr(td, "tm_year") else int(td)   # өнөөдрийн сарын дугаар
     zero, stale, nodef, nds = [], [], [], 0                                   # тэг, хуучирсан, анхдагчгүй, файлын тоо
+    zreal = []                                                                 # индексээр баталгаажсан жинхэнэ тэгтэй файлууд
     for ds in idx:                                                             # өгөгдөл бүр
         name = ds.get("name")                                                  # түлхүүр
         try:                                                                   # унших оролдлого
@@ -5075,7 +5079,11 @@ def exfresh_check(html=None, today=None):                                      #
                     best = max(best, run)                                      # дээд урт
                 if best >= 12:                                                 # ≥ 12 сар тэг
                     hit.append(f"{' / '.join(map(str, s.get('k', [])))[:45]} ({best} сар)")   # тэмдэглэнэ
-            if hit:                                                            # олдсон
+            zr = d.get("zero_real") if isinstance(d.get("zero_real"), dict) else None   # өгөгдлийн инженерийн тэгийн баталгаа
+            zr_ok = bool(zr) and isinstance(zr.get("mismatch"), (int, float)) and zr["mismatch"] <= 2 and bool(str(zr.get("note") or "").strip())   # зөрүү ≤ 2, тайлбартай бол итгэнэ
+            if hit and zr_ok:                                                  # тэг нь суурь индексээр баталгаажсан
+                zreal.append(f"{name}: {len(hit)} цуваа (ok {zr.get('ok')}, зөрүү {zr.get('mismatch')}, шалгаагүй {zr.get('unverified')})")   # PASS-д тэмдэглэнэ
+            elif hit:                                                          # баталгаагүй тэг
                 zero.append(f"{name}: {len(hit)} цуваа, ж. {hit[0]}")         # нэгтгэнэ
         if pref is None or not d.get("dimValues"):                             # анхдагч тодорхойгүй
             continue                                                           # алгасна
@@ -5095,6 +5103,8 @@ def exfresh_check(html=None, today=None):                                      #
         if tn is not None and now - tn > 24:                                   # 2 жилээс хуучин
             stale.append(f"{name} ({ds.get('title', '')[:30]}): «{' / '.join(map(str, k))[:50]}» → {T[li]}")   # тэмдэглэнэ
     dt = time.time() - t0                                                      # зарцуулсан хугацаа
+    if zreal:                                                                  # жинхэнэ тэгтэй файлууд
+        add("PASS", chk, "жинхэнэ тэг (индексээр баталгаажсан): " + "; ".join(zreal[:8]) + " (R39-8)")   # PASS — WARN биш
     if zero:                                                                   # тэгтэй цуваа
         add("WARN", chk, f"%-ийн цуваанд ≥12 сар дараалсан 0.0 (null байх ёстой — «тэг эсвэл сөрөг утгатай» гэж худал гарна): " + "; ".join(zero[:8]) + " (R39-8)")   # WARN
     if stale:                                                                  # хуучирсан анхдагч
@@ -5309,6 +5319,141 @@ def expmix_check(store):                                                       #
         add("PASS", chk, f"(c) {len(out)} хүчин зүйл загварт ороогүй ({', '.join(out[:4])}) — Ханш табад «загварт ордоггүй» бичигдсэн")   # PASS
     else:                                                                      # тайлбар алга
         add("WARN", chk, f"(c) {len(out)} хүчин зүйл in_model=false ({', '.join(out[:4])}) боловч Ханш табад «загварт ордоггүй» алга (UX)")   # WARN
+
+
+# ---------- 86. Задаргааны томьёо «X = a + b + …» ба «… = N … ✓» (R41-1) ----------
+F86_NUM = r"[+\-−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+\-−]?\d+(?:\.\d+)?"       # энгийн аравтын тоо (1,234.5 / 0.28)
+F86_NUM_RE = re.compile(r"(?<![\d.,])(" + F86_NUM + r")(?![\d.]|,\d)(?!\s*%)")   # хувь биш, бүтэн тоо
+F86_SPLIT = re.compile(r"\s+([+−\-])\s+")                                     # « + » / « − » гишүүн тусгаарлагч
+
+
+def f86_terms(seg):                                                            # нэг талыг гишүүдэд задлах
+    """«нэр 1.2 + нэр 3.4 − нэр 0.5» → [(+1, '1.2'), (+1, '3.4'), (-1, '0.5')]; тоогүй гишүүн/хувь/×÷ байвал None."""
+    if re.search(r"[×÷*/^Φ√<>≥≤%]", seg):                                     # нийлбэр биш (үржих, хуваах, хувь)
+        return None                                                            # алгасна
+    parts = F86_SPLIT.split(seg)                                               # [гишүүн, тэмдэг, гишүүн, …]
+    out, sg = [], 1                                                            # үр дүн, эхний тэмдэг
+    for i, t in enumerate(parts):                                              # хэсэг бүр
+        if i % 2:                                                              # тэмдэг
+            sg = 1 if t == "+" else -1; continue                               # дараагийн гишүүний тэмдэг
+        ns = F86_NUM_RE.findall(re.sub(r"\([^()]*\)", " ", t))                 # хаалтын тайлбарыг хасаад тоонууд
+        if not ns:                                                             # тоогүй гишүүн → томьёо биш
+            return None                                                        # алгасна
+        n = ns[-1]                                                             # сүүлийн тоо = утга
+        out.append((-sg if n[0] in "−-" else sg, n.lstrip("+−-")))             # тэмдэгтэй хадгална
+    return out                                                                 # гишүүд
+
+
+def f86_val(terms):                                                            # гишүүдийн нийлбэр ба нэгж
+    """(нийлбэр, хамгийн бүдүүн орон (10^-dec)) буцаана."""
+    tot = sum(sg * float(n.replace(",", "")) for sg, n in terms)              # нийлбэр
+    dec = min(len(n.split(".")[1]) if "." in n else 0 for _, n in terms)      # хамгийн цөөн аравтын орон
+    return tot, 10 ** -dec                                                     # нийлбэр, сүүлийн оронгийн нэгж
+
+
+def f86_sum_line(line):                                                        # (a) «X = a + b + …»
+    """Нэг томьёоны мөр: зөрүүтэй бол тайлбар текст, таарсан бол «», шалгах боломжгүй бол None."""
+    if "бусад" in line.lower() or "≈" in line or line.count("=") != 1:         # «бусад», ойролцоо, гинж → алгасна
+        return None                                                            # алгасна
+    lhs, rhs = line.split("=")                                                 # хоёр тал
+    L, R = F86_NUM_RE.findall(lhs), f86_terms(rhs)                             # зүүн талын тоо, баруун талын гишүүд
+    if not L or not R or len(R) < 2:                                           # нийлбэрийн хэлбэр биш
+        return None                                                            # алгасна
+    x = L[-1]                                                                  # X = зүүн талын сүүлийн тоо
+    xs = -1 if x[0] in "−-" else 1                                             # X-ийн тэмдэг
+    s, u = f86_val(R)                                                          # a + b + … нийлбэр
+    xv, xu = f86_val([(xs, x.lstrip("+−-"))])                                  # X-ийн утга, нэгж
+    unit = max(u, xu)                                                          # бүдүүн орон
+    if abs(xv - s) > unit + 1e-9:                                              # 1 нэгжээс их зөрүү
+        return f"{x} ≠ {' '.join(('+' if g > 0 else '−') + n for g, n in R)} = {s:,.6g}"   # тайлбар
+    return ""                                                                  # таарсан
+
+
+def f86_check_tick(text):                                                      # (b) «… = N … ✓»
+    """✓-ийн өмнөх «a ± b = N [→ … M]» хэсгийг шалгана → [(эх текст, тайлбар)], шалгасан тоо."""
+    bad, n = [], 0                                                             # зөрүү, шалгасан
+    for seg in re.split(r"✓", text)[:-1]:                                     # ✓ бүрийн өмнөх хэсэг
+        seg = re.split(r"[\n·;]|\.\s|✓|<br>", seg)[-1]                         # тухайн ✓-ийн өгүүлбэр
+        if "=" not in seg:                                                     # тэнцүүгүй → алгасна
+            continue                                                           # алгасна
+        pre, post = seg.rsplit("=", 1)                                         # сүүлийн «=»-ийн өмнө/дараа
+        pre = re.split(r"[:=]", pre)[-1]                                       # «Шалгалт:» г.м. шошгыг хасна
+        N = F86_NUM_RE.findall(post.split("→")[0])                             # N = «=»-ийн дараах эхний тоо
+        T = f86_terms(pre)                                                     # a ± b ± … гишүүд
+        if not N:                                                              # N алга
+            continue                                                           # алгасна
+        nv, nu = f86_val([(-1 if N[0][0] in "−-" else 1, N[0].lstrip("+−-"))]) # N-ийн утга
+        src = seg.strip()[-150:]                                               # тайланд гарах хэсэг
+        if T and len(T) >= 2:                                                  # арифметиктай
+            n += 1                                                             # тоолно
+            s, u = f86_val(T)                                                  # нийлбэр
+            if abs(s - nv) > max(u, nu) + 1e-9:                                # 1 нэгжээс их зөрүү
+                bad.append((src, f"бодоход {s:,.4g}, бичсэн нь {N[0]} ✓")); continue   # бүртгэнэ
+        if "→" in post:                                                        # «= N → … M ✓» — N ба M ижил байх ёстой
+            M = F86_NUM_RE.findall(post.split("→")[-1])                        # сумны дараах тоонууд
+            M = [m for m in M if not re.fullmatch(r"(19|20)\d\d", m)]          # оныг хасна
+            if M:                                                              # M олдсон
+                n += 1                                                         # тоолно
+                mv, mu = f86_val([(-1 if M[-1][0] in "−-" else 1, M[-1].lstrip("+−-"))])   # M-ийн утга
+                if abs(mv - nv) > max(nu, mu) + 1e-9:                          # таарахгүй ч ✓ тавьсан
+                    bad.append((src, f"{N[0]} ≠ {M[-1]}, гэтэл ✓ тавьсан"))     # бүртгэнэ
+    return bad, n                                                              # үр дүн
+
+
+F86_SELFTEST = [                                                               # (мөр, зөрүү гарах ёстой эсэх) — (a)
+    ("Нийт зарлага 30.3 = Урсгал 25.1 + Хөрөнгийн 5.2", False),                # зөв
+    ("Нийт зарлага 30.3 = Урсгал 25.1 + Хөрөнгийн 5.0", True),                 # 0.2 зөрүү
+    ("Нийт 30.3 = А 25.1 + бусад 5.0", None),                                  # «бусад» → алгасна
+    ("Хүн ам 3,591,120 = Хот 2,000,000 + Хөдөө 1,591,120", False),             # таслалтай бүхэл
+]                                                                              # жагсаалт төгсөв
+F86_TICK_TEST = [                                                              # (текст, зөрүү гарах ёстой эсэх) — (b)
+    ("Шалгалт: 33.40 + 0.79 + 1.23 = 35.42 их наяд ₮ ✓", False),               # зөв
+    ("1992 оны өр 0.28 + шинээр авсан 20.17 − төлсөн 8.73 = 11.72 тэрбум $ → 2025 оны бодит өр 11.40 тэрбум $ ✓", True),   # R41-1
+    ("1992 оны өр 0.28 + шинээр авсан 2.10 − төлсөн 0.96 = 1.83 тэрбум $ ✓", True),   # нийлбэр 1.42
+]                                                                              # жагсаалт төгсөв
+
+
+def formula86_check(store):                                                    # 86-р шалгалт
+    """86. (a) задаргааны .formula «X = a + b + …» (энгийн аравтын тоо, «бусад»/«≈»-гүй) — нийлбэр X-ээс сүүлийн оронгийн 1 нэгжээс их зөрвөл WARN; (b) «… = N … ✓» мөрийн арифметик / «→ M ✓» таарахгүй бол WARN (R41-1)."""
+    chk = "86.formula"                                                         # шалгалтын нэр
+    st = [l for l, w in F86_SELFTEST if (lambda r: (None if r is None else bool(r)) != w)(f86_sum_line(l))]   # (a) өөрийн тест
+    st += [t for t, w in F86_TICK_TEST if bool(f86_check_tick(t)[0]) != w]     # (b) өөрийн тест
+    if st:                                                                     # задлагч эвдэрсэн
+        add("WARN", chk, f"өөрийн тест {len(st)} жишээнд буруу: " + " | ".join(x[:60] for x in st[:3]))   # WARN
+    items = store.get("drill_items") or []                                     # задаргааны түвшнүүд
+    na, bad_a, seen = 0, [], set()                                             # шалгасан, зөрүү, давхардал
+    for p, path, forms, _ in items:                                            # түвшин бүр
+        for f in forms:                                                        # томьёо бүр
+            for line in re.split(r"\n", f):                                    # мөр бүр
+                r = f86_sum_line(line)                                         # шалгана
+                if r is None:                                                  # хэлбэр биш
+                    continue                                                   # алгасна
+                na += 1                                                        # тоолно
+                if r and (p, line) not in seen:                                # зөрүүтэй, шинэ
+                    seen.add((p, line)); bad_a.append(f"{p} › {path[:50]}: «{line.strip()[:110]}» — {r}")   # бүртгэнэ
+    nb, bad_b, seen = 0, [], set()                                             # (b) шалгасан, зөрүү, давхардал
+    srcs = [(p, t) for p, fs in (store.get("pane_formulas") or {}).items() for t in fs]   # pane-ийн бүх .formula
+    srcs += [(p, t) for p, _, _, t in items]                                   # задаргааны текст
+    for p, t in srcs:                                                          # эх бүр
+        if "✓" not in t:                                                      # ✓-гүй → алгасна
+            continue                                                           # алгасна
+        b, k = f86_check_tick(t)                                               # шалгана
+        nb += k                                                                # тоолно
+        for s, why in b:                                                       # зөрүү бүр
+            if (p, s) not in seen:                                             # давхардуулахгүй
+                seen.add((p, s)); bad_b.append(f"{p}: «{s[-110:]}» — {why}")    # бүртгэнэ
+    if not items:                                                              # задаргаа уншаагүй
+        add("WARN", chk, "задаргааны түвшин уншигдсангүй — (a)-г шалгаж чадсангүй")   # WARN
+    for i, b in enumerate(bad_a[:6]):                                          # (a) зөрүү
+        add("WARN", chk, (f"задаргааны томьёо {len(bad_a)}/{na} зөрүүтэй — " if i == 0 else "") + b)   # WARN
+    for i, b in enumerate(bad_b[:6]):                                          # (b) зөрүү
+        add("WARN", chk, (f"«= N ✓» {len(bad_b)}/{nb} таарахгүй (R41-1) — " if i == 0 else "") + b)   # WARN
+    if items and na and not bad_a:                                             # (a) бүгд зөв
+        add("PASS", chk, f"задаргааны {na} томьёо (X = a + b + …, ±сүүлийн оронгийн 1 нэгж) бүгд таарсан")   # (a) PASS
+    elif items and not na:                                                     # (a) нэг ч томьёо задлагдсангүй
+        add("WARN", chk, "задаргаанаас «X = a + b + …» томьёо нэг ч задлагдсангүй — задлагчаа шалга")   # WARN
+    if nb and not bad_b:                                                       # (b) бүгд зөв
+        add("PASS", chk, f"{nb} «= N ✓» мөрийн арифметик бүгд таарсан (R41-1)")   # (b) PASS
 
 
 def suffix_check(store):                                                       # 74-р шалгалт
@@ -5932,6 +6077,7 @@ async def main():
     evtprice_check()                                                         # 82-р шалгалт: events.json-ийн шатахууны ₮ үнэ ↔ ҮСХ (±5%)
     english_check(store)                                                     # 83-р шалгалт: Ханш/Үнэ/Байрт тайлбаргүй англи үг, түүхий код
     seasongap_check(store)                                                   # 84-р шалгалт: season_gap бараанд «улирал»-ын тайлбар
+    formula86_check(store)                                                   # 86-р шалгалт: задаргааны «X = a + b + …», «= N ✓» (R41-1)
     expmix_check(store)                                                      # 85-р шалгалт: экспортын хувь нэмрийн нийлбэр, #fx-exp-mix, «загварт ордоггүй»
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
