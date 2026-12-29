@@ -59,6 +59,9 @@ SOURCE_RULES = {
     r"iltod[\s._-]?medee": "FAIL",                 # хуулбар сайт — багийн дүрэм 3: хэзээ ч нэрлэхгүй, холбоос тавихгүй
     r"beehiiv\.com": "WARN",                       # мэдээллийн товхимол (жишээ нь miraeasset) — албан эх сурвалж биш
 }
+# 10 + 72: хэвлэлийн (албан бус) домэйныг зөвхөн мэдээний хэсэгт зөвшөөрнө (дүрэм 3-ын үл хамаарах, Galaa 2026-12-29 «тэгээ»)
+SOURCE_NEWS_ONLY_FILES = {"data/news.json"}        # хэвлэлийн домэйн зөвшөөрөгдөх файл (бусад газар хэвээр шалгана)
+MEDIA_DOM_FALLBACK = ()                            # media_sources[].dom алга үед ашиглах домэйн (хоосон = зөвхөн news.json-оос уншина)
 
 # ---------- Тайлангийн сав ----------
 RESULTS = []                                       # (түвшин, шалгалт, мессеж) жагсаалт
@@ -1013,6 +1016,8 @@ def sources_check():
         for rx, p in todo:
             for kp, s in items:                                              # текст бүрт
                 if rx.search(s):                                             # олдвол түлхүүрийг тэмдэглэнэ
+                    if name in SOURCE_NEWS_ONLY_FILES and any(d and d in s.lower() for d in media_doms()):   # news.json дахь хэвлэлийн домэйн
+                        continue                                             # мэдээний хэсэгт зөвшөөрсөн тул алгасна
                     hits[p].append((name, kp))
     lim = 10**6 if VERBOSE else 6                                            # мессеж дэх жишээний тоо
     for rx, p, lvl in SRC_RES:                                               # түвшин бүрээр дүн
@@ -4411,15 +4416,78 @@ def news_age_h(s):                                                             #
     return (datetime.now(timezone.utc) - d).total_seconds() / 3600             # өнгөрсөн цаг
 
 
-def news_check():                                                              # 72-р шалгалт
+def media_doms(N=None):                                                         # 72 + 10: хэвлэлийн (албан бус) домэйнууд
+    """news.json-ийн media_sources[].dom + media: true мэдээний dom (жижиг үсгээр); уншиж чадахгүй бол MEDIA_DOM_FALLBACK."""
+    if N is None:                                                              # dict өгөөгүй бол файлаас уншина
+        try:
+            N = json.load(open(os.path.join(DATA_DIR, "news.json"), encoding="utf-8"))   # мэдээний файл
+        except Exception:                                                      # уншигдсангүй
+            N = {}                                                             # хоосон гэж үзнэ
+    if not isinstance(N, dict):                                                # буруу хэлбэр
+        N = {}                                                                 # хоосон
+    MS = N.get("media_sources") if isinstance(N.get("media_sources"), list) else []   # хэвлэлийн эхүүд
+    D = {str(s.get("dom") or "").lower().strip() for s in MS if isinstance(s, dict)}   # тэдгээрийн домэйн
+    D |= {str(i.get("dom") or "").lower().strip() for i in (N.get("items") or []) if isinstance(i, dict) and i.get("media") is True}   # media мэдээний домэйн
+    D |= {d.lower() for d in MEDIA_DOM_FALLBACK}                               # нөөц домэйн (тогтмол)
+    return {re.sub(r"^www\.", "", d) for d in D if d}                         # «www.»-г хасаад хоосныг хаяна
+
+
+def dom_in(host, doms):                                                        # 72: хост нь жагсаалтын домэйн (эсвэл дэд домэйн) мөн эсэх
+    h = re.sub(r"^www\.", "", str(host or "").lower())                        # «www.»-г хасна
+    return any(h == d or h.endswith("." + d) for d in doms)                     # яг таарах эсвэл дэд домэйн
+
+
+NEWS_CARRIERS = {"news.google.com"}                                            # 72: мэдээг дамжуулагч (холбоос нь энд байж болно, харин dom нь албан/хэвлэл байх ёстой)
+NEWS_DOM_JS = r"""()=>{                                                        // 72: мэдээний таб + нүүрийн картын холбоосыг бүсээр нь
+  const host=document.getElementById('pane-news'), home=document.getElementById('home-news');   // мэдээний таб, нүүрийн карт
+  const low=e=>(e.textContent||'').toLowerCase();                              // жижиг үсэгтэй текст
+  const hd=host?[...host.querySelectorAll('h1,h2,h3,h4,h5,summary,legend,b,strong')].find(e=>low(e).includes('албан бус')&&low(e).includes('bloomberg')):null;   // хэвлэлийн хэсгийн гарчиг
+  const sec=[];                                                                // хэвлэлийн хэсгийн элементүүд
+  if(hd){const box=hd.closest('details,section,fieldset,aside');               // гарчгийг агуулсан хайрцаг
+    if(box&&box!==host&&host.contains(box)) sec.push(box);                     // хайрцаг байвал түүнийг бүхэлд нь
+    else {sec.push(hd); for(let n=hd.nextElementSibling;n&&!/^H[1-4]$/.test(n.tagName)&&n.tagName!=='DETAILS';n=n.nextElementSibling) sec.push(n);}}   // үгүй бол дараагийн гарчиг хүртэлх ах дүүс
+  const zone=a=>home&&home.contains(a)?'home':sec.some(s=>s.contains(a))?'media':'official';   // холбоосын бүс
+  const A=[...(host?host.querySelectorAll('a[href]'):[]),...(home?home.querySelectorAll('a[href]'):[])];   // бүх холбоос
+  return {sec:!!hd, head:hd?hd.textContent.trim().slice(0,80):'', drawn:!!(host&&host.querySelector('#nw')), links:A.map(a=>[zone(a),a.getAttribute('href')||''])};   // дүн
+}"""
+
+
+async def worker_news(browser, tabs, store):                                   # 72: мэдээний таб, нүүрийн картын DOM-г уншина
+    """72. #pane-news ба #home-news-ийн холбоосыг (бүс, href) store['news_dom']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                         # тусдаа хуудас
+    try:
+        try:
+            await page.wait_for_function("()=>{const h=document.getElementById('pane-news');return !h||h.querySelector('main')}", timeout=10000)   # news.js зурж дуустал
+        except PWTimeout:                                                      # зурагдаагүй ч уншина
+            pass                                                               # доор drawn=false гэж гарна
+        store["news_dom"] = await asyncio.wait_for(page.evaluate(NEWS_DOM_JS), 5)   # холбоосууд
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["news_dom_err"] = f"{type(e).__name__}: {str(e)[:100]}"          # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def news_check(store=None, N=None):                                            # 72-р шалгалт (N — тестэд dict өгч болно)
     """72. data/news.json: updated ≤ 6 ц (WARN), тохируулсан эхийн тал нь ч мэдээ өгөөгүй (WARN), iltodmedee (FAIL), гадаадын элчин сайдын яамны мэдээ албан гэж тооцогдсон (WARN; `off: true` мэдээг алгасна), гарчиг нь зөвхөн сайтын нэр / < 3 үг (WARN) (R37-1, R37-4, R39-1)."""
     chk = "72.news"                                                            # шалгалтын нэр
-    try:
-        N = json.load(open(os.path.join(DATA_DIR, "news.json"), encoding="utf-8"))   # мэдээний файл
-    except Exception as e:                                                     # уншиж чадсангүй
-        add("WARN", chk, f"data/news.json уншсангүй: {type(e).__name__}"); return   # WARN
-    items = N.get("items") or [] if isinstance(N, dict) else []                # мэдээнүүд
+    if N is None:                                                              # dict өгөөгүй бол файлаас
+        try:
+            N = json.load(open(os.path.join(DATA_DIR, "news.json"), encoding="utf-8"))   # мэдээний файл
+        except Exception as e:                                                 # уншиж чадсангүй
+            add("WARN", chk, f"data/news.json уншсангүй: {type(e).__name__}"); return   # WARN
+    all_items = [i for i in (N.get("items") or []) if isinstance(i, dict)] if isinstance(N, dict) else []   # бүх мэдээ (хэвлэлийнхийг оруулаад)
     ok = []                                                                    # PASS тайлбарууд
+    mdoms = media_doms(N)                                                      # хэвлэлийн домэйнууд (media_sources[].dom)
+    MS = N.get("media_sources") if isinstance(N, dict) and isinstance(N.get("media_sources"), list) else []   # хэвлэлийн эхүүд
+    mnames = {str(s.get("name") or (s.get("n") if isinstance(s.get("n"), str) else "") or "").strip().lower() for s in MS if isinstance(s, dict)} - {""}   # хэвлэлийн эхийн нэрс
+    media = [i for i in all_items if i.get("media") is True]                   # хэвлэлийн (албан бус) мэдээ
+    items = [i for i in all_items if i.get("media") is not True]               # (a) албан мэдээ л — доорх тоо, шалгалтад
+    sneak = [i for i in items if dom_in(i.get("dom"), mdoms) or str(i.get("src") or "").strip().lower() in mnames]   # хэвлэлийнх боловч media туггүй
+    if sneak:                                                                  # албан гэж тооцогдсон
+        add("FAIL", chk, f"{len(sneak)} хэвлэлийн мэдээ «media: true» туггүй тул албан гэж тооцогдсон: " + "; ".join(f"«{str(i.get('title'))[:50]}» ({i.get('dom')})" for i in sneak[:3]) + " — дүрэм 3")   # FAIL
+        items = [i for i in items if i not in sneak]                           # тоололоос хасна
+    elif media:                                                                # хэвлэлийн мэдээ зөв тэмдэглэгдсэн
+        ok.append(f"хэвлэлийн мэдээ {len(media)} албан тоонд ороогүй")         # PASS тайлбар
     age = news_age_h(N.get("updated")) if isinstance(N, dict) and N.get("updated") else None   # шинэчилснээс хойшх цаг
     if age is None:                                                            # огноо алга/уншигдахгүй
         add("WARN", chk, "news.json «updated» талбар алга эсвэл уншигдсангүй — шинэ эсэхийг шалгаж чадсангүй (R37-1)")   # WARN
@@ -4428,6 +4496,8 @@ def news_check():                                                              #
     else:                                                                      # шинэ
         ok.append(f"{age:.1f} ц өмнө шинэчлэгдсэн")                            # PASS тайлбар
     S = N.get("sources")                                                       # тохируулсан эхүүд
+    if isinstance(S, list):                                                    # (a) хэвлэлийн эхийг албан эхийн тооноос хасна
+        S = [s for s in S if not (isinstance(s, dict) and (dom_in(s.get("dom"), mdoms) or str(s.get("name") or (s.get("n") if isinstance(s.get("n"), str) else "") or "").strip().lower() in mnames))]   # албан эх л үлдэнэ
     srcs = sorted({str(i.get("src") or i.get("source") or i.get("dom") or "") for i in items} - {""})   # мэдээ өгсөн эхүүд (items-ээс)
     if isinstance(S, list) and S and all(isinstance(s, dict) for s in S):      # [{name,n,ok}] / [{n,dom,count}] хэлбэр
         def got(s):                                                            # энэ эх мэдээ өгсөн эсэх
@@ -4451,7 +4521,7 @@ def news_check():                                                              #
         add("WARN", chk, f"тохируулсан {tot} эхийн {live} нь л мэдээ өгсөн (< тал)" + (f"; 0 мэдээтэй: {', '.join(dead[:8])}" if dead else f"; мэдээтэй: {', '.join(srcs)}") + " — news_fetch.py-ийн RSS/шүүлтүүрийг шалга (R37-1)")   # WARN
     else:                                                                      # хангалттай
         ok.append(f"{live}/{tot} эх мэдээ өгсөн")                              # PASS тайлбар
-    bad = [i for i in items if re.search(r"iltod[\s._-]?medee", json.dumps(i, ensure_ascii=False), re.I)]   # хуулбар сайт
+    bad = [i for i in all_items if re.search(r"iltod[\s._-]?medee", json.dumps(i, ensure_ascii=False), re.I)]   # хуулбар сайт
     if bad:                                                                    # олдсон
         add("FAIL", chk, f"{len(bad)} мэдээнд iltodmedee (хуулбар сайт) байна: " + "; ".join(str(i.get("title"))[:60] for i in bad[:3]) + " — багийн дүрэм 3")   # FAIL
     emb = []                                                                   # гадаадын элчин сайдын яамны мэдээ
@@ -4484,8 +4554,57 @@ def news_check():                                                              #
         add("WARN", chk, f"{len(junk)} мэдээний гарчиг нь мэдээ биш (« - Эх»-ийг хассаны дараа сайтын нэр эсвэл < 3 үг): " + "; ".join(junk[:4]) + " — news_fetch.py-д шүүх (R39-1)")   # WARN
     else:                                                                      # бүгд жинхэнэ гарчиг
         ok.append("сайтын нэр / < 3 үгтэй гарчиг 0")                           # PASS тайлбар
+    news_links_check(chk, S, all_items, media, mdoms, store, ok)               # (b) + (c): хуудасны бүс, домэйн
     if ok:                                                                     # PASS хэсэг
         add("PASS", chk, " · ".join(ok))                                       # нэг мөр PASS
+
+
+def news_links_check(chk, S, all_items, media, mdoms, store, ok):              # 72 (b, c): хэвлэлийн мэдээ тусдаа хэсэгт, домэйн зөвшөөрсөн
+    """(c) мэдээний холбоос/dom албан эх эсвэл хэвлэлийн домэйн биш бол FAIL; (b) хуудсанд хэвлэлийн мэдээ албан жагсаалт/нүүрт бол FAIL, хэсэг олдохгүй бол WARN."""
+    from urllib.parse import urlparse                                          # URL задлах
+    odoms = {re.sub(r"^www\.", "", str(s.get("dom") or "").lower().strip()) for s in S if isinstance(s, dict)} - {""} if isinstance(S, list) else set()   # албан домэйнууд
+    allow = odoms | mdoms                                                      # зөвшөөрсөн домэйн
+    if not odoms:                                                              # албан домэйн мэдэгдэхгүй
+        add("WARN", chk, "news.json «sources[].dom» алга — мэдээний холбоосын домэйныг шалгаж чадсангүй (дүрэм 3)")   # WARN
+    else:
+        stray = []                                                             # зөвшөөрөгдөөгүй домэйнтэй мэдээ
+        for i in all_items:                                                    # мэдээ бүр
+            h = (urlparse(str(i.get("link") or "")).hostname or "").lower()    # холбоосын хост
+            d = str(i.get("dom") or "").lower()                                # мэдээний домэйн
+            good_d = dom_in(d, allow) if d else False                          # dom зөвшөөрсөн эсэх
+            good_h = dom_in(h, allow) or (h in NEWS_CARRIERS and good_d)       # хост зөвшөөрсөн эсвэл дамжуулагч + зөв dom
+            if not (good_h and (good_d or not d)):                             # аль нэг нь буруу
+                stray.append(f"«{str(i.get('title'))[:40]}» ({h or '—'} / {d or '—'})")   # жишээ
+        if stray:                                                              # олдсон
+            add("FAIL", chk, f"{len(stray)} мэдээ албан эх ({len(odoms)}) ба хэвлэлийн домэйн ({', '.join(sorted(mdoms)) or '—'})-оос өөр домэйнтэй: " + "; ".join(stray[:4]) + " — дүрэм 3")   # FAIL
+        else:                                                                  # бүгд зөв
+            ok.append(f"мэдээний домэйн бүгд албан/хэвлэлийн жагсаалтад")      # PASS тайлбар
+    if store is None:                                                          # хөтөчгүй (тест) → хуудсыг шалгахгүй
+        return                                                                 # гарна
+    dom = store.get("news_dom")                                                # хуудасны холбоосууд
+    if not dom:                                                                # уншиж чадаагүй
+        add("WARN", chk, f"мэдээний табыг уншиж чадсангүй: {store.get('news_dom_err', 'ажилчин дуусаагүй')}"); return   # WARN
+    mlinks = {str(i.get("link") or "") for i in media} - {""}                  # хэвлэлийн мэдээний холбоосууд
+    known = {str(i.get("link") or ""): i for i in all_items}                   # href → мэдээ
+    misplaced, wrongdom = [], []                                               # буруу бүсэд / буруу домэйнтэй
+    for zone, href in dom.get("links") or []:                                  # хуудасны холбоос бүр
+        if not href.lower().startswith("http"):                                # дотоод (#news г.м.) → алгасна
+            continue                                                           # дараагийн
+        h = (urlparse(href).hostname or "").lower()                            # хост
+        it = known.get(href)                                                   # json-ийн мэдээ
+        is_media = href in mlinks or dom_in(h, mdoms) or (it is not None and dom_in(it.get("dom"), mdoms))   # хэвлэлийн холбоос эсэх
+        if is_media and zone != "media":                                       # (b) албан жагсаалт / нүүрт
+            misplaced.append(f"{'нүүр' if zone == 'home' else 'албан жагсаалт'}: {href[:60]}")   # жишээ
+        if odoms and not (dom_in(h, allow) or (h in NEWS_CARRIERS and it is not None and dom_in(it.get("dom"), allow))):   # (c) хуудсан дээрх домэйн
+            wrongdom.append(f"{zone}: {h}")                                    # жишээ
+    if misplaced:                                                              # олдсон
+        add("FAIL", chk, f"{len(misplaced)} хэвлэлийн (албан бус) мэдээ тусдаа хэсгийн гадна: " + "; ".join(misplaced[:4]) + " — дүрэм 3")   # FAIL
+    if wrongdom:                                                               # олдсон
+        add("FAIL", chk, f"мэдээний табд/нүүрт зөвшөөрөгдөөгүй домэйн {len(wrongdom)}: " + "; ".join(sorted(set(wrongdom))[:4]) + " — дүрэм 3")   # FAIL
+    if media and not dom.get("sec"):                                           # хэвлэлийн мэдээ байгаа ч хэсэг олдсонгүй
+        add("WARN", chk, f"{len(media)} хэвлэлийн мэдээ байгаа ч «албан бус … Bloomberg» гарчигтай хэсэг мэдээний табд олдсонгүй" + ("" if dom.get("drawn") else " (таб зурагдаагүй)"))   # WARN
+    if not misplaced and not wrongdom:                                         # хуудас цэвэр
+        ok.append(f"хуудсанд хэвлэлийн мэдээ зөвхөн тусдаа хэсэгт" + (f" («{dom.get('head')}»)" if dom.get("sec") else ""))   # PASS тайлбар
 
 
 LS_CARD_RE = {                                                                 # 73: Магадлал табын зээлийн хүүгийн карт (шошго → утга, доорх мөр)
@@ -5251,6 +5370,7 @@ async def main():
             worker_exprate(browser, tabs, store),                            # 58: «хүлээгдэх N%» табуудад нэг утга, «өсгөвөл» хувилбар
             worker_pmbond(browser, tabs, store),                             # 59 + 60: Ерөнхий сайдын тэнцлийн тэмдэг, бондын шошго
             worker_loansrc(browser, tabs, store),                            # 78: Тойм «Банкны зээл» задаргааны огноо, ҮСХ тайлбар
+            worker_news(browser, tabs, store),                               # 72: мэдээний таб, нүүрийн картын холбоосын бүс
             worker_design(browser, tabs[:half], "light", store, served),     # 18: дизайн (утас, цайвар) — 1-р хагас
             worker_design(browser, tabs[half:], "light", store, served),     # 18: дизайн (утас, цайвар) — 2-р хагас
             worker_design(browser, tabs, "dark", store, served),             # 18: дизайн (утас, бараан) — тодрол
@@ -5344,7 +5464,7 @@ async def main():
     policyprob_check()                                                       # 69-р шалгалт: бодлогын хүүгийн магадлал = 100, томьёо
     advmonth_check()                                                         # 70-р шалгалт: зөвлөмжийн сар = хамгийн хямд сар
     fxthresh_check()                                                         # 71-р шалгалт: «Ханш X₮ давмагц» ≥ одоо +1%
-    news_check()                                                             # 72-р шалгалт: мэдээ шинэ, эх сурвалж, iltodmedee, элчин сайдын яам
+    news_check(store)                                                        # 72-р шалгалт: мэдээ шинэ, эх сурвалж, iltodmedee, элчин сайдын яам, хэвлэлийн хэсэг
     loanser_check(store)                                                     # 73-р шалгалт: зээлийн хүүгийн карт нэг сар, нэг цуваа
     subsnote_check(store)                                                    # 75-р шалгалт: Зарлага ↔ Татаас «Төрийн өмчит» зөрүүний тайлбар
     suffix_check(store)                                                      # 74-р шалгалт: ₮ ба тоо/огнооны араас нөхцөлийн эгшиг зохицол

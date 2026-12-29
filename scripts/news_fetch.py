@@ -38,10 +38,18 @@ SOURCES = [
     ("МОНЦАМЭ (төрийн мэдээллийн агентлаг)", "montsame.mn", ["https://montsame.mn/mn/rss"]),   # МОНЦАМЭ-гийн RSS
     ("МҮОНРТ (олон нийтийн радио, телевиз)", "mnb.mn", ["https://mnb.mn/rss"]),   # хуулиар байгуулсан олон нийтийн өргөн нэвтрүүлэг — зөвхөн төрийн байгууллагын тухай мэдээг авна
 ]
+# R41-1: албан бус хэвлэл (team.md дүрэм 3-ын үл хамаарах, Galaa 2026-12-29) — мэдээ табын тусдаа хэсэгт л; албан тоо, сайтын тоонд оруулахгүй
+# R41-1: bloombergtv.mn-д RSS/feed, sitemap олдоогүй (2026-12-29 шалгасан), нүүр нь JS-ээр ачаалдаг тул HTML жагсаалт тохируулаагүй → Google News site: (домэйн шүүлттэй)
+MEDIA_SOURCES = [
+    ("Bloomberg TV Mongolia", "bloombergtv.mn", []),              # R41-1: (нэр, домэйн, шууд RSS — баталгаажаагүй тул хоосон)
+]
+MEDIA_KIND = "албан бус хэвлэл"                                   # R41-1: мэдээний төрөл (сайт тусдаа хэсэгт харуулна)
+MEDIA_MAX = 10                                                    # R41-1: хадгалах албан бус мэдээний дээд тоо (албан мэдээний KEEP-ээс тусдаа)
 # R39-1: зөвхөн сайт/байгууллагын нэр бүхий «гарчиг» (Google News-ийн хоосон гарчиг) — жижиг үсгээр
 SITE_NAMES = {n.lower() for n, d, _ in SOURCES} | {d for _, d, _ in SOURCES} | {re.sub(r"\s*\(.*\)$", "", n).lower() for n, _, _ in SOURCES} | {   # R39-1: SOURCES-ийн нэр, домэйн, хаалтгүй нэр
     "монгол улсын их хурал", "улсын их хурал", "парламентын номын сан", "монгол улсын засгийн газар", "монголбанк", "монгол банк",   # R39-1: УИХ, ЗГ, Монголбанкны нэрс
     "үндэсний статистикийн хороо", "сангийн яам", "ерөнхийлөгчийн тамгын газар", "монцамэ", "мүонрт", "google news"}   # R39-1: бусад албан байгууллага, агрегаторын нэр
+SITE_NAMES |= {n.lower() for n, _, _ in MEDIA_SOURCES} | {d for _, d, _ in MEDIA_SOURCES} | {"bloomberg tv", "блумберг тв монголиа"}   # R41-1: албан бус хэвлэлийн нэрийг ч «гарчиг биш» гэж тооцно
 FILTER = {"mnb.mn"}                                             # эдгээр эхээс зөвхөн төрийн байгууллагын шийдвэр, мэдээллийг үлдээнэ
 OFFICIAL = r"засгийн газ|ерөнхий сайд|шадар сайд|сайд\b|яам|монголбанк|төв банк|улсын их хурал|уих|чуулган|ерөнхийлөгч|үндэсний статистик|үсх|тогтоол|хууль|төсөв|төсв|захирамж|онцгой комисс|нийслэлийн засаг|засаг дарга"   # төрийн байгууллага, шийдвэр
 # R37-4: гадаад улсын элчин сайдын яам, элчин сайд нь Монголын төрийн байгууллага биш → OFFICIAL-ийн «яам», «сайд»-д тооцохгүй
@@ -323,11 +331,19 @@ def main():
         stat[src], info[src] = len(L), inf
         inf["ids"] = [n["id"] for n in L]                         # R39: энэ удаа ирсэн мэдээний ID (n_ok тоолоход)
         got += L
+    minfo = {}                                                    # R41-1: албан бус хэвлэлийн төлөв (албан эхийн stat/info-д оруулахгүй)
+    for src, dom, feeds in MEDIA_SOURCES:                         # R41-1: албан бус хэвлэл бүрээр
+        L, inf = fetch_source(src, dom, feeds)                    # R41-1: ижил татагч (RSS → Google News site: → HTML)
+        L = [media_mark(n) for n in L if n.get("areas")]          # R41-1: эдийн засгийн хүрээ (AREAS) олдсоныг л авч, media гэж тэмдэглэнэ
+        inf["ids"], inf["count"] = [n["id"] for n in L], len(L)   # R41-1: энэ удаа ирсэн ID, тоо
+        minfo[src] = inf                                          # R41-1: хадгална
+        got += L                                                  # R41-1: нийт жагсаалтад (media: true тэмдэгтэй)
     for n in got:                                                 # шинэ мэдээг нэмнэ (хуучны ангиллыг шинэ дүрмээр шинэчилнэ)
         have[n["id"]] = {**have.get(n["id"], {}), **n}
-    items = recheck(sorted(have.values(), key=lambda n: n["date"], reverse=True)[:KEEP])   # шинэ нь эхэндээ; хуучин мэдээг шинэ шүүлтүүрээр тэмдэглэнэ (устгахгүй)
+    items = cap_items(have.values())                              # R41-1: албан ≤ KEEP, албан бус хэвлэл ≤ MEDIA_MAX (тусдаа хязгаар)
+    items = recheck(items)                                        # шинэ нь эхэндээ; хуучин мэдээг шинэ шүүлтүүрээр тэмдэглэнэ (устгахгүй)
     sent = set(old.get("sent", []))                               # илгээсэн ID-ууд
-    new = [n for n in items if n["id"] not in sent and not n.get("off")]   # илгээгээгүй (албан бус тэмдэгтэйг илгээхгүй)
+    new = [n for n in items if n["id"] not in sent and not n.get("off") and not n.get("media")]   # илгээгээгүй (албан бус тэмдэгтэй, албан бус хэвлэлийг Telegram-д илгээхгүй)
     if first:                                                     # анхны ажиллагаа: бүгдийг «илгээсэн» гэж тэмдэглээд зогсоно
         sent |= {n["id"] for n in new}; new = []
     fresh = (NOW - timedelta(days=2)).isoformat()                 # 2 хоногоос хуучин мэдээг илгээхгүй (шуурхай биш)
@@ -340,17 +356,66 @@ def main():
            "note": "Нөлөөллийн хүрээ = гарчиг, тайлбар дахь түлхүүр үгийн автомат ангилал (дүгнэлт, үнэлгээ биш).",
            "items": items, "sent": sorted(sent & {n["id"] for n in items})}
     out.update(source_summary(out["sources"]))                    # R37-1: хэдэн эх уншигдсан (толгойд бодит төлөв)
+    out["media_sources"] = media_rows(old, items, minfo)          # R41-1: албан бус хэвлэлийн төлөв — sources_ok/delivered/empty-д оролцохгүй
+    out["media_note"] = MEDIA_NOTE                                # R41-1: сайтад харуулах тайлбар
     json.dump(out, open(NP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("Мэдээ:", len(items), "· эх:", stat, "· шинэ:", len(new))
+
+
+MEDIA_NOTE = "Албан бус хэвлэл (Bloomberg TV Mongolia) — албан эх сурвалж биш; албан мэдээний тоо, сайтын тоо, тооцоонд оруулаагүй."   # R41-1: тайлбар
+
+
+def media_mark(n):
+    """R41-1: Мэдээг албан бус хэвлэл гэж тэмдэглэнэ (off биш — off нь алдаатай/албан бус болсон албан мэдээнд)."""
+    n["media"] = True                                             # R41-1: сайт, QA-ийн гэрээ: item.media === true
+    n["kind"] = MEDIA_KIND                                        # R41-1: «албан бус хэвлэл»
+    return n                                                      # R41-1: ижил объект
+
+
+def cap_items(vals):
+    """R41-1: Албан мэдээг KEEP, албан бус хэвлэлийг MEDIA_MAX хүртэл (шинэ нь эхэндээ) — хоёр хязгаар бие биеэ шахахгүй."""
+    S = sorted(vals, key=lambda n: n["date"], reverse=True)       # R41-1: шинэ нь эхэнд
+    med = {d for _, d, _ in MEDIA_SOURCES}                        # R41-1: албан бус хэвлэлийн домэйнүүд
+    off_ = [n for n in S if not (n.get("media") or n.get("dom") in med)][:KEEP]   # R41-1: албан мэдээ
+    m_ = [n for n in S if n.get("media") or n.get("dom") in med][:MEDIA_MAX]   # R41-1: албан бус хэвлэл (≤10)
+    return sorted(off_ + m_, key=lambda n: n["date"], reverse=True)   # R41-1: нэг жагсаалт, огноогоор
+
+
+def media_rows(old, items, minfo):
+    """R41-1: Албан бус хэвлэлийн төлөв: name, dom, ok, delivered, n_ok, count, via, err, url, last_ok, last_item, kind — албан эхийн тоонд ордоггүй."""
+    prev = {s.get("name"): s for s in old.get("media_sources", [])}   # R41-1: өмнөх төлөв
+    keep = {n["id"] for n in items if n.get("media") and not n.get("off")}   # R41-1: хадгалсан, off биш албан бус мэдээ
+    rows = []                                                     # R41-1: үр дүн
+    for src, dom, _ in MEDIA_SOURCES:                             # R41-1: эх бүрээр
+        p, inf = prev.get(src, {}), minfo.get(src)                # R41-1: өмнөх ба одоогийн төлөв
+        if inf is None:                                           # R41-1: --recheck (сүлжээгүй) — өмнөхийг хадгална
+            inf = {"ok": p.get("ok", False), "via": p.get("via"), "err": p.get("err"), "url": p.get("url"),
+                   "ids": p.get("run_ids", []), "count": p.get("count", 0)}   # R41-1: өмнөх утга (байхгүй бол хоосон)
+            last_ok = p.get("last_ok")                            # R41-1: өмнөх амжилтын цаг
+        else:                                                     # R41-1: энэ удаагийн татлага
+            last_ok = NOW.isoformat(timespec="minutes") if inf["ok"] else p.get("last_ok")   # R41-1: амжилтгүй бол өмнөхийг үлдээнэ
+        n_ok = sum(1 for i in inf.get("ids") or [] if i in keep)  # R41-1: сүүлийн татлагын off биш мэдээ
+        mine = [n["date"] for n in items if n.get("dom") == dom and n.get("media") and not n.get("off")]   # R41-1: хадгалсан мэдээний огноо
+        rows.append({"name": src, "dom": dom, "kind": MEDIA_KIND, "ok": bool(inf.get("ok")), "delivered": bool(n_ok), "n_ok": n_ok,
+                     "count": inf.get("count", 0), "via": inf.get("via"), "err": inf.get("err"), "url": inf.get("url"),
+                     "last_ok": last_ok, "last_item": max(mine) if mine else None, "kept": len(mine),   # R41-1: албан эхийн мөртэй төстэй талбарууд
+                     "run_ids": list(inf.get("ids") or [])})      # R41-1: дараагийн recheck-д
+    return rows
 
 
 def recheck(items):
     """R37-4: Хадгалсан мэдээг шинэ шүүлтүүрээр дахин шалгана — албан бус болсныг УСТГАХГҮЙ, `off: true` + `off_why` гэж тэмдэглэнэ (сайт нууж болно)."""
     for n in items:                                               # мэдээ бүрээр
         n["areas"] = areas_of(n.get("title", "") + " " + n.get("desc", ""))   # нөлөөллийн хүрээг шинэ дүрмээр
+        is_media = n.get("media") or n.get("dom") in {d for _, d, _ in MEDIA_SOURCES}   # R41-1: албан бус хэвлэлийн мэдээ эсэх
+        if is_media:                                              # R41-1: албан бус хэвлэл — is_official/FILTER шүүлт хамаарахгүй
+            media_mark(n)                                         # R41-1: media, kind тэмдгийг баталгаажуулна
         if not good_title(n.get("title", "")):                    # R39-1: хадгалсан мэдээний гарчиг нь зөвхөн сайтын нэр / «- …» бол
             n["off"] = True                                       # R39-1: устгахгүй, мэдээ биш гэж тэмдэглэнэ
             n["off_why"] = "Гарчиггүй — зөвхөн сайтын нэр (Google News-ийн хоосон мөр)"   # R39-1: шалтгаан
+        elif is_media and not n["areas"]:                         # R41-1: албан бус хэвлэл, эдийн засгийн хүрээ олдоогүй
+            n["off"] = True                                       # R41-1: устгахгүй, тэмдэглэнэ
+            n["off_why"] = "Эдийн засгийн хүрээ олдсонгүй (албан бус хэвлэл)"   # R41-1: шалтгаан
         elif n.get("dom") in FILTER and not is_official(n.get("title", "") + " " + n.get("desc", "")):   # шүүлттэй эх, төрийн байгууллагын тухай биш
             n["off"] = True                                       # албан бус гэж тэмдэглэнэ
             n["off_why"] = ("Гадаад улсын элчин сайдын яамны мэдээ — Монголын төрийн байгууллага биш" if re.search(FOREIGN, (n.get("title", "") + " " + n.get("desc", "")).lower())
@@ -406,6 +471,8 @@ def recheck_only():
     old["items"] = recheck(old.get("items", []))                  # мэдээг устгахгүй, зөвхөн тэмдэглэнэ
     old["sources"] = source_rows(old, old["items"], {}, {})       # төлвийг шинэ бүтцээр (хуучин утгаас)
     old.update(source_summary(old["sources"]))                    # нийлбэр төлөв
+    old["media_sources"] = media_rows(old, old["items"], {})      # R41-1: албан бус хэвлэлийн төлөв (сүлжээгүй — өмнөхөөс эсвэл хоосон)
+    old["media_note"] = MEDIA_NOTE                                # R41-1: тайлбар
     json.dump(old, open(NP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("recheck:", sum(1 for n in old["items"] if n.get("off")), "албан бус тэмдэглэв ·", old["sources_ok"], "/", old["sources_total"], "эх ok ·", old["sources_delivered"], "эх ирүүлсэн")   # R39: ирүүлсэн эхийн тоо
 
@@ -459,6 +526,23 @@ def selftest():
               ("цэгтэй огноо", got.get("https://mongolia.gov.mn/news/view/27964", {}).get("date", "")[:10] == d2.replace(".", "-")),   # R40-1: 2026.12.26 хэлбэр
               ("ангилал", "budget" in got.get("https://mongolia.gov.mn/news/view/27964", {}).get("areas", [])),   # R40-1: «төсөв» → budget
               ("хоосон HTML", parse_html_list("<html>CAPTCHA</html>", "Засгийн газар", "cabinet.gov.mn", HTML_LISTS["Засгийн газар"]) == ([], 0))]   # R40-1: хориг хуудас → 0
+    dm = (NOW - timedelta(days=1)).strftime("%a, %d %b %Y 10:40:00 +0800")   # R41-1: өчигдрийн RSS огноо
+    gn = f"""<rss><channel>
+<item><title>Монголбанк бодлогын хүүг 12 хувьд хэвээр үлдээлээ - Bloomberg TV Mongolia</title><link>https://news.google.com/x1</link><pubDate>{dm}</pubDate><source url="https://bloombergtv.mn">Bloomberg TV Mongolia</source></item>
+<item><title>Bloomberg TV Mongolia</title><link>https://news.google.com/x2</link><pubDate>{dm}</pubDate><source url="https://bloombergtv.mn">Bloomberg TV Mongolia</source></item>
+<item><title>Өөр сайтын мэдээ ханш доллар өслөө - ikon.mn</title><link>https://news.google.com/x3</link><pubDate>{dm}</pubDate><source url="https://ikon.mn">ikon</source></item>
+</channel></rss>""".encode()                                       # R41-1: Google News-ийн жишээ (жинхэнэ, зөвхөн нэр, өөр домэйн)
+    M = [media_mark(n) for n in parse_rss(gn, "Bloomberg TV Mongolia", "bloombergtv.mn", via_google=True) if n.get("areas")]   # R41-1: main()-тэй ижил алхам
+    R = recheck([dict(n) for n in M])                             # R41-1: recheck-ийн дараа ч media хэвээр, off биш
+    rows = source_rows({}, R, {}, {})                             # R41-1: албан эхийн мөр (media орох ёсгүй)
+    mrow = media_rows({}, R, {"Bloomberg TV Mongolia": {"ok": True, "via": "google", "err": None, "url": None, "ids": [n["id"] for n in M], "count": len(M)}})   # R41-1: албан бус төлөв
+    checks += [("media: 1 мэдээ (нэр/өөр домэйн хасагдана)", len(M) == 1),   # R41-1: good_title + домэйн шүүлт
+               ("media: тэмдэг", bool(R) and R[0].get("media") is True and R[0].get("kind") == MEDIA_KIND and not R[0].get("off")),   # R41-1: media, off биш
+               ("media: гарчиг цэвэр", bool(M) and M[0]["title"] == "Монголбанк бодлогын хүүг 12 хувьд хэвээр үлдээлээ"),   # R41-1: « - Bloomberg…» хасагдана
+               ("media: ангилал", bool(M) and "rate" in M[0]["areas"]),   # R41-1: AREAS ангилал
+               ("media: албан тоонд ороогүй", source_summary(rows)["sources_delivered"] == 0 and all(r["kept"] == 0 for r in rows)),   # R41-1: албан эхийн тоо өөрчлөгдөхгүй
+               ("media_sources мөр", mrow[0]["delivered"] and mrow[0]["n_ok"] == 1 and mrow[0]["name"] == "Bloomberg TV Mongolia"),   # R41-1: тусдаа төлөв
+               ("media: хязгаар ≤10", sum(1 for n in cap_items([{**M[0], "id": str(i), "date": f"2026-12-{i % 28 + 1:02d}"} for i in range(15)] if M else []) if n.get("media")) == MEDIA_MAX)]   # R41-1: тусдаа дээд тоо
     bad = [n for n, ok in checks if not ok]                       # R40-1: унасан шалгалтууд
     for n, ok in checks:                                          # R40-1: үр дүн хэвлэнэ
         print("✅" if ok else "❌", n)

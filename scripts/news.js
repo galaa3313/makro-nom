@@ -28,7 +28,10 @@
   document.head.appendChild(css);
   const st = {area: "", src: ""};                                             // шүүлтүүрийн төлөв
   let D = null;                                                               // news.json
-  let OFF = [];                                                               // R39: албан бус мэдээ (off: true — гадаад элчин сайдын яам г.м.) — тоонд, нүүрт оруулахгүй
+  let OFF = [];
+  let MED = [];                                                               // Bloomberg TV Mongolia г.м. хэвлэлийн мэдээ (media: true) — албан жагсаалт, тоо, нүүрт оруулахгүй
+  const MNM = () => new Set((Array.isArray(D?.media_sources) ? D.media_sources : []).map(s => sNm(s)).filter(Boolean));   // хэвлэлийн эхийн нэрс (толгойн тоо, чипээс хасахад)
+  const offS = () => (Array.isArray(D?.sources) ? D.sources : []).filter(s => sNm(s) && !MNM().has(sNm(s)));   // зөвхөн албан эх сурвалжууд (хэвлэлийг хассан)                                                               // R39: албан бус мэдээ (off: true — гадаад элчин сайдын яам г.м.) — тоонд, нүүрт оруулахгүй
   const ago = iso => { const m = (Date.now() - new Date(iso)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} минутын` : m < 1440 ? `${Math.round(m / 60)} цагийн` : `${Math.round(m / 1440)} өдрийн`; };   // хэдий өмнө
   const sNm = s => String(s?.name ?? (typeof s?.n === "string" ? s.n : "") ?? "");   // R37-1: эхийн нэр — шинэ схем {name}, хуучин {n: "нэр"}
   const sCnt = s => typeof s?.n === "number" ? s.n : typeof s?.count === "number" ? s.count : null;   // R37-1: эхээс ирсэн мэдээний тоо — шинэ {n: тоо}, хуучин {count}
@@ -36,7 +39,7 @@
   const sDel = s => typeof s?.delivered === "boolean" ? s.delivered : typeof s?.n_ok === "number" ? s.n_ok > 0 : sOk(s);   // R39-1: албан мэдээ ирүүлсэн эсэх (delivered → n_ok → хуучин ok)
   const hm = iso => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const t = String(iso).slice(11, 16), td = new Date().toDateString() === d.toDateString(); return td ? t : `${String(iso).slice(0, 10)} ${t}`; };   // R37-1: «HH:MM», өнөөдөр биш бол огноотой
   function head() {                                                           // R37-1: толгойн мөрийг өгөгдлөөс (тогтмол «2 цаг тутам / 7 эх» гэж бичихгүй)
-    const S = Array.isArray(D?.sources) ? D.sources.filter(s => sNm(s)) : [];   // эхийн жагсаалт (нэргүйг хасна)
+    const S = offS();                                                         // албан эхийн жагсаалт (нэргүй, хэвлэлийг хасна)
     const t = hm(D?.updated), hrs = t ? (Date.now() - new Date(D.updated)) / 36e5 : NaN;   // сүүлд шинэчилсэн цаг ба хэдэн цагийн өмнө
     const when = t ? ` · сүүлд шинэчилсэн ${E(t)}` : "";                      // огноо алга бол бичихгүй
     let txt, miss = "";                                                       // үндсэн өгүүлбэр ба уншигдаагүй эхийн мөр
@@ -77,13 +80,27 @@
       ${head()}
       <div class="formula">Мэдээ → Нөлөөлж болох хүрээ (💲 үнэ, 🏛 төсөв, 🏦 зээл…) → Хэнд хамаатай → дарвал сайтын холбогдох тоо руу</div>
       <div class="nw-f">${chip(!st.area, "Бүгд " + D.items.length, 'data-a=""')}${(D.areas || []).filter(a => cnt(a.k)).map(a => chip(st.area === a.k, `${E(a.n)} ${cnt(a.k)}`, `data-a="${E(a.k)}"`)).join("")}</div>
-      <div class="nw-f">${chip(!st.src, "Бүх эх", 'data-s=""')}${(Array.isArray(D.sources) ? D.sources : []).filter(s => D.items.some(n => n.src === sNm(s))).map(s => chip(st.src === sNm(s), E(sNm(s)), `data-s="${E(sNm(s))}"`)).join("")}</div>
+      <div class="nw-f">${chip(!st.src, "Бүх эх", 'data-s=""')}${offS().filter(s => D.items.some(n => n.src === sNm(s))).map(s => chip(st.src === sNm(s), E(sNm(s)), `data-s="${E(sNm(s))}"`)).join("")}</div>
       <div class="card">${L.length ? L.slice(0, 80).map(n => item(n)).join("") : '<p class="sub">Энэ шүүлтүүрээр мэдээ алга.</p>'}</div>
+      ${medBox()}
       ${offBox()}
-      <p class="sub u-xs">ⓘ ${E(D.note || "")} Эх сурвалж: ${(Array.isArray(D.sources) && D.sources.some(s => sNm(s)) ? D.sources.filter(s => sNm(s)) : [...new Map(D.items.filter(n => n.src).map(n => [n.src, {name: n.src, dom: n.dom}])).values()]).map(s => `${E(sNm(s))}${s.dom ? ` (${E(s.dom)})` : ""}`).join(", ")}. Мэдээний агуулгыг эх сайтаас уншина уу.</p></main>`;
+      <p class="sub u-xs">ⓘ ${E(D.note || "")} Эх сурвалж: ${(offS().length ? offS() : [...new Map(D.items.filter(n => n.src).map(n => [n.src, {name: n.src, dom: n.dom}])).values()]).map(s => `${E(sNm(s))}${s.dom ? ` (${E(s.dom)})` : ""}`).join(", ")}. Мэдээний агуулгыг эх сайтаас уншина уу.</p></main>`;
     host.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { st.area = b.dataset.a; draw(); });   // хүрээгээр шүүх
     host.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { st.src = b.dataset.s; draw(); });   // эхээр шүүх
     go(host);
+  }
+  function medBox() {                                                         // хэвлэлийн (албан бус) мэдээний тусдаа хэсэг — албан жагсаалтын доор
+    const MS = Array.isArray(D?.media_sources) ? D.media_sources : null;      // хэвлэлийн эхийн төлөв (news.json)
+    if (!MS && !MED.length) return "";                                        // төлөв ч, мэдээ ч алга бол хэсгийг нууна
+    const nm = [...new Set([...(MS || []).map(sNm), ...MED.map(n => n.src)].filter(Boolean))].join(", ") || "Bloomberg TV Mongolia";   // гарчигт гарах хэвлэлийн нэр
+    const st1 = s => s?.ok === false ? `уншигдаагүй${s.err ? ` (${E(s.err)})` : ""}` : "Энэ удаа мэдээ ирээгүй";   // нэг эхийн төлөвийн үг
+    const last = s => s?.last_ok ? ` · сүүлд амжилттай: ${E(hm(s.last_ok) || String(s.last_ok).slice(0, 16))}` : "";   // сүүлд амжилттай уншсан цаг
+    const empty = `<p class="sub">${(MS || []).map(s => `${E(sNm(s))}: ${st1(s)}${last(s)}`).join("; ") || "Энэ удаа мэдээ ирээгүй"}.</p>`;   // 0 мэдээтэй үед нэг саарал мөр
+    const mi = n => `<div class="nw-it"><a class="nw-t" href="${U(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a>
+      <div class="nw-m">📺 ${E(n.src)} · ${E(String(n.date).slice(0, 16).replace("T", " "))} (${ago(n.date)} өмнө)</div></div>`;   // нэг хэвлэлийн мэдээ: гарчиг, огноо, хэдий өмнө
+    return `<h3>📺 Хэвлэлийн мэдээ — албан бус (${E(nm)})</h3>
+      <p class="sub">Хувийн хэвлэлийн мэдээ — албан эх сурвалж биш; сайтын тоо, тооцоонд ашиглахгүй.</p>
+      ${MED.length ? `<div class="card">${MED.slice(0, 30).map(mi).join("")}</div>` : empty}`;   // ихдээ 30 мэдээ картад, эсвэл картгүй нэг саарал төлөвийн мөр
   }
   function offBox() {                                                         // R39: албан бус мэдээг тусад нь, тодорхой шошготой (дээрх тоонд ороогүй)
     if (!OFF.length) return "";                                               // албан бус мэдээ алга бол юу ч зурахгүй
@@ -102,6 +119,7 @@
   fetch("data/news.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {   // мэдээ ачаална
     D = d && d.items ? d : null;
     if (D) D.items = D.items.filter(n => !junk(n));                           // R39-1: гарчиг нь зөвхөн сайтын нэр бол хаяна (таб, нүүр, тоо бүгдээс)
+    if (D) { MED = D.items.filter(n => n.media); D.items = D.items.filter(n => !n.media); }   // хэвлэлийн мэдээг албан жагсаалт, тоо, чип, нүүрээс салгана
     if (D) { OFF = D.items.filter(n => n.off); D.items = D.items.filter(n => !n.off); }   // R39: off: true мэдээг албан жагсаалт, тоо, нүүрээс салгана
     if (!D) { if (host) host.innerHTML = '<main><h2>📰 Шуурхай мэдээ</h2><p class="sub">⚠ Мэдээ ачаалж чадсангүй.</p></main>'; if (home) home.hidden = true; return; }
     draw(); drawHome();

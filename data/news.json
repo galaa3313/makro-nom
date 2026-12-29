@@ -393,5 +393,24 @@
 "sources_empty": [
 "МҮОНРТ (олон нийтийн радио, телевиз)"
 ],
-"sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; n_ok = энэ удаа ирсэн, off биш (албан) мэдээ; delivered = n_ok ≥ 1 («ирүүлсэн»); count = энэ удаа авсан мэдээ (off-той); last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо."
+"sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; n_ok = энэ удаа ирсэн, off биш (албан) мэдээ; delivered = n_ok ≥ 1 («ирүүлсэн»); count = энэ удаа авсан мэдээ (off-той); last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо.",
+"media_sources": [
+{
+"name": "Bloomberg TV Mongolia",
+"dom": "bloombergtv.mn",
+"kind": "албан бус хэвлэл",
+"ok": false,
+"delivered": false,
+"n_ok": 0,
+"count": 0,
+"via": null,
+"err": null,
+"url": null,
+"last_ok": null,
+"last_item": null,
+"kept": 0,
+"run_ids": []
+}
+],
+"media_note": "Албан бус хэвлэл (Bloomberg TV Mongolia) — албан эх сурвалж биш; албан мэдээний тоо, сайтын тоо, тооцоонд оруулаагүй."
 }
