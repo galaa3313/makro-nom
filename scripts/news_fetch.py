@@ -6,13 +6,15 @@
 Нөлөөллийн ангилал = түлхүүр үгийн автомат шүүлт (дүгнэлт биш) — хэнд хамаатай болохыг л заана.
 Ажиллуулах: python scripts/news_fetch.py            (татах + шинэ мэдээг Telegram руу)
             python scripts/news_fetch.py --no-send  (зөвхөн татах, илгээхгүй)
+            python scripts/news_fetch.py --selftest (R40-1: сүлжээгүй — HTML жагсаалтын задлагчийн тест)
             python scripts/news_fetch.py --recheck  (сүлжээгүй: хадгалсан мэдээг шинэ шүүлтүүрээр дахин шалгаж, эхийн төлвийг шинэ бүтцэд оруулна)
 """
 import json, os, re, sys, html, hashlib                           # стандарт сангууд
 from datetime import datetime, timedelta, timezone                # огноо
 from email.utils import parsedate_to_datetime                     # RSS-ийн огноо задлах
 from xml.etree import ElementTree as ET                           # RSS задлах
-from urllib.parse import quote, urlparse                          # URL
+from urllib.parse import quote, urlparse, urljoin                 # URL (R40-1: urljoin — харьцангуй холбоос)
+from urllib import robotparser                                    # R40-1: robots.txt шалгах (стандарт сан)
 import requests                                                   # HTTP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # репогийн үндэс
@@ -46,6 +48,13 @@ OFFICIAL = r"засгийн газ|ерөнхий сайд|шадар сайд|�
 FOREIGN = r"элчин\s+сайд[а-яөүё]*(?:\s+яам[а-яөүё]*)?|консулын\s+газ[а-яөүё]*|консул[а-яөүё]*\s+яам[а-яөүё]*"   # элчин сайдын яам, элчин сайд, консулын газар
 GN_EDITIONS = [("mn", "MN", "MN:mn"), ("en-US", "US", "US:en")]   # R37-1: Google News-ийн хувилбарууд — монгол хувилбар хоосон буцаадаг тул дараа нь олон улсын хувилбараар (домэйн шүүлт хэвээр)
 TIMEOUT = (8, 20)                                                 # холболт 8 с, унших 20 с (хаалттай сайт workflow-ийн 10 минутыг идэхгүй)
+# R40-1: RSS, Google News бүтэхгүй үед албан сайтын HTML мэдээний жагсаалт (3-р алхам). Шинэ эх нэмэхдээ энд нэг мөр нэмнэ.
+# link = нийтлэлийн холбоосын regex (бүлэг 1 = ID), date = огнооны regex (бүлэг 1-3 = он, сар, өдөр; 4-5 = цаг, минут — заавал биш)
+HTML_LISTS = {
+    "Засгийн газар": {"url": "https://mongolia.gov.mn/news/news",   # R40-1: Засгийн газрын албан мэдээний жагсаалт (судлаачийн олсон, r39_brief)
+                      "link": r"(?:https?://(?:www\.)?mongolia\.gov\.mn)?/news/view/(\d+)",   # R40-1: нийтлэл /news/view/{id}
+                      "date": r"(20\d\d)[-./](\d\d)[-./](\d\d)(?:[ T]+(\d\d):(\d\d))?"},   # R40-1: «2026-12-29 12:33:00» эсвэл «2026.12.29»
+}
 
 
 def is_official(text):
@@ -145,8 +154,99 @@ def rss_items(content):
     return sum(1 for _ in root.iter("item"))                      # мэдээний мөрийн тоо
 
 
+def parse_html_list(text, src, dom, cfg):
+    """R40-1: HTML мэдээний жагсаалтаас (гарчиг, холбоос, огноо) гаргана → (мэдээ, түүхий холбоосын тоо). Ангигүй, тэсвэртэй: холбоосын regex + ойролцоох огноо."""
+    base = "{0.scheme}://{0.netloc}".format(urlparse(cfg["url"]))   # R40-1: харьцангуй холбоосыг бүтэн болгох үндэс
+    A = list(re.finditer(r"<a\b([^>]*)>(.*?)</a>", text, re.S | re.I))   # R40-1: бүх <a …>…</a>
+    hits = []                                                     # R40-1: (ID, бүтэн холбоос, гарчиг, эхлэл, төгсгөл)
+    for a in A:                                                   # R40-1: холбоос бүрээр
+        h = re.search(r"""href\s*=\s*["']([^"']+)["']""", a.group(1), re.I)   # R40-1: href утга
+        m = re.fullmatch(cfg["link"] + r"/?(?:[?#].*)?", h.group(1).strip()) if h else None   # R40-1: нийтлэлийн холбоос мөн эсэх
+        if not m:                                                 # R40-1: цэс, хуудаслалт г.м. → алгасна
+            continue
+        ta = re.search(r"""title\s*=\s*["']([^"']+)["']""", a.group(1), re.I)   # R40-1: title аттрибут (бүтэн гарчиг байдаг)
+        t = clean(a.group(2)) or (clean(ta.group(1)) if ta else "")   # R40-1: эхлээд холбоосын текст, хоосон бол title
+        if ta and len(clean(ta.group(1))) > len(t):              # R40-1: title нь урт (таслагдаагүй) бол түүнийг авна
+            t = clean(ta.group(1))
+        hits.append((m.group(1), urljoin(base, h.group(1).strip()), t, a.start(), a.end()))   # R40-1: хадгална
+    raw = len({x[0] for x in hits})                               # R40-1: шүүлтээс өмнөх нийтлэлийн тоо («уншигдсан» эсэх)
+    by = {}                                                       # R40-1: ID → {link, title, pos, end}
+    for i, (nid, link, t, s, e) in enumerate(hits):               # R40-1: нэг нийтлэлд зураг + гарчиг гэх мэт хэд хэдэн холбоос байдаг
+        b = by.setdefault(nid, {"link": link, "title": "", "end": e})   # R40-1: анхны тохиолдол
+        if len(t) > len(b["title"]):                              # R40-1: хамгийн урт текстийг гарчиг гэж үзнэ
+            b["title"] = t
+        b["end"] = e                                              # R40-1: энэ нийтлэлийн сүүлчийн холбоосын төгсгөл
+    order = list(by)                                              # R40-1: хуудсан дээрх дараалал
+    out = []                                                      # R40-1: үр дүн
+    for k, nid in enumerate(order):                               # R40-1: нийтлэл бүрээр
+        b = by[nid]                                               # R40-1: нийтлэлийн мэдээлэл
+        nxt = next((s for (x, _, _, s, _) in hits if x == (order[k + 1] if k + 1 < len(order) else None)), len(text))   # R40-1: дараагийн нийтлэлийн эхлэл
+        seg = clean(text[b["end"]:min(nxt, b["end"] + 3000)])     # R40-1: огноо хайх хэсэг (энэ нийтлэлээс дараагийнх хүртэл)
+        dm = re.search(cfg["date"], seg)                          # R40-1: огноо
+        if not dm:                                                # R40-1: гарчгийн өмнө огноо байдаг загварыг шалгана
+            seg0 = clean(text[max(0, b["end"] - 1500):b["end"]])  # R40-1: өмнөх хэсэг
+            prev = list(re.finditer(cfg["date"], seg0))           # R40-1: өмнөх хэсгийн бүх огноо
+            dm = prev[-1] if prev else None                       # R40-1: хамгийн ойрын (сүүлчийн) огноо
+        if not dm:                                                # R40-1: огноогүй бол шинэ эсэхийг мэдэхгүй → зохиохгүй, алгасна
+            continue
+        try:
+            y, mo, d, hh, mi = (int(v) if v else 0 for v in dm.groups()[:5])   # R40-1: он, сар, өдөр, цаг, минут
+            dt = datetime(y, mo, d, hh, mi, tzinfo=UB)            # R40-1: сайтын цагийг УБ цаг гэж үзнэ
+        except (ValueError, TypeError):                           # R40-1: буруу огноо
+            continue
+        t = b["title"]                                            # R40-1: гарчиг
+        if dt < NOW - timedelta(days=30) or dt > NOW + timedelta(days=2) or not good_title(t):   # R40-1: хуучин, ирээдүйн, мэдээ биш гарчгийг алгасна
+            continue
+        if dom in FILTER and not is_official(t):                  # R40-1: шүүлттэй эх бол төрийн байгууллагын тухай эсэх
+            continue
+        hid = hashlib.sha1((dom + "|" + t.lower()).encode()).hexdigest()[:12]   # R40-1: RSS-тэй ижил ID (гарчгаар давхардлыг илрүүлнэ)
+        out.append({"id": hid, "title": t, "link": b["link"], "src": src, "dom": dom, "date": dt.isoformat(timespec="minutes"),
+                    "areas": areas_of(t), "desc": ""})            # R40-1: RSS-ийн мөртэй ижил бүтэц
+    return out, raw
+
+
+def robots_ok(url):
+    """R40-1: robots.txt тухайн хуудсыг манай ботод зөвшөөрч буй эсэх → (зөвшөөрсөн эсэх, тайлбар). Уншиж чадахгүй бол болгоомжлон алгасна."""
+    p = urlparse(url)                                             # R40-1: URL задлана
+    try:
+        r = requests.get(f"{p.scheme}://{p.netloc}/robots.txt", headers=UA, timeout=TIMEOUT)   # R40-1: нэг л оролдлого
+    except Exception as e:                                        # R40-1: холболтын алдаа
+        return False, f"robots.txt {type(e).__name__}"           # R40-1: шалгаж чадаагүй → татахгүй
+    if r.status_code in (401, 403):                               # R40-1: robots.txt-ийг хүртэл хаасан → бүгдийг хориглосон гэж үзнэ
+        return False, f"robots.txt HTTP {r.status_code}"
+    if r.status_code >= 500:                                      # R40-1: серверийн алдаа → түр хориг гэж үзнэ
+        return False, f"robots.txt HTTP {r.status_code}"
+    if not r.ok:                                                  # R40-1: 404 г.м. — robots.txt байхгүй = хязгаарлалтгүй (стандарт)
+        return True, None
+    rp = robotparser.RobotFileParser()                            # R40-1: стандарт сангийн задлагч
+    rp.parse(r.text.splitlines())                                 # R40-1: дүрмийг уншина
+    ok = rp.can_fetch(UA["User-Agent"], url)                      # R40-1: манай UA-д зөвшөөрөх эсэх
+    return ok, None if ok else "robots.txt хориглосон"            # R40-1: үр дүн
+
+
+def fetch_html_list(src, dom):
+    """R40-1: HTML жагсаалтаас татна → (мэдээ, төлөв) эсвэл (None, алдаа). Хуудас өөрчлөгдсөн ч уналгүй алдааг буцаана."""
+    cfg = HTML_LISTS.get(src)                                     # R40-1: энэ эхэд HTML жагсаалт тохируулсан эсэх
+    if not cfg:                                                   # R40-1: тохируулаагүй
+        return None, None
+    host = urlparse(cfg["url"]).netloc                            # R40-1: логт харуулах домэйн
+    try:
+        ok, why = robots_ok(cfg["url"])                           # R40-1: эхлээд robots.txt
+        if not ok:                                                # R40-1: хориглосон/шалгаж чадаагүй → тойрохгүй
+            return None, f"{host} HTML: {why}"
+        r = requests.get(cfg["url"], headers=UA, timeout=TIMEOUT)  # R40-1: нэг л оролдлого (давталтгүй)
+        if not r.ok:                                              # R40-1: HTTP алдаа (403 бот хориг г.м.)
+            return None, f"{host} HTML HTTP {r.status_code}"
+        L, raw = parse_html_list(r.text, src, dom, cfg)           # R40-1: задлана
+        if not raw:                                               # R40-1: нийтлэлийн холбоос 0 → загвар өөрчлөгдсөн эсвэл хориг/CAPTCHA хуудас
+            return None, f"{host} HTML: нийтлэлийн холбоос олдсонгүй"
+        return L, {"via": "html", "ok": True, "err": None, "url": cfg["url"]}   # R40-1: уншигдсан (шүүлтээр 0 үлдсэн ч)
+    except Exception as e:                                        # R40-1: ямар ч алдаа ажиллагааг зогсоохгүй
+        return None, f"{host} HTML {type(e).__name__}"
+
+
 def fetch_source(src, dom, feeds):
-    """Нэг эх сурвалжаас мэдээ татна → (мэдээ, төлөв). Төлөв: via (rss|google|None), ok (эх уншигдсан эсэх), err (алдааны товч)."""
+    """Нэг эх сурвалжаас мэдээ татна → (мэдээ, төлөв). Төлөв: via (rss|google|html|None), ok (эх уншигдсан эсэх), err (алдааны товч)."""
     errs = []                                                     # оролдлого бүрийн алдаа
     for feed in feeds or []:                                      # 1) албан сайтын өөрийн RSS-ууд (гадаадын IP-г хаадаг бол алдаа өгнө — тойрохгүй)
         try:
@@ -174,6 +274,13 @@ def fetch_source(src, dom, feeds):
             errs.append(f"Google News {ceid}: {dom}-ийн мэдээ 0")   # хариу ирсэн ч энэ домэйны мэдээ алга
         except Exception as e:                                    # нэг эх алдаатай бол бусдыг үргэлжлүүлнэ
             errs.append(f"Google News {ceid} {type(e).__name__}")
+    L, inf = fetch_html_list(src, dom)                            # R40-1: 3) албан сайтын HTML мэдээний жагсаалт (тохируулсан эхэд)
+    if L is not None:                                             # R40-1: жагсаалт уншигдсан
+        if errs:                                                  # R40-1: өмнөх алхмуудын алдааг логт үлдээнэ
+            print("ℹ", src, "HTML жагсаалтаар:", "; ".join(errs), file=sys.stderr)
+        return L, inf                                             # R40-1: via = "html"
+    if inf:                                                       # R40-1: HTML алхам алдаатай бол алдааны жагсаалтад нэмнэ
+        errs.append(inf)
     print("⚠", src, "; ".join(errs), file=sys.stderr)             # лог (Actions-д)
     return [], {"via": None, "ok": False, "err": "; ".join(errs)[:300], "url": None}
 
@@ -331,5 +438,34 @@ def probe():
             print("GN ERR", q, type(e).__name__)
 
 
+def selftest():
+    """R40-1: --selftest: сүлжээгүй — HTML жагсаалтын задлагчийг жижиг жишээ HTML-ээр шалгана (mongolia.gov.mn-ий бүтэцтэй төстэй)."""
+    d1 = (NOW - timedelta(days=1)).strftime("%Y-%m-%d 12:33:00")  # R40-1: өчигдрийн огноо (шинэ)
+    d2 = (NOW - timedelta(days=3)).strftime("%Y.%m.%d")          # R40-1: цэгтэй хэлбэр
+    d3 = (NOW - timedelta(days=90)).strftime("%Y-%m-%d 10:00:00")  # R40-1: хуучин (алгасагдах ёстой)
+    sample = f"""<ul><li><a href="/news/news?page=2">Дараах</a></li>
+<div class="item"><a href="https://mongolia.gov.mn/news/view/27965" title="Ерөнхий сайд экспортыг нэмэгдүүлэх чиглэл өглөө"><img src="x.jpg"></a>
+<h2><a href="https://mongolia.gov.mn/news/view/27965">Ерөнхий сайд экспортыг нэмэгдүүлэх чиглэл өглөө</a></h2><span>{d1}</span><p>Товч</p></div>
+<div class="item"><span class="date">{d2}</span><h2><a href='/news/view/27964'>Засгийн газрын хуралдаанаар төсвийн тодотголыг хэлэлцэв</a></h2></div>
+<div class="item"><h2><a href="/news/view/27900">Хуучин мэдээ энэ бол гучин хоногоос өмнөх</a></h2>{d3}</div>
+<div class="item"><h2><a href="/news/view/27899">Нүүр хуудас</a></h2>{d1}</div>
+<a href="/about">Бидний тухай</a></ul>"""                          # R40-1: зураг+гарчиг давхар холбоос, огноо гарчгийн өмнө/дараа, хуучин, мэдээ биш
+    L, raw = parse_html_list(sample, "Засгийн газар", "cabinet.gov.mn", HTML_LISTS["Засгийн газар"])   # R40-1: задлана
+    got = {n["link"]: n for n in L}                               # R40-1: холбоосоор
+    checks = [("түүхий нийтлэл = 4", raw == 4),                   # R40-1: цэс, хуудаслалтыг тоолохгүй
+              ("үлдсэн = 2", len(L) == 2),                        # R40-1: хуучин, «Нүүр хуудас» хасагдана
+              ("бүтэн холбоос", "https://mongolia.gov.mn/news/view/27964" in got),   # R40-1: харьцангуй → бүтэн
+              ("огноо 12:33", got.get("https://mongolia.gov.mn/news/view/27965", {}).get("date", "").endswith("12:33+08:00")),   # R40-1: цагтай огноо
+              ("цэгтэй огноо", got.get("https://mongolia.gov.mn/news/view/27964", {}).get("date", "")[:10] == d2.replace(".", "-")),   # R40-1: 2026.12.26 хэлбэр
+              ("ангилал", "budget" in got.get("https://mongolia.gov.mn/news/view/27964", {}).get("areas", [])),   # R40-1: «төсөв» → budget
+              ("хоосон HTML", parse_html_list("<html>CAPTCHA</html>", "Засгийн газар", "cabinet.gov.mn", HTML_LISTS["Засгийн газар"]) == ([], 0))]   # R40-1: хориг хуудас → 0
+    bad = [n for n, ok in checks if not ok]                       # R40-1: унасан шалгалтууд
+    for n, ok in checks:                                          # R40-1: үр дүн хэвлэнэ
+        print("✅" if ok else "❌", n)
+    sys.exit(1 if bad else 0)                                     # R40-1: алдаатай бол 1
+
+
 if __name__ == "__main__":
+    if "--selftest" in sys.argv:                                  # R40-1: сүлжээгүй өөрийн тест
+        selftest()
     probe() if "--probe" in sys.argv else recheck_only() if "--recheck" in sys.argv else main()   # горим сонгох

@@ -4833,7 +4833,7 @@ function simFxMount() {                                                    // з
   const el = $("fx-draw"); if (!el) return;                                // байршил
   if (!window.FXDraw || typeof window.FXDraw.mount !== "function") { el.innerHTML = `<div class="box" style="font-size:13.5px">✏️ Ханш зурах хэрэгсэл <b>удахгүй</b> нэмэгдэнэ. Ханшийн загварын таамаг ${simFxTxt() || "—"} — хүсвэл дээрх «Ханш» талбарт гараар бичнэ үү.</div>`; return; }   // хэрэгсэл алга бол (R18-1: суурийг тодорхой)
   try {
-    window.FXDraw.mount(el, {series: simFxSeries(), defaultCur: "USD", baseNote: simFx0().note, onForecast: r => {   // зурсан таамаг ирэхэд; R18-1: суурийн хүчинтэй хугацааны тайлбар (fx_spot.valid_note)
+    window.FXDraw.mount(el, {series: simFxSeries(), defaultCur: "USD", baseNote: simFx0().note, baseSet: {cur: "USD", v: simFx0().u, txt: simFx0().set}, onForecast: r => {   // зурсан таамаг ирэхэд; R18-1: суурийн хүчинтэй хугацааны тайлбар (fx_spot.valid_note); baseSet = албан ханшийн тогтоосон огноо
       const onCur = el.querySelector("[data-cur].on")?.dataset.cur;         // одоо идэвхтэй валют (товчны төлөвөөс)
       if (!r && onCur === "USD" && /^зурсан/.test(SIM.fxSrc)) {            // долларын зурлагаа арилгасан бол (өмнө нь зурсан таамаг орсон байсан)
         const f0 = simFx0().p;                                             // R18-1: ханшийн загварын 12 сарын таамаг — өнөөдрийн албан ханшаас
