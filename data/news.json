@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-29T16:54+08:00",
+"updated": "2026-12-29T17:36+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
@@ -40,10 +40,10 @@
 {
 "n": "УИХ",
 "dom": "parliament.mn",
-"count": 2,
-"ok": true,
-"via": "google",
-"err": null,
+"count": 0,
+"ok": false,
+"via": null,
+"err": "www.parliament.mn RSS биш хариу; Google News MN:mn: parliament.mn-ийн мэдээ 0; Google News US:en: parliament.mn-ийн мэдээ 0",
 "url": null,
 "last_ok": "2026-12-29T16:54+08:00",
 "last_item": null,
@@ -93,7 +93,7 @@
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2026-12-29T16:54+08:00",
+"last_ok": "2026-12-29T17:36+08:00",
 "last_item": null,
 "kept": 0
 }
@@ -289,12 +289,13 @@
 "f73ad712c626",
 "fc0e4010c3c7"
 ],
-"sources_ok": 2,
+"sources_ok": 1,
 "sources_total": 8,
 "sources_failed": [
 "Засгийн газар",
 "Монголбанк",
 "Сангийн яам",
+"УИХ",
 "ҮСХ",
 "Ерөнхийлөгч",
 "МОНЦАМЭ (төрийн мэдээллийн агентлаг)"
