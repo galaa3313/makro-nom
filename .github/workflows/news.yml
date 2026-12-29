@@ -37,8 +37,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
+          PROBE: ${{ github.event.inputs.probe }}   # гараар өгсөн утгыг командад шууд биш, хувьсагчаар дамжуулна (Galaa 2026-12-29 «тэгээ»)
         run: |
-          if [ "${{ github.event.inputs.probe }}" = "1" ]; then python scripts/news_fetch.py --probe; exit 0; fi
+          if [ "$PROBE" = "1" ]; then python scripts/news_fetch.py --probe; exit 0; fi
           python scripts/news_fetch.py || echo "мэдээ татаж чадсангүй"
       # 2. Хадгалах (бусад workflow зэрэг push хийвэл rebase хийгээд дахин оролдоно)
       - name: Commit
