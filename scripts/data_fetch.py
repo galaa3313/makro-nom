@@ -244,6 +244,31 @@ def post(path, sel):
 LEAD_ZERO_NULL = {"loan_rates"}                                       # R39-8: эхний 0-ийг null болгох хүүгийн өгөгдөл (бодлогын хүү, зээлийн хүү 0% байдаггүй)
 
 
+def rate_zero_null(d):
+    """80.exfresh: зээлийн хүүгийн цуваанд ҮСХ зээл олгоогүй (өгөгдөлгүй) сарыг 0.0 гэж өгдөг → бүх 0-ийг null болгоно; цуваа, бусад утгыг хасахгүй."""
+    n = 0                                                             # null болгосон утгын тоо
+    for _s in d.get("series") or []:                                  # цуваа бүр
+        for _i, _x in enumerate(_s.get("v") or []):                   # сар бүр
+            if _x == 0:                                               # 0% зээлийн хүү байдаггүй → өгөгдөлгүй сар
+                _s["v"][_i] = None; n += 1                            # → null (тоо зохиохгүй, зөвхөн «алга» гэж тэмдэглэнэ)
+    if n:                                                             # өөрчилсөн бол
+        d["zero_null"] = "0.0 = тухайн сард зээл олгоогүй (ҮСХ 0 гэж бичдэг) → хоосон (null) гэж харуулав"   # тайлбар
+    return n                                                          # тоог буцаана
+
+
+def rate_zero_null_offline():
+    """80.exfresh: сүлжээгүйгээр аль хэдийн татсан LEAD_ZERO_NULL файлуудад rate_zero_null-ийг хэрэглэнэ."""
+    for name in sorted(LEAD_ZERO_NULL):                               # хүүгийн өгөгдөл бүр
+        p = os.path.join(EXPL, name + ".json")                        # файлын зам
+        if not os.path.exists(p):                                     # татагдаагүй бол
+            continue                                                  # алгасна
+        d = json.load(open(p, encoding="utf-8"))                      # уншина
+        n = rate_zero_null(d)                                         # 0 → null
+        if n:                                                         # өөрчлөгдсөн бол л бичнэ
+            json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))   # хадгална
+        print(f"✓ {name}: {n} утга 0 → null")                         # тайлан
+
+
 def fetch(name, title, unit, path):
     meta = requests.get(url(path), headers=H, timeout=60).json()
     vars_ = meta["variables"]
@@ -297,6 +322,8 @@ def fetch(name, title, unit, path):
     out = {"name": name, "title": title, "unit": unit, "source": "ҮСХ · data.1212.mn · " + path.split("/")[-1].replace(".px", ""),
            "dims": [names[c] for c in dims], "dimValues": [sorted({k[i] for k in series}) for i in range(len(dims))],
            "times": times, "series": [{"k": list(k), "v": v} for k, v in series.items() if any(x is not None for x in v)]}
+    if name in LEAD_ZERO_NULL:                                        # 80.exfresh: хүүгийн цуваанд ҮСХ зээл олгоогүй сарыг 0 гэж өгдөг
+        rate_zero_null(out)                                           # дундах 0-ийг ч null болгоно (доорх эхний 0-ийн дүрмийг багтаана)
     if name in LEAD_ZERO_NULL:                                        # R39-8: хүүгийн цуваанд ҮСХ өгөгдөлгүй сарыг 0 гэж өгдөг
         for _s in out["series"]:                                      # цуваа бүр (цуваа хасахгүй)
             _st = False                                               # бодит утга эхэлсэн эсэх
@@ -318,6 +345,7 @@ def fetch(name, title, unit, path):
 if __name__ == "__main__":
     if "--offline" in sys.argv:                                       # R13-4/5: сүлжээгүйгээр татсан файлыг засаад гарна
         repair_budget_bal()
+        rate_zero_null_offline()                                      # 80.exfresh: хүүгийн 0 → null (сүлжээгүй)
         sync_meta()
         sys.exit(0)
     index = []

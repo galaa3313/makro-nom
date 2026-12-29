@@ -38,6 +38,12 @@ NAMES = {                                                             # монг
     "f_fed6": ("Fed-ийн хүү", "6 сарын өөрчлөлт, нэгж", "federalreserve.gov"),
 }
 
+WHY = {                                                               # R40-6: хүчин зүйл индекст орсон/ороогүй шалтгаан (энгийн үгээр, кодын CORE-оос)
+    "in": "Загварын 4 хүчин зүйлийн нэг — индекс нь 4-ийн z-онооны энгийн дундаж тул ¼ жинтэй орж, таамагт нөлөөлнө.",   # CORE-д орсон
+    "out": "Зөвхөн мэдээлэл — индекс, таамагт ордоггүй (загварын 4 хүчин зүйлд сонгогдоогүй).",   # CORE-д ороогүй
+    "f_imp": "Зөвхөн мэдээлэл — индекс, таамагт ордоггүй; тэмдгийг эргүүлээгүй тул «+» нь импорт ердийнхөөс их өссөн гэсэн үг (төгрөгт сайн гэсэн үг биш).",   # импортын z-г эргүүлдэггүй (factors())
+}
+
 
 # ---------------------------------------------------------------- 1. Унших
 def rd(name):
@@ -205,7 +211,10 @@ def export(P, F, Z, M, S):
         "factors": {f: {"name": NAMES[f][0], "unit": NAMES[f][1], "src": NAMES[f][2],
                         "value": None if pd.isna(F.loc[last, f]) else round(float(F.loc[last, f]), 2),
                         "z": None if pd.isna(Z.loc[last, f]) else round(float(Z.loc[last, f]), 2),
-                        "in_model": f in CORE} for f in NAMES},
+                        "in_model": f in CORE,
+                        "why": WHY.get(f) or WHY["in" if f in CORE else "out"],   # R40-6: яагаад орсон/ороогүй (1 өгүүлбэр)
+                        **({"prev_value": round(float(F.loc[last - 12, f]), 2), "prev_period": str(last - 12)}   # R40-6: 12 сарын өмнөх 12 сарын нийлбэр (өмнөх жил)
+                           if f == "f_ca12" and (last - 12) in F.index and pd.notna(F.loc[last - 12, f]) else {})} for f in NAMES},   # зөвхөн урсгал дансанд, бодогдвол
         "stock": stock_summary(P),
         "backtest": S.astype(object).where(S.notna(), None).to_dict(orient="records"),  # NaN → null
     }

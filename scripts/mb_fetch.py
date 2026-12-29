@@ -85,6 +85,46 @@ def lead_zero_null(v):
     return out
 
 
+LOAN_RATE_DS = {"mb_loan_rates", "mb_mortgage_rate"}             # 80.exfresh: зээлийн хүү, хугацаа — 0% хүү, 0 сарын хугацаатай зээл байдаггүй
+LONG_ZERO = 12                                                    # 80.exfresh: хадгаламж, харилцахын хүүд ≥12 сар дараалсан 0.00 = мэдээлээгүй үе
+
+
+def zero_null(name, v):
+    """80.exfresh: Монголбанк гүйлгээгүй (өгөгдөлгүй) сарыг 0.00 гэж өгдөг → null.
+    Зээлийн хүү/хугацаа: бүх 0 → null. Хадгаламж, харилцахын хүү: ≥12 сар дараалсан 0 → null (ганц 0.00 нь жижиг хүүг бүхэлтгэсэн байж болох тул хэвээр)."""
+    if name in LOAN_RATE_DS:                                      # зээлийн хүүгийн хүснэгт
+        return [None if x == 0 else x for x in v]                 # бүх 0 → null
+    out, i = list(v), 0                                           # хуулбар, индекс
+    while i < len(out):                                           # сар бүрээр
+        if out[i] == 0:                                           # 0-ийн дараалал эхэлсэн
+            j = i                                                 # дарааллын төгсгөл
+            while j < len(out) and out[j] == 0:                   # 0 үргэлжлэх хүртэл
+                j += 1                                            # урагшилна
+            if j - i >= LONG_ZERO:                                # урт дараалал бол
+                out[i:j] = [None] * (j - i)                       # → null
+            i = j                                                 # дараагийн хэсэг
+        else:                                                     # 0 биш
+            i += 1                                                # урагшилна
+    return out                                                    # засварласан цуваа
+
+
+def offline():
+    """80.exfresh: сүлжээгүйгээр аль хэдийн татсан mb_ %-ийн JSON-д zero_null-ийг хэрэглэнэ (CSV хэвээр — эх утга)."""
+    for name, _t, unit, *_r in REPORTS:                           # тайлан бүр
+        p = os.path.join(EXPL, name + ".json")                    # файлын зам
+        if unit != "%" or not os.path.exists(p):                  # хүү биш эсвэл файлгүй бол
+            continue                                              # алгасна
+        d = json.load(open(p, encoding="utf-8"))                  # уншина
+        n = 0                                                     # өөрчилсөн утгын тоо
+        for s_ in d.get("series") or []:                          # цуваа бүр
+            nv = zero_null(name, s_["v"])                         # 0 → null
+            n += sum(1 for a, b in zip(s_["v"], nv) if a != b)    # тоолно
+            s_["v"] = nv                                          # солино
+        if n:                                                     # өөрчлөгдсөн бол л бичнэ
+            json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False)   # хадгална
+        print(f"✓ {name}: {n} утга 0 → null")                     # тайлан
+
+
 def fetch(name, title, unit, rid, parent, maxdepth=9):
     """Нэг тайлангийн бүх индикаторыг татаж судлаачийн JSON болгоно."""
     lst = post(f"indicator/list?lang=mn&reportId={rid}")          # индикаторын мод
@@ -111,6 +151,7 @@ def fetch(name, title, unit, rid, parent, maxdepth=9):
     tcols = {k: norm_t(k) for k in rows[0] if norm_t(k)}          # огноотой баганууд
     times = sorted(set(tcols.values()))
     series, names = [], []
+    raws = []                                                     # 80.exfresh: (нэр, эх утгууд) — CSV-д
     for r in rows:
         nm = full(r)
         if nm.count("›") > maxdepth:                              # хэт нарийн задаргааг алгасна (файлын хэмжээ)
@@ -122,8 +163,10 @@ def fetch(name, title, unit, rid, parent, maxdepth=9):
             continue
         names.append(nm)
         vv = [vals.get(t) for t in times]                         # хугацааны дарааллаар
+        raws.append((nm, list(vv)))                               # 80.exfresh: CSV-д эх утгыг (0-ийг ч) хэвээр хадгална
         if unit == "%":                                           # R39-8: хүүгийн цуваанд Монголбанк өгөгдөлгүй сарыг 0.00 гэж өгдөг
             vv = lead_zero_null(vv)                               # эхний утгатай сар хүртэлх 0-ийг null (өгөгдөлгүй) болгоно
+            vv = zero_null(name, vv)                              # 80.exfresh: дундах өгөгдөлгүй 0-ийг ч null болгоно
         series.append({"k": [nm], "v": vv})
     out = {"name": name, "title": title, "unit": unit, "source": f"Монголбанк · stat.mongolbank.mn · тайлан {rid}",
            "dims": ["Үзүүлэлт"], "dimValues": [names], "times": times, "series": series}
@@ -131,16 +174,18 @@ def fetch(name, title, unit, rid, parent, maxdepth=9):
     with open(os.path.join(STATS, name + ".csv"), "w", encoding="utf-8-sig", newline="") as f:  # Excel-д зориулсан CSV
         w = csv.writer(f)
         w.writerow(["time", "Үзүүлэлт", "value"])
-        for s in series:
-            for t, v in zip(times, s["v"]):
-                if v is not None:
-                    w.writerow([t, s["k"][0], v])
+        for nm_, rv in raws:                                      # 80.exfresh: эх утгаар (JSON-ийн null болгосон 0 CSV-д үлдэнэ)
+            for t, v in zip(times, rv):                           # сар бүр
+                if v is not None:                                 # хоосныг бичихгүй
+                    w.writerow([t, nm_, v])                       # мөр
     print("✓", name, len(series), "цуваа", times[0] if times else "", "→", times[-1] if times else "")
     return {"name": name, "title": title, "unit": unit, "source": out["source"], "series": len(series),
             "first": times[0] if times else None, "last": times[-1] if times else None}
 
 
 if __name__ == "__main__":
+    if "--offline" in sys.argv:                                   # 80.exfresh: сүлжээгүй засвар
+        offline(); sys.exit(0)                                    # зөвхөн JSON-ийг засаад гарна
     os.makedirs(EXPL, exist_ok=True); os.makedirs(STATS, exist_ok=True)
     ip = os.path.join(EXPL, "index.json")
     idx = json.load(open(ip, encoding="utf-8")) if os.path.exists(ip) else {"datasets": [], "errors": []}
