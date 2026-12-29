@@ -30,7 +30,7 @@ SEND_MAX = 6                                                      # нэг уд�
 # R37-1: өмнө нь 6 эх None (зөвхөн Google News) байсан → албан сайтын өөрийн RSS-ийг эхэлж оролдоно (URL-ууд нь --probe-ийн жагсаалтаас; GitHub-аас уншигдах эсэхийг news.yml probe=1-ээр шалгана)
 SOURCES = [
     ("Засгийн газар", "cabinet.gov.mn", ["https://cabinet.gov.mn/feed", "https://www.cabinet.gov.mn/feed"]),   # Засгийн газрын хэрэгжүүлэгч агентлаг (WordPress RSS)
-    ("Монголбанк", "mongolbank.mn", ["https://www.mongolbank.mn/mn/rss"]),   # Монголбанкны мэдээллийн RSS
+    ("Монголбанк", "mongolbank.mn", []),                          # R43-1: /mn/rss нь RSS биш HTML буцаадаг (r41_news_sources §1) → хассан; Google News, дараа нь HTML_LISTS-ийн нүүр хуудас
     ("Сангийн яам", "mof.gov.mn", ["https://mof.gov.mn/feed"]),       # Сангийн яамны RSS
     ("УИХ", "parliament.mn", ["https://www.parliament.mn/rss"]),     # УИХ-ын RSS
     ("ҮСХ", "1212.mn", ["https://www.1212.mn/mn/rss"]),               # ҮСХ-ны RSS
@@ -62,7 +62,12 @@ HTML_LISTS = {
     "Засгийн газар": {"url": "https://mongolia.gov.mn/news/news",   # R40-1: Засгийн газрын албан мэдээний жагсаалт (судлаачийн олсон, r39_brief)
                       "link": r"(?:https?://(?:www\.)?mongolia\.gov\.mn)?/news/view/(\d+)",   # R40-1: нийтлэл /news/view/{id}
                       "date": r"(20\d\d)[-./](\d\d)[-./](\d\d)(?:[ T]+(\d\d):(\d\d))?"},   # R40-1: «2026-12-29 12:33:00» эсвэл «2026.12.29»
+    "Монголбанк": {"url": "https://www.mongolbank.mn/mn/",          # R43-1: нүүр хуудасны «Мэдээ, мэдээлэл» (серверээс бэлэн HTML; ангиллын хуудас JS-ээр ачаалдаг — r41_news_sources §1)
+                   "link": r"(?:https?://(?:www\.)?mongolbank\.mn)?/mn/r/(\d+)",   # R43-1: нийтлэл /mn/r/{id} (цэсний баримт бичиг ч ийм холбоостой → огноотойг л авна)
+                   "date": [r"(20\d\d)\s*/\s*([IVX]{1,4})\s*сар\s*/\s*(\d{1,2})",   # R43-1: жагсаалтын «2026 / XII сар / 21» (сар Ром тоогоор)
+                            r"(20\d\d)[-./](\d\d)[-./](\d\d)(?:[ T]+(\d\d):(\d\d))?"]},   # R43-1: «Онцлох мэдээ»-ний «2026-11-20 17:40»
 }
+ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12}   # R43-1: Ром тоот сар → 1–12
 ROBOTS_AGENT = "makro-nom"                                        # S40-1.5: robots.txt-ийн «User-agent:» дүрэмд таарах богино токен (бүтэн UA биш)
 GN_HOST = "news.google.com"                                       # S40-1.4: Google News-ийн дамжуулах холбоосын домэйн
 
@@ -238,22 +243,29 @@ def parse_html_list(text, src, dom, cfg):
             b["title"] = t
         b["end"] = e                                              # R40-1: энэ нийтлэлийн сүүлчийн холбоосын төгсгөл
     order = list(by)                                              # R40-1: хуудсан дээрх дараалал
+    flat = re.sub(r"<[^>]*>|&nbsp;", lambda m: " " * len(m.group()), text)   # R43-1: тагийг ижил урттай зайгаар солино → огнооны байрлал эх текстийнхтэй таарна
+    pats = cfg["date"] if isinstance(cfg["date"], list) else [cfg["date"]]   # R43-1: нэг эсвэл хэд хэдэн огнооны хэлбэр
+    D = sorted(((m.start(), m.end(), m.groups()) for p in pats for m in re.finditer(p, flat)), key=lambda x: x[0])   # R43-1: хуудасны бүх огноо (байрлалаар)
+    used = set()                                                  # R43-1: аль нэг нийтлэлд оногдсон огноо (нэг огноог хоёр холбоос — жишээ нь цэс — авахгүй)
     out = []                                                      # R40-1: үр дүн
     for k, nid in enumerate(order):                               # R40-1: нийтлэл бүрээр
         b = by[nid]                                               # R40-1: нийтлэлийн мэдээлэл
         nxt = next((s for (x, _, _, s, _) in hits if x == (order[k + 1] if k + 1 < len(order) else None)), len(text))   # R40-1: дараагийн нийтлэлийн эхлэл
-        seg = clean(text[b["end"]:min(nxt, b["end"] + 3000)])     # R40-1: огноо хайх хэсэг (энэ нийтлэлээс дараагийнх хүртэл)
-        dm = re.search(cfg["date"], seg)                          # R40-1: огноо
+        hi = min(nxt, b["end"] + 3000)                            # R40-1: огноо хайх хэсгийн төгсгөл (энэ нийтлэлээс дараагийнх хүртэл)
+        dm = next((x for x in D if x[0] >= b["end"] and x[1] <= hi and x[0] not in used), None)   # R40-1: гарчгийн дараах эхний огноо
         if not dm:                                                # R40-1: гарчгийн өмнө огноо байдаг загварыг шалгана
-            seg0 = clean(text[max(0, b["end"] - 1500):b["end"]])  # R40-1: өмнөх хэсэг
-            prev = list(re.finditer(cfg["date"], seg0))           # R40-1: өмнөх хэсгийн бүх огноо
+            lo = max([0, b["end"] - 1500] + [e for (x, _, _, _, e) in hits if x != nid and e <= b["end"]])   # R43-1: өмнөх (өөр) нийтлэлийн холбоосоос хойш л хайна
+            prev = [x for x in D if x[0] >= lo and x[1] <= b["end"] and x[0] not in used]   # R40-1: өмнөх хэсгийн огноо
             dm = prev[-1] if prev else None                       # R40-1: хамгийн ойрын (сүүлчийн) огноо
-        if not dm:                                                # R40-1: огноогүй бол шинэ эсэхийг мэдэхгүй → зохиохгүй, алгасна
+        if not dm:                                                # R40-1: огноогүй бол шинэ эсэхийг мэдэхгүй → зохиохгүй, алгасна (цэсний холбоос энд хасагдана)
             continue
+        used.add(dm[0])                                           # R43-1: огноог энэ нийтлэлд оноов
         try:
-            y, mo, d, hh, mi = (int(v) if v else 0 for v in dm.groups()[:5])   # R40-1: он, сар, өдөр, цаг, минут
+            g = list(dm[2][:5]) + [None] * (5 - len(dm[2][:5]))   # R43-1: он, сар, өдөр, цаг, минут (байхгүйг None)
+            mo = ROMAN.get(g[1].upper()) if g[1] and not g[1].isdigit() else g[1]   # R43-1: «XII» → 12 (тоон сарыг хэвээр)
+            y, mo, d, hh, mi = (int(v) if v else 0 for v in [g[0], mo, g[2], g[3], g[4]])   # R40-1: он, сар, өдөр, цаг, минут
             dt = datetime(y, mo, d, hh, mi, tzinfo=UB)            # R40-1: сайтын цагийг УБ цаг гэж үзнэ
-        except (ValueError, TypeError):                           # R40-1: буруу огноо
+        except (ValueError, TypeError):                           # R40-1: буруу огноо (танихгүй Ром тоо → 0 сар → ValueError)
             continue
         t = b["title"]                                            # R40-1: гарчиг
         if dt < NOW - timedelta(days=30) or dt > NOW + timedelta(days=2) or not good_title(t):   # R40-1: хуучин, ирээдүйн, мэдээ биш гарчгийг алгасна
@@ -631,6 +643,30 @@ def selftest():
     parse_rss(old_rs, "Засгийн газар", "cabinet.gov.mn", why=W)   # R42-2: задлана (30 хоногоос хуучин → тоологдоно)
     checks += [("R42-2: шалтгаан тоологдоно", W == {"30 хоногоос хуучин": 1} and skip_note(1, W) == "хариунд 1 мөр; хасагдсан: 30 хоногоос хуучин 1"),   # R42-2: skip тайлбар
                ("R42-2: RSS биш хариу", skip_note(None, {}) == "RSS биш хариу")]   # R42-2: XML биш
+    r1, r2, r3 = (NOW - timedelta(days=1)), (NOW - timedelta(days=4)), (NOW - timedelta(days=200))   # R43-1: шинэ, шинэ, хуучин огноо
+    RM = {v: k for k, v in ROMAN.items()}                         # R43-1: 12 → «XII»
+    rom = lambda x: f"{x.year} / {RM[x.month]} сар / {x.day}"    # R43-1: Монголбанкны жагсаалтын хэлбэр
+    fx = (NOW - timedelta(days=2)).strftime("%Y-%m-%d 17:40")     # R43-1: «Онцлох мэдээ»-ний хэлбэр
+    mb = f"""<header><nav><ul><li><a href="/mn/r/2940">Мөнгөний бодлогын баримт бичиг үндсэн чиглэл</a></li>
+<li><a href="https://www.mongolbank.mn/mn/r/2946">Санхүүгийн тогтвортой байдлын тайлан жил бүр</a></li></ul></nav></header>
+<div class="featured"><a href="/mn/r/13600"><img src="f.jpg"></a><h3><a href="/mn/r/13600">Монголбанк алтны худалдан авалтын мэдээ гаргалаа</a></h3><span>{fx}</span></div>
+<div class="news"><a href="https://www.mongolbank.mn/mn/r/13622">Монголбанкны Хяналтын зөвлөл хуралдлаа</a>
+<div class="date"><span>{r1.year}</span> / <span>{RM[r1.month]} сар</span> / <span>{r1.day}</span></div></div>
+<div class="news"><a href="/mn/r/13603">Мөнгөний бодлогын хорооны мэдэгдэл гарлаа</a><div class="date">{rom(r2)}</div></div>
+<div class="news"><a href="/mn/r/13001">Хуучин мэдээ энэ бол хагас жилийн өмнөх</a><div class="date">{rom(r3)}</div></div>
+<div class="news"><a href="/mn/r/13002">Буруу сартай мэдээний гарчиг энд байна</a><div class="date">{r1.year} / XIII сар / 5</div></div>
+<footer><a href="/mn/r/2950">Монголбанкны тухай танилцуулга дэлгэрэнгүй</a></footer>"""   # R43-1: цэс (дээд, доод), онцлох, Ром тоот огноо (тагаар хуваагдсан ч), хуучин, буруу сар
+    B, braw = parse_html_list(mb, "Монголбанк", "mongolbank.mn", HTML_LISTS["Монголбанк"])   # R43-1: задлана
+    bg = {n["link"]: n for n in B}                                # R43-1: холбоосоор
+    checks += [("R43-1: МБ түүхий холбоос = 8", braw == 8),       # R43-1: цэс 3 + мэдээ 5 (давхар холбоос нэг)
+               ("R43-1: МБ үлдсэн = 3 (цэс, хуучин, буруу сар хасагдана)", sorted(bg) == ["https://www.mongolbank.mn/mn/r/13600", "https://www.mongolbank.mn/mn/r/13603", "https://www.mongolbank.mn/mn/r/13622"]),   # R43-1: огноогүй цэс алгасагдана
+               ("R43-1: Ром сар XII→12 (тагаар хуваагдсан)", bg.get("https://www.mongolbank.mn/mn/r/13622", {}).get("date", "")[:10] == r1.strftime("%Y-%m-%d")),   # R43-1: «2026 / XII сар / 29»
+               ("R43-1: Ром сар (нэг мөр)", bg.get("https://www.mongolbank.mn/mn/r/13603", {}).get("date", "")[:10] == r2.strftime("%Y-%m-%d")),   # R43-1: «2026 / XII сар / 26»
+               ("R43-1: онцлох 17:40", bg.get("https://www.mongolbank.mn/mn/r/13600", {}).get("date", "") == fx.replace(" ", "T") + "+08:00"),   # R43-1: «YYYY-MM-DD 17:40»
+               ("R43-1: цэсний холбоос огноо хулгайлахгүй", not any("/mn/r/29" in n["link"] for n in B)),   # R43-1: доод цэс өмнөх мэдээний огноог авахгүй
+               ("R43-1: ROMAN I–XII", [ROMAN[RM[i]] for i in range(1, 13)] == list(range(1, 13)) and "XIII" not in ROMAN),   # R43-1: хөрвүүлэлт
+               ("R43-1: МБ домэйн зөвшөөрөгдсөн", all(host_ok(n["link"], allowed_doms("Монголбанк", "mongolbank.mn")) for n in B) and bool(B)),   # S40-1.3: www.mongolbank.mn
+               ("R43-1: МБ RSS хассан", dict((s, f) for s, _, f in SOURCES)["Монголбанк"] == [])]   # R43-1: эвдэрхий /mn/rss оролдохгүй
     bad = [n for n, ok in checks if not ok]                       # R40-1: унасан шалгалтууд
     for n, ok in checks:                                          # R40-1: үр дүн хэвлэнэ
         print("✅" if ok else "❌", n)
