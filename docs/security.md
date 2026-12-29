@@ -1,8 +1,57 @@
 # Аюулгүй байдлын тайлан
 
-Огноо: 2026-12-28 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
+Огноо: 2026-12-29 · Шалгасан: Аюулгүй байдлын ажилтан (баг-ийн 5-р үүрэг)
 
-> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 30) доор хадгалагдсан.
+> Шинэ мөчлөгийн тайлан энэ хэсгийн хамгийн дээр бичигдэнэ; өмнөх мөчлөгүүд (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 30, 32) доор хадгалагдсан.
+
+## Мөчлөг 36 — 2026-12-29
+
+Шалгасан: Аюулгүй байдлын ажилтан · Хамрах хүрээ: мөчлөг 32-ын аудит (`3fe0739`)-аас `e2c5ab0` хүртэлх **44 commit** (хүний: мөчлөг 32 `1f6f914`, 29.lenders `dd8687e`/`2b86e4b`, 33–33д, 34, 35, 📰 мэдээ `e4d6c45`…`55ac3a3`; бот: мэдээ ×7, түүх+загвар ×8, Шилэн данс архив ×3 г.м.; 66 файл, +5239/−1278). Шинэ файл: `.github/workflows/news.yml`, `scripts/news_fetch.py`, `scripts/news.js`, `data/news.json`, `docs/research/r33*–r35*.md`. Ажлын модны commit хийгдээгүй 8 файл (`index.html`, `dashboard.html`, `scripts/dashboard_template.html`, `data/analysis.json`, `data/bx.json`, `data/makro_panel.csv` г.м.)-ыг зөвхөн уншив. Клон shallow (50 commit) — `3fe0739` түүнд багтсан тул энэ мөчлөгийн хүрээ **бүрэн**; түүнээс өмнөх түүхийг дахин хайгаагүй. GitHub тохиргоог REST API-гаар (зөвхөн унших) шалгав. Хувь хүний нэр, нууцын утгыг энд хуулаагүй — зөвхөн файл, тоо.
+
+### Дүн: шинэ олдвор — өндөр **0** · дунд **0** · бага **2** · мэдээлэл **2** (яаралтай зүйл байхгүй)
+
+### Олдвор
+| # | Түвшин | Файл | Юу | Төлөв |
+|---|---|---|---|---|
+| 1 | Мэдээлэл | нэмэгдсэн 5421 мөр (`git diff 3fe0739..HEAD` + ажлын мод), бүх мод | `ghp_`, `github_pat_`, `gh[osu]_`, `AKIA…`, `sk-…`, `xox[bpa]-`, `PRIVATE KEY`, Telegram бот токен (`\d{8,10}:AA…`), `Bearer …` — **0** (цорын ганц таарц нь энэ файлын өмнөх тайлбар). `.env`/`.pem`/`*.key`/`id_rsa`/`credentials` файл **0**; untracked файл **0** (мөчлөг 32-ын М2 — давхар 4 фонт — **арилсан**). Имэйл: зөвхөн `actions@github.com` (ботын git тохиргоо). | Цэвэр |
+| 2 | **Бага** | `.github/workflows/news.yml:41` (шинэ) | `run:` мөрөнд `${{ github.event.inputs.probe }}` шууд орсон — бусад 11 workflow-д оролтыг `env:`-ээр дамжуулдаг дүрмээс ухарсан (script injection хэв маяг). `workflow_dispatch`-ийг зөвхөн бичих эрхтэй хүн ажиллуулдаг тул бодит эрсдэл бага, гэхдээ энэ алхамд `TELEGRAM_BOT_TOKEN` орчинд байгаа. Бусад нь зөв: дээд түвшний `permissions: contents: write`, `uses:` 2/2 SHA-аар бэхэлсэн, `concurrency`, `pull_request*` 0, `-X theirs` 0. | **Шинэ** → санал 1 |
+| 3 | **Бага** | `scripts/news_fetch.py:fetch_source` → `data/news.json` | Шууд RSS алдаатай бол **Google News RSS** руу шилжинэ: домэйныг `source url`-аар албан сайтаар шүүдэг (зөв), гэхдээ хадгалах `link` нь `news.google.com/rss/articles/…` дамжуулах холбоос болно (дүрэм 3 — албан эх рүү шууд биш, Google-ийн хянах redirect). Одоогийн `data/news.json` 6 мэдээ: `cabinet.gov.mn` 5, `www.mnb.mn` 1 — `news.google.com` холбоос **0**, бүгд `https://`. Мөн МОНЦАМЭ/МҮОНРТ нь дүрэм 3-ын жагсаалтад нэрлэгдээгүй төрийн хэвлэл (хуулбар сайт биш). | **Шинэ** — Өгөгдлийн инженерт (зөвшөөрөл шаардахгүй): Google-ийн холбоосыг хадгалахгүй, эсвэл эх холбоосыг `<source url>` + гарчгаар сэргээх |
+| 4 | Мэдээлэл | `scripts/news_fetch.py`, `scripts/news.js`, `.github/workflows/news.yml` | Шинэ сүлжээний дуудлага: `cabinet.gov.mn/feed`, `mnb.mn/rss`, `news.google.com/rss/search`, `api.telegram.org` (POST, токен `os.getenv`-ээс, алдаанд зөвхөн төрлийг хэвлэнэ — токен лог руу гарахгүй ✅), `--probe` дахь 10 албан RSS. Telegram мессеж `parse_mode`-гүй энгийн текст ✅. `news.js`: бүх текст `E()`-ээр escape, холбоос `U()` — зөвхөн `https://` ✅, `target="_blank" rel="noopener"` ✅, `fetch` зөвхөн өөрийн `data/news.json`. `pip install -q requests` хувилбар бэхлээгүй (бусад workflow-той ижил хуучин хэв маяг). | Цэвэр (хяналтад) |
+| 5 | Мэдээлэл | `data/officials.json`, `data/officials_public.json`, `scripts/build_dashboard.py` (`SHOW_LENDER_NAMES = True`) | Galaa-гийн 2026-12-28-ны шийдвэр (дүрэм 4-ийн үл хамаарах) хэрэгжсэн: нийтийн файлд зээлдүүлэгчийн мөр 275, байгууллагын тэмдэггүй өвөрмөц нэр **69** — зөвшөөрсөн, **олдвор биш**. Тэр файлд РД **0**, имэйл **0**, утас **0**; гишүүний зураг 0. | Зөвшөөрсөн (дахин асуухгүй) |
+
+### Шалгасан бусад зүйл
+- **РД / утас / имэйл** — 4 HTML, `data/*_public.json`, `data/news.json` ба нэмэгдсэн мөрөнд РД (2 кирилл том үсэг + 8 орон, үгийн хил) **0**, «утас/tel/phone + 8 орон» ба `+976…` **0**. `data/opendata/250.json` (EITI эцсийн өмчлөгч) — зөвхөн огноо (1 мөр) өөрчлөгдсөн; `data/co/*` **0 өөрчлөлт**.
+- **Гадны скрипт / iframe / http** — 4 HTML-д `<script src>` **0**, `<iframe>` **0**, `eval`/`new Function` **0**, `href="http://"` **0**; `target="_blank"` 71+71+76 (+tender 0) — `noopener`-гүй **0**. `index.html`-ийн гадны домэйн `3fe0739`-тэй харьцуулахад **шинэ 0 / хасагдсан 0**.
+- **innerHTML** — `dashboard_template.html`, `budget_explorer.js`-ийн шинэ ~20 `innerHTML`/`insertAdjacentHTML`: текст `esc()`-ээр, холбоос `safeHref()`-ээр (үйл явдлын `e.src`), бусад нь өөрийн `analysis.json`-ийн тоо ба тогтмол текст → шинэ XSS **0**. Үйл явдлын эх: `mrpam.gov.mn`, `mongolbank.mn`, `cabinet.gov.mn`, `mimr.gov.mn` (албан).
+- **Скрипт (`scripts/*.py`)** — `news_fetch.py`-ээс бусад өөрчлөлтөд (`analysis.py`, `alerts.py`, `officials_fetch.py`, `subsidy_fetch.py`, `tender_fetch.py`, `build_dashboard.py`) шинэ сүлжээний дуудлага, `subprocess`/`eval`/`os.system` **0** (`analysis.py`-д `mongolbank.mn` холбоосын тогтмол л нэмэгдсэн).
+- **Хуулбар сайт (iltodmedee)** — сайт (4 HTML), `data/`, `scripts/`, workflow-д **0**. Репод зөвхөн `docs/agent_kb.md`, `docs/backlog.md`, `docs/research/gap.md` + энэ файл (шинэ нэмэгдээгүй).
+- **Workflow (12 файл, `news.yml` шинэ)** — `permissions:` 12/12, SHA-аар бэхлээгүй `uses:` **0**, `pull_request_target`/`workflow_run` **0**; хуучин 11 файл **0 өөрчлөлт**. API: 12 бүгд **active** (`migrate-archive.yml` орно).
+- **GitHub тохиргоо (REST, унших)** — `public`; Secret scanning + Push protection **enabled**; non-provider patterns, validity checks, Dependabot security updates **disabled**; `main` branch protection **байхгүй** (404) — мөчлөг 32-тай ижил.
+
+### Мөчлөг 32-оос хойш юу өөрчлөгдсөн
+- **Засагдсан:** М2 (репогийн үндэс дэх давхар 4 фонт) — арилсан. Мөчлөг 32-ын санал 1 (зээлдүүлэгчийн нэр) — Galaa шийдсэн, хаагдсан.
+- **Шинэ:** 📰 мэдээний татагч + workflow (олдвор 2, 3). Шинэ нууц, РД, гадны скрипт, `http://`, `noopener`-гүй холбоос **гараагүй**.
+- **Хэвээр:** `250.json` эцсийн өмчлөгчийн нэрс (дунд); албан бус холбоос `index.html`-д `en.wikipedia.org` 19, `ikon.mn` 3, `gogo.mn`/`news.mn`/`akipress`/`shunkhlai.mn` тус 2, бусад 1 — өөрчлөгдөөгүй; CSP/referrer meta 0; `archive.yml` эрх, `persist-credentials` 0/12, `dependabot.yml` алга.
+
+Хязгаарлалт: Pages URL-ыг нээгээгүй; secret scanning/Dependabot alert-ын жагсаалт, Actions-ийн ажиллагааны лог шалгаагүй.
+
+### Энэ мөчлөгт засварласан
+- Юу ч засаагүй (зөвхөн `docs/security.md`). Код, workflow, тохиргоо, нууцад хүрээгүй; commit/push хийгээгүй.
+
+### Galaa-д санал (тийм/үгүй) — хуучин хариугүй саналууд товчилсон + 1 шинэ
+1. **(шинэ)** `news.yml:41`-ийн `${{ github.event.inputs.probe }}`-г бусад workflow шиг `env: PROBE`-оор дамжуулж засах уу? (1 мөр, эрх өөрчлөхгүй) (тийм / үгүй)
+2. `main` салбарт force-push ба устгалтыг хориглох ruleset (ботын push-д саадгүй) асаах уу? (тийм / үгүй)
+3. `data/opendata/250.json`-оос эцсийн өмчлөгчийн хувь хүний нэрийг хасаж (компани, тоо л үлдээж) хадгалах уу? (тийм / үгүй)
+4. Settings → Code security-д Dependabot security updates ба Secret scanning non-provider patterns асаах уу? (тийм / үгүй)
+5. Архивын шилжүүлэлт дууссан бол `migrate-archive.yml`-г Disable хийх үү? (тийм / үгүй)
+6. `archive.yml`-ийн эрхийг job түвшинд хувааж, push хийдэггүй job-д `persist-credentials: false` нэмэх үү? (тийм / үгүй)
+7. `.github/dependabot.yml` (`github-actions`, 7 хоног тутам) нэмэх үү? (тийм / үгүй)
+8. **(UX дизайнерт)** HTML-д CSP ба `referrer` meta нэмэх үү? (тийм / үгүй)
+9. **(Өгөгдлийн инженерт)** `data/co/*` гүйлгээний утга дахь 8 оронтой утасны дугаарыг `[утас]` болгох уу? (тийм / үгүй)
+10. **(Судлаач/Өгөгдлийн инженерт)** Wikipedia/мэдээний сайтын ~33 холбоосыг албан эх сурвалжаар солих уу? (тийм / үгүй)
+- ~~Secret scanning + Push protection асаах~~ — **асаалттай** (API-гаар баталсан), хаагдсан.
+
+---
 
 ## Мөчлөг 32 — 2026-12-28
 

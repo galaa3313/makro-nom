@@ -3907,6 +3907,204 @@ def fcgap_check(store):                                                        #
         add("WARN", chk, f"{base} > {FC_GAP_PP:g} пп — Үнэ табд {want_m:.1f}% ба {want_c:g}%-ийг дурдсан ⚠ тайлбар алга ({len(segs)} ⚠; goods_fc_summary {'байна' if S else 'алга'}) — яагаад зөрүүтэйг тайлбарлах")   # WARN
 
 
+# ---------- 63–67. Мөчлөг 35-ын уншигчийн олдвор (R35-1, R35-2, R35-3, R35-4, R35-7) ----------
+R35_PANE_JS = r"""()=>{const P=document.getElementById('pane-state');if(!P)return null;   // Төр таб
+  P.querySelectorAll('details').forEach(d=>d.open=true);                       // бүх «Нээх ▼»-г нээнэ
+  const s=document.getElementById('st-subs');                                  // «💰 Татаас: хэнд, хэд вэ?» хэсэг
+  return {pane:P.innerText||'', subs:s?s.innerText:null}}"""                  # pane-ийн харагдах текст, татаасын хэсэг
+
+
+async def worker_r35(browser, tabs, store):                                    # 63 + 64 + 67: Төр таб (анхдагч он ба «2027 ✓»)
+    """63/64/67. pane-state-ийг нээж бүх details-ийг нээгээд татаасын хэсгийг (store['r35sub']) уншина; «2027» оныг сонгоод pane-ийн текстийг store['r35y27']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "state"), None)                   # state табын бүлэг
+        if not await goto_tab(page, "state", g):                               # таб нээгдсэнгүй
+            store["r35_err"] = "pane-state нээгдсэнгүй"; return                # дараа нь WARN
+        r = await asyncio.wait_for(page.evaluate(R35_PANE_JS), 5)              # анхдагч оны текст
+        store["r35sub"] = (r or {}).get("subs")                                # татаасын хэсгийн текст
+        ok = await page.evaluate("""()=>{const b=[...document.querySelectorAll('#pane-state button')].find(e=>/^2027/.test((e.innerText||'').trim()));
+            if(!b)return false; b.click(); return true}""")                   # «2027 ✓» товч дарна
+        if not ok:                                                             # товч алга
+            store["r35_err"] = "«2027» оны товч олдсонгүй"; return             # дараа нь WARN
+        await page.wait_for_timeout(500)                                       # зурагдахыг хүлээнэ
+        r = await asyncio.wait_for(page.evaluate(R35_PANE_JS), 5)              # 2027 оны текст
+        store["r35y27"] = ((r or {}).get("pane") or "").replace("\u00a0", " ")   # зайг жигдэлж хадгална
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["r35_err"] = f"{type(e).__name__}: {str(e)[:100]}"               # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+FUND0_RE = re.compile(r"(?<![\d.,])0[.,]0\s*тэрбум\s*₮")                       # яг «0.0 тэрбум ₮» («10.0»-г тооцохгүй)
+FUND_CTX_RE = re.compile(r"сан(?:гууд|д|\s+руу|г)", re.I)                     # ойролцоо «сангууд/санд/сан руу» үг
+FUNDINC_RE = re.compile(r"Нийт орлого \(сангууд орно\)\s*\n?\s*(\d+[.,]\d+)\s*их наяд[^\n]*\n?[^\n]*?тэнцвэржүүлсэн\)\s*(\d+[.,]\d+)")   # «Нийт орлого (сангууд орно) X» ба «тэнцвэржүүлсэн) Y»
+
+
+def fund27_check(store):                                                       # 63-р шалгалт
+    """63. Төр таб «2027 ✓»: сан руу орох дүнг «0.0 тэрбум ₮» гэж харуулбал WARN; «Нийт орлого (сангууд орно)» = «тэнцвэржүүлсэн» бол WARN (R35-2)."""
+    chk = "63.fund27"                                                          # шалгалтын нэр
+    T = store.get("r35y27")                                                    # 2027 оны текст
+    if not T:                                                                  # уншигдсангүй
+        add("WARN", chk, f"Төр табын 2027 оны текст уншигдсангүй ({store.get('r35_err') or 'хоосон'}) — R35-2-ыг шалгаж чадсангүй"); return   # WARN
+    hits = [m for m in FUND0_RE.finditer(T) if FUND_CTX_RE.search(T[max(0, m.start() - 120):m.end() + 120])]   # «сан»-тай ойр «0.0 тэрбум ₮»
+    n = 0                                                                      # WARN-ийн тоо
+    for m in hits[:3]:                                                         # ихдээ 3-ыг харуулна
+        add("WARN", chk, f"2027: сангуудад орох дүн «0.0 тэрбум ₮» гэж харагдана — «{re.sub(r'\s+', ' ', T[max(0, m.start() - 70):m.end() + 50])}» — мэдэгдэхгүй бол «⚠ тусад нь тооцоогүй» гэж бичих (R35-2)"); n += 1   # WARN
+    f = FUNDINC_RE.search(T)                                                   # «сангууд орно» ↔ «тэнцвэржүүлсэн»
+    if f and abs(r30f(f.group(1)) - r30f(f.group(2))) < 0.005:                 # хоёр тоо ижил
+        add("WARN", chk, f"2027: «Нийт орлого (сангууд орно)» {f.group(1)} = «тэнцвэржүүлсэн» {f.group(2)} их наяд ₮ — сан руу орох дүн тооцоогүй тул нэрийг «Орлого (тэнцвэржүүлсэн)» болгох (R35-2)"); n += 1   # WARN
+    if not n:                                                                  # асуудал алга
+        add("PASS", chk, "2027: сан руу орох дүнд «0.0 тэрбум ₮» алга" + (f", «сангууд орно» {f.group(1)} ≠ «тэнцвэржүүлсэн» {f.group(2)}" if f else ""))   # PASS
+
+
+SUBS_UN_RE = re.compile(r"нэрлээгүй|нэрлэгдээгүй|задлаагүй")                   # «хүлээн авагчаар нэрлээгүй» үг
+SUBS_YR_RE = re.compile(r"Улсын төсвийн татаас\s*(\d{4})")                     # харагдаж буй он
+
+
+def subsidy_un_check(store):                                                   # 64-р шалгалт
+    """64. Татаас (Төр таб): «X тэрбум ₮ … нэрлээгүй» гарчигт хувийн хэвшлийн нэрлээгүй дүн, төрийн ангиллын илүүдэл ба цэвэр зөрүү 3-уулаа харагдах (WARN); өгөгдөлд нэрлэсэн мөр + нэрлээгүй = нийт (FAIL) (R35-3)."""
+    chk = "64.subsidy"                                                         # шалгалтын нэр
+    try:
+        S = json.load(open(os.path.join(DATA_DIR, "subsidy_recipients.json"), encoding="utf-8"))   # татаасын өгөгдөл
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"subsidy_recipients.json уншиж чадсангүй: {type(e).__name__}"); return   # WARN
+    Y = S.get("years") or {}                                                   # он → өгөгдөл
+    ok_y = []                                                                  # тулгалт таарсан онууд
+    for yr, d in sorted(Y.items()):                                            # он бүр
+        it, tot, us, up = d.get("items") or [], d.get("total"), d.get("unitemized_state"), d.get("unitemized_private")   # мөрүүд, нийт, нэрлээгүй
+        if not it or not isinstance(tot, (int, float)) or not isinstance(us, (int, float)) or not isinstance(up, (int, float)):   # шаардлагатай талбар алга
+            continue                                                           # алгасна
+        sN = sum(i.get("v") or 0 for i in it if i.get("type") in ("state", "fund"))   # төрийн өмчит + НДС мөрүүд
+        pN = sum(i.get("v") or 0 for i in it if i.get("type") == "private")    # хувийн хэвшлийн мөрүүд
+        gap = sN + pN + us + up - tot                                          # нэрлэсэн + нэрлээгүй − нийт
+        if abs(gap) > 0.2:                                                     # 0.2 тэрбумаас их зөрсөн → өгөгдөл зөрчилтэй
+            add("FAIL", chk, f"{yr}: нэрлэсэн мөр {sN:,.1f} + {pN:,.1f} + нэрлээгүй ({us:+.1f}) + ({up:+.1f}) = {sN + pN + us + up:,.1f} ≠ нийт {tot:,.1f} (зөрүү {gap:+.1f}) — subsidy_recipients.json")   # FAIL
+        else:                                                                  # таарсан
+            ok_y.append(yr)                                                    # бүртгэнэ
+    T = store.get("r35sub")                                                    # татаасын хэсгийн харагдах текст
+    if not T:                                                                  # уншигдсангүй
+        add("WARN", chk, f"«💰 Татаас: хэнд, хэд вэ?» хэсэг уншигдсангүй ({store.get('r35_err') or '#st-subs алга'}); өгөгдлийн тулгалт {len(ok_y)} он таарсан"); return   # WARN
+    m = SUBS_YR_RE.search(T)                                                   # харагдаж буй он
+    yr = m.group(1) if m else None                                             # он
+    d = Y.get(yr) or {}                                                        # тухайн оны өгөгдөл
+    us, up, tot = d.get("unitemized_state"), d.get("unitemized_private"), d.get("total")   # нэрлээгүй хэсгүүд, нийт
+    if not (isinstance(us, (int, float)) and isinstance(up, (int, float)) and us < -0.05 and up > 0.05):   # хасах/нэмэх хоёулаа биш → 3 тоо шаардлагагүй
+        add("PASS", chk, f"Татаас {yr}: нэрлээгүй хэсэг нэг чиглэлтэй (төр {us}, хувь {up}) — гарчгийн 3 тооны шаардлагагүй; өгөгдлийн тулгалт {len(ok_y)} он таарсан"); return   # PASS
+    fm = lambda v: f"{abs(v):,.1f}"                                            # «1,618.3» хэлбэр
+    net = round(up + us, 1)                                                    # цэвэр нэрлээгүй (112.0 − 87.1 = 24.9)
+    sN = sum(i.get("v") or 0 for i in d.get("items") or [] if i.get("type") in ("state", "fund"))   # төрийн нэрлэсэн мөрүүд
+    pN = sum(i.get("v") or 0 for i in d.get("items") or [] if i.get("type") == "private")   # хувийн нэрлэсэн мөрүүд
+    calc = f"{fm(sN)} + {fm(pN)} + {fm(net)} = {fm(sN + pN + net)} ≈ {fm(tot or 0)}"   # 1,618.3 + 183.0 + 24.9 ≈ 1,826.2
+    heads = [x for x in re.finditer(re.escape(fm(up)), T) if SUBS_UN_RE.search(T[x.end():x.end() + 160])]   # «112.0 … нэрлээгүй» гарчиг
+    if not heads:                                                              # гарчигт 112.0 нэрлээгүй гэж бичээгүй
+        add("PASS", chk, f"Татаас {yr}: «{fm(up)} … нэрлээгүй» гарчиг алга (өөр хэлбэрээр бичсэн); өгөгдөл: {calc}"); return   # PASS
+    h = heads[0].start()                                                       # эхний гарчгийн байрлал
+    win = T[max(0, h - 200):h + 600]                                           # гарчгийн орчим (тайлбарын мөрүүдтэй)
+    miss = [fm(v) for v in (us, net) if fm(v) not in win]                      # орчимд харагдаагүй тоо
+    if miss:                                                                   # 87.1 эсвэл 24.9 тайлбаргүй
+        add("WARN", chk, f"Татаас {yr}: гарчигт «{fm(up)} тэрбум ₮ … нэрлээгүй» гэсэн ч ойролцоо {' ба '.join(miss)} алга — «хувийн хэвшилд нэрлээгүй {fm(up)} − төрийн ангиллын илүүдэл {fm(us)} = цэвэр {fm(net)}» гэж тайлбарлах (R35-3); өгөгдөл: {calc}")   # WARN
+    else:                                                                      # 3 тоо хамт
+        add("PASS", chk, f"Татаас {yr}: гарчигт {fm(up)}, {fm(us)}, {fm(net)} хамт тайлбартай; өгөгдөл: {calc}")   # PASS
+
+
+RW_SUB_RE = re.compile(r"цалингийн\s+өсөлт\s*[−-]\s*инфляц")                   # хасах хэлбэр (буруу ойлгогдоно)
+RW_RATIO_RE = re.compile(r"÷\s*\(\s*1\s*\+\s*инфляц")                         # харьцааны хэлбэр «÷ (1 + инфляц)»
+RW_ARITH_RE = re.compile(r"(\d[.,]\d{2,4})\s*÷\s*(\d[.,]\d{2,4})\s*[−-]\s*1\s*=\s*([−-]?\d+(?:[.,]\d+)?)\s*%")   # «1.118 ÷ 1.129 − 1 = −1.0%»
+
+
+def realwage_check(store):                                                     # 65-р шалгалт
+    """65. Хүн ам таб: «цалингийн өсөлт − инфляц» (хасах) томьёо гарвал WARN; «÷ (1 + инфляц)» байвал PASS; «a ÷ b − 1 = c%» арифметик буруу бол FAIL (R35-7)."""
+    chk = "65.realwage"                                                        # шалгалтын нэр
+    T = (store.get("text") or {}).get("pop") or ""                             # Хүн ам табын текст
+    if not T:                                                                  # текст алга
+        add("WARN", chk, "Хүн ам (pane-pop) табын текст уншигдсангүй — шалгаж чадсангүй"); return   # WARN
+    for m in RW_ARITH_RE.finditer(T):                                          # харьцааны арифметик бүр
+        a, b, c = r30f(m.group(1)), r30f(m.group(2)), r30f(m.group(3).replace("−", "-"))   # тоонууд
+        if a and b and c is not None and abs((a / b - 1) * 100 - c) > 0.051 + 0.5 * 10 ** -len((m.group(3).split(".") + [""])[1]):   # бөөрөнхийллээс их зөрсөн
+            add("FAIL", chk, f"«{m.group(0)}» буруу: {a} ÷ {b} − 1 = {(a / b - 1) * 100:.2f}%")   # FAIL
+    s, r = RW_SUB_RE.search(T), RW_RATIO_RE.search(T)                          # хасах, харьцаа
+    if s:                                                                      # хасах хэлбэр үлдсэн
+        add("WARN", chk, f"Бодит цалингийн томьёо хасах хэлбэрээр: «{re.sub(r'\s+', ' ', T[max(0, s.start() - 30):s.end() + 30])}» — иргэн шууд хасаж өөр тоо гаргана; «(1 + цалингийн өсөлт) ÷ (1 + инфляц) − 1» болгох (R35-7)")   # WARN
+    elif r:                                                                    # харьцааны хэлбэр
+        add("PASS", chk, f"Бодит цалин харьцааны томьёотой: «{re.sub(r'\s+', ' ', T[max(0, r.start() - 50):r.end() + 30])}»")   # PASS
+    else:                                                                      # аль нь ч алга
+        add("WARN", chk, "Хүн ам табд бодит цалингийн томьёо («÷ (1 + инфляц)») олдсонгүй — тооцоо хаанаас гарсныг харуулах (R35-7)")   # WARN
+
+
+BS_AMT_RE = re.compile(r"(?<![\d.,])(\d{1,4}(?:[.,]\d+)?)\s*сая\s*\$")         # «321.6 сая $»
+BS_REM_RE = re.compile(r"(?:үлдэгдэл|үлдсэн)\s*$")                            # өмнө нь «үлдэгдэл» → үлдэгдэл (төлөлт биш)
+BS_TOT_RE = re.compile(r"нийт\s*$")                                           # өмнө нь «нийт» → нийт төлөлт
+BS_ACT_RE = re.compile(r"буцааж|төлсөн|төлөгдсөн|сольсон|солиод")              # төлөлт/буцаалтын өгүүлбэр
+BS_NUM_KEYS = ("repaid", "bought_back", "repaid_total", "paid_amt")            # ирээдүйд нэмэгдэж болох тоон талбар
+
+
+def bondsum_check():                                                           # 66-р шалгалт
+    """66. data/bonds.json: үлдэгдэлтэй бонд бүрт гаргасан − буцааж авсан/төлсөн ≈ үлдэгдэл (±1 сая $), үлдэгдэл ≤ гаргасан — зөрвөл WARN, нэрсийг жагсаана (R35-4)."""
+    chk = "66.bondsum"                                                         # шалгалтын нэр
+    try:
+        B = json.load(open(os.path.join(DATA_DIR, "bonds.json"), encoding="utf-8")).get("bonds") or []   # бондын жагсаалт
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"bonds.json уншиж чадсангүй: {type(e).__name__}"); return   # WARN
+    bad, okn, skip = [], 0, 0                                                  # зөрүүтэй, таарсан, мэдээлэлгүй
+    for b in B:                                                                # бонд бүр
+        nm, amt, out = b.get("name") or "?", b.get("amount"), b.get("outstanding")   # нэр, гаргасан, үлдэгдэл
+        if not isinstance(amt, (int, float)) or not isinstance(out, (int, float)):   # тоо алга
+            skip += 1; continue                                                # алгасна
+        if out > amt + 1:                                                      # үлдэгдэл гаргаснаас их
+            ex = out - amt                                                     # нэмэлт гаргалтын хэмжээ
+            note = f"{b.get('note') or ''} {b.get('paid') or ''}"              # тайлбар
+            if not any(abs(r30f(x) - ex) <= 1 for x in re.findall(r"\d+(?:\.\d+)?", note) if r30f(x) is not None):   # нэмэлтийн тоогоор тайлбарлаагүй
+                bad.append(f"«{nm}» үлдэгдэл {out:g} > гаргасан {amt:g} (+{ex:.1f} тайлбаргүй)")   # зөрүү
+                continue                                                       # дараагийн бонд
+        rp = next((b[k] for k in BS_NUM_KEYS if isinstance(b.get(k), (int, float))), None)   # тоон төлөлтийн талбар
+        how = "тоон талбар"                                                    # эх
+        if rp is None and out > 0:                                             # текстээс задлана (үлдэгдэлтэй бонд)
+            sent = [x for x in re.split(r"(?<=[.;])\s+", f"{b.get('paid') or ''} {b.get('note') or ''}") if BS_ACT_RE.search(x)]   # төлөлтийн өгүүлбэрүүд
+            ind, tot = [], []                                                  # тус бүрийн, нийт дүн
+            for x in sent:                                                     # өгүүлбэр бүр
+                for m in BS_AMT_RE.finditer(x):                                # «N сая $» бүр
+                    pre, post = x[max(0, m.start() - 20):m.start()], x[m.end():m.end() + 12]   # өмнөх, дараах үг
+                    if BS_REM_RE.search(pre) or "нэмэлт" in post:              # үлдэгдэл эсвэл нэмэлт гаргалт
+                        continue                                               # төлөлт биш
+                    (tot if BS_TOT_RE.search(pre) else ind).append(r30f(m.group(1)))   # нийт эсвэл тус бүр
+            if tot or ind:                                                     # төлөлт олдсон
+                rp = max(tot) if tot else sum(ind)                             # «нийт» байвал түүнийг, үгүй бол нийлбэр
+                how = (f"«нийт {max(tot):g}»" if tot else " + ".join(f"{v:g}" for v in ind))   # хаанаас
+        if rp is None:                                                         # төлөлтийн дүн мэдэгдэхгүй
+            skip += 1; continue                                                # алгасна
+        if abs(amt - rp - out) > 1:                                            # 1 сая $-оос их зөрсөн
+            bad.append(f"«{nm}» {amt:g} − {rp:g} ({how}) = {amt - rp:.1f} ≠ үлдэгдэл {out:g}")   # зөрүү
+        else:                                                                  # таарсан
+            okn += 1                                                           # тоолно
+    if bad:                                                                    # зөрүүтэй бонд байна
+        add("WARN", chk, f"{len(bad)} бонд гаргасан − төлсөн ≠ үлдэгдэл: " + "; ".join(bad[:6]) + f" (таарсан {okn}, мэдээлэлгүй {skip}) — R35-4")   # WARN
+    else:                                                                      # бүгд таарсан
+        add("PASS", chk, f"{okn} бонд гаргасан − төлсөн = үлдэгдэл (±1 сая $), үлдэгдэл ≤ гаргасан; мэдээлэлгүй {skip}")   # PASS
+
+
+DF27_AT_RE = re.compile(r"тулсан")                                             # «хязгаарт тулсан»
+DF27_OVER_RE = re.compile(r"хязгаар[^\n]{0,40}(?:давж|давна|давсан|хэтэрнэ|хэтэрсэн|хэтэрч)")   # «хязгаараас … давж/хэтэрнэ»
+
+
+def deficit27_check(store):                                                    # 67-р шалгалт
+    """67. Төр таб «2027 ✓»: нэг газар «тулсан», нөгөө газар «давж/хэтэрнэ» гэвэл мөр бүр ДНБ-ий суурийг (Засгийн газрын / сайтын ДНБ) нэрлэх ёстой — нэрлээгүй мөр бол WARN (R35-1)."""
+    chk = "67.deficit27"                                                       # шалгалтын нэр
+    T = store.get("r35y27")                                                    # 2027 оны текст
+    if not T:                                                                  # уншигдсангүй
+        add("WARN", chk, f"Төр табын 2027 оны текст уншигдсангүй ({store.get('r35_err') or 'хоосон'}) — R35-1-ийг шалгаж чадсангүй"); return   # WARN
+    L = [x.strip() for x in T.split("\n") if x.strip()]                        # мөрүүд
+    at = [x for x in L if DF27_AT_RE.search(x)]                                # «тулсан» мөрүүд
+    ov = [x for x in L if DF27_OVER_RE.search(x)]                              # «давж» мөрүүд
+    if not at or not ov:                                                       # хоёулаа биш → зөрчилгүй
+        add("PASS", chk, f"2027: «тулсан» {len(at)}, «давж/хэтэрнэ» {len(ov)} мөр — зөрчилтэй хариулт алга"); return   # PASS
+    nob = [x for x in dict.fromkeys(at + ov) if "ДНБ" not in x]                # ДНБ-ий суурь нэрлээгүй мөр
+    if nob:                                                                    # тайлбаргүй мөр
+        add("WARN", chk, f"2027: «тулсан» ({len(at)}) ба «давж/хэтэрнэ» ({len(ov)}) зэрэг гарсан; ДНБ-ий суурь нэрлээгүй: " + " | ".join(f"«{x[:70]}»" for x in nob[:3]) + " — «Засгийн газрын ДНБ-ээр 2.0% (тулсан); сайтын ДНБ-ээр 2.1% (давна)» гэж бичих (R35-1)")   # WARN
+    else:                                                                      # бүгд суурьтай
+        add("PASS", chk, f"2027: «тулсан» ({len(at)}) ба «давж» ({len(ov)}) мөр бүр ДНБ-ий суурийг нэрлэсэн")   # PASS
+
+
 def sign_check(store):                                                      # 25-р шалгалт
     """25. Таб бүрийн харагдах текст (+ popup, + сэлгэх товч дарсны дараах текст)-д «+−», «+-», «−-», «--» (тооны өмнө), «++» → FAIL; «A + −B» → WARN."""
     chk = "25.sign"                                                          # шалгалтын нэр
@@ -4395,6 +4593,10 @@ async def main():
             await asyncio.wait_for(worker_spark(browser, tabs, store), 60)   # Үнэ/Байр табын sparkline, Үнэ табын текст
         except Exception as e:                                               # хугацаа хэтэрсэн → 61-д WARN
             store.setdefault("spk_err", []).append(f"{type(e).__name__}")    # алдааг тэмдэглэнэ
+        try:                                                                 # 63 + 64 + 67: мөн дангаар (зэрэг ачаалалд goto хугацаа хэтэрдэг)
+            await asyncio.wait_for(worker_r35(browser, tabs, store), 45)     # Төр табын татаас, 2027 оны текст
+        except Exception as e:                                               # хугацаа хэтэрсэн → 63/64/67-д WARN
+            store["r35_err"] = f"{type(e).__name__}"                         # алдааг тэмдэглэнэ
         for r in rs:                                                         # ажилчин бүхэлдээ унасан бол
             if isinstance(r, Exception):
                 add("FAIL", "script", f"ажилчин унасан: {type(r).__name__}: {str(r)[:150]}")
@@ -4464,6 +4666,11 @@ async def main():
     bondlab_check(store)                                                     # 60-р шалгалт: бонд хүснэгт хооронд «албан»/«мэдээ» ижил
     spark_check(store)                                                       # 61-р шалгалт: sparkline өнгө ↔ «улаан/ногоон» тайлбар
     fcgap_check(store)                                                       # 62-р шалгалт: барааны таамгийн дундаж ↔ ХҮИ таамаг, ⚠ тайлбар
+    fund27_check(store)                                                      # 63-р шалгалт: 2027 сан руу «0.0 тэрбум ₮»
+    subsidy_un_check(store)                                                  # 64-р шалгалт: татаасын нэрлээгүй 112.0 / 87.1 / 24.9
+    realwage_check(store)                                                    # 65-р шалгалт: бодит цалингийн томьёо харьцаагаар
+    bondsum_check()                                                          # 66-р шалгалт: бонд гаргасан − төлсөн = үлдэгдэл
+    deficit27_check(store)                                                   # 67-р шалгалт: 2027 «тулсан»/«давж» ДНБ-ий суурьтай
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
