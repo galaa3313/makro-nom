@@ -2020,7 +2020,7 @@ const FUEL_FACTS = `<details class="box"><summary><b>📚 Баримт ба эх
     <li><b>Үнийг хэн тогтоодог:</b> Засгийн газар дангаар биш, импортлогчидтой хэлэлцэж, ЗГ-ын 2020 оны 232-р тогтоолоор байгуулсан хамтарсан зөвлөлийн зөвлөмжөөр шийддэг. — <a href="https://mrpam.gov.mn/news/2296" target="_blank" rel="noopener">АМГТГ</a></li><!-- R8-5: телевизийн мэдээг АМГТГ-аар сольсон; батлагдаагүй бүрэлдэхүүнийг хассан -->
   </ol>
   <div class="formula"><b>Дүгнэлт (тооцоолсон, баримт биш):</b> үнийг өртгөөс доош барихад зөрүүг 3 замаар нөхөж ирсэн: ① импортлогч түр дааж, дараа нь үнэ огцом нэмэх (2021), ② Монголбанкны санхүүжилт (2022), ③ татвараас татгалзах — төсөв төлнө (2022, 2026). 12-р сарын Роснефтийн шинэ гэрээт үнэ нийтлэгдээгүй байгаа тул энэ удаагийн бууралт өртгөөс доош эсэхийг хилийн үнэ гарахад эцэслэн шалгана.</div>
-  <p class="sub">Тайлбар: гаалийн «бензин»-ий дундаж үнэд АИ-92-оос гадна илүү үнэтэй Евро, АИ-95 орно — тиймээс АИ-92-ын бодит алдагдал хүснэгтэд харагдахаас бага байж болно. Импортлогч компаниуд ашиг, бодит зардлаа нийтэлдэггүй тул ашгийг тооцоонд оруулаагүй. Дотоод зардлыг 2026.11-ийн үнийн түвшинд шинэчилсэн тул өмнөх саруудын зардал бага зэрэг өндөр тооцогдсон.</p></details>`;
+  <p class="sub">Тайлбар: гаалийн «бензин»-ий дундаж үнэд АИ-92-оос гадна илүү үнэтэй Евро, АИ-95 орно — тиймээс АИ-92-ын бодит алдагдал хүснэгтэд харагдахаас бага байж болно. Импортлогч компаниуд ашиг, бодит зардлаа нийтэлдэггүй тул ашгийг тооцоонд оруулаагүй. Дотоод зардлыг сар бүрийн ХҮИ-ээр бууруулсан${(() => { const G = AN?.fuel_gap?.petrol || [], a = G.at(-1), b = G.at(-13); return a?.dom != null && b?.dom != null ? ` (${esc(a.t)} = ${fmt(a.dom)}₮, ${esc(b.t)} ≈${fmt(b.dom)}₮)` : ""; })()} — доорх хүснэгтийн тайлбартай ижил.</p></details>`;   // R40-3: аргачлалыг хүснэгтийн тайлбартай нэг болгосон; жишээ тоо fuel_gap.dom-оос
 // ----- 10.9 Шатахууны бодит өртөг ба импортлогчийн ашиг (тооцоолуур) -----
 const BL = k => { const r = AN?.border?.[k]; return r && r.length ? r[r.length - 1].usd_t : null; };   // хамгийн сүүлийн хилийн үнэ
 // АМГТГ-ын албан өртгийн тооцоо (2022.03, ₮/литр): төмөр зам 12 + авто тээвэр 3 + үйл ажиллагаа 252 + зээлийн хүү 21 = 288 (ашиг ороогүй), замын татвар 20, нягт 0.760
@@ -2068,11 +2068,11 @@ function renderFuelCost() {
       <label><span>Дотоод зардал ₮/л</span><input id="fc-c" type="number" inputmode="decimal" value="${FC_C}"></label>   <!-- дотоод зардал -->
       <label><span>Татвар ₮/л</span><input id="fc-t" type="number" inputmode="decimal" value="${FC_OFF.roadtax}"></label></div>   <!-- татвар -->
     <div id="fc-out"></div>
-    <h4 style="margin:12px 0 4px">📋 Сар бүрийн хилийн үнэ ба импортлогчид үлдэх зөрүү (ҮСХ гааль + ҮСХ үнэ)</h4>
+    <h4 style="margin:12px 0 4px">📋 Сар бүрийн хилийн үнэ ба тооцоолсон зөрүү (⚠ импортлогчийн бодит ашиг биш)</h4>   <!-- R40-3: гарчиг бодит ашиг мэт уншигдахгүй -->
+    <div class="box wrn tight">⚠ Импортлогчийн бодит зардал, ашиг нийтлэгддэггүй — энэ бол ҮСХ-ны гааль, үнийн мэдээ ба АМГТГ-ын зардлаар хийсэн тооцоо. «Бензин»-ий гаалийн дундаж үнэд АИ-92 болон илүү үнэтэй Евро/АИ-95 хоёулаа орно. Иймээс АИ-92-ын бодит өртөг үүнээс арай бага, ялангуяа Евро импорт нэмэгдсэн 2026 оны 8–11-р сард.</div>   <!-- R40-3: ⚠ тайлбарыг хүснэгтийн дээр -->
     <div class="btns" style="gap:6px"><button class="btn pri" id="fg-p" onclick="fuelGap('petrol')">Бензин</button><button class="btn" id="fg-d" onclick="fuelGap('diesel')">Дизель</button></div>
     <div style="overflow-x:auto"><table id="fg-tab"></table></div>
-    <p class="sub" style="font-size:12.5px"><b>Томьёо:</b> зөрүү = жижиглэнгийн үнэ ÷ 1.1 − хилийн үнэ × ханш ÷ литр/т − дотоод зардал − татвар (дээрх оролтоос). <b>Нэмэх</b> = импортлогчид ашиг үлдэж байна, <b>хасах</b> = өртгөөс доош зарж байна (алдагдал).<br>
-    ⚠ «Бензин»-ий гаалийн дундаж үнэд АИ-92 болон илүү үнэтэй Евро/АИ-95 хоёулаа орно. Иймээс АИ-92-ын бодит өртөг үүнээс арай бага, ялангуяа Евро импорт нэмэгдсэн 2026 оны 8–11-р сард.</p>
+    <p class="sub u-f125"><b>Томьёо:</b> зөрүү = жижиглэнгийн үнэ ÷ 1.1 − хилийн үнэ × ханш ÷ литр/т − дотоод зардал − татвар (дээрх оролтоос). <b>Нэмэх</b> = тооцоогоор өртгөөс дээш зарж байна, <b>хасах</b> = өртгөөс доош зарж байна.</p>   <!-- R40-3: «ашиг/алдагдал» гэж хэлэхгүй -->
     ${FUEL_FACTS}`;
   $("fc-k").onchange = () => { $("fc-b").value = FUELK[$("fc-k").value].b; fcCalc(); };
   ["fc-b", "fc-fx", "fc-c", "fc-t"].forEach(i => $(i).oninput = () => { fcCalc(); fuelGap($("fg-d").classList.contains("pri") ? "diesel" : "petrol"); });
@@ -2103,7 +2103,7 @@ function renderDiesel() {
   $("diesel-body").innerHTML = `
     <div class="live" style="margin:8px 0">
       <div class="it"><div class="l">Одоо (УБ)</div><div class="v">${fmt(Z.now)}₮</div><div class="s">${Z.now_since ? mnD(Z.now_since, "abl") + " · " : ""}ҮСХ ${mnName(Z.period)}: ${fmt(Z.ussx)}₮ (жилд ${wy(Z.yoy, {t: "Дизель (ҮСХ сарын үнэ) — жилийн өсөлт", cur: Z.ussx, per: Z.period, u: "₮", note: "ҮСХ-ны сарын дундаж үнээр; «Одоо» дахь өдрийн үнээр биш.", src: "ҮСХ (1212.mn)"})})</div></div>
-      <div class="it"><div class="l">${esc(Z.central_label || "12 сарын төв хувилбар")}</div><div class="v">≈${fmt(c.price)}₮</div><div class="s">${why(sgn(dzP(c)) + "%", {t: "Дизелийн 12 сарын төв хувилбар", k: "yoy", cur: c.price, prev: dzPrev(c), per: "12 сарын дараа (таамаг)", pper: dzPer(c), u: "₮", note: `${dzNote(c)} Хилийн үнэ ≈${fmt(c.border)} $/т, ханш ${fmt(Z.fx_fc)}₮ гэж тооцов.`, src: "Сайтын тооцоо: ҮСХ-ны гаалийн хилийн үнэ, Brent"})} · хилийн үнэ ≈${fmt(c.border)} $/т</div></div>   <!-- эх сурвалжид программын нэр бичихгүй -->
+      <div class="it"><div class="l">${esc(Z.central_label || "12 сарын төв хувилбар")}</div><div class="v">≈${fmt(c.price)}₮</div><div class="s">${why(sgn(dzP(c)) + "%", {t: "Дизелийн 12 сарын төв хувилбар", k: "yoy", cur: c.price, prev: dzPrev(c), per: "12 сарын дараа (таамаг)", pper: dzPer(c), u: "₮", note: `${dzNote(c)} Хилийн үнэ ≈${fmt(c.border)} $/т, ханш ${fmt(Z.fx_fc)}₮ гэж тооцов.`, src: "Сайтын тооцоо: ҮСХ-ны гаалийн хилийн үнэ, Brent"})} · хилийн үнэ ≈${fmt(c.border)} $/т<br>үнэ өртгөө дагана гэж үзсэн — АИ-92-оос ялгаатай</div></div>   <!-- эх сурвалжид программын нэр бичихгүй -->
       <div class="it"><div class="l">Одоогийн үнэ даах хилийн үнэ</div><div class="v">${fmt(Z.breakeven_border)} $/т</div><div class="s">${Z.be_fx_label ? "Тооцоонд: " + esc(Z.be_fx_label) : `ҮСХ-ны гаалийн мэдээгээр ${esc(Z.border_last_t)}-д ${fmt(Z.border_last)} $/т байсан`}</div></div>
       ${fcc() ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(fcc().dz10, 1)} пп</div><div class="s">зөвхөн дизель 10% өсөхөд ~${fcc().lag} сарын дараа (хоёулаа 10% бол ${sgn(fcc().both10, 1)} пп) · нэгдсэн индексийн загвар</div></div>` : ""}</div>
     ${dzBelow(Z)}   <!-- R20-3: өртгөөс доогуур зарагдаж буй мөр (өгөгдөлгүй бол хоосон) -->
@@ -2265,12 +2265,14 @@ function fuelGap(k) {                                                      // с
   const F = FUELK[k === "petrol" ? "ai92" : "diesel"], C = +($("fc-c")?.value || FC_C), T = +($("fc-t")?.value || 0);
   const R = G.map(r => { const fx = r.fx || r.cost * (r.lt || F.L) / r.border, imp = r.border * fx / F.L;   // ханшийг анализаас шууд авна
     const Cm = r.dom != null ? C * r.dom / FC_C : C, Tm = r.tax != null ? T + (r.tax - 20) : T;   // тухайн сарын дотоод зардал, гаалийн татвар
-    return {t: r.t, border: r.border, imp, retail: r.retail, gap: r.retail / 1.1 - imp - Cm - Tm}; });
+    const dc = r.dom != null && (r.customs ?? r.duty) != null ? r.dom + (r.customs ?? r.duty) : null;   // R40-3: дотоод зардал + гааль (өгөгдөлд байвал л)
+    return {t: r.t, border: r.border, imp, retail: r.retail, dc, gap: r.retail / 1.1 - imp - Cm - Tm}; });
+  const hasDC = G.some(r => r.dom != null && (r.customs ?? r.duty) != null);   // R40-3: «Дотоод + гааль» багана харуулах эсэх
   const last = G.at(-1), fxNow = +$("fc-fx")?.value || AN?.fx_spot?.usd || MACRO?.fx?.usd || MODEL.usd_base, impNow = last.border * fxNow / F.L;   // одоо: шинэ үнэ, сүүлийн хилийн үнэ (R20-1: fx_spot эхэлж)
-  R.push({t: "Одоо*", border: last.border, imp: impNow, retail: F.now, gap: F.now / 1.1 - impNow - C - T, now: true});
-  $("fg-tab").innerHTML = `<tr><th>Сар</th><th class="n">Хилийн үнэ $/т</th><th class="n">Импортын өртөг ₮/л</th><th class="n">Жижиглэн ₮/л</th><th class="n">Зөрүү ₮/л</th></tr>` +
-    R.slice().reverse().map(r => `<tr${r.now ? ' style="background:var(--soft);font-weight:600"' : ""}><td>${r.t}</td><td class="n">${fmt(r.border)}</td><td class="n">${fmt(r.imp)}</td><td class="n">${fmt(r.retail)}</td><td class="n ${r.gap < 0 ? "neg" : "pos"}"><b>${sgn(r.gap, 0)}</b></td></tr>`).join("") +
-    `<tr><td colspan="5" class="sub">* Одоо = одоогийн жижиглэнгийн үнэ (${fmt(F.now)}₮) ба ханш ${fmt(fxNow)}₮, харин хилийн үнэ нь хамгийн сүүлд гарсан ${esc(last.t)}-ийнх (шинэ сарын гаалийн мэдээ гарахаар автоматаар шинэчлэгдэнэ). 2026-08-аас өмнөх саруудад гаалийн 5% татвар орсон, онцгой татвар ороогүй; дотоод зардлыг тухайн сарын үнийн түвшнээр (ХҮИ) бууруулсан.</td></tr>`;
+  R.push({t: "Одоо*", border: last.border, imp: impNow, retail: F.now, dc: hasDC ? C : null, gap: F.now / 1.1 - impNow - C - T, now: true});   // «Одоо»: дотоод зардал = оролтын утга (гааль 0)
+  $("fg-tab").innerHTML = `<tr><th>Сар</th><th class="n">Хилийн үнэ $/т</th><th class="n">Импортын өртөг ₮/л</th>${hasDC ? '<th class="n">Дотоод + гааль ₮/л</th>' : ""}<th class="n">Жижиглэн ₮/л</th><th class="n">Зөрүү ₮/л</th></tr>` +   // R40-3: шинэ багана өгөгдөлтэй үед л
+    R.slice().reverse().map(r => `<tr${r.now ? ' style="background:var(--soft);font-weight:600"' : ""}><td>${r.t}</td><td class="n">${fmt(r.border)}</td><td class="n">${fmt(r.imp)}</td>${hasDC ? `<td class="n">${r.dc == null ? "—" : fmt(r.dc)}</td>` : ""}<td class="n">${fmt(r.retail)}</td><td class="n ${r.gap < 0 ? "neg" : "pos"}"><b>${sgn(r.gap, 0)}</b></td></tr>`).join("") +
+    `<tr><td colspan="${hasDC ? 6 : 5}" class="sub">* Одоо = одоогийн жижиглэнгийн үнэ (${fmt(F.now)}₮) ба ханш ${fmt(fxNow)}₮, харин хилийн үнэ нь хамгийн сүүлд гарсан ${esc(last.t)}-ийнх (шинэ сарын гаалийн мэдээ гарахаар автоматаар шинэчлэгдэнэ). 2026-08-аас өмнөх саруудад гаалийн 5% татвар орсон, онцгой татвар ороогүй; дотоод зардлыг тухайн сарын үнийн түвшнээр (ХҮИ) бууруулсан.</td></tr>`;
 }
 
 // ----- 10.12 Улсын санхүү -----
@@ -2822,7 +2824,7 @@ function fuelMktRows(g) {
     const yoy = ago && ago[0] >= d13.toISOString().slice(0, 10) ? (n.mode / ago[1] - 1) * 100 : null;   // жилийн өөрчлөлт; харьцуулах цэг 13 сараас хуучин бол «—»
     return `<tr><td><b>${esc(n.name)} (1 л)</b> <span class="tag">Шунхлай · жишиг</span></td>
       <td class="n"><b>${fmt(n.mode)}₮</b><div class="sub" style="font-size:11.5px">${esc(F.date)} · УБ-ын ихэнх ШТС${n.min != null && n.max !== n.min ? ` (${fmt(n.min)}–${fmt(n.max)}₮)` : ""} · <a href="${safeHref(F.url)}" target="_blank" rel="noopener">Шунхлай ХХК</a><br>${h.length > 1 ? `түүх ${mnD(F.since, "abl")}` : "өдөр бүр хуримтлагдана"}${n.note ? `<br>${wr("ⓘ яагаад?", n.name + ": ер бусын үнэ", esc(n.note), "Шунхлай ХХК")}` : ""}</div></td>
-      <td>${h.length > 2 ? spark(h.map(p => p[1]), 90, 26, true) : ""}</td><td class="n">${yoy == null ? "—" : sgn(yoy) + "%"}</td><td class="n">—</td><td class="n">—</td>
+      <td>${h.length > 2 ? spark(h.map(p => p[1]), 90, 26, true) + `<div class="sub u-11">${esc(String(h[0][0]).slice(0, 4))} оноос</div>` : ""}</td>   <!-- R40-2: «3 жил» биш — цувааны бодит эхлэл --><td class="n">${yoy == null ? "—" : sgn(yoy) + "%"}</td><td class="n">—</td><td class="n">—</td>
       <td class="sub" style="font-size:12.5px">Компанийн зарласан үнэ — албан статистик биш</td></tr>`;   // таамаггүй, эх сурвалжийг тод бичнэ
   }).join("");
 }
@@ -2832,6 +2834,12 @@ function fccTxt(short) {                                                      //
   const C = fcc(); if (!C) return "";                                         // өгөгдөлгүй бол хоосон
   return short ? `шатахуун (дизель+бензин) 10% → ${sgn(C.both10, 1)} пп, ~${C.lag} сар`   // богино хэлбэр
     : `Дизель, бензин <b>хоёулаа 10%</b> өсөхөд инфляц ≈<b>${sgn(C.both10, 1)} пп</b>, ~${C.lag} сарын дараа (зөвхөн дизель ${sgn(C.dz10, 1)} пп, зөвхөн бензин ${sgn(C.ai10, 1)} пп; нэгдсэн шатахууны индексийн загвар, R² ${fmt(C.r2, 2)})`;   // урт хэлбэр
+}
+// R40-2: «3 жил» баганын шугам 36 сараас богино бол бодит уртыг доор нь бичнэ («37 долоо хоног», «20 сар»)
+function spkLen(x) {
+  const n = (x.spark || []).length; if (!n) return "";                       // цуваагүй бол хоосон
+  if (x.weekly_only) return `<div class="sub u-11">${n} долоо хоног</div>`;   // долоо хоногийн цуваа
+  return n < 36 ? `<div class="sub u-11">${n} сар</div>` : "";               // сарын цуваа 3 жилээс богино бол
 }
 function prNow(x) { return x.now ?? x.week ?? x.last; }                    // N1: «Одоо» баганад харагдах үнэ (таамаг, жилийн % үүнээс)
 function prYoy(x) { return x.yoy_w ?? x.yoy; }                              // N1: харагдах үнэтэй ижил суурьтай жилийн %
@@ -2844,7 +2852,7 @@ function renderPrices(g = "all") {
   $("pr-sub").textContent = `Улаанбаатар · ${prHead} · ҮСХ · таамаг ${MODEL.horizon} хүртэл (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)`;
   $("pr-tab").innerHTML = `<tr><th>Бараа</th><th class="n">Одоо</th><th>3 жил</th><th class="n">Жилд өссөн</th><th class="n">12 сарын дараа</th><th class="n">Таамаг %</th><th>Ханшийн нөлөө (β)</th></tr>` +
     rows.map(x => `<tr><td><b>${esc(x.name)}</b>${x.fuel_model ? ' <span class="tag">Brent загвар</span>' : ""}</td><td class="n pr-now">${!x.now && x.week ? `<b>${fmt(x.week)}₮</b><div class="sub u-11">${esc(x.week_date.slice(5))}<br>${x.week_prev && x.week_prev !== x.week ? `өмнөх 7 хоногоос ${sgn((x.week / x.week_prev - 1) * 100)}%` : x.week_prev ? "өмнөх 7 хоногтой ижил" : "долоо хоногийн үнэ"}<br>${x.weekly_only ? `цуваа ${mnD((x.since_first || "").slice(0, 7), "abl")}` : `сар: ${fmt(x.last)}₮`}</div>` : x.now ? `<b>${fmt(x.now)}₮</b><div class="sub u-11">${esc(x.now_since.slice(5))} · <a href="${safeHref(x.now_src.split(" ")[0])}" target="_blank" rel="noopener">${(x.now_note || "").includes("автомат") ? "ҮСХ" : "шийдвэр"}</a><br>${fuelWhy(`${+String(x.period).slice(5, 7)}-р сар: ${fmt(x.last)}₮`, x.name, x.now, x.now_since, x.last, x.period, x.wk_hist, x.yoy_w, x.m_vs_w)}${x.m_vs_w && Math.abs(x.m_vs_w.gap_pct) > 12 ? `<br><span data-gapx="${x.m_vs_w.explained ? 1 : 0}">${sgn(x.m_vs_w.gap_pct, 1)}%${x.m_vs_w.changes?.length ? ` · ${esc(x.m_vs_w.changes[0][0].slice(5))}-нд ${x.m_vs_w.gap_pct < 0 ? "буурсан" : "өссөн"}` : ""}</span>` : ""}</div>` : `${fmt(x.last)}₮<div class="sub u-11">${+String(x.period).slice(5, 7) || ""}-р сарын дундаж</div>`}</td>
-      <td>${spark(prSpk(x), 90, 26, true)}</td><td class="n ${prYoy(x) > 10 ? "neg" : prYoy(x) < 0 ? "pos" : ""}">${x.yoy_w != null ? wy(x.yoy_w, {t: x.name + " — жилийн өсөлт (долоо хоногоор)", cur: prNow(x), prev: prNow(x) / (1 + x.yoy_w / 100), per: x.week_date, pper: x.yoy_w_date, u: "₮", note: `«Одоо» баганын үнэтэй <b>ижил суурь</b>: ҮСХ-ны долоо хоногийн үнэ ${esc(x.week_date)} ÷ ${esc(x.yoy_w_date)}.${x.yoy != null ? ` Сарын дунджаар (${esc(x.period)} ÷ ${esc(yAgo(x.period))}) бол ${sgn(x.yoy)}%.` : ""}`, src: "ҮСХ (1212.mn), Улаанбаатар"}) + ` · 1 жилд<div class="sub u-11">долоо хоногийн үнээр</div>` : wy(x.yoy, {t: x.name + " — жилийн өсөлт", cur: x.last, per: x.period, u: "₮", note: x.base === "week" ? "Өмнөх жилийн ижил долоо хоногийн үнэ алга тул сарын дунджаар." : "", src: "ҮСХ (1212.mn), Улаанбаатар"}) + (x.yoy != null ? ` · 1 жилд<div class="sub u-11">${+String(x.period).slice(5, 7) || ""}-р сарын дунджаар</div>` : "")}</td><td class="n">${x.fc_price == null ? "—" : `<b>≈${fmt(x.fc_price)}₮</b>`}</td>
+      <td>${spark(prSpk(x), 90, 26, true)}${spkLen(x)}</td><td class="n ${prYoy(x) > 10 ? "neg" : prYoy(x) < 0 ? "pos" : ""}">${x.yoy_w != null ? wy(x.yoy_w, {t: x.name + " — жилийн өсөлт (долоо хоногоор)", cur: prNow(x), prev: prNow(x) / (1 + x.yoy_w / 100), per: x.week_date, pper: x.yoy_w_date, u: "₮", note: `«Одоо» баганын үнэтэй <b>ижил суурь</b>: ҮСХ-ны долоо хоногийн үнэ ${esc(x.week_date)} ÷ ${esc(x.yoy_w_date)}.${x.yoy != null ? ` Сарын дунджаар (${esc(x.period)} ÷ ${esc(yAgo(x.period))}) бол ${sgn(x.yoy)}%.` : ""}`, src: "ҮСХ (1212.mn), Улаанбаатар"}) + ` · 1 жилд<div class="sub u-11">долоо хоногийн үнээр</div>` : wy(x.yoy, {t: x.name + " — жилийн өсөлт", cur: x.last, per: x.period, u: "₮", note: x.base === "week" ? "Өмнөх жилийн ижил долоо хоногийн үнэ алга тул сарын дунджаар." : "", src: "ҮСХ (1212.mn), Улаанбаатар"}) + (x.yoy != null ? ` · 1 жилд<div class="sub u-11">${+String(x.period).slice(5, 7) || ""}-р сарын дунджаар</div>` : "")}</td><td class="n">${x.fc_price == null ? "—" : `<b>≈${fmt(x.fc_price)}₮</b>${x.key === "Gasoline, AI-92" && ai92CostTxt(1) ? `<div class="sub u-11">Brent загвараар; ${ai92CostTxt(1)}</div>` : ""}`}</td>
       <td class="n ${x.fc_pct > 10 ? "neg" : ""}">${x.fc_pct == null ? "—" : why(sgn(x.fc_pct) + "%", {t: x.name + " — 12 сарын таамаг", k: "yoy", cur: x.fc_price, prev: prNow(x), per: "12 сарын дараа (таамаг)", pper: x.base === "week" ? "одоо (" + (x.now_since || x.week_date || "") + ", долоо хоног)" : x.period + " (сарын дундаж)", u: "₮", note: (x.fuel_model ? "Brent × ханшийн загвар." : x.fx_used ? `Ханшийн нөлөө β ${fmt(x.beta, 2)}, ${x.lag} сарын хоцрогдол.${x.fc_rest_pp != null && x.fc_fx_pp != null ? `<br>Таамаг = чиг ${fmt(x.fc_rest_pp, 1)} ${x.fc_fx_pp < 0 ? "−" : "+"} ханш ${fmt(Math.abs(x.fc_fx_pp), 1)} = <b>${sgn(x.fc_pct)}%</b> (пп; чиг = барааны өөрийн чиг хандлага, ханш = β × ханшийн хазайлт).` : ""}` : "Чиг хандлагаар.") + ` 12 сарын үнэ = «Одоо» ${fmt(prNow(x))}₮ × (1 ${x.fc_pct < 0 ? "−" : "+"} ${fmt(Math.abs(x.fc_pct) / 100, 3)}).` + (x.fc_price_m != null ? ` Сарын дунджаас (${fmt(x.last)}₮) бодвол ≈${fmt(x.fc_price_m)}₮.` : ""), src: "Сайтын загвар (analysis.py), суурь өгөгдөл ҮСХ"})}</td>
       <td class="sub" style="font-size:12.5px">${x.fx_used ? `<b>${fmt(x.beta, 2)}</b> · ${x.lag ? x.lag + " сарын дараа" : "тэр сардаа"} дамжина (R² ${fmt(x.r2, 2)})` : (x.fuel_model ? "Brent × ханш" : x.weekly_only ? "Цуваа богино — таамаг хийгээгүй" : "Ханшаас бараг хамаардаггүй")}</td></tr>`).join("").replace(/$|(?<=<b>Дизель түлш[^]*?<\/tr>)/, () => fuelMktRows(g));   // ҮСХ-д байхгүй шатахууныг (АИ-95, АИ-98, Евро дизель) дизелийн дараа (эс бол төгсгөлд) Шунхлайн үнээр нэмнэ   // хоосон утгыг «—», Евро мөрөнд таамаггүй гэж бичнэ   // R8-7: хоцрогдол 0 бол «тэр сардаа»   // R14-1: «Одоо» = «өмнөх 7 хоногоос ±%», «Жилд өссөн» = «· 1 жилд» + суурь (долоо хоногийн үнээр / сарын дунджаар)
   const spN = AN.goods.filter(x => prSpk(x).length > (x.spark || []).length);   // R34-4: «Одоо» цэг нэмэгдсэн бараа (шатахуун)
@@ -3010,11 +3018,13 @@ function renderFuelCpi() {
 }
 // R33-9: Евро-5-ын ШТС-ын үнэ ↔ Засгийн газрын шийдвэрийн үнэ (AN.events-ийн «Евро-5 3,950₮» текстээс) зөрвөл хоёуланг эх, огноотой нь
 function euroDecTxt(x, F) {
-  const ev = (AN?.events || []).filter(e => e.cat === "fuel" && /Евро-5\s*[\d,]+₮/.test(e.text || "")).sort((a, b) => a.date < b.date ? 1 : -1)[0];   // хамгийн сүүлийн Евро-5-ын үнэтэй шийдвэр
-  if (!ev) return "";                                                              // шийдвэр олдохгүй бол хоосон
-  const dv = +String((ev.text.match(/Евро-5\s*([\d,]+)₮/) || [])[1] || "").replace(/,/g, ""), st = x.ub_median ?? x.rural_median;   // шийдвэрийн үнэ, ШТС-ын медиан
-  if (!dv || st == null || dv === st) return "";                                   // ижил бол давхар бичихгүй
-  return `<br><span>⚠ ${fmt(st)}₮ = ШТС (${esc(String(F.source || "").split(" ")[0])}, ${esc(String(F.updated || "").slice(5))}) · Засгийн газар: 12-07-ноос Евро-3 ба түүнээс дээш бензин литр тутам −500₮ (<a href="https://mongolia.gov.mn/news/view/27927" target="_blank" rel="noopener">2026-12-02 хурал ↗</a>); ${fmt(dv)}₮ нь тооцоолсон дүн — албан эхэд үнийн дүн алга</span>`;   // R33б: албан эх нь зөвхөн −500₮ бууралт; 3,950₮-ийг тооцоо гэж тэмдэглэнэ
+  const ev = (AN?.events || []).filter(e => e.cat === "fuel" && /Евро-5\s*[\d,]+₮|Евро[^]*−\s*500₮/.test(e.text || "")).sort((a, b) => a.date < b.date ? 1 : -1)[0];   // R40-2: хамгийн сүүлийн Евро бензиний шийдвэр (үнийн дүнтэй эсэхээс үл хамааран)
+  const dv = ev ? +String((ev.text.match(/Евро-5\s*([\d,]+)₮/) || [])[1] || "").replace(/,/g, "") : 0, st = x.ub_median ?? x.rural_median;   // шийдвэрийн үнэ (бичигдсэн бол), ШТС-ийн медиан
+  const g = (AN?.goods || []).find(y => y.key === "Euro AI-92"), nso = g ? prNow(g) : null;   // R40-2: ҮСХ-ны Евро-92-ын долоо хоногийн үнэ (хүснэгттэй ижил)
+  if (st == null || (!ev && nso == null)) return "";                               // харьцуулах зүйлгүй бол хоосон
+  const nums = [nso != null ? `ҮСХ ${fmt(nso)}` : "", `${esc(String(F.source || "").split(" ")[0]) || "ШТС"} ${fmt(st)}`, ev ? (dv ? `шийдвэрээр бол ≈${fmt(dv)} ⚠` : "шийдвэр −500₮ ⚠") : ""].filter(Boolean).join(" · ");   // R40-2: 3 тоог нэг мөрөнд (шийдвэрийн дүн өгөгдөлд байвал л)
+  const dates = `₮/л${nso != null && g.week_date ? `; ҮСХ ${esc(g.week_date.slice(5))}` : ""}; ШТС ${esc(String(F.updated || "").slice(5))}`;   // тоо бүрийн огноо
+  return `<br><span><b>${nums}</b></span><br><span>${dates}.${ev ? ` Засгийн газар: 12-07-оос Евро-3 ба түүнээс дээш бензин литр тутам −500₮ (<a href="https://mongolia.gov.mn/news/view/27927" target="_blank" rel="noopener">2026-12-02 хурал ↗</a>); ${dv ? `${fmt(dv)}₮ нь тооцоолсон дүн — ` : ""}албан эхэд үнийн дүн алга${nso != null ? ", ҮСХ-ны тоонд бууралт харагдахгүй байна" : ""}` : ""}</span>`;   // R40-2: огноо, эх 2-р мөрөнд; гарахын тийн нөхцөлийг засав
 }
 function renderFuelSt() {
   const F = AN?.fuel_st, el = $("fuel-st"); if (!F || !el) return;               // өгөгдөлгүй бол алгасна
@@ -3046,6 +3056,13 @@ function decTxt(s) {
   const t = (l, v, i) => (v < 0 ? (i ? " − " : "−") : (i ? " + " : "")) + l + " " + fmt(Math.abs(v), 1);   // хасах бол «− Brent 6.1» (« + −» гаргахгүй)
   return `<div class="sub">${fmt(s.pct, 1)}% = ${t("ханш", D.fx_pp, 0)}${t("Brent", D.brent_pp, 1)}${t("бусад", D.other_pp, 1)} пп</div>`;   // нэг мөр задаргаа
 }
+// R40-1: АИ-92-ын гол таамаг (Brent загвар) ба өртгийн тоог нэг мөрөнд — fuel.scenarios[0], fuel.cost_vat, fuel.to_cost_pct
+function ai92CostTxt(short) {
+  const f = AN?.fuel, s = f?.scenarios?.[0];                                      // гол хувилбар = эхний (Brent өөрчлөгдөхгүй)
+  if (!f || f.cost_vat == null || f.to_cost_pct == null || !(f.to_cost_pct >= 10)) return "";   // өртгөөс 10%-иас бага зөрвөл харуулахгүй
+  if (short) return `өртөгт хүрвэл ≈${fmt(f.cost_vat)}₮ (${sgn(f.to_cost_pct)}%)`;   // хүснэгтийн нүдэнд богино хэлбэр
+  return `Brent загвараар ${s ? `≈${fmt(s.price)}₮ (${sgn(s.pct)}%)` : "—"} · өртөгт хүрвэл <b>≈${fmt(f.cost_vat)}₮ (${sgn(f.to_cost_pct)}%)</b>`;   // хоёр тоо хамт
+}
 function renderFuel() {
   const f = AN?.fuel; if (!f) { $("fuel-card").style.display = "none"; return; }
   $("fuel-body").innerHTML = `
@@ -3061,8 +3078,9 @@ function renderFuel() {
       ${fcc() ? `<div class="it"><div class="l">Инфляцад</div><div class="v">${sgn(fcc().both10, 1)} пп</div><div class="s">дизель, бензин хоёулаа 10% өсөхөд ~${fcc().lag} сарын дараа (зөвхөн бензин ${sgn(fcc().ai10, 1)} пп) · тээвэр, хүргэлтээр дамжина${fuelCpiTie()}</div></div>` : ""}
     </div>
     <h3 style="font-size:15px">12 сарын дараах АИ-92-ын үнэ (ханш ${sgn(MODEL.forecast_pct)}% гэж тооцов)</h3>
+    ${ai92CostTxt() ? `<p class="fnote" id="ai92-cost">12 сарын дараа: ${ai92CostTxt()}</p>` : ""}   <!-- R40-1: гол таамаг ба өртгийн тоо нэг мөрөнд (to_cost_pct ≥ 10 үед) -->
+    ${f.cost_vat != null ? `<p class="fnote">⚠ Гол таамаг өртгийг тооцдоггүй (Brent × ханшийн дүрэм): одоогийн үнэ өртгөөс ${f.gap_vat != null ? fmt(Math.abs(f.gap_vat)) + "₮/л " : ""}доогуур байгаа болон 2027.02.01-ээс буцаж тогтоогдох гаалийн татвар хувилбаруудад ороогүй. «Бусад» = загварын тогтмол хэсэг (Brent, ханшаар тайлбарлагдаагүй жилийн дундаж өсөлт) ба хэсгүүдийн харилцан нөлөө.</p>` : ""}   <!-- R40-1: ⚠ мөрийг хүснэгтийн дээр; гарахын тийн нөхцөлийг засав -->
     <table><tr><th>Хувилбар</th><th class="n">Өөрчлөлт</th><th class="n">Үнэ</th></tr>${f.scenarios.map(s => `<tr><td>${esc(s.name)}${decTxt(s)}</td><td class="n">${sgn(s.pct)}%</td><td class="n"><b>≈${fmt(s.price)}₮</b></td></tr>`).join("")}${f.cost_vat != null && f.to_cost_pct != null ? `<tr><td>Өртөгт хүрвэл<div class="sub">өртөг (НӨАТ-тай) ÷ одоогийн үнэ ${fmt(f.now)}₮ − 1</div></td><td class="n">${sgn(f.to_cost_pct)}%</td><td class="n"><b>≈${fmt(f.cost_vat)}₮</b></td></tr>` : ""}</table>   <!-- R23-3: хувилбар бүрийн задаргаа + «өртөгт хүрвэл» мөр -->
-    ${f.cost_vat != null ? `<p class="fnote">⚠ Brent-ийн хувилбарууд одоогийн үнэ өртгөөс ${f.gap_vat != null ? fmt(Math.abs(f.gap_vat)) + "₮/л " : ""}доогуур байгааг болон 2027.02.01-нээс буцаж тогтоогдох гаалийн татварыг тооцоогүй. «Бусад» = загварын тогтмол хэсэг (Brent, ханшаар тайлбарлагдаагүй жилийн дундаж өсөлт) ба хэсгүүдийн харилцан нөлөө.</p>` : ""}   <!-- R23-3: загварт юу ороогүйг хэлнэ -->
     <div class="box" style="font-size:13.5px"><b>Гинжин нөлөө:</b> Brent ↑ эсвэл ханш ↑ → бензин, дизель ↑ → тээвэр, хүргэлтийн зардал ↑ → хүнс, барилгын материал ↑ → инфляц ↑ → Монголбанк хүү өсгөх дарамт ↑.
       Дизель (${fmt(AN.goods.find(x => x.key === "Diesel")?.last)}₮ — ҮСХ ${mnName(AN.goods.find(x => x.key === "Diesel")?.period || "")}ын дундаж, жилээр ${sgn(AN.goods.find(x => x.key === "Diesel")?.yoy)}%) нь ачаа тээвэр, уул уурхай, хөдөө аж ахуйн гол түлш тул инфляцад илүү хүчтэй нөлөөлдөг.</div>
     <div class="box" style="font-size:13.5px" id="fc-box"></div>
@@ -5052,7 +5070,7 @@ function coDraw(sh) {
 // 12-оос олон мөртэй хүснэгтэд эхний 10 мөрийг л харуулж, «Бүгдийг харах» товч + хүснэгт доторх шүүлтүүр нэмнэ
 function collapseLong(root = document) {
   root.querySelectorAll(".pane.on table, #od table").forEach(t => {
-    const rows = [...t.querySelectorAll("tr")].filter(r => !r.querySelector("th"));   // өгөгдлийн мөрүүд
+    const rows = [...t.querySelectorAll("tr")].filter(r => !r.querySelector("th") && !r.querySelector("td[colspan]"));   // өгөгдлийн мөрүүд (R40-10: colspan-тай тайлбарын мөрийг тоолохгүй)
     if (rows.length <= 12 || t.dataset.cx) return;                                     // богино эсвэл аль хэдийн эвхсэн
     t.dataset.cx = 1; t.classList.add("cx");
     const host = t.parentElement.style.overflowX || t.parentElement.classList.contains("tw") ? t.parentElement : t;   // гүйлгэх хайрцаг байвал түүний дараа

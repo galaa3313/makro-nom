@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T21:25+08:00",
+ "updated": "2026-12-29T22:58+08:00",
  "fx_fc_pct": 6.49,
  "fx_spot": {
   "usd": 3629.48,
@@ -4272,6 +4272,9 @@
     "duty": 93,
     "tax": 113,
     "excise_excl": true,
+    "road": 20,
+    "customs": 93,
+    "ded": 485,
     "gap": -177
    },
    {
@@ -4286,6 +4289,9 @@
     "duty": 94,
     "tax": 114,
     "excise_excl": true,
+    "road": 20,
+    "customs": 94,
+    "ded": 487,
     "gap": -187
    },
    {
@@ -4300,6 +4306,9 @@
     "duty": 94,
     "tax": 114,
     "excise_excl": true,
+    "road": 20,
+    "customs": 94,
+    "ded": 490,
     "gap": -191
    },
    {
@@ -4314,6 +4323,9 @@
     "duty": 94,
     "tax": 114,
     "excise_excl": true,
+    "road": 20,
+    "customs": 94,
+    "ded": 493,
     "gap": -198
    },
    {
@@ -4328,6 +4340,9 @@
     "duty": 95,
     "tax": 115,
     "excise_excl": true,
+    "road": 20,
+    "customs": 95,
+    "ded": 496,
     "gap": -226
    },
    {
@@ -4342,6 +4357,9 @@
     "duty": 96,
     "tax": 116,
     "excise_excl": true,
+    "road": 20,
+    "customs": 96,
+    "ded": 499,
     "gap": -193
    },
    {
@@ -4356,6 +4374,9 @@
     "duty": 96,
     "tax": 116,
     "excise_excl": true,
+    "road": 20,
+    "customs": 96,
+    "ded": 502,
     "gap": -61
    },
    {
@@ -4370,6 +4391,9 @@
     "duty": 96,
     "tax": 116,
     "excise_excl": true,
+    "road": 20,
+    "customs": 96,
+    "ded": 505,
     "gap": -71
    },
    {
@@ -4384,6 +4408,9 @@
     "duty": 97,
     "tax": 117,
     "excise_excl": true,
+    "road": 20,
+    "customs": 97,
+    "ded": 508,
     "gap": -95
    },
    {
@@ -4398,6 +4425,9 @@
     "duty": 98,
     "tax": 118,
     "excise_excl": true,
+    "road": 20,
+    "customs": 98,
+    "ded": 512,
     "gap": -127
    },
    {
@@ -4412,6 +4442,9 @@
     "duty": 97,
     "tax": 117,
     "excise_excl": true,
+    "road": 20,
+    "customs": 97,
+    "ded": 514,
     "gap": -108
    },
    {
@@ -4426,6 +4459,9 @@
     "duty": 99,
     "tax": 119,
     "excise_excl": true,
+    "road": 20,
+    "customs": 99,
+    "ded": 518,
     "gap": -139
    },
    {
@@ -4440,6 +4476,9 @@
     "duty": 101,
     "tax": 121,
     "excise_excl": true,
+    "road": 20,
+    "customs": 101,
+    "ded": 524,
     "gap": -184
    },
    {
@@ -4454,6 +4493,9 @@
     "duty": 100,
     "tax": 120,
     "excise_excl": true,
+    "road": 20,
+    "customs": 100,
+    "ded": 528,
     "gap": -176
    },
    {
@@ -4468,6 +4510,9 @@
     "duty": 98,
     "tax": 118,
     "excise_excl": true,
+    "road": 20,
+    "customs": 98,
+    "ded": 530,
     "gap": -135
    },
    {
@@ -4482,6 +4527,9 @@
     "duty": 95,
     "tax": 115,
     "excise_excl": true,
+    "road": 20,
+    "customs": 95,
+    "ded": 532,
     "gap": -80
    },
    {
@@ -4496,6 +4544,9 @@
     "duty": 97,
     "tax": 117,
     "excise_excl": true,
+    "road": 20,
+    "customs": 97,
+    "ded": 538,
     "gap": -114
    },
    {
@@ -4510,6 +4561,9 @@
     "duty": 97,
     "tax": 117,
     "excise_excl": true,
+    "road": 20,
+    "customs": 97,
+    "ded": 543,
     "gap": -126
    },
    {
@@ -4524,6 +4578,9 @@
     "duty": 96,
     "tax": 116,
     "excise_excl": true,
+    "road": 20,
+    "customs": 96,
+    "ded": 547,
     "gap": -114
    },
    {
@@ -4538,6 +4595,9 @@
     "duty": 107,
     "tax": 127,
     "excise_excl": true,
+    "road": 20,
+    "customs": 107,
+    "ded": 563,
     "gap": -120
    },
    {
@@ -4552,6 +4612,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 460,
     "gap": -402
    },
    {
@@ -4566,6 +4629,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 465,
     "gap": -357
    },
    {
@@ -4580,6 +4646,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 470,
     "gap": -390
    },
    {
@@ -4594,6 +4663,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 475,
     "gap": -321
    }
   ],
@@ -4610,6 +4682,9 @@
     "duty": 112,
     "tax": 132,
     "excise_excl": true,
+    "road": 20,
+    "customs": 112,
+    "ded": 504,
     "gap": 102
    },
    {
@@ -4624,6 +4699,9 @@
     "duty": 114,
     "tax": 134,
     "excise_excl": true,
+    "road": 20,
+    "customs": 114,
+    "ded": 508,
     "gap": 63
    },
    {
@@ -4638,6 +4716,9 @@
     "duty": 115,
     "tax": 135,
     "excise_excl": true,
+    "road": 20,
+    "customs": 115,
+    "ded": 511,
     "gap": 47
    },
    {
@@ -4652,6 +4733,9 @@
     "duty": 114,
     "tax": 134,
     "excise_excl": true,
+    "road": 20,
+    "customs": 114,
+    "ded": 513,
     "gap": 58
    },
    {
@@ -4666,6 +4750,9 @@
     "duty": 103,
     "tax": 123,
     "excise_excl": true,
+    "road": 20,
+    "customs": 103,
+    "ded": 504,
     "gap": 294
    },
    {
@@ -4680,6 +4767,9 @@
     "duty": 97,
     "tax": 117,
     "excise_excl": true,
+    "road": 20,
+    "customs": 97,
+    "ded": 501,
     "gap": 359
    },
    {
@@ -4694,6 +4784,9 @@
     "duty": 95,
     "tax": 115,
     "excise_excl": true,
+    "road": 20,
+    "customs": 95,
+    "ded": 501,
     "gap": 271
    },
    {
@@ -4708,6 +4801,9 @@
     "duty": 98,
     "tax": 118,
     "excise_excl": true,
+    "road": 20,
+    "customs": 98,
+    "ded": 507,
     "gap": 202
    },
    {
@@ -4722,6 +4818,9 @@
     "duty": 104,
     "tax": 124,
     "excise_excl": true,
+    "road": 20,
+    "customs": 104,
+    "ded": 516,
     "gap": 107
    },
    {
@@ -4736,6 +4835,9 @@
     "duty": 105,
     "tax": 125,
     "excise_excl": true,
+    "road": 20,
+    "customs": 105,
+    "ded": 519,
     "gap": 58
    },
    {
@@ -4750,6 +4852,9 @@
     "duty": 109,
     "tax": 129,
     "excise_excl": true,
+    "road": 20,
+    "customs": 109,
+    "ded": 525,
     "gap": -9
    },
    {
@@ -4764,6 +4869,9 @@
     "duty": 113,
     "tax": 133,
     "excise_excl": true,
+    "road": 20,
+    "customs": 113,
+    "ded": 532,
     "gap": 62
    },
    {
@@ -4778,6 +4886,9 @@
     "duty": 130,
     "tax": 150,
     "excise_excl": true,
+    "road": 20,
+    "customs": 130,
+    "ded": 554,
     "gap": -309
    },
    {
@@ -4792,6 +4903,9 @@
     "duty": 124,
     "tax": 144,
     "excise_excl": true,
+    "road": 20,
+    "customs": 124,
+    "ded": 552,
     "gap": -169
    },
    {
@@ -4806,6 +4920,9 @@
     "duty": 113,
     "tax": 133,
     "excise_excl": true,
+    "road": 20,
+    "customs": 113,
+    "ded": 546,
     "gap": 47
    },
    {
@@ -4820,6 +4937,9 @@
     "duty": 108,
     "tax": 128,
     "excise_excl": true,
+    "road": 20,
+    "customs": 108,
+    "ded": 545,
     "gap": 193
    },
    {
@@ -4834,6 +4954,9 @@
     "duty": 148,
     "tax": 168,
     "excise_excl": true,
+    "road": 20,
+    "customs": 148,
+    "ded": 590,
     "gap": 309
    },
    {
@@ -4848,6 +4971,9 @@
     "duty": 190,
     "tax": 210,
     "excise_excl": true,
+    "road": 20,
+    "customs": 190,
+    "ded": 636,
     "gap": -494
    },
    {
@@ -4862,6 +4988,9 @@
     "duty": 173,
     "tax": 193,
     "excise_excl": true,
+    "road": 20,
+    "customs": 173,
+    "ded": 623,
     "gap": -136
    },
    {
@@ -4876,6 +5005,9 @@
     "duty": 164,
     "tax": 184,
     "excise_excl": true,
+    "road": 20,
+    "customs": 164,
+    "ded": 620,
     "gap": -97
    },
    {
@@ -4890,6 +5022,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 460,
     "gap": -256
    },
    {
@@ -4904,6 +5039,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 465,
     "gap": 10
    },
    {
@@ -4918,6 +5056,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 470,
     "gap": -258
    },
    {
@@ -4932,6 +5073,9 @@
     "duty": 0,
     "tax": 20,
     "excise_excl": false,
+    "road": 20,
+    "customs": 0,
+    "ded": 475,
     "gap": -54
    }
   ]
@@ -9899,7 +10043,7 @@
    "date": "2026-12-07",
    "cat": "fuel",
    "title": "АИ-92 −600₮ → 2,850₮",
-   "text": "Засгийн газрын 12.02-ны шийдвэр. Евро-3 3,450₮, Евро-5 3,950₮.",
+   "text": "Засгийн газрын 12.02-ны шийдвэр. Евро-3 ба түүнээс дээш бензин 12-07-оос литр тутам −500₮ буурна гэсэн. ⚠ Евро бензиний үнийн дүн албан эхэд алга; ҮСХ-ны 12-21-ний Евро АИ-92 4,356₮ (өмнөх 7 хоногтой ижил).",
    "src": "",
    "src_removed": "montsame.mn",
    "src_note": "⚠ албан эх сурвалж олдсонгүй (өмнө нь мэдээллийн сайтын холбоос байсан; тоог албан баримтаар баталгаажуулаагүй)",

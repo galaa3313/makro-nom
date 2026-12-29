@@ -63,6 +63,23 @@ HTML_LISTS = {
                       "link": r"(?:https?://(?:www\.)?mongolia\.gov\.mn)?/news/view/(\d+)",   # R40-1: нийтлэл /news/view/{id}
                       "date": r"(20\d\d)[-./](\d\d)[-./](\d\d)(?:[ T]+(\d\d):(\d\d))?"},   # R40-1: «2026-12-29 12:33:00» эсвэл «2026.12.29»
 }
+ROBOTS_AGENT = "makro-nom"                                        # S40-1.5: robots.txt-ийн «User-agent:» дүрэмд таарах богино токен (бүтэн UA биш)
+GN_HOST = "news.google.com"                                       # S40-1.4: Google News-ийн дамжуулах холбоосын домэйн
+
+
+def host_ok(url, doms):
+    """S40-1.3: URL-ийн домэйн нь зөвшөөрсөн домэйн (эсвэл түүний дэд домэйн) мөн эсэх."""
+    h = (urlparse(url or "").hostname or "").lower().rstrip(".")  # S40-1.3: хост (порт, жижиг/том үсэггүй)
+    return bool(h) and any(h == d or h.endswith("." + d) for d in doms)   # S40-1.3: яг тэр домэйн эсвэл дэд домэйн
+
+
+def allowed_doms(src, dom):
+    """S40-1.3: Тухайн эхийн зөвшөөрсөн домэйнүүд = албан домэйн + HTML жагсаалтын домэйн (www.-гүй)."""
+    out = {dom}                                                   # S40-1.3: үндсэн албан домэйн
+    cfg = HTML_LISTS.get(src)                                     # S40-1.3: HTML жагсаалт тохируулсан бол
+    if cfg:                                                       # S40-1.3: түүний домэйныг нэмнэ (жишээ нь mongolia.gov.mn)
+        out.add(re.sub(r"^www\.", "", urlparse(cfg["url"]).hostname or ""))
+    return out
 
 
 def is_official(text):
@@ -122,6 +139,7 @@ def good_title(t):
 def parse_rss(xml, src, dom, via_google=False):
     """RSS-ээс мэдээний жагсаалт гаргана; Google News бол зөвхөн тухайн албан домэйны мэдээг үлдээнэ."""
     out = []
+    doms = allowed_doms(src, dom)                                 # S40-1.3: энэ эхийн зөвшөөрсөн домэйнүүд
     try:
         root = ET.fromstring(xml)                                 # XML задлана
     except ET.ParseError:
@@ -136,6 +154,15 @@ def parse_rss(xml, src, dom, via_google=False):
             if not (host == dom or host.endswith("." + dom)):     # R37-1: яг тухайн албан домэйн (эсвэл түүний дэд домэйн) биш бол алгасна
                 continue
             title = re.sub(r"\s+-\s+[^-]+$", "", title)           # «… - montsame.mn» төгсгөлийг хасна
+            if not host_ok(link, doms):                           # S40-1.4: холбоос нь Google-ийн дамжуулах холбоос бол
+                orig = [u for u in re.findall(r"""href\s*=\s*["']([^"']+)["']""", html.unescape(it.findtext("description") or ""), re.I)
+                        if host_ok(u, doms)]                      # S40-1.4: тайлбарт эх нийтлэлийн холбоос байвал
+                if orig:                                          # S40-1.4: эх нийтлэлийн бүтэн холбоос олдвол
+                    link = orig[0]                                # S40-1.4: Google-ийн холбоосын оронд эхийнхийг хадгална
+                elif not host_ok(link, {GN_HOST}):                # S40-1.4: Google ч биш, эх ч биш домэйн → алгасна
+                    continue
+        elif link and not host_ok(link, doms):                    # S40-1.3: шууд RSS-ийн холбоос өөр домэйн руу заавал → алгасна
+            continue
         try:
             d = parsedate_to_datetime(it.findtext("pubDate")).astimezone(UB)   # огноо (УБ цаг)
         except Exception:
@@ -148,9 +175,21 @@ def parse_rss(xml, src, dom, via_google=False):
             continue
         desc = clean(it.findtext("description"))[:400]            # товч тайлбар
         nid = hashlib.sha1((dom + "|" + title.lower()).encode()).hexdigest()[:12]   # давхардлыг илрүүлэх ID (гарчгаар)
-        out.append({"id": nid, "title": title, "link": link, "src": src, "dom": dom, "date": d.isoformat(timespec="minutes"),
-                    "areas": areas_of(title + " " + desc), "desc": desc if not via_google else ""})
+        row = {"id": nid, "title": title, "link": link, "src": src, "dom": dom, "date": d.isoformat(timespec="minutes"),
+               "areas": areas_of(title + " " + desc), "desc": desc if not via_google else ""}   # мэдээний мөр
+        gn_mark(row)                                              # S40-1.4: Google-ийн холбоос үлдсэн бол тэмдэглэнэ
+        out.append(row)                                           # хадгална
     return out
+
+
+def gn_mark(n):
+    """S40-1.4: Холбоос нь news.google.com-ийн дамжуулах холбоос бол `gn_link: true` + `link_note` тэмдэглэнэ (эх холбоос feed-д алга)."""
+    if host_ok(n.get("link"), {GN_HOST}):                         # S40-1.4: Google-ийн дамжуулах холбоос
+        n["gn_link"] = True                                       # S40-1.4: сайт/QA-ийн гэрээ: item.gn_link === true
+        n["link_note"] = "Google News-ийн дамжуулах холбоос — эх нийтлэлийн холбоос RSS-д байгаагүй"   # S40-1.4: тайлбар
+    else:                                                         # S40-1.4: эх сайтын холбоос
+        n.pop("gn_link", None); n.pop("link_note", None)          # S40-1.4: хуучин тэмдгийг арилгана
+    return n
 
 
 def rss_items(content):
@@ -220,6 +259,8 @@ def robots_ok(url):
         r = requests.get(f"{p.scheme}://{p.netloc}/robots.txt", headers=UA, timeout=TIMEOUT)   # R40-1: нэг л оролдлого
     except Exception as e:                                        # R40-1: холболтын алдаа
         return False, f"robots.txt {type(e).__name__}"           # R40-1: шалгаж чадаагүй → татахгүй
+    if not host_ok(r.url, {re.sub(r"^www\.", "", p.hostname or "")}):   # S40-1.3: robots.txt өөр домэйн руу шилжүүлсэн → шалгаж чадаагүй гэж үзнэ
+        return False, f"robots.txt өөр домэйн руу шилжүүлсэн ({urlparse(r.url).hostname})"
     if r.status_code in (401, 403):                               # R40-1: robots.txt-ийг хүртэл хаасан → бүгдийг хориглосон гэж үзнэ
         return False, f"robots.txt HTTP {r.status_code}"
     if r.status_code >= 500:                                      # R40-1: серверийн алдаа → түр хориг гэж үзнэ
@@ -228,7 +269,7 @@ def robots_ok(url):
         return True, None
     rp = robotparser.RobotFileParser()                            # R40-1: стандарт сангийн задлагч
     rp.parse(r.text.splitlines())                                 # R40-1: дүрмийг уншина
-    ok = rp.can_fetch(UA["User-Agent"], url)                      # R40-1: манай UA-д зөвшөөрөх эсэх
+    ok = rp.can_fetch(ROBOTS_AGENT, url)                          # S40-1.5: «makro-nom» токеноор (бүтэн UA өгвөл задлагч «mozilla»-г л авдаг)
     return ok, None if ok else "robots.txt хориглосон"            # R40-1: үр дүн
 
 
@@ -245,7 +286,10 @@ def fetch_html_list(src, dom):
         r = requests.get(cfg["url"], headers=UA, timeout=TIMEOUT)  # R40-1: нэг л оролдлого (давталтгүй)
         if not r.ok:                                              # R40-1: HTTP алдаа (403 бот хориг г.м.)
             return None, f"{host} HTML HTTP {r.status_code}"
+        if not host_ok(r.url, allowed_doms(src, dom)):            # S40-1.3: redirect-ийн эцсийн домэйн албан биш → хаяна
+            return None, f"{host} HTML: өөр домэйн руу шилжүүлсэн ({urlparse(r.url).hostname})"
         L, raw = parse_html_list(r.text, src, dom, cfg)           # R40-1: задлана
+        L = [n for n in L if host_ok(n["link"], allowed_doms(src, dom))]   # S40-1.3: нийтлэлийн холбоос албан домэйнд байгааг л үлдээнэ
         if not raw:                                               # R40-1: нийтлэлийн холбоос 0 → загвар өөрчлөгдсөн эсвэл хориг/CAPTCHA хуудас
             return None, f"{host} HTML: нийтлэлийн холбоос олдсонгүй"
         return L, {"via": "html", "ok": True, "err": None, "url": cfg["url"]}   # R40-1: уншигдсан (шүүлтээр 0 үлдсэн ч)
@@ -261,6 +305,8 @@ def fetch_source(src, dom, feeds):
             r = requests.get(feed, headers=UA, timeout=TIMEOUT)   # хүсэлт
             if not r.ok:                                          # HTTP алдаа (403, 404 …)
                 errs.append(f"{urlparse(feed).netloc} HTTP {r.status_code}"); continue
+            if not host_ok(r.url, allowed_doms(src, dom)):        # S40-1.3: redirect-ийн эцсийн домэйн албан биш → хаяна
+                errs.append(f"{urlparse(feed).netloc} өөр домэйн руу шилжүүлсэн ({urlparse(r.url).hostname})"); continue
             n_raw = rss_items(r.content)                          # шүүлтээс өмнөх мөрийн тоо
             if n_raw is None:                                     # RSS биш хариу
                 errs.append(f"{urlparse(feed).netloc} RSS биш хариу"); continue
@@ -276,6 +322,8 @@ def fetch_source(src, dom, feeds):
             r = requests.get(url, headers=UA, timeout=TIMEOUT)    # хүсэлт
             if not r.ok:                                          # HTTP алдаа
                 errs.append(f"Google News {ceid} HTTP {r.status_code}"); continue
+            if not host_ok(r.url, {GN_HOST}):                     # S40-1.3: Google News-ээс өөр домэйн руу шилжүүлсэн (зөвшөөрлийн хуудас г.м.) → хаяна
+                errs.append(f"Google News {ceid} өөр домэйн руу шилжүүлсэн ({urlparse(r.url).hostname})"); continue
             L = parse_rss(r.content, src, dom, via_google=True)   # домэйн шүүлттэй
             if L:                                                 # тухайн домэйны мэдээ олдвол
                 return L, {"via": "google", "ok": True, "err": None, "url": None}
@@ -407,6 +455,7 @@ def recheck(items):
     """R37-4: Хадгалсан мэдээг шинэ шүүлтүүрээр дахин шалгана — албан бус болсныг УСТГАХГҮЙ, `off: true` + `off_why` гэж тэмдэглэнэ (сайт нууж болно)."""
     for n in items:                                               # мэдээ бүрээр
         n["areas"] = areas_of(n.get("title", "") + " " + n.get("desc", ""))   # нөлөөллийн хүрээг шинэ дүрмээр
+        gn_mark(n)                                                # S40-1.4: хадгалсан Google-ийн холбоосыг тэмдэглэнэ (устгахгүй)
         is_media = n.get("media") or n.get("dom") in {d for _, d, _ in MEDIA_SOURCES}   # R41-1: албан бус хэвлэлийн мэдээ эсэх
         if is_media:                                              # R41-1: албан бус хэвлэл — is_official/FILTER шүүлт хамаарахгүй
             media_mark(n)                                         # R41-1: media, kind тэмдгийг баталгаажуулна
@@ -543,6 +592,23 @@ def selftest():
                ("media: албан тоонд ороогүй", source_summary(rows)["sources_delivered"] == 0 and all(r["kept"] == 0 for r in rows)),   # R41-1: албан эхийн тоо өөрчлөгдөхгүй
                ("media_sources мөр", mrow[0]["delivered"] and mrow[0]["n_ok"] == 1 and mrow[0]["name"] == "Bloomberg TV Mongolia"),   # R41-1: тусдаа төлөв
                ("media: хязгаар ≤10", sum(1 for n in cap_items([{**M[0], "id": str(i), "date": f"2026-12-{i % 28 + 1:02d}"} for i in range(15)] if M else []) if n.get("media")) == MEDIA_MAX)]   # R41-1: тусдаа дээд тоо
+    rs = f"""<rss><channel>
+<item><title>Засгийн газрын хуралдаанаар төсвийн тодотголыг хэлэлцэв</title><link>https://www.cabinet.gov.mn/a1</link><pubDate>{dm}</pubDate></item>
+<item><title>Засгийн газрын хуралдаанаар хууль батлах санал гаргав</title><link>https://evil.example.com/cabinet.gov.mn</link><pubDate>{dm}</pubDate></item>
+</channel></rss>""".encode()                                       # S40-1.3: шууд RSS — албан ба өөр домэйны холбоос
+    D = parse_rss(rs, "Засгийн газар", "cabinet.gov.mn")         # S40-1.3: шууд RSS задлана
+    g2 = f"""<rss><channel>
+<item><title>Монголбанк бодлогын хүүг 12 хувьд хэвээр үлдээлээ</title><link>https://news.google.com/rss/articles/y1</link><description>&lt;a href="https://bloombergtv.mn/news/123"&gt;x&lt;/a&gt;</description><pubDate>{dm}</pubDate><source url="https://bloombergtv.mn">Bloomberg TV Mongolia</source></item>
+</channel></rss>""".encode()                                       # S40-1.4: тайлбарт эх холбоос байгаа Google мөр
+    G2 = parse_rss(g2, "Bloomberg TV Mongolia", "bloombergtv.mn", via_google=True)   # S40-1.4: задлана
+    rp_ = robotparser.RobotFileParser()                           # S40-1.5: тусгай токены дүрмийн жишээ
+    rp_.parse(["User-agent: makro-nom", "Disallow: /", "", "User-agent: *", "Allow: /"])   # S40-1.5: манай ботыг л хориглосон robots.txt
+    checks += [("S1.3: өөр домэйны RSS холбоос хасагдана", [n["link"] for n in D] == ["https://www.cabinet.gov.mn/a1"]),   # S40-1.3: зөвхөн албан домэйн
+               ("S1.3: host_ok дэд домэйн/хуурамч", host_ok("https://www.mnb.mn/x", {"mnb.mn"}) and not host_ok("https://mnb.mn.evil.com/", {"mnb.mn"}) and not host_ok("https://evilmnb.mn/", {"mnb.mn"})),   # S40-1.3: домэйны төгсгөлийн шалгалт
+               ("S1.3: HTML домэйн зөвшөөрөгдсөн", host_ok("https://mongolia.gov.mn/news/view/1", allowed_doms("Засгийн газар", "cabinet.gov.mn"))),   # S40-1.3: mongolia.gov.mn
+               ("S1.4: эх холбоос сэргээнэ", bool(G2) and G2[0]["link"] == "https://bloombergtv.mn/news/123" and not G2[0].get("gn_link")),   # S40-1.4: Google-ийн оронд эх
+               ("S1.4: Google холбоос тэмдэглэнэ", bool(M) and M[0].get("gn_link") is True and M[0].get("link_note")),   # S40-1.4: эх холбоос алга → тэмдэг
+               ("S1.5: makro-nom токен", not rp_.can_fetch(ROBOTS_AGENT, "https://x.mn/a") and rp_.can_fetch(UA["User-Agent"], "https://x.mn/a"))]   # S40-1.5: тусгай дүрэм таарна (бүтэн UA таардаггүй)
     bad = [n for n, ok in checks if not ok]                       # R40-1: унасан шалгалтууд
     for n, ok in checks:                                          # R40-1: үр дүн хэвлэнэ
         print("✅" if ok else "❌", n)

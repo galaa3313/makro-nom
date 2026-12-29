@@ -21,6 +21,7 @@
 
 from pathlib import Path                                                     # файлын зам (15b)
 import asyncio                      # олон хуудсыг зэрэг ажиллуулах
+import datetime                     # 82: үйл явдлын огноо (сүүлийн 60 хоног)
 import json                         # тайланг JSON-оор хадгалах
 import os                           # файлын хэмжээ, хавтас
 import re                           # текстээс тоо, үг хайх
@@ -458,6 +459,7 @@ async def worker_prices(browser, tabs, store):
             add("WARN", chk2, "сар ↔ долоо хоногийн үнэ >12% зөрүүтэй, тайлбаргүй: " + " | ".join(warn[:4]))   # WARN
         else:
             add("PASS", chk2, f"шатахууны сар ↔ долоо хоногийн зөрүү: {okn} мөр >12%, бүгд тайлбартай")   # PASS
+        store["ai92cost"] = await page.evaluate("()=>{const e=document.querySelector('#pane-prices #ai92-cost'); return e?e.textContent:null;}")   # 81: өртгийн АИ-92 элементийн текст (алга бол null)
     except Exception as e:
         add("WARN", chk, f"шалгагч алдаа: {type(e).__name__}: {str(e)[:120]}")   # шалгагчийн алдаа → WARN
     finally:
@@ -4953,6 +4955,53 @@ def ex_tnum(t):                                                                #
 EXPREF_RE = re.compile(r"s\.options\]\.find\(o\s*=>\s*/((?:[^/\\]|\\.)+)/(\w*)\.test\(o\.value\)\)")   # 80: анхдагч сонголтын regex (exPick)
 
 
+EXDEF_RE = re.compile(r"const\s+EXDEF\s*=\s*\{(.*?)\};", re.S)                # 80: EXDEF объектын бие
+EXDEF_ITEM_RE = re.compile(r"(\w+)\s*:\s*(?:\w+\s*=>\s*)?\[([^\]]*)\]")        # 80: «нэр: [..]» эсвэл «нэр: d => [..]»
+
+
+def exdef_parse(html):                                                         # 80: EXDEF-ийг Python руу задлагч
+    """index.html-ийн EXDEF → {нэр: [мөр | "@cpi" | None]}; «exCpiBase(d)» → "@cpi", танигдахгүй илэрхийлэл → None (тэр хэмжээсийг regex анхдагчаар үлдээнэ)."""
+    m = EXDEF_RE.search(html or "")                                            # EXDEF хайна
+    if not m:                                                                  # байхгүй (хуучин хуудас)
+        return {}                                                              # хоосон
+    body = re.sub(r"//[^\n]*", "", m.group(1))                                 # «//» тайлбарыг хасна (хаалт андуурахгүй)
+    out = {}                                                                   # үр дүн
+    for nm, arr in EXDEF_ITEM_RE.findall(body):                                # зүйл бүр
+        vals = []                                                              # утгууд
+        for tok in re.findall(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|[^,]+', arr):   # таслалаар (мөрийн доторхыг хадгална)
+            tok = tok.strip()                                                  # зай хасна
+            if not tok:                                                        # хоосон
+                continue                                                       # алгасна
+            if tok[0] in "\"'":                                                # мөр литерал
+                vals.append(tok[1:-1])                                         # утга
+            elif re.fullmatch(r"exCpiBase\(\w+\)", tok):                      # ИНЕГ-ийн шинэ суурь он
+                vals.append("@cpi")                                            # тэмдэг
+            else:                                                              # танигдахгүй (null гэх мэт)
+                vals.append(None)                                              # алгасна
+        out[nm] = vals                                                         # хадгална
+    return out                                                                 # буцаана
+
+
+def ex_cpi_base(d):                                                            # 80: JS exCpiBase-ийн хуулбар
+    """«Overall index» цуваануудаас хамгийн сүүлийн сарын утгатай, тэнцвэл хамгийн шинэ суурь оныг буцаана."""
+    T = d.get("times") or []                                                   # хугацаа
+    L = []                                                                     # [(суурь, сүүлийн сар)]
+    for s in d.get("series") or []:                                            # цуваа бүр
+        k = s.get("k") or []                                                   # түлхүүр
+        if len(k) > 1 and k[1] == "Overall index":                             # ерөнхий индекс
+            last = [T[i] for i, v in enumerate(s.get("v") or []) if v is not None and i < len(T)]   # утгатай сарууд
+            L.append((str(k[0]), str(last[-1]) if last else ""))               # нэмнэ
+    L.sort(key=lambda p: (p[1], p[0]), reverse=True)                           # сүүлийн сар, дараа нь шинэ суурь (буурахаар)
+    return L[0][0] if L else None                                              # эхнийх
+
+
+def exdef_value(spec, d):                                                      # 80: EXDEF-ийн утгыг бодно
+    """EXDEF-ийн задалсан жагсаалт → бодит сонголт (функц бол өгөгдлөөс)."""
+    if not spec:                                                               # EXDEF-д байхгүй
+        return None                                                            # None
+    return [ex_cpi_base(d) if v == "@cpi" else v for v in spec]                # «@cpi»-г бодно
+
+
 def exfresh_check(html=None, today=None):                                      # 80-р шалгалт (html, today — тестэд орлуулна)
     """80. data/explorer/*.json: %-ийн сарын цуваанд ≥12 сар дараалсан 0.0 (null байх ёстой) → WARN; exPick-ийн анхдагч сонголт (regex эсвэл эхний утга) бүхий цуваа өнөөдрөөс 2+ жилийн өмнө дууссан → WARN (R39-8)."""
     chk = "80.exfresh"                                                         # шалгалтын нэр
@@ -4974,9 +5023,10 @@ def exfresh_check(html=None, today=None):                                      #
             pref = re.compile(mp.group(1), re.I if "i" in mp.group(2) else 0)  # хөрвүүлнэ
         except re.error:                                                       # Python-д хөрвөхгүй
             pref = None                                                        # анхдагчийг алгасна
+    exdef = exdef_parse(html)                                                  # EXDEF {нэр: [утга | ("cpi",) | None]} задлана
     td = today or time.localtime()                                             # өнөөдөр
     now = (td.tm_year * 12 + td.tm_mon) if hasattr(td, "tm_year") else int(td)   # өнөөдрийн сарын дугаар
-    zero, stale, nodef, nds = [], [], [], 0                                    # тэг, хуучирсан, анхдагчгүй, файлын тоо
+    zero, stale, nodef, nds = [], [], [], 0                                   # тэг, хуучирсан, анхдагчгүй, файлын тоо
     for ds in idx:                                                             # өгөгдөл бүр
         name = ds.get("name")                                                  # түлхүүр
         try:                                                                   # унших оролдлого
@@ -4999,7 +5049,14 @@ def exfresh_check(html=None, today=None):                                      #
                 zero.append(f"{name}: {len(hit)} цуваа, ж. {hit[0]}")         # нэгтгэнэ
         if pref is None or not d.get("dimValues"):                             # анхдагч тодорхойгүй
             continue                                                           # алгасна
-        k = [next((v for v in dv if pref.search(str(v))), dv[0] if dv else None) for dv in d["dimValues"]]   # exPick-ийн анхдагч сонголт
+        full = [s for s in d.get("series") or [] if any(v is not None for v in s.get("v") or [])]   # exPick: дор хаяж нэг утгатай цуваа
+        used = [{tuple(s.get("k") or [])[i] for s in full if len(s.get("k") or []) > i} for i in range(len(d["dimValues"]))]   # хэмжээс бүрт өгөгдөлтэй утгууд
+        dvs = [[v for v in vals if v in used[i]] or vals for i, vals in enumerate(d["dimValues"])]   # exPick шиг хоосон сонголтыг нууна (бүгд хоосон бол хэвээр)
+        k = [next((v for v in dv if pref.search(str(v))), dv[0] if dv else None) for dv in dvs]   # exPick-ийн regex/эхний утгын анхдагч
+        dfx = exdef_value(exdef.get(name), d)                                  # EXDEF-ийн өгөгдөл тус бүрийн анхдагч
+        for i, v in enumerate(dfx or []):                                      # хэмжээс бүр
+            if i < len(k) and v is not None and v in dvs[i]:                   # сонголт жагсаалтад байвал л (JS-тэй ижил)
+                k[i] = v                                                       # EXDEF-ээр солино
         s = next((s for s in d.get("series") or [] if s.get("k") == k), None)  # тохирох цуваа
         if s is None:                                                          # хослолд цуваа алга → «өгөгдөл алга» гарна
             nodef.append(f"{name} [{' / '.join(map(str, k))[:50]}]"); continue # тэмдэглэнэ
@@ -5018,6 +5075,88 @@ def exfresh_check(html=None, today=None):                                      #
         add("WARN", chk, "index.html-д exPick-ийн анхдагч сонголт (s.options].find(o => /…/.test(o.value))) олдсонгүй — анхдагчийн шинэлгийг шалгасангүй (R39-8)")   # WARN
     if not (zero or stale or nodef) and pref is not None:                      # бүгд зөв
         add("PASS", chk, f"{nds} өгөгдөл: %-ийн цуваанд урт 0.0 дараалал алга, анхдагч цуваа бүгд сүүлийн 2 жилд хүрсэн ({dt:.2f} с) (R39-8)")   # PASS
+
+
+def fuelcost_check(store):                                                     # 81-р шалгалт
+    """81. analysis.json fuel.to_cost_pct ≥ 10 бол «Үнэ» табад #ai92-cost элемент өртгийн АИ-92 үнийг (fuel.cost_vat, «3,908») харуулах ёстой; алга/тоо таарахгүй → WARN."""
+    chk = "81.fuelcost"                                                        # шалгалтын нэр
+    try:                                                                       # унших оролдлого
+        F = json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("fuel") or {}  # analysis.json → fuel
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    pct, cost = F.get("to_cost_pct"), F.get("cost_vat")                        # өртөг хүртэл %, НӨАТ-тэй өртөг
+    if not isinstance(pct, (int, float)) or not isinstance(cost, (int, float)):   # тоо алга
+        add("WARN", chk, "analysis.json fuel.to_cost_pct / fuel.cost_vat алга — шалгасангүй (Өгөгдлийн инженер)"); return   # WARN
+    if pct < 10:                                                               # зөрүү бага
+        add("PASS", chk, f"АИ-92 өртөг хүртэл {pct:+.1f}% (< 10%) — өртгийн тоо заавал биш"); return   # PASS
+    want = f"{round(cost):,}"                                                  # «3,908» хэлбэр
+    if "ai92cost" not in store:                                                # ажилчин цуглуулж чадсангүй
+        add("WARN", chk, "«Үнэ» табыг уншиж чадсангүй — #ai92-cost шалгасангүй"); return   # WARN
+    txt = store.get("ai92cost")                                                # элементийн текст
+    if txt is None:                                                            # элемент алга
+        add("WARN", chk, f"өртөг хүртэл {pct:.1f}% ≥ 10% боловч pane-prices-д #ai92-cost алга — өртгийн АИ-92 {want}₮ харагдах ёстой (UX)"); return   # WARN
+    if want not in re.sub(r"[\u202f\u00a0 ]", ",", txt) and want not in txt:   # тоо байхгүй (зайгаар мянгатыг тусгаарласныг ч зөвшөөрнө)
+        add("WARN", chk, f"#ai92-cost-д {want}₮ алга: «{txt.strip()[:80]}» (fuel.cost_vat = {cost})"); return   # WARN
+    add("PASS", chk, f"өртөг хүртэл {pct:.1f}% → #ai92-cost-д өртгийн АИ-92 {want}₮ харагдаж байна")   # PASS
+
+
+EVT_FUEL_RE = re.compile(r"Евро(?:[-‑]\d)?(?:[-‑\s]*\d?\s*АИ-92)?|АИ-92")    # 82: шатахууны нэр (Евро эхэлж — «Евро АИ-92»-г Евро гэж уншина)
+EVT_PRICE_RE = re.compile(r"(?<![\d,.+−\-])(?:(\d{1,2},\d{3})\s*[–-]\s*)?(\d{1,2},\d{3}|\d{4})\s*₮")   # 82: «2,850₮», «3,540–3,600₮» (өмнө нь +/− байвал өөрчлөлт тул алгасна)
+
+
+def evtprice_check(today=None):                                                # 82-р шалгалт (today — тестэд орлуулна)
+    """82. data/events.json: сүүлийн 60 хоногийн үйл явдлын текстэд Евро/АИ-92-ын ₮ үнэ (⚠-тэй өгүүлбэр биш) ↔ ҮСХ-ны үнэ (тэр долоо хоног эсвэл сүүлийн) 5%-иас их зөрвөл WARN."""
+    chk = "82.evtprice"                                                        # шалгалтын нэр
+    try:                                                                       # унших оролдлого
+        E = json.load(open(os.path.join(DATA_DIR, "events.json"), encoding="utf-8")).get("events") or []   # үйл явдлууд
+        A = json.load(open(ANALYSIS_JSON, encoding="utf-8"))                   # analysis.json
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"events.json/analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    G = {g.get("key"): g for g in A.get("goods") or []}                        # бараа түлхүүрээр
+    F = A.get("fuel") or {}                                                    # шатахууны блок
+    ai = G.get("Gasoline, AI-92") or {}                                        # АИ-92
+    eu = G.get("Euro AI-92") or {}                                             # Евро АИ-92
+    latest = {"ai92": ai.get("week") or ai.get("now") or F.get("now"),         # АИ-92-ын сүүлийн ҮСХ үнэ
+              "euro": eu.get("week") or eu.get("last")}                        # Евро-гийн сүүлийн ҮСХ үнэ
+    hist = {"ai92": sorted(F.get("wk_hist") or [])}                            # АИ-92-ын долоо хоногийн түүх [(огноо, үнэ)]
+    td = today or datetime.date.today()                                        # өнөөдөр
+    lo = td - datetime.timedelta(days=60)                                      # 60 хоногийн өмнө
+    bad, n = [], 0                                                             # зөрсөн, шалгасан тоо
+    for ev in E:                                                               # үйл явдал бүр
+        ds = str(ev.get("date", ""))                                           # огноо
+        try:                                                                   # огноо унших
+            dd = datetime.date.fromisoformat(ds if len(ds) == 10 else ds[:7] + "-01")   # «YYYY-MM» → сарын 1
+        except ValueError:                                                     # уншигдахгүй
+            continue                                                           # алгасна
+        if dd < lo or dd > td:                                                 # 60 хоногоос хуучин / ирээдүй
+            continue                                                           # алгасна
+        body = f"{ev.get('title', '')}. {ev.get('text', '')}"                  # гарчиг + текст
+        for sent in re.split(r"(?<=[.!?])\s+|\n", body):                     # өгүүлбэр бүр («;»-ээр хуваахгүй — ⚠ бүтэн өгүүлбэрт үйлчилнэ)
+            if "⚠" in sent:                                                    # ⚠ — баталгаагүй гэж тэмдэглэсэн
+                continue                                                       # алгасна
+            for pm in EVT_PRICE_RE.finditer(sent):                             # ₮ үнэ бүр
+                fz = [f for f in EVT_FUEL_RE.finditer(sent[:pm.start()])]      # өмнөх шатахууны нэрс
+                if not fz:                                                     # шатахуун нэрлээгүй
+                    continue                                                   # алгасна
+                fu = "euro" if fz[-1].group(0).startswith("Евро") else "ai92"  # хамгийн ойрын нэр
+                hi = int(pm.group(2).replace(",", ""))                         # үнэ (дээд)
+                lo_p = int(pm.group(1).replace(",", "")) if pm.group(1) else hi   # үнэ (доод, хүрээ бол)
+                if not 1000 <= hi <= 10000:                                    # литрийн үнэ биш
+                    continue                                                   # алгасна
+                ref = [latest.get(fu)]                                         # жишиг: сүүлийн ҮСХ үнэ
+                after = [p for d0, p in hist.get(fu, []) if str(d0) >= dd.isoformat()]   # үйл явдлаас хойших долоо хоногийн үнэ
+                if after:                                                      # байвал
+                    ref.append(after[0])                                       # тэр долоо хоногийн үнийг ч зөвшөөрнө
+                ref = [r for r in ref if isinstance(r, (int, float)) and r > 0]   # тоотой жишиг
+                if not ref:                                                    # ҮСХ үнэ алга
+                    continue                                                   # алгасна
+                n += 1                                                         # тоолно
+                if all(hi < r * 0.95 or lo_p > r * 1.05 for r in ref):         # бүх жишгээс 5%-иас их зөрнө
+                    bad.append(f"{ds} «{fz[-1].group(0)} {pm.group(0)}» ↔ ҮСХ {ref[0]:,.0f}₮ ({(hi / ref[0] - 1) * 100:+.1f}%)")   # тэмдэглэнэ
+    if bad:                                                                    # зөрүүтэй
+        add("WARN", chk, f"events.json-ийн шатахууны үнэ ҮСХ-оос >5% зөрнө {len(bad)}: " + "; ".join(bad[:5]) + " — засах эсвэл «⚠»-ээр тэмдэглэх (Өгөгдлийн инженер)")   # WARN
+    else:                                                                      # бүгд таарсан
+        add("PASS", chk, f"сүүлийн 60 хоногийн үйл явдлын Евро/АИ-92 үнэ {n} ширхэг ҮСХ-той ±5%-д таарна")   # PASS
 
 
 def suffix_check(store):                                                       # 74-р шалгалт
@@ -5637,6 +5776,8 @@ async def main():
     loansrc_check(store)                                                     # 78-р шалгалт: 2 эхийн зээлийн дүн зөрвөл Тоймд огноо, ҮСХ тайлбар
     season_check()                                                           # 79-р шалгалт: толийн махны улирал ↔ Зөвлөмж, толийн таб
     exfresh_check()                                                          # 80-р шалгалт: судлагчийн 0.0 дараалал, анхдагч цувааны шинэлэг
+    fuelcost_check(store)                                                    # 81-р шалгалт: өртөг ≥10% бол #ai92-cost-д өртгийн АИ-92 үнэ
+    evtprice_check()                                                         # 82-р шалгалт: events.json-ийн шатахууны ₮ үнэ ↔ ҮСХ (±5%)
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол

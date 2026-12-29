@@ -550,6 +550,8 @@ if BORDER:
                         "fx": round(float(usd[pp]), 2), "lt": LT,                 # P2-8/P2-10: хэрэглэсэн ханш, литр/тонн (template буцааж тооцохгүй)
                         "dom": round(dom), "cpi_k": round(ck, 3), "duty": round(duty), "tax": round(FG_TAX + duty),   # P2-9: сарын зардал, татвар
                         "excise_excl": r["t"] < FG_CUT,                           # P2-9: онцгой татвар байсан ч тооцоонд ороогүй гэсэн тэмдэг
+                        "road": FG_TAX, "customs": round(duty),                   # R40-3: хассан замын татвар ₮/л ба гаалийн татвар ₮/л (хуудсанд харуулах)
+                        "ded": round(dom + FG_TAX + duty),                        # R40-3: нийт хассан дүн = дотоод зардал + замын + гааль ₮/л
                         "gap": round(float(rs[pp]) / 1.1 - cost - dom - FG_TAX - duty)})   # зөрүү = жижиглэн÷1.1 − өртөг − зардал − татвар
         gap[key] = out
     OUT["fuel_gap"] = gap
