@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-30T05:36+08:00",
+"updated": "2026-12-30T06:51+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
@@ -9,7 +9,7 @@
 "via": "rss",
 "err": null,
 "url": "https://www.cabinet.gov.mn/feed",
-"last_ok": "2026-12-30T05:36+08:00",
+"last_ok": "2026-12-30T06:51+08:00",
 "last_item": "2026-12-23T13:59+08:00",
 "skip": "хариунд 10 мөр; хасагдсан: 30 хоногоос хуучин 1",
 "kept": 12,
@@ -35,7 +35,7 @@
 "via": "html",
 "err": null,
 "url": "https://www.mongolbank.mn/mn/",
-"last_ok": "2026-12-30T05:36+08:00",
+"last_ok": "2026-12-30T06:51+08:00",
 "last_item": "2026-12-21T00:00+08:00",
 "skip": null,
 "kept": 5,
@@ -71,7 +71,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": "www.parliament.mn RSS биш хариу; Google News MN:mn: parliament.mn-ийн мэдээ 0 (хариунд 1 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 1); Google News US:en: parliament.mn-ийн мэдээ 0 (хариунд 3 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 3)",
+"err": "www.parliament.mn RSS биш хариу; Google News MN:mn HTTP 429; Google News US:en: parliament.mn-ийн мэдээ 0 (хариунд 3 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 3)",
 "url": null,
 "last_ok": "2026-12-29T16:54+08:00",
 "last_item": null,
@@ -132,18 +132,20 @@
 {
 "n": "МҮОНРТ (олон нийтийн радио, телевиз)",
 "dom": "mnb.mn",
-"count": 0,
+"count": 1,
 "ok": true,
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2026-12-30T05:36+08:00",
-"last_item": null,
-"skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 30",
-"kept": 0,
-"n_ok": 0,
-"delivered": false,
-"run_ids": []
+"last_ok": "2026-12-30T06:51+08:00",
+"last_item": "2026-12-29T21:20+08:00",
+"skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 29",
+"kept": 1,
+"n_ok": 1,
+"delivered": true,
+"run_ids": [
+"ed895ce1ae5d"
+]
 }
 ],
 "areas": [
@@ -234,6 +236,16 @@
 ],
 "note": "Нөлөөллийн хүрээ = гарчиг, тайлбар дахь түлхүүр үгийн автомат ангилал (дүгнэлт, үнэлгээ биш).",
 "items": [
+{
+"id": "ed895ce1ae5d",
+"title": "Ерөнхийлөгчийн нэрэмжит цомын төлөөх барилдаанд Улсын аварга О.Хангай түрүүллээ",
+"link": "https://www.mnb.mn/article/erunkhiilugchiin-neremjit-tsomyn-tuluukh-barildaand-ulsyn-avarga-o-khangai-turuullee-7039",
+"src": "МҮОНРТ (олон нийтийн радио, телевиз)",
+"dom": "mnb.mn",
+"date": "2026-12-29T21:20+08:00",
+"areas": [],
+"desc": "Ерөнхийлөгчийн нэрэмжит цомын төлөөх барилдаанд Улсын аварга О.Хангай түрүүллээ"
+},
 {
 "id": "7d75dd5584bd",
 "title": "АНУ-ын Элчин сайдын яамд иргэддээ сэрэмжлүүлэг гаргажээ",
@@ -486,6 +498,7 @@
 "d7f40987cecd",
 "dea2f3815bd6",
 "eb6a247abe58",
+"ed895ce1ae5d",
 "efe144e0920b",
 "f7253284f32b",
 "f73ad712c626",
@@ -500,10 +513,8 @@
 "Ерөнхийлөгч",
 "МОНЦАМЭ (төрийн мэдээллийн агентлаг)"
 ],
-"sources_delivered": 2,
-"sources_empty": [
-"МҮОНРТ (олон нийтийн радио, телевиз)"
-],
+"sources_delivered": 3,
+"sources_empty": [],
 "sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; n_ok = энэ удаа ирсэн, off биш (албан) мэдээ; delivered = n_ok ≥ 1 («ирүүлсэн»); count = энэ удаа авсан мэдээ (off-той); last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо.",
 "media_sources": [
 {
