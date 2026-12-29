@@ -63,9 +63,10 @@ HTML_LISTS = {
                       "link": r"(?:https?://(?:www\.)?mongolia\.gov\.mn)?/news/view/(\d+)",   # R40-1: нийтлэл /news/view/{id}
                       "date": r"(20\d\d)[-./](\d\d)[-./](\d\d)(?:[ T]+(\d\d):(\d\d))?"},   # R40-1: «2026-12-29 12:33:00» эсвэл «2026.12.29»
     "Монголбанк": {"url": "https://www.mongolbank.mn/mn/",          # R43-1: нүүр хуудасны «Мэдээ, мэдээлэл» (серверээс бэлэн HTML; ангиллын хуудас JS-ээр ачаалдаг — r41_news_sources §1)
-                   "link": r"(?:https?://(?:www\.)?mongolbank\.mn)?/mn/r/(\d+)",   # R43-1: нийтлэл /mn/r/{id} (цэсний баримт бичиг ч ийм холбоостой → огноотойг л авна)
-                   "date": [r"(20\d\d)\s*/\s*([IVX]{1,4})\s*сар\s*/\s*(\d{1,2})",   # R43-1: жагсаалтын «2026 / XII сар / 21» (сар Ром тоогоор)
-                            r"(20\d\d)[-./](\d\d)[-./](\d\d)(?:[ T]+(\d\d):(\d\d))?"]},   # R43-1: «Онцлох мэдээ»-ний «2026-11-20 17:40»
+                   "link": r"(?:(?:https?:)?//(?:www\.)?mongolbank\.mn)?/?mn/r/(\d+)",   # R43-1: нийтлэл /mn/r/{id}; R44-1: «//www…», «https://…», «mn/r/…» (налуу зураасгүй) ч таарна
+                   "date": [r"(20\d\d)\s*(?:он[ыи]?\s*)?[/.\-]?\s*([IVXХІivxхі]{1,4}|\d{1,2})\s*[СсCc][аa][рpР][а-яөүё]*\s*[/.\-]?\s*(\d{1,2})(?!\d)",   # R43-1: «2026 / XII сар / 21»; R44-1: кирилл «ХII», «сарын», «2026 оны 12 сарын 21», налуу зураасгүй ч
+                            r"(20\d\d)[-./](\d{1,2})[-./](\d{1,2})(?!\d)(?:[ T]+(\d\d):(\d\d))?"],   # R43-1: «Онцлох мэдээ»-ний «2026-11-20 17:40»; R44-1: нэг оронтой сар/өдөр ч
+                   "date_kind": ["Ром/сар", "ISO"]},              # R44-1: оношлогоонд хэлбэр тус бүрийн нэр
 }
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12}   # R43-1: Ром тоот сар → 1–12
 ROBOTS_AGENT = "makro-nom"                                        # S40-1.5: robots.txt-ийн «User-agent:» дүрэмд таарах богино токен (бүтэн UA биш)
@@ -220,62 +221,151 @@ def rss_items(content):
     return sum(1 for _ in root.iter("item"))                      # мэдээний мөрийн тоо
 
 
-def parse_html_list(text, src, dom, cfg):
-    """R40-1: HTML мэдээний жагсаалтаас (гарчиг, холбоос, огноо) гаргана → (мэдээ, түүхий холбоосын тоо). Ангигүй, тэсвэртэй: холбоосын regex + ойролцоох огноо."""
-    base = "{0.scheme}://{0.netloc}".format(urlparse(cfg["url"]))   # R40-1: харьцангуй холбоосыг бүтэн болгох үндэс
-    A = list(re.finditer(r"<a\b([^>]*)>(.*?)</a>", text, re.S | re.I))   # R40-1: бүх <a …>…</a>
+HREF = r"""href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))"""     # R44-1: href — давхар, дан хашилттай эсвэл хашилтгүй
+ROMAN_FIX = str.maketrans({"Х": "X", "І": "I", "Ӏ": "I"})       # R44-1: кирилл «Х», «І»-г латин Ром тоо болгоно (харагдах байдал ижил)
+
+
+def _month(v):
+    """R44-1: сар → 1–12: тоо бол хэвээр, Ром тоо (кирилл «ХII» ч) бол хөрвүүлнэ; танихгүй бол 0 (→ ValueError)."""
+    if not v:                                                     # R44-1: сар алга
+        return 0
+    if v.isdigit():                                               # R44-1: «12» гэх мэт тоон сар
+        return int(v)
+    return ROMAN.get(v.upper().translate(ROMAN_FIX), 0)           # R44-1: «XII», «ХII», «xii» → 12
+
+
+def _ink(flat, a, b):
+    """R44-1: хоёр байрлалын хоорондох зайгүй тэмдэгтийн тоо (тагийг аль хэдийн зайгаар сольсон) — «хэр ойр» гэдгийн хэмжүүр."""
+    return len(re.sub(r"\s+", "", flat[max(a, 0):max(b, 0)]))     # R44-1: тэмдэглэгээний урт нөлөөлөхгүй
+
+
+VOID = {"img", "br", "hr", "input", "meta", "link", "source", "wbr", "area", "base", "col", "embed", "track", "param"}   # R44-1: хаагддаггүй таг (гүнд тооцохгүй)
+
+
+def _tree(text, p, q):
+    """R44-1: HTML-ийн модонд p ба q байрлалын хоорондох «алхам» (p-ээс нийтлэг эцэг хүртэл дээш + тэндээс q хүртэл доош).
+    Нэг картын огноо ба холбоос ойр (1–2), өөр картынх хол — огноог аль нийтлэлд оноохыг тэмдэгтийн зайнаас илүү найдвартай шийднэ."""
+    dep, low = 0, 0                                               # R44-1: p-ээс хойших харьцангуй гүн, хамгийн бага гүн
+    for m in re.finditer(r"<(/?)([a-zA-Z][\w-]*)[^>]*?(/?)>", text[p:q]):   # R44-1: p–q хоорондох таг
+        if m.group(2).lower() in VOID or m.group(3):              # R44-1: <img>, <br/> г.м. — гүн өөрчлөгдөхгүй
+            continue
+        dep += -1 if m.group(1) else 1                            # R44-1: хаах таг → дээш, нээх → доош
+        low = min(low, dep)                                       # R44-1: хамгийн дээш гарсан түвшин (нийтлэг эцэг)
+    return -low + (dep - low)                                     # R44-1: дээш алхам + доош алхам
+
+
+def parse_html_list(text, src, dom, cfg, diag=None):
+    """R40-1: HTML мэдээний жагсаалтаас (гарчиг, холбоос, огноо) гаргана → (мэдээ, түүхий холбоосын тоо). Ангигүй, тэсвэртэй: холбоосын regex + ойролцоох огноо.
+    R44-1: diag = {} өгвөл оношлогооны тоо (хэмжээ, холбоос, огнооны тоо, эхний 2 холбоос/огноо, хасагдсан шалтгаан) бөглөнө — хуудасны өөр текст хадгалахгүй."""
+    diag = {} if diag is None else diag                           # R44-1: оношлогоо (өгөөгүй бол дотоод)
+    A = list(re.finditer(r"<a\b([^>]*)>(.*?)</a\s*>", text, re.S | re.I))   # R40-1: бүх <a …>…</a>
     hits = []                                                     # R40-1: (ID, бүтэн холбоос, гарчиг, эхлэл, төгсгөл)
     for a in A:                                                   # R40-1: холбоос бүрээр
-        h = re.search(r"""href\s*=\s*["']([^"']+)["']""", a.group(1), re.I)   # R40-1: href утга
-        m = re.fullmatch(cfg["link"] + r"/?(?:[?#].*)?", h.group(1).strip()) if h else None   # R40-1: нийтлэлийн холбоос мөн эсэх
+        h = re.search(HREF, a.group(1), re.I)                     # R44-1: href утга (хашилтгүйг ч)
+        hv = html.unescape(next(g for g in h.groups() if g is not None)).strip() if h else ""   # R44-1: «&amp;» г.м.-ийг тайлна
+        m = re.fullmatch(cfg["link"] + r"/?(?:[?#].*)?", hv) if hv else None   # R40-1: нийтлэлийн холбоос мөн эсэх
         if not m:                                                 # R40-1: цэс, хуудаслалт г.м. → алгасна
             continue
         ta = re.search(r"""title\s*=\s*["']([^"']+)["']""", a.group(1), re.I)   # R40-1: title аттрибут (бүтэн гарчиг байдаг)
         t = clean(a.group(2)) or (clean(ta.group(1)) if ta else "")   # R40-1: эхлээд холбоосын текст, хоосон бол title
         if ta and len(clean(ta.group(1))) > len(t):              # R40-1: title нь урт (таслагдаагүй) бол түүнийг авна
             t = clean(ta.group(1))
-        hits.append((m.group(1), urljoin(base, h.group(1).strip()), t, a.start(), a.end()))   # R40-1: хадгална
+        full = hv if re.match(r"(?:https?:)?//", hv, re.I) else "/" + hv.lstrip("/")   # R44-1: «mn/r/1» (налуугүй) → «/mn/r/1» (сайтын язгуураас; /mn/mn/ болгохгүй)
+        hits.append((m.group(1), urljoin(cfg["url"], full), t, a.start(), a.end()))   # R44-1: «//www…»-г https болгож, харьцангуйг бүтэн болгоно
     raw = len({x[0] for x in hits})                               # R40-1: шүүлтээс өмнөх нийтлэлийн тоо («уншигдсан» эсэх)
-    by = {}                                                       # R40-1: ID → {link, title, pos, end}
-    for i, (nid, link, t, s, e) in enumerate(hits):               # R40-1: нэг нийтлэлд зураг + гарчиг гэх мэт хэд хэдэн холбоос байдаг
-        b = by.setdefault(nid, {"link": link, "title": "", "end": e})   # R40-1: анхны тохиолдол
+    by = {}                                                       # R40-1: ID → {link, title, start, end}
+    for nid, link, t, s, e in hits:                               # R40-1: нэг нийтлэлд зураг + гарчиг гэх мэт хэд хэдэн холбоос байдаг
+        b = by.setdefault(nid, {"link": link, "title": "", "start": s, "end": e})   # R44-1: анхны холбоосын эхлэлийг ч хадгална
         if len(t) > len(b["title"]):                              # R40-1: хамгийн урт текстийг гарчиг гэж үзнэ
             b["title"] = t
         b["end"] = e                                              # R40-1: энэ нийтлэлийн сүүлчийн холбоосын төгсгөл
-    order = list(by)                                              # R40-1: хуудсан дээрх дараалал
-    flat = re.sub(r"<[^>]*>|&nbsp;", lambda m: " " * len(m.group()), text)   # R43-1: тагийг ижил урттай зайгаар солино → огнооны байрлал эх текстийнхтэй таарна
+    flat = re.sub(r"<[^>]*>|&(?:nbsp|#160|#xa0|ensp|emsp|thinsp);", lambda m: " " * len(m.group()), text, flags=re.I)   # R44-1: таг, зайны entity-г ижил урттай зайгаар солино (байрлал таарна)
     pats = cfg["date"] if isinstance(cfg["date"], list) else [cfg["date"]]   # R43-1: нэг эсвэл хэд хэдэн огнооны хэлбэр
-    D = sorted(((m.start(), m.end(), m.groups()) for p in pats for m in re.finditer(p, flat)), key=lambda x: x[0])   # R43-1: хуудасны бүх огноо (байрлалаар)
-    used = set()                                                  # R43-1: аль нэг нийтлэлд оногдсон огноо (нэг огноог хоёр холбоос — жишээ нь цэс — авахгүй)
-    out = []                                                      # R40-1: үр дүн
-    for k, nid in enumerate(order):                               # R40-1: нийтлэл бүрээр
-        b = by[nid]                                               # R40-1: нийтлэлийн мэдээлэл
-        nxt = next((s for (x, _, _, s, _) in hits if x == (order[k + 1] if k + 1 < len(order) else None)), len(text))   # R40-1: дараагийн нийтлэлийн эхлэл
-        hi = min(nxt, b["end"] + 3000)                            # R40-1: огноо хайх хэсгийн төгсгөл (энэ нийтлэлээс дараагийнх хүртэл)
-        dm = next((x for x in D if x[0] >= b["end"] and x[1] <= hi and x[0] not in used), None)   # R40-1: гарчгийн дараах эхний огноо
-        if not dm:                                                # R40-1: гарчгийн өмнө огноо байдаг загварыг шалгана
-            lo = max([0, b["end"] - 1500] + [e for (x, _, _, _, e) in hits if x != nid and e <= b["end"]])   # R43-1: өмнөх (өөр) нийтлэлийн холбоосоос хойш л хайна
-            prev = [x for x in D if x[0] >= lo and x[1] <= b["end"] and x[0] not in used]   # R40-1: өмнөх хэсгийн огноо
-            dm = prev[-1] if prev else None                       # R40-1: хамгийн ойрын (сүүлчийн) огноо
-        if not dm:                                                # R40-1: огноогүй бол шинэ эсэхийг мэдэхгүй → зохиохгүй, алгасна (цэсний холбоос энд хасагдана)
+    kinds = cfg.get("date_kind") or ["огноо"] * len(pats)        # R44-1: хэлбэр бүрийн нэр (оношлогоонд)
+    D, seen = [], set()                                           # R44-1: хуудасны бүх огноо; давхар таарсан байрлал
+    for p, kd in zip(pats, kinds):                                # R44-1: хэлбэр бүрээр
+        for m in re.finditer(p, flat):                            # R43-1: тухайн хэлбэрийн бүх огноо
+            if m.start() in seen:                                 # R44-1: өөр хэлбэрт аль хэдийн таарсан
+                continue
+            seen.add(m.start())
+            D.append((m.start(), m.end(), m.groups(), kd))        # R44-1: байрлал, бүлгүүд, хэлбэрийн нэр
+            diag[kd] = diag.get(kd, 0) + 1                        # R44-1: хэлбэр тус бүрийн тоо
+    D.sort(key=lambda x: x[0])                                    # R43-1: байрлалаар
+    order = sorted(by, key=lambda k: by[k]["start"])              # R40-1: хуудсан дээрх дараалал
+    # R44-1: нийтлэл бүрийн «өөрийн хэсэг» = өмнөх өөр нийтлэлийн холбоосын төгсгөлөөс дараагийн өөр нийтлэлийн холбоосын эхлэл хүртэл.
+    # Огноог хамгийн ойр (зайгүй тэмдэгтээр) нийтлэлд нь нэг нэгээр ононо → огноо гарчгийн өмнө ч, дараа ч, холбоос дотор ч байсан ажиллана.
+    pairs = []                                                    # R44-1: (зай, нийтлэл, огнооны индекс)
+    for nid in order:                                             # R44-1: нийтлэл бүрээр
+        b = by[nid]
+        lo = max([0, b["start"] - 1500] + [e for (x, _, _, _, e) in hits if x != nid and e <= b["start"]])   # R44-1: өмнөх өөр нийтлэлийн холбоосоос хойш
+        hi = min([len(text), b["end"] + 3000] + [s for (x, _, _, s, _) in hits if x != nid and s >= b["end"]])   # R44-1: дараагийн өөр нийтлэлийн холбоос хүртэл
+        b["lo"], b["hi"] = lo, hi                                 # R44-1: гарчиг хайхад ч ашиглана
+        for j, (ds, de, _, _) in enumerate(D):                    # R44-1: энэ хэсэгт орсон огноо
+            if ds < lo or de > hi:
+                continue
+            if b["start"] <= ds and de <= b["end"]:               # R44-1: огноо нийтлэлийн холбоос дотор
+                dist = (0, 0)
+            elif ds >= b["end"]:                                  # R44-1: огноо холбоосын дараа — модны алхам, дараа нь тэмдэгтийн зай
+                dist = (_tree(text, b["end"], ds), _ink(flat, b["end"], ds))
+            else:                                                 # R44-1: огноо холбоосын өмнө
+                dist = (_tree(text, de, b["start"]), _ink(flat, de, b["start"]))
+            pairs.append((dist, b["start"], nid, j))
+    got, used = {}, set()                                         # R44-1: нийтлэл → огноо; оногдсон огноо (нэг огноог хоёр нийтлэл авахгүй)
+    for dist, _, nid, j in sorted(pairs):                         # R44-1: хамгийн ойроос нь
+        if nid in got or j in used:
             continue
-        used.add(dm[0])                                           # R43-1: огноог энэ нийтлэлд оноов
+        got[nid] = D[j]; used.add(j)
+    H = [(m.start(), m.end(), clean(m.group(1))) for m in re.finditer(r"<h[1-6]\b[^>]*>(.*?)</h[1-6]\s*>", text, re.S | re.I)]   # R44-1: гарчгийн таг (холбоосын текст «Дэлгэрэнгүй» байвал)
+    diag.update({"html_bytes": len(text.encode("utf-8", "ignore")),   # R44-1: хуудасны хэмжээ
+                 "link_in_text": len(re.findall(cfg["link"], text)),   # R44-1: текстэд (JS/JSON дотор ч) холбоосын хэв таарсан тоо
+                 "link_a": len(hits), "link_ids": raw,            # R44-1: <a href>-д таарсан ба ялгаатай ID
+                 "dated": len(got),                               # R44-1: огноо оногдсон нийтлэл
+                 "first_links": [urlparse(by[k]["link"]).path for k in order[:2]],   # R44-1: эхний 2 холбоосын зам
+                 "first_dates": [re.sub(r"\s+", " ", flat[d[0]:d[1]]).strip()[:40] for d in D[:2]],   # R44-1: эхний 2 огнооны мөр
+                 "year_hits": len(re.findall(r"(?<!\d)20[2-3]\d(?!\d)", flat)),   # R44-1: «20xx» он хэдэн удаа (огноо хэлбэр таараагүй эсэхийг мэдэх)
+                 "sar_hits": len(re.findall(r"[СсCc][аa][рp](?![а-яөүёa-z])|[СсCc][аa][рp]ын", flat))})   # R44-1: «сар/сарын» хэдэн удаа
+    why = diag.setdefault("drop", {})                             # R44-1: хасагдсан шалтгаан → тоо
+    drop = lambda k: why.__setitem__(k, why.get(k, 0) + 1)        # R44-1: нэгээр нэмнэ
+    out = []                                                      # R40-1: үр дүн
+    for nid in order:                                             # R40-1: нийтлэл бүрээр
+        b, dm = by[nid], got.get(nid)                             # R40-1: нийтлэлийн мэдээлэл, оногдсон огноо
+        if not dm:                                                # R40-1: огноогүй бол шинэ эсэхийг мэдэхгүй → зохиохгүй, алгасна (цэсний холбоос энд хасагдана)
+            drop("огноогүй"); continue
         try:
             g = list(dm[2][:5]) + [None] * (5 - len(dm[2][:5]))   # R43-1: он, сар, өдөр, цаг, минут (байхгүйг None)
-            mo = ROMAN.get(g[1].upper()) if g[1] and not g[1].isdigit() else g[1]   # R43-1: «XII» → 12 (тоон сарыг хэвээр)
-            y, mo, d, hh, mi = (int(v) if v else 0 for v in [g[0], mo, g[2], g[3], g[4]])   # R40-1: он, сар, өдөр, цаг, минут
-            dt = datetime(y, mo, d, hh, mi, tzinfo=UB)            # R40-1: сайтын цагийг УБ цаг гэж үзнэ
+            y, d, hh, mi = (int(v) if v else 0 for v in [g[0], g[2], g[3], g[4]])   # R40-1: он, өдөр, цаг, минут
+            dt = datetime(y, _month(g[1]), d, hh, mi, tzinfo=UB)  # R44-1: сар — тоо эсвэл Ром (кирилл ч); сайтын цагийг УБ цаг гэж үзнэ
         except (ValueError, TypeError):                           # R40-1: буруу огноо (танихгүй Ром тоо → 0 сар → ValueError)
-            continue
+            drop("буруу огноо"); continue
         t = b["title"]                                            # R40-1: гарчиг
-        if dt < NOW - timedelta(days=30) or dt > NOW + timedelta(days=2) or not good_title(t):   # R40-1: хуучин, ирээдүйн, мэдээ биш гарчгийг алгасна
-            continue
+        if not good_title(t):                                     # R44-1: холбоосын текст гарчиг биш («Дэлгэрэнгүй» г.м.) → өөрийн хэсгийн хамгийн ойр <h*>
+            cand = [(abs(hs - b["start"]), ht) for hs, he, ht in H if hs >= b["lo"] and he <= b["hi"] and good_title(ht)]   # R44-1: зөвхөн энэ нийтлэлийн хэсэгт
+            t = min(cand)[1] if cand else t                       # R44-1: олдвол түүнийг
+        if dt < NOW - timedelta(days=30):                         # R40-1: хуучин
+            drop("30 хоногоос хуучин"); continue
+        if dt > NOW + timedelta(days=2):                          # R40-1: ирээдүйн огноо (буруу таарсан)
+            drop("ирээдүйн огноо"); continue
+        if not good_title(t):                                     # R40-1: мэдээ биш гарчиг
+            drop("гарчиг биш"); continue
         if dom in FILTER and not is_official(t):                  # R40-1: шүүлттэй эх бол төрийн байгууллагын тухай эсэх
-            continue
+            drop("төрийн байгууллагын тухай биш"); continue
         hid = hashlib.sha1((dom + "|" + t.lower()).encode()).hexdigest()[:12]   # R40-1: RSS-тэй ижил ID (гарчгаар давхардлыг илрүүлнэ)
         out.append({"id": hid, "title": t, "link": b["link"], "src": src, "dom": dom, "date": dt.isoformat(timespec="minutes"),
                     "areas": areas_of(t), "desc": ""})            # R40-1: RSS-ийн мөртэй ижил бүтэц
     return out, raw
+
+
+def html_note(dg):
+    """R44-1: HTML жагсаалт 0 мэдээ өгөхөд news.json-ийн `skip`-д үлдээх товч оношлогоо (тоо + эхний 2 холбоос/огноо; хуудасны өөр текстгүй)."""
+    kinds = ", ".join(f"{k} {v}" for k, v in dg.items() if isinstance(v, int) and k not in
+                      ("html_bytes", "link_in_text", "link_a", "link_ids", "dated", "year_hits", "sar_hits")) or "0"   # R44-1: хэлбэр тус бүрийн огноо
+    s = (f"HTML {dg.get('html_bytes', 0)} байт; холбоос: текстэд {dg.get('link_in_text', 0)}, <a>-д {dg.get('link_a', 0)} "
+         f"(ялгаатай {dg.get('link_ids', 0)}); огноо: {kinds}; огноотой холбоос {dg.get('dated', 0)}; "
+         f"«20xx» {dg.get('year_hits', 0)}, «сар» {dg.get('sar_hits', 0)}")   # R44-1: үндсэн тоо
+    if dg.get("drop"):                                            # R44-1: хасагдсан шалтгаан
+        s += "; хасагдсан: " + ", ".join(f"{k} {v}" for k, v in sorted(dg["drop"].items(), key=lambda x: -x[1]))
+    s += f"; эхний холбоос: {', '.join(dg.get('first_links') or []) or '—'}; эхний огноо: {', '.join('«' + x + '»' for x in dg.get('first_dates') or []) or '—'}"   # R44-1: эхний 2
+    return s[:480]                                                # R44-1: news.json-д хэт урт биш
 
 
 def robots_ok(url):
@@ -314,11 +404,16 @@ def fetch_html_list(src, dom):
             return None, f"{host} HTML HTTP {r.status_code}"
         if not host_ok(r.url, allowed_doms(src, dom)):            # S40-1.3: redirect-ийн эцсийн домэйн албан биш → хаяна
             return None, f"{host} HTML: өөр домэйн руу шилжүүлсэн ({urlparse(r.url).hostname})"
-        L, raw = parse_html_list(r.text, src, dom, cfg)           # R40-1: задлана
+        dg = {}                                                   # R44-1: оношлогоо
+        L, raw = parse_html_list(r.text, src, dom, cfg, diag=dg)  # R40-1: задлана
+        n0 = len(L)                                               # R44-1: домэйн шүүлтээс өмнөх тоо
         L = [n for n in L if host_ok(n["link"], allowed_doms(src, dom))]   # S40-1.3: нийтлэлийн холбоос албан домэйнд байгааг л үлдээнэ
+        if n0 > len(L):                                           # R44-1: өөр домэйны холбоос хасагдсан бол оношлогоонд
+            dg.setdefault("drop", {})["холбоос өөр домэйн"] = n0 - len(L)
         if not raw:                                               # R40-1: нийтлэлийн холбоос 0 → загвар өөрчлөгдсөн эсвэл хориг/CAPTCHA хуудас
-            return None, f"{host} HTML: нийтлэлийн холбоос олдсонгүй"
-        return L, {"via": "html", "ok": True, "err": None, "url": cfg["url"]}   # R40-1: уншигдсан (шүүлтээр 0 үлдсэн ч)
+            return None, f"{host} HTML: нийтлэлийн холбоос олдсонгүй ({html_note(dg)})"   # R44-1: хэмжээ, огнооны тоо ч
+        return L, {"via": "html", "ok": True, "err": None, "url": cfg["url"],
+                   "skip": None if L else html_note(dg)}          # R44-1: уншигдсан ч 0 мэдээ → шалтгааныг news.json-ийн skip-д
     except Exception as e:                                        # R40-1: ямар ч алдаа ажиллагааг зогсоохгүй
         return None, f"{host} HTML {type(e).__name__}"
 
@@ -667,6 +762,26 @@ def selftest():
                ("R43-1: ROMAN I–XII", [ROMAN[RM[i]] for i in range(1, 13)] == list(range(1, 13)) and "XIII" not in ROMAN),   # R43-1: хөрвүүлэлт
                ("R43-1: МБ домэйн зөвшөөрөгдсөн", all(host_ok(n["link"], allowed_doms("Монголбанк", "mongolbank.mn")) for n in B) and bool(B)),   # S40-1.3: www.mongolbank.mn
                ("R43-1: МБ RSS хассан", dict((s, f) for s, _, f in SOURCES)["Монголбанк"] == [])]   # R43-1: эвдэрхий /mn/rss оролдохгүй
+    q1, q2 = (NOW - timedelta(days=2)), (NOW - timedelta(days=5))   # R44-1: тэсвэрийн жишээний огноо
+    kx = lambda x: f"{x.year}&nbsp;/&nbsp;{RM[x.month].replace('X', 'Х')}\u00a0сарын / {x.day}"   # R44-1: кирилл «Х», &nbsp;, U+00A0, «сарын»
+    mb2 = f"""<nav><a href=/mn/r/2940>Мөнгөний бодлогын баримт бичиг үндсэн чиглэл</a></nav>
+<div class="card"><div class="date">{kx(q1)}</div><h3>Монголбанк гадаад валютын дуудлага худалдаа зохион байгууллаа</h3><a href="//www.mongolbank.mn/mn/r/13630">Дэлгэрэнгүй</a></div>
+<div class="card"><div class="date">{q2.year} оны {q2.month} сарын {q2.day}</div><a href='mn/r/13629?lang=mn'>Монголбанкны Ерөнхийлөгч мэдэгдэл хийлээ</a></div>
+<div class="card"><a href="/mn/r/13628"><b>Банкны салбарын санхүүгийн үзүүлэлт нийтлэгдлээ</b><i>{q2.year}-{q2.month}-{q2.day}</i></a></div>"""   # R44-1: огноо гарчгийн өмнө, «Дэлгэрэнгүй» холбоос + <h3>, хашилтгүй/«//»/налуугүй холбоос, огноо холбоос дотор
+    G = {}                                                        # R44-1: оношлогоо
+    B2, b2raw = parse_html_list(mb2, "Монголбанк", "mongolbank.mn", HTML_LISTS["Монголбанк"], diag=G)   # R44-1: задлана
+    g2_ = {n["link"]: n for n in B2}                              # R44-1: холбоосоор
+    Z = {}                                                        # R44-1: 0 мэдээтэй хуудасны оношлогоо
+    parse_html_list('<a href="/mn/r/2940">Мөнгөний бодлогын баримт бичиг үндсэн чиглэл</a><p>2026 оны жил</p>', "Монголбанк", "mongolbank.mn", HTML_LISTS["Монголбанк"], diag=Z)   # R44-1: цэс л, огноогүй
+    zn = html_note(Z)                                             # R44-1: skip-ийн мөр
+    checks += [("R44-1: МБ тэсвэр — 3 мэдээ", sorted(g2_) == ["https://www.mongolbank.mn/mn/r/13628", "https://www.mongolbank.mn/mn/r/13629?lang=mn", "https://www.mongolbank.mn/mn/r/13630"]),   # R44-1: бүгд таарна
+               ("R44-1: кирилл «ХII», &nbsp;, «сарын»", g2_.get("https://www.mongolbank.mn/mn/r/13630", {}).get("date", "")[:10] == q1.strftime("%Y-%m-%d")),   # R44-1: огноо гарчгийн өмнө
+               ("R44-1: «Дэлгэрэнгүй» → <h3> гарчиг", g2_.get("https://www.mongolbank.mn/mn/r/13630", {}).get("title") == "Монголбанк гадаад валютын дуудлага худалдаа зохион байгууллаа"),   # R44-1: гарчгийн таг
+               ("R44-1: «2026 оны 12 сарын 21»", g2_.get("https://www.mongolbank.mn/mn/r/13629?lang=mn", {}).get("date", "")[:10] == q2.strftime("%Y-%m-%d")),   # R44-1: тоон сар
+               ("R44-1: огноо холбоос дотор", g2_.get("https://www.mongolbank.mn/mn/r/13628", {}).get("date", "")[:10] == q2.strftime("%Y-%m-%d")),   # R44-1: <a> дотор
+               ("R44-1: оношлогооны тоо", G.get("link_ids") == 4 and G.get("dated") == 3 and G.get("Ром/сар") == 2 and G.get("ISO") == 1 and G.get("first_links") == ["/mn/r/2940", "/mn/r/13630"]),   # R44-1: diag
+               ("R44-1: 0 мэдээ → skip тайлбар", zn.startswith("HTML ") and "<a>-д 1 (ялгаатай 1)" in zn and "огноотой холбоос 0" in zn and "огноогүй 1" in zn and "эхний холбоос: /mn/r/2940" in zn and "эхний огноо: —" in zn),   # R44-1: оношлогоо
+               ("R44-1: _month", _month("ХII") == 12 and _month("xi") == 11 and _month("7") == 7 and _month("XIII") == 0)]   # R44-1: сар хөрвүүлэлт
     bad = [n for n, ok in checks if not ok]                       # R40-1: унасан шалгалтууд
     for n, ok in checks:                                          # R40-1: үр дүн хэвлэнэ
         print("✅" if ok else "❌", n)
