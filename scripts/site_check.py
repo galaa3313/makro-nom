@@ -3582,6 +3582,97 @@ def subsidy_check(store):                                                      #
         add("WARN", chk, f"Татаас {yr}: ангиллын мөрүүдэд «Нийгмийн даатгал» алга ({', '.join((r.get('n') or '')[:20] for r in d['rows'][:6])}…) — НДС-д өгсөн татаас нийтэд орсон бол тусад нь харуулах")   # WARN
 
 
+SN_ROW_JS = r"""(rx)=>{const P=document.getElementById('pane-bx');if(!P)return null;   // 75: Зарлагын хүснэгтээс мөр олно
+  const re=new RegExp(rx);                                                     // мөрийн нэрийн хэв
+  const th=[...P.querySelectorAll('table thead th')].map(h=>h.innerText.trim());   // толгой (онууд)
+  const tr=[...P.querySelectorAll('tr[data-i]')].find(r=>re.test(r.cells[0]?.innerText||''));   // тохирох мөр
+  if(!tr) return {names:[...P.querySelectorAll('tr[data-i]')].map(r=>(r.cells[0]?.innerText||'').trim())};   // олдсонгүй → нэрсийг буцаана
+  const attrs=[tr,...tr.querySelectorAll('*')].map(e=>[e.title,e.getAttribute('aria-label'),e.dataset?.tip].filter(Boolean).join(' ')).join(' ');   // popup/title текст
+  const card=tr.closest('.card');                                              // хүснэгтийн карт
+  const notes=card?[...card.querySelectorAll('.fnote,.sub,.box,.bx-note')].map(e=>e.innerText).join('\n'):'';   // картын тайлбарууд
+  const nx=tr.nextElementSibling&&!tr.nextElementSibling.dataset.i?tr.nextElementSibling.innerText:'';   // мөрийн доорх тайлбар мөр (байвал)
+  return {th, cells:[...tr.cells].map(c=>c.innerText.trim()), attrs, notes, next:nx}}"""   # мөрийн нүд + ойрын тайлбар
+SN_KPI_JS = r"""()=>{const P=document.getElementById('pane-bx');if(!P)return null;   // 75: Татаас харагдацын «Төрийн өмчит» KPI
+  const k=[...P.querySelectorAll('#bx-kpi .kpi')].find(x=>/Төрийн өмчит/.test(x.querySelector('.k')?.innerText||''));   // KPI
+  const t=[...P.querySelectorAll('#bx-kpi .kpi')].find(x=>/Улсын төсвийн татаас/.test(x.querySelector('.k')?.innerText||''));   // гарчиг (он)
+  return {v:k?.querySelector('.v')?.innerText||null, s:k?.querySelector('.s')?.innerText||'', head:t?.querySelector('.k')?.innerText||'',
+    attrs:k?[k,...k.querySelectorAll('*')].map(e=>[e.title,e.getAttribute('aria-label'),e.dataset?.tip].filter(Boolean).join(' ')).join(' '):'', ksrc:P.querySelector('#bx-ksrc')?.innerText||''}}"""   # утга, доорх мөр, эх
+
+
+async def worker_subsnote(browser, tabs, store):                               # 75: Төсвийн өгөгдөл — Зарлага ↔ Татаас «Төрийн өмчит»
+    """75. «📊 Төсвийн өгөгдөл»: Зарлага → Урсгал зарлага → Татаас, шилжүүлэг хүртэл задалж «Төрийн өмчит компанид олгох татаас» мөрийг, дараа нь «💸 Татаас»-ын «Төрийн өмчит байгууллагад» KPI-г store['snote']-д хадгална."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    out = {}                                                                   # үр дүн
+    try:
+        g = next((g for q, g in tabs if q == "bx"), None)                      # bx табын бүлэг
+        if not await goto_tab(page, "bx", g):                                  # таб нээгдсэнгүй
+            store["snote_err"] = "pane-bx нээгдсэнгүй"; return                 # дараа нь WARN
+        await page.wait_for_selector("#pane-bx tr[data-i]", timeout=8000)      # Зарлагын хүснэгт зурагдахыг хүлээнэ
+        for rx in ("^Урсгал зарлага", "^Татаас"):                              # 2 түвшин задална
+            r = await asyncio.wait_for(page.evaluate(SN_ROW_JS, rx), 5)        # мөрийг олно
+            if not r or "cells" not in r:                                      # олдсонгүй
+                store["snote_err"] = f"Зарлагад «{rx[1:]}» мөр алга ({', '.join((r or {}).get('names', [])[:5])})"; return   # WARN
+            await page.locator("#pane-bx tr[data-i]").filter(has_text=re.compile(rx)).first.click()   # мөр дээр дарж задална
+            await page.wait_for_timeout(400)                                   # дахин зурагдахыг хүлээнэ
+        out["exp"] = await asyncio.wait_for(page.evaluate(SN_ROW_JS, "Төрийн өмчит"), 5)   # «Төрийн өмчит компанид олгох татаас» мөр
+        await page.click('#pane-bx [data-view="sub"]')                         # «💸 Татаас» харагдац
+        await page.wait_for_selector("#pane-bx #bx-kpi .kpi", timeout=8000)    # KPI зурагдахыг хүлээнэ
+        await page.wait_for_timeout(300)                                       # бүрэн зурагдахыг хүлээнэ
+        out["sub"] = await asyncio.wait_for(page.evaluate(SN_KPI_JS), 5)       # KPI
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["snote_err"] = f"{type(e).__name__}: {str(e)[:100]}"             # алдааг хадгална
+    finally:                                                                   # үргэлж
+        store["snote"] = out                                                   # олдсоныг хадгална
+        await ctx.close()                                                      # context хаана
+
+
+async def worker_sub_seq(browser, tabs, store):                                # 55 + 75: нэг ажилчинд дараалан
+    """55 ба 75-ын ажилчдыг дараалан ажиллуулна (2 CPU-д зэрэг хуудас нэмбэл бусад ажилчны goto хугацаа хэтэрдэг)."""
+    await worker_subsidy(browser, tabs, store)                                 # 55: Татаас
+    await worker_subsnote(browser, tabs, store)                                # 75: Зарлага ↔ Татаас
+
+
+SN_NOTE_RE = re.compile(r"Нийгмийн даатгалын сан|нэгдсэн төсөв|НДС", re.I)     # 75: тайлбарын түлхүүр үг (НДС = Нийгмийн даатгалын сан; «Нэгдсэн төсвийн …» эх сурвалжийн мөрийг тооцохгүй)
+
+
+def sn_val(txt):                                                               # 75: «1.53 их наяд ₮» / «799.6» → тэрбум ₮
+    """Харагдах текстээс тэрбум ₮-өөр утга (их наяд → ×1000); алга бол None."""
+    m = re.search(r"(-?[\d,]+(?:\.\d+)?)", (txt or "").replace("−", "-"))      # эхний тоо
+    if not m:                                                                  # тоо алга
+        return None                                                            # None
+    v = float(m.group(1).replace(",", ""))                                     # тоо
+    return v * 1000 if "их наяд" in txt else v                                 # их наяд → тэрбум
+
+
+def subsnote_check(store):                                                     # 75-р шалгалт
+    """75. 📊 Төсвийн өгөгдөл: Зарлага (нэгдсэн) «Төрийн өмчит компанид олгох татаас» ба 💸 Татаас «Төрийн өмчит байгууллагад» гол оны дүн 10%-иас их зөрвөл Зарлагын мөрийн ойролцоо (мөр, title, доорх мөр, картын тайлбар) «Нийгмийн даатгалын сан» / «нэгдсэн төсөв» тайлбар байх; алга бол WARN (R37-2)."""
+    chk = "75.subsnote"                                                        # шалгалтын нэр
+    D = store.get("snote") or {}                                               # ажилчны үр дүн
+    E_, Sb = D.get("exp") or {}, D.get("sub") or {}                            # Зарлагын мөр, Татаасын KPI
+    if store.get("snote_err") or not E_.get("cells") or not Sb.get("v"):       # уншиж чадсангүй
+        add("WARN", chk, f"Зарлага/Татаасын «Төрийн өмчит» дүнг уншиж чадсангүй: {store.get('snote_err') or ('KPI ' + str(Sb.get('v')) + ', мөр ' + str(bool(E_.get('cells'))))}"); return   # WARN
+    yr = (re.search(r"(20\d\d)", Sb.get("head") or "") or [None, None])[1]     # Татаасын KPI-ийн он
+    th = E_.get("th") or []                                                    # Зарлагын толгой
+    col = next((i for i, h in enumerate(th) if yr and h.strip() == yr), None)  # тэр оны багана
+    if col is None or col >= len(E_["cells"]):                                 # он олдсонгүй
+        add("WARN", chk, f"Зарлагын хүснэгтэд {yr} оны багана алга (толгой: {', '.join(th[:10])})"); return   # WARN
+    ve, vs = sn_val(E_["cells"][col]), sn_val(Sb["v"])                         # Зарлага (нэгдсэн), Татаас (улсын)
+    if ve is None or vs is None:                                               # тоо уншигдсангүй
+        add("WARN", chk, f"«Төрийн өмчит» тоо уншигдсангүй: Зарлага «{E_['cells'][col]}», Татаас «{Sb['v']}»"); return   # WARN
+    gap = abs(vs - ve) / (abs(ve) or 1)                                        # Зарлагын (нэгдсэн) дүнгээс харьцангуй зөрүү
+    nm = E_["cells"][0]                                                        # мөрийн нэр
+    desc = f"{yr}: Зарлага «{nm}» {ve:,.1f} ↔ 💸 Татаас «Төрийн өмчит байгууллагад» {Sb['v']} ({vs:,.0f}), зөрүү {100 * gap:.0f}%"   # тайлбар
+    if gap <= 0.10:                                                            # 10%-д багтана
+        add("PASS", chk, f"{desc} ≤ 10% — тайлбар шаардлагагүй"); return      # PASS
+    near_e = " ".join([" ".join(E_["cells"][1:]), E_.get("attrs") or "", E_.get("next") or "", "\n".join(l for l in (E_.get("notes") or "").split("\n") if re.search(r"өмчит|татаас|Татаас", l))])   # Зарлагын мөрийн ойрын текст (картын тайлбараас зөвхөн татаасын мөр)
+    near_s = " ".join([Sb.get("s") or "", Sb.get("attrs") or ""])              # Татаасын KPI-ийн доорх мөр
+    ok_e, ok_s = bool(SN_NOTE_RE.search(near_e)), bool(SN_NOTE_RE.search(near_s) or re.search(r"Зарлага|нэгдсэн", near_s))   # тайлбар бий эсэх
+    if ok_e:                                                                   # Зарлагын талд тайлбартай
+        add("PASS", chk, f"{desc} > 10% — Зарлагын мөрийн хажууд тайлбар бий" + ("" if ok_s else " (⚠ Татаасын KPI-д нэгдсэн төсвийн дүн дурдаагүй)"))   # PASS
+    else:                                                                      # тайлбаргүй
+        add("WARN", chk, f"{desc} > 10% боловч Зарлагын мөрийн хажууд «Нийгмийн даатгалын сан» / «нэгдсэн төсөв» тайлбар алга" + ("" if ok_s else "; Татаасын KPI-д ч алга") + " — budget_explorer.js мөрийн тэмдэглэл / KPI доор 1 мөр (UX дизайнер, R37-2)")   # WARN
+
+
 PB_JS = r"""()=>{const B=document.getElementById('pb-bars');if(!B)return null;   // Магадлалын баганууд
   const C=B.cloneNode(true);C.querySelectorAll('.pb-d').forEach(e=>e.remove());   // «өнөөдрөөс +2.0%» зөрүүг хасна (магадлал биш)
   const rows=[...C.querySelectorAll('.pbar')].map(r=>({thr:(r.querySelector('span')?.textContent||'').trim(), p:(r.querySelector(':scope>b')?.textContent||'').trim()}));   // босго + магадлал
@@ -4358,40 +4449,73 @@ def news_check():                                                              #
         add("PASS", chk, " · ".join(ok))                                       # нэг мөр PASS
 
 
-def loanser_check():                                                           # 73-р шалгалт
-    """73. analysis.json зээлийн хүүгийн карт (Магадлал «💰 Хадгаламж, зээлийн хүү»): картад харагдах ₮ зээл, валютын зээл, 2 жилийн дундаж зөрүү нэг сар, нэг цувааных эсэх — өөр бол WARN; сар/цувааны талбар алга бол WARN (R37-3)."""
+LS_CARD_RE = {                                                                 # 73: Магадлал табын зээлийн хүүгийн карт (шошго → утга, доорх мөр)
+    "₮ зээл": re.compile(r"Төгрөгийн зээлийн дундаж хүү\s*\n\s*([\d.,]+)\s?%\s*\n([^\n]*)"),   # «Төгрөгийн зээлийн дундаж хүү / 17.3% / 2026 оны 11-р сар · …»
+    "валютын зээл": re.compile(r"Валютын \(долларын\) зээлийн хүү\s*\n\s*([\d.,]+)\s?%\s*\n([^\n]*)"),   # «Валютын (долларын) зээлийн хүү / 10.0% / 2026 оны 11-р сар»
+    "2 жилийн дундаж зөрүү": re.compile(r"2 жилийн дундаж\s*\+?([\d.,]+)\s?пп([^\n]{0,80})"),   # «2 жилийн дундаж +5.1 пп»
+}
+
+
+def ls_month(per):                                                             # 73: «2026-11» → «2026 оны 11-р сар» (template-ийн mnName-тэй ижил)
+    """«YYYY-MM» сарыг хуудсанд бичигддэг хэлбэрт хувиргана (алга бол None)."""
+    m = re.match(r"^(\d{4})-(\d{2})", str(per or ""))                         # он, сар
+    return f"{m.group(1)} оны {int(m.group(2))}-р сар" if m else None          # «2026 оны 11-р сар»
+
+
+def loanser_check(store, A=None):                                              # 73-р шалгалт (A — тестэд analysis.json-ийг орлуулна)
+    """73. Магадлал «💰 Хадгаламж, зээлийн хүү» карт: ₮ зээл, валютын зээл, 2 жилийн дундаж зөрүү analysis.json `loan_rates` (series, mnt_period, fx_period, spread_to)-ийн НЭГ цуваа, нэг сарынх эсэх (өгөгдөл зөрвөл WARN), хуудсанд харагдах тоо тэр талбартай таарах (зөрвөл FAIL), ₮/валютын картад сар шошголсон эсэх (алга бол WARN) (R37-3)."""
     chk = "73.loanser"                                                         # шалгалтын нэр
-    A, err = r36_load()                                                        # analysis.json
-    if A is None:                                                              # уншиж чадсангүй
-        add("WARN", chk, f"analysis.json уншсангүй: {err}"); return            # WARN
-    L = A.get("loan_rates") or {}                                              # ҮСХ-ны зээлийн хүү (mnt, fx, spread)
-    R = (A.get("finance") or {}).get("loan_rate") or {}                        # Монголбанкны шинэ зээлийн хүү
-    if not L and not R:                                                        # хоёулаа алга
-        add("WARN", chk, "analysis.json loan_rates / finance.loan_rate алга — шалгаж чадсангүй"); return   # WARN
-    rows = []                                                                  # (нэр, утга, сар, цуваа)
-    if R.get("mnt_new") is not None:                                           # template: mnt_new-ийг түрүүлж харуулна
-        rows.append(("₮ зээл", R["mnt_new"], R.get("period"), R.get("series") or "finance.loan_rate (Монголбанк, шинэ зээл)"))   # ₮ зээлийн хүү
-    elif L.get("mnt") is not None:                                             # Монголбанкных алга бол ҮСХ
-        rows.append(("₮ зээл", L["mnt"], L.get("mnt_period"), L.get("series") or L.get("mnt_series") or "loan_rates (ҮСХ)"))   # ₮ зээлийн хүү
-    if R.get("fx_new") is not None:                                            # Монголбанкны валютын зээл (ирээдүйд нэмэгдэж болно)
-        rows.append(("валютын зээл", R["fx_new"], R.get("fx_period") or R.get("period"), R.get("fx_series") or R.get("series") or "finance.loan_rate (Монголбанк, шинэ зээл)"))   # валютын зээл
-    elif L.get("fx") is not None:                                              # template: L.fx, сар нь L.mnt_period
-        rows.append(("валютын зээл", L["fx"], L.get("fx_period") or L.get("mnt_period"), L.get("fx_series") or L.get("series") or "loan_rates (ҮСХ)"))   # валютын зээл
-    if R.get("spread_avg") is not None:                                        # дундаж зөрүү Монголбанкны цуваагаар (ирээдүйд)
-        rows.append(("2 жилийн дундаж зөрүү", R["spread_avg"], R.get("spread_period") or R.get("period"), R.get("spread_series") or R.get("series") or "finance.loan_rate (Монголбанк, шинэ зээл)"))   # дундаж зөрүү
-    elif L.get("spread") is not None:                                          # ҮСХ-ны цуваагаар бодсон дундаж зөрүү
-        rows.append(("2 жилийн дундаж зөрүү", L["spread"], L.get("spread_period") or L.get("mnt_period"), L.get("spread_series") or L.get("series") or "loan_rates (ҮСХ)"))   # дундаж зөрүү
-    if not rows:                                                               # картад тоо алга
-        add("WARN", chk, "зээлийн хүүгийн картын тоо (mnt_new / mnt / fx / spread) алга — шалгах талбар алга"); return   # WARN
-    if all(r[2] in (None, "") for r in rows):                                  # сарын талбар нэг ч алга
-        add("WARN", chk, "зээлийн хүүгийн картад сар (period / mnt_period) шалгах талбар алга — " + ", ".join(f"{r[0]} {r[1]}%" for r in rows)); return   # WARN
-    desc = "; ".join(f"{n} {v}% ({p or 'сар?'} · {s})" for n, v, p, s in rows) # бүх мөрийн тайлбар
-    months, series = {r[2] for r in rows if r[2]}, {r[3] for r in rows}        # ялгаатай сар, цуваа
-    if len(months) > 1 or len(series) > 1 or any(not r[2] for r in rows):      # холилдсон
-        why = (["өөр сар: " + "/".join(sorted(months))] if len(months) > 1 else []) + (["өөр цуваа"] if len(series) > 1 else []) + (["зарим мөрөнд сар алга"] if any(not r[2] for r in rows) else [])   # шалтгаан
-        add("WARN", chk, f"зээлийн хүүгийн картын тоо нэг цуваа/сарынх биш ({', '.join(why)}): {desc} — нэг цуваа (Монголбанк, шинэ зээл)-аар нэгтгэх эсвэл сар бүрийг шошголох (R37-3)")   # WARN
-    else:                                                                      # нэг сар, нэг цуваа
-        add("PASS", chk, f"зээлийн хүүгийн картын {len(rows)} тоо нэг сар, нэг цуваа: {desc}")   # PASS
+    if A is None:                                                              # тест биш бол
+        A, err = r36_load()                                                    # analysis.json
+        if A is None:                                                          # уншиж чадсангүй
+            add("WARN", chk, f"analysis.json уншсангүй: {err}"); return        # WARN
+    L = A.get("loan_rates") or {}                                              # картын өгөгдөл (R37-3: series, fx_period)
+    R = (A.get("finance") or {}).get("loan_rate") or {}                        # Мөнгө табын Монголбанкны шинэ зээлийн хүү (карт mnt_new-ийг түрүүлж харуулна)
+    if not L:                                                                  # алга
+        add("WARN", chk, "analysis.json loan_rates алга — шалгаж чадсангүй"); return   # WARN
+    miss = [k for k in ("series", "mnt", "mnt_period", "fx", "fx_period", "spread") if L.get(k) in (None, "")]   # шаардлагатай шинэ талбарууд
+    if miss:                                                                   # дутуу
+        add("WARN", chk, f"loan_rates-д {', '.join(miss)} талбар алга — карт нэг цуваа эсэхийг шалгах боломжгүй (scripts/analysis.py, R37-3)"); return   # WARN
+    bad, warn = [], []                                                         # FAIL ба WARN шалтгаан
+    per = L["mnt_period"]                                                      # картын нэг сар
+    pers = {"₮ зээл": per, "валютын зээл": L["fx_period"]}                     # тоо бүрийн сар
+    if L.get("spread_to"):                                                     # 2 жилийн цонхны төгсгөл
+        pers["2 жилийн дундаж зөрүү"] = L["spread_to"]                         # зөрүүний сүүлийн сар
+    if R.get("period"):                                                        # Мөнгө табын Монголбанкны сар
+        pers["finance.loan_rate"] = R["period"]                                # харьцуулна
+    if len(set(pers.values())) > 1:                                            # өөр сар холилдсон
+        warn.append("өөр сар: " + ", ".join(f"{k} {v}" for k, v in pers.items()))   # шалтгаан
+    if R.get("mnt_new") is not None and abs(float(R["mnt_new"]) - float(L["mnt"])) > 0.005:   # карт mnt_new ?? mnt-ийг харуулдаг → өөр бол өөр цуваа
+        warn.append(f"finance.loan_rate.mnt_new {R['mnt_new']} ≠ loan_rates.mnt {L['mnt']} (картын ₮ хүү ба зөрүү өөр цуваанаас)")   # шалтгаан
+    if R.get("spread_same") is not None and L.get("spread_now") is not None and abs(float(R["spread_same"]) - float(L["spread_now"])) > 0.05:   # одоогийн зөрүү 2 газар
+        warn.append(f"одоогийн зөрүү finance {R['spread_same']} ≠ loan_rates.spread_now {L['spread_now']}")   # шалтгаан
+    if L.get("spread_n") not in (None, 24):                                    # «2 жил» = 24 сар байх ёстой
+        warn.append(f"spread_n {L['spread_n']} ≠ 24 сар («2 жилийн дундаж» гэсэн шошготой зөрнө)")   # шалтгаан
+    T = (store or {}).get("text", {}).get("prob") or ""                        # Магадлал табын текст
+    want = {"₮ зээл": L["mnt"], "валютын зээл": L["fx"], "2 жилийн дундаж зөрүү": L["spread"]}   # хуудсанд харагдах ёстой утга (нэг цуваа)
+    seen = []                                                                  # тайлбар
+    if not T:                                                                  # текст цуглаагүй
+        warn.append("Магадлал табын текст алга — хуудсан дээрх тоог шалгасангүй")   # WARN
+    for k, rg in LS_CARD_RE.items():                                           # карт бүр
+        if not T:                                                              # текстгүй
+            break                                                              # алгасна
+        m = rg.search(T)                                                       # хуудаснаас
+        if not m:                                                              # карт олдсонгүй
+            warn.append(f"хуудсанд «{k}» карт олдсонгүй (шошго өөрчлөгдсөн?)"); continue   # WARN
+        v = to_num(m.group(1))                                                 # харагдах утга
+        if v is None or abs(v - round(float(want[k]), 1)) > 0.051:             # 1 оронтой бүхэлтгэлээр таарах ёстой
+            bad.append(f"{k}: хуудсанд {m.group(1)} ≠ loan_rates {want[k]} (≈{float(want[k]):.1f})")   # FAIL
+        seen.append(f"{k} {m.group(1)}")                                       # тайлбар
+        lab = ls_month(pers.get(k, per))                                       # энэ тооны сар
+        if k != "2 жилийн дундаж зөрүү" and lab and lab not in m.group(2):     # ₮ / валютын картын доор сар бичигдээгүй
+            warn.append(f"«{k}» картын доор сар «{lab}» алга (харагдсан: «{m.group(2).strip()[:50]}»)")   # WARN
+    desc = f"{L['series'][:60]}… · {per}" + (f" · зөрүү {L.get('spread_from')}–{L.get('spread_to')}" if L.get("spread_from") else "")   # цуваа, сар
+    for x in bad:                                                              # хуудасны тоо өгөгдөлтэй зөрсөн
+        add("FAIL", chk, f"{x} — картын тоо loan_rates-ийн нэг цуваанаас биш ({desc}) (R37-3)")   # FAIL
+    if warn:                                                                   # бусад зөрүү
+        add("WARN", chk, "зээлийн хүүгийн карт: " + "; ".join(warn) + f" — {desc} (R37-3)")   # WARN
+    if not bad and not warn:                                                   # бүгд таарсан
+        add("PASS", chk, f"зээлийн хүүгийн карт нэг цуваа, нэг сар: {', '.join(seen)} = loan_rates ({desc}); ₮/валютын картад «{ls_month(per)}» шошготой")   # PASS
 
 
 # 74: Монгол тооны үгийн эгшиг зохицол — (гарах -аас нөхцөл, илүү эгшигтэй (-ний) эсэх)
@@ -4400,8 +4524,14 @@ MN_NUM_ABL = {1: "ээ", 2: "оо", 3: "аа", 4: "өө", 5: "аа", 6: "аа", 
               100: "аа", 1000: "аа"}                                           # зуу, мянга
 MN_NUM_FRONT = {1, 4, 9, 40, 90}                                               # нэг, дөрөв, ес, дөч, ер → -ний / -ийн (бусад нь -ны / -ын)
 MN_NUM_WORD = {1: "нэг", 2: "хоёр", 3: "гурав", 4: "дөрөв", 5: "тав", 6: "зургаа", 7: "долоо", 8: "найм", 9: "ес", 10: "арав", 20: "хорь", 30: "гуч", 40: "дөч", 50: "тавь", 60: "жар", 70: "дал", 80: "ная", 90: "ер", 100: "зуу", 1000: "мянга"}   # тайланд харуулах үг
-SUF_RE = r"(н?(?:аас|ээс|оос|өөс|иас|иос|ний|ийн|ны|ын))(?![А-Яа-яӨөҮүЁё])"     # 74: гарах / харьяалахын нөхцөл (н-тэй ч)
+# 74: ⚑ ЗОХИЦУУЛАГЧИЙН ТУГ — False: буруу нөхцөл WARN (мөчлөг 39: бусад агент хэлбэрийг засаж байна); True: FAIL (дараагийн мөчлөгт солино)
+SUFFIX_FAIL = False                                                            # 74: True болговол «74.suffix» FAIL болно
+if os.environ.get("SUFFIX_FAIL") == "1":                                       # 74: орчноор түр асаах (SUFFIX_FAIL=1)
+    SUFFIX_FAIL = True                                                         # 74: FAIL горим
+MN_NUM_LONG = {6, 7, 100}                                                      # 74: урт эгшгээр төгсөх тоо (зургаа, долоо, зуу) → «-гаас/-гоос», «-гийн» ч зөв
+SUF_RE = r"([нг]?(?:аас|ээс|оос|өөс|иас|иос|ний|ийн|ны|ын))(?![А-Яа-яӨөҮүЁё])"     # 74: гарах / харьяалахын нөхцөл (н-тэй ч)
 NUMSUF_RE = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)*)\s?[-‑]\s?" + SUF_RE)     # 74: «29-ны», «3,629-аас», «2026-08-12-наас»
+PCTSUF_RE = re.compile(r"(\d[\d,.]*\s?%)\s?[-‑]\s?" + SUF_RE)                  # 74: «4.8%-иас» (% = хувь → -иас / -ийн)
 TUGSUF_RE = re.compile(r"(\d[\d,.]*\s?₮)\s?[-‑]\s?" + SUF_RE)                  # 74: «3,629₮-аас» (₮ = төгрөг → -өөс / -ийн)
 
 
@@ -4409,7 +4539,7 @@ def mn_last_word(numstr):                                                      #
     """«3,629» → 9, «2026-12-29»-ийн «29» → 9, «120» → 20, «1.25» → 5, «1000» → 1000 (MN_NUM_ABL-ийн түлхүүр)."""
     s = numstr.replace(",", "")                                                # мянганы таслалыг хасна
     if "." in s:                                                               # аравтын бутархай
-        s = s.split(".")[-1].rstrip("0") or s.split(".")[0]                    # бутархай хэсгийн сүүлийн цифрээр дуудна («1.20» → «2»)
+        s = s.split(".")[-1]                                                   # бутархай хэсгийг бүтнээр нь дуудна («1.20» → «хорь», «1.25» → «тав»; 0-ийг хасахгүй)
     n = int(s or 0)                                                            # бүхэл тоо
     if n == 0:                                                                 # «0» (тэг) — дүрэмд ороогүй
         return None                                                            # алгасна
@@ -4420,9 +4550,13 @@ def mn_last_word(numstr):                                                      #
     return 100 if n % 1000 else 1000                                           # зуу / мянга (сая+ → мянга шиг -аас)
 
 
-def suf_ok(suf, abl, front):                                                   # 74: нөхцөл тооны үгтэй зохицох эсэх
+def suf_ok(suf, abl, front, long_v=False):                                     # 74: нөхцөл тооны үгтэй зохицох эсэх (long_v — зургаа/долоо/зуу)
     """suf = олдсон нөхцөл, abl = хүлээгдэх 2 эгшиг, front = -ний/-ийн эсэх → (зөв эсэх, зөв хэлбэр)."""
-    core = suf[1:] if suf.startswith("н") and len(suf) > 3 else suf            # «наас» → «аас» (н холбох)
+    core = suf[1:] if suf[0] in "нг" and len(suf) > 3 else suf                 # «наас» → «аас», «гаас» → «аас» (н/г холбох)
+    if suf[0] == "г" and not long_v:                                           # «-гаас/-гийн» зөвхөн урт эгшигт тоонд
+        return False, (f"-{abl}с" if core.endswith("с") else ("-ний/-ийн" if front else "-ны/-ын"))   # буруу
+    if long_v and not core.endswith("с") and core == "ийн":                    # «зургаагийн», «зуугийн» (-гийн / -ийн бичлэгийг зөвшөөрнө)
+        return True, "-гийн"                                                   # зөв
     if core.endswith("с"):                                                     # гарах тийн ялгал
         return core[:2] == abl, f"-{abl}с"                                     # эгшиг таарах ёстой
     return ("и" in core) == front, ("-ний/-ийн" if front else "-ны/-ын")       # харьяалах: урд/хойд эгшиг
@@ -4444,19 +4578,24 @@ def suffix_check(store):                                                       #
             good, want = suf_ok(m.group(2), "өө", True)                        # төгрөг → -өөс / -ийн
             if not good:                                                       # буруу
                 hits.setdefault(f"₮-{m.group(2)} → ₮{want}", (p, body[max(0, m.start() - 25):m.end() + 10].replace("\n", " ")))   # жишээ
+        for m in PCTSUF_RE.finditer(body):                                     # %-ийн араас
+            n += 1                                                             # тоолно
+            good, want = suf_ok(m.group(2), "иа", True)                        # хувь → -иас / -ийн
+            if not good:                                                       # буруу
+                hits.setdefault(f"%-{m.group(2)} → %{want} (хувь)", (p, body[max(0, m.start() - 25):m.end() + 10].replace("\n", " ")))   # жишээ
         for m in NUMSUF_RE.finditer(body):                                     # тооны араас
             w = mn_last_word(m.group(1))                                       # сүүлийн дуудагдах үг
             if w is None:                                                      # тэг — алгасна
                 continue                                                       # алгасна
             n += 1                                                             # тоолно
-            good, want = suf_ok(m.group(2), MN_NUM_ABL[w], w in MN_NUM_FRONT)  # дүрмээр шалгана
+            good, want = suf_ok(m.group(2), MN_NUM_ABL[w], w in MN_NUM_FRONT, w in MN_NUM_LONG)  # дүрмээр шалгана
             if not good:                                                       # буруу
                 hits.setdefault(f"{m.group(1)}-{m.group(2)} → {want} ({MN_NUM_WORD[w]})", (p, body[max(0, m.start() - 25):m.end() + 10].replace("\n", " ")))   # жишээ
     if hits:                                                                   # олдсон
         ex = [f"{k} [{p}: «…{c.strip()}…»]" for k, (p, c) in list(hits.items())[:None if VERBOSE else 8]]   # ихдээ 8 жишээ (-v бол бүгд)
-        add("WARN", chk, f"{len(hits)} өөр буруу нөхцөл ({n} тоо/₮ + нөхцөл шалгав): " + "; ".join(ex) + " (R37-5; эхний удаа WARN — хуурамч олдвор байвал дүрмийг засна)")   # WARN
+        add("FAIL" if SUFFIX_FAIL else "WARN", chk, f"{len(hits)} өөр буруу нөхцөл ({n} тоо/₮/% + нөхцөл шалгав): " + "; ".join(ex) + f" (R37-5; SUFFIX_FAIL={SUFFIX_FAIL})")   # SUFFIX_FAIL тугаар FAIL / WARN
     else:                                                                      # алга
-        add("PASS", chk, f"{n} тоо/₮ + нөхцөлд эгшиг зохицлын алдаа алга")     # PASS
+        add("PASS", chk, f"{n} тоо/₮/% + нөхцөлд эгшиг зохицлын алдаа алга")   # PASS
 
 
 def sign_check(store):                                                      # 25-р шалгалт
@@ -4931,7 +5070,7 @@ async def main():
             worker_tmmore(browser, tabs, store),                             # 52: Тендерийн «+ N захиалагч» дарахад мөр нэмэгдэх
             worker_fxfc(browser, tabs, store),                               # 53: ханшийн 1 жилийн таамаг Сурах ↔ Тооцоолуур/Нүүр
             worker_realrate(browser, tabs, store),                           # 54: «Бодит хүү» бүх табд нэг утга
-            worker_subsidy(browser, tabs, store),                            # 55: Татаасын ангиллын нийлбэр ↔ нийт
+            worker_sub_seq(browser, tabs, store),                            # 55 → 75: Татаасын нийлбэр, дараа нь Зарлага ↔ Татаас «Төрийн өмчит» тайлбар (дараалан — зэрэг хуудасны тоог нэмэхгүй)
             worker_pbzero(browser, tabs, store),                             # 56: Магадлалын хугацаа бүрт яг 0%/100%, «0 удаа»
             worker_evsrc(browser, tabs, store),                              # 57: үйл явдлын мөр эх сурвалжтай эсэх
             worker_exprate(browser, tabs, store),                            # 58: «хүлээгдэх N%» табуудад нэг утга, «өсгөвөл» хувилбар
@@ -5030,7 +5169,8 @@ async def main():
     advmonth_check()                                                         # 70-р шалгалт: зөвлөмжийн сар = хамгийн хямд сар
     fxthresh_check()                                                         # 71-р шалгалт: «Ханш X₮ давмагц» ≥ одоо +1%
     news_check()                                                             # 72-р шалгалт: мэдээ шинэ, эх сурвалж, iltodmedee, элчин сайдын яам
-    loanser_check()                                                          # 73-р шалгалт: зээлийн хүүгийн карт нэг сар, нэг цуваа
+    loanser_check(store)                                                     # 73-р шалгалт: зээлийн хүүгийн карт нэг сар, нэг цуваа
+    subsnote_check(store)                                                    # 75-р шалгалт: Зарлага ↔ Татаас «Төрийн өмчит» зөрүүний тайлбар
     suffix_check(store)                                                      # 74-р шалгалт: ₮ ба тоо/огнооны араас нөхцөлийн эгшиг зохицол
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо

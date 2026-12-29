@@ -115,6 +115,8 @@
   }
   const flag = n => n?.est ? " ≈ тооцоо" : n?.res ? " (задлаагүй үлдэгдэл)" : "";   // тооцоо/үлдэгдлийн тэмдэг
   const srcOf = (n, y) => n?.src || FT[Y2P[y]]?.src || "ҮСХ";                 // зангилааны эх сурвалж (байхгүй бол модных)
+  const noteOf = n => String(n?.note || BX?.notes?.[n?.key] || BX?.notes?.[n?.n] || "").trim();   // R37-2: зангилааны тайлбар (модны note, эсвэл bx.json-ийн notes{түлхүүр/нэр})
+  const isX = n => !!n?.vs_subs || noteOf(n).includes("≠");                  // R37-2: өөр харагдацын тоотой зөрдөг мөр (тайлбарыг шууд харуулна)
 
   // ---------- 5. Татаасын мөрүүд ----------
   const CAT = {heat_power: "Эрчим хүч, дулаан", public_transport: "Нийтийн тээвэр", interest: "Зээлийн хүүгийн хөнгөлөлт", communications: "Харилцаа холбоо", education_health: "Боловсрол, эрүүл мэнд", agriculture: "Хөдөө аж ахуй", social: "Нийгмийн хөтөлбөр", social_insurance: "Нийгмийн даатгалын сан", media: "Хэвлэл мэдээлэл", housing: "Орон сууц", transport: "Тээвэр", tourism: "Аялал жуулчлал", fuel: "Түлш", other: "Бусад"};   // ангиллын монгол нэр
@@ -390,6 +392,7 @@
     const n = nodeAt(fy, side, S.path), rt = root(fy, side), par = S.path.length ? nodeAt(fy, side, S.path.slice(0, -1)) : null;   // одоогийн, үндэс, эцэг зангилаа
     const cm = colorMap(side, S.path), per = FT[Y2P[fy]];                     // өнгө, тухайн хугацаа
     const bc = [side === "exp" ? "Нийт зарлага" : "Нийт орлого", ...S.path];  // замын нэрс
+    if (!BX) loadBX().then(() => { if ((S.view === "exp" || S.view === "rev") && BX?.notes) render(); });   // R37-2: bx.json-д мөрийн тайлбар (notes) байвал дахин зурна
     v.insertAdjacentHTML("beforeend", `<div class="card"><div class="bx-bc" aria-label="Зам">${bc.map((t, i) => i < bc.length - 1 ? `<button data-bc="${i}">${E(t)}</button> ›` : `<b>${E(t)}</b>`).join(" ")}</div>
       <div class="kpis" id="bx-kpi"></div><p class="fnote" id="bx-ksrc"></p></div>
       <div class="bx-2">${card("bx-tm", "🧩 Юунаас бүрдэх вэ — " + E(YL(fy)), "Нүд дээр дарвал доош задарна. Талбай = дүн.")}${card("bx-st", "📅 Он бүрээр", "Баганын хэсэг дээр дарвал тэр ангилал руу орно; оныг дарвал гол он болно.")}</div>
@@ -407,7 +410,7 @@
     const dv = bal && ex && isFinite(bal.v) && isFinite(ex.v) ? bal.v - ex.v : null;   // R12-1: тэнцэл = зарцуулж болох орлого − зарлага
     if (n && side === "rev") k.insertAdjacentHTML("beforeend", kpi(`Төсвийн тэнцэл · ${E(per?.label || fy)}`, dv == null ? "—" : `<span class="${dv < 0 ? "neg" : "pos"}">${TN(dv)}</span>`,   // R12-1: 5 дахь карт — алдагдал/ашиг
       dv == null ? "⚠ энэ онд зарцуулж болох орлого эсвэл зарлагын тоо алга" : `Зарцуулж болох (тэнцвэржүүлсэн) орлого ${F(bal.v, 0)} − Зарлага ${F(ex.v, 0)} = Тэнцэл ${F(dv, 0)} тэрбум ₮`));   // R12-1: томьёо ижил өгөгдлөөс
-    document.getElementById("bx-ksrc").innerHTML = `Эх сурвалж: ${E(srcOf(n, fy))} · ${E(per?.label || fy)}${flag(n)}` +   // KPI-ийн эх сурвалж
+    document.getElementById("bx-ksrc").innerHTML = `Эх сурвалж: ${E(srcOf(n, fy))} · ${E(per?.label || fy)}${flag(n)}` + (noteOf(n) ? `<br>ⓘ ${E(noteOf(n))}` : "") +   // KPI-ийн эх сурвалж; R37-2: сонгосон зангилааны тайлбар
       (side === "rev" ? `<br>«Тэнцвэржүүлсэн орлого» = сангууд (Ирээдүйн өв сан, Тогтворжуулалтын сан, Хуримтлалын сан) руу хуулиар заавал хийх мөнгийг хассан, зарцуулж болох орлого.${bal && rt?.v ? ` Нийт орлого ${F(rt.v, 0)} − сангууд руу ${F(rt.v - bal.v, 0)} = ${F(bal.v, 0)} тэрбум ₮. Төсвийн тэнцлийг (алдагдал) энэ орлогоос тооцдог.` : ""}` : "");   // R12-1: тайлбар + хасалт
     // Treemap
     const tm = document.getElementById("bx-tm"), ks = kidsOf(n);              // талбайн графикийн сав, хүүхдүүд
@@ -454,6 +457,10 @@
       table(tb, {title: `${side === "exp" ? "Зарлага" : "Орлого"} — ${bc.join(" › ")}`,
         cols: [{k: "n", t: "Ангилал", f: (x, r) => coLnk(x, r.reg)}, ...yc.map(y => ({k: "y" + y, t: YH(y), n: 1, f: x => F(x)})), {k: "sh", t: `Хувь ${YL(fy)}`, n: 1, f: x => PC(x)}, {k: "fl", t: "Төрөл"}, {k: "w", t: "Задаргаа / ⚠ шалтгаан", f: x => `<span class="sub">${E(x)}</span>`}],
         rows: rowsT, go: names.length ? r => { S.path = S.path.concat(r.n); S.page = 0; render(); } : null});   // хүснэгт
+      const nts = names.map(nm => nodeAt(fy, side, S.path.concat(nm))).filter(c => c && noteOf(c)), hot = nts.filter(isX), cold = nts.filter(c => !isX(c));   // R37-2: тайлбартай дэд мөрүүд (гол он): зөрүүтэй нь шууд, бусад нь эвхмэл
+      const ntP = c => `<p class="fnote">ⓘ <b>${E(c.n)}</b>: ${E(noteOf(c))}</p>`;   // R37-2: нэг мөрийн тайлбар
+      if (nts.length) tb.insertAdjacentHTML("afterend", hot.map(ntP).join("") + (hot.length ? `<p class="fnote"><button class="chip" data-bxsub="1">💸 Татаас харагдац руу →</button></p>` : "") + (cold.length ? `<details class="fnote"><summary>ⓘ Мөрүүдийн тайлбар (${cold.length})</summary>${cold.map(ntP).join("")}</details>` : ""));   // R37-2: хүснэгтийн доор (хуудас/эрэмбэ солиход арилахгүй)
+      v.querySelectorAll("[data-bxsub]").forEach(b => b.onclick = () => { S.view = "sub"; S.page = 0; render(); });   // R37-2: 💸 Татаас руу шилжинэ
       CUR.allCols = [{k: "n", t: "Ангилал"}, {k: "reg", t: "РД"}, ...yrs.map(y => ({k: "y" + y, t: YL(y) + " (тэрбум ₮)", n: 1})), {k: "sh", t: `Хувь ${fy} (%)`, n: 1}, {k: "fl", t: "Төрөл"}, {k: "w", t: "Задаргаа / шалтгаан"}];   // файлд бүх он
     }
   }
@@ -493,6 +500,13 @@
     else { const sm = named.reduce((a, r) => a + (r.v || 0), 0); k.innerHTML = kpi(`Шүүлтэд тохирох · ${YL(fy)}`, TN(sm), `${named.length} нэрлэгдсэн мөрийн нийлбэр`) + kpi("Улсын төсвийн нийт татаас", TN(Y.total), "шүүлтгүй албан дүн") + kpi("Эзлэх хувь", Y.total ? PC(100 * sm / (Y.total + (Y.local?.total || 0))) : "—", "улсын + орон нутгийн нийт татаасад"); }   // шүүлттэй
     const RN = !anyF && subRest(fy, "nat");                                   // R32-1: улсын нийтийн бүрэлдэхүүн (шүүлтгүй үед)
     const kParts = RN ? [{n: "Нийгмийн даатгалын сан", v: fundV}, {n: "бусад төрийн өмчит (нэрлэгдсэн)", v: vs(r => r.type === "state")}, {n: "хувийн хэвшил (нэрлэгдсэн)", v: vs(r => r.type === "private")}, ...RN.rest.map(r => ({n: {_us: "нэрлээгүй төрийн өмчит", _up: "нэрлээгүй хувийн хэвшил", _nat: "нэрлээгүй", _gap: "тайлбаргүй зөрүү ⚠"}[r.k] || r.n, v: r.v, gap: r.gap}))].filter(p => Math.abs(p.v) > .05) : [];   // гишүүд (0-ийг хасна)
+    const cons = !anyF && Y ? walk(root(fy, "exp"), [], []).find(o => o.n.key === "Subsidies to public enterprises") : null;   // R37-2: нэгдсэн төсвийн (Зарлага харагдац) «Төрийн өмчит компанид олгох татаас» зангилаа
+    if (cons && isFinite(cons.n.v)) {                                         // R37-2: тэр зангилаа байвал KPI-ийн доор 1 мөр
+      const vq = cons.n.vs_subs || {}, nat = vq.nat ?? Y.total, loc = vq.loc ?? Y.local?.total;   // улсын ба орон нутгийн татаас (analysis-ийн тооцоо, эс бол энэ оны албан дүн)
+      const out = vq.net_out ?? (nat != null && loc != null ? nat + loc - cons.n.v : null);   // нэгдсэн төсөвт хасагдсан дотоод шилжүүлэг (ихэвчлэн НДС)
+      k.insertAdjacentHTML("afterend", `<p class="fnote">ⓘ Нэгдсэн төсвөөр (📊 Зарлага харагдац) «${E(cons.n.n)}» <b>${F(cons.n.v, 1)}</b>${out != null ? ` = улсын ${F(nat, 1)} + орон нутгийн ${F(loc, 1)} − ${F(out, 1)}: ялгаа нь улсаас Нийгмийн даатгалын санд өгсөн татаас${fundV && Math.abs(fundV - out) >= .05 ? ` (НДС-ийн мөр ${F(fundV, 1)})` : ""} — төрийн дотоод шилжүүлэг тул нэгдсэн төсөвт хасагддаг` : ""}. <button class="chip" data-bxcons="1">Зарлага руу →</button></p>`);   // R37-2: 2 харагдацын тоог холбоно
+      v.querySelector("[data-bxcons]").onclick = () => { S.view = "exp"; S.path = cons.path.slice(1).concat(cons.n.n); S.page = 0; render(); };   // R37-2: тэр мөр рүү шууд очно
+    }
     if (kParts.length > 1) k.insertAdjacentHTML("afterend", sumLine(kParts, RN));   // R32-1: «НДС + … = Нийт» мөр KPI доор (ганц гишүүнтэй бол утгагүй)
     document.getElementById("bx-ksrc").innerHTML = Y ? `Эх сурвалж: ${E(Y.src)}${Y.note ? `<br>⚠ ${E(Y.note)}` : ""}` : "";   // эх сурвалж, анхааруулга
     // Он бүрийн багана: төрийн өмчит / хувийн / орон нутаг
