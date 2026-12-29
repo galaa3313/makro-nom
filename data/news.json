@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-30T01:56+08:00",
+"updated": "2026-12-30T04:24+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
@@ -9,7 +9,7 @@
 "via": "html",
 "err": null,
 "url": "https://mongolia.gov.mn/news/news",
-"last_ok": "2026-12-30T01:56+08:00",
+"last_ok": "2026-12-30T04:24+08:00",
 "last_item": "2026-12-23T13:59+08:00",
 "skip": null,
 "kept": 12,
@@ -25,11 +25,11 @@
 "n": "Монголбанк",
 "dom": "mongolbank.mn",
 "count": 0,
-"ok": false,
-"via": null,
-"err": "www.mongolbank.mn RSS биш хариу; Google News MN:mn: mongolbank.mn-ийн мэдээ 0 (хариунд 0 мөр); Google News US:en: mongolbank.mn-ийн мэдээ 0 (хариунд 100 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 100)",
-"url": null,
-"last_ok": null,
+"ok": true,
+"via": "html",
+"err": null,
+"url": "https://www.mongolbank.mn/mn/",
+"last_ok": "2026-12-30T04:24+08:00",
 "last_item": null,
 "skip": null,
 "kept": 0,
@@ -125,7 +125,7 @@
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2026-12-30T01:56+08:00",
+"last_ok": "2026-12-30T04:24+08:00",
 "last_item": null,
 "skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 30",
 "kept": 0,
@@ -420,10 +420,9 @@
 "f73ad712c626",
 "fc0e4010c3c7"
 ],
-"sources_ok": 2,
+"sources_ok": 3,
 "sources_total": 8,
 "sources_failed": [
-"Монголбанк",
 "Сангийн яам",
 "УИХ",
 "ҮСХ",
@@ -432,6 +431,7 @@
 ],
 "sources_delivered": 1,
 "sources_empty": [
+"Монголбанк",
 "МҮОНРТ (олон нийтийн радио, телевиз)"
 ],
 "sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; n_ok = энэ удаа ирсэн, off биш (албан) мэдээ; delivered = n_ok ≥ 1 («ирүүлсэн»); count = энэ удаа авсан мэдээ (off-той); last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо.",
