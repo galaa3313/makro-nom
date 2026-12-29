@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-29T15:24+08:00",
+"updated": "2026-12-29T16:54+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
@@ -7,7 +7,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": null,
+"err": "cabinet.gov.mn ConnectionError; www.cabinet.gov.mn ConnectionError; Google News MN:mn: cabinet.gov.mn-ийн мэдээ 0; Google News US:en: cabinet.gov.mn-ийн мэдээ 0",
 "url": null,
 "last_ok": null,
 "last_item": "2026-12-18T09:42+08:00",
@@ -19,7 +19,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": null,
+"err": "www.mongolbank.mn RSS биш хариу; Google News MN:mn: mongolbank.mn-ийн мэдээ 0; Google News US:en: mongolbank.mn-ийн мэдээ 0",
 "url": null,
 "last_ok": null,
 "last_item": null,
@@ -31,7 +31,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": null,
+"err": "mof.gov.mn ConnectTimeout; Google News MN:mn: mof.gov.mn-ийн мэдээ 0; Google News US:en: mof.gov.mn-ийн мэдээ 0",
 "url": null,
 "last_ok": null,
 "last_item": null,
@@ -40,14 +40,14 @@
 {
 "n": "УИХ",
 "dom": "parliament.mn",
-"count": 0,
-"ok": false,
-"via": null,
+"count": 2,
+"ok": true,
+"via": "google",
 "err": null,
 "url": null,
-"last_ok": null,
-"last_item": null,
-"kept": 0
+"last_ok": "2026-12-29T16:54+08:00",
+"last_item": "2026-12-21T07:18+08:00",
+"kept": 2
 },
 {
 "n": "ҮСХ",
@@ -55,7 +55,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": null,
+"err": "www.1212.mn HTTP 404; Google News MN:mn: 1212.mn-ийн мэдээ 0; Google News US:en: 1212.mn-ийн мэдээ 0",
 "url": null,
 "last_ok": null,
 "last_item": null,
@@ -67,7 +67,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": null,
+"err": "president.mn HTTP 403; Google News MN:mn: president.mn-ийн мэдээ 0; Google News US:en: president.mn-ийн мэдээ 0",
 "url": null,
 "last_ok": null,
 "last_item": null,
@@ -79,7 +79,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": null,
+"err": "montsame.mn HTTP 404; Google News MN:mn: montsame.mn-ийн мэдээ 0; Google News US:en: montsame.mn-ийн мэдээ 0",
 "url": null,
 "last_ok": null,
 "last_item": null,
@@ -88,12 +88,12 @@
 {
 "n": "МҮОНРТ (олон нийтийн радио, телевиз)",
 "dom": "mnb.mn",
-"count": 1,
+"count": 0,
 "ok": true,
-"via": null,
+"via": "rss",
 "err": null,
-"url": null,
-"last_ok": "2026-12-29T15:24+08:00",
+"url": "https://mnb.mn/rss",
+"last_ok": "2026-12-29T16:54+08:00",
 "last_item": null,
 "kept": 0
 }
@@ -199,6 +199,26 @@
 "off_why": "Гадаад улсын элчин сайдын яамны мэдээ — Монголын төрийн байгууллага биш"
 },
 {
+"id": "28b3d55070e0",
+"title": "- Парламентын номын сан",
+"link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQbG0wbHRPdDlfVmloSjJWWGJtaW9QZi1HNEJGZ29QeXZGdDFOaGdSYnRrelZnUzdWOVYzVDFsNWNkOFpUbVQySDktUWQxTXBIQXJQeHpTdGlmN2IxeURQbHE1NVVLYnFQcWdoNndrR1Q3TDRhQmlxZ1QxcXM0dl80RjdWaWZaZXBNSXZqVFRlazh6ODg?oc=5",
+"src": "УИХ",
+"dom": "parliament.mn",
+"date": "2026-12-21T07:18+08:00",
+"areas": [],
+"desc": ""
+},
+{
+"id": "a29a177584ff",
+"title": "- Монгол Улсын Их Хурал",
+"link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNQjd2WFAyZ284YVY5ZEliWTViSjQ1VHFyNTlySmRoMUttQzBMZDVsbmNBenBHYVNJQXFTNGV6NkJNZEE2LWhsb0s5Tk5xSW5qa3k0LWRhNHc4LURxVldnMkVST0tEX05Kbk5nLUxfZWlmd0hfcXF5THdCSlBsUk9PbXpoRXBUSWxZTkF1cU9pVFUxY3Ex?oc=5",
+"src": "УИХ",
+"dom": "parliament.mn",
+"date": "2026-12-20T20:35+08:00",
+"areas": [],
+"desc": ""
+},
+{
 "id": "f73ad712c626",
 "title": "МОНГОЛ УЛСЫН ШАДАР САЙД, УЛСЫН ОНЦГОЙ КОМИССЫН ДАРГА Н.НОМТОЙБАЯР ӨВӨЛЖИЛТ ХҮНДРЭХ ЭРСДЭЛТЭЙ АЙМАГ, СУМДАД АЖИЛЛАЖ БАЙНА",
 "link": "https://cabinet.gov.mn/14589.html",
@@ -256,20 +276,21 @@
 }
 ],
 "sent": [
+"28b3d55070e0",
 "559df14f6c4c",
 "7d75dd5584bd",
+"a29a177584ff",
 "ac746e407e20",
 "dea2f3815bd6",
 "f73ad712c626",
 "fc0e4010c3c7"
 ],
-"sources_ok": 1,
+"sources_ok": 2,
 "sources_total": 8,
 "sources_failed": [
 "Засгийн газар",
 "Монголбанк",
 "Сангийн яам",
-"УИХ",
 "ҮСХ",
 "Ерөнхийлөгч",
 "МОНЦАМЭ (төрийн мэдээллийн агентлаг)"
