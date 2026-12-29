@@ -8,7 +8,7 @@
 2026-05,"Base index (2024=100)","Overall index",101.0
 2026-04,"Base index (2024=100)","Overall index",100.5
 2026-03,"Base index (2024=100)","Overall index",98.2
-2026.02,"Base index (2024=100)","Overall index",98.4
+2026-02,"Base index (2024=100)","Overall index",98.4
 2026-01,"Base index (2024=100)","Overall index",98.5
 2025-12,"Base index (2024=100)","Overall index",97.1
 2025-11,"Base index (2024=100)","Overall index",98.6
@@ -79,7 +79,7 @@
 2026-05,"Base index (2024=100)","Rail transport",106.7
 2026-04,"Base index (2024=100)","Rail transport",106.7
 2026-03,"Base index (2024=100)","Rail transport",106.6
-2026.02,"Base index (2024=100)","Rail transport",106.6
+2026-02,"Base index (2024=100)","Rail transport",106.6
 2026-01,"Base index (2024=100)","Rail transport",106.6
 2025-12,"Base index (2024=100)","Rail transport",106.5
 2025-11,"Base index (2024=100)","Rail transport",106.7
@@ -150,7 +150,7 @@
 2026-05,"Base index (2024=100)","Land transport",91.8
 2026-04,"Base index (2024=100)","Land transport",91.0
 2026-03,"Base index (2024=100)","Land transport",89.1
-2026.02,"Base index (2024=100)","Land transport",89.0
+2026-02,"Base index (2024=100)","Land transport",89.0
 2026-01,"Base index (2024=100)","Land transport",89.7
 2025-12,"Base index (2024=100)","Land transport",89.0
 2025-11,"Base index (2024=100)","Land transport",91.6
@@ -221,7 +221,7 @@
 2026-05,"Base index (2024=100)","Water transport",125.2
 2026-04,"Base index (2024=100)","Water transport",125.2
 2026-03,"Base index (2024=100)","Water transport",125.2
-2026.02,"Base index (2024=100)","Water transport",125.2
+2026-02,"Base index (2024=100)","Water transport",125.2
 2026-01,"Base index (2024=100)","Water transport",125.2
 2025-12,"Base index (2024=100)","Water transport",125.2
 2025-11,"Base index (2024=100)","Water transport",125.2
@@ -292,7 +292,7 @@
 2026-05,"Base index (2024=100)","Air transport",122.5
 2026-04,"Base index (2024=100)","Air transport",122.4
 2026-03,"Base index (2024=100)","Air transport",112.0
-2026.02,"Base index (2024=100)","Air transport",112.0
+2026-02,"Base index (2024=100)","Air transport",112.0
 2026-01,"Base index (2024=100)","Air transport",111.8
 2025-12,"Base index (2024=100)","Air transport",104.5
 2025-11,"Base index (2024=100)","Air transport",105.1
@@ -363,7 +363,7 @@
 2026-05,"Base index (2024=100)","Warehousing and support activities for transportatio",112.7
 2026-04,"Base index (2024=100)","Warehousing and support activities for transportatio",112.5
 2026-03,"Base index (2024=100)","Warehousing and support activities for transportatio",112.3
-2026.02,"Base index (2024=100)","Warehousing and support activities for transportatio",113.3
+2026-02,"Base index (2024=100)","Warehousing and support activities for transportatio",113.3
 2026-01,"Base index (2024=100)","Warehousing and support activities for transportatio",112.3
 2025-12,"Base index (2024=100)","Warehousing and support activities for transportatio",110.8
 2025-11,"Base index (2024=100)","Warehousing and support activities for transportatio",110.8
@@ -434,7 +434,7 @@
 2026-05,"Base index (2024=100)","Postal and courier activities",121.4
 2026-04,"Base index (2024=100)","Postal and courier activities",121.5
 2026-03,"Base index (2024=100)","Postal and courier activities",108.1
-2026.02,"Base index (2024=100)","Postal and courier activities",107.7
+2026-02,"Base index (2024=100)","Postal and courier activities",107.7
 2026-01,"Base index (2024=100)","Postal and courier activities",107.9
 2025-12,"Base index (2024=100)","Postal and courier activities",104.7
 2025-11,"Base index (2024=100)","Postal and courier activities",104.7
@@ -505,7 +505,7 @@
 2026-05,"Compared with previous month","Overall index",0.5
 2026-04,"Compared with previous month","Overall index",2.3
 2026-03,"Compared with previous month","Overall index",-0.2
-2026.02,"Compared with previous month","Overall index",-0.1
+2026-02,"Compared with previous month","Overall index",-0.1
 2026-01,"Compared with previous month","Overall index",1.5
 2025-12,"Compared with previous month","Overall index",-1.6
 2025-11,"Compared with previous month","Overall index",2.1
@@ -576,7 +576,7 @@
 2026-05,"Compared with previous month","Rail transport",0.0
 2026-04,"Compared with previous month","Rail transport",0.1
 2026-03,"Compared with previous month","Rail transport",0.0
-2026.02,"Compared with previous month","Rail transport",0.0
+2026-02,"Compared with previous month","Rail transport",0.0
 2026-01,"Compared with previous month","Rail transport",0.1
 2025-12,"Compared with previous month","Rail transport",-0.2
 2025-11,"Compared with previous month","Rail transport",-0.1
@@ -647,7 +647,7 @@
 2026-05,"Compared with previous month","Land transport",0.8
 2026-04,"Compared with previous month","Land transport",2.1
 2026-03,"Compared with previous month","Land transport",0.1
-2026.02,"Compared with previous month","Land transport",-0.7
+2026-02,"Compared with previous month","Land transport",-0.7
 2026-01,"Compared with previous month","Land transport",0.7
 2025-12,"Compared with previous month","Land transport",-2.8
 2025-11,"Compared with previous month","Land transport",4.3
@@ -718,7 +718,7 @@
 2026-05,"Compared with previous month","Water transport",0.0
 2026-04,"Compared with previous month","Water transport",0.0
 2026-03,"Compared with previous month","Water transport",0.0
-2026.02,"Compared with previous month","Water transport",0.0
+2026-02,"Compared with previous month","Water transport",0.0
 2026-01,"Compared with previous month","Water transport",0.0
 2025-12,"Compared with previous month","Water transport",0.0
 2025-11,"Compared with previous month","Water transport",0.0
@@ -789,7 +789,7 @@
 2026-05,"Compared with previous month","Air transport",0.1
 2026-04,"Compared with previous month","Air transport",9.3
 2026-03,"Compared with previous month","Air transport",0.0
-2026.02,"Compared with previous month","Air transport",0.2
+2026-02,"Compared with previous month","Air transport",0.2
 2026-01,"Compared with previous month","Air transport",7.0
 2025-12,"Compared with previous month","Air transport",-0.5
 2025-11,"Compared with previous month","Air transport",-0.5
@@ -860,7 +860,7 @@
 2026-05,"Compared with previous month","Warehousing and support activities for transportatio",0.2
 2026-04,"Compared with previous month","Warehousing and support activities for transportatio",0.2
 2026-03,"Compared with previous month","Warehousing and support activities for transportatio",-0.9
-2026.02,"Compared with previous month","Warehousing and support activities for transportatio",0.9
+2026-02,"Compared with previous month","Warehousing and support activities for transportatio",0.9
 2026-01,"Compared with previous month","Warehousing and support activities for transportatio",1.3
 2025-12,"Compared with previous month","Warehousing and support activities for transportatio",0.1
 2025-11,"Compared with previous month","Warehousing and support activities for transportatio",-0.5
@@ -931,7 +931,7 @@
 2026-05,"Compared with previous month","Postal and courier activities",-0.1
 2026-04,"Compared with previous month","Postal and courier activities",12.4
 2026-03,"Compared with previous month","Postal and courier activities",0.3
-2026.02,"Compared with previous month","Postal and courier activities",-0.2
+2026-02,"Compared with previous month","Postal and courier activities",-0.2
 2026-01,"Compared with previous month","Postal and courier activities",3.1
 2025-12,"Compared with previous month","Postal and courier activities",0.0
 2025-11,"Compared with previous month","Postal and courier activities",0.1
@@ -1002,7 +1002,7 @@
 2026-05,"Compared with end of previous year","Overall index",4.0
 2026-04,"Compared with end of previous year","Overall index",3.5
 2026-03,"Compared with end of previous year","Overall index",1.2
-2026.02,"Compared with end of previous year","Overall index",1.3
+2026-02,"Compared with end of previous year","Overall index",1.3
 2026-01,"Compared with end of previous year","Overall index",4.8
 2025-12,"Compared with end of previous year","Overall index",3.3
 2025-11,"Compared with end of previous year","Overall index",4.9
@@ -1073,7 +1073,7 @@
 2026-05,"Compared with end of previous year","Rail transport",0.2
 2026-04,"Compared with end of previous year","Rail transport",0.2
 2026-03,"Compared with end of previous year","Rail transport",0.1
-2026.02,"Compared with end of previous year","Rail transport",0.1
+2026-02,"Compared with end of previous year","Rail transport",0.1
 2026-01,"Compared with end of previous year","Rail transport",6.4
 2025-12,"Compared with end of previous year","Rail transport",6.3
 2025-11,"Compared with end of previous year","Rail transport",6.4
@@ -1144,7 +1144,7 @@
 2026-05,"Compared with end of previous year","Land transport",3.1
 2026-04,"Compared with end of previous year","Land transport",2.2
 2026-03,"Compared with end of previous year","Land transport",0.1
-2026.02,"Compared with end of previous year","Land transport",0.0
+2026-02,"Compared with end of previous year","Land transport",0.0
 2026-01,"Compared with end of previous year","Land transport",0.0
 2025-12,"Compared with end of previous year","Land transport",-0.7
 2025-11,"Compared with end of previous year","Land transport",2.2
@@ -1215,7 +1215,7 @@
 2026-05,"Compared with end of previous year","Water transport",0.0
 2026-04,"Compared with end of previous year","Water transport",0.0
 2026-03,"Compared with end of previous year","Water transport",0.0
-2026.02,"Compared with end of previous year","Water transport",0.0
+2026-02,"Compared with end of previous year","Water transport",0.0
 2026-01,"Compared with end of previous year","Water transport",25.2
 2025-12,"Compared with end of previous year","Water transport",25.2
 2025-11,"Compared with end of previous year","Water transport",25.2
@@ -1286,7 +1286,7 @@
 2026-05,"Compared with end of previous year","Air transport",17.2
 2026-04,"Compared with end of previous year","Air transport",17.1
 2026-03,"Compared with end of previous year","Air transport",7.1
-2026.02,"Compared with end of previous year","Air transport",7.1
+2026-02,"Compared with end of previous year","Air transport",7.1
 2026-01,"Compared with end of previous year","Air transport",11.1
 2025-12,"Compared with end of previous year","Air transport",3.9
 2025-11,"Compared with end of previous year","Air transport",4.4
@@ -1357,7 +1357,7 @@
 2026-05,"Compared with end of previous year","Warehousing and support activities for transportatio",1.6
 2026-04,"Compared with end of previous year","Warehousing and support activities for transportatio",1.5
 2026-03,"Compared with end of previous year","Warehousing and support activities for transportatio",1.3
-2026.02,"Compared with end of previous year","Warehousing and support activities for transportatio",2.2
+2026-02,"Compared with end of previous year","Warehousing and support activities for transportatio",2.2
 2026-01,"Compared with end of previous year","Warehousing and support activities for transportatio",12.6
 2025-12,"Compared with end of previous year","Warehousing and support activities for transportatio",11.2
 2025-11,"Compared with end of previous year","Warehousing and support activities for transportatio",11.2
@@ -1428,7 +1428,7 @@
 2026-05,"Compared with end of previous year","Postal and courier activities",15.9
 2026-04,"Compared with end of previous year","Postal and courier activities",16.0
 2026-03,"Compared with end of previous year","Postal and courier activities",3.2
-2026.02,"Compared with end of previous year","Postal and courier activities",2.9
+2026-02,"Compared with end of previous year","Postal and courier activities",2.9
 2026-01,"Compared with end of previous year","Postal and courier activities",7.6
 2025-12,"Compared with end of previous year","Postal and courier activities",4.3
 2025-11,"Compared with end of previous year","Postal and courier activities",4.4
@@ -1499,7 +1499,7 @@
 2026-05,"Compared with same period of previous year","Overall index",8.3
 2026-04,"Compared with same period of previous year","Overall index",7.4
 2026-03,"Compared with same period of previous year","Overall index",5.2
-2026.02,"Compared with same period of previous year","Overall index",5.8
+2026-02,"Compared with same period of previous year","Overall index",5.8
 2026-01,"Compared with same period of previous year","Overall index",9.2
 2025-12,"Compared with same period of previous year","Overall index",3.3
 2025-11,"Compared with same period of previous year","Overall index",0.6
@@ -1570,7 +1570,7 @@
 2026-05,"Compared with same period of previous year","Rail transport",0.0
 2026-04,"Compared with same period of previous year","Rail transport",0.2
 2026-03,"Compared with same period of previous year","Rail transport",0.7
-2026.02,"Compared with same period of previous year","Rail transport",0.8
+2026-02,"Compared with same period of previous year","Rail transport",0.8
 2026-01,"Compared with same period of previous year","Rail transport",1.0
 2025-12,"Compared with same period of previous year","Rail transport",6.3
 2025-11,"Compared with same period of previous year","Rail transport",6.5
@@ -1641,7 +1641,7 @@
 2026-05,"Compared with same period of previous year","Land transport",9.0
 2026-04,"Compared with same period of previous year","Land transport",6.2
 2026-03,"Compared with same period of previous year","Land transport",2.8
-2026.02,"Compared with same period of previous year","Land transport",2.8
+2026-02,"Compared with same period of previous year","Land transport",2.8
 2026-01,"Compared with same period of previous year","Land transport",9.1
 2025-12,"Compared with same period of previous year","Land transport",-0.7
 2025-11,"Compared with same period of previous year","Land transport",-5.0
@@ -1712,7 +1712,7 @@
 2026-05,"Compared with same period of previous year","Water transport",25.2
 2026-04,"Compared with same period of previous year","Water transport",25.2
 2026-03,"Compared with same period of previous year","Water transport",25.2
-2026.02,"Compared with same period of previous year","Water transport",25.2
+2026-02,"Compared with same period of previous year","Water transport",25.2
 2026-01,"Compared with same period of previous year","Water transport",25.2
 2025-12,"Compared with same period of previous year","Water transport",25.2
 2025-11,"Compared with same period of previous year","Water transport",25.2
@@ -1783,7 +1783,7 @@
 2026-05,"Compared with same period of previous year","Air transport",16.5
 2026-04,"Compared with same period of previous year","Air transport",18.2
 2026-03,"Compared with same period of previous year","Air transport",9.8
-2026.02,"Compared with same period of previous year","Air transport",10.2
+2026-02,"Compared with same period of previous year","Air transport",10.2
 2026-01,"Compared with same period of previous year","Air transport",10.8
 2025-12,"Compared with same period of previous year","Air transport",3.9
 2025-11,"Compared with same period of previous year","Air transport",4.6
@@ -1854,7 +1854,7 @@
 2026-05,"Compared with same period of previous year","Warehousing and support activities for transportatio",6.8
 2026-04,"Compared with same period of previous year","Warehousing and support activities for transportatio",8.3
 2026-03,"Compared with same period of previous year","Warehousing and support activities for transportatio",11.0
-2026.02,"Compared with same period of previous year","Warehousing and support activities for transportatio",13.5
+2026-02,"Compared with same period of previous year","Warehousing and support activities for transportatio",13.5
 2026-01,"Compared with same period of previous year","Warehousing and support activities for transportatio",13.1
 2025-12,"Compared with same period of previous year","Warehousing and support activities for transportatio",11.2
 2025-11,"Compared with same period of previous year","Warehousing and support activities for transportatio",10.7
@@ -1925,7 +1925,7 @@
 2026-05,"Compared with same period of previous year","Postal and courier activities",16.6
 2026-04,"Compared with same period of previous year","Postal and courier activities",17.2
 2026-03,"Compared with same period of previous year","Postal and courier activities",4.3
-2026.02,"Compared with same period of previous year","Postal and courier activities",4.0
+2026-02,"Compared with same period of previous year","Postal and courier activities",4.0
 2026-01,"Compared with same period of previous year","Postal and courier activities",5.1
 2025-12,"Compared with same period of previous year","Postal and courier activities",4.3
 2025-11,"Compared with same period of previous year","Postal and courier activities",4.4
