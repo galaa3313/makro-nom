@@ -3,7 +3,7 @@
 ## 1. Том зураг
 
 ```
-                ┌─────────── GitHub Actions (үнэгүй сервер, өдөр бүр 10:07) ───────────┐
+                ┌─────────── GitHub Actions (үнэгүй сервер, ажлын өдөр 10:07) ───────────┐
                 │                                                                       │
   ҮСХ API ──────┤  requests (JSON)       ─┐                                             │
   FRED CSV ─────┤  requests (CSV)         ├─► fetch_all.py ─► оноо ─► data/*.json ──────┼─► GitHub repo

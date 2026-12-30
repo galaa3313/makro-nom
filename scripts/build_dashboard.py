@@ -171,7 +171,7 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
             # Аюулгүй байдал: нийтэд гарах хувилбарт эх код, баримт бичгийг оруулахгүй (PUBLIC_SRC=1 бол л оруулна)
             .replace("/*FILES*/[]", json.dumps(files if os.environ.get("PUBLIC_SRC") == "1" else [], ensure_ascii=False).replace("</", "<\\/"))
-            .replace("/*DOCS*/\"\"", json.dumps(docs if os.environ.get("PUBLIC_SRC") == "1" else "", ensure_ascii=False).replace("</", "<\\/")))
+            .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")))   # Арга зүй (BACKTEST, API-GUIDE) нийтэд үргэлж — Аюулгүй байдлын ажилтан 2026-12-30 ✅ (R42-8)
 # Нүүр хуудас (index.html) = нэгдсэн апп; dashboard.html = хуучин холбоос ажиллахаар ижил хуулбар
 # Хөнгөн хувилбар (index.html — вэб/артефакт): том өгөгдлийг (гишүүд, Excel, CSV) хуудастай хамт биш, хэрэгтэй үед нь тусад нь татна → хурдан нээгдэнэ
 P[cols].to_csv(os.path.join(ROOT, "data", "makro_panel.csv"), index=False)

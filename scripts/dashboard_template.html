@@ -467,6 +467,9 @@
   .mp .bar{height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden;min-width:0} .mp .bar i{position:static;display:block;height:100%;background:var(--acc);opacity:.7}   /* хөрөнгийн зураас */
   .mp .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--font);color:var(--pct,#fff);background:var(--pc,#999);letter-spacing:.02em;text-decoration:none}   /* нэрийн үсэг (зураггүй) */
   .mp .pl{display:inline-flex;align-items:center;gap:4px;font-size:var(--f12);margin:6px 6px 0 0;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 9px} .mp .pl:hover{border-color:var(--acc)}   /* холбоосын чип */
+  .mp-chg{color:var(--mut);font-size:var(--f12);font-weight:600}   /* хөрөнгө/орлогын ▲▼ хувь (саармаг, inline style-ийн оронд) */
+  .mp .nm a{color:inherit}   /* гишүүний нэрийн холбоос гарчгийн өнгөтэй */
+  .mp button.pl{cursor:pointer;background:var(--card);font:inherit;font-size:var(--f12)}   /* «📋 Дэлгэрэнгүй профайл» товч чип шиг */
   .mp details{grid-column:1/-1} .mp summary{cursor:pointer;color:var(--acc);font-size:var(--f13)}   /* дэлгэрэнгүй */
   .st-side h4{margin:4px 0 2px;font-size:15px} .st-side .tot{font-size:22px;font-weight:700;line-height:1.2}   /* төсвийн бүтцийн тал */
   .st-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px;border-radius:var(--r-sm);cursor:pointer;border:1px solid transparent}   /* бүтцийн мөр */
@@ -485,8 +488,12 @@
   .yg ul{list-style:none;margin:0;padding:0} .yi{display:grid;grid-template-columns:1fr auto;gap:var(--s2);align-items:start;padding:8px 0;border-top:1px solid var(--line)} .yi:first-child{border-top:0}   /* мөр */
   .yi-t{font-size:13.5px;line-height:1.4} .yi-d{display:block;font-size:var(--f12);color:var(--mut);margin-top:1px} .yi-m{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}   /* текст */
   .sbar{margin:var(--s2) 0} .sbar>div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px} .sbar span{color:var(--mut);white-space:nowrap} .sbar i{display:block;height:6px;border-radius:3px;background:var(--acc);margin-top:4px}   /* бүтцийн зураас */
-  .doc h1,.doc h2,.doc h3{line-height:1.3} .doc h1{font-size:var(--f20)} .doc h2{font-size:17px;margin-top:22px} .doc h3{font-size:15px}   /* арга зүйн баримт */
+  .doc h1,.doc h2,.doc h3{line-height:1.3} .doc h1{font-size:var(--f20)} .doc h2{font-size:var(--f16);margin-top:var(--s5)} .doc h3{font-size:15px}   /* арга зүйн баримт (токены хэмжээ) */
   .doc table{margin:var(--s2) 0} .doc code{background:var(--soft);padding:1px 4px;border-radius:4px;font-size:var(--f13)}   /* баримтын хүснэгт, код */
+  .doc pre{white-space:pre;word-break:normal;overflow-x:auto;max-width:100%}   /* ASCII зураг, код эвдрэхгүй — блок дотроо хэвтээ гүйлгэнэ */
+  .doc .tscroll{margin:var(--s2) 0} .doc .tscroll>table{margin:0}   /* хүснэгтийн сав (утсанд өөрөө гүйлгэнэ) */
+  .doc li,.doc p{overflow-wrap:anywhere}   /* урт URL, токен нэр мөрөнд багтана */
+  .doc .doc-api{margin-top:var(--s5)} .doc .doc-api>summary{font-weight:600}   /* программистын заавар эвхэгддэг хайрцагт */
   /* Хатуу өнгөтэй хүрээ (inline border-left) → нэг саармаг өнгө: өнгө утгагүй байсан */
   .pane .card[style*="border-left:4px"]{border-left:3px solid var(--line)!important}   /* өнгөт зураас арилна */
   #dash-top{border-left:3px solid var(--acc)!important}   /* гол дүгнэлт: нэг цэнхэр заагч */
@@ -1697,7 +1704,7 @@ function openBook(id) {                                                   // н�
   const retry = () => [100, 600, 1500, 3000].forEach(ms => setTimeout(go, ms));
   f.onload = retry;
   if (f.contentDocument && f.contentDocument.readyState === "complete" && f.src.split("#")[0].endsWith(BOOK)) retry();
-  else f.src = BOOK + "#" + encodeURIComponent(id);
+  else { f.src = BOOK + "#" + encodeURIComponent(id); bookWatch(f); }   // дахин ачаалах үед ч бараан горимыг эрт оруулна
 }
 
 function openInd(i) {
@@ -1787,8 +1794,10 @@ let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(
 // «Зах зээл» хэсэг агуулгагүй тул түр нууна (код нь хэвээр; агуулга нэмэгдэхэд true болгоно)
 const SHOW_MKT = false;                                                    // true = цэсэнд «Зах зээл» харагдана
 if (!SHOW_MKT) { document.querySelectorAll('.sec[data-g="mkt"], .tab[data-g="mkt"]').forEach(x => x.remove()); document.getElementById("pane-mkt")?.remove(); }   // цэс ба хүрэх замгүй хоосон цонхыг хоёуланг нь авна
-const SRC_IN = FILES.length > 0 || !!DOCS;                                  // код/арга зүй хуудсанд суусан эсэх (нийтийн хөнгөн хувилбарт суудаггүй)
-if (!SRC_IN) document.querySelectorAll('.tab[data-p="docs"], .tab[data-p="code"]').forEach(x => x.remove());   // хоосон «Арга зүй», «Код» табыг цэснээс авна (Сурах хэсэгт GitHub холбоос үлдэнэ)
+const SRC_IN = FILES.length > 0;                                           // эх код хуудсанд суусан эсэх (зөвхөн PUBLIC_SRC=1 үед)
+const DOCS_IN = !!DOCS;                                                     // арга зүйн баримт суусан эсэх (R42-8: нийтэд үргэлж суудаг болсон)
+if (!DOCS_IN) document.querySelector('.tab[data-p="docs"]')?.remove();      // баримтгүй бол «Арга зүй» табыг цэснээс авна
+if (!SRC_IN) document.querySelector('.tab[data-p="code"]')?.remove();       // кодгүй бол «Код» табыг цэснээс авна (Сурах хэсэгт GitHub холбоос үлдэнэ)
 // Хэсэг (дээд мөр): тухайн хэсгийн дэд табуудыг л харуулна; хэсэг дээр дарахад сүүлд нээсэн дэд таб нээгдэнэ
 const SEC_LAST = {};
 function showSec(g) {
@@ -1809,7 +1818,7 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   if (b.dataset.p === "book" && !$("pane-book").firstChild) {           // номыг анх нээхэд л ачаална
     if (innerWidth < 700) {                                                 // утсан дээр: номыг бүтэн дэлгэцээр нээнэ (хуудас дотор давхар гүйлгэхгүй)
       $("pane-book").innerHTML = `<main><div class="card bookcta"><div class="bk-ic">📘</div><h2>Макро ном</h2><p class="sub">Монголын эдийн засгийг эхнээс нь ойлгох ном — бүлэг бүр жишээ, томьёотой.</p><a class="btn" href="${BOOK}" target="_blank" rel="noopener">Номыг бүтэн дэлгэцээр нээх ↗</a></div></main>`;
-    } else { const f = document.createElement("iframe"); f.src = BOOK; f.title = "Макро ном"; f.addEventListener("load", bookTheme); $("pane-book").appendChild(f); bookTheme(); }   // ачаалагдахад бараан горимыг оруулна
+    } else { const f = document.createElement("iframe"); f.src = BOOK; f.title = "Макро ном"; f.addEventListener("load", bookTheme); $("pane-book").appendChild(f); bookWatch(f); }   // ачаалагдахад бараан горимыг оруулна
   }
   // Нуугдмал байхад зурсан графикийг жинхэнэ өргөнөөр нь дахин зурна
   setTimeout(redrawLC, 0); setTimeout(collapseLong, 50); setTimeout(() => { const e = $("bh"); if (e?._draw && e.offsetParent) e._draw(); }, 0);                                                // шугаман графикуудыг жинхэнэ өргөнөөр дахин зурна
@@ -4324,7 +4333,7 @@ let MP_P = "", MP_S = "assets", MP_D = -1, MP_N = 20;   // MP_N = хэдэн г�
 const PCOL = {"Монгол Ардын нам": "#d64545", "Ардчилсан нам": "#2a78d6", "Хүн нам": "#8a5cc2", "Иргэний зориг ногоон нам": "#2e9e5b", "Үндэсний эвсэл": "#c79a1c"};   // намын өнгө
 const mpAmt = v => { if (v == null) return "—"; if (v === 0) return "0 ₮"; const a = Math.abs(v), sg = v < 0 ? "−" : "";   // ₮ → уншигдах (хасах тоонд ч)
   return sg + (a >= 1e12 ? fmt(a / 1e12, 2) + " их наяд ₮" : a >= 1e9 ? fmt(a / 1e9, 2) + " тэрбум ₮" : a >= 1e6 ? fmt(a / 1e6, 1) + " сая ₮" : fmt(a, 0) + "₮"); };
-const chg = v => v == null ? "" : ` <span style="color:var(--mut);font-size:12px;font-weight:600">${Math.abs(v) < 0.5 ? "≈0%" : `${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}`}</span>`;   // саармаг өнгө: зөвхөн чиглэл (дүгнэлт биш — картын тайлбартай нийцнэ); R33-10: |өөрчлөлт| < 0.5 бол «▲0%» биш «≈0%»
+const chg = v => v == null ? "" : ` <span class="mp-chg">${Math.abs(v) < 0.5 ? "≈0%" : `${v >= 0 ? "▲" : "▼"}${v >= 500 ? "500%+" : Math.abs(v) + "%"}`}</span>`;   // саармаг өнгө: зөвхөн чиглэл (дүгнэлт биш — картын тайлбартай нийцнэ); R33-10: |өөрчлөлт| < 0.5 бол «▲0%» биш «≈0%»
 const mpLoans = m => (m.years || []).at(-1)?.loans ?? null;                        // сүүлийн оны зээл
 const MP_KEYS = [["assets", "Хөрөнгө"], ["income", "Орлого"], ["assets_chg", "Хөрөнгийн өөрчлөлт"], ["loans", "Зээл"], ["name", "Нэр"]];
 function renderMps() {
@@ -4363,7 +4372,7 @@ function renderMps() {
     const ini = (m.name || "?").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
     return `<div class="mp" style="--pc:${pc};--pct:${inkOn(pc)}"><div class="rk">${i + 1}</div>
       <a class="av" href="${safeHref(m.profile)}" target="_blank" rel="noopener" title="parliament.mn дээрх албан ёсны зураг, танилцуулга">${esc(ini)}</a><div>
-      <div class="nm"><a href="#" data-mpd="${m.id}" style="color:inherit">${esc(m.name)}</a></div>
+      <div class="nm"><a href="#" data-mpd="${m.id}">${esc(m.name)}</a></div>
       <div class="meta">${esc(m.party || "")} · ${m.constituency ? esc(m.constituency) : "намын жагсаалт"}${m.last_year ? " · " + m.last_year + " оны мэдүүлэг" : " · мэдүүлэг олдсонгүй"}${o ? " · ⚠ нэгж шалгах" : ""}</div>
       <div class="nums"><div><div class="k">Хөрөнгө</div><div class="v">${o ? "— ⚠ шалгах" : mpAmt(m.assets) + chg(m.assets_chg)}</div>${o && (m.years || []).at(-1)?.value_if_thousand != null ? `<div class="sub u-sm">сэжигтэй мөрийг мянгад хуваавал ≈ ${mpAmt(m.years.at(-1).value_if_thousand)}</div>` : ""}${!o && rcv(m) > 0.5 ? `<div class="sub u-sm">өр хасаагүй · үүнээс авлага ${fmt(rcv(m) * 100, 1)}%</div>` : ""}<div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.assets || 0) / mxA * 100)}%"></i></div></div>   <!-- R33-5: авлага хөрөнгийн 50%-иас их бол «өр хасаагүй · үүнээс авлага N%»; сэжигтэй гол дүнгийн оронд «— ⚠ шалгах» + мянгад хуваасан ойролцоо -->
         <div><div class="k">Орлого (гэр бүлийн хамт)</div><div class="v">${mpAmt(m.income)}${chg(m.income_chg)}</div><div class="bar"><i style="width:${o ? 0 : Math.min(100, (m.income || 0) / mxI * 100)}%"></i></div></div></div>
@@ -4371,9 +4380,9 @@ function renderMps() {
         ? `<div class="box wrn tight u-sm">Бууралтын гол нь: «${esc(m.drop_reason.label)}» ${mpAmt(m.drop_reason.from)} → ${mpAmt(m.drop_reason.to)} (${m.drop_reason.prev_year}→${m.drop_reason.year}) · ${esc(m.drop_reason.note || "маягтын өөрчлөлт эсвэл бодит бууралт ⚠")}</div>`   /* R33-1: мөр 0 болсон бол шар ⚠ хайрцаг + тайлбар (note) */
         : `<div class="sub u-sm">Бууралтын гол нь: «${esc(m.drop_reason.label)}» ${mpAmt(m.drop_reason.from)} → ${mpAmt(m.drop_reason.to)} (${m.drop_reason.prev_year}→${m.drop_reason.year})</div>`) : ""}   <!-- хөрөнгө буурсан бол аль мөрөөс голлон буурсныг (drop_reason) -->
       ${m.rise_reason ? `<div class="sub u-sm">Өсөлтийн гол нь: «${esc(m.rise_reason.label)}» ${mpAmt(m.rise_reason.from)} → ${mpAmt(m.rise_reason.to)} (${m.rise_reason.prev_year}→${m.rise_reason.year})</div>` : ""}   <!-- R33-5: хөрөнгө 50%+ өссөн бол хамгийн их өссөн мөр (rise_reason) -->
-      <button class="pl" type="button" data-mpd="${m.id}" style="cursor:pointer;background:var(--card);font:inherit;font-size:12px">📋 Дэлгэрэнгүй профайл</button> <a class="pl" href="${safeHref(m.profile)}" target="_blank" rel="noopener">👤 Зураг — parliament.mn ↗</a></div>
+      <button class="pl" type="button" data-mpd="${m.id}">📋 Дэлгэрэнгүй профайл</button> <a class="pl" href="${safeHref(m.profile)}" target="_blank" rel="noopener">👤 Зураг — parliament.mn ↗</a></div>
       <details><summary>Он бүрээр${yNote(m) ? ` (${(m.years || []).length} он ⚠)` : ""}, эх сурвалж</summary>   <!-- R42-5: цөөн онтой бол гарчигт тоо, ⚠ -->
-        ${yrs ? `<div style="overflow-x:auto"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}${yNote(m)}   <!-- R42-5: «Он бүрээр» доор өмнөх мэдүүлэг ороогүй тэмдэглэл -->
+        ${yrs ? `<div class="tscroll"><table class="ttb"><tr><th>Он</th><th>Хөрөнгө</th><th>Орлого</th><th>Зээл</th></tr>${yrs}</table></div>` : ""}${yNote(m)}   <!-- R42-5: «Он бүрээр» доор өмнөх мэдүүлэг ороогүй тэмдэглэл -->
         ${(m.flags || []).map(f => `<p class="sub">⚠ ${esc(f)}</p>`).join("")}
         <p>${m.xacxom ? `<a class="btn" href="${safeHref(m.xacxom)}" target="_blank" rel="noopener">ХАСХОМ мэдүүлэг ↗</a> ` : ""}<a class="btn" href="${safeHref(m.profile)}" target="_blank" rel="noopener">parliament.mn ↗</a></p></details></div>`;
   }).join("") + (L.length > LS.length ? `<button class="btn" id="mp-more" type="button" style="width:100%;margin:10px 0">Дахиад ${Math.min(20, L.length - LS.length)} гишүүн харах (үлдсэн ${L.length - LS.length})</button>` : "") || `<p class="sub">Олдсонгүй.</p>`;   // «Дахиад» товч
@@ -4425,7 +4434,7 @@ function mpProfile(id) {
     ["Үл хөдлөх (барилга)", y => mpAmt(y.buildings) + (y.buildings_n ? ` <span class="sub">· ${y.buildings_n} ш</span>` : ""), "buildings"], ["Тээврийн хэрэгсэл", y => mpAmt(y.transport), "transport"], ["Газар", y => mpAmt(y.land), "land"],
     ["Хадгаламж", y => mpAmt(y.savings), "savings"], ["Авлага", y => mpAmt(y.receivables), "receivables"], ["Хувьцаа, зөвшөөрөл, бусад", y => mpAmt(y.other), "other"], ["<b>Нийт хөрөнгө</b>", y => `<b>${mpAmt(y.assets)}</b>`],
     ["Зээл (өр)", y => mpAmt(y.loans || 0)], ["Бэлэг", y => mpAmt(y.gift || 0)]];
-  h += `<h3>🧾 Задаргаа</h3><div style="overflow-x:auto"><table class="ttb"><tr><th>Үзүүлэлт</th>${Y.map(y => `<th>${y.year}${y.unit_suspect ? " ⚠" : ""}</th>`).join("")}</tr>
+  h += `<h3>🧾 Задаргаа</h3><div class="tscroll"><table class="ttb"><tr><th>Үзүүлэлт</th>${Y.map(y => `<th>${y.year}${y.unit_suspect ? " ⚠" : ""}</th>`).join("")}</tr>
     ${R.map(([k, f, rk]) => `<tr><td>${k}</td>${Y.map(y => `<td>${f(y)}${rk && (y.suspect_rows || []).some(r => r.row === rk) ? ' <span title="бичлэгийн алдаа эсвэл маягтын өөрчлөлт байж болзошгүй (бусад жилээс олон дахин зөрсөн)">⚠</span>' : ""}${rk === "other" && y === last && coGap ? ' <span class="sub">⚠ доорх «🏢 Мэдүүлсэн компаниуд»-ыг харна уу</span>' : ""}</td>`).join("")}</tr>`).join("")}</table></div>`;   // R42-1: ⚠-ийн тайлбар «нэгжийн алдаа» биш; «Хувьцаа…» ≪ компанийн жагсаалт бол доош заана   // ⚠ = тухайн оны сэжигтэй мөр (suspect_rows)
   // 7) Сүүлийн оны жагсаалтууд (гишүүний өөрийн бичсэнээр)
   const li = (t, v, x = "") => v ? `<p><b>${t} (${last.year}):</b> ${esc(v)}${x}</p>` : "";   // x = мөрийн төгсгөлийн нэмэлт тайлбар (HTML)
@@ -5122,7 +5131,21 @@ document.querySelector('.tab[data-p="sim"]')?.addEventListener("click", () => { 
 
 // ===== 9. Арга зүйн цонх (өөрсдийн docs → аюулгүй HTML) =====
 $("docs-view").insertAdjacentHTML("beforeend", DOCS || SRC_NOTE($("repo-link").href).replace("Эх код энэ хуудсанд", "Арга зүйн бүрэн баримт (BACKTEST, API заавар) энэ хуудсанд"));
-if (!SRC_IN) ["pane-docs", "pane-code"].forEach(id => $(id)?.remove());     // хөнгөн хувилбарт табгүй болсон хоосон цонхыг DOM-оос авна  // арга зүй суулгаагүй бол хоосон биш, тайлбар + репогийн холбоос
+(function () {                                                              // R42-8: Арга зүйг утсанд уншигдахуйц болгоно
+  const v = $("docs-view"); if (!v || !DOCS) return;                        // баримт суугаагүй бол юу ч хийхгүй
+  v.querySelectorAll("table").forEach(t => { const w = document.createElement("div"); w.className = "tscroll"; t.before(w); w.appendChild(t); });   // өргөн хүснэгт өөрийн сав дотор гүйлгэнэ
+  const hs = [...v.querySelectorAll(":scope > h1")];                        // баримт бүрийн гарчиг (BACKTEST, API-GUIDE)
+  const api = hs.find(h => /API|холбосон/.test(h.textContent));             // программистад зориулсан заавар
+  if (!api) return;                                                         // олдохгүй бол бүтцийг өөрчлөхгүй
+  const d = document.createElement("details"); d.className = "box doc-api";  // эвхэгддэг хайрцаг (анхдагчаар хаалттай)
+  const sm = document.createElement("summary"); sm.textContent = "🧩 Программист, судлаачдад: " + api.textContent;   // иргэнд хэрэггүй хэсэг гэдгийг гарчигт хэлнэ
+  d.appendChild(sm); api.before(d);                                         // хайрцгийг гарчгийн байранд тавина
+  let n = api.nextSibling; api.remove();                                    // гарчгийг summary-д шилжүүлсэн тул хасна
+  while (n) { const nx = n.nextSibling; d.appendChild(n); n = nx; }         // заавар дуустал бүх хэсгийг хайрцаг руу зөөнө
+  const hr = d.lastElementChild; if (hr?.tagName === "HR") hr.remove();     // төгсгөлийн зураасыг хасна
+})();
+if (!DOCS_IN) $("pane-docs")?.remove();                                    // баримтгүй бол табгүй болсон хоосон цонхыг DOM-оос авна
+if (!SRC_IN) $("pane-code")?.remove();                                      // кодгүй бол табгүй болсон хоосон «Код» цонхыг DOM-оос авна
 
 // ===== Цайвар / бараан горим =====
 // Дарах бүрт: Авто → Цайвар → Бараан → Авто. Сонголтыг хөтөчид хадгална.
@@ -5142,20 +5165,30 @@ if (!SRC_IN) ["pane-docs", "pane-code"].forEach(id => $(id)?.remove());     // �
 })();
 
 // ===== Номын iframe-ийн бараан горим (book.html-ийг өөрчлөхгүй, гаднаас style оруулна) =====
-const BOOK_DARK = `:root{color-scheme:dark;--ink:#e2e8f0;--ink-2:#cbd5e1;--quiet:#94a3b8;--line:#1f2a3d;--line-2:#2c3a52;--paper:#0b1220;--surface:#111a2b;--soft:#162033;--navy:#2f5f99;--accent:#60a5fa;--accent-soft:#162a4a;--gold:#e0b25a;--good:#34d399;--bad:#f87171;--warn:#fbbf24}
+const BOOK_DARK = `html:root{color-scheme:dark;--ink:#e2e8f0;--ink-2:#cbd5e1;--quiet:#94a3b8;--line:#1f2a3d;--line-2:#2c3a52;--paper:#0b1220;--surface:#111a2b;--soft:#162033;--navy:#2f5f99;--accent:#60a5fa;--accent-soft:#162a4a;--gold:#e0b25a;--good:#34d399;--bad:#f87171;--warn:#fbbf24}
 header{background:rgba(11,18,32,.88)!important}
 article blockquote{background:#13213a!important;border-color:#24406b!important}
 article th{background:#162033!important} article tbody tr:nth-child(even) td,table.grid tbody tr:hover td,.chk:hover{background:#0f1828!important} article tbody tr:hover td{background:#14223a!important}
 .tag.good{background:#0f3324!important} .tag.high,#note{background:#3a2c0f!important;border-color:#5a4416!important} .tag.bad{background:#3a1616!important} .chk .g{background:#2e2410!important}
 .tab.on{color:#e2e8f0!important} article img,figure img{filter:brightness(.92)}`;   // номын өнгөний хувьсагчийг бараан болгоно
 const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };   // одоо бараан уу
+function bookWatch(f) {                                                     // iframe-ийн баримт бэлэн болмогц (load-оос өмнө) бараан горимыг оруулна
+  let k = 0; const t = setInterval(() => {                                    // 60мс тутам, 15с хүртэл шалгана
+    k++; let rs = "";                                                         // баримтын төлөв
+    try { const d = f.contentDocument; rs = d && d.URL !== "about:blank" ? d.readyState : ""; } catch (e) { clearInterval(t); bookTheme(); return; }   // хандах эрхгүй бол шууд урвуулах шүүлтүүр
+    if (rs === "interactive" || rs === "complete" || (rs === "loading" && f.contentDocument.body)) bookTheme();   // head уншигдаж body эхэлмэгц style оруулна (зураг, фонт хүлээхгүй)
+    if (rs === "complete" || k > 250) clearInterval(t);                       // бүрэн ачаалсан эсвэл хугацаа дууссан
+  }, 60);
+  bookTheme();                                                                // одоогийн байдлаар нэг удаа
+}
 function bookTheme() {
   const f = $("pane-book")?.querySelector("iframe"); if (!f) return;            // ном нээгдээгүй бол юу ч хийхгүй
   const dark = isDark();                                                        // бараан эсэх
   try {
     const d = f.contentDocument; if (!d || !d.head) throw new Error("no doc");  // өөр домэйн бол энд алдаа гарна
     let st = d.getElementById("mk-dark");                                       // өмнө оруулсан style
-    if (!st) { st = d.createElement("style"); st.id = "mk-dark"; d.head.appendChild(st); }   // анх удаа бол үүсгэнэ
+    if (!st) { st = d.createElement("style"); st.id = "mk-dark"; }             // анх удаа бол үүсгэнэ
+    if (st !== (d.body || d.head).lastElementChild) (d.body || d.head).appendChild(st);   // номын өөрийн style-ийн ДАРАА байрлуулна (дараа уншигдсан нь давамгайлна)
     st.textContent = dark ? BOOK_DARK : "";                                     // цайвар горимд хоосолно
     f.style.filter = "";                                                        // шүүлтүүр хэрэггүй
   } catch (e) { f.style.filter = dark ? "invert(.92) hue-rotate(180deg)" : ""; }   // хандаж чадахгүй бол өнгийг урвуулна
