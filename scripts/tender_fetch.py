@@ -204,12 +204,60 @@ def _pct_or_null(a, n):
 def _win_key(w):
     return re.sub(r"[«»\"“”'`]", "", re.sub(r"\s+", " ", w or "")).strip().lower()   # ялагчийн нэрийг харьцуулахад нормчилно (гаралтад орохгүй)
 
+# --- R43-2: 2 байгууллагын хооронд давхар тайлагнасан байж болзошгүй мөр (мөр устгахгүй, зөвхөн туг) ---------
+DUP_RULE = "same_code_amount_date"                                 # R43-2: ижил код + ижил дүн (гэрээ, байхгүй бол төсөв) + ижил огноо
+DUP_NOTE = ("⚠ Нэг тендерийн код, дүн, огноо яг ижил мөрийг 2 (эсвэл түүнээс олон) байгууллага тайлагнасан — "   # R43-2: тугийн утга
+            "захиалагч ба худалдан авах ажиллагааны газар хоёулаа тайлагнасан давхардал байж болзошгүй (батлагдаагүй; мөрийг хасаагүй, тоонд хэвээр).")   # R43-2: дүгнэлт биш
+
+def _dup_key(x):                                                   # R43-2: давхардлын түлхүүр
+    """R43-2: (код, дүн, огноо) — код эсвэл дүн байхгүй бол None (тааруулахгүй)."""
+    code = re.sub(r"\s+", "", (x.get("code") or "")).upper()       # R43-2: кодын зай хасаж, том үсгээр
+    amt = x.get("contract") or x.get("budget")                     # R43-2: гэрээний дүн, байхгүй бол төсөвт өртөг
+    if not code or not isinstance(amt, (int, float)) or amt <= 0:  # R43-2: код/дүнгүй мөрийг харьцуулахгүй
+        return None                                                # R43-2: түлхүүргүй
+    return (code, round(float(amt), 2), x.get("date") or "")       # R43-2: огноогүй бол хоосон (2 талдаа хоосон бол л таарна)
+
+def mark_dups(rows):                                               # R43-2: мөр бүрт dup_of туг
+    """R43-2: ижил (код, дүн, огноо)-той мөрийг 2+ өөр байгууллага тайлагнасан бол мөр бүрт dup_of = бусад байгууллагын нэр. Мөр устгахгүй."""
+    grp = collections.defaultdict(list)                            # R43-2: түлхүүр → мөрүүд
+    for x in rows:                                                 # R43-2: мөр бүр
+        x.pop("dup_of", None)                                      # R43-2: хуучин тугийг цэвэрлэнэ (дахин тооцоход)
+        k = _dup_key(x)                                            # R43-2: түлхүүр
+        if k:                                                      # R43-2: түлхүүртэй бол
+            grp[k].append(x)                                       # R43-2: бүлэглэнэ
+    pairs = collections.Counter()                                  # R43-2: (байгууллага А, Б) → давхардсан кодын тоо
+    for k, xs in grp.items():                                      # R43-2: бүлэг бүр
+        orgs = sorted({x.get("org") or "?" for x in xs})           # R43-2: тайлагнасан өөр байгууллагууд
+        if len(orgs) < 2:                                          # R43-2: нэг л байгууллага — давхардал биш
+            continue                                               # R43-2: алгасна
+        for x in xs:                                               # R43-2: бүлгийн мөр бүрт
+            x["dup_of"] = [o for o in orgs if o != (x.get("org") or "?")]   # R43-2: бусад байгууллага (тэгш хэмтэй: хоёр талд нь)
+            x["dup_rule"] = DUP_RULE                               # R43-2: аль дүрмээр
+        for i, a in enumerate(orgs):                               # R43-2: байгууллагын хос бүр
+            for b in orgs[i + 1:]:                                 # R43-2: давталтгүй хос
+                pairs[(a, b)] += 1                                 # R43-2: давхардсан кодын тоо
+    return [{"orgs": [a, b], "n_codes": n} for (a, b), n in pairs.most_common()]   # R43-2: хосын жагсаалт (их нь эхэндээ)
+
+def mark_same_stats(orgs):                                         # R43-2: байгууллагын түвшинд ижил тоо
+    """R43-2: ялагчтай/төсөвтэй тоо ба ②③④ бүгд яг ижил 2 байгууллагад same_stats_as туг (давхар тайлагнасан байж болзошгүй — шинж)."""
+    sig = collections.defaultdict(list)                            # R43-2: тоон гарын үсэг → байгууллагууд
+    for o in orgs:                                                 # R43-2: байгууллага бүр
+        o.pop("same_stats_as", None)                               # R43-2: хуучин туг цэвэрлэнэ
+        if (o.get("n_known") or 0) >= 10:                          # R43-2: цөөн мөртэйд санамсаргүй таарч болох тул 10+
+            sig[(o["n_known"], o["n_priced"], o.get("eq_budget_pct"), o.get("repeat_pct"), o.get("single_min_pct"))].append(o)   # R43-2: 5 тоо
+    for v in sig.values():                                         # R43-2: бүлэг бүр
+        if len(v) >= 2:                                            # R43-2: 2+ байгууллага яг ижил
+            for o in v:                                            # R43-2: тус бүрт
+                o["same_stats_as"] = [p["org"] for p in v if p is not o]   # R43-2: ижил тоотой бусад байгууллага
+    return orgs                                                    # R43-2: тэмдэглэсэн жагсаалт
+
 def tender_flags(rows, asof, note_extra="", basis="full"):
     """1831-ийн тендер мөрүүдээс захиалагч бүрийн анхаарах шинжийн хувь (дүгнэлт биш).
 
     rows: dict-үүд — org, method, budget (C), contract (D), winner (G), nrej (H мөрийн тоо; байхгүй бол None).
     Гаралтад ялагч компанийн нэр ОРОХГҮЙ; компанид шошго өгөхгүй.
     """
+    dup_pairs = mark_dups(rows)                                    # R43-2: давхар тайлагнасан байж болзошгүй мөрт dup_of (мөр хасахгүй)
     pair = collections.Counter((r.get("org"), _win_key(r.get("winner"))) for r in rows if r.get("winner"))  # (захиалагч, ялагч) хосын давтамж
     has_rej = all(r.get("nrej") is not None for r in rows) and bool(rows)  # H-ийн тоо бүх мөрөнд байгаа эсэх
 
@@ -222,6 +270,7 @@ def tender_flags(rows, asof, note_extra="", basis="full"):
         rp = sum(1 for r in rs if r.get("winner") and pair[(r.get("org"), _win_key(r["winner"]))] >= 2)   # ④ хос ≥ 2 удаа
         sm = sum(1 for r in rs if r.get("winner") and r.get("nrej") == 0)   # ③ ялагчтай, татгалзсан оролцогчгүй
         return {"n": n, "n_known": nk, "n_priced": npr,           # R11-3: хуваарь бүрийг ил гаргана (дарж задлахад)
+                "n_dup": sum(1 for r in rs if r.get("dup_of")),   # R43-2: өөр байгууллагатай ижил код/дүн/огноотой мөрийн тоо (тоонд хэвээр)
                 "direct_pct": _pct(dr, n), "eq_budget_pct": _pct_or_null(eq, npr), "repeat_pct": _pct_or_null(rp, nk),   # R11-3: хуваарь 0 бол null («тооцох боломжгүй»), 0.0% биш
                 "single_min_pct": _pct_or_null(sm, nk) if has_rej else None}  # ③ хуваарь = ялагчтай мөр; H байхгүй бол ③-ыг тооцохгүй (null)
 
@@ -230,6 +279,7 @@ def tender_flags(rows, asof, note_extra="", basis="full"):
         by[r.get("org") or "?"].append(r)                          # нэргүй бол «?»
     orgs = [dict(org=o, **flags(rs)) for o, rs in by.items() if len(rs) >= 3]   # 3+ тендертэй захиалагч л
     orgs.sort(key=lambda x: (-x["n"], x["org"]))                   # тоогоор буурах
+    mark_same_stats(orgs)                                          # R43-2: ②③④ ба хуваарь бүгд ижил 2 байгууллагад same_stats_as
     note = ("Захиалагч байгууллагын түвшний хувь. Дүгнэлт биш — анхаарах шинж. "
             "③ = ялагчтай тендерээс татгалзсан оролцогч бүртгэгдээгүй нь — ганц оролцогчтой байсан байж болзошгүй (ойролцоо шинж). "   # R11-3: ③-ын нэг тодорхойлолт
             "Хуваарь: ① бүх тендер, ② төсөвт өртөг ба гэрээний дүн хоёулаа бичигдсэн тендер, ③ ④ ялагчтай тендер; "   # R11-3: хувь бүрийн хуваарь
@@ -240,7 +290,8 @@ def tender_flags(rows, asof, note_extra="", basis="full"):
         note += " " + sm_note                                      # ерөнхий тайлбарт нэмнэ
     return {"asof": asof, "src": "Шилэн данс, маягт 1831", "src_url": "https://shilendans.gov.mn", "n_rows": len(rows),
             "basis": basis, "single_min_note": sm_note,           # full = бүх тендер, sample = хадгалсан түүвэр
-            "totals": flags(rows), "orgs": orgs[:15], "note": note + note_extra}   # тогтсон бүтэц (UX үүн дээр барина)
+            "totals": flags(rows), "orgs": orgs[:15], "note": note + note_extra,   # тогтсон бүтэц (UX үүн дээр барина)
+            "dup_rule": DUP_RULE, "dup_note": DUP_NOTE, "dup_pairs": dup_pairs[:15], "dup_basis": basis}   # R43-2: давхардлын дүрэм, тайлбар, байгууллагын хосууд
 
 def months_back(n):
     d = dt.date.today()
@@ -266,6 +317,13 @@ def offline():                                                     # R36-3: сү
     for k, items in (d.get("cats") or {}).items():                 # R36-3: салбар бүр
         d["cats"][k], n_stale = recent_list(items, TODAY)          # R36-3: хадгалсан мөрүүдийг дахин эрэмбэлнэ (≤ 20 + 12 тул мөр хасагдахгүй)
         d.setdefault("stats", {}).setdefault(k, {})["stale_sample"] = n_stale   # R36-3: түүвэр доторх stale тоо (бүх мөрийнх биш)
+    _smp = [x for v in d["cats"].values() for x in v] + [t for st in (d.get("stats") or {}).values() for g in st.get("by_gov", []) for t in g.get("top", [])]   # R43-2: хадгалсан бүх мөр (жагсаалт + газрын зургийн top)
+    _dp = mark_dups(_smp)                                          # R43-2: хадгалсан мөрт dup_of (мөр устгахгүй)
+    if isinstance(d.get("flags"), dict):                           # R43-2: бүрэн дүнгийн flags байвал
+        mark_same_stats(d["flags"].get("orgs") or [])              # R43-2: ижил тоотой байгууллагын хос
+        d["flags"].update({"dup_rule": DUP_RULE, "dup_note": DUP_NOTE,   # R43-2: дүрэм ба тайлбар
+                           "dup_pairs": _dp[:15], "dup_basis": "sample",   # R43-2: хосыг зөвхөн хадгалсан түүврээс (бүх 4,558 мөр файлд алга)
+                           "dup_sample_rows": len(_smp), "dup_sample_flagged": sum(1 for x in _smp if x.get("dup_of"))})   # R43-2: түүврийн хэмжээ ба тугтай мөр
     d.update(recent_meta(TODAY))                                   # R36-3: тайлбар талбарууд
     d["recent_note"] = "offline: хадгалсан түүврийг дахин эрэмбэлэв (сүлжээнээс шинээр татаагүй)"   # R36-3: офлайн боловсруулсныг тэмдэглэнэ
     json.dump(d, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)   # R36-3: хадгална
@@ -318,6 +376,7 @@ def main():
     for k, lot in lots.items():
         lot["nrej"] = nrej.get(k, 0)                               # H мөрийн тоо (③ ганц оролцогчийн доод хязгаарт)
     L = list(lots.values())
+    mark_dups(L)                                                   # R43-2: cats/top хуулбарт dup_of орохын тулд жагсаалт үүсэхээс өмнө туглана
     cats, stats = {}, {}
     for k in TYPE_CODE.values():
         items = [x for x in L if x["kind"] == k]
@@ -343,7 +402,7 @@ def main():
         for x in items: G[x.get("gov") or "Бусад"].append(x)
         stats[k]["by_gov"] = sorted([{"g": g, "lots": len(v), "budget": sum(t.get("budget") or 0 for t in v),
                                       "awarded": sum(1 for t in v if t.get("winner")),
-                                      "top": [{f: t.get(f) for f in ("code", "name", "org", "budget", "contract", "winner", "method", "date", "date_note") if f != "date_note" or t.get(f)}  # date_note зөвхөн байвал
+                                      "top": [{f: t.get(f) for f in ("code", "name", "org", "budget", "contract", "winner", "method", "date", "date_note", "dup_of", "dup_rule") if f not in ("date_note", "dup_of", "dup_rule") or t.get(f)}  # date_note зөвхөн байвал; R43-2: dup_of ч мөн
                                               for t in sorted(v, key=lambda t: -(t.get("budget") or 0))[:5]]}
                                      for g, v in G.items()], key=lambda r: -r["budget"])
     out = {"updated": dt.date.today().isoformat(), "source": "Шилэн данс · 1831-р маягт (тендерийн ерөнхий мэдээлэл), нээлттэй өгөгдөл",
