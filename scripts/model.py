@@ -177,6 +177,31 @@ def scores(M):
     return pd.DataFrame(out)
 
 
+PERIODS = [("2016", "2019"), ("2020", "2022"), ("2023", "2025")]      # R42-8: хугацаагаар задлах үе (он)
+
+
+def backtest_detail(M):
+    """R42-8: түүхэн тестийн хугацаа (эхлэх/дуусах сар, тоо) ба үе тус бүрийн RMSE, MAE."""
+    d = M.loc[START_TEST:, ["forecast", "drift", "naive0", "y12"]].dropna()   # scores()-той ижил сарууд
+    err = lambda x, c: x[c] - x["y12"]                                # таамгийн алдаа = таамаг − бодит
+    rm = lambda e: round(float(np.sqrt((e ** 2).mean())), 2)          # RMSE: том алдааг илүү шийтгэнэ
+    ma = lambda e: round(float(e.abs().mean()), 2)                    # MAE: энгийн дундаж алдаа
+    meta = {"эхлэх": str(d.index.min()), "дуусах": str(d.index.max()), "сар": len(d),   # таамаг гаргасан эхний, сүүлийн сар
+            "зорилт_эхлэх": str(d.index.min() + 12), "зорилт_дуусах": str(d.index.max() + 12),   # таамагласан (12 сарын дараах) сар
+            "тайлбар": "эхлэх/дуусах = таамаг гаргасан сар; зорилт = 12 сарын дараах шалгасан сар"}   # уншигчид
+    periods = []                                                      # үе тус бүр
+    for a, b in PERIODS:
+        x = d.loc[a:b]                                                # тухайн үеийн сарууд
+        if x.empty:                                                   # хоосон үеийг алгасна
+            continue
+        lab = f"{x.index.min()}–{x.index.max()}"                     # бодит эхлэх–дуусах сар
+        periods.append({"үе": lab, "сар": len(x),                     # үеийн нэр ба сарын тоо
+                        "загвар_RMSE_%": rm(err(x, "forecast")), "загвар_MAE_%": ma(err(x, "forecast")),   # загвар
+                        "чиг_RMSE_%": rm(err(x, "drift")), "чиг_MAE_%": ma(err(x, "drift")),   # 5 жилийн чиг
+                        "хэвээр_RMSE_%": rm(err(x, "naive0")), "хэвээр_MAE_%": ma(err(x, "naive0"))})   # ханш өөрчлөгдөхгүй
+    return meta, periods
+
+
 # ---------------------------------------------------------------- 4. Гаралт
 def stock_summary(P):
     """Хөрөнгийн биржийн сүүлийн сарын тойм: TOP-20, сараар ба жилээр %, зах зээлийн үнэлгээ."""
@@ -218,6 +243,7 @@ def export(P, F, Z, M, S):
         "stock": stock_summary(P),
         "backtest": S.astype(object).where(S.notna(), None).to_dict(orient="records"),  # NaN → null
     }
+    model["backtest_meta"], model["backtest_periods"] = backtest_detail(M)   # R42-8: хугацаа, үеийн задаргаа (хуучин түлхүүр хэвээр)
     json.dump(model, open(os.path.join(ROOT, "data", "model.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     panel = pd.concat([P, F, Z.add_prefix("z_"), M], axis=1)
