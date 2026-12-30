@@ -81,6 +81,7 @@
     ".fxd-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:6px}" +
     ".fxd-c{border:1px solid var(--line,#c9d2dc);border-radius:8px;padding:6px 8px;background:var(--card,#fff)}" +
     ".fxd-c b{display:block;font-size:14px}.fxd-mut{color:var(--mut,#6b7785)}" +
+    ".fxd-up{color:var(--bad)}.fxd-dn{color:var(--good)}" +                   // R45-3: +N сарын картын ▲/▼ — сайтын токеноор (өсөлт = улаан, бууралт = ногоон; бараан горимд ч)
     ".fxd-help{margin-top:4px;color:var(--mut,#6b7785)}" +
     ".fxd-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:10px}" +
     ".fxd-box{background:var(--card,#fff);color:var(--ink,#1b2430);border-radius:12px;padding:10px;width:min(1100px,100%);font:12px/1.4 var(--font,'Inter Variable',system-ui,sans-serif)}" +
@@ -662,7 +663,7 @@
         var h = "<div class='fxd-c'><span class='fxd-mut'>Суурь ханш (" + curNm(cur) + ") · " + baseWhen() + "</span><b>" + fmtV(r.base) + "</b><span class='fxd-mut'>" + SRCN[r.src] + (BNOTE ? " · " + BNOTE : "") + "</span></div>"; // суурь (+ хүчинтэй хугацааны тайлбар); R44-2: валютын монгол нэр
         HZ.forEach(function (n) {                                                // хугацаа бүр
           var p = r["pct" + n], ex = r.ext.indexOf("h" + n) >= 0;                // хувь, сунгасан эсэх
-          h += "<div class='fxd-c' data-h='" + n + "'><span class='fxd-mut'>+" + n + " сар" + (ex ? " *" : "") + "</span><b>" + fmtV(r["h" + n]) + "</b><span style='color:" + (p >= 0 ? "#dc2626" : "#16a34a") + "'>" + (p >= 0 ? "▲ +" : "▼ ") + p.toFixed(1) + "%</span></div>"; // карт
+          h += "<div class='fxd-c' data-h='" + n + "'><span class='fxd-mut'>+" + n + " сар" + (ex ? " *" : "") + "</span><b>" + fmtV(r["h" + n]) + "</b><span class='" + (p >= 0 ? "fxd-up" : "fxd-dn") + "'>" + (p >= 0 ? "▲ +" : "▼ ") + p.toFixed(1) + "%</span></div>"; // карт
         });
         if (r.ext.length) h += "<div class='fxd-mut' style='grid-column:1/-1'>* зам эрт дууссан тул сүүлийн хэрчмийн хурдаар сунгав.</div>"; // тайлбар
         panel.innerHTML = h;                                                     // самбар

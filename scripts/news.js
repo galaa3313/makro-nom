@@ -41,22 +41,23 @@
   function head() {                                                           // R37-1: толгойн мөрийг өгөгдлөөс (тогтмол «2 цаг тутам / 7 эх» гэж бичихгүй)
     const S = offS();                                                         // албан эхийн жагсаалт (нэргүй, хэвлэлийг хасна)
     const t = hm(D?.updated), hrs = t ? (Date.now() - new Date(D.updated)) / 36e5 : NaN;   // сүүлд шинэчилсэн цаг ба хэдэн цагийн өмнө
-    const when = t ? ` · сүүлд шинэчилсэн ${E(t)}` : "";                      // огноо алга бол бичихгүй
+    const EV = typeof D?.every_h === "number" ? D.every_h : 2;                // R45-1: татах хуваарь (цаг) — news.json-д every_h байвал түүгээр, эс бол .github/workflows/news.yml-ийн cron «23 */2 * * *»
+    const sched = `<p class="fnote">🕑 ${E(EV)} цаг тутам татахаар тохируулсан (GitHub-ийн хуваарь хоцорч болно)${t ? ` · сүүлд: ${E(t)} (${ago(D.updated)} өмнө)` : " · сүүлд татсан огноо алга"}</p>`;   // R45-1: амлалт биш, тохиргоо + бодит сүүлийн цаг (news.json updated-аас)
     let txt, miss = "";                                                       // үндсэн өгүүлбэр ба уншигдаагүй эхийн мөр
     if (S.length) {                                                           // news.json-д эхийн төлөв байвал
       const del = S.filter(sDel), bad = S.filter(s => !sOk(s));               // R39-1: албан мэдээ ирүүлсэн / уншигдаагүй эхүүд
       const EN = Array.isArray(D?.sources_empty) ? new Set(D.sources_empty.map(String)) : null;   // R39-1: холбогдсон ч мэдээгүй эхийн нэрс (news.json)
       const emp = S.filter(s => sOk(s) && !sDel(s) || EN?.has(sNm(s)) && !bad.includes(s));   // R39-1: уншигдсан ч албан мэдээ ирүүлээгүй
       const nDel = typeof D?.sources_delivered === "number" ? D.sources_delivered : del.length;   // R39-1: тоо — sources_delivered, алга бол тоолно
-      txt = `${S.length} эх сурвалжаас ${nDel} нь мэдээ ирүүлсэн${when}.`;   // хэд нь ажилласныг шударгаар
+      txt = `${S.length} эх сурвалжаас ${nDel} нь мэдээ ирүүлсэн.`;   // хэд нь ажилласныг шударгаар
       if (bad.length) miss = `<p class="fnote">⚠ Энэ удаа уншигдаагүй: ${bad.map(s => E(sNm(s))).join(", ")} — эдгээрийн мэдээ доор дутуу байж болно.</p>`;   // тусдаа мөр (товчлогдож нуугдахгүй)
       if (emp.length) miss += `<p class="fnote">ⓘ Холбогдсон ч энэ удаа албан мэдээ ирүүлээгүй: ${emp.map(s => E(sNm(s))).join(", ")}.</p>`;   // R39-1: уншигдсан ч хоосон эхүүд
     } else {                                                                  // эхийн төлөв алга бол мэдээнээс тоолно
       const n = new Set((D?.items || []).map(x => x.src).filter(Boolean)).size;   // мэдээнд гарсан ялгаатай эхийн тоо
-      txt = `${n} эх сурвалжийн мэдээ${when}.`;
+      txt = `${n} эх сурвалжийн мэдээ.`;
     }
     const stale = isFinite(hrs) && hrs > 4 ? `<p class="box wrn tight">⚠ ${Math.floor(hrs)} цагийн өмнө шинэчлэгдсэн — сүүлийн мэдээ ороогүй байж болно.</p>` : "";   // 4 цагаас хуучин бол анхааруулна
-    return `<p class="sub">${txt} Шинэ мэдээ Telegram руу шууд холбоостой очно.</p>${stale}${miss}`;   // толгой + ⚠ хуучирсан + уншигдаагүй эхүүд
+    return `<p class="sub">${txt} Шинэ мэдээ Telegram руу шууд холбоостой очно.</p>${sched}${stale}${miss}`;   // толгой + R45-1 хуваарь/сүүлийн цаг + ⚠ хуучирсан + уншигдаагүй эхүүд
   }
   const A = () => Object.fromEntries((D?.areas || []).map(a => [a.k, a]));    // хүрээний толь
   const item = (n, short) => {                                                // нэг мэдээний HTML
@@ -112,7 +113,8 @@
   function drawHome() {                                                       // нүүрийн карт: сүүлийн 4
     if (!home || !D?.items?.length) { if (home) home.hidden = true; return; }
     home.hidden = false;
-    home.innerHTML = `<div class="nw-h"><b>📰 Шуурхай мэдээ</b> <a href="#news" data-tabnews="1">бүгд →</a></div>${D.items.slice(0, 4).map(n => item(n, true)).join("")}`;
+    const upd = hm(D.updated) ? `<div class="nw-m">сүүлд татсан: ${E(hm(D.updated))} (${ago(D.updated)} өмнө)</div>` : "";   // R45-1: нүүрийн картад ч бодит сүүлийн цаг (news.json updated)
+    home.innerHTML = `<div class="nw-h"><b>📰 Шуурхай мэдээ</b> <a href="#news" data-tabnews="1">бүгд →</a></div>${upd}${D.items.slice(0, 4).map(n => item(n, true)).join("")}`;   // толгой + сүүлийн цаг + 4 мэдээ
     home.querySelector("[data-tabnews]").onclick = e => { e.preventDefault(); if (typeof goTab === "function") goTab("news"); };   // табыг нээнэ
     go(home);
   }
