@@ -54,6 +54,7 @@
 | `.ledger` (`.n`, `.lg-tot`, `.lg-ind`, `.lg-full`) | 2 баганат дэвтэр: тайлбар — тоо | «А. юугаар төлсөн», «Б. өр яаж өөрчлөгдсөн» |
 | `.tag.lc-green/yellow/red/gray`, `.tag.t-sm`, `.tag.t-state` | гэрлэн дохионы / жижиг / төрийн шошго | гэрлэн дохионы карт, задаргаа |
 | `.u-xs` 11.5 · `.u-11` · `.u-sm` 12 · `.u-f125` · `.u-f13` · `.u-f14` · `.u-lh` · `.u-lst` · `.u-ul0` · `.u-c1` · `.u-b6` (тод 600) · `.u-bar` (4px харьцуулах зураас, өргөн inline) | JS-ийн inline font-size/padding/color-ын оронд | дурын JS HTML |
+| `.u-bgv` / `.u-fcv` (өгөгдлийн өнгө `--bc`/`--fc`) · `.u-seg` · `.u-dot` · `.u-bar8` · `.u-bar6` · `tr.t-sum` (`.t-soft`) · `tr.t-bg` · `.u-ol` · `.u-pl18` · `.card.u-p3` · `.legend.u-f125` (`.legend` дараа тул хослуулна) · `input.u-qb` · `.dtile.dt-pb` · `.chip.c-acc` | мөчлөг 41м-д нэмсэн нийтлэг класс | дурын JS HTML |
 | `.u-f135` 13.5 · `.u-h15` 15px дэд гарчиг · `.u-ci` (эцгийн өнгө өвлөх холбоос) | JS-ийн inline font-size / `color:inherit`-ийн оронд | `.box.u-f135`, `h3.u-h15`, картын нэрийн холбоос |
 | `.dtile.dt-st` | дарагддаггүй хавтан (`cursor:default`, доод зай `--s3`) | тооцоолуурын үр дүнгийн хавтан |
 | `.up` / `.dn` / `.neu` (+ `.dtile .v.up/.dn/.neu`) | өсөлт = `--bad`, бууралт = `--good`, саармаг = `--mut`; хавтангийн гол тоонд ч ажиллана | JS-ийн `style="color:${…}"`-ийн оронд (жишээ: `simCls(v)`) |
