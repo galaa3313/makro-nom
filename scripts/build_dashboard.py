@@ -37,10 +37,12 @@ files = [{"path": f, "about": a, "text": open(os.path.join(ROOT, f), encoding="u
          for f, a in FILES if os.path.exists(os.path.join(ROOT, f))]
 try:
     import markdown                                                   # .md → HTML
-    docs = "".join(markdown.markdown(open(os.path.join(ROOT, "docs", d), encoding="utf-8").read(), extensions=["tables", "fenced_code"])
-                   + "<hr>" for d in ("BACKTEST.md", "API-GUIDE.md") if os.path.exists(os.path.join(ROOT, "docs", d)))
+    _md = lambda d: markdown.markdown(open(os.path.join(ROOT, "docs", d), encoding="utf-8").read(), extensions=["tables", "fenced_code"]) if os.path.exists(os.path.join(ROOT, "docs", d)) else ""   # нэг .md файлыг HTML болгоно (байхгүй бол хоосон)
+    _bt, _api = _md("BACKTEST.md"), _md("API-GUIDE.md")                # арга зүй (энгийн уншигчид) ба API заавар (программистад)
+    docs = _bt + ("<hr>" if _bt and _api else "")                        # эхэнд BACKTEST — энгийн уншигч түрүүнд хардаг
+    docs += f'<details class="les"><summary><b>🧑‍💻 Программистад: өгөгдөл татах заавар (API)</b></summary>{_api}</details>' if _api else ""   # API-г эвхэгдсэн хайрцагт (энгийн уншигчийг программын текстэд дарахгүй)
 except ImportError:
-    docs = "<p>markdown сан суугаагүй</p>"
+    docs = ""                                                         # markdown сан алга → арга зүйн таб гарахгүй (хоосон бичиг нийтэд гаргахгүй)
 BOOK = os.getenv("BOOK_URL", "book.html")                             # ном тусдаа файлд
 MACRO = json.load(open(os.path.join(ROOT, "data", "macro.json"), encoding="utf-8"))   # өдөр бүрийн өгөгдөл
 PAGES = "https://galaa3313.github.io/makro-nom/"
@@ -169,9 +171,10 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*DEBTHIST*/{}", json.dumps(_j("debt_history.json", {}), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))   # өрийн түүх: хэдийг зээлж, хэдийг төлсөн (Судлаач)
             .replace("/*ALERTS*/null", json.dumps(ALERTS, ensure_ascii=False).replace("</", "<\\/"))
             # Код, docs-ийг ХАМГИЙН СҮҮЛД оруулна (кодын текст дотор /*…*/ тэмдэг байгаа тул)
-            # Аюулгүй байдал: нийтэд гарах хувилбарт эх код, баримт бичгийг оруулахгүй (PUBLIC_SRC=1 бол л оруулна)
+            # Аюулгүй байдал: нийтэд гарах хувилбарт эх кодыг оруулахгүй (PUBLIC_SRC=1 бол л оруулна)
             .replace("/*FILES*/[]", json.dumps(files if os.environ.get("PUBLIC_SRC") == "1" else [], ensure_ascii=False).replace("</", "<\\/"))
-            .replace("/*DOCS*/\"\"", json.dumps(docs if os.environ.get("PUBLIC_SRC") == "1" else "", ensure_ascii=False).replace("</", "<\\/")))
+            # R42-8: арга зүй (BACKTEST + API заавар)-г үргэлж оруулна — Аюулгүй байдлын ажилтан нууцгүй гэж баталсан (зөвхөн орчны хувьсагчийн нэр)
+            .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")))
 # Нүүр хуудас (index.html) = нэгдсэн апп; dashboard.html = хуучин холбоос ажиллахаар ижил хуулбар
 # Хөнгөн хувилбар (index.html — вэб/артефакт): том өгөгдлийг (гишүүд, Excel, CSV) хуудастай хамт биш, хэрэгтэй үед нь тусад нь татна → хурдан нээгдэнэ
 P[cols].to_csv(os.path.join(ROOT, "data", "makro_panel.csv"), index=False)
