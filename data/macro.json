@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T17:27+08:00",
+ "updated": "2026-12-30T17:14+08:00",
  "cpi_yoy": {
   "value": 14.0,
   "period": "2026-11",
@@ -24,7 +24,7 @@
  },
  "fed": {
   "value": 4.25,
-  "period": "2026-12-28",
+  "period": "2026-12-29",
   "prev": 4.0,
   "src": "fred.stlouisfed.org · DFEDTARU",
   "decided": "2026-12-10",
@@ -56,7 +56,7 @@
   "date": "2026-12-29",
   "src": "mongolbank.mn/mn/currency-rates",
   "date_basis": "хуудсанд бичсэн огноо",
-  "fetched": "2026-12-29T17:27+08:00"
+  "fetched": "2026-12-30T17:14+08:00"
  },
  "reserves": {
   "value": 8636.12,
