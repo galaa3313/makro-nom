@@ -67,10 +67,25 @@ def clean(v):                                       # хоосон зай, та�
     v = re.sub(r"\s+", " ", str(v or "")).strip(" ,")
     return v or None
 
+FORM_DUP = re.compile(r"(?<!\w)(ТӨХК|ХХК|ХК)(?:[\s.,]+\1)+(?!\w)", re.I)   # R42-9: ижил хуулийн хэлбэр дараалан давтагдсан («ХХК ХХК», «ххк ХХК», «ХК ХК»)
+
+def dedup_form(nm):                                 # R42-9: «Билэг Инвест ХХК ХХК» → «Билэг Инвест ХХК» (зөвхөн ижил хэлбэрийн давхрыг; «ХХК ХК» шиг өөр хэлбэрийг таамаглахгүй, хэвээр үлдээнэ)
+    return FORM_DUP.sub(lambda m: m.group(1).upper(), nm) if isinstance(nm, str) else nm   # давхрыг нэг том үсгийн хэлбэрээр орлуулна
+
+def dedup_companies(members):                       # R42-9: хадгалсан өгөгдлийн компанийн нэрийг цэвэрлэнэ (мөр устгахгүй, зөвхөн нэр)
+    k = 0                                           # засагдсан нэрийн тоо
+    for m in members:                               # гишүүн бүр
+        for y in m.get("years") or []:              # он бүрийн мэдүүлэг
+            for co in y.get("companies") or []:     # компанийн мөр [нэр, хувьцаа, хувь/дүн]
+                if co and isinstance(co[0], str) and dedup_form(co[0]) != co[0]:   # давхар хэлбэртэй нэр
+                    co[0] = dedup_form(co[0]); k += 1   # нэрийг цэвэрлэж тоолно
+    return k                                        # тайланд хэрэглэнэ
+
 def companies(names, counts, deals):                # «А ХХК, Б ХХК» + «13ш, 0ш» + «70%, 100%» → [[нэр, хувьцаа, хувь/дүн]]
     sp = lambda x: [t.strip() for t in re.split(r",\s+", str(x).strip())] if x else []   # мянгатын таслал (1,000,000) хэвээр үлдэнэ
     N, C, D = sp(names), sp(counts), sp(deals)
     if len(D) != len(N): D = []                     # тоо таарахгүй бол хувийг харуулахгүй
+    N = [dedup_form(nm) for nm in N]                # R42-9: эх мэдүүлгийн «ХХК ХХК» давхрыг задлах үед нь цэвэрлэнэ
     return [[nm, (C[i] if i < len(C) else "").replace("Хувьцаа", "").strip(), D[i] if i < len(D) else ""] for i, nm in enumerate(N) if nm] or None
 
 def declarations(xid):
@@ -253,6 +268,7 @@ def fix_terms(members):
 
 def save(obj):
     """officials.json бичнэ (drop_pattern-ыг нэмж)."""
+    dedup_companies(obj.get("members") or [])                    # R42-9: компанийн нэрийн давхар хуулийн хэлбэрийг цэвэрлэнэ
     fix_terms(obj.get("members") or [])                          # R33b: term_start / position_start-ыг салгана
     obj["drop_pattern"] = drop_pattern(obj.get("members") or [])   # олон гишүүний давтагдсан хэв маяг
     json.dump(obj, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)   # хадгална
