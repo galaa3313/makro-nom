@@ -1857,6 +1857,7 @@ document.querySelectorAll(".sec").forEach(b => b.onclick = () => {
 showSec("home");
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   SEC_LAST[b.dataset.g] = b.dataset.p; showSec(b.dataset.g);
+  if (b.dataset.p === "state" || b.dataset.p === "bx") loadFtree();         // 7.perf: Төр / Төсвийн өгөгдөл нээхэд бүрэн төсвийн модыг татна (хөнгөн хувилбарт л)
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".pane").forEach(x => x.classList.toggle("on", x.id === "pane-" + b.dataset.p));
   if (b.dataset.p === "book" && !$("pane-book").firstChild) {           // номыг анх нээхэд л ачаална
@@ -2776,7 +2777,29 @@ function renderState(sel) {
   renderLocal();
 }
 // ===== Төсвийн бүтцийн карт: ҮСХ-ны бүрэн мод (analysis.py → state.ftree); мөр бүр задрах цонх руу =====
-var STP = null;                                                            // сонгосон үе (YYYY-MM)
+var STP = null, STP_U = false;                                             // сонгосон үе (YYYY-MM); хэрэглэгч өөрөө сонгосон эсэх
+// 7.perf: хөнгөн хувилбарт (index.html) state.ftree-д зөвхөн сүүлийн үе, subs_rcp.years алга (ftree_lazy) — бүрэн модыг data/ftree.json-оос нэг л удаа татна
+var FT_P = null, FT_OK = false, FT_ERR = false;                            // татах амлалт (кэш), амжилттай нийлүүлсэн, алдаа гарсан
+function ftPend() { return !!AN?.state?.ftree_lazy && !FT_OK && !FT_ERR; }  // бүрэн мод хүлээгдэж байна уу (dashboard.html-д үргэлж false)
+function ftWait() { return '<p class="sub">⏳ ачаалж байна…</p>'; }         // ачаалж буй үеийн мөр
+function ftErr() { return FT_ERR ? '<div class="box-w">⚠ өгөгдөл ачаалж чадсангүй — зөвхөн сүүлийн үеийн задаргааг харуулав. Хуудсаа дахин ачаалж үзнэ үү.</div>' : ""; }   // алдааны хайрцаг
+function loadFtree() {
+  const S = AN?.state; if (!S?.ftree_lazy || FT_OK) return Promise.resolve(true);   // бүх өгөгдөл хуудсанд суусан (эсвэл аль хэдийн нийлүүлсэн) бол шууд
+  return FT_P || (FT_P = fetch("data/ftree.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(d => {   // нэг л удаа татна
+    if (!d?.ftree) throw new Error("ftree алга");                          // файлын бүтэц буруу
+    Object.assign(S.ftree || (S.ftree = {}), d.ftree);                      // нэг объект руу нийлүүлнэ (budget_explorer.js-ийн заалт хэвээр)
+    if (d.subs_rcp_years) (S.subs_rcp || (S.subs_rcp = {})).years = d.subs_rcp_years;   // татаасын он бүрийн задаргаа
+    FT_OK = true; FT_ERR = false;                                           // амжилттай
+    if (!STP_U) STP = null; if (!SUBY_U) SUBY = null;                       // хэрэглэгч сонгоогүй бол анхдагч үеийг дахин сонгоно (бүтэн хувилбартай ижил)
+    try { renderStruct(); } catch (e) { console.error(e); }                 // бүтцийн карт
+    try { renderSubs(); } catch (e) { console.error(e); }                   // татаас хүлээн авагчид
+    try { renderStTiles(); } catch (e) { console.error(e); }                // дээд хавтан (оны сонголт)
+    setTimeout(() => { try { glossVisible(); } catch (e) {} }, 0);           // шинээр зурсан хэсгийн нэр томьёог тодруулна (бүтэн хувилбартай ижил)
+    return true;
+  }).catch(e => { console.warn("ftree.json:", e); FT_ERR = true; FT_P = null;   // алдаа: дараагийн нээлтэд дахин оролдоно
+    try { renderStruct(); } catch (x) {} try { renderSubs(); } catch (x) {} try { renderStTiles(); } catch (x) {}   // байгаа өгөгдлөөр + ⚠
+    return false; }));
+}
 const ST_EXPAND = {exp: ["CURRENT EXPENDITURE", "Goods and services"], rev: ["Total equilibrated revenue and grants", "Tax revenue", "Income tax"]};   // картад задалж харуулах эцэг зангилаанууд
 function stCtx(nd, ctx) { nd.ctx = ctx; (nd.c || []).forEach(c => stCtx(c, ctx)); return nd; }   // зангилаа бүрт үе, эх сурвалжийг наана
 function stFrontier(root, exp) {                                           // эцэг зангилааг хүүхдүүдээр нь орлуулж, нийлбэр нь нийттэй тэнцэх мөрүүд
@@ -2785,7 +2808,9 @@ function stFrontier(root, exp) {                                           // э
 }
 function renderStruct(per) {
   const S = AN?.state, FT = S?.ftree || {}, el = $("st-struct"); if (!el) return;
+  if (ftPend()) { el.innerHTML = ftWait(); return; }                         // 7.perf: бүрэн мод ирээгүй бол хүлээнэ
   const ks = Object.keys(FT).sort().reverse(); if (!ks.length) { el.innerHTML = '<p class="sub">Өгөгдөл байхгүй.</p>'; return; }
+  if (per) STP_U = true;                                                     // хэрэглэгч үе сонгосон
   STP = per || STP || (S.struct_tot?.per in FT ? S.struct_tot.per : ks[0]);  // анхдагч = сүүлийн бүтэн жил
   const T = FT[STP], bnF = bnT, trF = v => fmt(v / 1000, 2) + " их наяд ₮";   // нэгжүүд
   const ctx = {per: T.label, pper: T.full ? `${T.pper.slice(0, 4)} он` : `${T.pper.slice(0, 4)} он (1–${+T.pper.slice(5)} сар)`, src: T.src};   // харьцуулах үе
@@ -2810,7 +2835,7 @@ function renderStruct(per) {
     Учир нь орлогын нэг хэсгийг хуулиар <b>заавал сангуудад хадгалдаг</b> — тэр мөнгийг төсөв зарцуулж болохгүй:
     ${fiscalWaterfall(T.rev, T.exp)}
     <span class="sub">Айлын жишээ: цалингаасаа 10%-ийг заавал хүүхдийн хадгаламжид хийдэг айл «гарт орсон» мөнгөөр биш, үлдсэнээрээ л зарцуулалтаа хэмждэг. Улсын албан тэнцэл (Төсвийн тогтвортой байдлын хууль) энэ аргаар тооцогддог — сайт даяар ${bnT(bal)} гэж гарна.</span></div>` : "";
-  el.innerHTML = `<div class="st-per">${ks.map(k => `<button class="btn ${k === STP ? "pri" : ""}" data-stp="${k}">${esc(FT[k].label.replace(" он ", " "))}</button>`).join("")}</div>` + recon +
+  el.innerHTML = ftErr() + `<div class="st-per">${ks.map(k => `<button class="btn ${k === STP ? "pri" : ""}" data-stp="${k}">${esc(FT[k].label.replace(" он ", " "))}</button>`).join("")}</div>` + recon +
     side("rev", "⬇ Орлого (нэгдсэн төсөв, сангууд орно)", "var(--good)", eq ? `<br>үүнээс зарцуулж болох (тэнцвэржүүлсэн) орлого <b>${bnF(eq.v)}</b>, сангуудад хадгалсан <b>${bnF(T.rev.v - eq.v)}</b>` : "") +
     side("exp", "⬆ Зарлага (нэгдсэн төсөв)", "var(--bad)", eq ? `<br>Тэнцэл = тэнцвэржүүлсэн орлого − зарлага = <b>${bnF(eq.v - T.exp.v)}</b>` : "") +
     `<p class="sub" style="grid-column:1/-1;margin:6px 0 0">Эх сурвалж: ${esc(T.src)}. ${T.full ? "" : "Оны эхнээс өссөн дүн; «жилд %» = өмнөх оны ижил хугацаатай харьцуулсан. "}«Бусад (задлаагүй)» = эцэг дүн − ҮСХ-ны нийтэлсэн дэд дүнгүүд (тооцоолсон үлдэгдэл).</p>`;
@@ -2821,7 +2846,7 @@ function renderStruct(per) {
 }
 
 // ----- Татаас: хэнд очсон бэ? (Galaa: «бүх татаас авагчийг дүн, төр/хувиар, бүх оноор») -----
-var SUBY = null, SUBT = "all";                                             // сонгосон он, шүүлтүүр
+var SUBY = null, SUBT = "all", SUBY_U = false;                             // сонгосон он, шүүлтүүр, хэрэглэгч он сонгосон эсэх
 function subsSoe() {                                                       // ҮСХ-ны «Төрийн өмчит компанид олгох татаас» он бүрээр
   const FT = AN?.state?.ftree || {}, out = [];
   Object.keys(FT).sort().forEach(k => { const f = (nd) => nd.n.includes("Төрийн өмчит компанид") ? nd : (nd.c || []).map(f).find(Boolean); const x = f(FT[k].exp); if (x) out.push([FT[k].full ? k.slice(0, 4) : k.slice(0, 4) + " (1–" + +k.slice(5) + ")", x.v]); });   // мод дотроос хайна
@@ -2842,6 +2867,8 @@ function subsGaps(y, Y, R) {
 function revAcc(n) { return /орлого/i.test(n || "") ? ` <span class="tag t-sm" title="Шилэн дансны орлогын дансны нэр — байгууллага биш">🏛 орлогын данс</span>` : ""; }   // R41-9: «…орлого» нэртэй мөр = орлогын данс (байгууллага биш)
 function renderSubs(y) {
   const el = $("st-subs"), R = AN?.state?.subs_rcp; if (!el || !R) return;
+  if (ftPend() || !R.years) { el.innerHTML = ftPend() ? ftWait() : ftErr() || '<p class="sub">Өгөгдөл байхгүй.</p>'; return; }   // 7.perf: он бүрийн задаргаа ирээгүй бол хүлээнэ / ⚠
+  if (y) SUBY_U = true;                                                      // хэрэглэгч он сонгосон
   const ys = Object.keys(R.years).sort().reverse(); SUBY = y || SUBY || ys.find(k => R.years[k].total != null) || ys[0];   // анхдагч = нийт дүнтэй сүүлийн он
   const Y = R.years[SUBY], soe = subsSoe(), bnF = bnT, T = Y.total;   // нэгж
   const pc = v => T ? fmt(100 * v / T, 1) + "%" : "—";                     // нийтэд эзлэх хувь
@@ -3256,8 +3283,10 @@ function renderProb(h = 12) {
   const FC = AN.fx_fc || {}, S = FC.spot_rate || fxNow().usd, SD = FC.spot_set_txt || AN.fx_spot?.set_txt || (fxNow().set ? fxNow().set + "-нд тогтоосон" : FC.spot_date || fxNow().date), B0 = FC.base_rate || MODEL.usd_base;   // R32-4: өнөөдрийн ханш ба суурь — Тооцоолуур, Сурах табтай нэг (fx_fc); R39-3: огноо = тогтоосон өдөр
   const pS = x => S ? (x / S - 1) * 100 : null, pB = x => B0 ? (x / B0 - 1) * 100 : null;   // R32-4: өнөөдрийн ханшаас / сарын дунджаас хувиар
   const pcS = h === 12 && FC.pct_from_spot != null ? FC.pct_from_spot : pS(r.center), pcB = h === 12 && FC.pct_from_base != null ? FC.pct_from_base : pB(r.center);   // R32-4: 12 сард fx_fc-ийн тоо (+5.8%), бусад хугацаанд тооцоолно
-  $("pb-bars").innerHTML = (S ? `<p>Өнөөдөр: <b>${fmt(S)}₮</b> (Монголбанкны албан ханш, ${esc(SD || "")}). Босго бүрийн доорх % = өнөөдрийн ханшаас зөрүү.</p>` : `<p>⚠ Өнөөдрийн албан ханш өгөгдөлд алга.</p>`) +   // R32-4 / R39-3: өнөөдрийн ханшийг тогтоосон огноотой нь
-    `<p>Төв таамаг (${h} сарын дараа${h === 12 && FC.horizon ? ", " + esc(FC.horizon) : ""}): <b>≈${fmt(r.center)}₮</b>${pcS != null ? ` = өнөөдрөөс <b>${sgn(pcS, 1)}%</b>` : ""}${pcB != null && FC.base_period ? ` (${esc(FC.base_period)} сарын дундаж ${fmt(B0)}₮-өөс ${sgn(pcB, 1)}%)` : ""}. Төгрөг өнөөдрийн ${S ? fmt(S) + "₮-өөс" : "ханшаас"} <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +   // R32-4: таамгийг өнөөдрийн ханштай харьцуулна
+  const asOf = (String(AN.fx_spot?.valid_note || "").match(/\(([^()]*байдлаар[^()]*)\)/) || [])[1] || "";   // R44-7: «2026-12-29-ний байдлаар өөрчлөгдөөгүй» (fx_spot.valid_note-оос)
+  const BP = FC.base_period || AN.fx_spot?.base_period || "", tgt = /^\d{4}-\d{2}$/.test(BP) ? (() => { const n = +BP.slice(0, 4) * 12 + +BP.slice(5) - 1 + h; return `${Math.floor(n / 12)}-${String(n % 12 + 1).padStart(2, "0")}`; })() : (h === 12 ? FC.horizon || "" : "");   // R44-7: зорилтот сар = суурь сар (өгөгдөл) + h сар (12 сард 2026-11 → 2027-11)
+  $("pb-bars").innerHTML = (S ? `<p>${esc(SD ? SD + " ханш" : "Сүүлийн албан ханш")}: <b>${fmt(S)}₮</b> (Монголбанкны албан ханш${asOf ? "; " + esc(asOf) : ""}). Босго бүрийн доорх % = энэ ханшаас зөрүү.</p>` : `<p>⚠ Сүүлийн албан ханш өгөгдөлд алга.</p>`) +   // R44-7: «Өнөөдөр»-ийн оронд тогтоосон огноо («2026-12-28-нд тогтоосон ханш») ба «… байдлаар өөрчлөгдөөгүй»
+    `<p>Төв таамаг (${h} сарын дараа${tgt ? ", " + esc(tgt) : ""}${BP && tgt ? ` — ${esc(BP)} сарын дунджаас тоолж` : ""}): <b>≈${fmt(r.center)}₮</b>${pcS != null ? ` = ${S ? fmt(S) + "₮-өөс" : "сүүлийн ханшаас"} <b>${sgn(pcS, 1)}%</b>` : ""}${pcB != null && FC.base_period ? ` (${esc(FC.base_period)} сарын дундаж ${fmt(B0)}₮-өөс ${sgn(pcB, 1)}%)` : ""}. Төгрөг ${S ? fmt(S) + "₮-өөс" : "сүүлийн ханшаас"} <b>чангарах</b> магадлал: <b>${fmt(r.p_stronger, 0)}%</b>.</p>` +   // R32-4: таамгийг өнөөдрийн ханштай харьцуулна
     r.thr.map(t => `<div class="pbar"><span>&gt; ${fmt(t.x)}₮${pS(t.x) != null ? `<em class="pb-d">${sgn(pS(t.x), 1)}%</em>` : ""}</span><div class="tr"><i class="u-bgv" style="width:${t.p_above}%;--bc:${t.p_above > 50 ? "var(--bad)" : "var(--acc)"}"></i></div><b>${pbPct(t.p_above)}</b></div>`).join("") +   // R32-4: босго бүрт өнөөдрийн ханшаас зөрүү; R32-6: 0.2% → «<1%»
     (pbEx(r) ? `<div class="box"><b>Хэрхэн ашиглах:</b> «Ханш ${fmt(pbEx(r).x)}₮ давах магадлал ${pbPct(pbEx(r).p_above)}» гэдэг нь ижил нөхцөл 100 удаа давтагдвал 100-аас ≈${fmt(pbEx(r).p_above, 0)} удаа давна гэсэн үг. Доллараар төлөх өр, импортын захиалгаа эрсдэлээс хамгаалах эсэхээ энэ магадлалаар шийднэ.</div>` : "");   // R32-6: жишээ босгыг өгөгдлөөс (≈50%), «хэдж» үггүй; .box = 14px анги
 }
@@ -3300,8 +3329,9 @@ function renderPolicy() {
       <div class="it"><div class="l">Бодлогын хүүгээс зөрүү (одоо)</div><div class="v">${isFinite(SPn) ? sgn(SPn, 1) + " пп" : "—"}</div><div class="s">${fmt(LR, 1)} − ${fmt(PC, 1)}${L.spread != null ? ` · 2 жилийн дундаж +${fmt(L.spread, 1)} пп` : ""}</div></div>   <!-- R27-3: гол тоо = одоогийн зөрүү, 2 жилийн дундаж нь туслах -->
     </div>
     <div class="formula"><b>Төгрөгийн зээлийн хүү = бодлогын хүү + зөрүү:</b> ${fmt(PC, 1)} + ${fmt(SPn, 1)} = <b>${fmt(LR, 1)}%</b>${L.spread != null ? ` <span class="sub">(сүүлийн 2 жилийн дундаж зөрүү ${fmt(L.spread, 1)} пп — одоо түүнээс ${fmt(Math.abs(r1(L.spread - SPn)), 1)} пп ${SPn < L.spread ? "бага" : "их"})</span>` : ""}.   <!-- R27-3: одоогийн зөрүүгээр бичсэн томьёо -->
-    ${UP != null ? `Бодлогын хүү +${fmt(UP, 1)} пп өсвөл (өсгөсөн үеийн дундаж) → зээлийн хүү ≈ ${fmt(LR, 1)} + ${fmt(UP, 1)} = <b>${fmt(r1(LR + UP), 1)}%</b>.` : ""}   <!-- R27-3: өсөлтийг картын бодит хүүгээс бодно -->
-    ${DP?.beta_policy != null ? `Шинэ хадгаламжийн хүү бодлогын хүүг дагаж өсдөг ч бүх хадгаламжийн үлдэгдлийн дундаж хүү бодлогын хүүгийн өөрчлөлтийн <b>≈${fmt(DP.beta_policy * 100, 0)}%</b>-ийг л дагадаг${UP != null ? ` (+${fmt(UP, 1)} пп → ≈${sgn(DP.beta_policy * UP, 1)} пп)` : ""}.` : "⚠ Хадгаламжийн хүү бодлогын хүүг хэр дагадаг тоо өгөгдөлд алга."} Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>   <!-- R32-3: «ойролцоо»-г Мөнгө табын 26%-иар (finance.deposit.beta_policy) сольсон -->
+    ${L.if_up != null && L.beta_policy != null && L.up_pp != null ? `Бодлогын хүү +${fmt(L.up_pp, 2)} пп өсвөл (өсгөсөн үеийн дундаж) → шинэ зээлийн хүү ≈ ${fmt(L.mnt, 2)} + ${fmt(L.beta_policy, 2)} × ${fmt(L.up_pp, 2)} = <b>${fmt(L.if_up, 1)}%</b> <span class="sub">(түүхээр шинэ зээлийн хүү бодлогын хүүгийн өөрчлөлтийн ≈${fmt(L.beta_policy * 100, 0)}%-ийг л дагасан${L.beta_n ? `, ${fmt(L.beta_n, 0)} сар` : ""}${L.beta_r2 != null ? `, R² ${fmt(L.beta_r2, 2)}` : ""}${L.if_up_1to1 != null ? `; бүрэн дамжвал ${fmt(L.if_up_1to1, 1)}%` : ""})</span>.`   // R44-1: бүрэн дамжилтын оронд өгөгдлийн β (loan_rates.beta_policy, if_up)
+      : UP != null ? `Бодлогын хүү +${fmt(UP, 1)} пп өсвөл (өсгөсөн үеийн дундаж) → зээлийн хүү ≈ ${fmt(LR, 1)} + ${fmt(UP, 1)} = <b>${fmt(r1(LR + UP), 1)}%</b> (бүрэн дамжина гэж үзвэл).` : ""}   <!-- R27-3: β алга бол хуучин бүрэн дамжилтын томьёо (тайлбартай) -->
+    ${DP?.beta_policy != null ? `Шинэ хадгаламжийн хүү бодлогын хүүг дагаж өсдөг ч бүх хадгаламжийн үлдэгдлийн дундаж хүү бодлогын хүүгийн өөрчлөлтийн <b>≈${fmt(DP.beta_policy * 100, 0)}%</b>-ийг л дагадаг${(L.up_pp ?? UP) != null ? ` (+${fmt(L.up_pp ?? UP, L.up_pp != null ? 2 : 1)} пп → ≈${sgn(DP.beta_policy * (L.up_pp ?? UP), 1)} пп)` : ""}.<!-- R44-1: дээрх мөртэй ижил +1.85 -->` : "⚠ Хадгаламжийн хүү бодлогын хүүг хэр дагадаг тоо өгөгдөлд алга."} Хүү өсвөл төгрөгийн хадгаламж ашигтай болно.</div>   <!-- R32-3: «ойролцоо»-г Мөнгө табын 26%-иар (finance.deposit.beta_policy) сольсон -->
     <div class="box u-f135"><b>Төгрөг ба доллар хадгаламжийн харьцуулалт (томьёо):</b><br>
       Долларын хадгаламжийн төгрөгөөрх өгөөж = (1 + долларын хүү) × (1 + ханшийн өсөлт) − 1 (хүүгийн хүү шиг үржинэ). Жишээ нь (1 + ${fmt(DP?.fx12 ?? 4, 1)}%) × (1 + ${fmt(FC.pct_from_spot ?? AN.fx_spot?.fc_pct_spot ?? MODEL.forecast_pct, 1)}%) − 1 ≈ <b>${fmt(DP?.fx_total ?? (1.04 * (1 + MODEL.forecast_pct / 100) - 1) * 100, 1)}%</b> (ханшийн өсөлтийг ${FC.spot_rate && (FC.spot_set_txt || FC.spot_date) ? `${FC.spot_set_txt ? esc(FC.spot_set_txt) : mnD(FC.spot_date)} албан ханш ${fmt(FC.spot_rate)}₮-өөс ${fmt(FC.level)}₮ хүртэл` : AN.fx_spot?.usd && (AN.fx_spot?.set_txt || AN.fx_spot?.date) ? `${AN.fx_spot.set_txt ? esc(AN.fx_spot.set_txt) : mnD(AN.fx_spot.date)} албан ханш ${fmt(AN.fx_spot.usd)}₮-өөс` : `сүүлийн албан ханш ${fmt(MODEL.usd_base)}₮-өөс`} бодсон — дээрх ханшийн магадлалтай ижил суурь).<br>   <!-- R12-5 / R32-4: үржих томьёо; суурь = fx_fc (Тооцоолуур, Сурах табтай нэг); R39-3: огноо = тогтоосон өдөр (spot_set_txt) -->
       ${DP?.mnt12 != null && DP?.breakeven_fx != null ? `Төгрөгийн 12 сарын хадгаламж <b>${fmt(DP.mnt12, 1)}%</b> ${DP.mnt12 > DP.fx_total ? "&gt;" : "&lt;"} доллар ≈${fmt(DP.fx_total, 1)}% (төв таамгаар). Доллар ашигтай болох босго: ханш <b>+${fmt(DP.breakeven_fx, 1)}%</b>-иас их сулрах${DP.breakeven_usd ? ` (1$ &gt; ≈${fmt(DP.breakeven_usd)}₮)` : ""} — магадлал ≈${fmt(DP.p_fx_wins, 0)}%.` : "⚠ Төгрөг ба долларын хадгаламжийн тэнцэх цэгийн өгөгдөл алга."} Инфляц ${fmt(p.cpi, 1)}% тул аль аль нь <b>бодитоор</b> бага өгөөжтэй.<br>   <!-- R32-3: зохиосон «13–15%»-ийн оронд Мөнгө табын тэнцэх цэг (finance.deposit) -->
@@ -5800,6 +5830,7 @@ function renderStTiles() {
   const Y = ST_Y || S0.fy, FT = S0.ftree?.[Y + "-12"], fr = (S0.rows || []).find(r => r.year === Y) || {};   // сонгосон он, тэр оны мод, мөр
   const S = FT ? {...S0, fy: Y, tree_rev: FT.rev, tree_exp: FT.exp, struct_tot: {per: Y + "-12"}}   // бүтэн жилийн задаргаатай он
     : fr.revenue ? {...S0, fy: Y, tree_rev: {n: "Нийт орлого", v: (fr.rev_total || fr.revenue) / 1000, c: [{n: "Тэнцвэржүүлсэн орлого (зарцуулж болох)", v: fr.revenue / 1000}]}, tree_exp: {n: "Нийт зарлага", v: fr.expenditure / 1000}, struct_tot: {}} : S0;   // 2026 (тооцоо), 2027 (батлагдсан) — задаргаагүй
+  if (!FT && ftPend()) { el.hidden = false; el.innerHTML = `<div class="btns" id="st-years-top">${(S0.rows || []).filter(r => r.year >= "2013").reverse().map(r => `<button class="btn ${r.year === Y ? "pri" : ""}" onclick="renderState('${r.year}')">${r.year}${r.kind !== "actual" ? (r.kind === "approved" ? " ✓" : " ~") : ""}</button>`).join("")}</div><h3>🏛 ${esc(Y)} оны төсөв</h3>${ftWait()}`; return; }   // 7.perf: тэр оны мод ирээгүй — оны сонголт + ⏳ (ачаалсны дараа loadFtree дахин зурна)
   const noTree = !FT && S !== S0, KN = {actual: "гүйцэтгэл", estimate: "оны эцсийн тооцоо", approved: "УИХ-ын батлагдсан төсөв"}[fr.kind] || "гүйцэтгэл";   // төрөл
   const bnF = bnT, X = AN?.finance?.debt;
   const noFund = noTree && fr.kind === "approved" && !(fr.rev_total > fr.revenue);   // R35-2: батлагдсан онд сан руу орох дүнг нэгтгээгүй (0 биш, өгөгдөл алга)
@@ -5807,7 +5838,7 @@ function renderStTiles() {
   if (noFund) S.tree_rev = {...S.tree_rev, n: "Орлого (тэнцвэржүүлсэн, сангууд ороогүй ⚠)"};   // R35-2: задлах цонхны гарчиг ч «нийт» гэж хэлэхгүй
   const stTxt = stRow ? String(stRow[1]).replace(/\s*✔.*$/, "") : fr.stab_add ? bnF(fr.stab_add * 1000) : null;   // Тогтворжуулалтын санд хийх дүн (хуудсан дээрхтэй ижил)
   const yb = (S0.rows || []).filter(r => r.year >= "2013").reverse().map(r => `<button class="btn ${r.year === Y ? "pri" : ""}" onclick="renderState('${r.year}')">${r.year}${r.kind !== "actual" ? (r.kind === "approved" ? " ✓" : " ~") : ""}</button>`).join("");   // оны чип (дээд)
-  el.innerHTML = `<div class="btns" id="st-years-top" style="margin:0 0 10px">${yb}</div><!-- он сонгоход доорх бүх тоо солигдоно -->
+  el.innerHTML = `<div class="btns" id="st-years-top" style="margin:0 0 10px">${yb}</div><!-- он сонгоход доорх бүх тоо солигдоно -->${!FT && FT_ERR ? ftErr() : ""}<!-- 7.perf: бүрэн мод татагдаагүй бол «задаргаа гараагүй» гэж төөрөгдүүлэхгүй, ⚠ -->
     <h3>🏛 ${esc(Y)} оны төсөв — ${noTree ? KN : "дарж задлах"}</h3><p class="sub">Сангийн яам, ҮСХ · ${KN}${noTree ? " · ⚠ бүтэн жилийн задаргаа он дуусаж, ҮСХ гаргасны дараа гарна" : " · шат бүрийн нийлбэр эцэгтэйгээ тэнцэнэ"}</p>
     <div class="dtiles">${noFund ? dtile("rev", "⬇ Орлого (тэнцвэржүүлсэн, сангууд ороогүй)", bnF(S.tree_rev.c[0].v), `⚠ сан руу орох дүн энд нэмэгдээгүй — «Нүүр», «Сурах» табын «${tn(S.tree_rev.c[0].v)} орлого» нь энэ`) : dtile("rev", "⬇ Нийт орлого (сангууд орно)", bnF(S.tree_rev.v), `үүнээс зарцуулж болох (тэнцвэржүүлсэн) ${bnF(S.tree_rev.c[0].v)} — «Нүүр», «Сурах» табын «${tn(S.tree_rev.c[0].v)} орлого» нь энэ`)}<!-- R35-2: сангийн дүнгүй онд «сангууд орно» гэж бичихгүй -->${dtile("exp", "⬆ Нийт зарлага", bnF(S.tree_exp.v), "тэтгэвэр, цалин, хөрөнгө оруулалт")}
       <div class="dtile dt-st"><div class="k">⚖ Тэнцэл (тэнцвэржүүлсэн орлого − зарлага)</div><div class="v ${fr.balance < 0 ? "up" : "dn"}">${bnF((fr.balance || 0) / 1000)}</div><div class="s">ДНБ-ий ${why(fmt(fr.bal_gdp, 1) + "%", {t: "Төсвийн тэнцэл / ДНБ", k: "share", cur: (fr.balance || 0) / 1000, tot: (fr.gdp || 0) / 1000, base: S.fy + " оны ДНБ", F: bnF, src: "ҮСХ"})} · хасах = алдагдал → зээлнэ</div></div>
@@ -5821,6 +5852,7 @@ function renderStTiles() {
 try { renderStTiles(); renderMap(); } catch (e) { console.error(e); }
 
 // Хөнгөн хувилбар: гишүүдийн өгөгдлийг хуудас нээгдсэний дараа ар талд нь татна
+if (AN?.state?.ftree_lazy) setTimeout(() => window.requestIdleCallback ? requestIdleCallback(() => loadFtree(), {timeout: 3000}) : loadFtree(), 1200);   // 7.perf: хуудас нээгдээд завсарлагаанд төсвийн бүрэн модыг урьдчилан татна
 if (!(MPS.members || []).length) setTimeout(() => fetch("data/officials_public.json").then(r => r.json()).then(d => { MPS = d; try { renderMps(); } catch (e) {} try { renderSrcFresh(); } catch (e) {} }).catch(() => {}), 800);   // хожуу ачаалсны дараа эх сурвалжийн хүснэгтийн огноог шинэчилнэ
 
 // ===== Нэр томьёоны тайлбар (дарахад гарна) — Our World in Data-гийн «details on demand» санаагаар =====

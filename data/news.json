@@ -417,7 +417,8 @@
 "areas": [
 "rate"
 ],
-"desc": ""
+"desc": "",
+"time_unknown": true
 },
 {
 "id": "a29a177584ff",
@@ -478,7 +479,8 @@
 "areas": [
 "rate"
 ],
-"desc": ""
+"desc": "",
+"time_unknown": true
 },
 {
 "id": "eb6a247abe58",
@@ -487,8 +489,12 @@
 "src": "Монголбанк",
 "dom": "mongolbank.mn",
 "date": "2026-12-17T00:00+08:00",
-"areas": [],
-"desc": ""
+"areas": [
+"rate"
+],
+"desc": "",
+"title_note": "2026 оны 8 дахь хурал",
+"time_unknown": true
 },
 {
 "id": "88a01ea66913",
@@ -498,7 +504,8 @@
 "dom": "mongolbank.mn",
 "date": "2026-12-11T00:00+08:00",
 "areas": [],
-"desc": ""
+"desc": "",
+"time_unknown": true
 },
 {
 "id": "d7f40987cecd",
@@ -508,7 +515,8 @@
 "dom": "mongolbank.mn",
 "date": "2026-12-10T00:00+08:00",
 "areas": [],
-"desc": ""
+"desc": "",
+"time_unknown": true
 },
 {
 "id": "559df14f6c4c",

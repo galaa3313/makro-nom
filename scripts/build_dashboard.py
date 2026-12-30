@@ -177,6 +177,17 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
 P[cols].to_csv(os.path.join(ROOT, "data", "makro_panel.csv"), index=False, float_format="%.10g")   # 10 оронтой бүхэлтгэнэ — CI ба орон нутгийн бүтээлтийн сүүлийн оронгийн зөрүүгээс (tender.yml push-ын алдаа) сэргийлнэ
 lite = (html.replace("const XLSX_B64 = " + json.dumps(xlsx), "const XLSX_B64 = \"\"")
             .replace("const CSV_TXT = " + json.dumps(csv_txt, ensure_ascii=False), "const CSV_TXT = \"\""))
+if ANALYSIS and (ANALYSIS.get("state") or {}).get("ftree") and os.path.exists(os.path.join(ROOT, "data", "ftree.json")) \
+        and (json.load(open(os.path.join(ROOT, "data", "ftree.json"), encoding="utf-8")).get("updated") == ANALYSIS.get("updated")):   # ftree.json нь analysis.json-той нэг тооцооных бол л хөнгөрүүлнэ (хуучирсан файлаас сэргийлнэ)   # 7.perf: хөнгөн хувилбарт задаргааны түүхийг data/ftree.json-оос дараа нь татна
+    _full = json.dumps(ANALYSIS, ensure_ascii=False).replace("</", "<\\/")              # бүрэн хувилбарт шигтгэсэн ижил мөр
+    _la = json.loads(json.dumps(ANALYSIS))                                                # гүн хуулбар (эх өгөгдөлд хүрэхгүй)
+    _ft = _la["state"]["ftree"]; _k = max(_ft)                                            # хамгийн сүүлийн үе
+    _la["state"]["ftree"] = {_k: _ft[_k]}                                                 # зөвхөн сүүлийн үеийг үлдээнэ (нүүрний хавтан шууд зурагдана)
+    if isinstance(_la["state"].get("subs_rcp"), dict): _la["state"]["subs_rcp"].pop("years", None)   # татаасын он бүрийн задаргааг дараа нь татна
+    _la["state"]["ftree_lazy"] = True                                                     # загварт «data/ftree.json-оос татаарай» гэсэн тэмдэг
+    _lite = json.dumps(_la, ensure_ascii=False).replace("</", "<\\/")                   # хөнгөн мөр
+    if _full in lite: lite = lite.replace(_full, _lite, 1)                                 # 1 удаа солино; олдохгүй бол хэвээр (бүрэн өгөгдөлтэй ажиллана)
+    else: print("⚠ ANALYSIS мөр олдсонгүй — хөнгөрүүлэлт алгасав")                        # аюулгүй: юу ч эвдэхгүй
 i0 = lite.find("\nlet MPS = {\""); i0 = i0 + 1 if i0 >= 0 else -1; i1 = lite.find("\n", i0)   # жинхэнэ зарлалт (кодын жагсаалт доторх биш)
 if i0 > 0: lite = lite[:i0] + "let MPS = {};                                                    // хөнгөн хувилбар: data/officials.json-оос дараа нь татна" + lite[i1:]
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(lite)

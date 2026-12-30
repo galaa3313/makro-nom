@@ -9,8 +9,8 @@
   const host = document.getElementById("pane-bx");                            // энэ табын цонх
   if (!host) return;                                                          // цонх байхгүй бол юу ч хийхгүй
   const A = typeof AN !== "undefined" ? AN : null;                            // үндсэн өгөгдөл (analysis.json)
-  const FT = A?.state?.ftree || {};                                           // төсвийн бүрэн мод: хугацаа → {rev, exp}
-  const SR = A?.state?.subs_rcp || {years: {}};                               // татаасын задаргаа он бүрээр
+  const FT = A?.state ? (A.state.ftree ||= {}) : {};                         // төсвийн бүрэн мод: хугацаа → {rev, exp} (7.perf: AN-тэй нэг объект — data/ftree.json үүн рүү нийлнэ)
+  let SR = A?.state?.subs_rcp || {years: {}};                                 // татаасын задаргаа он бүрээр (хөнгөн хувилбарт data/ftree.json ирсний дараа дахин заана)
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));   // аюулгүй текст
   const F = (v, d = 1) => v == null || !isFinite(v) ? "—" : v.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}).replace(/^-/, "−");   // тоо: 1,234.5, хасахыг «−»
   const TN = v => v == null ? "—" : F(v, Math.abs(v) >= 100 ? 0 : 1) + " тэрбум ₮";   // тэрбум төгрөгөөр
@@ -23,13 +23,21 @@
   // ---------- 1. Он, хугацаа ----------
   const Y2P = {};                                                             // он → модны хугацааны түлхүүр («2025» → «2025-12»)
   Object.keys(FT).forEach(p => { const y = p.slice(0, 4); if (!Y2P[y] || p > Y2P[y]) Y2P[y] = p; });   // он бүрийн хамгийн сүүлийн хугацаа
-  const YEARS = Object.keys(Y2P).sort();                                      // боломжит онууд (2013…2026)
+  let YEARS = Object.keys(Y2P).sort();                                        // боломжит онууд (2013…2026); 7.perf: бүрэн мод ирэхэд дахин бодно
   const FULL = y => !!FT[Y2P[y]]?.full;                                       // бүтэн жил үү (2026 = 1–11 сар)
   const YL = y => FULL(y) ? y : y + "*";                                      // шошго: дутуу онд «*»
-  const LASTFULL = YEARS.filter(FULL).at(-1) || YEARS.at(-1);                 // хамгийн сүүлийн бүтэн жил
+  let LASTFULL = YEARS.filter(FULL).at(-1) || YEARS.at(-1);                   // хамгийн сүүлийн бүтэн жил (7.perf: дахин бодогдоно)
   const MON = y => (String(FT[Y2P[y]]?.label || "").match(/\(([^)]*сар)\)/) || [])[1] || "";   // R12-7: шошгоос сарын хүрээ («1–11 сар»)
   const YH = y => FULL(y) || !MON(y) ? YL(y) : `${YL(y)} (${MON(y)})`;          // R12-7: хүснэгтийн толгой — дутуу онд сарын хүрээтэй
-  const PNOTE = YEARS.filter(y => !FULL(y)).map(y => `${YL(y)} = ${FT[Y2P[y]]?.label || y}`).join("; ");   // R12-7: «2026* = 2026 он (1–11 сар)» (өгөгдлийн шошгоор)
+  let PNOTE = YEARS.filter(y => !FULL(y)).map(y => `${YL(y)} = ${FT[Y2P[y]]?.label || y}`).join("; ");   // R12-7: «2026* = 2026 он (1–11 сар)» (өгөгдлийн шошгоор)
+  const reidx = () => {                                                       // 7.perf: data/ftree.json-оос бүрэн мод нийлүүлэгдсэний дараа он, хугацааг дахин бодно
+    Object.keys(FT).forEach(p => { const y = p.slice(0, 4); if (!Y2P[y] || p > Y2P[y]) Y2P[y] = p; });   // шинэ онууд нэмэгдэнэ
+    YEARS = Object.keys(Y2P).sort(); LASTFULL = YEARS.filter(FULL).at(-1) || YEARS.at(-1);   // онууд ба сүүлийн бүтэн жил
+    PNOTE = YEARS.filter(y => !FULL(y)).map(y => `${YL(y)} = ${FT[Y2P[y]]?.label || y}`).join("; ");   // дутуу оны тайлбар
+    SR = A?.state?.subs_rcp || {years: {}};                                   // татаасын задаргаа (years нэмэгдсэн)
+    SUBROWS = subRows();                                                      // татаасын мөрүүдийг дахин бэлдэнэ
+    S.years = new Set(YEARS); S.fy = LASTFULL;                                // анхдагч сонголт = бүтэн хувилбартай ижил
+  };
   const starNote = yrs => yrs.some(y => !FULL(y)) && PNOTE ? ` · ${PNOTE}, оны эхнээс өссөн дүн (дутуу жил)` : "";   // R12-7: дутуу он сонгогдсон бол тайлбар
   const BALK = "Total equilibrated revenue and grants";                       // R12-1: тэнцвэржүүлсэн (зарцуулж болох) орлогын ҮСХ-ны мөр
   const balOf = y => (root(y, "rev")?.c || []).find(c => c.key === BALK) || null;   // R12-1: тухайн оны тэнцвэржүүлсэн орлого
@@ -134,7 +142,7 @@
     });
     return out;                                                               // бүх мөр
   }
-  const SUBROWS = subRows();                                                  // нэг л удаа бэлдэнэ
+  let SUBROWS = subRows();                                                    // нэг л удаа бэлдэнэ (7.perf: бүрэн өгөгдөл ирэхэд дахин)
   // R32-1: албан нийт = нэрлэгдсэн мөрүүд + нэрлэгдээгүй үлдэгдэл + тайлбаргүй зөрүү (тоо зохиохгүй — бүгд SR-ээс)
   function subRest(fy, lvl = "") {                                            // fy оны нэрлэгдээгүй хэсгүүд ба нийт (lvl: nat/loc/бүгд)
     const Q = SR.years?.[fy]; if (!Q) return null;                            // он алга бол хоосон
@@ -708,8 +716,15 @@
 
   // ---------- 15. Эхлүүлэх ----------
   let inited = false, rz, lastW = innerWidth;                                 // анх нээсэн эсэх, resize хүлээлт, сүүлийн өргөн
-  const start = () => { if (!inited) { inited = true; loadBX(); } render(); };   // табыг нээхэд зурна
+  let ftDone = !A?.state?.ftree_lazy;                                         // 7.perf: бүрэн төсвийн мод бэлэн эсэх (dashboard.html-д анхнаасаа бэлэн)
+  const start = () => { if (!inited) { inited = true; loadBX(); }             // табыг нээхэд зурна
+    if (ftDone || typeof loadFtree !== "function") return render();           // мод бэлэн бол шууд
+    host.innerHTML = `<main id="bx"><h2>📊 Төсвийн өгөгдөл</h2><p class="sub">⏳ ачаалж байна…</p></main>`;   // 7.perf: data/ftree.json ирэхийг хүлээнэ
+    loadFtree().then(ok => { if (ok && !ftDone) { ftDone = true; reidx(); }   // нэг л удаа он, хугацааг дахин бодно
+      render();                                                               // байгаа өгөгдлөөр зурна
+      if (!ok) host.querySelector("#bx h2")?.insertAdjacentHTML("afterend", `<div class="box-w">⚠ өгөгдөл ачаалж чадсангүй — зөвхөн сүүлийн үеийн задаргааг харуулав. Хуудсаа дахин ачаалж үзнэ үү.</div>`); });   // алдаа бол ⚠
+  };
   document.querySelector('.tab[data-p="bx"]')?.addEventListener("click", () => setTimeout(start, 0));   // таб дээр дарахад (цонх харагдсаны дараа)
-  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (inited && host.classList.contains("on") && innerWidth !== lastW) { lastW = innerWidth; render(); } }, 250); });   // зөвхөн өргөн өөрчлөгдвөл дахин зурна (утсанд гүйлгэхэд биш)
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (inited && ftDone && host.classList.contains("on") && innerWidth !== lastW) { lastW = innerWidth; render(); } }, 250); });   // зөвхөн өргөн өөрчлөгдвөл дахин зурна (утсанд гүйлгэхэд биш; 7.perf: мод ирээгүй бол зурахгүй)
   if (host.classList.contains("on")) start();                                 // шууд нээлттэй бол
 })();

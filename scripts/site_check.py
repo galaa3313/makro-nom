@@ -21,6 +21,7 @@
 
 from pathlib import Path                                                     # файлын зам (15b)
 import asyncio                      # олон хуудсыг зэрэг ажиллуулах
+import gzip                         # 7.perf: index.html-ийн gzip хэмжээ
 import datetime                     # 82: үйл явдлын огноо (сүүлийн 60 хоног)
 import json                         # тайланг JSON-оор хадгалах
 import os                           # файлын хэмжээ, хавтас
@@ -124,7 +125,38 @@ async def goto_tab(page, p, g):
         if(t) t.click(); window.scrollTo(0,0);                                       // табын товч, дээш гүйлгэнэ
     }""", [p, g])
     await page.wait_for_timeout(TAB_WAIT_MS)                                 # график зурагдахыг хүлээнэ
+    if p in LAZY_PANES:                                                      # 7.perf/90: Төр, Төсвийн өгөгдөл — data/ftree.json-оос хожуу ачаалдаг
+        await lazy_wait(page, p)                                             # бүрэн мод ирж, «⏳» алга болтол хүлээнэ
     return await page.evaluate("p=>{const e=document.getElementById('pane-'+p);return !!(e&&e.classList.contains('on'))}", p)  # нээгдсэн эсэх
+
+
+# ---------- 7.perf / 90: хожуу ачаалдаг (lazy) pane-ийг хүлээх ----------
+LAZY_PANES = ("state", "bx")                                                 # data/ftree.json-оос хамаарах pane-ууд
+LAZY_WAIT_MS = int(os.environ.get("LAZY_WAIT_MS", "20000"))                  # бүрэн мод ирэхийг хүлээх дээд хугацаа (мс)
+LAZY_ISSUES = []                                                             # хүлээгээд ч дуусаагүй/алдсан тохиолдлууд (90.lazy-д WARN/FAIL)
+LAZY_JS = r"""async (ms) => {                                                // loadFtree() амлалтыг (template) хугацаатай хүлээнэ
+  if (typeof AN === 'undefined' || !AN?.state?.ftree_lazy) return 'full';   // бүтэн хувилбар (dashboard.html) — хүлээх зүйлгүй
+  if (typeof loadFtree !== 'function') return 'nofn';                        // template-д функц алга
+  const to = new Promise(r => setTimeout(() => r('timeout'), ms));           // хугацааны хязгаар
+  try { const ok = await Promise.race([loadFtree(), to]); return ok === 'timeout' ? 'timeout' : (ok ? 'ok' : 'err'); }   // true → ok, false → алдаа
+  catch (e) { return 'err'; } }"""   # JS төгсгөл
+LAZY_PEND_JS = "p=>{const e=document.getElementById('pane-'+p);return !!e&&!/⏳\\s*ачаалж байна/.test(e.textContent||'')}"   # pane-д «⏳ ачаалж байна» үлдээгүй эсэх
+
+
+async def lazy_wait(page, p):                                                # 7.perf: Төр/Төсвийн өгөгдөл pane-ийн хожуу агуулгыг хүлээнэ
+    """state/bx pane нээсний дараа loadFtree() амлалт шийдэгдэж, pane-д «⏳ ачаалж байна» текст үлдээгүй болтол хүлээнэ (хагас ачаалсан хуудсыг уншихгүй)."""
+    try:                                                                     # хүлээлтийн алдаа шалгагчийг зогсоохгүй
+        st = await page.evaluate(LAZY_JS, LAZY_WAIT_MS)                      # амлалтыг хүлээнэ
+    except Exception as e:                                                   # evaluate алдсан
+        st = f"js:{type(e).__name__}"                                        # төлөвийг тэмдэглэнэ
+    page._lazy = st                                                          # 90.lazy-д ашиглана
+    if st in ("timeout", "err") or st.startswith("js:"):                     # ирсэнгүй эсвэл алдсан
+        LAZY_ISSUES.append((p, st))                                          # дараа нь 90.lazy мэдээлнэ
+    try:                                                                     # дахин зурагдах (renderStruct, bx render) хүлээнэ
+        await page.wait_for_function(LAZY_PEND_JS, arg=p, timeout=8000)      # «⏳» алга болтол
+    except Exception:                                                        # хугацаа хэтэрсэн
+        LAZY_ISSUES.append((p, "⏳ үлдсэн"))                                 # дараа нь 90.lazy WARN
+    await page.wait_for_timeout(TAB_WAIT_MS)                                 # шинэ агуулга зурагдах завсар
 
 
 # ---------- Текстийн муу тэмдэгт ----------
@@ -2759,8 +2791,13 @@ async def worker_loanrate(browser, tabs, store):                               #
         await ctx.close()                                                      # context хаана
 
 
+LR_FULL_RE = re.compile(r"бүрэн\s+дамжвал[^%\d]{0,20}([\d.,]+)\s*%")             # «бүрэн дамжвал 19.2%» — бүрэн дамжилтын тоо (шошготой)
+LR_PCT_RE = re.compile(r"(?<![\d.])(\d{1,2}[.,]\d{1,2})\s*%")                  # текстэн дэх «19.2%» маягийн хувь бүр
+LR_BETA_RE = re.compile(r"≈\s*([\d.,]+)\s*\+\s*([\d.,]+)\s*×\s*([\d.,]+)\s*=") # «≈ 17.34 + 0.37 × 1.85 =» — одоогийн хүү + β × өсөлт
+
+
 def loanrate_check(store):                                                     # 41-р шалгалт
-    """41. «Хүү +avg_up пп өсвөл → зээлийн хүү ≈ X%»: X ≈ харагдах зээлийн хүү (#rate-body эхний .it .v) + policy.avg_up (±0.15) → PASS; X ≈ бодлогын хүү + avg_up + 2 жилийн дундаж зөрүү (loan_rates.spread) бол FAIL; хэлбэр олдохгүй бол WARN."""
+    """41. «Хүү +up пп өсвөл → шинэ зээлийн хүү ≈ X%». loan_rates.if_up байвал (R44-1, түүхэн дамжилт β): X ≈ if_up (±0.15) → PASS; «a + β × up =» томьёоны a ≈ харагдах хүү, β ≈ beta_policy, up ≈ up_pp, a+β·up ≈ X; бүрэн дамжилтын тоо (if_up_1to1) зөвхөн «бүрэн дамжвал» шошготой байж болно, шошгогүй эсвэл гол тоо болвол FAIL. if_up алга бол хуучин дүрэм: X ≈ харагдах хүү + avg_up; 2 жилийн дундаж зөрүүгээр бодсон бол FAIL; хэлбэр олдохгүй бол WARN."""
     chk = "41.loanrate"                                                        # шалгалтын нэр
     if store.get("lrate_err"):                                                 # ажилчин алдсан
         add("WARN", chk, f"#rate-body уншсангүй: {store['lrate_err']}"); return   # WARN
@@ -2772,24 +2809,68 @@ def loanrate_check(store):                                                     #
     except Exception as e:                                                     # уншиж чадсангүй
         add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
     P, L = A.get("policy") or {}, A.get("loan_rates") or {}                    # бодлогын хүү, зээлийн хүү
-    up = P.get("avg_up")                                                       # өссөн үеийн дундаж өсөлт (пп)
+    up = L.get("up_pp") if L.get("up_pp") is not None else P.get("avg_up")    # өсгөсөн үеийн дундаж өсөлт (пп): loan_rates.up_pp → policy.avg_up
     up = 1.0 if up is None else float(up)                                      # загвар шиг: алга бол 1 пп
     m = LR_RE.search(R.get("f") or "") or LR_ANY_RE.search(R.get("f") or "")   # «≈ <b>X%</b>» хайна
     cur = num_in(R.get("v"))                                                   # харагдах одоогийн зээлийн хүү
     if not m or cur is None:                                                   # хэлбэр олдсонгүй
         add("WARN", chk, f"#rate-body-д «≈ <b>X%</b>» эсвэл эхний .it .v тоо олдсонгүй (v «{R.get('v')}», томьёо «{(R.get('ft') or '')[:90]}»)"); return   # WARN
-    x = float(m.group(1).replace(",", ""))                                     # харагдсан өсөлтийн дараах хүү
-    exp = cur + up                                                             # хүлээгдэх: одоогийн зээлийн хүү + avg_up
-    msg = f"«≈ {x:g}%» ↔ харагдах зээлийн хүү {cur:g}% + avg_up {up:g} пп = {exp:.2f}%"   # тайлбар
+    x = float(m.group(1).replace(",", ""))                                     # харагдсан өсөлтийн дараах хүү (гол тоо)
+    ft = R.get("ft") or ""                                                     # томьёоны цэвэр текст
+    full = cur + up                                                            # бүрэн дамжилт (1:1): одоогийн хүү + өсөлт
+    if L.get("if_up_1to1") is not None:                                        # analysis.json-д бүрэн дамжилтын тоо байвал
+        full = float(L["if_up_1to1"])                                          # түүнийг ашиглана
     alt = None                                                                 # 2 жилийн дундаж зөрүүгээр бодсон хувилбар
     if P.get("current") is not None and L.get("spread") is not None:           # өгөгдөл бүрэн
-        alt = float(P["current"]) + up + float(L["spread"])                    # бодлогын хүү + avg_up + дундаж зөрүү
-    if abs(x - exp) <= LR_TOL:                                                 # таарсан
-        add("PASS", chk, msg + f" (±{LR_TOL})")                               # PASS
-    elif alt is not None and abs(x - alt) <= LR_TOL:                           # 2 жилийн дунджаас бодсон
-        add("FAIL", chk, msg + f" — харин {P['current']:g} + {up:g} + {L['spread']:g} (2 жилийн дундаж зөрүү) = {alt:.2f}%-иар бодсон; одоогийн харагдах хүүнээс бодно")   # FAIL
-    else:                                                                      # өөр зүйлээр бодсон
-        add("FAIL", chk, msg + f" — зөрүү {x - exp:+.2f} пп > {LR_TOL}")       # FAIL
+        alt = float(P["current"]) + up + float(L["spread"])                    # бодлогын хүү + up + дундаж зөрүү
+    if L.get("if_up") is None:                                                 # β (түүхэн дамжилт) алга → хуучин дүрэм (бүрэн дамжилт)
+        exp = cur + up                                                         # хүлээгдэх: одоогийн зээлийн хүү + up
+        msg = f"«≈ {x:g}%» ↔ харагдах зээлийн хүү {cur:g}% + өсөлт {up:g} пп = {exp:.2f}% (loan_rates.if_up алга — бүрэн дамжилт)"   # тайлбар
+        if abs(x - exp) <= LR_TOL:                                             # таарсан
+            add("PASS", chk, msg + f" (±{LR_TOL})")                           # PASS
+        elif alt is not None and abs(x - alt) <= LR_TOL:                       # 2 жилийн дунджаас бодсон
+            add("FAIL", chk, msg + f" — харин {P['current']:g} + {up:g} + {L['spread']:g} (2 жилийн дундаж зөрүү) = {alt:.2f}%-иар бодсон; одоогийн харагдах хүүнээс бодно")   # FAIL
+        else:                                                                  # өөр зүйлээр бодсон
+            add("FAIL", chk, msg + f" — зөрүү {x - exp:+.2f} пп > {LR_TOL}")   # FAIL
+        return                                                                 # хуучин дүрэм дууслаа
+    exp = float(L["if_up"])                                                    # R44-1: түүхэн дамжилтаар бодсон шинэ зээлийн хүү
+    beta = L.get("beta_policy")                                                # дамжилтын коэффициент β
+    msg = f"«≈ {x:g}%» ↔ loan_rates.if_up {exp:g}% ({L.get('if_up_formula') or f'{cur:g} + β × {up:g}'})"   # тайлбар
+    bad = []                                                                   # алдаанууд
+    if abs(x - exp) > LR_TOL:                                                  # гол тоо if_up-тай таарахгүй
+        if abs(x - full) <= LR_TOL:                                            # бүрэн дамжилтаар бодсон хэвээр
+            bad.append(f"гол тоо {x:g}% = бүрэн дамжилт ({full:g}%) — түүхэн дамжилт β={beta}-аар бодсон {exp:g}%-ийг харуулна")   # FAIL шалтгаан
+        elif alt is not None and abs(x - alt) <= LR_TOL:                       # 2 жилийн дундаж зөрүүгээр бодсон
+            bad.append(f"гол тоо {x:g}% = {P['current']:g} + {up:g} + {L['spread']:g} (2 жилийн дундаж зөрүү) = {alt:.2f}%")   # FAIL шалтгаан
+        else:                                                                  # өөр зүйл
+            bad.append(f"гол тоо зөрүү {x - exp:+.2f} пп > {LR_TOL}")         # FAIL шалтгаан
+    fm = LR_BETA_RE.search(ft)                                                 # «≈ a + β × up =» томьёо
+    if fm:                                                                     # томьёо бичигдсэн бол гишүүдийг шалгана
+        a, b, c = (float(fm.group(i).replace(",", ".")) for i in (1, 2, 3))    # a, β, up
+        if abs(a - cur) > LR_TOL:                                              # a ≠ харагдах одоогийн хүү
+            bad.append(f"томьёоны суурь {a:g} ≠ харагдах зээлийн хүү {cur:g}%")   # FAIL шалтгаан
+        if beta is not None and abs(b - float(beta)) > 0.006:                  # β буруу (2 оронтой бөөрөнхийлөлт)
+            bad.append(f"томьёоны β {b:g} ≠ beta_policy {beta}")              # FAIL шалтгаан
+        if abs(c - up) > 0.006:                                                # өсөлт буруу
+            bad.append(f"томьёоны өсөлт {c:g} ≠ up_pp {up:g}")                # FAIL шалтгаан
+        if abs(a + b * c - x) > 0.06:                                          # бодолт зөрүүтэй (1 оронтой бөөрөнхийлөлт)
+            bad.append(f"{a:g} + {b:g} × {c:g} = {a + b * c:.2f} ≠ {x:g}%")    # FAIL шалтгаан
+    else:                                                                      # томьёо харагдахгүй (тайлбаргүй тоо)
+        add("WARN", chk, f"«≈ a + β × өсөлт = X%» томьёо #rate-body-д олдсонгүй — {exp:g}% хаанаас гарсныг харуулна (R44-1)")   # WARN
+    lab = [float(v.replace(",", ".")) for v in LR_FULL_RE.findall(ft)]         # «бүрэн дамжвал X%» тоонууд
+    for v in lab:                                                              # шошготой бүрэн дамжилтын тоо бүр
+        if abs(v - full) > LR_TOL:                                             # if_up_1to1-тэй таарахгүй
+            bad.append(f"«бүрэн дамжвал {v:g}%» ≠ if_up_1to1 {full:g}%")       # FAIL шалтгаан
+    for mm in LR_PCT_RE.finditer(ft):                                          # текстэн дэх хувь бүр
+        v = float(mm.group(1).replace(",", "."))                               # утга
+        if abs(v - full) <= LR_TOL and abs(v - exp) > LR_TOL:                  # бүрэн дамжилтын тоо (if_up биш)
+            pre = ft[max(0, mm.start() - 30):mm.start()]                       # өмнөх 30 тэмдэгт
+            if not re.search(r"бүрэн\s+дамжвал", pre):                         # шошгогүй
+                bad.append(f"бүрэн дамжилтын {v:g}% «бүрэн дамжвал» шошгогүй бичигдсэн («…{ft[max(0, mm.start() - 40):mm.end()]}»)")   # FAIL шалтгаан
+    if bad:                                                                    # алдаатай
+        add("FAIL", chk, msg + " — " + "; ".join(bad))                         # FAIL
+    else:                                                                      # бүгд зөв
+        add("PASS", chk, msg + f" (±{LR_TOL})" + (f"; бүрэн дамжвал {lab[0]:g}% ≈ if_up_1to1 {full:g}%" if lab else ""))   # PASS
 
 
 # ---------- 42. Иргэдийн зээлийн задаргаа: хэрэглээ + үл хөдлөх + бизнес = нийт ≈ indiv_mb_bn ----------
@@ -5905,6 +5986,85 @@ BAD_SCHEME_RE = re.compile(r"^\s*(javascript|data)\s*:", re.I)                 #
 JS_URL_RE = re.compile(r"javascript\s*:", re.I)                                # data/*.json текст доторх javascript: URL
 
 
+# ---------- 90. Хожуу ачаалал (7.perf): index.html-ийн ftree_lazy ⇒ data/ftree.json бүрэн, Төр табын үеийн сонголт ----------
+def built_html():                                                              # 7.perf / 90: бүтээгдсэн index.html-ийн зам
+    """SITE_HTML (HTML_PATH) байвал түүнийг, үгүй бол репогийн index.html-ийг буцаана."""
+    if os.path.exists(HTML_PATH):                                              # орчноор өгсөн/анхдагч зам байгаа
+        return HTML_PATH                                                       # түүнийг
+    return os.path.join(REPO, "index.html")                                    # репогийн үндэс дэх нийтийн хуудас
+
+
+async def worker_lazy(browser, tabs, store):                                   # 90: Төр табыг нээж бүрэн мод ирсний дараах үеийн сонголтыг уншина
+    """90. pane-state-ийг нээж (goto_tab → lazy_wait) loadFtree-ийн төлөв, «🧱» картын үеийн товчнуудыг (data-stp) store['lazy']-д хадгална; pane-bx-ийн «⏳» үлдсэн эсэхийг мөн шалгана."""
+    ctx, page = await new_page(browser, DESK, "light")                        # тусдаа хуудас
+    try:
+        g = next((g for q, g in tabs if q == "state"), None)                   # state табын бүлэг
+        if not await goto_tab(page, "state", g):                               # таб нээгдсэнгүй
+            store["lazy_err"] = "pane-state нээгдсэнгүй"; return               # дараа нь WARN
+        R = await page.evaluate("""()=>({stp:[...document.querySelectorAll('#pane-state .st-per button[data-stp]')].map(b=>b.dataset.stp),   // үеийн товчнууд
+            yrs:[...document.querySelectorAll('#st-years-top button')].map(b=>(b.innerText||'').trim()),                                     // дээд оны сонголт
+            pend:/⏳\\s*ачаалж байна/.test(document.getElementById('pane-state')?.textContent||''),                                          // «⏳» үлдсэн эсэх
+            n:Object.keys((typeof AN!=='undefined'&&AN?.state?.ftree)||{}).length})""")   # хуудсан дахь модны үеийн тоо
+        R["st"] = getattr(page, "_lazy", None)                                 # loadFtree-ийн төлөв (ok/err/timeout/full)
+        g2 = next((g for q, g in tabs if q == "bx"), None)                     # bx табын бүлэг
+        if g2 is not None and await goto_tab(page, "bx", g2):                  # Төсвийн өгөгдөл таб нээгдсэн
+            R["bx_pend"] = await page.evaluate("()=>/⏳\\s*ачаалж байна/.test(document.getElementById('pane-bx')?.textContent||'')")   # «⏳» үлдсэн эсэх
+        store["lazy"] = R                                                      # хадгална
+    except Exception as e:                                                     # алдаа → дараа нь WARN
+        store["lazy_err"] = f"{type(e).__name__}: {str(e)[:100]}"              # алдааг хадгална
+    finally:                                                                   # үргэлж
+        await ctx.close()                                                      # context хаана
+
+
+def lazy_check(store):                                                         # 90-р шалгалт
+    """90. Бүтээгдсэн index.html-д "ftree_lazy": true бол data/ftree.json байх, задрах, analysis.json state.ftree-ийн бүх үеийг агуулах ёстой (алга бол FAIL); Төр таб нээгдсэний дараа «🧱» картын үеийн товч = analysis.json-ийн үеүүд (зөрвөл FAIL); loadFtree алдсан/«⏳» үлдсэн бол FAIL."""
+    chk = "90.lazy"                                                            # шалгалтын нэр
+    hp = built_html()                                                          # бүтээгдсэн хуудас
+    try:                                                                       # хуудсыг унших
+        H = open(hp, encoding="utf-8").read()                                  # index.html
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"{hp} уншсангүй: {type(e).__name__}"); return        # WARN
+    lazy = bool(re.search(r'"ftree_lazy"\s*:\s*true', H))                     # хөнгөн хувилбар эсэх
+    try:                                                                       # шинжилгээний файл
+        AS = (json.load(open(ANALYSIS_JSON, encoding="utf-8")).get("state") or {})   # analysis.json → state
+    except Exception as e:                                                     # уншиж чадсангүй
+        add("WARN", chk, f"analysis.json уншсангүй: {type(e).__name__}"); return   # WARN
+    want = sorted((AS.get("ftree") or {}).keys())                              # бүх үе (analysis.json)
+    if not lazy:                                                               # бүтэн хувилбар — бүх өгөгдөл хуудсанд
+        add("PASS", chk, f"{os.path.basename(hp)}-д ftree_lazy алга — бүх {len(want)} үе хуудсанд шингэсэн"); return   # PASS
+    fp = os.path.join(REPO, "data", "ftree.json")                              # хожуу татах файл
+    if not os.path.exists(fp):                                                 # файл алга
+        add("FAIL", chk, f"index.html ftree_lazy=true боловч data/ftree.json алга — Төр/Төсвийн өгөгдөл таб «⏳»/⚠-д гацна"); return   # FAIL
+    try:                                                                       # задлах
+        D = json.load(open(fp, encoding="utf-8"))                              # ftree.json
+    except Exception as e:                                                     # задарсангүй
+        add("FAIL", chk, f"data/ftree.json задарсангүй: {type(e).__name__}: {str(e)[:80]}"); return   # FAIL
+    have = set((D.get("ftree") or {}).keys()) if isinstance(D, dict) else set()   # файлд байгаа үеүүд
+    miss = [k for k in want if k not in have]                                  # дутуу үеүүд
+    if miss:                                                                   # дутуу
+        add("FAIL", chk, f"data/ftree.json-д analysis.json state.ftree-ийн {len(miss)} үе алга: {', '.join(miss[:8])}")   # FAIL
+    else:                                                                      # бүрэн
+        add("PASS", chk, f"data/ftree.json {os.path.getsize(fp) / 1024:.0f} KB, {len(have)} үе ⊇ analysis.json {len(want)} үе" + (", subs_rcp_years бий" if D.get("subs_rcp_years") else ""))   # PASS
+    if (AS.get("subs_rcp") or {}).get("years") and not D.get("subs_rcp_years"):   # татаасын он бүрийн задаргаа дутуу
+        add("FAIL", chk, "analysis.json state.subs_rcp.years байгаа ч data/ftree.json-д subs_rcp_years алга — Татаасын оны сонголт хоосорно")   # FAIL
+    for p, st in LAZY_ISSUES:                                                  # хүлээлтийн асуудлууд (бүх ажилчнаас)
+        add("FAIL" if st in ("err", "⏳ үлдсэн") else "WARN", chk, f"pane-{p}: хожуу ачаалал «{st}» — хагас ачаалсан хуудсыг уншсан байж магадгүй")   # FAIL/WARN
+    if store.get("lazy_err"):                                                  # ажилчин алдсан
+        add("WARN", chk, f"Төр таб уншсангүй: {store['lazy_err']}"); return    # WARN
+    R = store.get("lazy") or {}                                                # уншсан үр дүн
+    if R.get("st") not in ("ok", None):                                        # loadFtree амжилтгүй
+        add("FAIL", chk, f"Төр таб нээхэд loadFtree() «{R.get('st')}» буцаав — data/ftree.json ирсэнгүй")   # FAIL
+    if R.get("pend") or R.get("bx_pend"):                                      # «⏳» үлдсэн
+        add("FAIL", chk, "Төр/Төсвийн өгөгдөл табд «⏳ ачаалж байна» үлдсэн" + (" (pane-bx)" if R.get("bx_pend") else " (pane-state)"))   # FAIL
+    got = sorted(R.get("stp") or [])                                           # хуудсан дахь үеийн товчнууд
+    if not got:                                                                # товч олдсонгүй
+        add("WARN", chk, "hooks not found: #pane-state .st-per button[data-stp] — үеийн сонголтыг шалгасангүй"); return   # WARN
+    if got != want:                                                            # зөрсөн
+        add("FAIL", chk, f"Төр табын үеийн сонголт {len(got)} үе ≠ analysis.json {len(want)} үе (дутуу: {', '.join(sorted(set(want) - set(got))[:6]) or '—'}; илүү: {', '.join(sorted(set(got) - set(want))[:6]) or '—'})")   # FAIL
+    else:                                                                      # таарсан
+        add("PASS", chk, f"Төр таб нээгдсэний дараа үеийн сонголт {len(got)} үе = analysis.json ({got[0]} … {got[-1]})")   # PASS
+
+
 def links_check(store):
     """Хуудасны <a href>: javascript:/data: → FAIL, гадаад http:// → WARN; data/*.json-д javascript: → FAIL (файлын нэртэй)."""
     import glob                                                              # файлын жагсаалт
@@ -6165,7 +6325,7 @@ def design_report(store, served):
 
 async def main():
     t0 = time.time()                                                        # эхлэх цаг
-    mt0 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын өмнөх файлын огноо
+    mt0 = os.path.getmtime(built_html()) if os.path.exists(built_html()) else 0   # шалгалтын өмнөх файлын огноо (SITE_HTML эсвэл репогийн index.html)
     os.makedirs(SHOT_DIR, exist_ok=True)                                     # зургийн хавтас
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(args=["--disable-gpu"])           # нэг хөтөч, олон context
@@ -6198,6 +6358,7 @@ async def main():
             worker_fcsame(browser, tabs, store),                             # 46: судлаачийн байрны цуваа ↔ Байр табын таамаг
             worker_r30(browser, tabs, store),                                # 49 + 50: Төр табын 2027 бүтэц, 2026 алдагдлын блок
             worker_tmmore(browser, tabs, store),                             # 52: Тендерийн «+ N захиалагч» дарахад мөр нэмэгдэх
+            worker_lazy(browser, tabs, store),                               # 90: Төр табын хожуу ачаалал (data/ftree.json), үеийн сонголт
             worker_fxfc(browser, tabs, store),                               # 53: ханшийн 1 жилийн таамаг Сурах ↔ Тооцоолуур/Нүүр
             worker_realrate(browser, tabs, store),                           # 54: «Бодит хүү» бүх табд нэг утга
             worker_sub_seq(browser, tabs, store),                            # 55 → 75: Татаасын нийлбэр, дараа нь Зарлага ↔ Татаас «Төрийн өмчит» тайлбар (дараалан — зэрэг хуудасны тоог нэмэхгүй)
@@ -6320,15 +6481,21 @@ async def main():
     forbidtext_check(store)                                                  # 88-р шалгалт: «Wikipedia» (FAIL), «DT_NSO_», «e-barimt» (WARN)
     docs_check(store, tabs)                                                  # 89-р шалгалт: «📄 Арга зүй» нийтэд, нууц/эх код алдагдаагүй, үг үсэг
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
-    mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
+    lazy_check(store)                                                        # 90-р шалгалт: ftree_lazy ⇒ data/ftree.json бүрэн, Төр табын үеийн сонголт
+    mt1 = os.path.getmtime(built_html()) if os.path.exists(built_html()) else 0   # шалгалтын дараах огноо (ижил файл)
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
         add("WARN", "build", "index.html шалгалтын явцад дахин бүтээгдсэн (өөр агент засаж байна?) — үр дүн холилдсон байж магадгүй, дахин ажиллуул")
     with open("/tmp/site_texts.json", "w") as f:                             # pane-уудын текст (regex тааруулахад)
         json.dump(store.get("text", {}), f, ensure_ascii=False)
-    size = os.path.getsize(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # 7. файлын хэмжээ
+    hp = built_html()                                                        # 7. бүтээгдсэн хуудас (SITE_HTML эсвэл репогийн index.html)
+    size = os.path.getsize(hp) if os.path.exists(hp) else 0                  # 7. файлын хэмжээ
+    try:                                                                     # 7. gzip хэмжээ (мэдээллийн, босго хэвээр)
+        gz = len(gzip.compress(open(hp, "rb").read(), 6)) if size else 0     # сервер шахаж дамжуулах хэмжээ
+    except Exception:                                                        # уншиж чадсангүй
+        gz = 0                                                               # мэдээлэлгүй
     perf = store.get("perf") or {}
     lt = perf.get("load") or 0
-    msg = f"index.html {size/1024:.0f} KB, ачаалал {lt/1000:.2f} с (DOMContentLoaded {perf.get('dcl', 0)/1000:.2f} с)"
+    msg = f"index.html {size/1024:.0f} KB (gzip {gz/1024:.0f} KB), ачаалал {lt/1000:.2f} с (DOMContentLoaded {perf.get('dcl', 0)/1000:.2f} с)"   # 7. gzip хэмжээг нэмж мэдээлнэ
     add("WARN" if (size > 900 * 1024 or lt > 1500) else "PASS", "7.perf", msg)
     if SHOTS:
         add("PASS", "8.shots", f"{len([f for f in os.listdir(SHOT_DIR) if f.endswith('.png')])} зураг → {SHOT_DIR}/<pane>_m.png, _d.png")

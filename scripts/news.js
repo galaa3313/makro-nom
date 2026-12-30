@@ -24,6 +24,7 @@
     ".nw-a button{font:inherit;font-size:var(--f12);border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:1px 8px;cursor:pointer}",   // шошго
     ".nw-h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}",   // нүүрийн картын толгой
     ".nw-who{font-size:var(--f12);color:var(--mut);margin-top:4px}",          // хэнд хамаатай
+    ".nw-tn{font-size:var(--f13);color:var(--mut)}",                          // R44-2: гарчгийн дараах саарал тайлбар (title_note)
   ].join("\n");
   document.head.appendChild(css);
   const st = {area: "", src: ""};                                             // шүүлтүүрийн төлөв
@@ -32,7 +33,15 @@
   let MED = [];                                                               // Bloomberg TV Mongolia г.м. хэвлэлийн мэдээ (media: true) — албан жагсаалт, тоо, нүүрт оруулахгүй
   const MNM = () => new Set((Array.isArray(D?.media_sources) ? D.media_sources : []).map(s => sNm(s)).filter(Boolean));   // хэвлэлийн эхийн нэрс (толгойн тоо, чипээс хасахад)
   const offS = () => (Array.isArray(D?.sources) ? D.sources : []).filter(s => sNm(s) && !MNM().has(sNm(s)));   // зөвхөн албан эх сурвалжууд (хэвлэлийг хассан)                                                               // R39: албан бус мэдээ (off: true — гадаад элчин сайдын яам г.м.) — тоонд, нүүрт оруулахгүй
-  const ago = iso => { const m = (Date.now() - new Date(iso)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} минутын` : m < 1440 ? `${Math.round(m / 60)} цагийн` : `${Math.round(m / 1440)} өдрийн`; };   // хэдий өмнө
+  const ubDay = t => new Date(t + 8 * 36e5).toISOString().slice(0, 10);      // R44-2: Улаанбаатарын (UTC+8) хуанлийн өдөр «YYYY-MM-DD»
+  const ago = iso => { const t = new Date(iso).getTime(), m = (Date.now() - t) / 6e4;   // хэдий өмнө (минут)
+    const dd = Math.round((Date.parse(ubDay(Date.now())) - Date.parse(ubDay(t))) / 864e5);   // R44-2: хуанлийн өдрийн зөрүү (12-17 → 12-30 = 13), 24 цагаар хуваахгүй
+    return m < 60 ? `${Math.max(1, Math.round(m))} минутын` : m < 1440 ? `${Math.round(m / 60)} цагийн` : `${Math.max(1, dd)} өдрийн`; };   // R44-2: 24 цагаас бага бол цаг/минут, бусад нь хуанлийн өдрөөр
+  const when = n => { const s = String(n.date || "");                       // R44-2: мэдээний огноо (цаг нь тодорхойгүй бол цаггүй)
+    if (n.time_unknown) { const td = ubDay(Date.now()) === s.slice(0, 10);   // R44-2: эх сайт цаг өгөөгүй (00:00) — өнөөдрийнх эсэх
+      return `${E(s.slice(0, 10))} (${td ? "өнөөдөр" : ago(s) + " өмнө"})`; }   // R44-2: «2026-12-17 (13 өдрийн өмнө)» — «00:00» бичихгүй
+    return `${E(s.slice(0, 16).replace("T", " "))} (${ago(s)} өмнө)`; };     // цагтай мэдээ: «2026-12-30 07:55 (7 цагийн өмнө)»
+  const tnote = n => n.title_note ? ` <span class="nw-tn">(${E(n.title_note)})</span>` : "";   // R44-2: гарчгийн тайлбар (жишээ нь «2026 оны 8 дахь хурал») — гарчгийн дараа
   const sNm = s => String(s?.name ?? (typeof s?.n === "string" ? s.n : "") ?? "");   // R37-1: эхийн нэр — шинэ схем {name}, хуучин {n: "нэр"}
   const sCnt = s => typeof s?.n === "number" ? s.n : typeof s?.count === "number" ? s.count : null;   // R37-1: эхээс ирсэн мэдээний тоо — шинэ {n: тоо}, хуучин {count}
   const sOk = s => typeof s?.ok === "boolean" ? s.ok : (sCnt(s) ?? 0) > 0;   // R37-1: энэ удаа мэдээ ирүүлсэн эсэх (ok алга бол тоо > 0)
@@ -62,8 +71,8 @@
   const A = () => Object.fromEntries((D?.areas || []).map(a => [a.k, a]));    // хүрээний толь
   const item = (n, short) => {                                                // нэг мэдээний HTML
     const AA = A(), ar = (n.areas || []).map(k => AA[k]).filter(Boolean);     // энэ мэдээний хүрээ
-    return `<div class="nw-it"><a class="nw-t" href="${U(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a>
-      <div class="nw-m">🏛 ${E(n.src)} · ${E(String(n.date).slice(0, 16).replace("T", " "))} (${ago(n.date)} өмнө)</div>
+    return `<div class="nw-it"><a class="nw-t" href="${U(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a>${tnote(n)}<!-- R44-2: гарчгийн тайлбар -->
+      <div class="nw-m">🏛 ${E(n.src)} · ${when(n)}</div><!-- R44-2: цаг тодорхойгүй бол огноо л, өдрийг хуанлиар -->
       ${ar.length ? `<div class="nw-a">${ar.map(a => `<button data-go="${E(a.tab)}" title="${E(a.who)} — сайтын холбогдох хэсэг рүү">${E(a.n)}</button>`).join("")}</div>
       ${short ? "" : `<div class="nw-who">Хэнд хамаатай: ${ar.map(a => E(a.who)).join(" · ")}</div>`}` : ""}</div>`;
   };
@@ -97,8 +106,8 @@
     const st1 = s => s?.ok === false ? `уншигдаагүй${s.err ? ` (${E(s.err)})` : ""}` : "Энэ удаа мэдээ ирээгүй";   // нэг эхийн төлөвийн үг
     const last = s => s?.last_ok ? ` · сүүлд амжилттай: ${E(hm(s.last_ok) || String(s.last_ok).slice(0, 16))}` : "";   // сүүлд амжилттай уншсан цаг
     const empty = `<p class="sub">${(MS || []).map(s => `${E(sNm(s))}: ${st1(s)}${last(s)}`).join("; ") || "Энэ удаа мэдээ ирээгүй"}.</p>`;   // 0 мэдээтэй үед нэг саарал мөр
-    const mi = n => `<div class="nw-it"><a class="nw-t" href="${U(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a>
-      <div class="nw-m">📺 ${E(n.src)} · ${E(String(n.date).slice(0, 16).replace("T", " "))} (${ago(n.date)} өмнө)</div></div>`;   // нэг хэвлэлийн мэдээ: гарчиг, огноо, хэдий өмнө
+    const mi = n => `<div class="nw-it"><a class="nw-t" href="${U(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a>${tnote(n)}
+      <div class="nw-m">📺 ${E(n.src)} · ${when(n)}</div></div>`;   // нэг хэвлэлийн мэдээ: гарчиг, огноо, хэдий өмнө
     return `<h3>📺 Хэвлэлийн мэдээ — албан бус (${E(nm)})</h3>
       <p class="sub">Хувийн хэвлэлийн мэдээ — албан эх сурвалж биш; сайтын тоо, тооцоонд ашиглахгүй.</p>
       ${MED.length ? `<div class="card">${MED.slice(0, 30).map(mi).join("")}</div>` : empty}`;   // ихдээ 30 мэдээ картад, эсвэл картгүй нэг саарал төлөвийн мөр
