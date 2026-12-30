@@ -1219,13 +1219,30 @@ def tflags_check():
         add("WARN", chk, f"шалгаж чадсангүй: {type(e).__name__}: {str(e)[:120]}")
 
 
+def spell_pairs():                                                            # 15b + 89: буруу=зөв хосыг уншина (алга бол None)
+    """scripts/spell_mn.txt-ийн (буруу, зөв) хосууд; файл алга бол None."""
+    try:                                                                     # унших оролдлого
+        return [l.strip().split("=", 1) for l in open(Path(__file__).resolve().parent / "spell_mn.txt", encoding="utf-8")   # буруу=зөв мөрүүд
+                if "=" in l and not l.lstrip().startswith("#")]              # тайлбар мөрийг алгасна
+    except OSError:                                                          # жагсаалт алга
+        return None                                                          # дуудагч WARN гаргана
+
+
+def spell_hits(name, t, pairs):                                              # 15b + 89: нэг текстэд буруу хэлбэрийг тоолно
+    """«нэр: «буруу» → «зөв» ×N» жагсаалт буцаана."""
+    out = []                                                                 # олдсон алдаа
+    for a, b in pairs:                                                       # хос бүр
+        n = len(re.findall(r"(?<![А-Яа-яӨөҮүЁё])" + re.escape(a.strip()) + r"(?![А-Яа-яӨөҮүЁё])", t))   # бүтэн үгээр тоолно
+        if n:                                                                # олдсон бол
+            out.append(f"{name}: «{a.strip()}» → «{b.strip()}» ×{n}")       # бүртгэнэ
+    return out                                                               # буцаана
+
+
 def spelling_mn():
     """15b. Монгол үг үсгийн алдаа: scripts/spell_mn.txt-ийн буруу хэлбэр эх файлд байвал FAIL (push хийхгүй)."""
     base = Path(__file__).resolve().parent                                   # scripts/ хавтас
-    try:
-        pairs = [l.strip().split("=", 1) for l in open(base / "spell_mn.txt", encoding="utf-8")   # буруу=зөв мөрүүд
-                 if "=" in l and not l.lstrip().startswith("#")]
-    except OSError:                                                          # жагсаалт алга → анхааруулна
+    pairs = spell_pairs()                                                    # буруу=зөв мөрүүд
+    if pairs is None:                                                        # жагсаалт алга → анхааруулна
         add("WARN", "15b.spell", "scripts/spell_mn.txt олдсонгүй"); return
     srcs = [base / "dashboard_template.html", base / "budget_explorer.js", base / "fxdraw.js",
             base.parent / "data" / "analysis.json"]                          # сайтад харагдах текстийн эх
@@ -1234,10 +1251,7 @@ def spelling_mn():
         if not f.exists():                                                   # байхгүй файлыг алгасна
             continue
         t = f.read_text(encoding="utf-8")                                    # файлын текст
-        for a, b in pairs:
-            n = len(re.findall(r"(?<![А-Яа-яӨөҮүЁё])" + re.escape(a.strip()) + r"(?![А-Яа-яӨөҮүЁё])", t))   # бүтэн үгээр тоолно
-            if n:
-                bad.append(f"{f.name}: «{a.strip()}» → «{b.strip()}» ×{n}")
+        bad += spell_hits(f.name, t, pairs)                                  # хуваалцсан туслахаар тоолно
     if bad:
         add("FAIL", "15b.spell", "Үг үсгийн алдаа: " + "; ".join(bad[:8]))
     else:
@@ -5009,6 +5023,87 @@ def forbidtext_check(store):                                                   #
         add("PASS", chk, f"{len(srcs)} хэсэгт «Wikipedia», «DT_NSO_», «e-barimt» алга")   # PASS
 
 
+SECRET_RES = [                                                                 # 89: нууц түлхүүр шиг утга (нэр биш, утга)
+    ("GitHub токен ghp_", re.compile(r"ghp_[A-Za-z0-9]{20,}")),                # GitHub classic токен
+    ("GitHub токен github_pat_", re.compile(r"github_pat_[A-Za-z0-9_]{10,}")), # GitHub fine-grained токен
+    ("API түлхүүр sk-", re.compile(r"sk-[A-Za-z0-9]{20,}")),                   # OpenAI мэт түлхүүр
+    ("Slack токен xox?-", re.compile(r"xox[bap]-[A-Za-z0-9-]{6,}")),           # Slack bot/app/user токен
+    ("AWS түлхүүр AKIA", re.compile(r"AKIA[0-9A-Z]{16}")),                     # AWS access key id
+    ("Telegram бот токен", re.compile(r"TELEGRAM_BOT_TOKEN\s*[:=]\s*['\"]?\d{6,}:")),   # нэр = 123456:… утгатай (нэр ганцаараа зөв)
+]
+
+
+def embedded_js(html, name, empty):                                            # 89: «const NAME = <JSON>» утгыг задална
+    """HTML дахь `const NAME = …;` JSON утга; маркер алга бол None."""
+    m = re.search(r"^const\s+" + name + r"\s*=\s*(?:/\*" + name + r"\*/)?", html, re.M)   # мөрийн эхэнд (JSON доторх «\n» биш) тунхаглал; орлуулаагүй маркер ч байж болно
+    if not m:                                                                  # тунхаглал алга
+        return None                                                            # дуудагч WARN
+    try:                                                                       # JSON задлах оролдлого
+        return json.JSONDecoder().raw_decode(html, m.end())[0]                 # «<\/» ч зөв задарна
+    except ValueError:                                                         # JSON биш (жишээ нь өөр бичлэг)
+        return empty                                                           # хоосон гэж үзнэ
+
+
+def html_text(h):                                                              # 89: HTML → энгийн текст (хаалттай <details> ч орно)
+    import html as _h                                                          # HTML entity тайлагч
+    return _h.unescape(re.sub(r"<[^>]+>", " ", h or ""))                       # шошгыг зайгаар солиод entity-г тайлна
+
+
+def docs_check(store, tabs):                                                   # 89-р шалгалт
+    """89. «📄 Арга зүй» таб нийтийн хувилбарт: .tab[data-p=docs] + #pane-docs ≥ 300 тэмдэгт, «RMSE»/«Алдаа» → PASS; таб алга → WARN; DOCS/FILES-д нууц түлхүүр шиг утга → FAIL; «Код» таб эсвэл хоосон биш FILES → FAIL (эх код алдагдсан); docs текстэд 15b-ийн үг үсгийн алдаа → FAIL."""
+    chk = "89.docs"                                                            # шалгалтын нэр
+    try:                                                                       # бүтээсэн HTML-ийг уншина
+        html = open(HTML_PATH, encoding="utf-8", errors="replace").read()     # SITE_HTML
+    except OSError:                                                            # файл алга
+        add("WARN", chk, f"SITE_HTML={HTML_PATH} олдсонгүй — DOCS/FILES шалгасангүй"); html = ""   # WARN, DOM-оор үргэлжлүүлнэ
+    files = embedded_js(html, "FILES", []) if html else []                    # шингээсэн эх код
+    docs = embedded_js(html, "DOCS", "") if html else ""                      # шингээсэн арга зүйн HTML
+    if html and (files is None or docs is None):                               # тунхаглал олдсонгүй
+        add("WARN", chk, "index.html-д `const FILES`/`const DOCS` олдсонгүй — бүтэц өөрчлөгдсөн үү?")   # WARN
+    files = files if isinstance(files, list) else []                           # жагсаалт биш бол хоосон
+    docs = docs if isinstance(docs, str) else ""                               # мөр биш бол хоосон
+    # --- 1) эх код алдагдсан эсэх ---
+    pset = {p for p, _ in tabs}                                                # DOM дахь табууд (JS ажилласны дараа)
+    leak = []                                                                  # алдагдлын шинж
+    if files:                                                                  # FILES хоосон биш
+        leak.append(f"FILES-д {len(files)} файл ({', '.join(str(f.get('path', '?')) for f in files[:3] if isinstance(f, dict))}…)")   # аль файлууд
+    if "code" in pset:                                                         # «Код» таб цэсэнд байна
+        leak.append("«🧩 Код» таб (.tab[data-p=code]) цэсэнд харагдаж байна")  # шинж
+    if leak:                                                                   # эх код нийтэд гарсан
+        add("FAIL", chk, "Эх код нийтийн index.html-д алдагдсан: " + "; ".join(leak) + " — PUBLIC_SRC=1-гүй бүтээ")   # FAIL
+    # --- 2) нууц түлхүүр шиг утга ---
+    blobs = [("DOCS", docs)] + [(f"FILES:{f.get('path', '?')}", str(f.get("text", ""))) for f in files if isinstance(f, dict)]   # шалгах текстүүд
+    sec = []                                                                   # олдсон нууц
+    for where, body in blobs:                                                  # текст бүр
+        for name, rx in SECRET_RES:                                            # хэв маяг бүр
+            m = rx.search(body)                                                # эхний тохирол
+            if m:                                                              # олдсон
+                sec.append(f"{where}: {name} «{m.group(0)[:8]}…»")            # утгыг бүтэн хэвлэхгүй (8 тэмдэгт)
+    if sec:                                                                    # нууц олдсон
+        add("FAIL", chk, "Нууц түлхүүр шиг утга нийтийн хуудсанд: " + "; ".join(sec[:6]))   # FAIL
+    # --- 3) Арга зүй таб ---
+    if "docs" not in pset:                                                     # таб алга
+        add("WARN", chk, "«📄 Арга зүй» таб (.tab[data-p=docs]) нийтийн хуудсанд алга" + (f" (DOCS {len(docs)} тэмдэгт шингэсэн)" if docs else " (DOCS хоосон)"))   # WARN (энэ мөчлөгт нэмэгдэнэ)
+    else:                                                                      # таб байна
+        vis = re.sub(r"\s+", " ", (store.get("text") or {}).get("docs") or "").strip()   # харагдах текст (worker_tabs, desk-light)
+        full = vis + " " + html_text(docs)                                     # + хаалттай <details> доторх текст
+        if len(vis) < 300:                                                     # хэт богино
+            add("FAIL", chk, f"#pane-docs харагдах текст {len(vis)} тэмдэгт (< 300) — арга зүй хоосон: «{vis[:80]}»")   # FAIL
+        elif not re.search(r"RMSE|алдаа", full, re.I):                         # гол ойлголт алга
+            add("FAIL", chk, f"#pane-docs ({len(vis)} тэмдэгт)-д «RMSE»/«Алдаа» алга — BACKTEST.md орсон уу?")   # FAIL
+        else:                                                                  # бүгд зөв
+            add("PASS", chk, f"«📄 Арга зүй» таб: харагдах {len(vis)} тэмдэгт, DOCS {len(docs)} тэмдэгт, RMSE/Алдаа байна")   # PASS
+    # --- 4) үг үсэг (15b-ийн жагсаалт; 15b эх файлыг л уншдаг тул docs-ийг энд) ---
+    pairs = spell_pairs()                                                      # буруу=зөв хосууд
+    dtxt = html_text(docs) or (store.get("text") or {}).get("docs") or ""      # DOCS-ийн бүрэн текст, алга бол харагдах текст
+    if pairs and dtxt:                                                         # шалгах зүйл байна
+        bad = spell_hits("pane-docs", dtxt, pairs)                             # 15b-ийн туслах
+        if bad:                                                                # алдаа олдсон
+            add("FAIL", chk, "Арга зүйн текстэд үг үсгийн алдаа: " + "; ".join(bad[:8]))   # FAIL
+        else:                                                                  # алдаагүй
+            add("PASS", chk, f"Арга зүйн текст ({len(dtxt)} тэмдэгт)-д {len(pairs)} түгээмэл алдаа алга")   # PASS
+
+
 WINTER = {12, 1, 2}                                                            # 79: өвлийн сарууд
 SEAS_T_RE = re.compile(r"Улирл\S*\s+(?:хэв\s+маяг|нөлөө|хэлбэлзэл)", re.I)     # 79: «Улирлын хэв маяг» мэт толийн нэр
 MON_RE = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*-?\s*р\s+сар\S*\s+(?:хамгийн\s+)?(хямд|үнэтэй)")   # 79: «12-р сард (хамгийн) хямд/үнэтэй»
@@ -6223,6 +6318,7 @@ async def main():
     expmix_check(store)                                                      # 85-р шалгалт: экспортын хувь нэмрийн нийлбэр, #fx-exp-mix, «загварт ордоггүй»
     smallbase_check(store)                                                   # 87-р шалгалт: small_base мөрөнд >300% жилийн өсөлт харагдахгүй
     forbidtext_check(store)                                                  # 88-р шалгалт: «Wikipedia» (FAIL), «DT_NSO_», «e-barimt» (WARN)
+    docs_check(store, tabs)                                                  # 89-р шалгалт: «📄 Арга зүй» нийтэд, нууц/эх код алдагдаагүй, үг үсэг
     links_check(store)                                                       # 15.links: javascript:/data:/http:// холбоос
     mt1 = os.path.getmtime(HTML_PATH) if os.path.exists(HTML_PATH) else 0    # шалгалтын дараах огноо
     if mt1 != mt0:                                                           # дундуур нь дахин бүтээгдсэн бол
