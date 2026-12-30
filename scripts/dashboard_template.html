@@ -465,6 +465,20 @@
   .adv-it{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}   /* нэг зөвлөмж */
   .adv-it{grid-template-columns:96px 1fr} .adv-it>.lv{justify-self:start;margin-right:0}   /* D25: тэмдгийн багана тогтмол өргөнтэй → гарчиг бүгд нэг x-ээс эхэлнэ */
   @media(max-width:600px){.adv-it{grid-template-columns:86px 1fr;gap:4px 8px}}   /* D25: утсанд тэмдгийн багана нарийн */
+  #td-map-card .td-grp{margin-top:var(--s2)}   /* R43-5: газрын зургийн доорх бүлэглэлийн тэмдэглэл (зургийн ойр) */
+  #adv-list .adv-sum{margin:0 0 6px} #adv-list .adv-wh{font-size:13px;margin-top:2px}   /* R43: зөвлөмжийн хураангуй мөр, «🕒 хэзээ» / «Яагаад» мөр (inline style-ийн оронд) */
+  #soc-aim .sa-r{display:grid;grid-template-columns:minmax(78px,110px) 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin:2px 0}   /* R43: аймгийн мөр — нэр · багана · тоо */
+  #soc-aim .sa-n{text-align:right;overflow-wrap:anywhere} #soc-aim .sa-t{background:var(--bg);border-radius:4px}   /* R43: аймгийн нэр (баруун тэгш), баганын зам */
+  #soc-aim .sa-b{height:12px;border-radius:4px;background:var(--c1)} #soc-aim .sa-b.hi{background:var(--c2)}   /* R43: багана (дунджаас бага = c1, өндөр = c2); өргөн inline */
+  #soc-aim .sa-v{white-space:nowrap;min-width:88px;text-align:right}   /* R43: тоо + нэгж нэг мөрөнд */
+  #dm-pyr .dtiles{margin:4px 0 10px} #dm-pyr .py-g{display:grid;grid-template-columns:1fr 54px 1fr;gap:4px;font-size:12px}   /* R43: пирамидын хавтан, мөрийн 3 багана (эрэгтэй · нас · эмэгтэй) */
+  #dm-pyr .py-hd{font-weight:700;margin-bottom:4px} #dm-pyr .py-r{align-items:center;margin:1px 0}   /* R43: толгой мөр, өгөгдлийн мөр */
+  #dm-pyr .py-r.py-brk{border-top:1px dashed var(--line);padding-top:3px;margin-top:3px}   /* R43: насны үе шатын хил (тасархай) */
+  #dm-pyr .py-ar{text-align:right} #dm-pyr .py-ac{text-align:center;font-weight:500} #dm-pyr .py-ac.py-hl{font-weight:800}   /* R43: баруун/голд тэгшлэх, хамгийн олон бүлэг тод */
+  #dm-pyr .py-lm{display:flex;justify-content:flex-end;align-items:center;gap:4px} #dm-pyr .py-lf{display:flex;align-items:center;gap:4px}   /* R43: эрэгтэй (баруун тийш), эмэгтэй (зүүн тийш) нүд */
+  #dm-pyr .py-bm,#dm-pyr .py-bf{height:13px} #dm-pyr .py-bm{background:var(--c1);border-radius:4px 0 0 4px} #dm-pyr .py-bf{background:var(--c5);border-radius:0 4px 4px 0}   /* R43: эрэгтэй/эмэгтэй багана; өргөн inline */
+  #dm-pyr .py-o0{opacity:.55} #dm-pyr .py-o2{opacity:.75}   /* R43: үе шатын тод байдал (хүүхэд .55, ахмад .75, ажиллах нас 1) */
+  #dm-pyr .vz-sw.py-cm{background:var(--c1)} #dm-pyr .vz-sw.py-cf{background:var(--c5)} #dm-pyr .py-ft{margin-top:8px}   /* R43: толгойн өнгөт дөрвөлжин, доод тайлбар */
   .tchk{list-style:none;padding-left:4px} .tchk li{margin:3px 0}   /* шалгах хуудас */
   .tcat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px} .tcat .card{margin:0}   /* салбарын картууд */
   .mp{display:grid;grid-template-columns:28px 44px 1fr;align-items:start;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--pc,#999);border-radius:var(--r);margin:var(--s2) 0;padding:12px 14px}   /* гишүүний карт */
@@ -778,7 +792,7 @@
     <p class="sub">Цэнхэр = чигээсээ хямд сар, улаан = үнэтэй сар, саарал ≈ ердийн. Тоо = чигээс хазайх % (УБ, ҮСХ), бүхэл тоогоор бүхэлтгэсэн — нүдэн дээр дарж/хүрч 1 оронтой утгыг харна. «Зөрүү» = (100 + хамгийн үнэтэй сар) ÷ (100 + хамгийн хямд сар) − 1, бүхэлтгээгүй тооноос бодсон тул нүдний тоогоор бодсоноос бага зэрэг өөр гарч болно.</p><!-- R43-4: бүхэлтгэлийн тайлбар («+2/−2» ↔ 3.6%) -->
     <div style="overflow-x:auto"><table class="seas" id="adv-seas"></table></div></div>
   <details class="box"><summary><b>Зөвлөмж хэрхэн гардаг вэ?</b></summary>
-    <p>Зөвлөмж бүрийн тоо ҮСХ, Монголбанк, Дэлхийн банкны өгөгдлөөс <b>автоматаар</b> тооцогддог. Өгөгдөл шинэчлэгдэх бүрт (сар бүрийн 16-нд) зөвлөмж ч өөрчлөгдөнө.</p>
+    <p>Зөвлөмж бүрийн тоо ҮСХ, Монголбанк, Дэлхийн банкны өгөгдлөөс <b>автоматаар</b> тооцогддог. Зөвлөмжийг <b>сар бүрийн 16-нд</b> (мөн тооцооны код шинэчлэгдэх бүрт) шинэ өгөгдлөөр дахин тооцно; сүүлийн тооцооны огноо дээд талын «Дүгнэлт тооцсон» мөрөнд.</p><!-- R43-7: шинэчлэлийн хугацааг толгойтой нэг янзаар (backtest-data ажлын урсгал: сар бүрийн 16) -->
     <p><b>Хийх</b> = магадлал өндөр, ашиг тодорхой. <b>Анхаар</b> = эрсдэлээ хуваах, хамгаалах. <b>Бүү</b> = одоогийн нөхцөлд алдагдалтай.</p>
     <p>Энэ нь санхүүгийн зөвлөх үйлчилгээ биш. Загварын таамаг, түүхэн хэв маяг дээр суурилсан тул шийдвэр гаргахдаа өөрийн нөхцөлөө харгалзана уу.</p></details>
 </main></section>
@@ -791,6 +805,7 @@
   <div class="card" id="td-map-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b>🗺 Тендерийн газрын зураг — хаана, ямар салбарт хэдэн төгрөгийн тендер</b><div class="btns" id="td-map-m" style="margin:0"></div></div>
     <p class="sub" id="td-map-sub" style="margin:4px 0 8px">Хайрцагны хэмжээ = төсөв (эсвэл тендерийн тоо). Өнгө = шалгарсан нь тайлагнагдсан хувь. Дээр нь очвол тоо, дарвал том тендерүүд.</p>
     <div id="td-map" style="position:relative;width:100%"></div>
+    <div id="td-map-grp" class="fnote td-grp"></div><!-- R43-5: бүлэглэлийн утга («… сайд», «Бусад», ⚠) — .sub биш тул хураагдахгүй -->
     <div id="td-map-leg" class="sub" style="margin-top:6px"></div></div>
   <div id="td-cats"></div>
   <div class="card" id="td-flags" style="display:none"></div>                  <!-- 🚩 тендерийн анхаарах шинж (AN.tender_flags, байхгүй бол нуугдана) -->
@@ -1870,7 +1885,10 @@ function mbVsTxt() {                                                       // R3
   const lo = Number.isFinite(V.mb_lo) ? V.mb_lo : MB_FC.lo, hi = Number.isFinite(V.mb_hi) ? V.mb_hi : MB_FC.hi;   // хүрээ (өгөгдлөөс, эс бол тогтмол)
   const g = Number.isFinite(V.gap_pp) ? V.gap_pp : null;                   // хүрээнээс зөрсөн пп (хүрээнд бол null)
   const pos = g == null ? "Монголбанкны хүрээнд (" + fmt(lo, 1) + "–" + fmt(hi, 1) + "%) багтаж байна" : `Монголбанкны хүрээнээс <b>${fmt(Math.abs(g), 1)} пп ${g > 0 ? "дээгүүр" : "доогуур"}</b>`;   // хүрээнд эсэх
-  return `Сайтын таамаг <b>${fmt(V.site, 1)}%</b>${V.site_month ? ` (${esc(V.site_month)})` : ""} — ${pos}${V.why ? ": " + esc(V.why) : ""}.`;   // нэг өгүүлбэр + шалтгаан
+  const why = String(V.why || "").trim().replace(/[.。]+$/, "");             // R43-7: шалтгааны төгсгөлийн цэгийг авна («..» давхар цэг гаргахгүй)
+  const bn = String(AN?.inflation?.blend_note || "").replace(/\s+/g, " ");   // R43-7: дээрх томьёоны тайлбар (blend_note)
+  const dup = why && bn.includes(why.replace(/\s+/g, " "));                 // R43-7: шалтгаан blend_note-д аль хэдийн бичигдсэн эсэх
+  return `Сайтын таамаг <b>${fmt(V.site, 1)}%</b>${V.site_month ? ` (${esc(V.site_month)})` : ""} — ${pos}${why && !dup ? ": " + esc(why) : ""}.`;   // нэг өгүүлбэр + шалтгаан; R43-7: давхардвал зөвхөн 1 өгүүлбэр
 }
 renderLive();                                                              // AN бэлэн болсны дараа шууд картуудыг дахин зурна (бодлогын хүүний огноо)
 // Өнгөт дэвсгэр дээрх бичгийн өнгө: цагаан эсвэл бараан — WCAG харьцаа аль нь их вэ (hex өнгөнд)
@@ -1893,7 +1911,7 @@ const LV = {hiih: "✅ Хийх", anhaar: "⚠ Анхаар", bitgii: "⛔ Бү�
 const MNM = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 function renderAdvice(f = "all") {
   if (!AN?.advice) return;
-  $("adv-sub").textContent = `Дүгнэлт тооцсон: ${fmtUpd(AN.updated)} · өгөгдөл ${MODEL.as_of} хүртэл · бүх тоо өгөгдөл шинэчлэгдэх бүрт автоматаар дахин тооцогдоно`;
+  $("adv-sub").textContent = `Дүгнэлт тооцсон: ${fmtUpd(AN.updated)} · өгөгдөл ${MODEL.as_of} хүртэл · зөвлөмж сар бүрийн 16-нд автоматаар дахин тооцогдоно`;   // R43-7: доод «Зөвлөмж хэрхэн гардаг вэ?»-тэй ижил хугацаа
   const m2 = h => h.replace(/(\d)м²/g, "$1 м²");                          // R36-10: «1м²» → «1 м²» (тоо ба нэгжийн хооронд зай)
   $("adv-top").innerHTML = m2(AN.advice_top.map(topLi).join(""));   // R33-2: шатахууны суурийн тайлбарыг эвхэгддэг болгож харуулна
   if ($("adv-top-n")) $("adv-top-n").textContent = ` (${AN.advice_top.length})`;   // R5: гарчгийн тоо = жагсаалтын бодит тоо («5» гэж хатуу бичихгүй)
@@ -1902,10 +1920,10 @@ function renderAdvice(f = "all") {
     AN.advice.map((s, i) => `<button class="btn ${f === i ? "pri" : ""}" onclick="renderAdvice(${i})">${s.icon} ${esc(s.name.split(",")[0])}</button>`).join("");
   // Салбар бүрийн карт
   $("adv-list").innerHTML = m2(AN.advice.filter((s, i) => f === "all" || f === i).map(s => `<div class="adv-sec">
-    <h3>${s.icon} ${esc(s.name)}</h3><p class="sub" style="margin:0 0 6px">${esc(s.summary)}</p>
+    <h3>${s.icon} ${esc(s.name)}</h3><p class="sub adv-sum">${esc(s.summary)}</p><!-- R43: inline style → анги -->
     ${s.items.map(x => `<div class="adv-it"><span class="lv lv-${x.level}">${LV[x.level]}</span>
-      <div><b>${esc(x.do)}</b><div style="font-size:13px;margin-top:2px">🕒 <b>${esc(x.when)}</b></div>
-      <div class="sub" style="font-size:13px;margin-top:2px">Яагаад: ${esc(x.why)}</div></div></div>`).join("")}</div>`).join(""));   // R36-10: м² зайг засна
+      <div><b>${esc(x.do)}</b><div class="adv-wh">🕒 <b>${esc(x.when)}</b></div><!-- R43: inline style → анги -->
+      <div class="sub adv-wh">Яагаад: ${esc(x.why)}</div></div></div>`).join("")}</div>`).join(""));   // R36-10: м² зайг засна; R43: inline style → .adv-wh
   // Инфляцын задаргаа: ханш + шатахуун + бусад
   const I = AN.inflation;
   $("infl-card").innerHTML = I ? `<h3 style="font-size:16px">📈 Инфляцын таамаг (12 сар): ${fmt(I.now, 1)}% → <b>${fmt(I.fc, 1)}%</b></h3>
@@ -4105,10 +4123,10 @@ function renderSocial() {
   $("soc-pick").querySelectorAll("button").forEach(b => b.onclick = () => { SOC_V = b.dataset.v; renderSocial(); });
   const R = V[SOC_V][1], mx = Math.max(...R.map(r => r[1] || 0)) || 1, avg = R.reduce((a, r) => a + (r[1] || 0), 0) / (R.length || 1);
   const unit = SOC_V === "ue" ? "%" : " / 1000 хүн";                                  // утгын нэгж (мөр бүрт харагдана)
-  $("soc-aim").innerHTML = R.map((r, i) => `<div style="display:grid;grid-template-columns:minmax(78px,110px) 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin:2px 0">
-      <div style="text-align:right;overflow-wrap:anywhere">${i < 3 ? "🔺 " : ""}${esc(r[0])}</div>
-      <div style="background:var(--bg);border-radius:4px"><div style="height:12px;border-radius:4px;width:${Math.max(1, 100 * r[1] / mx)}%;background:${r[1] > avg ? "var(--c2)" : "var(--c1)"}"></div></div>
-      <div style="white-space:nowrap;min-width:88px;text-align:right"><b>${fmt(r[1], SOC_V === "ue" ? 1 : 0)}</b><span class="sub u-11">${unit}</span>${innerWidth < 600 ? "" : ` <span class="sub u-11">· ${r[2]}</span>`}</div></div>`).join("") +
+  $("soc-aim").innerHTML = R.map((r, i) => `<div class="sa-r"><!-- R43: аймгийн мөр (inline style → анги) -->
+      <div class="sa-n">${i < 3 ? "🔺 " : ""}${esc(r[0])}</div><!-- R43: нэр -->
+      <div class="sa-t"><div class="sa-b${r[1] > avg ? " hi" : ""}" style="width:${Math.max(1, 100 * r[1] / mx)}%"></div></div><!-- R43: багана — өргөн л inline, өнгө ангиар -->
+      <div class="sa-v"><b>${fmt(r[1], SOC_V === "ue" ? 1 : 0)}</b><span class="sub u-11">${unit}</span>${innerWidth < 600 ? "" : ` <span class="sub u-11">· ${r[2]}</span>`}</div></div>`).join("") +
     `<div class="legend"><span class="sq" style="--c:var(--c2)">аймгуудын дунджаас (${fmt(avg, SOC_V === "ue" ? 1 : 0)}${unit}) өндөр</span><span class="sq" style="--c:var(--c1)">бага</span><span>🔺 эхний 3</span></div>` + socHow(R, avg, unit);   // жагсаалт + тайлбар
   // Сар бүрийн төрөлт: он бүрийг тусдаа шугамаар
   const mon = B.monthly || [], yrs = [...new Set(mon.map(r => r[0].slice(0, 4)))], xs = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
@@ -4149,14 +4167,14 @@ function renderDemo() {
   const all = tot[0] + tot[1] + tot[2] || 1;
   const pP = roundTo(tot.map(v => 100 * v / all), 100, 1);   // R30-5: 3 үеийн хувь, 1 орон — нийлбэр яг 100.0%
   const big = P.rows.reduce((b, r) => ((r[1] || 0) + (r[2] || 0)) > ((b[1] || 0) + (b[2] || 0)) ? r : b, P.rows[0]);   // хамгийн олон хүнтэй бүлэг
-  $("dm-pyr").innerHTML = `<div class="dtiles" style="margin:4px 0 10px">${STG.map((x, k) => `<div class="dtile" style="cursor:default;padding-bottom:12px"><div class="k">${x[0]} · ${x[1]}</div><div class="v">${fmt(tot[k] / 1e3, 0)} мянга</div><div class="s">${fmt(pP[k], 1)}% нь · ${esc(P.year)} он, бодит (ҮСХ насны бүтэц)</div></div>`).join("")}</div>
-    <div style="display:grid;grid-template-columns:1fr 54px 1fr;gap:4px;font-size:12px;font-weight:700;margin-bottom:4px"><div style="text-align:right"><i class="vz-sw" style="background:var(--c1)"></i> Эрэгтэй (мянга)</div><div style="text-align:center">Нас</div><div><i class="vz-sw" style="background:var(--c5)"></i> Эмэгтэй (мянга)</div></div>` +
-    P.rows.slice().reverse().map(r => { const o = STG[stg(r[0])][2], hl = r === big;   // өнгөний тод байдал, хамгийн олон бүлгийг тодруулна
-      return `<div data-pyr="${esc(r[0])}" data-m="${r[1] || 0}" data-f="${r[2] || 0}" style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:4px;font-size:12px;margin:1px 0;${stg(r[0]) !== stg((P.rows[P.rows.indexOf(r) + 1] || r)[0]) ? "border-top:1px dashed var(--line);padding-top:3px;margin-top:3px" : ""}">
-    <div style="display:flex;justify-content:flex-end;align-items:center;gap:4px"><span class="sub">${fmt((r[1] || 0) / 1e3, 0)}</span><div style="height:13px;width:${100 * (r[1] || 0) / pm}%;background:var(--c1);opacity:${o};border-radius:4px 0 0 4px"></div></div>
-    <div style="text-align:center;font-weight:${hl ? 800 : 500}">${esc(r[0])}${hl ? " ★" : ""}</div>
-    <div style="display:flex;align-items:center;gap:4px"><div style="height:13px;width:${100 * (r[2] || 0) / pm}%;background:var(--c5);opacity:${o};border-radius:0 4px 4px 0"></div><span class="sub">${fmt((r[2] || 0) / 1e3, 0)}</span></div></div>`; }).join("") +
-    `<p class="sub" style="margin-top:8px">★ Хамгийн олон хүнтэй бүлэг: <b>${esc(big[0])} нас</b> (${fmt(((big[1] || 0) + (big[2] || 0)) / 1e3, 0)} мянга). Цайвар = хүүхэд, тод = ажиллах нас, дунд = ахмад. Тасархай зураас = үе шатын хил.</p>`;
+  $("dm-pyr").innerHTML = `<div class="dtiles">${STG.map((x, k) => `<div class="dtile dt-st"><div class="k">${x[0]} · ${x[1]}</div><div class="v">${fmt(tot[k] / 1e3, 0)} мянга</div><div class="s">${fmt(pP[k], 1)}% нь · ${esc(P.year)} он, бодит (ҮСХ насны бүтэц)</div></div>`).join("")}</div>
+    <div class="py-g py-hd"><div class="py-ar"><i class="vz-sw py-cm"></i> Эрэгтэй (мянга)</div><div class="py-ac">Нас</div><div><i class="vz-sw py-cf"></i> Эмэгтэй (мянга)</div></div><!-- R43: толгой мөр (inline style → анги) -->` +
+    P.rows.slice().reverse().map(r => { const o = ["py-o0", "", "py-o2"][stg(r[0])], hl = r === big;   // өнгөний тод байдал (үе шатын анги), хамгийн олон бүлгийг тодруулна; R43: opacity inline → анги
+      return `<div data-pyr="${esc(r[0])}" data-m="${r[1] || 0}" data-f="${r[2] || 0}" class="py-g py-r${stg(r[0]) !== stg((P.rows[P.rows.indexOf(r) + 1] || r)[0]) ? " py-brk" : ""}"><!-- R43: мөр (үе шатын хил = py-brk) -->
+    <div class="py-lm"><span class="sub">${fmt((r[1] || 0) / 1e3, 0)}</span><div class="py-bm ${o}" style="width:${100 * (r[1] || 0) / pm}%"></div></div><!-- R43: эрэгтэй — өргөн л inline -->
+    <div class="py-ac${hl ? " py-hl" : ""}">${esc(r[0])}${hl ? " ★" : ""}</div><!-- R43: нас (хамгийн олон бол тод) -->
+    <div class="py-lf"><div class="py-bf ${o}" style="width:${100 * (r[2] || 0) / pm}%"></div><span class="sub">${fmt((r[2] || 0) / 1e3, 0)}</span></div></div>`; }).join("") +   // R43: эмэгтэй — өргөн л inline
+    `<p class="sub py-ft">★ Хамгийн олон хүнтэй бүлэг: <b>${esc(big[0])} нас</b> (${fmt(((big[1] || 0) + (big[2] || 0)) / 1e3, 0)} мянга). Цайвар = хүүхэд, тод = ажиллах нас, дунд = ахмад. Тасархай зураас = үе шатын хил.</p>`;
   VZ.tip($("dm-pyr").querySelectorAll("[data-pyr]"), d => `<span class="vz-h">${VZ.e(d.dataset.pyr)} нас</span>${VZ.row("var(--c1)", "Эрэгтэй", fmt(+d.dataset.m))}<br>${VZ.row("var(--c5)", "Эмэгтэй", fmt(+d.dataset.f))}<br>Нийт: <b>${fmt(+d.dataset.m + +d.dataset.f)}</b>`);   // пирамидын мөр бүрт нэгдсэн tooltip
   demoOutlook(D);                                                                       // ирээдүйн хувилбарын карт
   renderSocial();                                                                       // халамж, ажилгүйдлийн карт
@@ -4202,6 +4220,8 @@ function tdMap() {
   const val = r => TD_M === "budget" ? (r.budget || 0) : (r.lots || 0);        // хайрцагны хэмжээ
   const col = p => p == null ? "var(--soft)" : p < .5 ? `color-mix(in oklab, #a15c00 ${Math.round(200 * p)}%, #b42318)` : `color-mix(in oklab, #11734f ${Math.round(200 * (p - .5))}%, #a15c00)`;   // утгатай өнгө: 0% = улаан (мэдээлэлгүй, муу) → 50% = шар → 100% = ногоон (бүрэн ил тод, сайн)
   const cls = p => p == null ? "tm-na" : "tm-sem";                            // бүх өнгөт нүдэнд цагаан бичиг (улаан/шар/ногоон бүгд бараан)          // бичгийн өнгөний анги (дэвсгэрээс хамаарч)
+  const sus = c => !!(c.budget_unit_suspect || (c.budget > 0 && c.budget < 1e6));   // R43-5: нийт төсөв 1 сая ₮-өөс бага (эсвэл өгөгдлийн туг) = дүнг шалгах ⚠
+  let hasSus = false;                                                          // R43-5: ⚠ мөр зураг дээр гарсан эсэх (тайлбарт л бичнэ)
   const sh = g => String(g || "").replace(/ аймаг| аймгийн| яам$|Засаг даргын тамгын газар/g, "").trim();   // нэрийг богиносгоно
   const cats = Object.keys(TCAT).filter(k => S[k]?.lots).map(k => ({k, v: val(S[k]), n: TCAT[k], st: S[k]}));
   let html = "", NODE = {};
@@ -4214,7 +4234,8 @@ function tdMap() {
       html += `<div class="tm-grp"><div class="tm-gh" data-tk="${b.k}" role="button" tabindex="0"><b>${VZ.e(b.n)}</b><span>${hdT} ›</span></div>`;   // бүлгийн толгой (дарвал доорх жагсаалт шүүгдэнэ)
       const ex = TD_EXP.has(b.k);                                                // R31-1: энэ салбарыг бүтнээр дэлгэсэн эсэх
       b.kids.slice(0, ex ? b.kids.length : TOPN).forEach((c, i) => {             // дэлгэсэн бол бүх захиалагч, эс бол дээд 6
-        const p = c.lots ? c.awarded / c.lots : null, id = b.k + "_" + i, vT = TD_M === "budget" ? mpAmt(c.budget) : c.lots + " тендер";   // шалгарсан хувь, дүн
+        const p = c.lots ? c.awarded / c.lots : null, id = b.k + "_" + i, vT = TD_M === "budget" ? mpAmt(c.budget) + (sus(c) ? " ⚠" : "") : c.lots + " тендер";   // шалгарсан хувь, дүн; R43-5: жижиг дүнд ⚠
+        if (TD_M === "budget" && sus(c)) hasSus = true;                          // R43-5: тайлбарт ⚠-ийн утгыг гаргана
         NODE[id] = {c, k: b.k};                                                  // tooltip/drill-д хэрэглэх өгөгдөл
         html += `<div class="tm-r" data-tm="${id}" tabindex="0" role="button" aria-label="${VZ.e(c.g)} ${vT}"><div class="tm-rt"><span>${VZ.e(sh(c.g))}</span><b>${vT}</b></div>` +   // мөр: нэр + дүн (бичгийн өнгөөр)
           `<div class="tm-rb"><i style="width:${Math.max(1.5, 100 * c.v / mx).toFixed(1)}%;background:${col(p)}"></i></div></div>`;   // багана: урт = хэмжээ, өнгө = шалгарсан хувь
@@ -4235,7 +4256,8 @@ function tdMap() {
     squarify(kids, b.x + 1, b.y + HD + (HD ? 0 : 1), b.w - 2, b.h - HD - (HD ? 1 : 2)).forEach((c, i) => {   // салбар доторх аймаг/яамууд
       const p = c.lots ? c.awarded / c.lots : null, id = b.k + "_" + i, cw = Math.max(0, c.w - 2), ch = Math.max(0, c.h - 2);   // 2px зай (картын өнгөөр)
       const fs = Math.max(10, Math.min(14, Math.sqrt(cw * ch) / 8));          // үсгийн хэмжээ нүдний талбайгаас (10–14px)
-      const vT = TD_M === "budget" ? mpAmt(c.budget) : c.lots + " тендер", nT = sh(c.g);   // дүн ба нэрийн текст
+      const vT = TD_M === "budget" ? mpAmt(c.budget) + (sus(c) ? " ⚠" : "") : c.lots + " тендер", nT = sh(c.g);   // дүн ба нэрийн текст; R43-5: жижиг дүнд ⚠
+      if (TD_M === "budget" && sus(c)) hasSus = true;                          // R43-5: тайлбарт ⚠-ийн утгыг гаргана
       const showN = cw >= Math.min(nT.length, 7) * fs * .62 + 8 && ch >= fs + 8, showV = showN && cw >= vT.length * fs * .85 * .58 + 8 && ch >= fs * 2.4 + 8;   // нэр (≥7 үсэг), дүн (бүтнээрээ) багтах эсэх — үгүй бол зөвхөн hover-т
       NODE[id] = {c, k: b.k};
       html += `<div class="tm-c ${cls(p)}" data-tm="${id}" tabindex="0" role="button" aria-label="${VZ.e(c.g)}" style="left:${c.x + 1}px;top:${c.y + 1}px;width:${cw}px;height:${ch}px;background:${col(p)};font-size:${fs.toFixed(1)}px">` +
@@ -4246,8 +4268,9 @@ function tdMap() {
   if ($("td-map-sub")) $("td-map-sub").textContent = "Хайрцагны хэмжээ = төсөв (эсвэл тендерийн тоо). Өнгө = шалгарсан нь тайлагнагдсан хувь. Дээр нь очвол тоо, дарвал том тендерүүд.";   // том дэлгэцийн тайлбар
   }                                                                               // treemap-ийн салаа дуусав
   const sw = p => `<span class="tm-sw ${cls(p)}" style="background:${col(p)}">${fmt(100 * p, 0)}%</span>`;   // тайлбарын өнгөт дөрвөлжин
-  $("td-map-leg").innerHTML = `Өнгө = шалгарсан нь тайлагнагдсан хувь (🟥 мэдээлэлгүй → 🟩 бүрэн ил тод): ${sw(0)}${sw(.25)}${sw(.5)}${sw(.75)}${sw(1)} · <span class="tm-sw tm-na" style="background:var(--soft)">тендергүй</span> · ${TLATEST.by_gov === undefined && !Object.values(S).some(x => x.by_gov) ? "аймгийн нэгтгэл дараагийн шинэчлэлээр гарна" : "захиалагч аймаг, яамаар"} ${W < 600 ? "" : " · жижиг нүдний нэр, дүн хулгана/хуруугаар очиход гарна"}`;   // утсан дээр бүх нэр харагдана
-  const txt = ({c, k}) => `<span class="vz-h">${VZ.e(c.g)}</span>${VZ.e(TCAT[k])}<br>Төсөв: <b>${mpAmt(c.budget)}</b><br>${c.lots} тендер · шалгарсан ${c.awarded}${c.lots ? ` (${fmt(100 * c.awarded / c.lots, 0)}%)` : ""}<br><span class="vz-s">👆 дарж том тендерүүдийг харах</span>`;   // tooltip-ийн агуулга
+  $("td-map-leg").innerHTML = `Өнгө = шалгарсан нь тайлагнагдсан хувь (улаан = бага → ногоон = ихэнх нь): ${sw(0)}${sw(.25)}${sw(.5)}${sw(.75)}${sw(1)} · <span class="tm-sw tm-na" style="background:var(--soft)">тендергүй</span> · ${TLATEST.by_gov === undefined && !Object.values(S).some(x => x.by_gov) ? "аймгийн нэгтгэл дараагийн шинэчлэлээр гарна" : "захиалагч аймаг, яамаар"} ${W < 600 ? "" : " · жижиг нүдний нэр, дүн хулгана/хуруугаар очиход гарна"}`;   // утсан дээр бүх нэр харагдана
+  if ($("td-map-grp")) $("td-map-grp").textContent = `Бүлэг = Шилэн дансны төсвийн ерөнхийлөн захирагч: «… сайд» = тухайн яамны төсвийн ерөнхийлөн захирагч (хувь хүн биш), «Бусад» = ерөнхийлөн захирагч бичигдээгүй мөрүүд.${hasSus ? " ⚠ = нийт төсөв 1 сая ₮-өөс бага — дүнг шалгах." : ""}`;   // R43-5: бүлэглэлийн утга, ⚠-ийн утга (⚠ мөр байвал л)
+  const txt = ({c, k}) => `<span class="vz-h">${VZ.e(c.g)}</span>${VZ.e(TCAT[k])}<br>Төсөв: <b>${mpAmt(c.budget)}</b>${sus(c) ? " ⚠ 1 сая ₮-өөс бага — нэгж буруу эсвэл төсөв тайлагнаагүй байж болзошгүй" : ""}<br>${c.lots} тендер · шалгарсан ${c.awarded}${c.lots ? ` (${fmt(100 * c.awarded / c.lots, 0)}%)` : ""}<br><span class="vz-s">👆 дарж том тендерүүдийг харах</span>`;   // tooltip-ийн агуулга; R43-5: 1 сая ₮-өөс бага бол ⚠
   const open = ({c, k}) => { VZ.hide(); drillOpen({n: `${c.g} — ${TCAT[k]}`, icon: "📋", val: mpAmt(c.budget), note: `${c.lots} тендер · шалгарсан нь тайлагнагдсан ${c.awarded}. Төсвөөрөө том тендерүүд:`,
       c: (c.top || []).map(t => ({n: t.name, val: mpAmt(t.budget), note: `${esc(t.org || "")}${t.winner ? " · шалгарсан: " + esc(t.winner) : " · шалгарсан нь тайлагнагдаагүй"}${t.code ? " · код " + esc(t.code) : ""}`}))}); };   // дэлгэрэнгүй цонх
   el.querySelectorAll("[data-tm]").forEach(d => { const N = NODE[d.dataset.tm];
@@ -4296,7 +4319,7 @@ function renderTender() {
       ${(st.reasons || []).length && rrest ? rrow("Бусад жижиг ангилал", rrest, [], "Дээрх шалтгаануудад ороогүй, цөөн давтагдсан ангиллуудын нийлбэр — бүх мөрийг нэмэхэд гарчгийн нийт тоо гарна.") : ""}<!-- R11-1: үлдэгдэл мөр, мөрүүдийн нийлбэр = гарчгийн тоо -->
       ${(st.reasons || []).length ? how("Энэ салбарын тендерт оролцогчийг <b>яагаад хассан</b> бэ — захиалагчийн Шилэн дансанд бичсэн албан тайлбарыг шалтгаанаар бүлэглэсэн.", "Мөр бүр = нэг шалтгаан, тоо = хэдэн удаа тохиолдсон. Саарал зураас = хамгийн их давтагдсан шалтгаантай харьцуулсан урт. Мөр дээр дарвал жинхэнэ тайлбарын жишээнүүд нээгдэнэ.", "Зураасын урт = тухайн шалтгааны тоо ÷ хамгийн олон давтагдсан шалтгааны тоо × 100%", "", "ℹ️ Энэ жагсаалтыг яаж унших вэ?") : ""}
       <p class="sub">Хасагдсан болон шалгарсан компани, хувь хүний нэрийг захиалагч Шилэн дансанд нийтэлсэн тул харуулна — зөвхөн баримт, буруутгал биш; РД, утас, улсын дугаарыг харуулахгүй.${JSON.stringify(st.reasons || []).includes("[нэр]") || JSON.stringify(st.reasons || []).includes("[компани]") ? " Өмнөх татан авалтын жишээнд нэр [нэр], [компани] гэж орлуулсан хэвээр — дараагийн шинэчлэлээс нэр харагдана." : ""} Зорилго: ижил алдаа давтахгүй байх.</p></div><!-- Galaa 2026-12-29: хасагдсан оролцогчийн нэрийг харуулна (4-р дүрэм); хуучин өгөгдөлд [нэр] үлдсэн бол тэмдэглэнэ -->
-    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><div class="sortbar"><span class="lbl">Эрэмбэ:</span>${Object.entries(TSORT).map(([k, [l]]) => `<button class="chip${k === TS ? " on" : ""}" data-ts="${k}">${l}</button>`).join("")}</div><!-- R25-1: жагсаалт юу болох, эрэмбийг шударгаар бичнэ --><p class="fnote">Жагсаалт = ${L.length} мөрийн түүвэр (шалгарсан нь тайлагнагдаагүй ${L.filter(t => !t.winner).length} + шалгарсан ${L.filter(t => t.winner).length}), салбарын бүх тендер биш. «Шинэ эхэндээ» = 📅 огноогоор (Шилэн дансны мөрөнд бичсэн огноо), шинээс хуучин руу${L.some(t => !tDt(t)) ? ` · огноогүй ${L.filter(t => !tDt(t)).length} мөр хамгийн сүүлд` : ""}.</p>${TLATEST.date_kind_note ? `<details class="fnote"><summary>📅 огноо: маягт ${mnD((String(TLATEST.date_kind_note).match(/(\d{3,4})-р маягт/) || [, ""])[1])} огноо ▾</summary>${esc(String(TLATEST.date_kind_note).replace(/=\s*future\s*\(болоогүй\)/, "= төлөвлөсөн огноо (болоогүй байж болзошгүй)"))}</details>` : ""}<!-- R36-3: огноо юуны огноо болохыг нэг удаа (date_kind_note) --><ul class="td-ul">${L.map(t => `<li>${t.status === "явагдаж буй" ? '<i class="sdot" style="--c:var(--hl)"></i>' : '<i class="sdot" style="--c:var(--good)"></i>'} ${esc(t.name)}<br><span class="sub">${tDt(t) ? "📅 " + tDt(t) + tFutTxt(t) : "📅 огноо тайлагнаагүй"}<!-- R36-3, R43-3: өнөөдрөөс хойших огноо (рендерлэх үед) --> · ${esc(t.org || "")} · ${esc(t.code)}${!t.budget ? " · ⚠ төсөв тайлагнаагүй" : t.budget_unit_suspect ? ` · ⚠ төсөв ${fmt(t.budget)}₮ — нэгж буруу байж болзошгүй (мянгаар?)` : " · " + fmt(t.budget / 1e6, 1) + " сая₮"}<!-- R36-3: төсөвгүй / нэгж сэжигтэй -->${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : t.stale ? "" : " · шалгарсан нь тайлагнагдаагүй"}</span>${t.stale ? ` <span class="tag t-sm">⏳ шалгарсан нь ${TLATEST.stale_days ? fmt(TLATEST.stale_days) + "+ хоног" : "удаан"} тайлагнагдаагүй</span>` : ""}<!-- R36-3: удаан хүлээгдэж буй --><br><button class="btn td-cp" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>${tStale(L)}<!-- R43-3: ⏳ 60+ хоног байгууллагаар (өгөгдлийн stale тугаас) -->
+    <div class="card"><b>🆕 Сүүлийн тендерүүд</b><div class="sortbar"><span class="lbl">Эрэмбэ:</span>${Object.entries(TSORT).map(([k, [l]]) => `<button class="chip${k === TS ? " on" : ""}" data-ts="${k}">${l}</button>`).join("")}</div><!-- R25-1: жагсаалт юу болох, эрэмбийг шударгаар бичнэ --><p class="fnote">Жагсаалт = ${L.length} мөрийн түүвэр (шалгарсан нь тайлагнагдаагүй ${L.filter(t => !t.winner).length} + шалгарсан ${L.filter(t => t.winner).length}), салбарын бүх тендер биш. «Шинэ эхэндээ» = 📅 огноогоор (Шилэн дансны мөрөнд бичсэн огноо), шинээс хуучин руу${L.some(t => !tDt(t)) ? ` · огноогүй ${L.filter(t => !tDt(t)).length} мөр хамгийн сүүлд` : ""}.</p>${TLATEST.date_kind_note ? `<details class="fnote"><summary>📅 огноо: маягт ${mnD((String(TLATEST.date_kind_note).match(/(\d{3,4})-р маягт/) || [, ""])[1])} огноо ▾</summary>${esc(String(TLATEST.date_kind_note).replace(/=\s*future\s*\(болоогүй\)/, "= төлөвлөсөн огноо (болоогүй байж болзошгүй)").replace(/»\s*\(J\)\s*багана/, "» багана"))}</details>` : ""}<!-- R36-3: огноо юуны огноо болохыг нэг удаа (date_kind_note); R43-9: программын «(J)» баганын үсгийг хасна --><ul class="td-ul">${L.map(t => `<li>${t.status === "явагдаж буй" ? '<i class="sdot" style="--c:var(--hl)"></i>' : '<i class="sdot" style="--c:var(--good)"></i>'} ${esc(t.name)}<br><span class="sub">${tDt(t) ? "📅 " + tDt(t) + tFutTxt(t) : "📅 огноо тайлагнаагүй"}<!-- R36-3, R43-3: өнөөдрөөс хойших огноо (рендерлэх үед) --> · ${esc(t.org || "")} · ${esc(t.code)}${!t.budget ? " · ⚠ төсөв тайлагнаагүй" : t.budget_unit_suspect ? ` · ⚠ төсөв ${fmt(t.budget)}₮ — нэгж буруу байж болзошгүй (мянгаар?)` : " · " + fmt(t.budget / 1e6, 1) + " сая₮"}<!-- R36-3: төсөвгүй / нэгж сэжигтэй -->${t.method ? " · " + esc(t.method) : ""}${t.winner ? " · шалгарсан: " + esc(t.winner) : t.stale ? "" : " · шалгарсан нь тайлагнагдаагүй"}</span>${t.stale ? ` <span class="tag t-sm">⏳ шалгарсан нь ${TLATEST.stale_days ? fmt(TLATEST.stale_days) + "+ хоног" : "удаан"} тайлагнагдаагүй</span>` : ""}<!-- R36-3: удаан хүлээгдэж буй --><br><button class="btn td-cp" data-tcode="${esc(t.code)}">📋 Код хуулах + tender.gov.mn нээх</button></li>`).join("")}</ul>${tStale(L)}<!-- R43-3: ⏳ 60+ хоног байгууллагаар (өгөгдлийн stale тугаас) -->
       <div class="legend"><span class="sq" style="--c:var(--hl)">шалгарсан нь хараахан тайлагнагдаагүй</span><span class="sq" style="--c:var(--good)">шалгарсан</span></div><p class="sub"> Товч дарахад код хуулагдаж tender.gov.mn нээгдэнэ — хайлтын талбарт буулгана. Шалгарсан компани, хувь хүний нэр нь захиалагчийн Шилэн дансанд тайлагнасан албан мэдээлэл — зөвхөн баримт, буруутгал биш.</p></div>`;   // R36-3: хувь хүний нэрийг нуухгүй (4-р дүрэм, 2026-12-29)
   $("td-cats").querySelectorAll("[data-tcode]").forEach(b => b.onclick = () => {   // кодыг хуулж, хайлтын хуудсыг нээнэ
     try { navigator.clipboard?.writeText(b.dataset.tcode); } catch (e) {}
@@ -4877,7 +4900,7 @@ function renderSim() {                                                     // т
       <label><span>Хэзээнээс (он, сар)</span><select id="sim-m">${Array.from({length: 24}, (_, i) => ymAdd(ymNext(), i)).map(m => `<option value="${m}" title="${mnName(m)}">${m.slice(0, 4)} · ${+m.slice(5, 7)}-р сар</option>`).join("")}</select></label>   <!-- монгол сарын нэртэй сонголт (хөтчийн англи «January 2027»-ийн оронд) -->
       <label><span>АИ-92, ₮/литр</span><input type="number" id="sim-ai" inputmode="numeric" step="10" min="1" value="${Math.round(B.ai)}"><span class="d" id="sim-dai"></span></label>
       <label><span>Дизель, ₮/литр</span><input type="number" id="sim-dz" inputmode="numeric" step="10" min="1" value="${Math.round(B.dz)}"><span class="d" id="sim-ddz"></span></label>
-      <label><span>Ханшийн нэмэлт өөрчлөлт % (USD)</span><input type="number" id="sim-fx" inputmode="decimal" step="0.1" value="0"><span class="d" id="sim-dfx"></span></label></div>
+      <label><span>Ханшийн нэмэлт өөрчлөлт % (ам.доллар)</span><!-- R43-9: «USD» → «ам.доллар» --><input type="number" id="sim-fx" inputmode="decimal" step="0.1" value="0"><span class="d" id="sim-dfx"></span></label></div>
     <div id="sim-warn"></div>   <!-- R18-11: бодит бус үнийн анхааруулга энд гарна -->
     <div class="btns" id="sim-pre" style="gap:6px;flex-wrap:wrap">
       <button class="chip" data-pre="dz:-10">Дизель −10%</button><button class="chip" data-pre="dz:10">Дизель +10%</button><button class="chip" data-pre="both:10">Хоёулаа +10%</button>
@@ -5140,7 +5163,7 @@ function simHub() {
       ${z?.scenarios?.length ? row("🚛 Дизелийн тусдаа загвар", `${z.scenarios.map(s => `${esc(s.name)}: ≈${fmt(s.price)}₮`).join(" · ")}. Одоогийн үнэ даах хилийн үнэ ${fmt(z.breakeven_border)} $/т.${dzGapTxt(z)}`, "diesel-card", !!dzGapTxt(z)) : ""}   <!-- R22-2: урт тайлбартай бол бүтэн өргөнөөр; өнөөдрийн өртөг ба зөрүү (өгөгдөлгүй бол хоосон) -->
       ${row("💡 Бодит өртгийн тооцоолуур", "Хилийн үнэ × ханш ÷ литр + зардал + татвар → алдагдалгүй үнэ, сар бүрийн импортлогчийн зөрүү.", "fc-box")}
       ${c ? row("🧩 Инфляцыг юу үүсгэж байна", `Импортын ${fmt(c.imp_share, 0)}% нь дизель. Жилийн өсөлт: дизель ${sgn(c.dz_yoy, 1)}%, АИ-92 ${sgn(c.ai_yoy, 1)}% (${esc(c.yoy_period)} сарын дундаж үнээр; ${+String(c.yoy_period).slice(5) % 12 + 1}-р сарын өөрчлөлт ороогүй).`, "fuel-cpi") : ""}
-      ${fcc() ? row("📈 Инфляцад үзүүлэх нөлөө", `${fccTxt(false)} — дээрх §2 симулятортой ижил загвар.${fcc().old_ai10 != null && fcc().old_dz10 != null ? ` <span class="sub">(Хуучин нэг түлшний регресс — бензин эсвэл дизелийг ганцаар нь бүх шатахууны төлөөлөл болгосон, 3 сар — ${sgn(fcc().old_ai10, 1)} / ${sgn(fcc().old_dz10, 1)} пп гарна; энэ нь хоёулаа өссөн үеийг ганц түлшинд оноодог тул нэгдсэн загварын «хоёулаа» дүнтэй (${sgn(fcc().both10, 1)} пп) харьцуулна.)</span>` : ""}`, "fuel-card") : ""}
+      ${fcc() ? row("📈 Инфляцад үзүүлэх нөлөө", `${fccTxt(false)} — дээрх §2 тооцоолууртай ижил загвар.${fcc().old_ai10 != null && fcc().old_dz10 != null ? ` <span class="sub">(Хуучин нэг түлшний регресс — бензин эсвэл дизелийг ганцаар нь бүх шатахууны төлөөлөл болгосон, 3 сар — ${sgn(fcc().old_ai10, 1)} / ${sgn(fcc().old_dz10, 1)} пп гарна; энэ нь хоёулаа өссөн үеийг ганц түлшинд оноодог тул нэгдсэн загварын «хоёулаа» дүнтэй (${sgn(fcc().both10, 1)} пп) харьцуулна.)</span>` : ""}`, "fuel-card") : ""}<!-- R43-9: «симулятортой» → «тооцоолууртай» -->
     </div>
     ${typeof FUEL_FACTS === "string" ? FUEL_FACTS : ""}`;
   $("sim-hub").querySelectorAll("[data-sid]").forEach(t => t.onclick = () => { goTab("prices"); setTimeout(() => $(t.dataset.sid)?.scrollIntoView({behavior: "smooth", block: "start"}), 300); });   // таб руу очиж гүйлгэнэ
@@ -5724,6 +5747,7 @@ function econMap() {
 }
 // Таб бүрийн дээр «энэ хэсэг бүтцийн хаана вэ» мөр
 const PANE_MAP = {dash: [1, 1], prices: [3], fin: [1], pop: [4], state: [0], mps: [0], prob: [1, 0], house: [3, 1], sim: [3, 0]};   // таб → бүтцийн мод дахь байр
+const PANE_LAST = {sim: "Шатахуун → үнэ"};                                // R43-9: замын мөрийн сүүлийн нэр = цэсний «🔮 Шатахуун → үнэ»
 const PANE_LBL = {mps: ["Монголын эдийн засаг", "Төр, ил тод", "УИХ"]};   // R33-10: УИХ бол Засгийн газар биш — замын мөрийг нүүрний «🏛 Төр, ил тод» хэсгийн нэрээр
 function mapPath(path) { let n = econMap(), st = [n]; for (const i of path) { n = n.c?.[i]; if (!n) break; st.push(n); } return st; }
 function renderMap() {
@@ -5738,7 +5762,8 @@ function renderMap() {
     let bar = pane.querySelector(".mapbar"); if (!bar) { bar = document.createElement("div"); bar.className = "mapbar"; pane.prepend(bar); }
     const st = mapPath(path);
     const lbl = PANE_LBL[p] || st.map(x => x.n);                              // R33-10: замын мөрийн нэрс (УИХ табд тусгай нэр)
-    bar.innerHTML = `🗺 ${lbl.map(x => esc(x)).join(" › ")} <button type="button">бүтцийг харах</button>`;
+    if (PANE_LAST[p]) lbl[lbl.length - 1] = PANE_LAST[p];                     // R43-9: сүүлийн нэрийг цэсний табын нэртэй ижил болгоно
+    bar.innerHTML = `🗺 ${lbl.map(x => esc(x)).join(" › ")} <button type="button" title="Эдийн засгийн бүтцийн мод нээгдэнэ" aria-label="Эдийн засгийн бүтцийг харах">бүтцийг харах</button>`;   // R43-9: юуны бүтэц болохыг title/aria-д (утсанд мөр шилжихгүй, богино шошго хэвээр)
     bar.querySelector("button").onclick = () => { DR.stack = st; drillRender(); $("drill").classList.add("on"); document.body.style.overflow = "hidden"; };
   });
 }
@@ -5958,6 +5983,18 @@ Object.assign(TIPS, {                                                      // R4
   "И-баримт": "НӨАТ-ын цахим баримтын систем (ebarimt.mn, Татварын ерөнхий газар) — худалдан авалт бүрт баримт авч, НӨАТ-ын буцаан олголт авна.",   // R41-10: татварын систем
   "Pink Sheet": "Дэлхийн банкны түүхий эдийн (зэс, алт, нүүрс, газрын тос г.м.) сарын үнийн жагсаалт.",   // эх сурвалжийн нэр
 });
+Object.assign(TIPS, {                                                      // R43-9: Тендер, Шатахуун → үнэ, Зөвлөмжийн тайлбаргүй үлдсэн товчлол
+  "ИТА": "Инженер техникийн ажилтан — тендерт ажилтны жагсаалтад нэрлэдэг инженер, мастер, техникч.",   // R43-9: тендерийн гол ажилтан
+  "ХАБ": "Хөдөлмөрийн аюулгүй байдал («ХАБ ажилтан» = ажлын байрны аюулгүй байдлыг хариуцсан ажилтан).",   // R43-9: «ХАБ ажилтан»
+  "ТӨХ": "Тендерийн өгөгдлийн хүснэгт — тухайн тендерийн шаардлага (туршлага, эргэлт, баталгаа, хугацаа)-г бичсэн ТШЖББ-ийн хэсэг.",   // R43-9: тендер
+  "ХА": "Харьцуулалтын арга — захиалагч хэд хэдэн нийлүүлэгчээс үнийн санал авч харьцуулан сонгох худалдан авах арга.",   // R43-9: тендерийн арга (жагсаалтад «ХА» гэж бичигддэг)
+  "CV": "Товч намтар — ажилтны боловсрол, ажлын туршлагыг бичсэн баримт.",   // R43-9: англи товчлол
+  "e-balance": "Санхүүгийн тайлангаа цахимаар тушаадаг систем (e-balance.mn).",   // R43-9: программын нэр
+  "Т−20": "Т = тендер нээх өдөр. «Т−20» = нээхээс 20 хоногийн өмнө, «Т−1» = нээхийн өмнөх өдөр.",   // R43-9: гарын авлагын хугацааны тэмдэглэгээ
+  "АҮЭБЯ": "Аж үйлдвэр, эрдэс баялгийн яам.",   // R43-9: байгууллага
+  "ЗГ": "Засгийн газар.",   // R43-9: «ЗГ-ын» товчлол
+  "репо": "Барьцаат богино хугацааны зээл — үнэт цаас барьцаалж мөнгө авч, тохирсон хугацааны дараа буцааж төлөх гэрээ («репо хүү» = энэ зээлийн хүү).",   // R43-9: санхүүгийн нэр томьёо
+});
 GRX = new RegExp("(?<![А-Яа-яЁёӨөҮүA-Za-z])(" + Object.keys(TIPS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![А-Яа-яЁёӨөҮүA-Za-z])", "i");   // шинэ үгсийг оруулж дахин бүтээнэ; үгийн дунд таарахгүй
 // Цэсийн мөрүүд: баруун тийш үргэлжлэл байвал бүдгэрүүлж, сонгосон товчийг голд нь гүйлгэнэ
 function navFade() { document.querySelectorAll(".secs,.tabs").forEach(n => n.classList.toggle("more", n.scrollLeft + n.clientWidth < n.scrollWidth - 4)); }   // төгсгөлд хүрээгүй бол «more»
@@ -6105,7 +6142,7 @@ const HOW = {
     "0-ийн шугамаас дээш ногоон = илүүдэл, доош улаан = алдагдал. Хувиар тул өөр өөр оны (үнийн түвшин өөр) төсвийг шударга харьцуулна.",
     "Тэнцэл % = (Орлого − Зарлага) ÷ Орлого × 100. Жишээ: орлого 10, зарлага 12 их наяд → −2 ÷ 10 × 100 = −20%"],   // тэнцлийн хувь
   "td-map-leg": ["Шилэн дансанд тайлагнасан сүүлийн тендерүүд: салбар (ажил, бараа, зөвлөх, бусад үйлчилгээ) бүрийн дотор захиалагч аймаг, яамаар.",
-    "Утсан дээр: мөр бүр = захиалагч, баганын урт = төсөв («Төсвөөр») эсвэл тендерийн тоо («Тоогоор»); салбар бүрээс хамгийн том 6 захиалагч. Том дэлгэц дээр: толгой мөртэй том хайрцаг = салбар, доторх жижиг хайрцаг = захиалагч, хайрцагны талбай = төсөв эсвэл тоо. Өнгө: цайвар цэнхэр = шалгарсан нь бага тайлагнагдсан, тод цэнхэр = ихэнх нь тайлагнагдсан. Мөр (хайрцаг) дээр дарвал тэр захиалагчийн том тендерүүд нээгдэнэ.",   // R11-2: утас (багана) ба том дэлгэц (хайрцаг) хоёуланг, цэнхэр өнгөний дарааллаар тайлбарлав
+    "Утсан дээр: мөр бүр = захиалагч, баганын урт = төсөв («Төсвөөр») эсвэл тендерийн тоо («Тоогоор»); салбар бүрээс хамгийн том 6 захиалагч. Том дэлгэц дээр: толгой мөртэй том хайрцаг = салбар, доторх жижиг хайрцаг = захиалагч, хайрцагны талбай = төсөв эсвэл тоо. Өнгө: улаан = шалгарсан нь бага тайлагнагдсан → шар = тал орчим → ногоон = ихэнх нь тайлагнагдсан; саарал = тендергүй. Захиалагчийг Шилэн дансны «төсвийн ерөнхийлөн захирагч»-аар бүлэглэсэн тул «… сайд» = тухайн яамны төсвийн ерөнхийлөн захирагч (хувь хүн биш), «Бусад» = ерөнхийлөн захирагч бичигдээгүй мөрүүд; доорх жагсаалт харин захиалагч байгууллагаар (яам, Засаг даргын тамгын газар) тул нэр өөр байж болно. ⚠ = нийт төсөв 1 сая ₮-өөс бага — нэгж буруу эсвэл ихэнх тендерт төсөв тайлагнаагүй байж болзошгүй, дүнг шалгана уу. Мөр (хайрцаг) дээр дарвал тэр захиалагчийн том тендерүүд нээгдэнэ.",   // R11-2: утас (багана) ба том дэлгэц (хайрцаг) хоёуланг; R43-5: өнгийг улаан→ногоон (тайлбартай ижил), ерөнхийлөн захирагч, «Бусад», ⚠-ийн утга
     "Өнгөний хувь = шалгарсан нь тайлагнагдсан тендер ÷ нийт тендер × 100", "ℹ️ Энэ зургийг яаж унших вэ?"],   // тендерийн treemap
   "mp-list": ["УИХ-ын гишүүн бүрийн Авлигатай тэмцэх газарт өгсөн хөрөнгө, орлогын мэдүүлэгт (ХАСХОМ) тусгасан хамгийн сүүлийн оны нийт хөрөнгө ба орлого (гэр бүлийн хамт).",
     "Хөрөнгө, орлогын доорх зураас = бусад гишүүнтэй харьцуулсан хэмжээ (хамгийн ихтэй нь дүүрэн). ▲▼ = өмнөх мэдүүлгээс өөрчлөлт. Картын зүүн талын өнгөт зураас = нам. ⚠ = бичлэгийн алдаа эсвэл маягтын өөрчлөлт байж болзошгүй тул харьцуулалтад оруулаагүй (≈1000 дахин зөрвөл «мянган ₮ / ₮» нэгжийн алдаа).",   // R42-1: ⚠-ийн утгыг 796-р мөрийн дүрэмтэй нэг болгов
