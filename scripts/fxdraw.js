@@ -126,7 +126,7 @@
       bar.appendChild(b); curBtn[k] = b;                                         // мөрөнд нэмнэ
     });
     bar.appendChild(el("span", "fxd-sep"));                                      // тусгаарлагч
-    var TOOLS = [["cursor", "↖ Курсор"], ["trend", "╱ Тренд"], ["hline", "― Хэвтээ"], // хэрэгслүүд
+    var TOOLS = [["cursor", "↖ Сонгох"], ["trend", "╱ Чиг шугам"], ["hline", "― Хэвтээ"], // хэрэгслүүд (R44-2: загварын FXL-тэй ижил монгол нэр)
       ["path", "〰 Ирээдүйн зам"], ["fib", "≡ Фибо"], ["text", "T Тэмдэглэл"]];
     var toolBtn = {};                                                            // хэрэгслийн товчнууд
     TOOLS.forEach(function (t) {                                                 // хэрэгсэл бүрт товч
@@ -429,7 +429,7 @@
       var t = Tm(x), s;                                                          // огноо
       if (t <= lastT) {                                                          // түүх
         var i = nearest(t);                                                      // ойр цэг
-        s = "<b>" + fmtD(D[i][0], MON) + "</b> · " + cur + " " + fmtV(D[i][1]);  // огноо, ханш
+        s = "<b>" + fmtD(D[i][0], MON) + "</b> · " + curNm(cur) + " " + fmtV(D[i][1]);  // огноо, ханш (R44-2: валютын монгол нэр)
       } else {                                                                   // ирээдүй
         var f = valAt(t);                                                        // таамгийн утга
         s = "<b>" + fmtD(t, false) + "</b> · ирээдүй" + (f != null ? " · таамаг " + fmtV(f) + " (" + pct(f) + ")" : ""); // таамаг
@@ -645,7 +645,8 @@
       r.pct = r["pct" + hmax]; r.value = r["h" + hmax]; r.date = iso(addM(lastT, hmax)).slice(0, 7); r.horizon = hmax; // хураангуй: хувь, утга, сар
       return r;                                                                  // буцаана
     }
-    var SRCN = { path: "ирээдүйн замаас", trend: "тренд шугамаас" };             // эх сурвалжийн нэр
+    var SRCN = { path: "ирээдүйн замаас", trend: "чиг шугамаас" };               // эх сурвалжийн нэр (R44-2: «тренд» → «чиг шугам», загварын шошготой ижил)
+    function curNm(c) { return { USD: "ам.доллар", CNY: "юань", RUB: "рубль", EUR: "евро" }[c] || c; }   // R44-2: валютын кодын монгол нэр (загварын FXC-тэй ижил; hoist-д найдвартай), мэдэгдэхгүй код бол кодоороо
     var BNOTE = opts.baseNote ? String(opts.baseNote).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }) : ""; // R18-1: суурь ханшийн хүчинтэй хугацааны тайлбар (HTML-ээс хамгаалсан)
     var BSET = opts.baseSet || null;                                             // албан ханшийн тогтоосон огноо {cur, v, txt}
     function baseWhen() {                                                        // суурийн огнооны бичвэр
@@ -656,9 +657,9 @@
       var r = compute(); lastRes = r;                                            // тооцоолно
       store("fxdraw:fc:" + cur, r);                                              // сайтын бусад хэсэгт зориулж хадгална
       if (!r) {                                                                  // таамаг алга
-        panel.innerHTML = "<div class='fxd-c' style='grid-column:1/-1'><span class='fxd-mut'>Таамаг гаргахын тулд «〰 Ирээдүйн зам» зурна уу (эсвэл тренд шугам). Суурь: " + cur + " " + fmtV(lastV) + " (" + baseWhen() + ")" + (BNOTE ? " · " + BNOTE : "") + "</span></div>"; // заавар (+ хүчинтэй хугацааны тайлбар)
+        panel.innerHTML = "<div class='fxd-c' style='grid-column:1/-1'><span class='fxd-mut'>Таамаг гаргахын тулд «〰 Ирээдүйн зам» зурна уу (эсвэл «╱ Чиг шугам»). Суурь ханш: " + curNm(cur) + " " + fmtV(lastV) + " (" + baseWhen() + ")" + (BNOTE ? " · " + BNOTE : "") + "</span></div>"; // заавар (+ хүчинтэй хугацааны тайлбар); R44-2: монгол үг («Суурь ханш: ам.доллар …» — 28.fxbase-ийн «ханш» түлхүүр үг)
       } else {                                                                   // таамагтай
-        var h = "<div class='fxd-c'><span class='fxd-mut'>Суурь " + cur + " · " + baseWhen() + "</span><b>" + fmtV(r.base) + "</b><span class='fxd-mut'>" + SRCN[r.src] + (BNOTE ? " · " + BNOTE : "") + "</span></div>"; // суурь (+ хүчинтэй хугацааны тайлбар)
+        var h = "<div class='fxd-c'><span class='fxd-mut'>Суурь ханш (" + curNm(cur) + ") · " + baseWhen() + "</span><b>" + fmtV(r.base) + "</b><span class='fxd-mut'>" + SRCN[r.src] + (BNOTE ? " · " + BNOTE : "") + "</span></div>"; // суурь (+ хүчинтэй хугацааны тайлбар); R44-2: валютын монгол нэр
         HZ.forEach(function (n) {                                                // хугацаа бүр
           var p = r["pct" + n], ex = r.ext.indexOf("h" + n) >= 0;                // хувь, сунгасан эсэх
           h += "<div class='fxd-c' data-h='" + n + "'><span class='fxd-mut'>+" + n + " сар" + (ex ? " *" : "") + "</span><b>" + fmtV(r["h" + n]) + "</b><span style='color:" + (p >= 0 ? "#dc2626" : "#16a34a") + "'>" + (p >= 0 ? "▲ +" : "▼ ") + p.toFixed(1) + "%</span></div>"; // карт
@@ -676,7 +677,7 @@
       ov = el("div", "fxd-ov");                                                  // бүрхүүл
       var bx = el("div", "fxd-box");                                             // цонх
       ov.appendChild(bx); box.appendChild(ov);                                   // залгана
-      bx.innerHTML = "<h3>📷 Зургаас таамаг — " + cur + "</h3>" +
+      bx.innerHTML = "<h3>📷 Зургаас таамаг — " + curNm(cur) + "</h3>" +   // R44-2: валютын монгол нэр
         "<div class='fxd-row'><input type='file' accept='image/*' data-k='file'> <span class='fxd-mut'>эсвэл Ctrl+V-ээр дэлгэцийн зургаа буулгана. Зураг зөвхөн таны төхөөрөмж дээр боловсруулагдана, хаашаа ч илгээгдэхгүй.</span></div>" +
         "<div class='fxd-step' data-k='step'></div>" +
         "<div class='fxd-row' data-k='inp' style='display:none'><span data-k='inl'></span><input data-k='val' inputmode='decimal' style='width:120px'><input data-k='date' type='date' style='display:none'><button type='button' data-k='ok'>Дараах ➜</button></div>" +

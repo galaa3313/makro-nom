@@ -174,7 +174,7 @@ html = (html.replace("/*MODEL*/null", json.dumps(model, ensure_ascii=False))
             .replace("/*DOCS*/\"\"", json.dumps(docs, ensure_ascii=False).replace("</", "<\\/")))   # Арга зүй (BACKTEST, API-GUIDE) нийтэд үргэлж — Аюулгүй байдлын ажилтан 2026-12-30 ✅ (R42-8)
 # Нүүр хуудас (index.html) = нэгдсэн апп; dashboard.html = хуучин холбоос ажиллахаар ижил хуулбар
 # Хөнгөн хувилбар (index.html — вэб/артефакт): том өгөгдлийг (гишүүд, Excel, CSV) хуудастай хамт биш, хэрэгтэй үед нь тусад нь татна → хурдан нээгдэнэ
-P[cols].to_csv(os.path.join(ROOT, "data", "makro_panel.csv"), index=False)
+P[cols].to_csv(os.path.join(ROOT, "data", "makro_panel.csv"), index=False, float_format="%.10g")   # 10 оронтой бүхэлтгэнэ — CI ба орон нутгийн бүтээлтийн сүүлийн оронгийн зөрүүгээс (tender.yml push-ын алдаа) сэргийлнэ
 lite = (html.replace("const XLSX_B64 = " + json.dumps(xlsx), "const XLSX_B64 = \"\"")
             .replace("const CSV_TXT = " + json.dumps(csv_txt, ensure_ascii=False), "const CSV_TXT = \"\""))
 i0 = lite.find("\nlet MPS = {\""); i0 = i0 + 1 if i0 >= 0 else -1; i1 = lite.find("\n", i0)   # жинхэнэ зарлалт (кодын жагсаалт доторх биш)
