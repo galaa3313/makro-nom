@@ -1,4 +1,5 @@
 ﻿time,Products,value
+2026-12-28,"Flour, highest grade, prepacked, kg",3488.0
 2026-12-21,"Flour, highest grade, prepacked, kg",3488.0
 2026-12-14,"Flour, highest grade, prepacked, kg",3488.0
 2026-12-07,"Flour, highest grade, prepacked, kg",3488.0
@@ -302,6 +303,7 @@
 2021-01-20,"Flour, highest grade, prepacked, kg",1572.0
 2021-01-13,"Flour, highest grade, prepacked, kg",1565.0
 2021-01-06,"Flour, highest grade, prepacked, kg",1565.0
+2026-12-28,"Flour, grade 1, prepacked, kg",2565.0
 2026-12-21,"Flour, grade 1, prepacked, kg",2565.0
 2026-12-14,"Flour, grade 1, prepacked, kg",2565.0
 2026-12-07,"Flour, grade 1, prepacked, kg",2565.0
@@ -605,6 +607,7 @@
 2021-01-20,"Flour, grade 1, prepacked, kg",1304.0
 2021-01-13,"Flour, grade 1, prepacked, kg",1304.0
 2021-01-06,"Flour, grade 1, prepacked, kg",1304.0
+2026-12-28,"Flour, grade 2, prepacked, kg",1594.0
 2026-12-21,"Flour, grade 2, prepacked, kg",1594.0
 2026-12-14,"Flour, grade 2, prepacked, kg",1594.0
 2026-12-07,"Flour, grade 2, prepacked, kg",1594.0
@@ -908,6 +911,7 @@
 2021-01-20,"Flour, grade 2, prepacked, kg",992.0
 2021-01-13,"Flour, grade 2, prepacked, kg",992.0
 2021-01-06,"Flour, grade 2, prepacked, kg",992.0
+2026-12-28,"Bread, piece",3333.0
 2026-12-21,"Bread, piece",3333.0
 2026-12-14,"Bread, piece",3326.0
 2026-12-07,"Bread, piece",3326.0
@@ -1211,6 +1215,7 @@
 2021-01-20,"Bread, piece",1280.0
 2021-01-13,"Bread, piece",1280.0
 2021-01-06,"Bread, piece",1280.0
+2026-12-28,"Sliced bread, 600 gr, piece",4663.0
 2026-12-21,"Sliced bread, 600 gr, piece",4663.0
 2026-12-14,"Sliced bread, 600 gr, piece",4655.0
 2026-12-07,"Sliced bread, 600 gr, piece",4655.0
@@ -1514,6 +1519,7 @@
 2021-01-20,"Sliced bread, 600 gr, piece",1699.0
 2021-01-13,"Sliced bread, 600 gr, piece",1699.0
 2021-01-06,"Sliced bread, 600 gr, piece",1699.0
+2026-12-28,"Bread, rye, piece",3369.0
 2026-12-21,"Bread, rye, piece",3369.0
 2026-12-14,"Bread, rye, piece",3369.0
 2026-12-07,"Bread, rye, piece",3361.0
@@ -1817,6 +1823,7 @@
 2021-01-20,"Bread, rye, piece",1217.0
 2021-01-13,"Bread, rye, piece",1217.0
 2021-01-06,"Bread, rye, piece",1217.0
+2026-12-28,"Rice, prepacked, kg",4925.0
 2026-12-21,"Rice, prepacked, kg",4925.0
 2026-12-14,"Rice, prepacked, kg",4925.0
 2026-12-07,"Rice, prepacked, kg",4925.0
@@ -2120,6 +2127,7 @@
 2021-01-20,"Rice, prepacked, kg",3671.0
 2021-01-13,"Rice, prepacked, kg",3671.0
 2021-01-06,"Rice, prepacked, kg",3661.0
+2026-12-28,"Mutton, kg",26387.0
 2026-12-21,"Mutton, kg",25993.0
 2026-12-14,"Mutton, kg",25740.0
 2026-12-07,"Mutton, kg",25227.0
@@ -2423,6 +2431,7 @@
 2021-01-20,"Mutton, kg",9261.0
 2021-01-13,"Mutton, kg",8797.0
 2021-01-06,"Mutton, kg",8728.0
+2026-12-28,"Beef, kg",32866.0
 2026-12-21,"Beef, kg",32241.0
 2026-12-14,"Beef, kg",31339.0
 2026-12-07,"Beef, kg",31024.0
@@ -2726,6 +2735,7 @@
 2021-01-20,"Beef, kg",11746.0
 2021-01-13,"Beef, kg",11396.0
 2021-01-06,"Beef, kg",11371.0
+2026-12-28,"Beef, without bones, kg",36896.0
 2026-12-21,"Beef, without bones, kg",36423.0
 2026-12-14,"Beef, without bones, kg",35746.0
 2026-12-07,"Beef, without bones, kg",35214.0
@@ -3029,6 +3039,7 @@
 2021-01-20,"Beef, without bones, kg",13014.0
 2021-01-13,"Beef, without bones, kg",12795.0
 2021-01-06,"Beef, without bones, kg",12564.0
+2026-12-28,"Horse meat, kg",19064.0
 2026-12-21,"Horse meat, kg",18718.0
 2026-12-14,"Horse meat, kg",18345.0
 2026-12-07,"Horse meat, kg",18279.0
@@ -3332,6 +3343,7 @@
 2021-01-20,"Horse meat, kg",9028.0
 2021-01-13,"Horse meat, kg",9028.0
 2021-01-06,"Horse meat, kg",9091.0
+2026-12-28,"Goat meat, kg",19660.0
 2026-12-21,"Goat meat, kg",18495.0
 2026-12-14,"Goat meat, kg",18198.0
 2026-12-07,"Goat meat, kg",18198.0
@@ -3635,6 +3647,7 @@
 2021-01-20,"Goat meat, kg",7800.0
 2021-01-13,"Goat meat, kg",7800.0
 2021-01-06,"Goat meat, kg",7500.0
+2026-12-28,"Milk, fresh, not pasteurised, l",4130.0
 2026-12-21,"Milk, fresh, not pasteurised, l",4087.0
 2026-12-14,"Milk, fresh, not pasteurised, l",4087.0
 2026-12-07,"Milk, fresh, not pasteurised, l",4087.0
@@ -3938,6 +3951,7 @@
 2021-01-20,"Milk, fresh, not pasteurised, l",2000.0
 2021-01-13,"Milk, fresh, not pasteurised, l",2000.0
 2021-01-06,"Milk, fresh, not pasteurised, l",1732.0
+2026-12-28,"Milk, pasteurised, 500 g",2473.0
 2026-12-21,"Milk, pasteurised, 500 g",2473.0
 2026-12-14,"Milk, pasteurised, 500 g",2473.0
 2026-12-07,"Milk, pasteurised, 500 g",2473.0
@@ -4241,6 +4255,7 @@
 2021-01-20,"Milk, pasteurised, 500 g",1317.0
 2021-01-13,"Milk, pasteurised, 500 g",1317.0
 2021-01-06,"Milk, pasteurised, 500 g",1317.0
+2026-12-28,"Milk, pasteurised, l",5358.0
 2026-12-21,"Milk, pasteurised, l",5358.0
 2026-12-14,"Milk, pasteurised, l",5358.0
 2026-12-07,"Milk, pasteurised, l",5358.0
@@ -4544,6 +4559,7 @@
 2021-01-20,"Milk, pasteurised, l",2841.0
 2021-01-13,"Milk, pasteurised, l",2841.0
 2021-01-06,"Milk, pasteurised, l",2841.0
+2026-12-28,"Yoghurt, Tsutsgiitei, plain, 900 g",5284.0
 2026-12-21,"Yoghurt, Tsutsgiitei, plain, 900 g",5284.0
 2026-12-14,"Yoghurt, Tsutsgiitei, plain, 900 g",5284.0
 2026-12-07,"Yoghurt, Tsutsgiitei, plain, 900 g",5284.0
@@ -4847,6 +4863,7 @@
 2021-01-20,"Yoghurt, Tsutsgiitei, plain, 900 g",2645.0
 2021-01-13,"Yoghurt, Tsutsgiitei, plain, 900 g",2645.0
 2021-01-06,"Yoghurt, Tsutsgiitei, plain, 900 g",2645.0
+2026-12-28,"Butter cream, Sain zuuhii, 450 g",10829.0
 2026-12-21,"Butter cream, Sain zuuhii, 450 g",10829.0
 2026-12-14,"Butter cream, Sain zuuhii, 450 g",10829.0
 2026-12-07,"Butter cream, Sain zuuhii, 450 g",10829.0
@@ -5150,6 +5167,7 @@
 2021-01-20,"Butter cream, Sain zuuhii, 450 g",4273.0
 2021-01-13,"Butter cream, Sain zuuhii, 450 g",4273.0
 2021-01-06,"Butter cream, Sain zuuhii, 450 g",4273.0
+2026-12-28,"Vegetable oil, l, imported",12105.0
 2026-12-21,"Vegetable oil, l, imported",12105.0
 2026-12-14,"Vegetable oil, l, imported",12105.0
 2026-12-07,"Vegetable oil, l, imported",12105.0
@@ -5453,6 +5471,7 @@
 2021-01-20,"Vegetable oil, l, imported",4305.0
 2021-01-13,"Vegetable oil, l, imported",4231.0
 2021-01-06,"Vegetable oil, l, imported",4248.0
+2026-12-28,"Sugar, prepacked, kg, imported",5015.0
 2026-12-21,"Sugar, prepacked, kg, imported",5015.0
 2026-12-14,"Sugar, prepacked, kg, imported",5015.0
 2026-12-07,"Sugar, prepacked, kg, imported",5015.0
@@ -5756,6 +5775,7 @@
 2021-01-20,"Sugar, prepacked, kg, imported",2610.0
 2021-01-13,"Sugar, prepacked, kg, imported",2610.0
 2021-01-06,"Sugar, prepacked, kg, imported",2610.0
+2026-12-28,"Green tea, prepacked, 90 g",4335.0
 2026-12-21,"Green tea, prepacked, 90 g",4335.0
 2026-12-14,"Green tea, prepacked, 90 g",4320.0
 2026-12-07,"Green tea, prepacked, 90 g",4061.0
@@ -6059,6 +6079,7 @@
 2021-01-20,"Green tea, prepacked, 90 g",1572.0
 2021-01-13,"Green tea, prepacked, 90 g",1572.0
 2021-01-06,"Green tea, prepacked, 90 g",1572.0
+2026-12-28,"Egg, piece, domestic",643.0
 2026-12-21,"Egg, piece, domestic",643.0
 2026-12-14,"Egg, piece, domestic",643.0
 2026-12-07,"Egg, piece, domestic",639.0
@@ -6362,6 +6383,7 @@
 2021-01-20,"Egg, piece, domestic",378.0
 2021-01-13,"Egg, piece, domestic",374.0
 2021-01-06,"Egg, piece, domestic",374.0
+2026-12-28,"Apple, kg, China",8259.0
 2026-12-21,"Apple, kg, China",8181.0
 2026-12-14,"Apple, kg, China",8181.0
 2026-12-07,"Apple, kg, China",8105.0
@@ -6665,6 +6687,7 @@
 2021-01-20,"Apple, kg, China",5026.0
 2021-01-13,"Apple, kg, China",4985.0
 2021-01-06,"Apple, kg, China",4985.0
+2026-12-28,"Tomato, kg",2495.0
 2026-12-21,"Tomato, kg",2384.0
 2026-12-14,"Tomato, kg",2384.0
 2026-12-07,"Tomato, kg",2384.0
@@ -6968,6 +6991,7 @@
 2021-01-20,"Tomato, kg",935.0
 2021-01-13,"Tomato, kg",935.0
 2021-01-06,"Tomato, kg",935.0
+2026-12-28,"Carrot, kg",3598.0
 2026-12-21,"Carrot, kg",3558.0
 2026-12-14,"Carrot, kg",3558.0
 2026-12-07,"Carrot, kg",3558.0
@@ -7271,6 +7295,7 @@
 2021-01-20,"Carrot, kg",1562.0
 2021-01-13,"Carrot, kg",1550.0
 2021-01-06,"Carrot, kg",1550.0
+2026-12-28,"Cabbage, kg",3022.0
 2026-12-21,"Cabbage, kg",2984.0
 2026-12-14,"Cabbage, kg",2984.0
 2026-12-07,"Cabbage, kg",2939.0
@@ -7574,6 +7599,7 @@
 2021-01-20,"Cabbage, kg",1750.0
 2021-01-13,"Cabbage, kg",1725.0
 2021-01-06,"Cabbage, kg",1719.0
+2026-12-28,"Beet, kg",3224.0
 2026-12-21,"Beet, kg",3224.0
 2026-12-14,"Beet, kg",3224.0
 2026-12-07,"Beet, kg",3224.0
@@ -7877,6 +7903,7 @@
 2021-01-20,"Beet, kg",2343.0
 2021-01-13,"Beet, kg",2343.0
 2021-01-06,"Beet, kg",2315.0
+2026-12-28,"Onion, kg",3978.0
 2026-12-21,"Onion, kg",3978.0
 2026-12-14,"Onion, kg",3873.0
 2026-12-07,"Onion, kg",3873.0
@@ -8180,6 +8207,7 @@
 2021-01-20,"Onion, kg",1691.0
 2021-01-13,"Onion, kg",1691.0
 2021-01-06,"Onion, kg",1691.0
+2026-12-28,"Аи-92, Евро, автобензин, л",4356.0
 2026-12-21,"Аи-92, Евро, автобензин, л",4356.0
 2026-12-14,"Аи-92, Евро, автобензин, л",4356.0
 2026-12-07,"Аи-92, Евро, автобензин, л",4356.0
@@ -8483,6 +8511,7 @@
 2021-01-20,"Аи-92, Евро, автобензин, л",
 2021-01-13,"Аи-92, Евро, автобензин, л",
 2021-01-06,"Аи-92, Евро, автобензин, л",
+2026-12-28,"Petrol, A-92,  l",2842.0
 2026-12-21,"Petrol, A-92,  l",2842.0
 2026-12-14,"Petrol, A-92,  l",2842.0
 2026-12-07,"Petrol, A-92,  l",2842.0
@@ -8786,6 +8815,7 @@
 2021-01-20,"Petrol, A-92,  l",1428.0
 2021-01-13,"Petrol, A-92,  l",1422.0
 2021-01-06,"Petrol, A-92,  l",1422.0
+2026-12-28,"Diesel fuel,  l",5265.0
 2026-12-21,"Diesel fuel,  l",5265.0
 2026-12-14,"Diesel fuel,  l",5700.0
 2026-12-07,"Diesel fuel,  l",5700.0
@@ -9089,6 +9119,7 @@
 2021-01-20,"Diesel fuel,  l",2040.0
 2021-01-13,"Diesel fuel,  l",2040.0
 2021-01-06,"Diesel fuel,  l",2040.0
+2026-12-28,"Petrol, A-80,  l",
 2026-12-21,"Petrol, A-80,  l",
 2026-12-14,"Petrol, A-80,  l",
 2026-12-07,"Petrol, A-80,  l",

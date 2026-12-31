@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T17:14+08:00",
+ "updated": "2026-12-31T17:15+08:00",
  "cpi_yoy": {
   "value": 14.0,
   "period": "2026-11",
@@ -24,7 +24,7 @@
  },
  "fed": {
   "value": 4.25,
-  "period": "2026-12-29",
+  "period": "2026-12-30",
   "prev": 4.0,
   "src": "fred.stlouisfed.org · DFEDTARU",
   "decided": "2026-12-10",
@@ -47,16 +47,16 @@
   "src": "Дэлхийн банк · Pink Sheet (CMO-Historical-Data-Monthly)"
  },
  "fx": {
-  "usd": 3629.48,
-  "cny": 543.06,
-  "eur": 3876.47,
-  "rub": 44.23,
-  "krw": 2.71,
-  "jpy": 22.31,
-  "date": "2026-12-29",
+  "usd": 3630.83,
+  "cny": 544.92,
+  "eur": 3858.66,
+  "rub": 43.81,
+  "krw": 2.73,
+  "jpy": 22.35,
+  "date": "2026-12-30",
   "src": "mongolbank.mn/mn/currency-rates",
   "date_basis": "хуудсанд бичсэн огноо",
-  "fetched": "2026-12-30T17:14+08:00"
+  "fetched": "2026-12-31T17:15+08:00"
  },
  "reserves": {
   "value": 8636.12,
