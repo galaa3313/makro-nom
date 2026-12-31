@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-31T20:29+08:00",
+"updated": "2027-01-01T04:57+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
@@ -9,7 +9,7 @@
 "via": "html",
 "err": null,
 "url": "https://mongolia.gov.mn/news/news",
-"last_ok": "2026-12-31T20:29+08:00",
+"last_ok": "2027-01-01T04:57+08:00",
 "last_item": "2026-12-30T16:50+08:00",
 "skip": null,
 "kept": 22,
@@ -37,7 +37,7 @@
 "via": "html",
 "err": null,
 "url": "https://www.mongolbank.mn/mn/",
-"last_ok": "2026-12-31T20:29+08:00",
+"last_ok": "2027-01-01T04:57+08:00",
 "last_item": "2026-12-31T00:00+08:00",
 "skip": null,
 "kept": 6,
@@ -89,7 +89,7 @@
 "count": 0,
 "ok": false,
 "via": null,
-"err": "www.1212.mn HTTP 404; Google News MN:mn: 1212.mn-ийн мэдээ 0 (хариунд 0 мөр); Google News US:en: 1212.mn-ийн мэдээ 0 (хариунд 5 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 5)",
+"err": "www.1212.mn HTTP 404; Google News MN:mn: 1212.mn-ийн мэдээ 0 (хариунд 0 мөр); Google News US:en: 1212.mn-ийн мэдээ 0 (хариунд 4 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 4)",
 "url": null,
 "last_ok": null,
 "last_item": null,
@@ -139,7 +139,7 @@
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2026-12-31T20:29+08:00",
+"last_ok": "2027-01-01T04:57+08:00",
 "last_item": "2026-12-31T08:46+08:00",
 "skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 29",
 "kept": 4,
