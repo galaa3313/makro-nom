@@ -1,12 +1,12 @@
 {
  "values": {
   "usd": {
-   "v": 3630.83,
-   "p": "2026-12-30"
+   "v": 3631.43,
+   "p": "2027-01-01"
   },
   "cny": {
-   "v": 544.92,
-   "p": "2026-12-30"
+   "v": 544.75,
+   "p": "2027-01-01"
   },
   "reserves": {
    "v": 8636.12,
@@ -106,14 +106,14 @@
   "МИК 11.5% 2027|90"
  ],
  "news": [],
- "checked": "2026-12-31T17:16+08:00",
+ "checked": "2027-01-01T17:38+08:00",
  "news_init": true,
  "fuel_news": [],
  "fuel_init": true,
  "diag": {
   "Mongolia bond priced notes": "HTTP 200, нийт 0 гарчиг",
   "Mongolian bank senior notes": "HTTP 200, нийт 1 гарчиг",
-  "Development Bank of Mongolia notes": "HTTP 200, нийт 1 гарчиг",
+  "Development Bank of Mongolia notes": "HTTP 200, нийт 0 гарчиг",
   "Mongolia sovereign bond tender offer": "HTTP 200, нийт 0 гарчиг",
   "Монгол бонд гаргалаа ам.доллар": "HTTP 200, нийт 0 гарчиг",
   "олон улсын зах зээлд бонд Монгол банк": "HTTP 200, нийт 0 гарчиг"
