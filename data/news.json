@@ -1,28 +1,32 @@
 {
-"updated": "2027-01-01T20:57+08:00",
+"updated": "2027-01-02T05:23+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
 "dom": "cabinet.gov.mn",
-"count": 7,
+"count": 11,
 "ok": true,
-"via": "rss",
+"via": "html",
 "err": null,
-"url": "https://www.cabinet.gov.mn/feed",
-"last_ok": "2027-01-01T20:57+08:00",
-"last_item": "2026-12-30T16:50+08:00",
-"skip": "хариунд 10 мөр; хасагдсан: 30 хоногоос хуучин 3",
-"kept": 22,
-"n_ok": 7,
+"url": "https://mongolia.gov.mn/news/news",
+"last_ok": "2027-01-02T05:23+08:00",
+"last_item": "2027-01-01T18:07+08:00",
+"skip": null,
+"kept": 24,
+"n_ok": 11,
 "delivered": true,
 "run_ids": [
-"f73ad712c626",
-"fc0e4010c3c7",
-"dea2f3815bd6",
-"559df14f6c4c",
-"ac746e407e20",
-"f7253284f32b",
-"9bf50921af55"
+"a9deed381c2f",
+"1ca9eec26df5",
+"f5476ac9c65c",
+"25e787e63716",
+"54370fb06ccf",
+"97a324763f29",
+"e044c710460d",
+"f6e92503bdd2",
+"4d5d3ad7d9f2",
+"7206dc870673",
+"80228a46696e"
 ]
 },
 {
@@ -33,7 +37,7 @@
 "via": "html",
 "err": null,
 "url": "https://www.mongolbank.mn/mn/",
-"last_ok": "2027-01-01T20:57+08:00",
+"last_ok": "2027-01-02T05:23+08:00",
 "last_item": "2026-12-31T00:00+08:00",
 "skip": null,
 "kept": 6,
@@ -66,18 +70,20 @@
 {
 "n": "УИХ",
 "dom": "parliament.mn",
-"count": 0,
-"ok": false,
-"via": null,
-"err": "www.parliament.mn RSS биш хариу; Google News MN:mn: parliament.mn-ийн мэдээ 0 (хариунд 0 мөр); Google News US:en: parliament.mn-ийн мэдээ 0 (хариунд 3 мөр; хасагдсан: гарчиг биш (сайтын нэр/богино) 3)",
+"count": 1,
+"ok": true,
+"via": "google",
+"err": null,
 "url": null,
-"last_ok": "2026-12-29T16:54+08:00",
-"last_item": null,
+"last_ok": "2027-01-02T05:23+08:00",
+"last_item": "2027-01-01T12:44+08:00",
 "skip": null,
-"kept": 0,
-"n_ok": 0,
-"delivered": false,
-"run_ids": []
+"kept": 1,
+"n_ok": 1,
+"delivered": true,
+"run_ids": [
+"b42e8446493b"
+]
 },
 {
 "n": "ҮСХ",
@@ -135,7 +141,7 @@
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2027-01-01T20:57+08:00",
+"last_ok": "2027-01-02T05:23+08:00",
 "last_item": "2027-01-01T07:36+08:00",
 "skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 28",
 "kept": 5,
@@ -235,6 +241,40 @@
 ],
 "note": "Нөлөөллийн хүрээ = гарчиг, тайлбар дахь түлхүүр үгийн автомат ангилал (дүгнэлт, үнэлгээ биш).",
 "items": [
+{
+"id": "a9deed381c2f",
+"title": "ЕРӨНХИЙ САЙД Н.УЧРАЛ УЛААНБААТАР ХОТЫН НИЙТИЙН ТӨВ НОМЫН САНД АЖИЛЛАЛАА",
+"link": "https://mongolia.gov.mn/news/view/27969",
+"src": "Засгийн газар",
+"dom": "cabinet.gov.mn",
+"date": "2027-01-01T18:07+08:00",
+"areas": [],
+"desc": ""
+},
+{
+"id": "1ca9eec26df5",
+"title": "ЕРӨНХИЙ САЙД Н.УЧРАЛ ЭХЭМҮТ-ИЙН МЭС ЗАСЛЫН ҮЙЛЧИЛГЭЭНД ДУТАГДАЖ БУЙ 1.3 ТЭРБУМ ТӨГРӨГИЙН САНХҮҮЖИЛТИЙГ ШИЙДВЭРЛЭЖ ӨГӨХӨӨР БОЛЛОО",
+"link": "https://mongolia.gov.mn/news/view/27968",
+"src": "Засгийн газар",
+"dom": "cabinet.gov.mn",
+"date": "2027-01-01T15:23+08:00",
+"areas": [
+"budget"
+],
+"desc": ""
+},
+{
+"id": "b42e8446493b",
+"title": "Төрийн мэдээлэл 2026 оны 10 дугаар сарын 22 №39 (1434)",
+"link": "https://news.google.com/rss/articles/CBMipANBVV95cUxOTWoxaDl0OE5nZUxoVTQ3c0Y0a2R1ZnNDQ25TWFlGcnVyYm54V3M0czZibHo4dkw2d3Y5VzlqSHhCa05oV1BBS0VxLUNRZDdSYXkxTlU1YVlGbU94SWVTaFlrWWxrOUJERm00eEVIZGEzNHIwT2Q1bHEtN0NfTnBKWkpEZVVUSVBEdDdHOGtnUVBQQ3JRVUNEZWRoRjQ5X1NTRUtiRHlrdGNCeVRKZDJkZTFKYXU0eXJpZmxKdndGOERYTk9JNGIybVNVWW8xZVVHeFpvbGZLUjNWN2FUS0xjN3NwdTdNODhpRXl1SEFWWW9IOTZZUVIyZ2JtM3VFTC1YZjNyVHRMTm5uXzRvTWpJRTN4Z3ZBdTdSMl9PUzJsTktSV3VSS0ZpS0MxNTRadjB3REVJWjZaOGNRS3dFV1ZJaGtNS0txZnBBblc0OUlPXy1jRTlsT2ltcEpvblRIUlY1RzcxN0MtTTZzeUd0WlpBTTBoSFhDcXpqVjBsNGI3ZXNJU3NNc2xEZFJmR1U0VEExemxpY1d4V1hPWS01dkZfQUt5TnE?oc=5",
+"src": "УИХ",
+"dom": "parliament.mn",
+"date": "2027-01-01T12:44+08:00",
+"areas": [],
+"desc": "",
+"gn_link": true,
+"link_note": "Google News-ийн дамжуулах холбоос — эх нийтлэлийн холбоос RSS-д байгаагүй"
+},
 {
 "id": "637204296cf1",
 "title": "Монгол Улсын Ерөнхийлөгчийн үүрэг гүйцэтгэгч, УИХ-ын дарга С.Бямбацогт мэндчилгээ дэвшүүллээ",
@@ -665,6 +705,7 @@
 "sent": [
 "09d1bd4fcedc",
 "12a008b4c43e",
+"1ca9eec26df5",
 "25e787e63716",
 "28b3d55070e0",
 "3a8a2bb6931f",
@@ -686,8 +727,10 @@
 "9adc528a537b",
 "9bf50921af55",
 "a29a177584ff",
+"a9deed381c2f",
 "ac746e407e20",
 "ae19187f3c94",
+"b42e8446493b",
 "d7f40987cecd",
 "dea2f3815bd6",
 "e044c710460d",
@@ -700,16 +743,15 @@
 "f73ad712c626",
 "fc0e4010c3c7"
 ],
-"sources_ok": 3,
+"sources_ok": 4,
 "sources_total": 8,
 "sources_failed": [
 "Сангийн яам",
-"УИХ",
 "ҮСХ",
 "Ерөнхийлөгч",
 "МОНЦАМЭ (төрийн мэдээллийн агентлаг)"
 ],
-"sources_delivered": 3,
+"sources_delivered": 4,
 "sources_empty": [],
 "sources_note": "ok = эх сайт/RSS энэ удаа уншигдсан эсэх; n_ok = энэ удаа ирсэн, off биш (албан) мэдээ; delivered = n_ok ≥ 1 («ирүүлсэн»); count = энэ удаа авсан мэдээ (off-той); last_ok = сүүлд амжилттай уншсан цаг; last_item = хадгалсан хамгийн сүүлийн мэдээний огноо.",
 "media_sources": [
