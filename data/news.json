@@ -1,32 +1,28 @@
 {
-"updated": "2027-01-02T05:23+08:00",
+"updated": "2027-01-02T10:45+08:00",
 "sources": [
 {
 "n": "Засгийн газар",
 "dom": "cabinet.gov.mn",
-"count": 11,
+"count": 7,
 "ok": true,
-"via": "html",
+"via": "rss",
 "err": null,
-"url": "https://mongolia.gov.mn/news/news",
-"last_ok": "2027-01-02T05:23+08:00",
+"url": "https://www.cabinet.gov.mn/feed",
+"last_ok": "2027-01-02T10:45+08:00",
 "last_item": "2027-01-01T18:07+08:00",
-"skip": null,
+"skip": "хариунд 10 мөр; хасагдсан: 30 хоногоос хуучин 3",
 "kept": 24,
-"n_ok": 11,
+"n_ok": 7,
 "delivered": true,
 "run_ids": [
-"a9deed381c2f",
-"1ca9eec26df5",
-"f5476ac9c65c",
-"25e787e63716",
-"54370fb06ccf",
-"97a324763f29",
-"e044c710460d",
-"f6e92503bdd2",
-"4d5d3ad7d9f2",
-"7206dc870673",
-"80228a46696e"
+"f73ad712c626",
+"fc0e4010c3c7",
+"dea2f3815bd6",
+"559df14f6c4c",
+"ac746e407e20",
+"f7253284f32b",
+"9bf50921af55"
 ]
 },
 {
@@ -37,7 +33,7 @@
 "via": "html",
 "err": null,
 "url": "https://www.mongolbank.mn/mn/",
-"last_ok": "2027-01-02T05:23+08:00",
+"last_ok": "2027-01-02T10:45+08:00",
 "last_item": "2026-12-31T00:00+08:00",
 "skip": null,
 "kept": 6,
@@ -75,7 +71,7 @@
 "via": "google",
 "err": null,
 "url": null,
-"last_ok": "2027-01-02T05:23+08:00",
+"last_ok": "2027-01-02T10:45+08:00",
 "last_item": "2027-01-01T12:44+08:00",
 "skip": null,
 "kept": 1,
@@ -136,20 +132,19 @@
 {
 "n": "МҮОНРТ (олон нийтийн радио, телевиз)",
 "dom": "mnb.mn",
-"count": 2,
+"count": 1,
 "ok": true,
 "via": "rss",
 "err": null,
 "url": "https://mnb.mn/rss",
-"last_ok": "2027-01-02T05:23+08:00",
+"last_ok": "2027-01-02T10:45+08:00",
 "last_item": "2027-01-01T07:36+08:00",
-"skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 28",
+"skip": "хариунд 30 мөр; хасагдсан: төрийн байгууллагын тухай биш 29",
 "kept": 5,
-"n_ok": 2,
+"n_ok": 1,
 "delivered": true,
 "run_ids": [
-"637204296cf1",
-"492e7732ae09"
+"637204296cf1"
 ]
 }
 ],
